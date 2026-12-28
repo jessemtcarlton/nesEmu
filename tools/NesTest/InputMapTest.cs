@@ -37,6 +37,7 @@ static class InputMapTest
         Hid();
         NoAllocation();
         SnesGba();
+        Shoulders();
         Console.WriteLine(_fail == 0 ? $"inputmaptest: all {_checks} checks ok" : $"inputmaptest: {_fail} of {_checks} checks FAILED");
         return _fail == 0 ? 0 : 1;
     }
@@ -501,6 +502,51 @@ static class InputMapTest
         ulong act = s.Active(16000);
         Check((act >> PadElem.LStickRight & 1) != 0 && (act >> PadElem.LStickDown & 1) != 0 && (act >> PadElem.LT & 1) != 0 && (act >> PadElem.LStickLeft & 1) == 0, "stick / trigger directions past the threshold");
         Check(new PadState { LX = 16000 }.Active(16000) == 0, "exactly at the threshold is not pressed (as before: > 16000)");
+    }
+
+    // ---------------------------------------------------------------- shoulder roles
+    /// <summary>The shoulder buttons' roles (InputMap.UpperShoulders / LowerShoulders, InputResolver.Shoulders): LT / RT rewind and
+    /// fast-forward by default where the console reads no L / R; a button a console reads (the NES's turbo B on RB, the Super NES's
+    /// L / R) or a hotkey keeps its binding; the roles survive settings.json, and files without them get the defaults.</summary>
+    static void Shoulders()
+    {
+        var nes = NesCore.Systems.ConsoleSystem.Nes;
+        var snes = NesCore.Systems.ConsoleSystem.SuperNes;
+        ulong B(int e) => 1UL << e;
+        var d = new InputResolver(InputMap.Defaults());
+        var m = d.Shoulders(nes);
+        Check(m.Rewind == B(PadElem.LT) && m.FastForward == B(PadElem.RT) && m.Save == 0 && m.Load == 0, "NES: LT rewinds, RT fast-forwards by default; LB / RB do nothing");
+        var s = d.Shoulders(snes);
+        Check(s.Rewind == 0 && s.FastForward == 0 && s.Save == 0 && s.Load == 0, "Super NES: its L / R keep LB / LT and RB / RT");
+        Check(d.Shoulders(NesCore.Systems.ConsoleSystem.GameBoyAdvance).Rewind == 0 && d.Shoulders(NesCore.Systems.ConsoleSystem.MasterSystem).Rewind == B(PadElem.LT),
+            "GBA reads L / R (no role); the Master System does not (LT rewinds)");
+        var up = InputMap.Defaults();
+        up.UpperShoulders = ShoulderRole.SaveLoadState;
+        up.LowerShoulders = ShoulderRole.None;
+        var u = new InputResolver(up).Shoulders(nes);
+        Check(u.Load == B(PadElem.LB) && u.Save == 0 && u.Rewind == 0 && u.FastForward == 0, "LB / RB save / load: LB loads, RB stays the NES's turbo B");
+        var hot = InputMap.Defaults();
+        hot.Hotkeys[(int)Hotkey.Screenshot, 1] = Bind.Pad(PadElem.LT);
+        var h = new InputResolver(hot).Shoulders(nes);
+        Check(h.Rewind == 0 && h.FastForward == B(PadElem.RT), "a hotkey on LT keeps it: no rewind there");
+        var bound = InputMap.Defaults();
+        bound.Player[1].Pad[(int)NesButton.A, 1] = Bind.Pad(PadElem.RT);
+        Check(new InputResolver(bound).Shoulders(nes).FastForward == 0, "a NES button bound to RT for any player keeps it");
+        var nopad = InputMap.Defaults();
+        foreach (var p in nopad.Player) p.Controller = "";
+        Check(new InputResolver(nopad).Shoulders(nes).Rewind == B(PadElem.LT), "players without a controller do not count");
+        Check(d.Shoulders(nes) == m && d.Shoulders(snes) == s, "asking again gives the same answer (cached per console)");
+        // settings.json
+        var rt = InputMap.Defaults();
+        rt.UpperShoulders = ShoulderRole.RewindFastForward; rt.LowerShoulders = ShoulderRole.SaveLoadState;
+        var back = InputMap.FromSettings(JsonSerializer.Deserialize<InputMapSettings>(JsonSerializer.Serialize(rt.ToSettings())));
+        Check(back.UpperShoulders == ShoulderRole.RewindFastForward && back.LowerShoulders == ShoulderRole.SaveLoadState && rt.Clone().LowerShoulders == ShoulderRole.SaveLoadState,
+            "shoulder roles survive settings.json and Clone");
+        var old = InputMap.FromSettings(JsonSerializer.Deserialize<InputMapSettings>("{\"StickThreshold\":16000}"));
+        Check(old.UpperShoulders == ShoulderRole.None && old.LowerShoulders == ShoulderRole.RewindFastForward, "a settings file without them: LB / RB nothing, LT / RT rewind / fast-forward");
+        var junk = InputMap.FromSettings(new InputMapSettings { UpperShoulders = "9", LowerShoulders = "Nonsense" });
+        Check(junk.UpperShoulders == ShoulderRole.None && junk.LowerShoulders == ShoulderRole.RewindFastForward, "unknown role names keep the defaults");
+        Check(!d.HasPadHotkeys && new InputResolver(up).HasPadHotkeys, "the UI polls controllers for hotkeys when a shoulder saves / loads");
     }
 
     static void NoAllocation()

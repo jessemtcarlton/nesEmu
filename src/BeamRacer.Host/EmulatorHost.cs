@@ -149,7 +149,7 @@ public sealed partial class EmulatorHost : IDisposable
             var path = StatePath(slot);
             if (!_core.IsLoaded || path == null) throw new InvalidOperationException("No ROM loaded");
             if (Netplay != null) throw new InvalidOperationException("Save states are not available during netplay");
-            var data = _core.SaveState();
+            var data = StateFileBytes(_core.SaveState()); // with the rewind history when that setting is on (EmulatorHost.Rewind.cs)
             Directory.CreateDirectory(Settings.SaveDir);
             NesCore.Sync.SaveSync.WriteAtomic(path, data);
             var marker = Movies.Marker(); // movie position, so loading this state during the movie can rerecord
@@ -173,7 +173,8 @@ public sealed partial class EmulatorHost : IDisposable
     {
         lock (EmuLock) if (!_core.IsLoaded) throw new InvalidOperationException("No ROM loaded");
         if (!File.Exists(path)) throw new FileNotFoundException(slot >= 0 ? "Slot " + slot + " is empty" : "There is no auto state");
-        byte[] data = File.ReadAllBytes(path); // read off the emulation lock
+        // read off the emulation lock; a file with the rewind-history section (NesCore.StateHistoryChunk) splits into the state and it
+        StateHistoryChunk.Split(File.ReadAllBytes(path), out byte[] data, out var history, out int historyVersion);
         var marker = ReadMarker(path);
         // a music state whose track's file is not open yet (after a restart, or a track not played since): the file opens here, on this
         // thread and off the lock, and the load runs again; twice at most, then the core refuses the state with its message
@@ -195,7 +196,7 @@ public sealed partial class EmulatorHost : IDisposable
                     _core.LoadState(data);
                     if (BiosIds.SwitchNote(_core, bios) is { } note) Notice?.Invoke(note); // made with the other GBA / FDS BIOS
                     Movies.CommitLoad(marker);
-                    ResetRewind();
+                    LoadStateHistory(history, historyVersion); // the history the file brought, or none (EmulatorHost.Rewind.cs)
                     Achievements?.OnStateLoaded(); // softcore: hit counts restart on the loaded timeline
                     lock (FrontLock) { HdValid = false; CopyCoreFrame(); }
                     if (slot >= 0) Lua.NotifyStateLoaded(slot); // script callbacks (Mesen stateLoaded, BizHawk onloadstate, FCEUX registerload)
@@ -312,6 +313,9 @@ public sealed partial class EmulatorHost : IDisposable
             }
             var np = Netplay;
             bool ff = np == null && (_input.FastForwardHeld || FastForwardLocked);
+            // fast-forward held while rewinding scrubs (more snapshots per frame, EmulatorHost.Rewind.cs) at the normal pace
+            _rewindScrub = ff && np == null && RewindHeldNow();
+            if (_rewindScrub) ff = false;
             IsFastForwarding = ff;
             int speed = np != null ? np.SpeedPercent : ff ? FastForwardPercent : SpeedPercent; // netplay: the session speed, the same on every peer
             bool hardcore = Hardcore;

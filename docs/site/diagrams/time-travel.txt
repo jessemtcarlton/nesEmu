@@ -8,11 +8,11 @@ legend iface: IConsoleCore members every core implements
 legend dashed: speculative: audio dropped, hooks detached
 
 row fill
-rewind: Rewind | `RewindBuffer` | a ring of snapshots, one per frame, with its input; 30 s by default, capped by memory {service}
+rewind: Rewind | `RewindBuffer` | snapshots, one per frame, with its input: the newest whole, older ones as differences; 30 s to 10 min, capped by memory {service}
 ahead: Run-ahead | `RunAhead.RunFrame` | after the real frame: snapshot, 1-4 frames ahead, show the last picture, restore {service}
 roll: Rollback netplay | `NetplaySession` | remote input is guessed; a wrong guess loads that frame's snapshot and runs again {service}
 row fill
-step: Step back | restore the snapshot, re-run that one frame, so reverse play shows the real pictures {service}
+step: Step back | undo 1-32 differences, restore the snapshot, re-run that one frame, so reverse play shows the real pictures {service}
 spec: Speculation | `BeginSpeculation` / `EndSpeculation` | its sound is dropped and script hooks are detached; the state moves on as usual {iface}
 silent: RunAhead.RunSilently | re-runs the frames since the wrong guess inside a speculation; unlike run-ahead the state is kept: it is the real timeline {service}
 row

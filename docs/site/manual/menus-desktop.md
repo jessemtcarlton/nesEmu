@@ -109,6 +109,7 @@ file**, **Quality: Good**, **Quality: High**, **Quality: Best**, and **Record so
 | Speed | | submenu, below |
 | Run-ahead | | Off, 1 frame, 2 frames, 3 frames, 4 frames |
 | Rewind (hold Backspace) | | check item: rewind on or off. The caption names the bound key, or "(hotkey not bound)" |
+| Rewind settings | | submenu: **Speed** (1×, 2×, 4×, 8×), **History length** (30 s, 1 min, 2 min, 5 min, 10 min), a line with the memory the length takes for the running game, **Save states keep rewind history** (check item) and a line with what it adds to each state. See [Speed](speed.md#rewind) |
 | Sound | | Stereo, Mono (one speaker) |
 | Console revision | | NES only; submenu, below |
 | Vs. System DIP switches… | | NES only; greyed out unless a Vs. System game runs |

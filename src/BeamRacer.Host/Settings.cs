@@ -82,6 +82,12 @@ public sealed class Settings
     public InputMapSettings? InputMap { get; set; }
     /// <summary>Rewind (hold the rewind hotkey, Backspace by default) enabled.</summary>
     public bool RewindEnabled { get; set; } = true;
+    /// <summary>Rewind speed: snapshots stepped back per shown frame (1, 2, 4 or 8; NesCore.RewindBuffer.Speeds).</summary>
+    public int RewindSpeed { get; set; } = 1;
+    /// <summary>Rewind history length in seconds (30 to 600; NesCore.RewindBuffer.Lengths).</summary>
+    public int RewindSeconds { get; set; } = 30;
+    /// <summary>Save states also store the rewind history (NesCore.StateHistoryChunk), so a loaded state can rewind past its save point.</summary>
+    public bool RewindInStates { get; set; }
     /// <summary>Write an auto state ("Auto (on close)") when a game is closed, replaced or BeamRacer quits (NesCore.AutoStates).</summary>
     public bool AutoStateOnClose { get; set; } = true;
     /// <summary>Opening a game with an "on close" auto state: "ask", "always" (load it) or "never".</summary>

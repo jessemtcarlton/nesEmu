@@ -8,7 +8,7 @@ namespace BeamRacer.CrossPlatform;
 /// The main window's menus as data (<see cref="MenuNode"/>). System-specific items carry the families of
 /// <see cref="SystemScope"/>, so they show only while one of those systems runs, as in the Windows app's menus.
 /// </summary>
-static class AppMenus
+static partial class AppMenus
 {
     public static List<MenuNode> Build(AppCommands c)
     {
@@ -58,6 +58,7 @@ static class AppMenus
         emu.Items.Add(speed);
         emu.Items.Add(new MenuNode { Text = "Re_wind (hold the rewind key)", Checked = () => s.Settings.RewindEnabled,
             Click = () => c.Set(x => x.RewindEnabled = !x.RewindEnabled, (h, x) => h.RewindEnabled = x.RewindEnabled) });
+        emu.Items.Add(RewindMenu(c));
         emu.Items.Add(new MenuNode { Text = "Run 50 Hz games at 60 Hz", Checked = () => s.Settings.Pal60,
             Click = () => c.Set(x => x.Pal60 = !x.Pal60, (h, x) => h.Pal60 = x.Pal60) });
         emu.Items.Add(MenuNode.Separator());

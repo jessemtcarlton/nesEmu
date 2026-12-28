@@ -49,7 +49,14 @@ look > Display settings…**). Changes show live; **Cancel** puts back what was 
 ### Controllers, buttons & hotkeys
 
 **Input > Controllers, buttons & hotkeys…**. Three tabs: **Players**, **Buttons**, **Hotkeys**. Fully described in
-[Controls](controls.md#the-controllers-dialog) and [Hotkeys](hotkeys.md).
+[Controls](controls.md#the-controllers-dialog) and [Hotkeys](hotkeys.md). The Hotkeys tab also sets what the shoulder
+buttons do on consoles without them ([Shoulder buttons](controls.md#shoulder-buttons-on-consoles-without-them)).
+
+### Rewind settings
+
+**Emulation > Rewind settings** (a submenu, not a dialog): **Speed** (1×, 2×, 4×, 8×), **History length** (30 s to
+10 min) with the memory it takes for the running game, and **Save states keep rewind history** with what it adds to each
+state. Android: ☰ > **Speed & audio**. See [Speed](speed.md#rewind).
 
 ### NTSC adjust
 
