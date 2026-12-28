@@ -33,7 +33,7 @@ from the author's own site (or an archive of it) and are never redistributed by 
 
 | Folder | What | Source URL | Licence |
 |---|---|---|---|
-| accuracycoin | AccuracyCoin (100thCoin), 147 tests on one NROM cart | <https://github.com/100thCoin/AccuracyCoin> | MIT |
+| accuracycoin | AccuracyCoin (100thCoin), 147 tests on one NROM cart | <https://github.com/100thCoin/AccuracyCoin>, pinned to commit `df7b38b` | MIT at that commit. From commit 8fcf360 (2026-12-24) on, the author's "MIT + NO CLAUDE" licence withholds every right from Anthropic and its AI systems, so later versions are not used here |
 | holy_mapperel | Holy Mapperel v0.02 (Damian Yerrick): 40 board-test ROMs for mappers 0, 1, 2, 3, 4, 7, 9, 10, 11, 28, 34, 66, 69, 78.3, 118, 180 | <https://github.com/pinobatch/holy-mapperel/releases/download/v0.02/holy-mapperel-bin-0.02.7z> | zlib (README.md "Legal") |
 | allpads | allpads v0.09 (Damian Yerrick): controller identification | <https://github.com/pinobatch/allpads-nes/releases/download/v0.09/allpads.nes> | zlib |
 | heemin_famicom_tests | saxtest, n163_rammirroringtest (Heemin) | <https://github.com/HeeminTV/Famicom-Tests> (raw files from `main`) | "Don't Be a Dick" Public License 1.1 (LICENSE.md, permissive) |
