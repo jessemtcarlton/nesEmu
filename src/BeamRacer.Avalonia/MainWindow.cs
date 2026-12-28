@@ -28,6 +28,8 @@ sealed class MainWindow : Window, IAppUi
     internal void TestTick() => Tick();
     readonly Menu _menu = new();
     readonly TextBlock _status = new() { Margin = new Avalonia.Thickness(8, 2), FontSize = 12 };
+    /// <summary>"● REC 1:23" while recording (magenta; amber once frames were dropped), as the Windows app's status bar.</summary>
+    readonly TextBlock _rec = new() { Margin = new Avalonia.Thickness(8, 2), FontSize = 12, IsVisible = false };
     readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(16) };
     readonly List<MenuNode> _menus;
     readonly string? _startupGame;
@@ -65,9 +67,13 @@ sealed class MainWindow : Window, IAppUi
         foreach (var n in _menus) _menu.Items.Add(MenuBuilder.Make(n, Running));
         var dock = new DockPanel();
         DockPanel.SetDock(_menu, Dock.Top);
-        DockPanel.SetDock(_status, Dock.Bottom);
+        var statusBar = new DockPanel();
+        DockPanel.SetDock(_rec, Dock.Right);
+        statusBar.Children.Add(_rec);
+        statusBar.Children.Add(_status);
+        DockPanel.SetDock(statusBar, Dock.Bottom);
         dock.Children.Add(_menu);
-        dock.Children.Add(_status);
+        dock.Children.Add(statusBar);
         // the music player shows instead of the picture while it runs (MusicPlayerPanel.cs)
         _music = new MusicPlayerPanel(session.Host, this, _commands.TogglePause) { IsVisible = false };
         var middle = new Panel();
@@ -121,6 +127,7 @@ sealed class MainWindow : Window, IAppUi
             _view.InvalidateVisual();
         }
         host.PumpAchievementNotifications();
+        UpdateRec(host);
         if (host.IsLoaded && host.Paused && _view.HudLive) _view.InvalidateVisual(); // counters and popups change while paused too
         long now = Environment.TickCount64;
         if (now >= _titleAt)
@@ -131,6 +138,20 @@ sealed class MainWindow : Window, IAppUi
                 : "BeamRacer (cross-platform preview)";
         }
     }
+
+    void UpdateRec(EmulatorHost host)
+    {
+        string t = host.VideoRecText();
+        if (t.Length == 0) { _rec.IsVisible = false; return; }
+        if (_rec.Text != t) _rec.Text = t;
+        bool dropped = host.Video?.DroppedFrames > 0;
+        _rec.Foreground = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.FromUInt32(dropped ? NesCore.Branding.Theme.Amber : NesCore.Branding.Theme.Magenta));
+        ToolTip.SetTip(_rec, "Recording to " + Path.GetFileName(host.VideoPath) + "." + (dropped ? " Frames were dropped: try a smaller size or Raw pixels." : ""));
+        _rec.IsVisible = true;
+    }
+
+    /// <summary>The selftest: the REC field's text ("" when hidden).</summary>
+    internal string RecText => _rec.IsVisible ? _rec.Text ?? "" : "";
 
     void OnKeyDown(object? sender, KeyEventArgs e)
     {
@@ -367,6 +388,16 @@ sealed class MainWindow : Window, IAppUi
     void MenuHint(string? text) => _status.Text = text ?? _statusText;
 
     public void Warn(string title, string text) => _ = Dialogs.Tell(this, title, text);
+
+    public void OpenFolder(string path) => _ = Launcher.LaunchDirectoryInfoAsync(new DirectoryInfo(path));
+
+    public async Task<string?> RenderMovie(NesCore.Movie movie, string path, string movieName)
+    {
+        var w = new VideoRenderWindow(_session.Host, movie, path, movieName, _session.Settings.Video.Clone(), _session.View);
+        await w.ShowDialog(this).ConfigureAwait(true);
+        Status(w.Result);
+        return w.Error;
+    }
 
     public Task<bool> Ask(string title, string text) => Dialogs.Ask(this, title, text, "Yes");
 

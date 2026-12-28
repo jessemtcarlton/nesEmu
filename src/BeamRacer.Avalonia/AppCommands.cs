@@ -46,6 +46,10 @@ interface IAppUi
     Task<bool> OpenUrl(string url);
     /// <summary>A file to write (null: cancelled), with a suggested name.</summary>
     Task<string?> PickSaveFile(string title, (string Name, string[] Patterns) type, string suggestedName);
+    /// <summary>Shows a folder in the file manager.</summary>
+    void OpenFolder(string path);
+    /// <summary>Renders <paramref name="movie"/> to <paramref name="path"/> with the progress window; the error, or null when written.</summary>
+    Task<string?> RenderMovie(NesCore.Movie movie, string path, string movieName);
 }
 
 /// <summary>
@@ -282,6 +286,7 @@ sealed partial class AppCommands(AppSession session, IAppUi ui)
             case >= Hotkey.Slot0 and <= Hotkey.Slot9: SelectSlot(h - Hotkey.Slot0); break;
             case Hotkey.Screenshot or Hotkey.ScreenshotFiltered: Screenshot(); break;
             case Hotkey.CloseGame: CloseGame(); break;
+            case Hotkey.RecordVideo: ToggleVideoHotkey(); break;
             case Hotkey.LoadAutoState: LoadAutoState(); break;
             case Hotkey.PlayMovieFromStart: PlayMovieFromStart(); break;
             case Hotkey.ToggleReadOnly: ui.Status(Host.ToggleReadOnly()); break;

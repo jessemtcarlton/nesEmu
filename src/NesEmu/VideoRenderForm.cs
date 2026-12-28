@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Globalization;
 using NesCore;
 using NesCore.Display;
 using NesCore.Video;
@@ -35,8 +34,8 @@ sealed class VideoRenderForm : Form
         MinimizeBox = MaximizeBox = false;
         ShowInTaskbar = false;
         Padding = new Padding(10);
-        _text.Text = $"{movieName}: {movie.Length} frames ({VideoTiming.Clock(movie.Seconds)}) to {Path.GetFileName(path)}";
-        Tips.Of(this).SetToolTip(_cancel, "Stop rendering; the unfinished file is deleted.");
+        _text.Text = EmulatorHost.RenderHeadText(movieName, movie, path);
+        Tips.Of(this).SetToolTip(_cancel, EmulatorHost.RenderCancelTip);
         Controls.Add(_bar);
         Controls.Add(_text);
         Controls.Add(_cancel);
@@ -57,16 +56,10 @@ sealed class VideoRenderForm : Form
 
     void Work(EmulatorHost host, Movie movie, string path, string movieName, VideoOptions options, DisplayOptions display)
     {
-        string result;
-        try
-        {
-            host.RenderMovie(movie, path, options, display, (f, n) => { _done = f; _total = n; }, _cts.Token);
-            result = string.Create(CultureInfo.InvariantCulture, $"Movie rendered: {path} ({movie.Length} frames in {_sw.Elapsed.TotalSeconds:0.0} s)");
-        }
-        catch (OperationCanceledException) { Error = "cancelled"; result = "Movie render cancelled (the partial file was deleted)"; }
-        catch (Exception ex) when (ex is IOException or InvalidDataException or InvalidOperationException or NotSupportedException or UnauthorizedAccessException or ArgumentException)
-        { Error = ex.Message; result = "Movie render failed: " + ex.Message + (ex is InvalidDataException ? "" : $" ({movieName})"); }
-        Result = result;
+        Exception? error = null;
+        try { host.RenderMovie(movie, path, options, display, (f, n) => { _done = f; _total = n; }, _cts.Token); }
+        catch (Exception ex) when (EmulatorHost.IsRenderError(ex)) { error = ex; Error = ex is OperationCanceledException ? "cancelled" : ex.Message; }
+        Result = EmulatorHost.RenderResultText(error, path, movieName, movie.Length, _sw.Elapsed.TotalSeconds);
         _finished = true;
         try { BeginInvoke(Close); } catch (InvalidOperationException) { } // the window is already gone
     }
@@ -76,8 +69,7 @@ sealed class VideoRenderForm : Form
         int n = _total, f = _done;
         if (n <= 0) return;
         _bar.Value = (int)Math.Clamp(f * 1000L / n, 0, 1000);
-        double fps = f / Math.Max(0.001, _sw.Elapsed.TotalSeconds);
-        _text.Text = string.Create(CultureInfo.InvariantCulture, $"Frame {f} of {n} ({f * 100.0 / n:0}%), {fps:0} frames a second; about {VideoTiming.Clock((n - f) / Math.Max(1, fps))} left");
+        _text.Text = EmulatorHost.RenderProgressText(f, n, _sw.Elapsed.TotalSeconds);
     }
 
     protected override void Dispose(bool disposing)

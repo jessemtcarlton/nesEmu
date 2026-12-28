@@ -6,7 +6,7 @@ namespace BeamRacer.CrossPlatform;
 /// <summary>
 /// The emulation host's view of the machine in the cross-platform app (<see cref="IHostPlatform"/>): keys as the window saw
 /// them (<see cref="KeyState"/>, with the pointer's place for mouse tilt), SDL controllers (<see cref="SdlPads"/>) and sound
-/// (<see cref="SdlAudio"/>). No webcam, video encoder or compositor clock yet (docs/AVALONIA.md, parity checklist).
+/// (<see cref="SdlAudio"/>), and on Windows Media Foundation's video encoder. No webcam or compositor clock yet (docs/AVALONIA.md, parity checklist).
 /// </summary>
 sealed class AvaloniaPlatform : IHostPlatform, IDisposable
 {
@@ -29,7 +29,9 @@ sealed class AvaloniaPlatform : IHostPlatform, IDisposable
     public IPositionalKeys PositionalKeys => KeyBoard;
     public IHostAudio OpenAudio(int preferredRate) => _audio != null ? _audio(preferredRate) : new SdlAudio(preferredRate);
     public IHostCamera CreateCamera(int width, int height) => new NoCamera();
-    public IVideoSink CreateVideoWriter(string path) => throw new NotSupportedException("Video recording is not in the cross-platform app yet.");
+    public IVideoSink CreateVideoWriter(string path) => OperatingSystem.IsWindows()
+        ? new NesEmu.Video.MfVideoWriter(path) // Media Foundation's H.264 / AAC encoders, shared with the Windows app
+        : throw new NotSupportedException("This app has no video encoder on Linux or macOS yet; video recording works on Windows.");
     public bool CompositorRefresh(out double hz) { hz = 0; return false; }
 
     public void Dispose() => Controllers.Dispose();

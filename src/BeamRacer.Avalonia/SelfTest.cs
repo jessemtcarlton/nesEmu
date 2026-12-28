@@ -70,6 +70,7 @@ static partial class SelfTest
         Windows(session, commands, ui, rom, outDir);
         host.SpeedPercent = 0; // as fast as it goes
         foreach (var game in new[] { rom }.Concat(also)) RunGame(session, commands, ui, menus, capture, game, outDir);
+        if (commands.OpenGame(rom)) VideoChecks(session, commands, ui, menus, outDir); // SelfTest.Video.cs
         if (commands.OpenGame(rom)) MusicChecks(session, commands, rom, outDir); // SelfTest.Music.cs
         Check(_heard > 0, $"sound not silent in {_heard} of {also.Count + 1} games (a silent NES test ROM counts when its APU tone is heard)");
         Console.WriteLine(_fail == 0 ? $"selftest ok: out={Path.GetFullPath(outDir)}" : $"selftest: {_fail} failure(s)");
@@ -435,6 +436,11 @@ static partial class SelfTest
         public List<string> Opened { get; } = [];
         public Task<bool> OpenUrl(string url) { Opened.Add(url); return Task.FromResult(true); }
         public Task<string?> PickSaveFile(string title, (string Name, string[] Patterns) type, string suggestedName) => Task.FromResult(Files.Count > 0 ? Files.Dequeue() : null);
+        public List<string> Folders { get; } = [];
+        public void OpenFolder(string path) => Folders.Add(path);
+        /// <summary>Render movie to video: the real progress window, shown headless; its result goes to the status line.</summary>
+        public Func<NesCore.Movie, string, string, Task<string?>>? Render { get; set; }
+        public Task<string?> RenderMovie(NesCore.Movie movie, string path, string movieName) => Render?.Invoke(movie, path, movieName) ?? Task.FromResult<string?>("no renderer");
     }
 
     /// <summary>The sound device with a tap: the loudest sample queued since <see cref="Reset"/>.</summary>

@@ -91,7 +91,7 @@ counters and the input display, with their hotkeys), Input > Port 1 / Port 2 / E
 Master System Light Phaser and the Arkanoid paddle follow the mouse), Auto-select devices and Turbo rate, Input > Controllers,
 buttons & hotkeys (the Players, Buttons and Hotkeys tabs as in the Windows app; no computer keyboard tab), Emulation > Sound,
 View > TV frame, View > Renderer (the GPU shaders through Skia, a preview, or the CPU filters), File > Movie (no TAS editor or
-.bk2 export), Tools > RetroAchievements (popups in the game window), Tools > Cheats (NES: the code list, a pasted list, a
+.bk2 export), File > Record video and Render movie to video (Windows only in this app), Tools > RetroAchievements (popups in the game window), Tools > Cheats (NES: the code list, a pasted list, a
 `.cht` file and the cheat database) and Tools > RAM search, the Debug menu's Memory viewer, Pattern tables & sprites and
 Nametable (background) viewer (no debugger, code/data logger or audio viewer yet), the music player (GBS, VGM, SPC, SID,
 HES, KSS, SAP, GSF and playlists; no NSF player view yet), Netplay, the Atari computers' model, video and OS choices,

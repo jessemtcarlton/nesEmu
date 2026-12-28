@@ -43,6 +43,8 @@ static partial class AppMenus
         file.Items.Add(new MenuNode { Text = "Screens_hot", Click = c.Screenshot, Enabled = Loaded, Shortcut = () => Key(Hotkey.Screenshot) });
         file.Items.Add(MovieMenu(c));
         file.Items.Add(MenuNode.Separator());
+        VideoItems(c, file); // AppMenus.Video.cs
+        file.Items.Add(MenuNode.Separator());
         file.Items.Add(new MenuNode { Text = "E_xit", Click = c.Ui.Exit });
 
         var emu = new MenuNode { Text = "_Emulation" };
