@@ -44,6 +44,9 @@ public sealed class ControllersForm : Form
     readonly ToolTip _kbTip = Tips.Track(new ToolTip());
     const int ShownRows = 14; // the most actions one console reads (the Virtual Boy)
     readonly ComboBox _console = Combo(304, 10, 190);
+    // hotkeys tab: what the shoulder buttons do on consoles without such buttons (InputMap.UpperShoulders / LowerShoulders)
+    readonly ComboBox _upperRole = Combo(250, 2, 300), _lowerRole = Combo(250, 31, 300);
+    static readonly string[] RoleNames = ["Nothing", "Rewind (LB / LT) / fast-forward (RB / RT)", "Load state (LB / LT) / save state (RB / RT)"];
     readonly Button[,] _bindBtn = new Button[ShownRows, 4];
     readonly Label[] _lights = new Label[ShownRows];
     readonly Label[] _rowNames = new Label[ShownRows];
@@ -397,9 +400,16 @@ public sealed class ControllersForm : Form
     {
         var page = new TabPage("Hotkeys");
         var panel = new Panel { Left = 4, Top = 4, Width = 788, Height = 652, AutoScroll = true };
+        panel.Controls.Add(new Label { Text = "LB / RB on consoles without them", Left = 6, Top = 7, Width = 240 });
+        panel.Controls.Add(new Label { Text = "LT / RT on consoles without them", Left = 6, Top = 36, Width = 240 });
+        foreach (var c in new[] { _upperRole, _lowerRole }) { c.Items.AddRange(RoleNames); panel.Controls.Add(c); }
+        _kbTip.SetToolTip(_upperRole, "What LB / RB do where the game's pad has no such button. A hotkey or game button on them wins.");
+        _kbTip.SetToolTip(_lowerRole, "What LT / RT do where the game's pad has no such button. A hotkey or game button on them wins.");
+        _upperRole.SelectedIndexChanged += (_, _) => { if (!_loading && _upperRole.SelectedIndex >= 0) { _map.UpperShoulders = (ShoulderRole)_upperRole.SelectedIndex; Changed(); } };
+        _lowerRole.SelectedIndexChanged += (_, _) => { if (!_loading && _lowerRole.SelectedIndex >= 0) { _map.LowerShoulders = (ShoulderRole)_lowerRole.SelectedIndex; Changed(); } };
         for (int h = 0; h < InputMap.HotkeyCount; h++)
         {
-            int y = 2 + h * 29;
+            int y = 66 + h * 29;
             panel.Controls.Add(new Label { Text = InputMap.HotkeyName((Hotkey)h), Left = 6, Top = y + 5, Width = 240 });
             for (int s = 0; s < 2; s++)
             {
@@ -444,6 +454,8 @@ public sealed class ControllersForm : Form
         for (int p = 0; p < 4; p++) _kb[p].SelectedIndex = Math.Clamp(_map.Player[p].Keyboard, 0, 2);
         _background.Checked = _map.BackgroundControllers;
         _playerLights.Checked = _map.PlayerLights;
+        _upperRole.SelectedIndex = (int)_map.UpperShoulders;
+        _lowerRole.SelectedIndex = (int)_map.LowerShoulders;
         _threshold.Value = Math.Clamp((decimal)Math.Round(_map.StickThreshold / 327.67), _threshold.Minimum, _threshold.Maximum);
         _loading = false;
         RebuildDeviceCombos();

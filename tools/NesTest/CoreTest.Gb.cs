@@ -42,6 +42,7 @@ static partial class CoreTest
             GbDeterminism(make, sys);
             StateFileMutations(make, sys, 40);
             GbRewind(make, sys);
+            RewindMemoryCap(make, sys); // CoreTest.RewindHistory.cs
             GbRunAhead(make, sys);
             GbNetplay(make, sys);
             GbMovies(make, sys);
@@ -83,6 +84,9 @@ static partial class CoreTest
         int went = before - rw.Count;
         int fps = (int)Math.Round(core.FrameRate); // 50 on a PAL console
         Check(sec && Math.Abs(went - fps) <= 1 && core.StateHash() == hash[200 - went], $"{sys}: rewind 1 second = {went} frames");
+        bool fast = rw.StepBack(core, false, RewindBuffer.StepsPerFrame(8, false)) && core.StateHash() == hash[200 - went - 8];
+        Check(fast, $"{sys}: rewind at 8x: one shown frame goes back 8 frames");
+        StateHistory(make, sys); // CoreTest.RewindHistory.cs
     }
 
     static void GbRunAhead(Func<IConsoleCore?> make, string sys)

@@ -6,7 +6,7 @@ What BeamRacer adds to the consoles it emulates. The emulation itself aims to ma
 
 ## Every system
 
-- **Rewind.** Hold a key to step back through up to 30 s of play, with the original pictures (src/NesCore/Rewind.cs). Every system.
+- **Rewind.** Hold a key to step back through 30 s to 10 minutes of play at 1x to 8x, with the original pictures; save states can keep the history (src/NesCore/Rewind.cs). Every system.
 - **Run-ahead.** Runs frames ahead and shows the future one, removing the game's own input lag (Systems.RunAhead). Every system.
 - **Rollback netplay.** 2-5 players (5 on the PC Engine) over UDP with GGPO-style rollback, game matching by content and a session speed for everyone (NetplaySession).
 - **Save states that survive updates.** States carry their field layout and load in later builds; a damaged or mismatched state is refused and the running game is left untouched.

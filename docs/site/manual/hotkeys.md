@@ -187,6 +187,7 @@ Also on Android:
 - Touch: the ◀◀ rewind and fast-forward buttons (hold, or slide up to lock).
 
 Because L1 and R1 are the rewind and fast-forward hotkeys, the Super NES and GBA L / R buttons default to the L2 / R2
-triggers.
+triggers. On consoles without L / R, L2 / R2 rewind and fast-forward too, or save and load a state: see
+[Shoulder buttons](controls.md#shoulder-buttons-on-consoles-without-them).
 
 Next: [Saves and states](saves-and-states.md)

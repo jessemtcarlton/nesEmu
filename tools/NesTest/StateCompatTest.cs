@@ -118,7 +118,11 @@ static partial class StateCompatTest
         foreach (var f in files)
         {
             var x = New(37);
-            string? err = Error(() => x.LoadState(File.ReadAllBytes(f)));
+            // an old state has no rewind-history section: the host's split hands the whole file to the core (NesCore.StateHistoryChunk)
+            var whole = File.ReadAllBytes(f);
+            StateHistoryChunk.Split(whole, out var split, out var hist, out int ver);
+            Check("state of build " + Path.GetFileNameWithoutExtension(f) + ": no history section", ReferenceEquals(split, whole) && hist == null && ver == 0);
+            string? err = Error(() => x.LoadState(split));
             if (err != null) { Check("state of build " + Path.GetFileNameWithoutExtension(f), false, err); continue; }
             int c = Count(x);
             for (int i = 0; i < 60; i++) x.RunFrame();

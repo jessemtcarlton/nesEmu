@@ -130,11 +130,15 @@ hidden, you choose which of the two drives a player.
 
 ### Hotkeys
 
-![The Hotkeys tab: every hotkey with two key slots, controller combinations and the reset button](../img/manual/controllers-hotkeys.png)
+![The Hotkeys tab: the shoulder buttons' roles on consoles without them, every hotkey with two key slots, controller combinations and the reset button](../img/manual/controllers-hotkeys.png)
 
 Every hotkey with its bindings. "Keys may use Ctrl / Alt / Shift. Controller hotkeys may be a combination: hold the first
 button, press the second (e.g. Back + RB)." Mouse buttons can be bound too. "Held hotkeys act while held; the others fire
 on press." **Reset hotkeys to defaults**. The full list is in [Hotkeys](hotkeys.md).
+
+Above the hotkeys, two lists set what the shoulder buttons do on consoles whose pad has none: **LB / RB on consoles without
+them** and **LT / RT on consoles without them**, each Nothing, Rewind (LB / LT) / fast-forward (RB / RT) or Load state (LB /
+LT) / save state (RB / RT). See [Shoulder buttons](#shoulder-buttons-on-consoles-without-them).
 
 ## PlayStation controllers
 
@@ -264,6 +268,29 @@ On-screen controls cover the picture's sides. They change with the system:
 "L and R are on the triggers (L2 / R2): L1 / R1 are the rewind and fast-forward hotkeys. Rebind them here, or change the
 hotkeys."
 
+### Shoulder buttons on consoles without them
+
+The NES, Game Boy, Sega 8-bit consoles, Pokémon Mini and the other consoles whose pad has no L / R leave a controller's
+shoulder buttons free. Each pair can do one of three things there, set separately for L1 / R1 (LB / RB) and L2 / R2 (LT /
+RT, the triggers):
+
+| Choice | Left button | Right button |
+|---|---|---|
+| Nothing | | |
+| Rewind / fast-forward | rewind (hold) | fast-forward (hold) |
+| Load / save state | load state | save state |
+
+- Defaults: L2 / R2 rewind / fast-forward; L1 / R1 nothing (on Android L1 / R1 already are the rewind / fast-forward
+  hotkeys).
+- A button keeps its own binding where it has one: a button the running console reads (the NES's turbo B on RB on the
+  desktop, the Super NES's and GBA's L / R, the Mega Drive's X / Z, the PC Engine's V / VI) or a hotkey. So the roles never
+  take a button away from a game.
+- Save and load use the current state slot. A trigger that sends both a button and an axis saves or loads once per press.
+- Desktop: **Input > Controllers, buttons & hotkeys > Hotkeys**, the two lists at the top ("LB / RB on consoles without
+  them", "LT / RT on consoles without them"). Cross-platform app: **Emulation > Rewind settings**. Android: ☰ > Input >
+  **Controllers / remap…** > **Hotkeys**, "L1 / R1 on consoles without L / R buttons" and "L2 / R2 (triggers) on consoles
+  without L / R buttons".
+
 ### Android controller setup
 
 ☰ > Input > **Controllers / remap…**. Tabs:
@@ -279,7 +306,8 @@ hotkeys."
   PC Engine). "Tap a
   binding (or +), then press the input. ✕ clears a row." **Analog dead zone (sticks and triggers)**. A "Conflicts (both
   happen)" list shows clashes.
-- **Hotkeys**: see [Hotkeys](hotkeys.md#android). "Hotkeys work from every controller and keyboard."
+- **Hotkeys**: see [Hotkeys](hotkeys.md#android). "Hotkeys work from every controller and keyboard." At the top, the
+  shoulder buttons' roles on consoles without L / R (see [Shoulder buttons](#shoulder-buttons-on-consoles-without-them)).
 
 A mouse on Android aims a Zapper ("the mouse aims at the pointer on the game picture and the left button fires") and moves
 an Arkanoid paddle.

@@ -74,7 +74,8 @@ static class AndroidInputTest
 
         // ---- defaults == old behaviour (pad keys, keyboard keys, stick / hat)
         {
-            var r = new InputRouter(new InputSettings());
+            // the old resolver had no shoulder roles: L2 / R2 did nothing on the NES (their new default is checked in Shoulders)
+            var r = new InputRouter(new InputSettings { LowerShoulders = ShoulderRole.None });
             var pad = r.Device("p5", "descA", "Pad A", DevKind.Pad);
             var kb = r.Device("k1", "kbd", "Keyboard", DevKind.Keyboard);
             int bad = 0, badKb = 0;
@@ -129,7 +130,9 @@ static class AndroidInputTest
                     }
                     for (int i = 0; i < 13; i++) if (maps[p][i] != 0 || rnd.Next(2) == 0) st.D[$"map{p}_{i}"] = maps[p][i];
                 }
-                var r = new InputRouter(InputSettings.Load(st));
+                var ls = InputSettings.Load(st);
+                ls.LowerShoulders = ShoulderRole.None; // compared with the old resolver, which had no shoulder roles
+                var r = new InputRouter(ls);
                 var p1 = r.Device("p1", "d1", "one", DevKind.Pad);
                 var p2 = r.Device("p2", "d2", "two", DevKind.Pad);
                 r.Input(p1, InputRef.Key(AKey.ButtonC + 50), true); r.Input(p1, InputRef.Key(AKey.ButtonC + 50), false); // claim P1
@@ -477,6 +480,68 @@ static class AndroidInputTest
         }
         r.System = NesCore.Systems.ConsoleSystem.Nes;
         Check("NES: L2 is turbo A again", Press(InputRef.Key(AKey.L2)) == 0 && s.Conflicts(2).Count == 0, string.Join("; ", s.Conflicts(2)));
+        fail += Shoulders();
+        return fail;
+    }
+
+    /// <summary>The shoulder roles (InputSettings.UpperShoulders / LowerShoulders, InputRouter.ShoulderOf): L2 / R2 and the
+    /// triggers rewind / fast-forward by default on a console without L / R; the Super NES keeps them as its L / R; L1 / R1 stay
+    /// the rewind / fast-forward hotkeys; save / load fires once per press even when a trigger sends a key and an axis; the roles
+    /// are saved.</summary>
+    static int Shoulders()
+    {
+        int fail = 0;
+        void Check(string name, bool ok, string extra = "") { Console.WriteLine($"{(ok ? "ok  " : "FAIL")} {name} {extra}"); if (!ok) fail++; }
+        var s = new InputSettings();
+        var r = new InputRouter(s) { System = NesCore.Systems.ConsoleSystem.Nes };
+        var pad = r.Device("sp", "shoulderpad", "Pad", DevKind.Pad);
+        (bool Rw, bool Ff, int P1) Hold(InputRef x)
+        {
+            r.Input(pad, x, true);
+            var o = r.Output;
+            r.Input(pad, x, false);
+            return (o.Rewind, o.FastForward, o.P1);
+        }
+        bool L2Bound = r.Input(pad, InputRef.Key(AKey.L2), true); r.Input(pad, InputRef.Key(AKey.L2), false);
+        Check("NES: L2 rewinds, R2 fast-forwards (and the platform does not get them)", Hold(InputRef.Key(AKey.L2)) == (true, false, 0) && Hold(InputRef.Key(AKey.R2)) == (false, true, 0) && L2Bound);
+        Check("NES: the triggers' axes too", Hold(InputRef.Axis(AKey.LTrigger, 1)).Rw && Hold(InputRef.Axis(AKey.RTrigger, 1)).Ff && Hold(InputRef.Axis(AKey.Gas, 1)).Ff);
+        Check("NES: L1 / R1 stay the rewind / fast-forward hotkeys", Hold(InputRef.Key(AKey.L1)).Rw && Hold(InputRef.Key(AKey.R1)).Ff);
+        r.System = NesCore.Systems.ConsoleSystem.SuperNes;
+        var sn = Hold(InputRef.Key(AKey.L2));
+        Check("Super NES: L2 is its L, no rewind", !sn.Rw && sn.P1 == 1 << 10, $"(P1 {sn.P1:X})");
+        r.System = NesCore.Systems.ConsoleSystem.MegaDrive;
+        Check("Mega Drive: L2 is its X, no rewind", !Hold(InputRef.Key(AKey.L2)).Rw);
+        r.System = NesCore.Systems.ConsoleSystem.GameBoy;
+        s.LowerShoulders = ShoulderRole.SaveLoadState;
+        var fired = new List<HotkeyAction>();
+        r.HotkeyPressed = fired.Add;
+        r.Input(pad, InputRef.Key(AKey.R2), true); r.Axis(pad, AKey.RTrigger, 1f); r.Axis(pad, AKey.RTrigger, 0f); r.Input(pad, InputRef.Key(AKey.R2), false);
+        Check("save / load: R2 with its axis saves once", fired.SequenceEqual([HotkeyAction.SaveState]), string.Join(",", fired));
+        fired.Clear();
+        Hold(InputRef.Key(AKey.L2));
+        Check("save / load: L2 loads, and holds nothing", fired.SequenceEqual([HotkeyAction.LoadState]) && !Hold(InputRef.Key(AKey.L2)).Rw);
+        fired.Clear();
+        s.LowerShoulders = ShoulderRole.None;
+        s.UpperShoulders = ShoulderRole.SaveLoadState;
+        Hold(InputRef.Key(AKey.L1)); Hold(InputRef.Key(AKey.L2));
+        Check("L1 / R1 save / load: the L1 hotkey wins; L2 does nothing", fired.Count == 0 && Hold(InputRef.Key(AKey.L1)).Rw && !Hold(InputRef.Key(AKey.L2)).Rw);
+        s.Hot[(int)HotkeyAction.Rewind].Clear();
+        Hold(InputRef.Key(AKey.L1));
+        Check("L1 / R1 save / load once the L1 hotkey is unbound: L1 loads", fired.SequenceEqual([HotkeyAction.LoadState]));
+        r.HotkeyPressed = null;
+        r.Monitoring = true;
+        s.LowerShoulders = ShoulderRole.RewindFastForward;
+        Check("the setup screen (monitoring): no rewind from a shoulder", !Hold(InputRef.Key(AKey.L2)).Rw);
+        r.Monitoring = false;
+        var st = new Store();
+        s.UpperShoulders = ShoulderRole.RewindFastForward; s.LowerShoulders = ShoulderRole.SaveLoadState;
+        s.SaveAll(st);
+        var back = InputSettings.Load(st);
+        Check("roles saved and loaded", back.UpperShoulders == ShoulderRole.RewindFastForward && back.LowerShoulders == ShoulderRole.SaveLoadState);
+        var fresh = InputSettings.Load(new Store());
+        st.D["shoulder_lower"] = "garbage";
+        Check("no saved roles: L1 / R1 nothing, L2 / R2 rewind / fast-forward; junk keeps the default", fresh.UpperShoulders == ShoulderRole.None
+            && fresh.LowerShoulders == ShoulderRole.RewindFastForward && InputSettings.Load(st).LowerShoulders == ShoulderRole.RewindFastForward);
         return fail;
     }
 }

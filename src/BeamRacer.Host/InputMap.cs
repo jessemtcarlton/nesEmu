@@ -285,6 +285,10 @@ public sealed class InputMap
     public bool BackgroundControllers;
     /// <summary>PlayStation controllers' light bar (and DualSense player lights) show the player they drive.</summary>
     public bool PlayerLights = true;
+    /// <summary>What LB / RB do on a console whose pad has no button on them (<see cref="ShoulderRole"/>; off by default: LB / RB are often the turbo or the L / R rows).</summary>
+    public ShoulderRole UpperShoulders = ShoulderRole.None;
+    /// <summary>What LT / RT do on a console whose pad has no button on them: rewind / fast-forward by default.</summary>
+    public ShoulderRole LowerShoulders = ShoulderRole.RewindFastForward;
 
     public static bool IsHeld(Hotkey h) => h is Hotkey.FastForward or Hotkey.Rewind or Hotkey.VsCoin1 or Hotkey.VsCoin2 or Hotkey.VsService or Hotkey.Microphone
         or Hotkey.PokemonMiniShake;
@@ -528,7 +532,7 @@ public sealed class InputMap
 
     public InputMap Clone()
     {
-        var m = new InputMap { StickThreshold = StickThreshold, BackgroundControllers = BackgroundControllers, PlayerLights = PlayerLights };
+        var m = new InputMap { StickThreshold = StickThreshold, BackgroundControllers = BackgroundControllers, PlayerLights = PlayerLights, UpperShoulders = UpperShoulders, LowerShoulders = LowerShoulders };
         for (int p = 0; p < Players; p++) m.Player[p] = Player[p].Clone();
         for (int k = 0; k < Profiles; k++) Array.Copy(Keyboard[k], m.Keyboard[k], Keyboard[k].Length);
         Array.Copy(Hotkeys, m.Hotkeys, Hotkeys.Length);
@@ -571,7 +575,7 @@ public sealed class InputMap
 
     public InputMapSettings ToSettings()
     {
-        var s = new InputMapSettings { StickThreshold = StickThreshold, BackgroundControllers = BackgroundControllers, PlayerLights = PlayerLights };
+        var s = new InputMapSettings { StickThreshold = StickThreshold, BackgroundControllers = BackgroundControllers, PlayerLights = PlayerLights, UpperShoulders = UpperShoulders.ToString(), LowerShoulders = LowerShoulders.ToString() };
         foreach (var p in Player)
             s.Players.Add(new PlayerSettings { Keyboard = p.Keyboard, Controller = p.Controller, ControllerName = p.ControllerName, Pad = Save<NesButton>(p.Pad) });
         foreach (var k in Keyboard) s.Keyboards.Add(Save<NesButton>(k));
@@ -587,6 +591,8 @@ public sealed class InputMap
         m.StickThreshold = Math.Clamp(s.StickThreshold, 1000, 32000);
         m.BackgroundControllers = s.BackgroundControllers;
         m.PlayerLights = s.PlayerLights;
+        if (Enum.TryParse<ShoulderRole>(s.UpperShoulders, true, out var up) && Enum.IsDefined(up)) m.UpperShoulders = up;
+        if (Enum.TryParse<ShoulderRole>(s.LowerShoulders, true, out var low) && Enum.IsDefined(low)) m.LowerShoulders = low;
         if (s.Players != null)
             for (int p = 0; p < Players && p < s.Players.Count; p++)
             {
@@ -635,6 +641,10 @@ public sealed class InputMapSettings
     public bool BackgroundControllers { get; set; }
     /// <summary>PlayStation light bars show the player colour (absent in older files: on).</summary>
     public bool PlayerLights { get; set; } = true;
+    /// <summary>LB / RB on consoles without such buttons (<see cref="ShoulderRole"/> name; absent in older files: None).</summary>
+    public string UpperShoulders { get; set; } = nameof(ShoulderRole.None);
+    /// <summary>LT / RT on consoles without such buttons (absent in older files: rewind / fast-forward).</summary>
+    public string LowerShoulders { get; set; } = nameof(ShoulderRole.RewindFastForward);
 }
 
 public sealed class PlayerSettings
@@ -918,13 +928,63 @@ public sealed class InputResolver
         return -1;
     }
 
+    /// <summary>The controller elements that rewind, fast-forward, save or load a state on one console through the shoulder
+    /// roles (<see cref="InputMap.UpperShoulders"/>, <see cref="InputMap.LowerShoulders"/>): bit = <see cref="PadElem"/>.</summary>
+    public readonly record struct ShoulderMasks(ulong Rewind, ulong FastForward, ulong Save, ulong Load);
+
+    sealed record ShoulderCache(ConsoleSystem System, ShoulderMasks Masks);
+    volatile ShoulderCache? _shoulders;
+
+    /// <summary>
+    /// The shoulder roles on <paramref name="system"/>: LB / RB and LT / RT get their pair's role (left: rewind or load state,
+    /// right: fast-forward or save state) only where they are free, that is bound to no button the console reads for any player
+    /// and to no hotkey. So the NES's turbo B on RB keeps RB, and the Super NES's L / R keep LB / LT and RB / RT.
+    /// </summary>
+    public ShoulderMasks Shoulders(ConsoleSystem system)
+    {
+        var c = _shoulders;
+        if (c != null && c.System == system) return c.Masks;
+        int use = UseOf(system), nb = _buttons;
+        bool Free(int e)
+        {
+            for (int p = 0; p < InputMap.Players; p++)
+            {
+                if (!_hasPad[p]) continue;
+                for (int b = 0; b < nb; b++)
+                    for (int s = 0; s < InputMap.Slots; s++)
+                        if ((use >> b & 1) != 0 && _pad[(p * nb + b) * InputMap.Slots + s] == e) return false;
+            }
+            foreach (var h in _hot) if (h.IsPad && (h.PadMask >> e & 1) != 0) return false;
+            return true;
+        }
+        ulong rw = 0, ff = 0, save = 0, load = 0;
+        void Role(ShoulderRole role, int left, int right)
+        {
+            ulong l = Free(left) ? 1UL << left : 0, r = Free(right) ? 1UL << right : 0;
+            if (role == ShoulderRole.RewindFastForward) { rw |= l; ff |= r; }
+            else if (role == ShoulderRole.SaveLoadState) { load |= l; save |= r; }
+        }
+        Role(Map.UpperShoulders, PadElem.LB, PadElem.RB);
+        Role(Map.LowerShoulders, PadElem.LT, PadElem.RT);
+        var m = new ShoulderMasks(rw, ff, save, load);
+        _shoulders = new ShoulderCache(system, m);
+        return m;
+    }
+
+    static int UseOf(ConsoleSystem system) => system switch
+    {
+        ConsoleSystem.SuperNes => SnesUse, ConsoleSystem.GameBoyAdvance => GbaUse, ConsoleSystem.MegaDrive => MdUse, ConsoleSystem.VirtualBoy => VbUse, ConsoleSystem.PcEngine => PceUse,
+        _ when Platforms.IsPlugin(system) && Platforms.Find(system) is { } p => p.FourFaceButtons ? SnesUse : GbaUse,
+        _ => NesUse,
+    };
+
     /// <summary>True if any triggered hotkey has a controller binding (the UI polls controllers for them only then).</summary>
     public bool HasPadHotkeys
     {
         get
         {
             for (int h = 0; h < InputMap.HotkeyCount; h++) if (!InputMap.IsHeld((Hotkey)h) && _padHotMask[h] != 0) return true;
-            return false;
+            return Map.UpperShoulders == ShoulderRole.SaveLoadState || Map.LowerShoulders == ShoulderRole.SaveLoadState; // shoulder save / load (Shoulders)
         }
     }
 
