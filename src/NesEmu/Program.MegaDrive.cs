@@ -45,10 +45,43 @@ static partial class Program
             long now = host.FrameCounter;
             string r = host.FrameRewind();
             Check(r.Length == 0 && host.FrameCounter < now, $"frame rewind steps back ({now} -> {host.FrameCounter}: {r})");
+            TasCheck(form, host, shot, Check);
             Check(_selftestErrors.Count == 0, "no errors");
         }
         finally { form.TestAnswer = null; _selftestErrors = null; host.Paused = true; }
         Console.WriteLine($"selftest: Mega Drive pass {(fail == 0 ? "ok" : "FAILED")}");
         return fail == 0 ? 0 : 63;
+    }
+    /// <summary>The TAS editor on the Mega Drive: Tools offers it, the piano roll has the 6-button pad's twelve columns, the
+    /// shared demo (input, a marker, a branch, seeks) runs, playback and a seek back work, and closing ends the project.</summary>
+    static void TasCheck(MainForm form, EmulatorHost host, Action<Form, string> shot, Action<bool, string> check)
+    {
+        var ed = form.ShowTasEditor();
+        Pump(200);
+        check(host.Tas != null, "the TAS editor opens a Mega Drive project");
+        if (host.Tas == null) return;
+        string cols;
+        lock (host.EmuLock) cols = string.Join(" ", host.Tas.Layout.Groups[0].Columns.Select(c => c.Label));
+        check(cols == "U D L R A B C S X Y Z M", "TAS columns are the Mega Drive pad's (" + cols + ")");
+        string said = ed.Demo();
+        check(host.Tas.Frame == 180 && host.Tas.Movie.Branches.Count == 1 && host.Tas.Movie.Markers.Count == 1, "TAS demo: " + said);
+        Console.WriteLine("selftest: Mega Drive TAS editor: " + said);
+        host.TasSeek(60);
+        var t0 = System.Diagnostics.Stopwatch.StartNew();
+        while ((host.Tas.Seeking || host.Tas.Frame != 60) && t0.Elapsed.TotalSeconds < 10) Pump(20);
+        check(host.Tas.Frame == 60, $"TAS seek back to 60 (frame {host.Tas.Frame})");
+        host.Paused = false;
+        t0.Restart();
+        while (host.Tas.Frame < 120 && t0.Elapsed.TotalSeconds < 10) Pump(20);
+        host.Paused = true;
+        Pump(50);
+        check(host.Tas.Frame >= 120, $"TAS playback from 60 reached frame {host.Tas.Frame}");
+        ed.SafeRefresh();
+        Pump(100);
+        shot(ed, "md-tas-editor");
+        lock (host.EmuLock) host.Tas.Dirty = false; // no save prompt
+        ed.Close();
+        Pump(100);
+        check(host.Tas == null, "closing the TAS editor ends the project");
     }
 }

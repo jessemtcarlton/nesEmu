@@ -183,6 +183,7 @@ static partial class SelfTest
 
         LayersMenuCheck(host, menus, tag);
         if (!_toolsChecked && host.NesActive) ToolChecks(session, ui, menus, tag); // SelfTest.Tools.cs
+        if (!_tasOtherChecked && !host.NesActive && !host.MusicMode) TasOtherChecks(session, ui, menus, tag); // SelfTest.Tools.cs
 
         // Close game: back to no game, the menus show every system again
         commands.CloseGame();
