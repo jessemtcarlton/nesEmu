@@ -31,10 +31,10 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **Rumble not felt.** MBC5 rumble is exposed by the core but the apps do not use it. (`src/GbCore/GameBoy.cs`)
 - **DMG wave RAM starts at zero.** The power-on pattern of wave RAM is not modelled. (`src/GbCore/GbApu.cs`)
 - **Camera sensor registers simplified.** Gain, offset and Vref have no effect; the picture is written at the end of the capture. (`docs/cleanroom/GBSENSORS.md`)
-- **55 test ROM failures.** gbtest reports 55 failures that are not listed in the repository. (`commit 3ec274f`)
+- **33 test ROM failures.** gbtest fails blargg oam_bug 7-timing_effect and 32 Mealybug Tearoom pictures (18 DMG, 14 CGB), mostly a few pixels at the edge of a mid-line write's effect; the window cases (WX 0-6, WX or LCDC bit 5 changed mid-line) are not modelled. The list is in the core page. (`NesTest gbtest, branch gb-fixes, 2026-12-28`)
 - **Hidden-layer check false alarms (looked at).** Mikeneko Holmes no Kishidou (Game Boy) and Bakukyuu Renpatsu!! Super B-Daman: Gekitan! Rising Valkyrie!! (Game Boy Color) draw their pictures in the window and sprites and leave the BG at colour 0 for the first 30 s, so the check says layer-missing: BG; seen again on 2026-12-28 and put in the check's explained list (tools/NesTest/LayerCheck.cs, layercheck.md). (`docs/site/layercheck.md`)
-- **Sweep, Game Boy.** 0 fail, 2 unsupported, 1 flagged of 1051 (2026-12-27): [list](compat/gb.md).
-- **Sweep, Game Boy Color.** 0 fail, 6 unsupported, 4 flagged of 928 (2026-12-27): [list](compat/gb.md).
+- **Sweep, Game Boy.** 0 fail, 2 unsupported, 1 flagged of 1051 (2026-12-28): [list](compat/gb.md).
+- **Sweep, Game Boy Color.** 0 fail, 6 unsupported, 4 flagged of 928 (2026-12-28): [list](compat/gb.md).
 
 ## Super NES / Super Famicom
 
@@ -149,10 +149,10 @@ Every known gap, per platform, with where it is documented in the code or the cl
 
 - **CD-ROM²: one disc stops; System Card gaps.** With BeamRacer's own System Card, the Super CD-ROM² Taiken Soft Shuu maps its own bank at E000h, then copies 8 KB from E964h onward over its own interrupt vectors, and the next interrupt runs into nothing (why a real system does not is not yet known). CD_CONTNTS, EX_JOYREP, GRP_BIOS and the ADPCM streaming calls only return (logged: no document found gives their registers, and no disc of the set calls them); CD_SUBRD reports no subcode. The PSG driver's waves, envelopes, tuning and rates are BeamRacer's (NEC's manual gives no data), and the kanji font is the public-domain Shinonome font, so music and text differ from a real card's. Code a game calls in a real card's other banks is absent (Mugen Senshi Valis calls C950h in bank 1 and carries on). CD discs have no RetroAchievements hash, are not offered over netplay, and the libretro core does not open them. (`docs/site/data/compat/pcecd.json, docs/cleanroom/PCECD.md`)
 - **Line-based VDC.** Register changes made mid-line show from the next line; VRAM access timing is not modelled. (`src/PceCore/Vdc.cs`)
-- **Inferred timing and layouts.** The raster compare's timing past the display and the 384 KB card layout were inferred from games, not documents. (`docs/cleanroom/PCENGINE.md`)
-- **Games that stop.** After Burner II runs into data and executes BRK; Dungeon Explorer freezes with the current 384 KB layout (an older one ran it but broke others); the rest stop on a blank or still screen for reasons not yet found. (`NesTest compat sweep on branch pcengine`)
-- **Sweep, PC Engine / TurboGrafx-16.** 1 fail, 0 unsupported, 6 flagged of 297 (2026-12-28): [list](compat/pce.md).
-- **Sweep, PC Engine CD-ROM² / TurboGrafx-CD (built-in System Card).** 0 fail, 0 unsupported, 1 flagged of 24 (2026-12-27): [list](compat/pce.md).
+- **Inferred timing and layouts.** The raster compare's timing past the display, a VDC status read in the instruction that runs across the display's end, the one-instruction wait after an unmasking write to 1402h, the timer's wrap (7Fh) showing before its reload, and the 384 KB card layout were inferred from games, not documents (the layout is not settled: the documented two-chip layout gives the same pictures in all 67 384 KB cards over 60 s). (`docs/cleanroom/PCENGINE.md`)
+- **Games that stop.** Champions Forever Boxing's vertical blank handler (which lets interrupts in again) copies palettes from a list read through a pointer at 206Fh that is still 0, so the list comes from the VDC's ports and has no end; the handler then nests every frame and the screen stays black (how a console gets past it is not known). Energy reads Run on its title and comes back to the same title. Dungeon Explorer, Busou Keiji - Cyber Cross and Lode Runner - Lost Labyrinth (a vertical blank poll), After Burner II (an unmasking write) and Battle Royale (the timer at reload 0) run since 2026-12-28. (`NesTest compat sweep, branch pce-fixes (2026-12-28); NesTest pcetest --film --trace-frame`)
+- **Sweep, PC Engine / TurboGrafx-16.** 0 fail, 0 unsupported, 2 flagged of 297 (2026-12-28): [list](compat/pce.md).
+- **Sweep, PC Engine CD-ROM² / TurboGrafx-CD (built-in System Card).** 0 fail, 0 unsupported, 1 flagged of 24 (2026-12-28): [list](compat/pce.md).
 
 ## Commodore 64
 
