@@ -133,7 +133,7 @@ sealed class PatternGrid : Control
             case Keys.Home: _row = 0; Invalidate(); e.Handled = true; return;
             case Keys.End: _row = Rows - 1; Invalidate(); e.Handled = true; return;
             case Keys.Delete:
-                Set(_col == 0 ? Cell.Empty : Clear(Get(), _col));
+                Set(StudioEdit.Clear(Get(), _col));
                 e.Handled = true;
                 return;
         }
@@ -145,10 +145,9 @@ sealed class PatternGrid : Control
             int at = Piano.IndexOf(k, StringComparison.Ordinal), up = PianoHigh.IndexOf(k, StringComparison.Ordinal);
             int semis = at >= 0 ? at : up >= 0 ? 12 + up : -1;
             if (semis < 0) return;
-            int note = Octave * 12 + semis + 1;
-            if (note is < 1 or > 96) return;
-            var old = Get();
-            Set(old with { Note = (byte)note, Instrument = (short)Instrument });
+            byte note = StudioEdit.Note(Octave, semis);
+            if (note == 0) return;
+            Set(StudioEdit.WithNote(Get(), note, Instrument));
             e.Handled = true;
             return;
         }
@@ -156,25 +155,10 @@ sealed class PatternGrid : Control
             : e.KeyCode is >= Keys.NumPad0 and <= Keys.NumPad9 ? e.KeyCode - Keys.NumPad0
             : e.KeyCode is >= Keys.A and <= Keys.F ? 10 + (e.KeyCode - Keys.A) : -1;
         if (digit < 0) return;
-        var c = Get();
-        c = _col switch
-        {
-            1 => c with { Instrument = (short)((Math.Max(0, (int)c.Instrument) & 0xF) << 4 | digit) },
-            2 => c with { Volume = (sbyte)digit },
-            3 => c with { Effect = digit < 10 ? (char)('0' + digit) : (char)('A' + digit - 10) },
-            _ => c with { Param = (byte)(c.Param << 4 | digit) },
-        };
-        if (c.Instrument >= _song.Instruments.Count) c = c with { Instrument = (short)(_song.Instruments.Count - 1) };
+        var c = StudioEdit.Digit(Get(), _col, digit, _song.Instruments.Count);
         Set(c, advance: _col is 2 or 3);
         e.Handled = true;
     }
-
-    static Cell Clear(Cell c, int col) => col switch
-    {
-        1 => c with { Instrument = -1 },
-        2 => c with { Volume = -1 },
-        _ => c with { Effect = '\0', Param = 0 },
-    };
 
     Cell Get() => _song.Patterns[_pattern][_track, _row];
 

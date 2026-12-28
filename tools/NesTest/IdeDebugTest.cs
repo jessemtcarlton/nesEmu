@@ -1,4 +1,5 @@
 using NesCore;
+using NesCore.Inspect.Cpu;
 using NesCore.Inspect.Source;
 using NesEmu.DebugServer;
 using NesCore.Inspect.Strict;

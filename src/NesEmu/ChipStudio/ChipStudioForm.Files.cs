@@ -2,21 +2,14 @@ using MusicCore.Studio;
 using MusicCore.Studio.Export;
 using MusicCore.Studio.Midi;
 using NesCore.ChipStudio;
-using NesCore.Nsf;
 
 namespace NesEmu.ChipStudio;
 
 // The chip studio's menus: songs in and out, the exports, MIDI import, and adding and removing chips.
 sealed partial class ChipStudioForm
 {
-    /// <summary>The chips the studio offers, with the variants worth naming.</summary>
-    internal static readonly (ChipKind Kind, int Variant)[] Offered =
-    [
-        (ChipKind.Apu2A03, 0), (ChipKind.Apu2A03, (int)NsfChips.Vrc6), (ChipKind.Apu2A03, (int)NsfChips.Mmc5), (ChipKind.Apu2A03, (int)NsfChips.N163),
-        (ChipKind.Apu2A03, (int)NsfChips.Sunsoft5B), (ChipKind.Apu2A03, (int)NsfChips.Fds), (ChipKind.GbApu, 0), (ChipKind.Sn76489, 0),
-        (ChipKind.Ym2612, 0), (ChipKind.HuC6280, 0), (ChipKind.SDsp, 0), (ChipKind.Ay8910, 0), (ChipKind.Sid, 0), (ChipKind.Sid, 1),
-        (ChipKind.Pokey, 0), (ChipKind.Pokey, 2),
-    ];
+    /// <summary>The chips the studio offers, with the variants worth naming (MusicCore's list, the same as the Android studio's).</summary>
+    internal static (ChipKind Kind, int Variant)[] Offered => StudioEdit.Offered;
 
     MenuStrip BuildMenu()
     {
@@ -60,10 +53,8 @@ sealed partial class ChipStudioForm
 
     void AddChip(ChipKind kind, int variant)
     {
-        if (_song.Chips.Count >= Song.MaxChips) { _status.Text = $"A song holds {Song.MaxChips} chips at most."; return; }
         Stop();
-        _song.AddChip(kind, variant);
-        if (!_song.Instruments.Any(i => i.Kind == kind) && _song.Instruments.Count < Song.MaxInstruments) _song.Instruments.Add(Instrument.Default(kind));
+        if (!StudioEdit.AddChip(_song, kind, variant, out string? error)) { _status.Text = error; return; }
         Changed();
         _grid.Song = _song;
         ShowMixer();
@@ -127,11 +118,7 @@ sealed partial class ChipStudioForm
         return true;
     }
 
-    static string Safe(string name, string fallback)
-    {
-        var s = new string([.. name.Where(c => !Path.GetInvalidFileNameChars().Contains(c))]).Trim();
-        return s.Length > 0 ? s : fallback;
-    }
+    static string Safe(string name, string fallback) => StudioEdit.SafeName(name, fallback);
 
     void Export(string filter, string ext, Func<Song, byte[]> make)
     {
