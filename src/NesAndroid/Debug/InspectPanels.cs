@@ -40,6 +40,8 @@ public abstract class CorePanel : DebugPanel
 
     public override View View => Root;
 
+    public override bool AppliesTo(bool nes) => !nes;
+
     /// <summary>The core's interface: null shows "not on this system".</summary>
     public sealed override void Capture(Nes nes)
     {

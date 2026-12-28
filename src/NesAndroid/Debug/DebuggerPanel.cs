@@ -4,16 +4,35 @@ using Android.Graphics;
 using Android.Views;
 using NesCore;
 using System.Globalization;
+using Path = System.IO.Path;
 
 namespace NesAndroid.Debug;
 
 /// <summary>
-/// Owns the debugger shared by the debug screen: attached when the Debugger tab opens, detached when the screen is left
-/// unless breakpoints / watchpoints are armed. A stop is always continued on leaving so the game never stays frozen.
+/// Owns the NES debugger shared by the debug screen and strict mode: attached when the Debugger tab opens, detached when the screen
+/// is left unless breakpoints / watchpoints are armed or strict mode or the profiler holds it (<see cref="Hold"/>). A stop is
+/// always continued on leaving so the game never stays frozen.
 /// </summary>
 public static class DebugSession
 {
     static Debugger? _shared;
+    static int _holds; // strict mode and the profiler (EmuLock)
+
+    /// <summary>Attaches the debugger for strict mode or the profiler, which keep it attached until <see cref="Unhold"/>.</summary>
+    public static Debugger Hold(EmulatorHost host)
+    {
+        lock (host.EmuLock) { _holds++; return Acquire(host); }
+    }
+
+    /// <summary>Gives back a <see cref="Hold"/>; the debugger comes off when nothing else wants it.</summary>
+    public static void Unhold(EmulatorHost host)
+    {
+        lock (host.EmuLock)
+        {
+            if (_holds > 0) _holds--;
+            if (_holds == 0) Detach(host);
+        }
+    }
 
     public static Debugger Acquire(EmulatorHost host)
     {
@@ -36,18 +55,26 @@ public static class DebugSession
     {
         lock (host.EmuLock)
         {
-            var d = _shared;
-            if (d == null || host.Nes.Debugger != d) return;
-            if (d.Broken) d.Continue();
-            bool armed = d.Breakpoints.Any(b => b.Enabled) || d.Watchpoints.Any(w => w.Enabled) || d.BreakOnNmi || d.BreakOnIrq || d.BreakOnBrk;
-            if (!armed) host.Nes.DetachDebugger();
+            if (_shared is { Broken: true } d && host.Nes.Debugger == d) d.Continue();
+            Detach(host);
         }
+    }
+
+    /// <summary>Takes the debugger off unless something still wants it (EmuLock).</summary>
+    static void Detach(EmulatorHost host)
+    {
+        var d = _shared;
+        if (d == null || host.Nes.Debugger != d || _holds > 0) return;
+        bool armed = d.Breakpoints.Any(b => b.Enabled) || d.Watchpoints.Any(w => w.Enabled) || d.BreakOnNmi || d.BreakOnIrq || d.BreakOnBrk || d.Tracing;
+        if (!armed) host.Nes.DetachDebugger();
     }
 }
 
 /// <summary>
-/// Debugger tab: disassembly around PC with labels (current line highlighted, tap a line to toggle a breakpoint, drag to
-/// scroll), registers, stop reason and Run / Break / Step into / Step over / Step out / Frame buttons.
+/// Debugger tab on the NES: disassembly around PC with labels (current line highlighted, tap a line to toggle a breakpoint,
+/// long-press to run to it, drag to scroll), registers, stop reason and Run / Break / Step into / Step over / Step out / Frame
+/// buttons; Breakpoints (by address with conditions, and read / write watchpoints over a range), Go to and Trace (to a file, the
+/// newest lines shown and shared). Not available during netplay, as on the desktop.
 /// </summary>
 public sealed class DebuggerPanel : DebugPanel
 {
@@ -57,6 +84,9 @@ public sealed class DebuggerPanel : DebugPanel
     }
 
     readonly EmulatorHost _host;
+    readonly Activity _act;
+    readonly Button _traceBtn;
+    string _traceFile = "";
     readonly LinearLayout _root;
     readonly TextView _regs;
     readonly DisasmCanvas _canvas;
@@ -72,22 +102,25 @@ public sealed class DebuggerPanel : DebugPanel
     readonly StringBuilder _sb = new();
     const int MaxRows = 64;
 
-    public DebuggerPanel(Context c, EmulatorHost host)
+    public DebuggerPanel(Activity c, EmulatorHost host)
     {
         _host = host;
+        _act = c;
         float d = c.Resources!.DisplayMetrics!.Density;
         _root = new LinearLayout(c) { Orientation = Android.Widget.Orientation.Vertical };
         _root.SetPadding((int)(6 * d), (int)(6 * d), (int)(6 * d), (int)(6 * d));
         _regs = UiUtil.Mono(c, 12);
 
         LinearLayout Row2() => new(c) { Orientation = Android.Widget.Orientation.Horizontal };
-        void Add(LinearLayout row, string text, Action act)
+        Button Add(LinearLayout row, string text, Action act)
         {
             var b = UiUtil.Btn(c, text);
             b.Click += (_, _) => act();
             row.AddView(b, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1f) { RightMargin = (int)(3 * d), BottomMargin = (int)(3 * d) });
+            return b;
         }
-        var r1 = Row2(); var r2 = Row2();
+        var r1 = Row2(); var r2 = Row2(); var r3 = Row2();
+        Add(r3, "Breakpoints", ShowBreakpoints); Add(r3, "Go to", GoTo); _traceBtn = Add(r3, "Trace", ShowTrace);
         Add(r1, "Run", () => Cmd(null)); Add(r1, "Break", BreakNow); Add(r1, "Frame", () => Cmd(dbg => dbg.StepFrame()));
         Add(r2, "Into", () => Cmd(dbg => dbg.StepInto())); Add(r2, "Over", () => Cmd(dbg => dbg.StepOver()));
         Add(r2, "Out", () => Cmd(dbg => dbg.StepOut())); Add(r2, "PC", () => { _follow = true; _lastStop = -1; Refresh(); });
@@ -96,6 +129,7 @@ public sealed class DebuggerPanel : DebugPanel
         _root.AddView(_regs);
         _root.AddView(r1);
         _root.AddView(r2);
+        _root.AddView(r3);
         _root.AddView(_canvas, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, 0, 1f));
     }
 
@@ -129,6 +163,183 @@ public sealed class DebuggerPanel : DebugPanel
         _follow = true;
         _lastStop = -1;
         Refresh();
+    }
+
+    void RunTo(ushort addr)
+    {
+        if (!_host.IsLoaded) return;
+        var dbg = Dbg;
+        lock (_host.EmuLock) dbg.RunToCursor(addr);
+        if (_host.UserPaused) _host.UserPaused = false;
+        _follow = true;
+        _lastStop = -1;
+        Toast("Running to $" + addr.ToString("X4", CultureInfo.InvariantCulture));
+    }
+
+    void Toast(string text) => Android.Widget.Toast.MakeText(_act, text, Android.Widget.ToastLength.Short)!.Show();
+
+    View Pad(View v)
+    {
+        float d = _act.Resources!.DisplayMetrics!.Density;
+        var f = new LinearLayout(_act) { Orientation = Android.Widget.Orientation.Vertical };
+        f.SetPadding((int)(16 * d), (int)(8 * d), (int)(16 * d), 0);
+        f.AddView(v);
+        return f;
+    }
+
+    TextView Text(string text, float sp)
+    {
+        var t = UiUtil.Label(_act, sp);
+        t.Text = text;
+        return t;
+    }
+
+    void GoTo()
+    {
+        var edit = UiUtil.StyleInput(_act, new EditText(_act) { Hint = "Address in hex or a label (empty: the PC)" }, mono: true);
+        edit.InputType = Android.Text.InputTypes.ClassText | Android.Text.InputTypes.TextFlagNoSuggestions;
+        var dlg = new AlertDialog.Builder(_act).SetTitle("Go to")!.SetView(Pad(edit))!
+            .SetPositiveButton("Show", (_, _) =>
+            {
+                var dbg = Dbg;
+                if (dbg.TryParseAddress(edit.Text ?? "", out ushort a)) { _top = a; _follow = false; } else _follow = true;
+                Refresh();
+            })!.SetNegativeButton("Cancel", (_, _) => { })!.Create()!;
+        dlg.Show();
+        UiUtil.StyleDialog(_act, dlg);
+    }
+
+    void ShowBreakpoints()
+    {
+        if (!_host.IsLoaded || _host.NetplayActive) return;
+        var dbg = Dbg;
+        float d = _act.Resources!.DisplayMetrics!.Density;
+        var box = new LinearLayout(_act) { Orientation = Android.Widget.Orientation.Vertical };
+        box.SetPadding((int)(16 * d), (int)(8 * d), (int)(16 * d), 0);
+        var list = new LinearLayout(_act) { Orientation = Android.Widget.Orientation.Vertical };
+        var kind = UiUtil.StyleSpinner(_act, new Spinner(_act));
+        kind.Adapter = new ArrayAdapter<string>(_act, Android.Resource.Layout.SimpleSpinnerDropDownItem, new[] { "exec", "read", "write", "read/write" });
+        var addr = UiUtil.StyleInput(_act, new EditText(_act) { Hint = "Address, first-last (hex) or a label" }, mono: true);
+        var cond = UiUtil.StyleInput(_act, new EditText(_act) { Hint = "Condition, e.g. A == $10 (empty: always)" }, mono: true);
+        addr.InputType = cond.InputType = Android.Text.InputTypes.ClassText | Android.Text.InputTypes.TextFlagNoSuggestions;
+        var msg = UiUtil.Label(_act, 12);
+        msg.SetTextColor(UiUtil.Warn);
+        var add = UiUtil.Btn(_act, "Add");
+        void Fill()
+        {
+            list.RemoveAllViews();
+            BreakItem[] items;
+            lock (_host.EmuLock) items = [.. dbg.Breakpoints, .. dbg.Watchpoints];
+            if (items.Length == 0) list.AddView(Text("No breakpoints or watchpoints.", 13));
+            foreach (var it in items)
+            {
+                string what = it is Breakpoint b ? "exec $" + b.Address.ToString("X4", CultureInfo.InvariantCulture)
+                    : it is Watchpoint w ? (w.Read && w.Write ? "read/write" : w.Read ? "read" : "write") + " $" + w.Start.ToString("X4", CultureInfo.InvariantCulture)
+                                           + (w.End != w.Start ? "-$" + w.End.ToString("X4", CultureInfo.InvariantCulture) : "") : "?";
+                if (it.Condition.Length > 0) what += " if " + it.Condition;
+                var row = new LinearLayout(_act) { Orientation = Android.Widget.Orientation.Horizontal };
+                var on = UiUtil.StyleCheck(_act, new CheckBox(_act) { Checked = it.Enabled, Text = what + "  (" + it.HitCount.ToString(CultureInfo.InvariantCulture) + " hits)" });
+                on.CheckedChange += (_, e) => { lock (_host.EmuLock) { it.Enabled = e.IsChecked; dbg.Rebuild(); } };
+                var del = UiUtil.Btn(_act, "Remove");
+                del.Click += (_, _) =>
+                {
+                    lock (_host.EmuLock) { if (it is Breakpoint b2) dbg.RemoveBreakpoint(b2.Address); else if (it is Watchpoint w2) dbg.RemoveWatchpoint(w2); }
+                    Fill();
+                };
+                row.AddView(on, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1f));
+                row.AddView(del);
+                list.AddView(row);
+            }
+        }
+        add.Click += (_, _) =>
+        {
+            string text = (addr.Text ?? "").Trim();
+            int dash = text.IndexOf('-', StringComparison.Ordinal);
+            if (!dbg.TryParseAddress(dash < 0 ? text : text[..dash], out ushort a) || !dbg.TryParseAddress(dash < 0 ? text : text[(dash + 1)..], out ushort e2))
+            { msg.Text = "The address is not hex or a label (first or first-last)"; return; }
+            int k = Math.Max(0, kind.SelectedItemPosition);
+            lock (_host.EmuLock)
+            {
+                BreakItem item = k == 0 ? dbg.AddBreakpoint(a) : dbg.AddWatchpoint(Math.Min(a, e2), Math.Max(a, e2), k is 1 or 3, k is 2 or 3);
+                try { dbg.SetCondition(item, cond.Text ?? ""); msg.Text = "Added."; addr.Text = ""; cond.Text = ""; }
+                catch (ExprException ex)
+                {
+                    msg.Text = "Condition: " + ex.Message;
+                    if (item is Breakpoint b) dbg.RemoveBreakpoint(b.Address); else if (item is Watchpoint w) dbg.RemoveWatchpoint(w);
+                }
+            }
+            Fill();
+        };
+        Fill();
+        box.AddView(Text("exec stops before the instruction; a watchpoint stops at the read or write.", 12));
+        box.AddView(kind);
+        box.AddView(addr);
+        box.AddView(cond);
+        box.AddView(add);
+        box.AddView(msg);
+        box.AddView(list);
+        var scroll = new ScrollView(_act);
+        scroll.AddView(box);
+        var dlg = new AlertDialog.Builder(_act).SetTitle("Breakpoints")!.SetView(scroll)!.SetPositiveButton("Done", (_, _) => Refresh())!.Create()!;
+        dlg.Show();
+        UiUtil.StyleDialog(_act, dlg);
+    }
+
+    void ShowTrace()
+    {
+        if (!_host.IsLoaded || _host.NetplayActive) return;
+        var dbg = Dbg;
+        var text = UiUtil.Mono(_act, 10);
+        text.SetTextIsSelectable(true);
+        text.Text = dbg.Tracing ? "Tracing to " + Path.GetFileName(_traceFile) + ". Stop to see the newest lines and share the file."
+            : _traceFile.Length > 0 && File.Exists(_traceFile) ? string.Join("\n", TailLines(_traceFile, 400))
+            : "No trace yet. Start writes every instruction to a file: address, instruction, registers.";
+        var scroll = new ScrollView(_act);
+        var hs = new HorizontalScrollView(_act);
+        hs.AddView(text);
+        scroll.AddView(hs);
+        scroll.Post(() => scroll.FullScroll(FocusSearchDirection.Down));
+        var b = new AlertDialog.Builder(_act).SetTitle(dbg.Tracing ? "Trace (running)" : "Trace")!.SetView(scroll)!
+            .SetPositiveButton(dbg.Tracing ? "Stop" : "Start", (_, _) => ToggleTrace())!
+            .SetNegativeButton("Close", (_, _) => { })!;
+        if (!dbg.Tracing && _traceFile.Length > 0 && File.Exists(_traceFile))
+            b.SetNeutralButton("Share", (_, _) => ShareFiles.SharePath(_act, _traceFile, "text/plain", "Share the trace"));
+        var dlg = b.Create()!;
+        dlg.Show();
+        UiUtil.StyleDialog(_act, dlg);
+    }
+
+    /// <summary>The last <paramref name="n"/> lines of a file, reading only its end (a trace grows by megabytes a second).</summary>
+    static string[] TailLines(string path, int n)
+    {
+        try
+        {
+            using var f = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            long start = Math.Max(0, f.Length - 160L * n);
+            f.Seek(start, SeekOrigin.Begin);
+            using var r = new StreamReader(f);
+            var lines = r.ReadToEnd().Split('\n');
+            return lines.Skip(start > 0 ? 1 : 0).TakeLast(n).ToArray();
+        }
+        catch (IOException ex) { return [ex.Message]; }
+    }
+
+    void ToggleTrace()
+    {
+        var dbg = Dbg;
+        try
+        {
+            if (dbg.Tracing) { lock (_host.EmuLock) dbg.StopTrace(); Toast("Trace stopped"); }
+            else
+            {
+                _traceFile = Path.Combine(ShareFiles.Folder(_act), CpuDebugPanel.TraceFileName(_host.RomName));
+                lock (_host.EmuLock) dbg.StartTrace(_traceFile);
+                Toast("Tracing every instruction");
+            }
+        }
+        catch (IOException ex) { Toast(ex.Message); }
+        catch (UnauthorizedAccessException ex) { Toast(ex.Message); }
+        _traceBtn.Text = dbg.Tracing ? "Trace ●" : "Trace";
     }
 
     void BreakNow()
@@ -194,6 +405,8 @@ public sealed class DebuggerPanel : DebugPanel
 
     public override void Capture(Nes nes)
     {
+        if (_host.NetplayActive) { _regText = "The debugger is not available during netplay."; _rows.Clear(); _netplay = true; return; }
+        _netplay = false;
         var dbg = Dbg;
         var c = nes.Cpu; var p = nes.Ppu;
         _broken = dbg.Broken;
@@ -234,9 +447,18 @@ public sealed class DebuggerPanel : DebugPanel
         }
     }
 
+    bool _netplay;
+
+    /// <summary>The Debug screen closes: a trace in progress is finished (its file is kept for sharing).</summary>
+    public override void Close()
+    {
+        if (_dbg is { Tracing: true } d) lock (_host.EmuLock) d.StopTrace();
+    }
+
     public override void Render()
     {
         if (!Loaded) { _regs.Text = "No ROM loaded."; return; }
+        if (_netplay) { _regs.Text = _regText; _canvas.Rows = []; _canvas.Invalidate(); return; }
         if (_regs.Text != _regText) _regs.Text = _regText;
         _canvas.Rows = _rows.ToArray();
         _canvas.Stopped = _broken;
@@ -252,7 +474,8 @@ public sealed class DebuggerPanel : DebugPanel
         readonly Paint _fill = new();
         readonly float _density;
         float _lineH;
-        float _downY, _accum; bool _moved;
+        float _downY, _accum; bool _moved, _long;
+        readonly Java.Lang.Runnable _longPress;
         public Row[] Rows = Array.Empty<Row>();
         public bool Stopped;
         int _cursor; // the row the D-pad picked (outlined while focused)
@@ -261,6 +484,7 @@ public sealed class DebuggerPanel : DebugPanel
         {
             Focusable = true; // D-pad / remote: up / down move the cursor (scrolling at the edges), OK toggles a breakpoint
             _owner = owner;
+            _longPress = new Java.Lang.Runnable(LongPress);
             _density = c.Resources!.DisplayMetrics!.Density;
             _text.SetTypeface(Typeface.Monospace);
             _text.TextSize = 12f * _density;
@@ -345,11 +569,13 @@ public sealed class DebuggerPanel : DebugPanel
             switch (e.ActionMasked)
             {
                 case MotionEventActions.Down:
-                    _downY = e.GetY(); _accum = 0; _moved = false; return true;
+                    _downY = e.GetY(); _accum = 0; _moved = false; _long = false;
+                    PostDelayed(_longPress, 500);
+                    return true;
                 case MotionEventActions.Move:
                 {
                     float dy = e.GetY() - _downY;
-                    if (Math.Abs(dy) > 8 * _density) _moved = true;
+                    if (Math.Abs(dy) > 8 * _density) { _moved = true; RemoveCallbacks(_longPress); }
                     if (_moved)
                     {
                         _accum += dy; _downY = e.GetY();
@@ -358,8 +584,12 @@ public sealed class DebuggerPanel : DebugPanel
                     }
                     return true;
                 }
+                case MotionEventActions.Cancel:
+                    RemoveCallbacks(_longPress);
+                    return true;
                 case MotionEventActions.Up:
-                    if (!_moved)
+                    RemoveCallbacks(_longPress);
+                    if (!_moved && !_long)
                     {
                         int row = (int)(e.GetY() / _lineH);
                         if (row >= 0 && row < Rows.Length) _owner.ToggleBp(Rows[row].Addr);
@@ -367,6 +597,17 @@ public sealed class DebuggerPanel : DebugPanel
                     return true;
             }
             return base.OnTouchEvent(e);
+        }
+
+        /// <summary>A long press runs to the line (the NES debugger's run to cursor).</summary>
+        void LongPress()
+        {
+            if (_moved) return;
+            _long = true;
+            int row = (int)(_downY / _lineH);
+            if (row < 0 || row >= Rows.Length || Rows[row].IsLabel) return;
+            PerformHapticFeedback(FeedbackConstants.LongPress);
+            _owner.RunTo(Rows[row].Addr);
         }
     }
 }

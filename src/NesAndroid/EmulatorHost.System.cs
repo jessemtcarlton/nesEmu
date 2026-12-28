@@ -394,6 +394,7 @@ public sealed unsafe partial class EmulatorHost
             SaveBattery();
             core.SampleRate = Nes.Apu.SampleRate;
             load(); // throws for a ROM it cannot run, before anything else changes
+            ReleaseCpuDebugLocked(); // EmulatorHost.CpuDebug.cs: its hooks are on the game going away
             ReleaseSensors();
             if (ReferenceEquals(core, Gb)) AttachSensors(); // camera picture source and tilt (EmulatorHost.Sensors.cs)
             if (NesActive) LeaveNes();
@@ -443,6 +444,7 @@ public sealed unsafe partial class EmulatorHost
     void LeaveCartCore()
     {
         ReleaseSensors();
+        ReleaseCpuDebugLocked(); // EmulatorHost.CpuDebug.cs
         _core = Nes;
         AttachKeyboard();
         _gameImage = null; _lastSaved = null;

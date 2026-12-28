@@ -147,6 +147,8 @@ public sealed class RamSearchPanel : DebugPanel
 
     public override View View => _root;
 
+    public override bool AppliesTo(bool nes) => true;
+
     // ------------------------------------------------------------------ helpers
     RamFormat CurFormat()
     {
