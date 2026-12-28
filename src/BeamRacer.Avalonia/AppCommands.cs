@@ -193,6 +193,8 @@ sealed class AppCommands(AppSession session, IAppUi ui)
             case Hotkey.Screenshot or Hotkey.ScreenshotFiltered: Screenshot(); break;
             case Hotkey.CloseGame: CloseGame(); break;
             case Hotkey.LoadAutoState: LoadAutoState(); break;
+            case >= Hotkey.ToggleLayer1 and <= Hotkey.ToggleLayer8: { string t; lock (Host.EmuLock) t = Host.Layers.Toggle(Host.Core, h - Hotkey.ToggleLayer1); ui.Status(t); break; }
+            case Hotkey.ResetLayers: { string t; lock (Host.EmuLock) t = Host.Layers.ResetAll(Host.Core); ui.Status(t); break; } // AppMenus.Layers.cs
             case Hotkey.SwitchDiskSide: if (Host.DiskSides > 0) Host.NextDiskSide(); break;
             case Hotkey.FastForward or Hotkey.Rewind or Hotkey.VsCoin1 or Hotkey.VsCoin2 or Hotkey.VsService or Hotkey.Microphone or Hotkey.PokemonMiniShake:
                 break; // held: the emulation thread reads them

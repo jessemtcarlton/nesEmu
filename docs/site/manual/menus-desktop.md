@@ -385,7 +385,9 @@ opens. See [Display > Layers](display.md#layers) for each system's list.
 The switches are kept for each system until the app closes; they are not saved. They are greyed out ("- off in netplay",
 "- off while a movie records or plays", "- off in hardcore mode") in netplay, while a movie or the TAS editor records or
 plays, and in RetroAchievements hardcore mode: the picture is then the console's, and the choice comes back afterwards.
-Lua scripts change the same switches ([layers](../lua/reference.md#layers)).
+Lua scripts change the same switches ([layers](../lua/reference.md#layers)). Hotkeys can show or hide the first eight
+layers and reset all ("Layers: show / hide layer 1" ... "Layers: reset all", unbound until you bind them in
+[Hotkeys](hotkeys.md)); the menu shows a bound key next to its item.
 
 ### View > Renderer
 

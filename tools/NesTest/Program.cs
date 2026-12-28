@@ -72,7 +72,7 @@ using NesCore;
 //   NesTest gamerig <profile> <rom> --out <dir> [--frames N] [--shot-every N]   (plays a game with cheats + an input policy: movie, per-level states, shots; GameRig.cs)
 //   NesTest compat <dir|rom|@list>... [--seconds 60] [--jobs N] [--csv f] [--md f] [--shots dir]   (library sweep, NES, Game Boy, Sega; --json writes the docs site's compat data; CompatTest.cs)
 //   NesTest layertest [--roms dir] | layertest game <rom> [--seconds S] [--documented-vpc] [--film dir [--every N]] | layertest sheet <dir> <prefix>   (hidden-layer check: SuperGrafx regression, per-layer table, films; LayerTest.cs)
-//   NesTest layerview [--roms dir] [--games N] | layerview game <rom> [--every N]   (the layer switches: each layer hidden, alone, in front, on every covered set; the save state unchanged; locks on a host; Lua; LayerViewTest.cs)
+//   NesTest layerview [--roms dir] [--games N] [--bookkeeping] | layerview game <rom> [--every N]   (the layer switches: each layer hidden, alone, in front, on every covered set; the save state unchanged; locks on a host; Lua; the layer hotkeys; LayerViewTest.cs)
 //   NesTest lrtest [--dll dir] [--frames N] [--sets dir] [--only fam,...]   (libretro binding, host, exported cores vs the direct cores; Libretro/LrTest.cs)
 //   NesTest lrcompare run [--system id,...] [--count 20] [--frames 1800] [--jobs 2] [--json docs/site/data/compare]   (BeamRacer vs reference libretro cores; Libretro/LrCompare.cs)
 //   NesTest helptest [--root <repo>] [--verbose]   (the in-app help: every embedded page parsed, links, anchors, pictures, context topics, search; HelpTest.cs)

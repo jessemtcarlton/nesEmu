@@ -7,7 +7,7 @@ using NesCore.Systems;
 using NesEmu;
 
 /// <summary>
-/// layerview [--roms &lt;ROM-set root&gt;] [--games N, default 3]: the layer switches (<see cref="ILayerControl"/>, View > Layers).
+/// layerview [--roms &lt;ROM-set root&gt;] [--games N, default 3] [--bookkeeping: the first part only]: the layer switches (<see cref="ILayerControl"/>, View > Layers).
 ///   - the view's own bookkeeping (bits, cut to a core's lists) and <see cref="LayerSettings"/> (per layer list, refusals);
 ///   - on the first games of every covered set (more, up to 8, until its first layer and its sprite layer have shown), at four
 ///     points of a run: each layer hidden, each layer alone, every layer hidden,
@@ -62,6 +62,11 @@ static class LayerViewTest
 
         Console.WriteLine("the view and the settings:");
         Bookkeeping();
+        if (a.Contains("--bookkeeping")) // the fast part only (no games)
+        {
+            Console.WriteLine(_fail == 0 ? "layerview --bookkeeping: all passed" : $"layerview --bookkeeping: {_fail} FAILED");
+            return _fail == 0 ? 0 : 1;
+        }
 
         string tmp = Path.Combine(Path.GetTempPath(), "beamracer-layerview-" + Environment.ProcessId);
         try
@@ -110,6 +115,31 @@ static class LayerViewTest
         Check(s.Reset(nes) == null && nes.LayerView.IsDefault && s.For(nes).IsDefault, "Reset all");
         Check(LayerSettings.LockReason(true, true, true) == "off in netplay" && LayerSettings.LockReason(false, true, true) == "off while a movie records or plays",
             "the lock reasons, netplay first");
+
+        // the hotkeys (Input > Hotkeys: Layers: show / hide layer 1-8, Layers: reset all)
+        Check(s.Toggle(nes, 1) == "Layers: sprites hidden" && nes.LayerView.Hides(1) && !nes.LayerView.Hides(0), "hotkey: layer 2 hidden, the others kept");
+        Check(s.Toggle(nes, 1) == "Layers: sprites shown" && nes.LayerView.IsDefault, "hotkey again: layer 2 shown");
+        Check(s.Toggle(nes, 2) == "Layers: no layer 3 on this system (it has 2)" && nes.LayerView.IsDefault, "hotkey for a layer the system does not have: refused, nothing changes");
+        s.Toggle(nes, 0);
+        s.BeforeFrames(nes, LayerSettings.LockReason(true, false, false));
+        Check(s.Toggle(nes, 1) == "Layers: off in netplay" && s.ResetAll(nes) == "Layers: off in netplay" && s.For(nes).Hides(0) && !s.For(nes).Hides(1),
+            "locked: the hotkeys are refused with the reason");
+        s.BeforeFrames(nes, null);
+        Check(s.ResetAll(nes) == "Layers: every layer shown, in the console's order" && nes.LayerView.IsDefault, "hotkey: reset all");
+        Check(s.Toggle(null, 0) == "Layers: this system has no layer switches" && s.ResetAll(null) == "Layers: this system has no layer switches", "hotkeys with no layer control");
+        var map = InputMap.Defaults();
+        bool unbound = true, named = true;
+        for (var h = Hotkey.ToggleLayer1; h <= Hotkey.ResetLayers; h++)
+        {
+            unbound &= map.HotkeyText(h).Length == 0;
+            named &= InputMap.HotkeyName(h).StartsWith("Layers: ", StringComparison.Ordinal);
+        }
+        Check(unbound && named && InputMap.HotkeyName(Hotkey.ToggleLayer8) == "Layers: show / hide layer 8", "the layer hotkeys are named and unbound by default");
+        Check(InputMap.HotkeyCount <= 64, "every hotkey fits the controller hotkeys' 64-bit mask");
+        var bound = InputMap.Defaults();
+        bound.Hotkeys[(int)Hotkey.ToggleLayer3, 0] = Bind.Parse("Ctrl+F3");
+        var back = InputMap.FromSettings(bound.ToSettings());
+        Check(back.HotkeyText(Hotkey.ToggleLayer3) == "Ctrl+F3" && back.HotkeyText(Hotkey.ToggleLayer2).Length == 0, "a layer hotkey is saved and read back");
     }
 
     static string? _synthetic;
