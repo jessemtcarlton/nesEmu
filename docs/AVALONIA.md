@@ -183,6 +183,7 @@ unverified until someone runs it), **shared** (works through the shared host wit
 | Debugger, code/data logger, CPU / PPU status, audio viewer | done: Debug > Debugger… (Ctrl+D): the NES debugger (disassembly with labels and a breakpoint margin, registers and flags you can edit, stack, beam, breakpoints and watches with conditions, NMI / IRQ / BRK breaks, step into / over / out, run to cursor, scanline and frame steps, trace log, symbols) and, for every other system with a `NesCore.Inspect.Cpu.ICpuDebugger`, the processor debugger on the shared `CpuDebugView` / `CpuDebugOwner` (as Android); Code/Data Logger…, CPU / PPU Status and the Audio viewer (mute, solo, scopes) for every `ISoundInspector` core. Texts, tips and the status, stack and CDL map are the shared `NesEmu.DebugToolsModel`, used by the Windows app's forms too. Selftest: break, step, frame, a breakpoint added, ticked and removed, a register set, a trace written (NES and Game Boy), the CDL map, the status text, Solo |
 | Chip Studio (Tools) and Chip Debugger (Debug) | done: Tools > Chip Studio… (the tracker: several chips at once, the pattern grid with the piano keys, order list, instruments and their settings, envelope / arpeggio / wave, mixer, New song per chip, Open, Save, Import MIDI, Export WAV / VGM / NSF / chip logs, F5 / F6 / F8) and Debug > Chip Debugger (registers, the last writes, capture, loop with mute / solo / scopes, save as chip log or VGM, open a log or VGM). The editing is `MusicCore.Studio`; texts, file formats and the MIDI transcoding are the shared `NesEmu.ChipToolsModel`, and `StudioAudio` moved to the host, so both apps use them. The studio and the loop play through a sound output of their own (SDL; none in a test run, so their sound is unverified outside Windows). Selftest: a capture on the NES and the Game Boy, Solo, the scopes, a chip log saved and opened, a two-chip song rendered, a note entered and cleared, an order entry and a chip added, a setting typed, save and open, the WAV export, the MIDI import |
 | Strict hardware mode and the profiler | done: Debug > IDE debug server, GDB server, Strict hardware mode and Strict hardware warnings & profiler…, with the servers and strict mode the settings ask for started at start-up. The toggles, texts and the window's text are the shared `NesEmu.IdeToolsModel`, used by the Windows app too. The servers are not started by the selftest (no port is opened in a test run), so they are unverified here. Selftest: the items, strict mode on with its setting, the warnings shown, the profiler's report, off again |
+| Battery saves: export, import, saves folder; the save sync folder (Sync folder…, Sync now, Stop syncing, a sync before a game loads, after a state is saved and at exit) | done: File > Battery Save on the shared `BatterySyncModel`, which the Windows app's menu and sync now use too (selftest: Export greyed out with the reason, the own save folder refused, the folder synced at once, a saved state copied to it, Stop syncing) |
 | Patches (IPS / BPS / UPS) | done (File > Patch: apply, open a game with a patch, remove, the remembered patches of the game, the battery-save copy question, a patch dropped on the window; selftest opens a game with an IPS patch and removes it) |
 | Pocket Camera, Game Boy sensors | done: Emulation > Game Boy: camera and tilt (Camera: webcam, picture file, test pattern, webcam device, mirror, off while minimised; Tilt controls… window; the motion sensor switch; Set controller level) and the "Camera in use" status, on the shared `NesEmu.GbSensorsModel` that the Windows app's menu and Tilt dialog now use too. The webcam is the shared Media Foundation `MfCamera` on Windows (a test run gets none); Linux and macOS have no webcam yet (picture file or test pattern; the item says why). Selftest: the test pattern, a generated PNG read into the camera picture, a bad file warns, the motion switch, the Tilt window binds, Esc, Delete, OK reaching the host, a shot and tips |
 | Windows toasts (Tools > RetroAchievements > Notifications) | done on Windows: `WindowsToasts` moved to the host and the routing (what becomes a toast, the game window as well while Windows holds them back, the fallback when toasts fail, the registration and its removal) to the shared `NesEmu.AchievementToasts`, used by both apps; test runs never write the registry or show a toast. Linux and macOS: popups in the game window (the menu says why; desktop notifications there later). Selftest: the submenu's three choices, Both checked when chosen, no toast in a test run, Remove says why it is off. The Unlock sound is not in this app |
@@ -259,16 +260,32 @@ silent "dummy" sound driver. For each game it:
 It prints one `selftest: ok` / `selftest: FAIL` line per check and ends with `selftest ok` (exit code 0) or the number of
 failures (exit code 1).
 
+## What the Windows app still has that this app lacks
+
+The round 5 audit went through the Windows app's menus item by item, its settings dialogs and its hotkeys. What is left:
+
+- **VR (OpenXR)**: Windows app only, by design (Direct3D 11 swap chains).
+- **HDR output**: the Windows app's View > Renderer HDR choices (scRGB, always 8-bit SDR, HDR brightness) need its Direct3D
+  path; this app draws SDR.
+- **Plugin platforms**: their settings window ("<platform> settings…") and their command shortcuts; at start there is no trust
+  question, so a new plugin DLL loads only after Help > Plugins… switches it on.
+- **Vs. System DIP switches**: eight tick items in Emulation > Vs. System DIP switches instead of the Windows app's dialog.
+- **32X BIOS**: the files are picked one at a time (the file dialog here takes one file); the status line names those still missing.
+- **View menu shortcuts**: Rotation, Blend alternate fields, Monitor on its side and CRT curvature are set in View > Display
+  settings… here; the Windows app also has them as View menu items.
+- **Help > About**: a status line here, a window in the Windows app.
+- **Keyboard capture**: the Windows app turns the input method (IME) off during positional capture; this app does not.
+- **One copy of the per-system logic**: the Windows app's Emulation submenus still have their own code (`MainForm.Consoles.cs`
+  and the others); `SystemMenusModel` is a second copy with the same texts until the Windows menus are moved onto it.
+- **Not run here**: Linux and macOS builds (they publish with 0 warnings), vsync lock, the TAS clipboard on Linux and macOS, pad
+  motion, the webcam, the Chip Studio's sound and the IDE servers are unverified.
+
 ## Next milestones
 
 1. Run the window on Windows, Linux and macOS by hand, then fix what that shows (focus, key repeat, menu shortcuts, HiDPI).
-2. Light guns and mouse aim (cursor position in `GameView`), and the mouse-tilt path.
-3. The dialogs that make it usable alone: controllers (rebinding), display, sound, firmware, plugins (the trust prompt).
-4. GPU shaders through Skia runtime effects; vsync-locked pacing from the display's refresh.
-5. Movies, netplay, RetroAchievements, Lua: their logic is shared, so these are windows only.
-6. Video recording on Linux and macOS (a choice to make: an encoder such as FFmpeg is LGPL or GPL; the platform encoders
+2. The plugin trust question at start and the plugin platforms' settings window.
+3. Video recording on Linux and macOS (a choice to make: an encoder such as FFmpeg is LGPL or GPL; the platform encoders
    are VA-API / GStreamer on Linux and AVFoundation on macOS).
-7. Packaging: a macOS app bundle, a Linux AppImage or Flatpak.
-8. Move "settings to host options" into `src/BeamRacer.Host`: `AppSession.ApplySettings` repeats the mappings that the Windows
-   window does next to its menu items (`MainForm.Consoles.cs`, `.Msx.cs`, `.Commodore.cs`, `.FmTowns.cs` and others); one
-   shared routine should serve both.
+4. Packaging: a macOS app bundle, a Linux AppImage or Flatpak (Windows: `scripts/package-avalonia.sh`, the portable zip).
+5. Move the Windows app's Emulation submenus (`MainForm.Consoles.cs`, `.Msx.cs`, `.Commodore.cs`, `.FmTowns.cs` and others)
+   onto `SystemMenusModel`, which this app already uses, so one copy serves both.

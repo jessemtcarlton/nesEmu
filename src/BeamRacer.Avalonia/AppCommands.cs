@@ -85,6 +85,7 @@ sealed partial class AppCommands(AppSession session, IAppUi ui)
     {
         ArgumentNullException.ThrowIfNull(path);
         string name = Path.GetFileName(path);
+        SyncBeforeLoad(path, patch); // the newest battery save and states from the sync folder (AppCommands.Battery.cs)
         try { Host.LoadRom(path, patch, asSystem); }
         catch (InvalidDataException e) when (patch != null)
         {
@@ -113,6 +114,7 @@ sealed partial class AppCommands(AppSession session, IAppUi ui)
             return false;
         }
         AutoSelectDevices(); // AppCommands.Input.cs
+        SyncInBackground(null); // the previous game's battery save was flushed by the load
         session.Settings.AddRecent(path, patch);
         if (patch != null) session.Settings.RememberPatched(path, patch, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
         else LibraryText.RecordPlayed(session.Settings, path);
@@ -190,7 +192,7 @@ sealed partial class AppCommands(AppSession session, IAppUi ui)
 
     public void SaveState()
     {
-        try { Host.SaveState(session.Slot); ui.Status($"Saved state {session.Slot}"); }
+        try { Host.SaveState(session.Slot); ui.Status($"Saved state {session.Slot}"); SyncInBackground(Host.RomName); } // AppCommands.Battery.cs
         catch (Exception e) when (e is InvalidOperationException or IOException or UnauthorizedAccessException) { ui.Status("Save state: " + e.Message); }
     }
 
@@ -210,7 +212,8 @@ sealed partial class AppCommands(AppSession session, IAppUi ui)
     /// <summary>Loads one of the game's auto states (0: on close, 1.. the periodic ones; File &gt; Auto states).</summary>
     public void LoadAutoState(int index)
     {
-        try { Host.LoadAutoState(index); ui.Status("Loaded " + NesCore.AutoStates.Label(index, null)); }
+        DateTime? when = Host.AutoStatePath(index) is { } p && File.Exists(p) ? File.GetLastWriteTime(p) : null;
+        try { Host.LoadAutoState(index); ui.Status("Loaded " + NesCore.AutoStates.Label(index, when)); }
         catch (Exception e) when (e is InvalidOperationException or IOException or InvalidDataException or UnauthorizedAccessException) { ui.Status("Auto state: " + e.Message); }
     }
 

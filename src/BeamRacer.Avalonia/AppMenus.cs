@@ -36,6 +36,7 @@ static partial class AppMenus
             slots.Items.Add(new MenuNode { Text = "Slot " + slot, Click = () => c.SelectSlot(slot), Checked = () => s.Slot == slot });
         }
         file.Items.Add(slots);
+        file.Items.Add(BatteryMenu(c)); // AppMenus.Battery.cs
         file.Items.Add(AutoStatesMenu(c)); // AppMenus.Extras.cs
         file.Items.Add(MenuNode.Separator());
         file.Items.Add(new MenuNode { Text = "Screens_hot", Click = c.Screenshot, Enabled = Loaded, Shortcut = () => Key(Hotkey.Screenshot) });

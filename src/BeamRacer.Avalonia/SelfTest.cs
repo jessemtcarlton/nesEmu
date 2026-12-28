@@ -83,6 +83,7 @@ static partial class SelfTest
         MediaChecks(session, commands, menus, rom, outDir); // SelfTest.Media.cs
         HdPackChecks(session, commands, ui, menus, rom, outDir); // SelfTest.HdPack.cs
         ExtrasChecks(session, commands, ui, menus, rom); // SelfTest.Extras.cs
+        BatteryChecks(session, commands, ui, menus, rom); // SelfTest.Battery.cs
         Check(_heard > 0, $"sound not silent in {_heard} of {also.Count + 1} games (a silent NES test ROM counts when its APU tone is heard)");
         Console.WriteLine(_fail == 0 ? $"selftest ok: out={Path.GetFullPath(outDir)}" : $"selftest: {_fail} failure(s)");
         return _fail == 0 ? 0 : 1;

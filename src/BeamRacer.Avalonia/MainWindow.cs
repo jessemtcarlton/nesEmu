@@ -144,6 +144,7 @@ sealed class MainWindow : Window, IAppUi
             if (session.Host.Presenter == _vblank) session.Host.Presenter = null;
             _vblank?.Dispose();
             session.Host.SaveExitState(); // the "on close" auto state, as the Windows app writes it at exit
+            BatterySyncModel.OnExit(session.Host, session.Settings); // the save sync folder, as the Windows app syncs at exit
         };
     }
 

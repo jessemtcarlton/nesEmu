@@ -16,7 +16,7 @@ drives that the Windows app's Media menu lists, and the **FDS BIOS** choice (als
 disk game opens). Its **Emulation** menu has the Windows app's per-system submenus (Run-ahead, Console revision, Vs. System
 DIP switches as tick items, Game Boy, Super NES, Game Boy Advance, Master System / Game Gear, Virtual Boy, 3-D glasses,
 Pokémon Mini, Mega Drive, PC Engine, 32X, Sega CD, Commodore, MSX, FM Towns, Platforms), Frame rewind, and under **Speed** the
-fast-forward speed, frameskip and pitch correction. **File** has **Auto states** and **Open screenshots folder**; **View** has
+fast-forward speed, frameskip and pitch correction. **File** has **Battery Save** (with the sync folder), **Auto states** and **Open screenshots folder**; **View** has
 **Fullscreen** and **HD pack**; **Input** has the Family BASIC keyboard mode and tape, keyboard capture, symbolic typing,
 Paste text into the machine, Stop typing and Autofire / autohold (TAS); **Help** has **Licences…** and **Plugins…**. Its Tools
 and Debug menus have the same tools as below (Lua Script Window… with line numbers and the same syntax colours; Chip Studio…;
