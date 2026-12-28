@@ -25,6 +25,7 @@ namespace BeamRacer.CrossPlatform;
 static partial class SelfTest
 {
     static int _fail, _heard;
+    static bool _toneChecked;
     static bool _hudChecked;
 
     static void Check(bool ok, string what)
@@ -68,7 +69,7 @@ static partial class SelfTest
         Windows(session, commands, ui, rom, outDir);
         host.SpeedPercent = 0; // as fast as it goes
         foreach (var game in new[] { rom }.Concat(also)) RunGame(session, commands, ui, menus, capture, game, outDir);
-        Check(_heard > 0, $"sound not silent in {_heard} of {also.Count + 1} games");
+        Check(_heard > 0, $"sound not silent in {_heard} of {also.Count + 1} games (a silent NES test ROM counts when its APU tone is heard)");
         Console.WriteLine(_fail == 0 ? $"selftest ok: out={Path.GetFullPath(outDir)}" : $"selftest: {_fail} failure(s)");
         return _fail == 0 ? 0 : 1;
     }
@@ -95,6 +96,27 @@ static partial class SelfTest
             // a test ROM may be silent: the device must get the frames; one of the games must be heard
             Check(capture.Frames > 0, $"{tag}: {capture.Frames} sound frames queued, peak {capture.Peak:0.0000}");
             if (capture.Peak > 1e-4f) _heard++;
+            else if (host.NesActive && !_toneChecked)
+            {
+                // a silent test ROM (nestest): a pulse tone started on the APU must reach the device, so the sound path is
+                // checked whatever the games given
+                _toneChecked = true;
+                lock (host.EmuLock)
+                {
+                    host.Nes.Apu.WriteRegister(0x4015, 0x01); // pulse 1 on
+                    host.Nes.Apu.WriteRegister(0x4000, 0xBF); // duty 50 %, constant volume 15
+                    host.Nes.Apu.WriteRegister(0x4002, 0xFD); // about 440 Hz
+                    host.Nes.Apu.WriteRegister(0x4003, 0x08); // timer high, length counter loaded
+                }
+                capture.Reset();
+                long end = Interlocked.Read(ref host.FramesRun) + 20;
+                var tw = Stopwatch.StartNew();
+                while (Interlocked.Read(ref host.FramesRun) < end && tw.Elapsed.TotalSeconds < 10) Thread.Sleep(5);
+                bool tone = capture.Peak > 1e-4f;
+                Check(tone, $"{tag}: a pulse tone started on the APU reaches the sound device (peak {capture.Peak:0.0000})");
+                if (tone) _heard++;
+                lock (host.EmuLock) host.Nes.Apu.WriteRegister(0x4015, 0x00);
+            }
         }
         MenuScope(menus, system);
         if (!_hudChecked) HudChecks(session, commands, tag);

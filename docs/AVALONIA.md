@@ -130,7 +130,7 @@ unverified until someone runs it), **shared** (works through the shared host wit
 
 | Feature | Status |
 |---|---|
-| Sound output | done (selftest: SDL stream open, the frames reach it; at least one game is not silent) |
+| Sound output | done (selftest: SDL stream open, the frames reach it; at least one game is heard; a silent NES test ROM such as nestest counts when a pulse tone started on its APU reaches the device) |
 | Stereo / mono, pitch correction, the shared audio chain | done: Emulation > Sound > Stereo / Mono, as the Windows app; pitch correction and the audio chain are shared host code |
 | Device choice, latency setting, sound dialog | not applicable: the Windows app has none either (both play on the system's default device; the latency follows the host's pacing) |
 
@@ -237,7 +237,7 @@ silent "dummy" sound driver. For each game it:
 
 1. opens the game and runs 300 frames at full speed (and on, up to 1800 frames, while the picture is still black: a disc
    booting);
-2. checks that the sound reaches the device (and, once over all the games, that some game is not silent);
+2. checks that the sound reaches the device (and, once over all the games, that some game is heard: a silent NES test ROM gets a pulse tone started on its APU, which must reach the device);
 3. checks that the menus show exactly that system's items (and, once, that the Open game file types include every system,
    `.chd` and the Atari computers' files);
 4. draws the picture through every CPU filter and checks it is not blank, saving a PNG to the out folder;
