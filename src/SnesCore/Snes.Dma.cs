@@ -30,7 +30,8 @@ public sealed partial class Snes
     {
         int a = (int)(addr & 0xFFFF);
         if ((addr & 0x400000) == 0 && (a is >= 0x2100 and < 0x2200 || a is >= 0x4300 and < 0x4380)) return _mdr;
-        return _mdr = ReadBus(addr);
+        byte v = ReadBus(addr);
+        return _mdr = _cheatPatches is { } cp ? cp.Apply((int)(addr & 0xFFFFFF), v) : v;
     }
 
     void DmaWriteA(uint addr, byte v)

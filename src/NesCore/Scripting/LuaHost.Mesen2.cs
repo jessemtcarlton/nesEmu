@@ -1,4 +1,5 @@
 using MoonSharp.Interpreter;
+using NesCore.Systems;
 
 namespace NesCore.Scripting;
 
@@ -99,7 +100,8 @@ public sealed partial class LuaHost
             ("lastWriteClock", 4), ("lastExecClock", 5) }, "readCount, writeCount, execCount, lastReadClock, lastWriteClock, lastExecClock");
         emu["counterMemType"] = StrictEnum("counterMemType", new[] { ("nesRam", MInternalRam), ("prgRom", MPrgRom), ("workRam", MWorkRam), ("videoRam", MPpu) },
             "nesRam, prgRom, workRam, videoRam");
-        emu["cheatType"] = StrictEnum("cheatType", new[] { ("nesGameGenie", 0), ("nesProActionRocky", 1), ("nesCustom", 2) }, "NES cheat types: nesGameGenie, nesProActionRocky, nesCustom");
+        emu["cheatType"] = StrictEnum("cheatType", CheatTypes.Select(t => (t.Name, t.Value)),
+            "cheat types: nesGameGenie, nesProActionRocky, nesCustom; " + string.Join(", ", CheatTypes.Skip(3).Select(t => t.Name)));
 
         // ---- execution control
         Fn(emu, "stop", a =>
@@ -231,7 +233,8 @@ public sealed partial class LuaHost
             string code; int type;
             if (a[0].Type == DataType.Number && a.Count >= 2) { type = Int(a, 0, "addCheat"); code = Str(a, 1, "addCheat"); } // Mesen 2: (cheatType, code)
             else { code = Str(a, 0, "addCheat"); type = Int(a, 1, "addCheat", -1); }                                          // Mesen 0.9: (code)
-            var c = ParseMesenCheat(code.Trim(), type) ?? throw new ScriptRuntimeException("emu.addCheat: invalid cheat code '" + code + "'");
+            var c = (OnNes ? ParseMesenCheat(code.Trim(), type) : ParseCoreCheat(code.Trim(), type))
+                ?? throw new ScriptRuntimeException("emu.addCheat: invalid cheat code '" + code + "'");
             c.Description = "Lua script" + (ScriptName != null ? " (" + ScriptName + ")" : "");
             c.Transient = true;
             _nes.Cheats.Items.Add(c);
@@ -565,6 +568,36 @@ public sealed partial class LuaHost
     }
 
     // ------------------------------------------------------------------ cheats
+
+    /// <summary>emu.cheatType: Mesen's three NES types, then BeamRacer's own for the other systems (each names the devices of one
+    /// system family; the code's own shape picks the format, as in the Cheats window).</summary>
+    static readonly (string Name, int Value, CheatFamily Family)[] CheatTypes =
+    [
+        ("nesGameGenie", 0, CheatFamily.Nes), ("nesProActionRocky", 1, CheatFamily.Nes), ("nesCustom", 2, CheatFamily.Nes),
+        ("gbGameGenie", 10, CheatFamily.GameBoy), ("gbGameShark", 11, CheatFamily.GameBoy),
+        ("snesGameGenie", 12, CheatFamily.SuperNes), ("snesProActionReplay", 13, CheatFamily.SuperNes),
+        ("gbaCodeBreaker", 14, CheatFamily.GameBoyAdvance), ("gbaGameShark", 15, CheatFamily.GameBoyAdvance),
+        ("genesisGameGenie", 16, CheatFamily.MegaDrive), ("genesisProActionReplay", 17, CheatFamily.MegaDrive),
+        ("smsGameGenie", 18, CheatFamily.Sms), ("smsProActionReplay", 19, CheatFamily.Sms),
+        ("custom", 20, CheatFamily.Raw),
+    ];
+
+    /// <summary>A code of the running system other than the NES: type -1 (none given) or a type of its family, or
+    /// <c>custom</c> (the raw ADDR=VV / ADDR:VV forms, on every system).</summary>
+    Cheat? ParseCoreCheat(string code, int type)
+    {
+        var sys = Core.System;
+        if (type >= 0)
+        {
+            int i = Array.FindIndex(CheatTypes, t => t.Value == type);
+            if (i < 0) throw new ScriptRuntimeException("emu.addCheat: invalid cheat type " + type);
+            var fam = CheatTypes[i].Family;
+            if (fam == CheatFamily.Raw && code.IndexOfAny([':', '=']) < 0) return null;
+            if (fam != CheatFamily.Raw && fam != CheatCodes.FamilyOf(sys))
+                throw new ScriptRuntimeException($"emu.addCheat: {CheatTypes[i].Name} codes are not for the {ConsoleSystems.Name(sys)}");
+        }
+        return CheatCodes.TryParse(sys, code, out var c, out _) ? c : null;
+    }
 
     /// <summary>Mesen cheat code -> our cheat: type 0 Game Genie, 1 Pro Action Rocky, 2 custom "AAAA:VV[:CC]", -1 = guess.</summary>
     static Cheat? ParseMesenCheat(string code, int type)

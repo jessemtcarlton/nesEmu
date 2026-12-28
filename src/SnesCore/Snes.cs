@@ -433,7 +433,8 @@ public sealed partial class Snes : ICpuBus
     public byte Read(uint addr)
     {
         Tick(Speed(addr));
-        return _mdr = ReadBus(addr);
+        byte v = ReadBus(addr);
+        return _mdr = _cheatPatches is { } cp ? cp.Apply((int)(addr & 0xFFFFFF), v) : v;
     }
 
     public void Write(uint addr, byte v)

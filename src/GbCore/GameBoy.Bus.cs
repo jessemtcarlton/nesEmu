@@ -11,7 +11,7 @@ public sealed partial class GameBoy
         {
             if (_bootMapped && (a < 0x100 || (_bootRom!.Length == 0x900 && a >= 0x200 && a < 0x900))) return _bootRom![a];
             if (OamDmaActive && DmaConflict(a)) return _dmaByte;
-            return Cart!.ReadRom(a);
+            return _cheatPatches is { } cp ? cp.Apply(a, Cart!.ReadRom(a)) : Cart!.ReadRom(a);
         }
         if (a < 0xA000)
         {

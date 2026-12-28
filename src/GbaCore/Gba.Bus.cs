@@ -398,6 +398,12 @@ public sealed partial class Gba
     /// mirror of the ROM there on the cartridges that repeat it).</summary>
     ushort RomRead16(uint a)
     {
+        ushort w = RomHalfword(a);
+        return _cheatPatches is { } cp ? cp.ApplyLittle16((int)(0x08000000 | (a & 0x1FFFFFE)), w) : w;
+    }
+
+    ushort RomHalfword(uint a)
+    {
         var cart = Cart!;
         uint off = a & 0x1FFFFFE;
         if (Save.IsEeprom && cart.IsEepromAddress(a)) return Save.ReadBit();

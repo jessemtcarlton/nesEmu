@@ -29,8 +29,14 @@ public static class CheatImport
     /// <summary>True when the text looks like a RetroArch .cht file.</summary>
     public static bool IsRetroArch(string text) => RetroArchKey.IsMatch(text);
 
-    /// <summary>Parses either format (auto-detected).</summary>
-    public static CheatImportResult Parse(string text) => IsRetroArch(text) ? ParseRetroArch(text) : ParseList(text);
+    /// <summary>Parses either format (auto-detected), with the codes of <paramref name="system"/>.</summary>
+    public static CheatImportResult Parse(string text, Systems.ConsoleSystem system = Systems.ConsoleSystem.Nes)
+        => IsRetroArch(text) ? ParseRetroArch(text, system) : ParseList(text, system);
+
+    /// <summary>One code of <paramref name="system"/> (the NES: <see cref="TryParseCode(string, out Cheat?, out string)"/>;
+    /// another system: <see cref="CheatCodes.TryParse"/>).</summary>
+    public static bool TryParseCode(Systems.ConsoleSystem system, string token, out Cheat? cheat, out string error)
+        => system == Systems.ConsoleSystem.Nes ? TryParseCode(token, out cheat, out error) : CheatCodes.TryParse(system, token, out cheat, out error);
 
     // ------------------------------------------------------------------ single codes (lenient)
 
@@ -87,7 +93,7 @@ public static class CheatImport
     // ------------------------------------------------------------------ RetroArch .cht
 
     /// <summary>Parses a RetroArch .cht file. Entries keep the file's enable flag; empty / unsupported entries are skipped.</summary>
-    public static CheatImportResult ParseRetroArch(string text)
+    public static CheatImportResult ParseRetroArch(string text, Systems.ConsoleSystem system = Systems.ConsoleSystem.Nes)
     {
         var res = new CheatImportResult();
         var entries = new SortedDictionary<int, Dictionary<string, string>>();
@@ -115,10 +121,13 @@ public static class CheatImport
             Cheat? c;
             if (code.Length > 0)
             {
-                if (!TryParseCode(code, out c, out var err)) { res.Skip($"{label}: {err}"); continue; }
+                if (!TryParseCode(system, code, out c, out var err)) { res.Skip($"{label}: {err}"); continue; }
             }
             else if (e.ContainsKey("address"))
             {
+                // RetroArch's own RAM cheats name an offset in the libretro core's memory map, which is the CPU's address only
+                // for the NES cores
+                if (system != Systems.ConsoleSystem.Nes) { res.Skip($"{label}: RetroArch RAM cheats (address and value) are read for NES games only"); continue; }
                 if (!TryRetroArchRam(e, out c, out var err)) { res.Skip($"{label}: {err}"); continue; }
             }
             else { res.Skip($"{label}: no code"); continue; }
@@ -168,7 +177,7 @@ public static class CheatImport
     /// (grouped into one cheat, like GameHacking.org's multi-line codes) until the next text line or blank line.
     /// Other lines are skipped and counted.
     /// </summary>
-    public static CheatImportResult ParseList(string text)
+    public static CheatImportResult ParseList(string text, Systems.ConsoleSystem system = Systems.ConsoleSystem.Nes)
     {
         var res = new CheatImportResult();
         string? pendingDesc = null;
@@ -203,7 +212,7 @@ public static class CheatImport
                 var rest = line[1..].TrimStart();
                 int sp0 = rest.IndexOfAny(new[] { ' ', '\t' });
                 string first = sp0 < 0 ? rest : rest[..sp0];
-                if (TryParseCode(first, out var own, out _))
+                if (TryParseCode(system, first, out var own, out _))
                 {
                     EndPending();
                     own!.Description = sp0 < 0 ? "" : rest[(sp0 + 1)..].Trim();
@@ -213,13 +222,13 @@ public static class CheatImport
                 }
             }
 
-            var tokens = Tokenize(line);
+            var tokens = Tokenize(line, system);
             var codes = new List<Cheat>();
             var words = new List<string>();
             bool onlyToken = tokens.Count == 1;
             foreach (var t in tokens)
             {
-                if (LooksLikeCode(t, onlyToken) && TryParseCode(t, out var c, out _)) codes.Add(c!);
+                if (LooksLikeCode(t, onlyToken, system) && TryParseCode(system, t, out var c, out _)) codes.Add(c!);
                 else words.Add(t);
             }
             string desc = CleanDescription(string.Join(" ", words));
@@ -248,15 +257,16 @@ public static class CheatImport
     }
 
     /// <summary>Splits on whitespace, keeping "A + B" / "A+B" joined codes together as one token.</summary>
-    static List<string> Tokenize(string line)
+    static List<string> Tokenize(string line, Systems.ConsoleSystem system = Systems.ConsoleSystem.Nes)
     {
         var raw = line.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries).ToList();
+        if (CheatCodes.FamilyOf(system) == CheatFamily.GameBoyAdvance) raw = CheatCodes.GbaGlueWords(raw);
         var r = new List<string>();
         for (int i = 0; i < raw.Count; i++)
         {
             string t = raw[i];
             // "CODE + CODE": glue around a lone '+'
-            while (i + 2 < raw.Count && raw[i + 1] == "+" && LooksLikeCode(t.Split('+').Last(), false) && LooksLikeCode(raw[i + 2], false))
+            while (i + 2 < raw.Count && raw[i + 1] == "+" && LooksLikeCode(t.Split('+').Last(), false, system) && LooksLikeCode(raw[i + 2], false, system))
             {
                 t = t + "+" + raw[i + 2];
                 i += 2;
@@ -272,10 +282,11 @@ public static class CheatImport
     /// Shape check before parsing a word as a code, so description words are not mistaken for Game Genie codes:
     /// letter-only codes must be written in capitals unless the word is alone on its line.
     /// </summary>
-    static bool LooksLikeCode(string token, bool alone)
+    static bool LooksLikeCode(string token, bool alone, Systems.ConsoleSystem system = Systems.ConsoleSystem.Nes)
     {
         string t = token.Trim(',', ';', '(', ')', '[', ']');
         if (t.Length == 0) return false;
+        if (system != Systems.ConsoleSystem.Nes) return CheatCodes.LooksLikeCode(system, t, alone);
         foreach (var part in t.Split('+', StringSplitOptions.RemoveEmptyEntries))
         {
             if (!CodeShape.IsMatch(part)) return false;
