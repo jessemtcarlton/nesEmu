@@ -4,7 +4,7 @@ using NesCore;
 
 /// <summary>
 /// Built-in cheat database tools.
-/// `chtdbgen &lt;cht folder&gt; &lt;out.txt.gz&gt; [source note]`: bundles libretro-database's NES .cht files into the embedded resource.
+/// `chtdbgen &lt;cht folder&gt; &lt;out.txt.gz&gt; [source note]`: bundles one system's libretro-database .cht files into an embedded resource.
 /// `chtmatch [--list out.tsv] &lt;folder or file&gt;...`: measures how many ROMs (zip / nes) find a database game by name.
 /// `chtdbtest`: database load + matching checks.
 /// </summary>
@@ -17,7 +17,7 @@ static class CheatDbTool
         var files = Directory.GetFiles(a[1], "*.cht").Where(f => !Path.GetFileName(f).Contains("(Rumbles)", StringComparison.OrdinalIgnoreCase))
             .OrderBy(f => Path.GetFileName(f), StringComparer.Ordinal).ToArray();
         var sb = new StringBuilder();
-        sb.Append("# NES cheats from libretro-database cht/Nintendo - Nintendo Entertainment System, CC-BY-SA 4.0").Append('\n');
+        sb.Append("# Cheats from libretro-database cht/").Append(Path.GetFileName(Path.TrimEndingDirectorySeparator(a[1]))).Append(", CC-BY-SA 4.0").Append('\n');
         if (a.Length > 3) sb.Append("# ").Append(a[3]).Append('\n');
         foreach (var f in files)
         {
@@ -94,6 +94,51 @@ static class CheatDbTool
     }
 
     static int _fail;
+
+    /// <summary>The other systems' bundles: each loads, every game's codes parse with its system's decoder (most of them: the
+    /// device types BeamRacer does not take are skipped, docs/site/tools/cheat-codes.md), and a game is found by its name.</summary>
+    static void Systems()
+    {
+        // the least share of a bundle's codes that must decode (the rest are device types not taken, or typing errors in the files)
+        var floor = new Dictionary<NesCore.Systems.ConsoleSystem, double>
+        {
+            [NesCore.Systems.ConsoleSystem.GameBoy] = 0.9, [NesCore.Systems.ConsoleSystem.GameBoyColor] = 0.9,
+            [NesCore.Systems.ConsoleSystem.SuperNes] = 0.9, [NesCore.Systems.ConsoleSystem.GameBoyAdvance] = 0.6,
+            [NesCore.Systems.ConsoleSystem.MegaDrive] = 0.9, [NesCore.Systems.ConsoleSystem.Sega32X] = 0.8,
+            [NesCore.Systems.ConsoleSystem.MasterSystem] = 0.9, [NesCore.Systems.ConsoleSystem.GameGear] = 0.9,
+            [NesCore.Systems.ConsoleSystem.Sg1000] = 0.8, [NesCore.Systems.ConsoleSystem.PcEngine] = 0.9,
+            [NesCore.Systems.ConsoleSystem.SuperGrafx] = 0.5, [NesCore.Systems.ConsoleSystem.VirtualBoy] = 0.8,
+        };
+        foreach (var (sys, min) in floor)
+        {
+            var games = CheatDatabase.GamesOf(sys);
+            int total = 0, skipped = 0, files = 0, empty = 0;
+            foreach (var g in games)
+                foreach (var f in g.Files)
+                {
+                    files++;
+                    string text = CheatDatabase.FileText(f, sys)!;
+                    var r = CheatImport.ParseRetroArch(text, sys);
+                    total += r.Cheats.Count;
+                    skipped += r.Skipped;
+                    // entries with no code (placeholders, and RetroArch's own address cheats): not codes of the system
+                    empty += System.Text.RegularExpressions.Regex.Count(text, @"cheat\d+_code\s*=\s*""\s*""");
+                }
+            double share = (double)total / Math.Max(1, total + skipped - empty);
+            Check(games.Count > 0 && share >= min, $"{sys}: {games.Count} games, {files} files, {total} cheats read, {skipped - empty} codes skipped, {empty} entries without a code ({100 * share:0.0}% of the codes read, at least {100 * min:0}%)");
+            Check(games.All(g => g.System == sys), $"{sys}: the games carry their system");
+            if (games.Count > 0)
+            {
+                var first = games[games.Count / 2];
+                var m = CheatDatabase.Match(sys, first.Name + ".zip");
+                Check(m.Any(x => x.Game == first), $"{sys}: '{first.Name}.zip' finds its game" + (m.Count > 0 && m[0].Game != first ? $" (best match '{m[0].Game.Name}')" : ""));
+                Check(CheatDatabase.Cheats(first).All(c => !c.Enabled), $"{sys}: database cheats come disabled");
+            }
+        }
+        Check(CheatDatabase.GamesOf(NesCore.Systems.ConsoleSystem.Msx).Count == 0 && !CheatDatabase.HasDatabase(NesCore.Systems.ConsoleSystem.Atari8Bit),
+            "no database for the systems whose files hold RetroArch address cheats only (MSX, Atari)");
+        Check(CheatDatabase.Search(NesCore.Systems.ConsoleSystem.GameBoy, "zzzz qqqq xxxx").Count == 0, "a search with no match finds nothing");
+    }
     static void Check(bool ok, string what) { if (!ok) _fail++; Console.WriteLine((ok ? "ok   " : "FAIL ") + what); }
 
     public static int Test(string[] a)
@@ -135,6 +180,7 @@ static class CheatDbTool
         Check(total > 40000, $"whole database parses: {total} cheats, {skipped} entries skipped ({100.0 * skipped / Math.Max(1, total + skipped):0.0}%)");
         var s = CheatDatabase.Search("mario bros 3");
         Check(s.Any(g => g.Name.StartsWith("Super Mario Bros. 3")), "search 'mario bros 3' finds SMB3 (" + s.Count + " results)");
+        Systems();
         Console.WriteLine(_fail == 0 ? "chtdbtest: all passed" : $"chtdbtest: {_fail} failed");
         return _fail == 0 ? 0 : 1;
     }

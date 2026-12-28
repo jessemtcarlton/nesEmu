@@ -141,6 +141,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "palettetest" => PaletteTest.Run(args),
     "pc10test" => PaletteTest.RunPc10(),
     "cheattest" => CheatTest.Run(args),
+    "cheatsystest" => CheatSystemsTest.Run(args),
     "chtdbgen" => CheatDbTool.Gen(args),
     "chtmatch" => CheatDbTool.Match(args),
     "chtdbtest" => CheatDbTool.Test(args),
