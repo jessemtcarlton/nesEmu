@@ -32,7 +32,8 @@ or any other), and no Commodore ROM was read.
 - **The last sprite line.** Read literally, rule 8 turns a sprite's display off in cycle 16 of the line that should show its
   21st line, before the beam reaches most X positions. The sprite is 21 lines tall on the machine, so here a line of sprite
   data fetched (its third s-access) while the display is on is shown at the next X match, and dropped at that sprite's next
-  pointer fetch if the beam never reached its X.
+  pointer fetch if the beam never reached its X. Recorded in `docs/site/errata.md` ("Commodore 64 VIC-II: the last line of a
+  sprite").
 - **Light pen.** LPX is the X counter at the end of the cycle of the edge, halved (Bauer's example: cycle 20 gives $1E). One
   edge per frame; the trigger is released at the start of vertical blanking.
 - **Frame buffer areas.** Full = Bauer's unblanked area (6569: X $1E0-$17B, lines 16-299, 404 x 284; 6567R56A: X $1E8-$183,

@@ -63,3 +63,8 @@ needs no space in save states. The receiver ports 2188h-2199h read 0 (no receive
 | `SnesCore/SufamiTurbo.cs`, `SufamiBios.cs` | fullsnes Sufami Turbo chapters; the start state observed as above |
 | `SnesCore/SatellaviewBoard.cs`, `SatellaviewBios.cs` | fullsnes Satellaview chapters |
 | `tools/NesTest/SnesAddOnTest.cs` | test programs written for this project (a mini-cartridge that calls the BIOS functions, LoROM and HiROM memory packs) |
+
+## Errata
+
+Where games showed a public document wrong or incomplete, the finding, its evidence and the proposed correction are in
+`docs/site/errata.md` ("Super NES and add-ons: details the documents leave open"). Nothing was sent to the documents' maintainers.

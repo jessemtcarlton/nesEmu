@@ -23,6 +23,7 @@ static partial class CompatTest
         if (frames <= 0) frames = (int)Math.Round(seconds * m.FrameRate);
         var p = new Probe();
         string status = "ok", detail = "";
+        var layers = LayerCheck.For(m);
         try
         {
             var kb = m.Input.Keyboard!;
@@ -37,13 +38,15 @@ static partial class CompatTest
                 if (t is >= 600 and < 606) kb.Set(ref input, one, true);
                 if (t is >= 900 and < 906) kb.Set(ref input, zero, true);
                 m.ApplyInput(input);
+                layers?.Before();
                 m.RunFrame();
+                layers?.After();
                 p.After(m.FrameBuffer, m.FrameWidth * m.FrameHeight, m.ReadSamples, true);
             }
         }
         catch (Exception ex) { status = "exception"; detail = ex.GetType().Name + ": " + ex.Message; }
         if (status is "ok" or "frozen" && MsxTest.OnStartScreen(m)) { status = "no-start"; detail = MsxTest.ScreenLine(m, 2); }
         if (status is "ok" or "frozen" && m.Bios.BasicStopped is { } basicError) { status = "basic-error"; detail = basicError; }
-        return Finish(rom, sysName, hw, m.ContentCrc, m.Cart is { } c ? (int)c.Mapper : -1, status, detail, m.FrameBuffer, m.FrameWidth, m.FrameHeight, p, frames, shots, sw);
+        return Finish(rom, sysName, hw, m.ContentCrc, m.Cart is { } c ? (int)c.Mapper : -1, status, detail, m.FrameBuffer, m.FrameWidth, m.FrameHeight, p, frames, shots, sw, layers);
     }
 }

@@ -139,6 +139,10 @@ travelling as its first disk.
 - `NesTest compat <set>`: the sweeps (`../compat/a2600.md`, `../compat/a5200.md`, `../compat/a7800.md`, `../compat/lynx.md`).
 - `NesTest lynxprobe`, `a26probe`, `a52probe`: black-box probes used to learn the Lynx boot layout and to debug 2600 games.
 
+## Layer switches
+
+View > Layers: the 2600's playfield, ball, players and missiles (`Tia.View.cs`), the 7800's direct and character objects (`Maria.View.cs`: a copy of the line buffer is drawn and shown, since MARIA's own buffer is state), and the playfield, players and missiles of the 5200 and the computers (`Gtia.View.cs`). The collision registers are set before the switches apply. The Lynx has none: Suzy draws its sprites into RAM, which games read.
+
 ## Gaps
 
 See the platform's known issues on the [index](../index.md).

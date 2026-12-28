@@ -527,8 +527,8 @@ Thunderstrike call BRMFORMAT (`scdprobe --calls`, 2026-12-23), so under the buil
 RAM. What Sega's BIOS does with the same call was not watched (open).
 
 **Save, states, front end.** The battery save is the 8 KB backup RAM followed by the RAM cartridge's. A state holds both CPUs,
-every memory and the drive position (about 1 MB raw, a few KB compressed; a Sega CD state is version 2, and a version 1 state made by an earlier build is refused with a message; the desktop and Android rewind keep every second frame in twice the
-memory, as for the 32X); a disc is named by its identity (`CdImage.Id`, the core's content CRC). The Media menu swaps discs
+every memory and the drive position (about 1 MB raw, a few KB compressed; a Sega CD state is version 2, and a version 1 state made by an earlier build is refused with a message; rewind keeps every second frame on the desktop and every third on
+Android, as for the 32X, in the shared rewind budget: `NesCore.RewindPlan`); a disc is named by its identity (`CdImage.Id`, the core's content CRC). The Media menu swaps discs
 through the input frame. RAM search has "prgram", "wordram" and "bram"; the RetroAchievements map is 68000 RAM, program RAM
 and the first 128 KB of Word RAM (rcheevos' regions; the byte order of the last two is assumed).
 
@@ -560,3 +560,4 @@ puts the drive's command and status nibbles next to the reference core's.
   masking follow the chip; a line whose budget is at least half spent on sprites wholly off the picture keeps the limit,
   as games use that to hide sprites (Sonic the Hedgehog's title screen) (`MdVdp.DrawSprites`, `MdVdp.LimitMeant`).
   "Overclock CPU" gives the 68000 held extra time before the vertical interrupt in cartridge games (`Md.Enhance.cs`).
+- **Layer switches.** `MdVdp.View.cs` edits the line buffers of plane A, plane B and the sprites after `DrawSprites`, before the mix (the sprite collision and overflow flags are set while drawing, before it); `Mars.Video.cs` puts the 32X layer behind, in front or away (`ViewOrder`).

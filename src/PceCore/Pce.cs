@@ -288,6 +288,7 @@ public sealed partial class Pce : IHuC6280Bus
             _lineClock += m;
             _timerClock += m;
             _audioPending += m;
+            ChipClock += m; // the chip debugger's time stamps (Pce.ChipTap.cs)
             if (_timerClock >= 3072) TimerTick();
             if (Cd != null) Cd.Advance(m);
         }

@@ -49,6 +49,7 @@ public sealed partial class GbPpu
         _discard = Scx & 7;
         _cx = 8 - _discard;
         _x = 0; _stall = 0; _objDone = 0; _inWindow = false; _lastObjTile = int.MinValue; _lcdHead = _lcdCount = 0;
+        _layerWinX = int.MaxValue;
     }
 
     void TransferDot()
@@ -108,6 +109,7 @@ public sealed partial class GbPpu
     void StartWindow()
     {
         _inWindow = true;
+        _layerWinX = _x;
         _bgCount = 0;
         _fetchStep = 0;
         _fetchTileX = 0;
@@ -316,7 +318,8 @@ public sealed partial class GbPpu
             int k = _lcdHead;
             byte ob = _lcdOb[k];
             if (_exCount > 0 && (ob & 3) == 0) ob = ExtraPixel(_lcdX[k]);
-            _back[_line * Width + _lcdX[k]] = Mix(_lcdBg[k], ob);
+            _back[_line * Width + _lcdX[k]] = _viewEdit ? ViewMix(_lcdBg[k], ob, _lcdX[k]) : Mix(_lcdBg[k], ob);
+            if (Layers != null) LayerPixel(_lcdBg[k], ob, _lcdX[k]);
             _lcdHead = (_lcdHead + 1) & 7;
             _lcdCount--;
         }

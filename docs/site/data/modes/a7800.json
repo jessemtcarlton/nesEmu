@@ -1,0 +1,1688 @@
+{
+  "set": "a7800",
+  "name": "Atari 7800",
+  "date": "2026-12-27",
+  "tool": "NesTest compat, 60 s per game, scripted input",
+  "games": 59,
+  "sampleEvery": 4,
+  "modes": [
+    {
+      "mode": "160A / 160B",
+      "games": [
+        {
+          "title": "Ace of Aces (USA)",
+          "frames": 890,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 96.7,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Alien Brigade (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 96.6,
+            "objects (characters)": 98.4
+          }
+        },
+        {
+          "title": "Asteroids (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 99.2,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Ballblazer (USA)",
+          "frames": 887,
+          "share": 100,
+          "first": 47,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 100,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Barnyard Blaster (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 100,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Basketbrawl (USA)",
+          "frames": 883,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 92.3,
+            "objects (characters)": 76.7
+          }
+        },
+        {
+          "title": "Centipede (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 99.5,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Choplifter! (USA)",
+          "frames": 884,
+          "share": 100,
+          "first": 11,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 94.2
+          }
+        },
+        {
+          "title": "Commando (USA)",
+          "frames": 670,
+          "share": 74.6,
+          "first": 915,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 99,
+            "objects (characters)": 96.7
+          }
+        },
+        {
+          "title": "Crack'ed (USA)",
+          "frames": 892,
+          "share": 100,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 86,
+            "objects (characters)": 98.7
+          }
+        },
+        {
+          "title": "Crossbow (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 92.6
+          }
+        },
+        {
+          "title": "Dark Chambers (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 99.7,
+            "objects (characters)": 99.6
+          }
+        },
+        {
+          "title": "Dig Dug (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 99.1,
+            "objects (characters)": 98
+          }
+        },
+        {
+          "title": "Donkey Kong (USA)",
+          "frames": 884,
+          "share": 100,
+          "first": 15,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 99.5,
+            "objects (characters)": 99.2
+          }
+        },
+        {
+          "title": "Donkey Kong Junior (USA)",
+          "frames": 877,
+          "share": 100,
+          "first": 15,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 99.7,
+            "objects (characters)": 99.3
+          }
+        },
+        {
+          "title": "Double Dragon (USA)",
+          "frames": 898,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 91.1,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "F-18 Hornet (USA)",
+          "frames": 396,
+          "share": 46.5,
+          "first": 19,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 96,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Fatal Run (USA)",
+          "frames": 887,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 94.5,
+            "objects (characters)": 99.2
+          }
+        },
+        {
+          "title": "Fight Night (USA)",
+          "frames": 674,
+          "share": 75,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 92.6,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Food Fight (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 99.6,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Galaga (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 98.2
+          }
+        },
+        {
+          "title": "Hat Trick (USA)",
+          "frames": 897,
+          "share": 100,
+          "first": 11,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 91.5
+          }
+        },
+        {
+          "title": "Ikari Warriors (USA)",
+          "frames": 847,
+          "share": 100,
+          "first": 19,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 98.9,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Impossible Mission (USA)",
+          "frames": 864,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 92.9,
+            "objects (characters)": 99.8
+          }
+        },
+        {
+          "title": "Jinks (USA)",
+          "frames": 831,
+          "share": 93,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 100,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Joust (USA)",
+          "frames": 892,
+          "share": 100,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 94.2,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Karateka (USA)",
+          "frames": 886,
+          "share": 100,
+          "first": 11,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Kung-Fu Master (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 88.6
+          }
+        },
+        {
+          "title": "Mario Bros. (USA)",
+          "frames": 884,
+          "share": 100,
+          "first": 15,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 100,
+            "objects (characters)": 99.7
+          }
+        },
+        {
+          "title": "Mat Mania Challenge (USA)",
+          "frames": 896,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 89.4,
+            "objects (characters)": 97.5
+          }
+        },
+        {
+          "title": "Mean 18 Ultimate Golf (USA)",
+          "frames": 889,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 83.3
+          }
+        },
+        {
+          "title": "Meltdown (USA)",
+          "frames": 866,
+          "share": 96.7,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 85.7,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Midnight Mutants (USA)",
+          "frames": 890,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 99.8,
+            "objects (characters)": 97.2
+          }
+        },
+        {
+          "title": "Motor Psycho (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 93.9,
+            "objects (characters)": 99.6
+          }
+        },
+        {
+          "title": "Ms. Pac-Man (USA)",
+          "frames": 898,
+          "share": 100,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 99.2,
+            "objects (characters)": 99.9
+          }
+        },
+        {
+          "title": "Ninja Golf (USA)",
+          "frames": 887,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 97.2,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Pete Rose Baseball (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 88.6
+          }
+        },
+        {
+          "title": "Planet Smashers (USA)",
+          "frames": 882,
+          "share": 100,
+          "first": 15,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 99.9
+          }
+        },
+        {
+          "title": "Pole Position II (USA)",
+          "frames": 894,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 92.8,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Rampage (USA)",
+          "frames": 892,
+          "share": 100,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 95.5,
+            "objects (characters)": 96.8
+          }
+        },
+        {
+          "title": "RealSports Baseball (USA)",
+          "frames": 891,
+          "share": 100,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 97.5,
+            "objects (characters)": 96.2
+          }
+        },
+        {
+          "title": "Robotron - 2084 (USA)",
+          "frames": 898,
+          "share": 100,
+          "first": 7,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "objects (direct)": 100,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Scrapyard Dog (USA)",
+          "frames": 898,
+          "share": 100,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 100,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Sentinel (Europe)",
+          "frames": 747,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 98.3
+          }
+        },
+        {
+          "title": "Summer Games (USA)",
+          "frames": 72,
+          "share": 8.1,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 91.9,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Super Huey UH-IX (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 91.3,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Super Skateboardin' (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 89.9
+          }
+        },
+        {
+          "title": "Tank Command (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 99.4,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Title Match Pro Wrestling (USA)",
+          "frames": 882,
+          "share": 100,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 90.7,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Tomcat - The F-14 Fighter Simulator (USA)",
+          "frames": 897,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 73.5,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Touchdown Football (USA)",
+          "frames": 892,
+          "share": 100,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 71.6,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Water Ski (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 98.2,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Winter Games (USA)",
+          "frames": 224,
+          "share": 25.1,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 100,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Xenophobe (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 3,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "objects (direct)": 100,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Xevious (USA)",
+          "frames": 869,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 99.9,
+            "objects (characters)": 98.8
+          }
+        }
+      ]
+    },
+    {
+      "mode": "320A / 320C",
+      "games": [
+        {
+          "title": "Ace of Aces (USA)",
+          "frames": 76,
+          "share": 8.5,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 100,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Ballblazer (USA)",
+          "frames": 49,
+          "share": 5.5,
+          "first": 407,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 100,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Barnyard Blaster (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 100,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Centipede (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 99.5,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Commando (USA)",
+          "frames": 898,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 99,
+            "objects (characters)": 96.8
+          }
+        },
+        {
+          "title": "Desert Falcon (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 3,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "objects (direct)": 91,
+            "objects (characters)": 80.3
+          }
+        },
+        {
+          "title": "Double Dragon (USA)",
+          "frames": 898,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 91.1,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "F-18 Hornet (USA)",
+          "frames": 647,
+          "share": 75.9,
+          "first": 323,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 97.3,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Fight Night (USA)",
+          "frames": 758,
+          "share": 84.3,
+          "first": 311,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 90.9
+          }
+        },
+        {
+          "title": "Impossible Mission (USA)",
+          "frames": 384,
+          "share": 44.4,
+          "first": 903,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 94.6,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Jinks (USA)",
+          "frames": 690,
+          "share": 77.2,
+          "first": 839,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Kung-Fu Master (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 88.6
+          }
+        },
+        {
+          "title": "Mat Mania Challenge (USA)",
+          "frames": 456,
+          "share": 50.9,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 89.3,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Mean 18 Ultimate Golf (USA)",
+          "frames": 888,
+          "share": 99.9,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 83.3
+          }
+        },
+        {
+          "title": "Meltdown (USA)",
+          "frames": 866,
+          "share": 96.7,
+          "first": 43,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 84.9,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Midnight Mutants (USA)",
+          "frames": 419,
+          "share": 47.1,
+          "first": 327,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 97.2,
+            "objects (characters)": 98.7
+          }
+        },
+        {
+          "title": "Motor Psycho (USA)",
+          "frames": 874,
+          "share": 97.2,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 93.9,
+            "objects (characters)": 99.6
+          }
+        },
+        {
+          "title": "One-on-One Basketball (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 93.2,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Pete Rose Baseball (USA)",
+          "frames": 152,
+          "share": 16.9,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 83.5
+          }
+        },
+        {
+          "title": "Planet Smashers (USA)",
+          "frames": 714,
+          "share": 81,
+          "first": 307,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 99.2
+          }
+        },
+        {
+          "title": "Pole Position II (USA)",
+          "frames": 894,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 92.8,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Scrapyard Dog (USA)",
+          "frames": 898,
+          "share": 100,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 100,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Sentinel (Europe)",
+          "frames": 747,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 98.3
+          }
+        },
+        {
+          "title": "Summer Games (USA)",
+          "frames": 894,
+          "share": 100,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 91.9,
+            "objects (characters)": 99.9
+          }
+        },
+        {
+          "title": "Touchdown Football (USA)",
+          "frames": 892,
+          "share": 100,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 71.6,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Tower Toppler (USA)",
+          "frames": 898,
+          "share": 100,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 32.3,
+            "objects (characters)": 85.6
+          }
+        },
+        {
+          "title": "Winter Games (USA)",
+          "frames": 819,
+          "share": 91.6,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 100,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Xenophobe (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 3,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "objects (direct)": 100,
+            "objects (characters)": 100
+          }
+        }
+      ]
+    },
+    {
+      "mode": "320B / 320D",
+      "games": [
+        {
+          "title": "Jinks (USA)",
+          "frames": 63,
+          "share": 7,
+          "first": 579,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (characters)": 99.6
+          }
+        }
+      ]
+    },
+    {
+      "mode": "colour kill",
+      "games": [
+        {
+          "title": "Midnight Mutants (USA)",
+          "frames": 419,
+          "share": 47.1,
+          "first": 327,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 97.2,
+            "objects (characters)": 98.7
+          }
+        }
+      ]
+    },
+    {
+      "mode": "holey DMA",
+      "games": [
+        {
+          "title": "Alien Brigade (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 96.6,
+            "objects (characters)": 98.4
+          }
+        },
+        {
+          "title": "Asteroids (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 99.2,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Ballblazer (USA)",
+          "frames": 887,
+          "share": 100,
+          "first": 47,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 100,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Centipede (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 99.5,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Choplifter! (USA)",
+          "frames": 884,
+          "share": 100,
+          "first": 11,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 94.2
+          }
+        },
+        {
+          "title": "Commando (USA)",
+          "frames": 596,
+          "share": 66.4,
+          "first": 1211,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 97.3,
+            "objects (characters)": 96.7
+          }
+        },
+        {
+          "title": "Crack'ed (USA)",
+          "frames": 892,
+          "share": 100,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 86,
+            "objects (characters)": 98.7
+          }
+        },
+        {
+          "title": "Dark Chambers (USA)",
+          "frames": 755,
+          "share": 84,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 99.7,
+            "objects (characters)": 99.6
+          }
+        },
+        {
+          "title": "Desert Falcon (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 3,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "objects (direct)": 91,
+            "objects (characters)": 80.3
+          }
+        },
+        {
+          "title": "Dig Dug (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 99.1,
+            "objects (characters)": 98
+          }
+        },
+        {
+          "title": "Donkey Kong (USA)",
+          "frames": 884,
+          "share": 100,
+          "first": 15,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 99.5,
+            "objects (characters)": 99.2
+          }
+        },
+        {
+          "title": "Donkey Kong Junior (USA)",
+          "frames": 877,
+          "share": 100,
+          "first": 15,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 99.7,
+            "objects (characters)": 99.3
+          }
+        },
+        {
+          "title": "F-18 Hornet (USA)",
+          "frames": 852,
+          "share": 100,
+          "first": 19,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 97.9,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Fatal Run (USA)",
+          "frames": 120,
+          "share": 13.5,
+          "first": 371,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 88.6,
+            "objects (characters)": 99.4
+          }
+        },
+        {
+          "title": "Food Fight (USA)",
+          "frames": 898,
+          "share": 99.9,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 99.6,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Galaga (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 98.2
+          }
+        },
+        {
+          "title": "Ikari Warriors (USA)",
+          "frames": 132,
+          "share": 15.6,
+          "first": 919,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 92.9
+          }
+        },
+        {
+          "title": "Impossible Mission (USA)",
+          "frames": 787,
+          "share": 91.1,
+          "first": 327,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 94.4,
+            "objects (characters)": 99.8
+          }
+        },
+        {
+          "title": "Jinks (USA)",
+          "frames": 690,
+          "share": 77.2,
+          "first": 839,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Joust (USA)",
+          "frames": 892,
+          "share": 100,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 94.2,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Mario Bros. (USA)",
+          "frames": 884,
+          "share": 100,
+          "first": 15,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 100,
+            "objects (characters)": 99.7
+          }
+        },
+        {
+          "title": "Mean 18 Ultimate Golf (USA)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Meltdown (USA)",
+          "frames": 414,
+          "share": 46.2,
+          "first": 655,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 62.3,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Midnight Mutants (USA)",
+          "frames": 419,
+          "share": 47.1,
+          "first": 327,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 97.2,
+            "objects (characters)": 98.7
+          }
+        },
+        {
+          "title": "Ninja Golf (USA)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 44.6
+          }
+        },
+        {
+          "title": "Pete Rose Baseball (USA)",
+          "frames": 747,
+          "share": 83.1,
+          "first": 611,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 90.2
+          }
+        },
+        {
+          "title": "Planet Smashers (USA)",
+          "frames": 714,
+          "share": 81,
+          "first": 307,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 99.2
+          }
+        },
+        {
+          "title": "Rampage (USA)",
+          "frames": 315,
+          "share": 35.3,
+          "first": 1803,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 95.1,
+            "objects (characters)": 96.4
+          }
+        },
+        {
+          "title": "RealSports Baseball (USA)",
+          "frames": 891,
+          "share": 100,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 97.5,
+            "objects (characters)": 96.2
+          }
+        },
+        {
+          "title": "Robotron - 2084 (USA)",
+          "frames": 898,
+          "share": 100,
+          "first": 7,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "objects (direct)": 100,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Summer Games (USA)",
+          "frames": 71,
+          "share": 7.9,
+          "first": 19,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 91.9,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Super Huey UH-IX (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 91.3,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Super Skateboardin' (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 89.9
+          }
+        },
+        {
+          "title": "Tank Command (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 99.4,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Water Ski (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 98.2,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Winter Games (USA)",
+          "frames": 71,
+          "share": 7.9,
+          "first": 19,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "Xenophobe (USA)",
+          "frames": 824,
+          "share": 91.7,
+          "first": 303,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "objects (direct)": 100,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Xevious (USA)",
+          "frames": 869,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 99.9,
+            "objects (characters)": 98.8
+          }
+        }
+      ]
+    },
+    {
+      "mode": "kangaroo mode",
+      "games": [
+        {
+          "title": "Ace of Aces (USA)",
+          "frames": 76,
+          "share": 8.5,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 100,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Rampage (USA)",
+          "frames": 75,
+          "share": 8.4,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 100
+          }
+        }
+      ]
+    },
+    {
+      "mode": "two-byte characters",
+      "games": [
+        {
+          "title": "Alien Brigade (USA)",
+          "frames": 707,
+          "share": 78.6,
+          "first": 771,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 100,
+            "objects (characters)": 98.4
+          }
+        },
+        {
+          "title": "Commando (USA)",
+          "frames": 596,
+          "share": 66.4,
+          "first": 1211,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 97.3,
+            "objects (characters)": 96.7
+          }
+        },
+        {
+          "title": "Dig Dug (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 99.1,
+            "objects (characters)": 98
+          }
+        },
+        {
+          "title": "Donkey Kong (USA)",
+          "frames": 884,
+          "share": 100,
+          "first": 15,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 99.5,
+            "objects (characters)": 99.2
+          }
+        },
+        {
+          "title": "Donkey Kong Junior (USA)",
+          "frames": 877,
+          "share": 100,
+          "first": 15,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 99.7,
+            "objects (characters)": 99.3
+          }
+        },
+        {
+          "title": "Fatal Run (USA)",
+          "frames": 120,
+          "share": 13.5,
+          "first": 371,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 88.6,
+            "objects (characters)": 99.4
+          }
+        },
+        {
+          "title": "Food Fight (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 99.6,
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Karateka (USA)",
+          "frames": 886,
+          "share": 100,
+          "first": 11,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (characters)": 100
+          }
+        },
+        {
+          "title": "Mario Bros. (USA)",
+          "frames": 884,
+          "share": 100,
+          "first": 15,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 100,
+            "objects (characters)": 99.7
+          }
+        },
+        {
+          "title": "Midnight Mutants (USA)",
+          "frames": 890,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 99.8,
+            "objects (characters)": 97.2
+          }
+        },
+        {
+          "title": "Motor Psycho (USA)",
+          "frames": 821,
+          "share": 91.3,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 90.3,
+            "objects (characters)": 99.6
+          }
+        },
+        {
+          "title": "Planet Smashers (USA)",
+          "frames": 714,
+          "share": 81,
+          "first": 307,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 99.2
+          }
+        },
+        {
+          "title": "Rampage (USA)",
+          "frames": 817,
+          "share": 91.6,
+          "first": 307,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 95,
+            "objects (characters)": 96.8
+          }
+        },
+        {
+          "title": "Sentinel (Europe)",
+          "frames": 747,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 98.3
+          }
+        },
+        {
+          "title": "Xevious (USA)",
+          "frames": 869,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "objects (direct)": 99.9,
+            "objects (characters)": 98.8
+          }
+        }
+      ]
+    }
+  ]
+}

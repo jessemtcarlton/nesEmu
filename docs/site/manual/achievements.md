@@ -44,6 +44,7 @@ In hardcore:
 | movie playback, the TAS editor | display settings, filters, frames |
 | Lua: the Lua window cannot be opened; a running script's memory writes and state loads are refused | |
 | the debugger, code/data logger, memory viewer, RAM search | |
+| the IDE debug server and the GDB server (stopped when hardcore starts), strict hardware mode, the profiler | |
 | Reduce slowdown (turned off) | |
 | netplay sessions below 100% | |
 
@@ -78,6 +79,10 @@ hardcore]".
 **Unlock sound** (on by default) plays a sound on an unlock.
 
 Android shows achievement popups in the game screen.
+
+The cross-platform desktop app (preview) has **Tools > RetroAchievements** with the user line, **Log in…** / **Log out**,
+**Switch user…**, the profile and game pages, **Hardcore mode** and **Achievements & leaderboards…** (the same window as the
+Windows app's). Its popups always show in the game window: it has no **Notifications** submenu and no **Unlock sound**.
 
 ## Netplay
 

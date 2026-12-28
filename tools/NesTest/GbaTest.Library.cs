@@ -36,7 +36,7 @@ static partial class GbaTest
         var picked = zips.Where((_, i) => i % step == 0).Take(sample).ToArray();
         if (outDir != null) Directory.CreateDirectory(outDir);
         var cats = new SortedDictionary<string, List<string>>(StringComparer.Ordinal);
-        var results = new (string Title, string Cat, string Note)[picked.Length]; // --json: the documentation site's compat data
+        var results = new (string Title, string Cat, string Note, LayerCheck? Layers)[picked.Length]; // --json: the documentation site's compat data
         int frames = (int)(seconds * Gba.FrameRateHz);
         var total = System.Diagnostics.Stopwatch.StartNew();
         long emulated = 0;
@@ -44,6 +44,7 @@ static partial class GbaTest
         {
             string zip = picked[k];
             string title = Path.GetFileNameWithoutExtension(zip), cat, note = "";
+            LayerCheck? layers = null;
             try
             {
                 byte[]? rom = null;
@@ -53,7 +54,7 @@ static partial class GbaTest
                         {
                             using var s = e.Open(); using var ms = new MemoryStream(); s.CopyTo(ms); rom = ms.ToArray(); break;
                         }
-                if (rom == null) { results[k] = (title, "unsupported", "no .gba in the zip"); return; }
+                if (rom == null) { results[k] = (title, "unsupported", "no .gba in the zip", null); return; }
                 uint crc = NesCore.Cartridge.Crc32Of(rom);
                 if (names.TryGetValue(crc, out var n)) title = n;
                 var g = new Gba { RtcStartTime = 1700000000 };
@@ -61,17 +62,20 @@ static partial class GbaTest
                 try { g.Load(rom, bios); }
                 catch (Exception e) when (e is GbaUnsupportedCartException or InvalidDataException)
                 {
-                    results[k] = (title, "unsupported", e.Message);
+                    results[k] = (title, "unsupported", e.Message, null);
                     return;
                 }
                 if (g.Cart!.Notice != null) note = $" [{g.Cart.Notice}]";
                 bool vectorStuck = false;
                 var distinct = new HashSet<uint>();
+                layers = LayerCheck.For(g);
                 for (int f = 0; f < frames; f++)
                 {
                     int t = f % 120;
                     g.Buttons = (ushort)(t < 6 && f > 90 ? ((f / 120) % 2 == 0 ? 8 : 1) : 0);
+                    layers?.Before();
                     g.RunFrame();
+                    layers?.After();
                     if (f % 30 == 0) distinct.Add(FrameHash(g.FrameBuffer));
                 }
                 Interlocked.Add(ref emulated, frames);
@@ -83,6 +87,11 @@ static partial class GbaTest
                 bool black = fb.All(p => (p & 0xFFFFFF) < 0x101010);
                 cat = vectorStuck ? "crash" : black ? "black" : flat ? "blank" : distinct.Count < 2 ? "static" : "boots";
                 if (cat != "boots") note += $" (pc {pc:X8}, {distinct.Count} different pictures)";
+                if (layers != null && layers.Flags() is { Count: > 0 } flags)
+                {
+                    if (cat == "boots") cat = LayerCheck.Kind(flags)!;
+                    note += " " + string.Join("; ", flags);
+                }
                 if (outDir != null) SavePng(Path.Combine(outDir, Safe(title) + ".png"), fb);
             }
             catch (Exception e) when (e is IOException or InvalidDataException or IndexOutOfRangeException or InvalidOperationException
@@ -91,18 +100,23 @@ static partial class GbaTest
                 cat = "crash";
                 note = $" ({e.GetType().Name}: {e.Message})";
             }
-            results[k] = (title, cat, note.Trim());
+            results[k] = (title, cat, note.Trim(), layers);
         });
         var rows = new List<CompatJson.Entry>();
-        foreach (var (title, cat, note) in results)
+        var modeGames = new List<LayerModes.Game>();
+        foreach (var (title, cat, note, layers) in results)
         {
             Add(cats, cat, note.Length > 0 ? (cat == "unsupported" ? $"{title}: {note}" : $"{title} {note}") : title);
-            rows.Add(new(title, cat, note));
+            rows.Add(new(title, cat, note, layers?.ToJson()));
+            if (layers != null) modeGames.Add(new(title, cat, layers));
         }
         Console.WriteLine($"library: {picked.Length} of {zips.Length} games, {seconds} s each, {total.Elapsed.TotalSeconds:F0} s ({emulated / Math.Max(1, total.Elapsed.TotalSeconds):F0} frames/s)");
         if (json != null)
+        {
             CompatJson.Write(json, "gba", "Game Boy Advance", $"NesTest gbatest --part library, {seconds} s per game, scripted input", "NesTest gbatest --json",
                 picked.Length < zips.Length ? $"{picked.Length} of {zips.Length}" : null, rows);
+            LayerModes.Write(LayerModes.DirFor(Path.GetDirectoryName(Path.GetFullPath(json))!), "gba", "Game Boy Advance", $"NesTest gbatest --part library, {seconds} s per game, scripted input", modeGames);
+        }
         foreach (var (k, v) in cats)
         {
             Console.WriteLine($"  {k}: {v.Count}");

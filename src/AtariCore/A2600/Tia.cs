@@ -259,6 +259,7 @@ public sealed partial class Tia
         if (row >= MaxLines) return;
         byte colour;
         if ((Vblank & 2) != 0) colour = 0;
+        else if (_viewEdit) colour = ViewColour(x, p0, p1, m0, m1, bl, pf); // the layer switches (Tia.View.cs): picture only
         else
         {
             // score mode colours the playfield with the player colour of its half (not when the playfield has priority)

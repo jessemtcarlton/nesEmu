@@ -38,6 +38,8 @@ BeamRacer keeps two kinds of save:
   0-9 / F8 select)". Android shows the slots as cards with thumbnails.
 - Files: `saves\<game>.ss0` ... `.ss9`, each with a thumbnail `<game>.ss0.png` (the same format on both apps). A state made
   while a movie was recording or playing also has a `.mv` marker.
+- With **Save states keep rewind history** on, a state also holds the rewind history, so after loading it you can rewind
+  past the save point. See [Speed](speed.md#save-states-that-keep-the-rewind-history).
 
 Not available:
 

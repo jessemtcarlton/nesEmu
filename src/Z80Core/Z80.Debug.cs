@@ -23,5 +23,23 @@ public static class DebugCpusZ80
                 8 => c.AF2, 9 => c.BC2, 10 => c.DE2, 11 => c.HL2, 12 => c.I, _ => c.R,
             },
             () => c.PC, () => c.SP, () => c.Cycles, a => peek(a & 0xFFFF), h => c.Debug = h,
-            flags: () => DebugCpuOf.Flags(c.AF & 0xFF, "szyhxpnc"), digits: [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 2, 2]);
+            flags: () => DebugCpuOf.Flags(c.AF & 0xFF, "szyhxpnc"), digits: [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 2, 2],
+            setRegister: (i, v) => Set(c, i, (ushort)v));
+
+    static bool Set(Z80 c, int i, ushort v)
+    {
+        switch (i)
+        {
+            case 0: c.AF = v; break;
+            case 1: c.BC = v; break;
+            case 2: c.DE = v; break;
+            case 3: c.HL = v; break;
+            case 4: c.IX = v; break;
+            case 5: c.IY = v; break;
+            case 6: c.SP = v; break;
+            case 7: c.PC = v; break;
+            default: return false; // the shadow set, I and R are shown only
+        }
+        return true;
+    }
 }

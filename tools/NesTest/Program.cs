@@ -14,6 +14,7 @@ using NesCore;
 //   NesTest nsfwav <file.nsf> <track> <seconds> <out.wav> [--rate <hz>]   (render one NSF track (1-based) to a WAV)
 //   NesTest audiotest                                               (poke expansion-audio chips, check frequencies)
 //   NesTest accuracycoin <AccuracyCoin.nes> [--quiet] [--only <name>] [--shot out.png]   (all AccuracyCoin tests)
+//   NesTest chipstudio [--part pitch|mute|registers|taps|loop|song|export|midi|hostile] (chip debugger, loop, studio, MIDI; ChipStudioTest*.cs)
 //   NesTest musictest [--sweep <dir>]                             (music player: playlists, path rules, every format's engine, hostile rips; MusicTest*.cs)
 //   NesTest nsftest [--root <dir with testroms/>]                  (NSF/NSFe/NSF2 player: fixtures + blargg NSF builds)
 //   NesTest testsuite [--root <dir with testroms/>] [--serial]     (every machine-checkable test ROM, CI summary)
@@ -70,6 +71,8 @@ using NesCore;
 //   NesTest videotest [--out dir] [--rom nes] [--gbrom gb] [--frames n]; videotest check <file.mp4> [--seconds s]   (video recording, VideoTest.cs)
 //   NesTest gamerig <profile> <rom> --out <dir> [--frames N] [--shot-every N]   (plays a game with cheats + an input policy: movie, per-level states, shots; GameRig.cs)
 //   NesTest compat <dir|rom|@list>... [--seconds 60] [--jobs N] [--csv f] [--md f] [--shots dir]   (library sweep, NES, Game Boy, Sega; --json writes the docs site's compat data; CompatTest.cs)
+//   NesTest layertest [--roms dir] | layertest game <rom> [--seconds S] [--documented-vpc] [--film dir [--every N]] | layertest sheet <dir> <prefix>   (hidden-layer check: SuperGrafx regression, per-layer table, films; LayerTest.cs)
+//   NesTest layerview [--roms dir] [--games N] | layerview game <rom> [--every N]   (the layer switches: each layer hidden, alone, in front, on every covered set; the save state unchanged; locks on a host; Lua; LayerViewTest.cs)
 //   NesTest lrtest [--dll dir] [--frames N] [--sets dir] [--only fam,...]   (libretro binding, host, exported cores vs the direct cores; Libretro/LrTest.cs)
 //   NesTest lrcompare run [--system id,...] [--count 20] [--frames 1800] [--jobs 2] [--json docs/site/data/compare]   (BeamRacer vs reference libretro cores; Libretro/LrCompare.cs)
 //   NesTest helptest [--root <repo>] [--verbose]   (the in-app help: every embedded page parsed, links, anchors, pictures, context topics, search; HelpTest.cs)
@@ -120,6 +123,8 @@ return args.Length == 0 ? Usage() : args[0] switch
     "rewindtest" => RewindTest.Run(args),
     "debugtest" => DebugTest.Run(args),
     "compat" => CompatTest.Run(args),
+    "layertest" => LayerTest.Run(args),
+    "layerview" => LayerViewTest.Run(args),
     "lrtest" => LrTest.Run(args),
     "lrcompare" => LrCompare.Run(args),
     "diff" => DiffTest.Run(args),
@@ -189,11 +194,14 @@ return args.Length == 0 ? Usage() : args[0] switch
     "menuaudit" => MenuScopeTest.Audit(args),
     "nsftest" => NsfTest.Run(args),
     "musictest" => MusicTest.Run(args),
+    "chipstudio" => ChipStudioTest.Run(args),
     "nsfprobe" => NsfTest.Probe(args),
     "gbtest" => GbTest.Run(args),
     "inspecttest" => InspectTest.Run(args),
     "disasmtest" => DisasmTest.Run(args),
     "cpudebugtest" => CpuDebugTest.Run(args),
+    "androidtoolstest" => AndroidToolsTest.Run(args),
+    "idedebugtest" => IdeDebugTest.Run(args),
     "debugmutetest" => DebugMuteHostTest.Run(args),
     "gbboot" => GbBootTest.Run(args),
     "sneschips" => SnesChipTest.Run(args),

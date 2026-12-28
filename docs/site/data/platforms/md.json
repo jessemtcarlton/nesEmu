@@ -23,7 +23,7 @@
     { "name": "Sega CD mode 1 (cartridge using the CD hardware)", "status": "not supported" },
     { "name": "Sega CD + 32X (CD 32X games)", "status": "not supported" },
     { "name": "CHD disc images (v5; cdlz, cdzl, cdfl, zlib, lzma)", "status": "done", "notes": "clean-room reader learned from chdman's output (docs/cleanroom/CHD.md); parent CHDs and zstd are refused with a message" },
-    { "name": "Debug viewers (80 sprites with the link order, VRAM tiles, plane A, plane B and the window, palettes, YM2612 and PSG channels with history and a debug mute, memory) and the processor debugger (main 68000, Z80)", "status": "done", "notes": "desktop: the shared viewers and Debug > Debugger; Android: the shared viewers on the Debug screen, no processor debugger yet; the 32X's SH-2s and frame buffer and the Sega CD's 68000 and graphics are not in the viewers or the debugger" }
+    { "name": "Debug viewers (80 sprites with the link order, VRAM tiles, plane A, plane B and the window, palettes, YM2612 and PSG channels with history and a debug mute, memory) and the processor debugger (main 68000, Z80)", "status": "done", "notes": "desktop: the shared viewers and Debug > Debugger; Android: the shared viewers and the processor debugger (the Debugger tab) on the Debug screen; the 32X's SH-2s and frame buffer and the Sega CD's 68000 and graphics are not in the viewers or the debugger" }
   ],
   "firmware": {
     "summary": "None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional",
@@ -44,6 +44,8 @@
   ],
   "compat": ["md", "32x", "segacd", "segacd-bios"],
   "improvements": [
+    { "title": "Layer switches (View > Layers)", "detail": "Hide layers, draw one in front, change priority rules; only the picture changes, the emulated state stays the same (NesTest layerview). Plane A, plane B, window, sprites (all, low and high priority), shadow / highlight, and the 32X layer; ignore the priority bits, plane B in front of plane A, 32X behind the Mega Drive (src/MdCore/MdVdp.View.cs, Md.View.cs)." },
+    { "title": "Chip debugger and chip studio", "detail": "The YM2612 and the SN76489 in the chip debugger (Debug > Chip Debugger: registers, the write log, capture and a loop on the chip alone) and the chip studio's YM2612 and SN76489 tracks (docs/site/tools/chip-studio.md; src/MusicCore/Studio)." },
     { "title": "VGM logs in the music player", "detail": "VGM / VGZ logs of the YM2612 (with its DAC and the DAC streams) and the SN76489 play on this core's chips, with GD3 tags (src/MusicCore/VgmEngine.cs; manual: music-player.md)." },
     { "title": "No TMSS screen", "detail": "Games boot straight in (Md.Version in Md.Io.cs)." },
     { "title": "Region-free", "detail": "Auto region from the header, plus a forced-region setting (MdRegion.cs)." },

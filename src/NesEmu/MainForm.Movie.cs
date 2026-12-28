@@ -183,9 +183,7 @@ public sealed partial class MainForm
     }
 
     /// <summary>The intro of the netplay dialog: the host's addresses and what players need, or what a joiner enters.</summary>
-    internal static string NetplayIntro(bool host) => host
-        ? "Your IP addresses (LAN): " + (NetplayAddress.LocalAddresses() is { Count: > 0 } l ? string.Join(", ", l) : "unknown") + "\nFor internet play, forward the UDP port on your router and give your public IP to the players. They need the same game (any dump). Sending the game can be offered to players who lack it. You are player 1."
-        : "Enter the host's IP (host:port optional). Any dump of the host's game works, from your library or recent files. The host's patch, if it plays with one, is sent to you. Controller 1 becomes the player number the host gives you (2-4).";
+    internal static string NetplayIntro(bool host) => NetplayDialog.Intro(host);
 
     internal void ShowNetplayDialog(bool host)
     {
@@ -206,26 +204,26 @@ public sealed partial class MainForm
         y += 30;
         var playersLbl = new Label { Left = 12, Top = y + 3, Width = 110, Text = "Players", Visible = host };
         var players = new ComboBox { Left = 130, Top = y, Width = 200, DropDownStyle = ComboBoxStyle.DropDownList, Visible = host };
-        players.Items.AddRange(new object[] { "2 players", "3 players (needs Four Score / multitap)", "4 players (needs Four Score / multitap)", "5 players (PC Engine multitap)" });
+        players.Items.AddRange(NetplayDialog.PlayerChoices);
         players.SelectedIndex = Math.Clamp(_lastNetplayPlayers, 0, 3);
         y += 30;
         var modeLbl = new Label { Left = 12, Top = y + 3, Width = 110, Text = "Netcode", Visible = host };
         var mode = new ComboBox { Left = 130, Top = y, Width = 290, DropDownStyle = ComboBoxStyle.DropDownList, Visible = host };
-        mode.Items.AddRange(new object[] { $"Rollback (up to {NetplaySession.DefaultMaxRollback} frames, recommended)", "Rollback, deep (up to 15 frames, slow PCs stutter)", "Delay-based lockstep (no rollback)" });
+        mode.Items.AddRange(NetplayDialog.ModeChoices);
         mode.SelectedIndex = Math.Clamp(_lastNetplayMode, 0, 2);
         y += 30;
         var delayLbl = new Label { Left = 12, Top = y + 3, Width = 110, Text = "Input delay", Visible = host };
         var delay = new ComboBox { Left = 130, Top = y, Width = 200, DropDownStyle = ComboBoxStyle.DropDownList, Visible = host };
-        delay.Items.Add("Auto (from ping)"); for (int i = 0; i <= NetplaySession.MaxDelay; i++) delay.Items.Add(i + " frame" + (i != 1 ? "s" : ""));
+        delay.Items.AddRange(NetplayDialog.DelayChoices());
         delay.SelectedIndex = Math.Clamp(_lastNetplayDelay, 0, delay.Items.Count - 1);
         y += 30;
         // session speed: every player runs at this speed (pitch kept); the host can change it later (Netplay > Session speed)
         var speedLbl = new Label { Left = 12, Top = y + 3, Width = 110, Text = "Speed", Visible = host };
         var speed = new ComboBox { Left = 130, Top = y, Width = 200, DropDownStyle = ComboBoxStyle.DropDown, Visible = host, Text = _lastNetplaySpeed };
-        foreach (int s in NetplaySession.SpeedPresets) speed.Items.Add(s + "%");
+        speed.Items.AddRange(NetplayDialog.SpeedChoices());
         // sending the game: off by default, confirmed per session (MainForm.NetplayGame.cs; Netplay > Allow sending games hides it)
         var share = new CheckBox { Left = 12, Top = y + 30, Width = 416, Height = 44, Visible = canSend, Checked = false,
-            Text = "Send the game to players who don't have it. I have the right to share this file (e.g. homebrew or my own work)." };
+            Text = NetplayDialog.ShareText };
         y = host ? y + (canSend ? 84 : 34) : addrRowY + 30;
         var status = new Label { Left = 12, Top = y, Width = 416, Height = host ? 46 : 86, ForeColor = Theme.Cyan }; // a joiner's messages name the game it needs
         if (!host) y += 40;
@@ -238,16 +236,16 @@ public sealed partial class MainForm
         // one tooltip for the dialog, disposed with it
         var tips = Tips.Track(new ToolTip { InitialDelay = 400, AutoPopDelay = 15000 });
         f.Disposed += (_, _) => tips.Dispose();
-        tips.SetToolTip(addr, "The host's IP address, optionally with a port (host:port).");
-        tips.SetToolTip(port, "The port players connect to (default 7845).");
-        tips.SetToolTip(players, "3 or more need a game that supports a Four Score or multitap.");
-        tips.SetToolTip(mode, "Rollback hides lag by re-running frames; delay-based waits for every player's input.");
-        tips.SetToolTip(delay, "Frames of delay before your input counts. Auto picks it from the ping.");
-        tips.SetToolTip(speed, "Every player runs at this speed (50-300%); below 100% is off in hardcore mode.");
-        tips.SetToolTip(share, "Offer the game to players who lack it; you confirm each time that you may share it.");
-        tips.SetToolTip(turnAway, "Free the places of players who joined but are not ready.");
-        tips.SetToolTip(go, host ? "Start the session and wait for players." : "Connect to the host.");
-        tips.SetToolTip(cancel, host ? "Stop waiting, or close the window." : "Stop connecting, or close the window.");
+        tips.SetToolTip(addr, NetplayDialog.AddressTip);
+        tips.SetToolTip(port, NetplayDialog.PortTip);
+        tips.SetToolTip(players, NetplayDialog.PlayersTip);
+        tips.SetToolTip(mode, NetplayDialog.ModeTip);
+        tips.SetToolTip(delay, NetplayDialog.DelayTip);
+        tips.SetToolTip(speed, NetplayDialog.SpeedTip);
+        tips.SetToolTip(share, NetplayDialog.ShareTip);
+        tips.SetToolTip(turnAway, NetplayDialog.TurnAwayTip);
+        tips.SetToolTip(go, NetplayDialog.GoTip(host));
+        tips.SetToolTip(cancel, NetplayDialog.CancelTip(host));
         f.Controls.AddRange(new Control[] { info, addr, addrLbl, port, portLbl, players, playersLbl, mode, modeLbl, delay, delayLbl, speed, speedLbl, share, status, go, cancel, turnAway });
         f.AcceptButton = go; f.CancelButton = cancel;
         Theme.Apply(f);
@@ -261,10 +259,9 @@ public sealed partial class MainForm
         {
             if (busy) return;
             int pct = 100;
-            if (host && (!int.TryParse(speed.Text.Trim().TrimEnd('%'), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out pct)
-                         || NetplaySession.SpeedError(pct, Host.Hardcore) is not null))
+            if (host && NetplayDialog.ParseSpeed(speed.Text, Host.Hardcore, out pct) is { } speedError)
             {
-                status.Text = NetplaySession.SpeedError(pct, Host.Hardcore) ?? $"Speed: a percentage, {NetplaySession.MinSpeed}-{NetplaySession.MaxSpeed}";
+                status.Text = speedError;
                 return;
             }
             busy = true; go.Enabled = false; addr.Enabled = port.Enabled = delay.Enabled = mode.Enabled = players.Enabled = speed.Enabled = share.Enabled = false;
@@ -280,15 +277,15 @@ public sealed partial class MainForm
                 if (host)
                 {
                     _lastNetplayDelay = delay.SelectedIndex; _lastNetplayMode = mode.SelectedIndex; _lastNetplayPlayers = players.SelectedIndex; _lastNetplaySpeed = pct + "%";
-                    int window = mode.SelectedIndex switch { 0 => NetplaySession.DefaultMaxRollback, 1 => NetplaySession.MaxRollbackLimit, _ => 0 };
+                    int window = NetplayDialog.RollbackWindow(mode.SelectedIndex);
                     var game = Host.CreateHostGame(canSend && share.Checked, Dat);
-                    Say("Announcing " + game.Offer.Describe() + (game.Offer.Patch != null ? " with the patch \"" + game.Offer.Patch.Name + "\"" : "") + (game.Offer.RomOffered ? ", game offered" : ""));
+                    Say(NetplayDialog.Announcing(game));
                     await Host.StartNetplayHostAsync((int)port.Value, delay.SelectedIndex - 1, window, players.SelectedIndex + 2, "Host", Say, cts.Token, pct, game, s => lobby = s);
                 }
                 else
                 {
                     _lastNetplayAddress = addr.Text;
-                    await Host.StartNetplayJoinAsync(addr.Text, "Guest", Say, cts.Token, new JoinProvider(this, () => f));
+                    await Host.StartNetplayJoinAsync(addr.Text, "Guest", Say, cts.Token, JoinProvider(() => f));
                 }
                 busy = false;
                 f.DialogResult = DialogResult.OK;
@@ -322,24 +319,7 @@ public sealed partial class MainForm
         var timer = new System.Windows.Forms.Timer { Interval = 250 };
         void Update()
         {
-            var np = Host.Netplay;
-            lbl.Text = np == null ? "Not connected." : string.Join("\n", new[]
-            {
-                $"Player          {np.PlayerIndex + 1} of {np.PlayerCount}{(np.Role == NetplayRole.Host ? " (host)" : "")}",
-                $"Playing with    {np.PeerName}",
-                $"Ping            {np.RttMs:0} ms",
-                $"Input delay     {np.Delay} frame{(np.Delay != 1 ? "s" : "")}",
-                $"Netcode         " + (np.MaxRollback > 0 ? $"rollback, window {np.MaxRollback} frames" : "delay-based lockstep"),
-                $"Session speed   {np.SpeedPercent}%{(np.Pal60 && Host.Nes.Region != NesCore.Region.Ntsc ? ", PAL at 60 Hz" : "")} ({np.SessionFps:0.00} fps)" + (np.PendingSpeed is { } ps ? $", {ps.Speed}% from frame {ps.Frame}" : ""),
-                $"Rollback now    {np.RecentRollbackFrames:0.00} frames/frame (last {np.LastRollbackFrames})",
-                $"Rollbacks       {np.Rollbacks} ({np.ResimulatedFrames} frames re-run, deepest {np.MaxRollbackFramesSeen})",
-                $"Rollback cost   {np.AvgRollbackMs:0.0} ms avg, {np.MaxRollbackMs:0.0} ms worst",
-                $"Frame advantage {np.FrameAdvantage:+0.0;-0.0}" + (np.FrameTimeScale > 1.001 ? $" (slowing {(np.FrameTimeScale - 1) * 100:0.0}%)" : ""),
-                $"Stalls          {np.StallCount}",
-                $"Frame           {np.Frame} (confirmed {np.ConfirmedFrame})",
-                $"Packets         {np.PacketsSent} sent, {np.PacketsReceived} received",
-                np.DesyncFrame >= 0 ? $"DESYNC at frame {np.DesyncFrame}!" : $"In sync ({np.HashesCompared} checks)",
-            });
+            lbl.Text = NetplayDialog.Statistics(Host.Netplay, Host.Nes.Region);
         }
         timer.Tick += (_, _) => Update();
         f.FormClosed += (_, _) => { timer.Dispose(); _npStatsForm = null; };

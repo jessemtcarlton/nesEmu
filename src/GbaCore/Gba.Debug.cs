@@ -18,6 +18,8 @@ public sealed partial class Gba : ICpuDebugger
             mode: () => Cpu.T ? DisasmArm7.Thumb : 0,
             flags: () => (Cpu.N ? "N" : "n") + (Cpu.Z ? "Z" : "z") + (Cpu.C ? "C" : "c") + (Cpu.V ? "V" : "v") + (Cpu.I ? "I" : "i")
                          + (Cpu.F ? "F" : "f") + (Cpu.T ? "T" : "t") + " mode " + Cpu.Mode.ToString("X2", System.Globalization.CultureInfo.InvariantCulture),
-            digits: [8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8]),
+            digits: [8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8],
+            // R0-R14 of the current mode only: the pipeline has fetched ahead of PC, and CPSR switches register banks
+            setRegister: (i, v) => { if (i > 14) return false; Cpu.R[i] = (uint)v; return true; }),
     ];
 }

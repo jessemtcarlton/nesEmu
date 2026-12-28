@@ -34,6 +34,8 @@ static partial class CoreTest
         _ = args;
         Determinism();
         Rewind();
+        RewindSpeeds(); // CoreTest.RewindHistory.cs
+        RewindLength();
         RunAheadCheck();
         Netplay(2, 10, 6, 0.05, 1);
         Netplay(2, 40, 25, 0.10, 2);

@@ -11,35 +11,40 @@
       "crc": "8c4588e2",
       "600": "c59574a4:6db6a141",
       "1800": "44d59910:1f0198e6",
-      "3000": "10d2c5d1:7402a1c6"
+      "3000": "10d2c5d1:7402a1c6",
+      "layers": ""
     },
     "set:NEC - PC Engine SuperGrafx/Aldynes - The Misson Code for Rage Crisis (Japan).zip": {
       "system": "SGX",
       "crc": "4c2126b0",
       "600": "f89edcfe:e67d5dc5",
       "1800": "8795eeaf:e67d5dc5",
-      "3000": "6a8b0494:91a8eb5c"
+      "3000": "6a8b0494:91a8eb5c",
+      "layers": ""
     },
     "set:NEC - PC Engine SuperGrafx/Battle Ace (Japan).zip": {
       "system": "SGX",
       "crc": "3b13af61",
       "600": "37172618:89e4d020",
       "1800": "2b4cf713:69b49a76",
-      "3000": "26b713b6:3ab5c197"
+      "3000": "26b713b6:3ab5c197",
+      "layers": ""
     },
     "set:NEC - PC Engine SuperGrafx/Daimakaimura (Japan).zip": {
       "system": "SGX",
       "crc": "b486a8ed",
       "600": "ffefd8e3:f504014d",
       "1800": "95948d86:d62929b5",
-      "3000": "78098f95:33c03505"
+      "3000": "78098f95:33c03505",
+      "layers": ""
     },
     "set:NEC - PC Engine SuperGrafx/Madou King Granzort (Japan).zip": {
       "system": "SGX",
       "crc": "1f041166",
       "600": "cfff7870:b1c07554",
       "1800": "65b241bf:8626ba9d",
-      "3000": "b8f654ab:1b6ef2fe"
+      "3000": "b8f654ab:1b6ef2fe",
+      "layers": ""
     }
   }
 }

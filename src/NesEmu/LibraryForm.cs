@@ -1,7 +1,6 @@
 using System.Runtime.InteropServices;
 using NesCore.Library;
 using NesCore.Systems;
-using System.Globalization;
 
 namespace NesEmu;
 
@@ -36,12 +35,6 @@ public sealed partial class LibraryForm : Form
 
     static readonly (string id, string label)[] SpecialViews = { ("*fav", "★ Favourites"), ("*recent", "Recent"), ("*all", "All") };
     static readonly RegionGroup[] RegionChoices = { RegionGroup.None, RegionGroup.Usa, RegionGroup.Europe, RegionGroup.Japan, RegionGroup.World, RegionGroup.Other };
-    static readonly Dictionary<int, string> MapperNames = new()
-    {
-        [0] = "NROM", [1] = "MMC1", [2] = "UxROM", [3] = "CNROM", [4] = "MMC3", [5] = "MMC5", [7] = "AxROM", [9] = "MMC2", [10] = "MMC4",
-        [11] = "Color Dreams", [16] = "Bandai FCG", [19] = "Namco 163", [21] = "VRC4", [22] = "VRC2", [23] = "VRC2/4", [24] = "VRC6", [25] = "VRC4",
-        [26] = "VRC6", [34] = "BNROM", [66] = "GxROM", [69] = "FME-7", [71] = "Camerica", [85] = "VRC7", [206] = "Namco 108",
-    };
     static readonly string[] Headers = { "★", "Title", "Version / tags", "System", "Category", "Region", "✓", "Mapper", "Last played" };
     static readonly LibrarySort?[] HeaderSort = { null, LibrarySort.Title, LibrarySort.Title, null, null, LibrarySort.Region, null, LibrarySort.Mapper, LibrarySort.LastPlayed };
 
@@ -172,7 +165,7 @@ public sealed partial class LibraryForm : Form
 
     /// <summary>The Category column: shown with the folder buttons only.</summary>
     const int CategoryColumn = 4;
-    static string Favourites(int n) => n == 1 ? "1 favourite" : n + " favourites";
+    static string Favourites(int n) => LibraryText.Favourites(n);
 
     void SizeColumns()
     {
@@ -244,17 +237,10 @@ public sealed partial class LibraryForm : Form
         UpdatePreview();
     }
 
-    /// <summary>Box art names to look up for an entry (the base ROM's for a patched game).</summary>
-    static List<string> BoxArtNames(RomEntry e)
-    {
-        var b = e.Patched != null ? e.Base : e;
-        return b == null ? new() : NesCore.Library.BoxArt.Candidates(b.FileName, b.Title, b.Region, b.Category);
-    }
-
     /// <summary>Preview fallback: cached box art at once, else downloads it and shows it if the entry is still selected.</summary>
     void ShowBoxArt(RomEntry e)
     {
-        var names = BoxArtNames(e);
+        var names = LibraryText.BoxArtNames(e);
         if (names.Count == 0) return;
         var cache = BoxArtCache;
         if (cache.CachedPath(names) is { } hit) { SetPreviewImage(hit); return; }
@@ -405,7 +391,7 @@ public sealed partial class LibraryForm : Form
         _mapper.Items.Add(new MapperItem(-1, "All mappers"));
         if (_index != null)
             foreach (var g in _index.Entries.Where(e => e.Mapper >= 0).GroupBy(e => e.Mapper).OrderBy(g => g.Key))
-                _mapper.Items.Add(new MapperItem(g.Key, $"{g.Key}{(MapperNames.TryGetValue(g.Key, out var n) ? " " + n : "")}  ({g.Count()})"));
+                _mapper.Items.Add(new MapperItem(g.Key, LibraryText.MapperChoice(g.Key, g.Count())));
         int sel = 0;
         for (int i = 0; i < _mapper.Items.Count; i++) if (((MapperItem)_mapper.Items[i]!).Mapper == L.Mapper) sel = i;
         _mapper.SelectedIndex = sel;
@@ -558,8 +544,8 @@ public sealed partial class LibraryForm : Form
             e.CategoryLabel,
             e.Region,
             e.Verified ? "✓" : "",
-            e.Mapper < 0 ? "" : e.Mapper + (MapperNames.TryGetValue(e.Mapper, out var n) ? "  " + n : ""),
-            played == 0 ? "" : When(played),
+            LibraryText.MapperColumn(e.Mapper),
+            LibraryText.When(played),
         });
         if (e.Patched is { } pg)
         {
@@ -570,26 +556,7 @@ public sealed partial class LibraryForm : Form
         return item;
     }
 
-    static string MissingText(PatchedGame g)
-    {
-        var parts = new List<string>();
-        if (!File.Exists(g.Rom)) parts.Add("ROM not found: " + g.Rom);
-        if (!File.Exists(g.Patch)) parts.Add("Patch not found: " + g.Patch);
-        return string.Join("\n", parts);
-    }
-
-    static string When(long unixMs)
-    {
-        var t = DateTimeOffset.FromUnixTimeMilliseconds(unixMs).LocalDateTime;
-        var days = (DateTime.Today - t.Date).TotalDays;
-        return days switch
-        {
-            0 => "Today " + t.ToString("HH:mm", CultureInfo.CurrentCulture),
-            1 => "Yesterday " + t.ToString("HH:mm", CultureInfo.CurrentCulture),
-            < 7 => t.ToString("dddd", CultureInfo.CurrentCulture),
-            _ => t.ToString("yyyy-MM-dd", CultureInfo.CurrentCulture),
-        };
-    }
+    static string MissingText(PatchedGame g) => LibraryText.MissingText(g);
 
     // ------------------------------------------------------------------ selection / keys
     int SelectedIndex => !_list.IsDisposed && _list.SelectedIndices.Count > 0 ? _list.SelectedIndices[0] : -1;
@@ -765,16 +732,8 @@ public sealed partial class LibraryForm : Form
         if (select) ShellOpen.ShowFile(path); else ShellOpen.Folder(path);
     }
 
-    /// <summary>Records a successful ROM load in the play history (CRC key, so it matches library entries, plus the path key).</summary>
-    public static void RecordPlayed(Settings settings, string path)
-    {
-        try
-        {
-            string full = Path.GetFullPath(path);
-            settings.Library.State.MarkPlayed(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), 2000, RomIndex.KeyForFile(full), RomIndex.PathKey(full));
-        }
-        catch { }
-    }
+    /// <summary>Records a successful ROM load in the play history (<see cref="LibraryText.RecordPlayed"/>).</summary>
+    public static void RecordPlayed(Settings settings, string path) => LibraryText.RecordPlayed(settings, path);
 
     // ------------------------------------------------------------------ preview
     void UpdatePreview()
@@ -793,63 +752,12 @@ public sealed partial class LibraryForm : Form
         }
         else if (L.BoxArt) ShowBoxArt(e);
         _preview.Invalidate();
-        long played = State.LastPlayed(e);
-        var lines = new List<string> { e.Title };
-        if (e.Patched is { } pg)
-        {
-            lines.Add("Patched game: " + Path.GetFileName(pg.Rom) + " + " + Path.GetFileName(pg.Patch));
-            if (_missing.Contains(e)) lines.Add("⚠ " + MissingText(pg));
-            lines.Add("Own saves: \"" + PatchedGame.SaveName(pg.Rom, pg.Patch) + "\"");
-        }
-        else if (e.Tags.Length > 0) lines.Add(e.Tags);
-        lines.Add("");
-        lines.Add($"{e.SystemLabel}   ·   {e.CategoryLabel}   ·   {(e.Region.Length > 0 ? e.Region : "no region")}   ·   {(e.Verified ? "verified good dump [!]" : "not verified")}");
-        if (e.Mapper >= 0) lines.Add("Mapper " + e.Mapper + (MapperNames.TryGetValue(e.Mapper, out var mn) ? " (" + mn + ")" : ""));
-        if (e.Crc32NoHeader is uint crc) lines.Add($"CRC32 {crc:X8} (without header)");
-        if (e.Size > 0) lines.Add($"{e.Size / 1024.0:0.#} KB");
-        if (e.Note.Length > 0) lines.Add("Note: " + e.Note);
-        lines.Add(played > 0 ? "Last played " + DateTimeOffset.FromUnixTimeMilliseconds(played).LocalDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.CurrentCulture) : "Never played");
-        if (State.IsFavourite(e)) lines.Add("★ Favourite");
-        lines.Add("");
-        lines.Add(e.Patched is { } p2 ? p2.Patch : e.File);
+        var lines = LibraryText.Details(e, State, _missing.Contains(e));
         _details.Text = string.Join("\n", lines);
     }
 
-    /// <summary>Same-name .png/.jpg next to the ROM, else the newest screenshot of it in the app's screenshot folder.</summary>
-    string? FindImage(RomEntry e)
-    {
-        if (e.FullPath == null) return null;
-        if (e.Patched is { } pg)
-        {
-            // the patched game's own screenshots (named after its save name), else the base ROM's picture
-            _shots ??= IndexScreenshots();
-            string pn = string.Concat(PatchedGame.SaveName(pg.Rom, pg.Patch).Select(c => Array.IndexOf(Path.GetInvalidFileNameChars(), c) >= 0 ? '_' : c));
-            if (_shots.TryGetValue(pn, out var ps)) return ps;
-        }
-        foreach (var ext in new[] { ".png", ".jpg" })
-        {
-            var p = Path.ChangeExtension(e.FullPath, ext);
-            if (File.Exists(p)) return p;
-        }
-        _shots ??= IndexScreenshots();
-        string name = string.Concat(Path.GetFileNameWithoutExtension(e.FullPath).Select(c => Array.IndexOf(Path.GetInvalidFileNameChars(), c) >= 0 ? '_' : c));
-        return _shots.TryGetValue(name, out var s) ? s : null;
-    }
-
-    // screenshots are saved as "<rom name>_yyyyMMdd_HHmmss_fff[_filtered].png" (MainForm.TakeScreenshot)
-    static Dictionary<string, string> IndexScreenshots()
-    {
-        var d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        try
-        {
-            if (!Directory.Exists(Settings.ScreenshotDir)) return d;
-            var rx = new System.Text.RegularExpressions.Regex(@"^(.*)_(\d{8}_\d{6}_\d{3})(_filtered)?\.png$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-            foreach (var f in Directory.EnumerateFiles(Settings.ScreenshotDir, "*.png").OrderBy(f => f, StringComparer.Ordinal))
-                if (rx.Match(Path.GetFileName(f)) is { Success: true } m) d[m.Groups[1].Value] = f;   // later (newer) names win
-        }
-        catch { }
-        return d;
-    }
+    /// <summary>The picture to preview (<see cref="LibraryText.FindImage"/>), the screenshot folder read once per window.</summary>
+    string? FindImage(RomEntry e) => LibraryText.FindImage(e, () => _shots ??= LibraryText.ScreenshotIndex());
 
     // ------------------------------------------------------------------ selftest
     /// <summary>Test hook (BeamRacer --selftest): sets the search text as if typed.</summary>

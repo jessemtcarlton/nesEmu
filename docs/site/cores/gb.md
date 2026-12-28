@@ -306,3 +306,4 @@ locations (desktop Emulation > Game Boy, Android Menu > Game Boy).
   Memory viewers show them ([Viewers](../tools/viewers.md)).
 - **Safer battery RAM default.** Fresh cartridge RAM holds 0xFF so games format their save instead of trusting an all-zero
   one (`Mbcs/Mbc.cs`).
+- **Layer switches.** `GbPpu.View.cs`: BG, window and OBJ hidden or in front, the OBJ behind-BG bit and the Color BG priority ignored, at the mix of each dot (`ViewMix`, taken only when a switch is set).

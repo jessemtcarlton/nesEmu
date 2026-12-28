@@ -67,6 +67,14 @@ public abstract class Mbc
         return p;
     }
 
+    /// <summary>The ROM offset the CPU reads at <paramref name="addr"/> now (0x0000-0x7FFF), or -1 elsewhere: the debugger's bank-aware
+    /// source lines and symbols.</summary>
+    public int RomOffsetOf(ushort addr) => addr < 0x4000 ? Bank0Offset + addr : addr < 0x8000 ? BankXOffset + (addr - 0x4000) : -1;
+
+    /// <summary>The cartridge RAM area answers now (enabled, and there is RAM): strict mode warns about accesses while it does not.</summary>
+    public bool RamAnswers => RamEnabled && Ram.Length > 0;
+
+
     /// <summary>A read of 0x0000-0x7FFF.</summary>
     public byte ReadRom(ushort addr) => addr < 0x4000 ? Rom[Bank0Offset + addr] : Rom[BankXOffset + (addr - 0x4000)];
 

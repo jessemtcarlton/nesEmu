@@ -4,7 +4,8 @@
 
 The NES debugger: a 6502 debugger with breakpoints, read/write watchpoints, conditions, hit counts, logpoints, symbols, a trace log and a
 code/data logger, plus the status viewer. The other systems have a processor debugger (below), and the viewers work on most of
-them: see [Viewers](viewers.md).
+them: see [Viewers](viewers.md). To debug from VS Code, Visual Studio, GDB or Ghidra with your source lines, see
+[Debugging from an IDE](ide-debugging.md).
 
 Code: `src/NesCore/Debugger.cs`, `src/NesCore/DebugExpr.cs` (expressions), `src/NesCore/Symbols.cs`, `src/NesCore/Cdl.cs`; the
 processor debugger `src/NesCore/Inspect/Cpu/` (hooks, conditions, the shared disassemblers) and each core's `*.Debug.cs`;
@@ -23,14 +24,17 @@ processor debugger `src/NesCore/Inspect/Cpu/` (hooks, conditions, the shared dis
 | PC Engine, SuperGrafx (HuCards and CD) | the processor debugger | HuC6280 (logical addresses, through the MPRs; the MPRs are listed with the registers) | no |
 | Other cores | not yet | | no |
 
-The memory, pattern, nametable and audio viewers work on more systems: see [Viewers](viewers.md). On Android the processor
-debugger is not built yet: the Debug screen shows the shared viewers on the systems of the viewers' table (below), and the 6502
-debugger on the NES.
+The memory, pattern, nametable and audio viewers work on more systems: see [Viewers](viewers.md). On Android the Debug screen
+has the same two debuggers (the 6502 debugger on the NES, the processor debugger on the other systems of the table) as its
+**Debugger** tab: see [Android](#android).
 
 ## The processor debugger (systems other than the NES)
 
 **Debug > Debugger…** (Ctrl+D) on a system in the table above opens the processor debugger. It is a window of its own, simpler
-than the NES's: no symbols, logpoints, hit-count limits or code/data logger yet.
+than the NES's: no logpoints, hit-count limits or code/data logger yet. With a symbol file beside the game (`game.dbg`,
+`game.elf`, `game.sym`, `game.map`, `game.noi`, `game.cdb`: see [Debugging from an IDE](ide-debugging.md#symbols-and-source-lines))
+the disassembly names the labels (`; name`) and a source pane under it shows the lines around the one the processor is on
+(unverified on screen: built, not looked at).
 
 | Control | What it does |
 |---|---|
@@ -92,10 +96,53 @@ Which systems each viewer offers: [Viewers](viewers.md).
 The debugger and the code/data logger are not available during netplay ("Not available during netplay").
 
 Android: Menu > Debugger and viewers > Debugger / viewers… opens the Debug screen. On the NES its tabs are "CPU/PPU", "Memory",
-"Patterns", "Nametables", "Sprites", "Audio", "Debugger" and "RAM search"; on the Game Boy, Super NES, GBA, Mega Drive (with the
-32X and Sega CD), Master System, Game Gear, SG-1000 and PC Engine they are the shared viewers "Tiles", "Layers", "Sprites",
-"Palettes", "Audio", "Memory" and "RAM search" (see [Viewers](viewers.md#android)). Both have a **Pause** / **Run** button and
-**Step frame**. The whole screen is blocked in hardcore mode.
+"Patterns", "Nametables", "Sprites", "Audio", "Debugger", "RAM search", "Chips" and "Strict"; on the Game Boy, Super NES, GBA,
+Mega Drive (with the 32X and Sega CD), Master System, Game Gear, SG-1000 and PC Engine they are the shared viewers "Tiles",
+"Layers", "Sprites", "Palettes", "Audio" and "Memory" (see [Viewers](viewers.md#android)), then "Debugger", "RAM search",
+"Chips" and "Strict". Both have a **Pause** / **Run** button and **Step frame**. The whole screen is blocked in hardcore mode.
+The Debugger tab is described [below](#android); "Chips" is the [chip debugger](chip-studio.md#android) and "Strict" is
+[strict-hardware mode and the profiler](ide-debugging.md#android-strict-mode-and-the-profiler).
+
+## Android
+
+The Debug screen's **Debugger** tab, sized for touch. On the NES it is the 6502 debugger (`src/NesAndroid/Debug/DebuggerPanel.cs`,
+the same `NesCore.Debugger` as the desktop window); on the other systems of the table above it is the processor debugger
+(`src/NesAndroid/Debug/CpuDebugPanel.cs`, the same `NesCore.Inspect.Cpu` session as the desktop's, with the registers, the
+disassembly and the breakpoint text made by `NesCore.Inspect.Cpu.CpuDebugView`, which the desktop window uses too).
+
+| Control | NES | Other systems |
+|---|---|---|
+| **‹ ›** and the processor's name | | Picks the processor shown and stepped ("Main 68000", "Z80", "SPC700"...); a stop on another processor switches to it. |
+| Registers | PC, A, X, Y, SP, P with the flags, the PPU's scanline, dot and frame | every register of the processor, as many to a line as the screen is wide, the flags and the cycle count |
+| **Run** / **Continue** | runs on | runs on (and lifts the screen's Pause) |
+| **Break** | stops at the next instruction | the same |
+| **Into**, **Over**, **Out** | step into, over and out | the same, on the chosen processor; only while the console is stopped ("Stop the console first") |
+| **Frame** | runs to the next frame | (use **Step frame** at the top after **Continue**) |
+| **PC** | shows the PC again after a scroll | (the disassembly follows the PC after each stop) |
+| **Breakpoints** | a dialog: exec, read, write or read/write; an address, a range `first-last` or a label; a condition; the list with on/off boxes, hit counts and Remove | a dialog: exec, read or write; an address or a range in hex; a condition; the list with on/off boxes, hit counts and Remove |
+| **Go to** | shows the disassembly from an address or a label | from a hex address (empty: the PC) |
+| **Trace** | Start writes every instruction to a file; after Stop the dialog shows the newest 400 lines and **Share** sends the file | the same, every instruction of every processor; the newest lines also while it runs |
+| **Symbols** | | opens a symbol file from the device (`.dbg`, `.elf`, `.sym`, `.map`, `.noi`, `.cdb`): its labels name the disassembly's lines and the profiler's functions until another game starts |
+| Tap a line | toggles an execute breakpoint | the same |
+| Long-press a line | runs to it | the same |
+| Drag | scrolls the disassembly | the same |
+
+With a game controller or a TV remote the D-pad moves a cursor over the lines and the centre button toggles a breakpoint; on the
+processor debugger R1 (or fast-forward) runs to the cursor's line.
+
+The processor debugger's session opens when the tab is first shown and closes with the Debug screen: its breakpoints and its
+trace go with it, and a stopped console runs on, so nothing stops the game once the screen is gone. While it is open, rewind
+and run-ahead are off; **Step frame** is refused while the console is stopped inside a frame (Continue first). Another game, a
+state load or a reset runs a stopped console on, as on the desktop. The NES debugger keeps its breakpoints and watchpoints when
+the screen is left (as before). Neither is available during netplay or in RetroAchievements hardcore mode (the menu refuses the
+screen in hardcore; the tab says "not available during netplay").
+
+`NesTest androidtoolstest` checks the shared pieces headless: `CpuDebugView` (hex and ranges, the register text, the disassembly
+with its labels and breakpoint marks, toggling and typed breakpoints, the backward start) on the 68000 program of
+`cpudebugtest`, and the session's sharing (`CpuDebugOwner`). Looked at on the Android emulator: the Mega Drive 240p test suite
+(break, step into and over, an execute breakpoint by tap, a typed write breakpoint, the Z80, a trace and its share) and nestest
+on the NES (a typed breakpoint, go to, a trace). The D-pad keys, long-press run to and symbol files on a device are unverified,
+as is a real phone.
 
 ## The debugger window
 

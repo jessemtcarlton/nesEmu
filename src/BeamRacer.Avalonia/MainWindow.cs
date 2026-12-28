@@ -18,6 +18,9 @@ sealed class MainWindow : Window, IAppUi
     readonly AppSession _session;
     readonly AppCommands _commands;
     readonly GameView _view;
+
+    /// <summary>The game view (selftest).</summary>
+    internal GameView View => _view;
     readonly Menu _menu = new();
     readonly TextBlock _status = new() { Margin = new Avalonia.Thickness(8, 2), FontSize = 12 };
     readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(16) };
@@ -32,12 +35,23 @@ sealed class MainWindow : Window, IAppUi
         _session = session;
         _startupGame = startupGame;
         _commands = new AppCommands(session, this);
+        if (!session.Settings.NoSave) _commands.InitAchievements(); // a test run has no network session (its selftest uses a stand-in)
+        _commands.HookNetplay();
         // the host's notices (a zip cut by its limits, a movie saved, hardware the core does not emulate) go to the status line,
         // as the Windows app shows them; Status posts to the UI thread, so the emulation thread may raise them
         session.Host.Notice += Status;
         session.Host.Error += Status;
-        Closed += (_, _) => { session.Host.Notice -= Status; session.Host.Error -= Status; }; // the host outlives this window
+        MenuBuilder.Hint += MenuHint;
+        Closed += (_, _) => { session.Host.Notice -= Status; session.Host.Error -= Status; MenuBuilder.Hint -= MenuHint; }; // the host outlives this window
+        // a game or a patch dropped on the window (MainForm.Patch.cs's rule: AppCommands.OpenDropped)
+        DragDrop.SetAllowDrop(this, true);
+        AddHandler(DragDrop.DropEvent, (_, e) =>
+        {
+            var files = e.DataTransfer.TryGetFiles()?.Select(f => f.TryGetLocalPath()).OfType<string>().ToList();
+            if (files is { Count: > 0 }) _ = _commands.OpenDropped(files);
+        });
         _view = new GameView(session);
+        _commands.NetplayGameChanged += _view.InvalidateVisual;
         Title = "BeamRacer (cross-platform preview)";
         Width = 800;
         Height = 720;
@@ -55,8 +69,11 @@ sealed class MainWindow : Window, IAppUi
         // tunnel: keys reach the emulator before the menu or focus navigation can take them
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         AddHandler(KeyUpEvent, OnKeyUp, RoutingStrategies.Tunnel);
-        _view.PointerPressed += (_, e) => Mouse(e.GetCurrentPoint(_view).Properties, true);
-        _view.PointerReleased += (_, e) => Mouse(e.GetCurrentPoint(_view).Properties, false);
+        _view.PointerPressed += (_, e) => { Mouse(e.GetCurrentPoint(_view).Properties, true); _view.PointerDown(e); };
+        _view.PointerReleased += (_, e) => { Mouse(e.GetCurrentPoint(_view).Properties, false); _view.PointerUp(e); };
+        _view.PointerMoved += (_, e) => _view.PointerMove(e);
+        _view.PointerExited += (_, _) => session.Host.Pointer.Leave();
+        _commands.PointerChanged += _view.UpdateCursor;
         Activated += (_, _) => session.Platform.KeyBoard.WindowActive = true;
         Deactivated += (_, _) => session.Platform.KeyBoard.WindowActive = false;
         _timer.Tick += (_, _) => Tick();
@@ -65,6 +82,7 @@ sealed class MainWindow : Window, IAppUi
             _timer.Start();
             _view.Focus();
             if (_startupGame != null) _commands.OpenGame(_startupGame);
+            else if (session.Settings.Library.ShowOnStartup && session.Settings.Library.EffectiveFolder != null) ShowLibrary(); // as the Windows app at start
         };
         Closing += (_, _) =>
         {
@@ -79,7 +97,7 @@ sealed class MainWindow : Window, IAppUi
     {
         var host = _session.Host;
         // controller hotkeys (polled: they have no key events)
-        ulong fired = host.Input.PollPadHotkeys();
+        ulong fired = _controllersOpen ? 0 : host.Input.PollPadHotkeys(); // the Controllers window reads the pads itself
         for (int h = 0; fired != 0; h++, fired >>= 1) if ((fired & 1) != 0) _commands.RunHotkey((Hotkey)h);
         // the menus follow the running system (an item of another system is hidden)
         var running = Running();
@@ -90,6 +108,8 @@ sealed class MainWindow : Window, IAppUi
             foreach (var item in _menu.Items.OfType<MenuItem>()) MenuBuilder.Refresh(item, running);
             _view.InvalidateVisual();
         }
+        host.PumpAchievementNotifications();
+        if (host.IsLoaded && host.Paused && _view.HudLive) _view.InvalidateVisual(); // counters and popups change while paused too
         long now = Environment.TickCount64;
         if (now >= _titleAt)
         {
@@ -109,6 +129,9 @@ sealed class MainWindow : Window, IAppUi
         if (_menu.IsOpen) return;
         if (!repeat && vk > 0 && MatchHotkey(vk, e.KeyModifiers) is int h and >= 0) { _commands.RunHotkey((Hotkey)h); e.Handled = true; return; }
         if (!repeat && e.Key == Key.F1 && e.KeyModifiers == KeyModifiers.None) { ShowHelp(ContextHelp.TopicFor(this)); e.Handled = true; return; } // as the Windows app: a hotkey bound to F1 wins
+        // the menu shortcuts that are not hotkeys (the Windows app's ShortcutKeys)
+        if (!repeat && e.Key == Key.O && e.KeyModifiers == KeyModifiers.Control) { OpenGameDialog(); e.Handled = true; return; }
+        if (!repeat && e.Key == Key.O && e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift)) { ShowLibrary(); e.Handled = true; return; }
         // a game's keys must not move the focus or open the menu (Alt, F10, arrows, Tab)
         if (_session.Host.IsLoaded) e.Handled = true;
     }
@@ -138,14 +161,12 @@ sealed class MainWindow : Window, IAppUi
             if (p.IsLeftButtonPressed) keys.SetMouse(Vk.LButton, true);
             if (p.IsRightButtonPressed) keys.SetMouse(Vk.RButton, true);
             if (p.IsMiddleButtonPressed) keys.SetMouse(Vk.MButton, true);
-            _session.Host.MouseButton = p.IsLeftButtonPressed;
         }
         else
         {
             if (!p.IsLeftButtonPressed) keys.SetMouse(Vk.LButton, false);
             if (!p.IsRightButtonPressed) keys.SetMouse(Vk.RButton, false);
             if (!p.IsMiddleButtonPressed) keys.SetMouse(Vk.MButton, false);
-            _session.Host.MouseButton = p.IsLeftButtonPressed;
         }
     }
 
@@ -203,7 +224,94 @@ sealed class MainWindow : Window, IAppUi
         }
     }
 
-    public void ShowLibrary() => new LibraryWindow(_session, _commands).Show(this);
+    LibraryWindow? _library;
+
+    /// <summary>One library window: brought to the front when it is open.</summary>
+    bool _controllersOpen;
+
+    /// <summary>Input &gt; Controllers: modal; OK applies the bindings, devices and auto-select choice.</summary>
+    public async void ShowControllers()
+    {
+        if (_controllersOpen) return;
+        var h = _session.Host;
+        var dlg = new ControllersWindow(_session.Platform.Pads, _session.Map, h.Nes.InputConfig, _session.Settings.AutoDevices, ConsoleSystems.InputFamily(h.RunningSystem));
+        _controllersOpen = true;
+        try
+        {
+            await dlg.ShowDialog(this);
+            if (dlg.Accepted) _commands.ApplyControllers(dlg.Map, dlg.Config, dlg.AutoDevices);
+        }
+        finally { _controllersOpen = false; }
+    }
+
+    AchievementsWindow? _ra;
+
+    public async void ShowRaLogin()
+    {
+        var s = _session.Host.Achievements;
+        if (s == null || s.IsLoggedIn) return;
+        var dlg = new RaLoginWindow(s, _session.Settings.RaUser);
+        if (await dlg.ShowDialog<bool>(_ra ?? (Window)this).ConfigureAwait(true)) _commands.RaLoggedIn();
+    }
+
+    public void ShowAchievements()
+    {
+        var s = _session.Host.Achievements;
+        if (s == null || _session.RaBadges == null || _session.RaAvatars == null) { Status("RetroAchievements is not available in this window"); return; }
+        if (_ra != null) { _ra.Activate(); return; }
+        _ra = new AchievementsWindow(s, _session.RaBadges, _session.RaAvatars, ShowRaLogin, _commands.RaLogout, _commands.RaSwitchUser);
+        void Changed() => _ra?.RefreshLists();
+        _commands.AchievementsChanged += Changed;
+        _ra.Closed += (_, _) => { _commands.AchievementsChanged -= Changed; _ra = null; };
+        _ra.Show(this);
+    }
+
+    public Task<bool> OpenUrl(string url) => Launcher.LaunchUriAsync(new Uri(url));
+
+    public async void ShowNetplay(bool host)
+    {
+        var h = _session.Host;
+        if (host && !h.IsLoaded) { await Dialogs.Tell(this, "BeamRacer", "Load a ROM first.").ConfigureAwait(true); return; }
+        if (h.NetplayActive) { Status("A netplay session is running"); return; }
+        var w = new NetplayWindow(_commands, host, host && _session.Settings.NetplayRomSending && !h.EphemeralGame);
+        await w.ShowDialog<bool>(this).ConfigureAwait(true);
+    }
+
+    NetplayStatsWindow? _npStats;
+
+    public void ShowNetplayStats()
+    {
+        if (_npStats != null) { _npStats.Activate(); return; }
+        _npStats = new NetplayStatsWindow(_session.Host);
+        _npStats.Closed += (_, _) => _npStats = null;
+        _npStats.Show(this);
+    }
+
+    public async Task<string?> PickFolder(string title)
+    {
+        try
+        {
+            var picked = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = title, AllowMultiple = false }).ConfigureAwait(true);
+            return picked.Count > 0 ? picked[0].TryGetLocalPath() : null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            Status(title + ": " + e.Message);
+            return null;
+        }
+    }
+
+    public void ShowLibrary(bool systemsIfMany = false)
+    {
+        if (_library != null) _library.Activate();
+        else
+        {
+            _library = new LibraryWindow(_session, _commands);
+            _library.Closed += (_, _) => _library = null;
+            _library.Show(this);
+        }
+        if (systemsIfMany) _library.ShowSystemsIfMany();
+    }
 
     HelpWindow? _help;
 
@@ -225,5 +333,55 @@ sealed class MainWindow : Window, IAppUi
 
     public void Exit() => Close();
 
-    public void Status(string text) => Dispatcher.UIThread.Post(() => _status.Text = text);
+    string _statusText = "";
+
+    public void Status(string text) => Dispatcher.UIThread.Post(() => _status.Text = _statusText = text);
+
+    /// <summary>A menu item's description in the status line while the pointer is on it; the last message comes back after.</summary>
+    void MenuHint(string? text) => _status.Text = text ?? _statusText;
+
+    public void Warn(string title, string text) => _ = Dialogs.Tell(this, title, text);
+
+    public Task<bool> Ask(string title, string text) => Dialogs.Ask(this, title, text, "Yes");
+
+    public async Task<string?> PickFile(string title, IReadOnlyList<(string Name, string[] Patterns)> types, string? folder)
+    {
+        try
+        {
+            var start = folder != null && Directory.Exists(folder) ? await StorageProvider.TryGetFolderFromPathAsync(folder).ConfigureAwait(true) : null;
+            var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+            {
+                Title = title,
+                AllowMultiple = false,
+                SuggestedStartLocation = start,
+                FileTypeFilter = types.Select(t => new FilePickerFileType(t.Name) { Patterns = t.Patterns }).ToList(),
+            }).ConfigureAwait(true);
+            return files.Count > 0 ? files[0].TryGetLocalPath() : null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            Status(title + ": " + e.Message);
+            return null;
+        }
+    }
+
+    public async Task<string?> PickSaveFile(string title, (string Name, string[] Patterns) type, string suggestedName)
+    {
+        try
+        {
+            var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+            {
+                Title = title,
+                SuggestedFileName = suggestedName,
+                DefaultExtension = type.Patterns[0].TrimStart('*', '.'),
+                FileTypeChoices = [new FilePickerFileType(type.Name) { Patterns = type.Patterns }],
+            }).ConfigureAwait(true);
+            return file?.TryGetLocalPath();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            Status(title + ": " + e.Message);
+            return null;
+        }
+    }
 }

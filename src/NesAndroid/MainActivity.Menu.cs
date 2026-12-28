@@ -376,7 +376,6 @@ public partial class MainActivity
         if (Shows(MenuScope.NesPicture))
         {
             Label("NES picture and palette");
-            Toggle("Remove sprite limit (less flicker)", () => _host.RemoveSpriteLimit, SetRemoveSpriteLimit, help: "Draws every sprite past the console's limit: less flicker. Only the picture changes.");
             Toggle("Emulate OAM corruption (accurate sprite glitches)", () => _host.EmulateOamCorruption, SetOamCorruption);
             Toggle("Use HD pack", () => _host.UseHdPacks, SetHdPacks);
             Row(PanelButton("Load HD pack (zip)…", Leave(PickHdPack), () => _host.IsLoaded && _host.NesActive));
@@ -385,6 +384,9 @@ public partial class MainActivity
             Dropdown("Palette", palNames, () => Palettes.ActiveId, SelectPalette);
             Row(PanelButton("Load .pal file…", Leave(PickPalFile)), PanelButton("NTSC adjust…", Leave(ShowNtscDialog)));
         }
+
+        // ---- Layers (MainActivity.Layers.cs): the running core's layer switches and its sprite limit
+        BuildLayerRows();
 
         // ---- Cardboard and 3-D (MainActivity.Cardboard.cs): every system can use the Cardboard view
         BuildStereoRows();
@@ -444,6 +446,14 @@ public partial class MainActivity
         Caption(() => _host.Netplay is { Role: NetplayRole.Client } ? "In netplay the host's choice counts."
             : (Shows(MenuScope.ReduceSlowdown) ? "PAL and Dendy games" : "PAL (50 Hz) games") + " run 20% faster, as smooth as 60 Hz ones; the music keeps its pitch.");
         Toggle("Rewind enabled", () => _host.RewindEnabled, SetRewind);
+        Choice("Rewind speed", RewindBuffer.Speeds.Select(RewindPlan.SpeedName).ToArray(), () => Array.IndexOf(RewindBuffer.Speeds, _host.RewindSpeed), SetRewindSpeed,
+            () => _host.RewindEnabled, help: "Frames stepped back per frame shown. Holding fast-forward while rewinding goes 4 times faster.");
+        Choice("Rewind length", RewindBuffer.Lengths.Select(RewindPlan.LengthName).ToArray(), () => Array.IndexOf(RewindBuffer.Lengths, _host.RewindSeconds), SetRewindSeconds,
+            () => _host.RewindEnabled, help: "How far back rewind can go. Longer takes more memory; the line below says how much for this game.");
+        Caption(() => _host.RewindEnabled ? _host.RewindMemoryText(_host.RewindSeconds) : "");
+        Toggle("Save states keep rewind history", () => _host.RewindInStates, SetRewindInStates, () => _host.RewindEnabled,
+            help: "A save state also stores the rewind history, so after loading it you can rewind past the save point.");
+        Caption(() => _host.RewindEnabled && _host.RewindInStates ? _host.RewindStateText() : "");
 
         // ---- Movie & netplay
         Section(MenuScope.Movie);
@@ -470,7 +480,8 @@ public partial class MainActivity
         // ---- debugger and viewers (the NES's, and the shared viewers of the other systems: Debug/InspectPanels.cs)
         Section(MenuScope.Debug);
         Row(PanelButton("Debugger / viewers…", () => { if (!HardcoreBlocked("The debugger")) Leave(OpenDebug)(); }, () => !_host.Hardcore));
-        Caption(() => _host.Hardcore ? "Off in hardcore mode." : "");
+        Caption(() => _host.Hardcore ? "Off in hardcore mode." : "Processor debugger, chip debugger and strict mode are tabs of the Debug screen.");
+        Row(PanelButton("Chip studio…", Leave(() => StartActivity(new Intent(this, typeof(Studio.ChipStudioActivity)))))); // a tracker for any emulated chip (Studio/)
 
         // ---- Help & about
         Section(MenuScope.About);

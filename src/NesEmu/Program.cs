@@ -23,6 +23,7 @@ static partial class Program
         double pacingSecs = 0;
         string? renderer = null, sync = null, hdr = null;
         bool approvePlugins = false;
+        int? debugServer = null, gdbServer = null;
         for (int i = 0; i < args.Length; i++)
         {
             if (args[i] == "--selftest" && i + 1 < args.Length) selfTest = args[++i];
@@ -38,6 +39,8 @@ static partial class Program
             else if (args[i] == "--renderer" && i + 1 < args.Length) renderer = args[++i];
             else if (args[i] == "--sync" && i + 1 < args.Length) sync = args[++i];
             else if (args[i] == "--hdr" && i + 1 < args.Length) hdr = args[++i];
+            else if (args[i] == "--debug-server" && i + 1 < args.Length) debugServer = MainForm.PortArg(args[++i]) ?? throw new ArgumentException("--debug-server needs a port, 1-65535");
+            else if (args[i] == "--gdb-server" && i + 1 < args.Length) gdbServer = MainForm.PortArg(args[++i]) ?? throw new ArgumentException("--gdb-server needs a port, 1-65535");
             else if (args[i] == "--approve-plugins") approvePlugins = true; // test runs: load every plugin found without asking
             else if (args[i] == "--ui-only") _uiOnly = true; // selftest: only the windows and dialogs (shots and theme audit), no cores or GPU
             else if (!args[i].StartsWith("--", StringComparison.Ordinal)) rom ??= args[i];
@@ -63,6 +66,7 @@ static partial class Program
         if (pacingSecs > 0 && rom != null) return PacingTest(form, host, rom, pacingSecs);
         if (selfTest != null) { int rc = SelfTest(form, host, selfTest, outDir ?? ".", lua, hdPack, gbRom); return rc == 0 && SelfTestFatal > 0 ? 34 : rc; }
 
+        form.Shown += (_, _) => form.StartIdeServers(debugServer, gdbServer); // MainForm.IdeDebug.cs: off unless asked for
         if (Settings.LoadError is string settingsError)
             form.Shown += (_, _) => MessageBox.Show(form, settingsError, "BeamRacer settings", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         if (rom != null) form.Shown += (_, _) => form.BeginInvoke(() => { form.OpenRom(rom); if (lua != null) host.RunLuaScript(lua); });
@@ -1087,9 +1091,11 @@ static partial class Program
         if (ToastTest() is int toastFail and > 0) return toastFail;
         if (VideoSelfTest(form, host, outDir) is int videoFail and > 0) return videoFail; // Program.Video.cs
         if (LabelFitSelfTest() is int labelFail and > 0) return labelFail; // Program.Labels.cs
+        if (LayersSelfTest(form, host, rom) is int layersFail and > 0) return layersFail; // Program.Layers.cs
         if (HardcoreMenusSelfTest(form, host, rom, gbRom) is int hcMenuFail and > 0) return hcMenuFail; // Program.HardcoreMenus.cs
         if (GameBoySelfTest(form, host, outDir, gbRom, Shot) is int gbFail and > 0) return gbFail; // Program.GameBoy.cs
         if (ViewersSelfTest(form, host, rom, gbRom, Shot) is int viewersFail and > 0) return viewersFail; // Program.Viewers.cs
+        if (ChipStudioSelfTest(form, host, rom, gbRom, Shot) is int chipFail and > 0) return chipFail; // Program.ChipStudio.cs
         if (SuperNesSelfTest(form, host, outDir, Shot) is int snesFail and > 0) return snesFail; // Program.Consoles.cs
         if (GbaSelfTest(form, host, outDir, Shot) is int gbaFail and > 0) return gbaFail;
         if (SegaSelfTest(form, host, outDir, Shot) is int segaFail and > 0) return segaFail; // Program.Sega.cs

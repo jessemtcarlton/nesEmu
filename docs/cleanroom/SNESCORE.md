@@ -112,6 +112,10 @@ hardware's constants (facts, not code); fullsnes is credited as the source.
   every frame (no grid) the game still hangs here, and the decompression now ends only 12 lines before the vblank (other
   timing in the core could still move it; unverified on hardware). Checked by `snestest --part joypad` (the read's edges,
   latched with $2137) and `snestest --roms <Super NES folder>` (Aero the Acro-Bat 1 and 2 go on past frame 1500).
+  The overclock enhancement moves the decompression's end too: with +50% the game stays on the logo (+25% and +100% get
+  past it; `snesrun --overclock 50`, branch `snes-fixes-2`), so it is in the manual's list of games to play without it.
+  Aero the Acro-Bat 2 gets past at every step. Without the overclock both go on at every input tried (none, `--start`,
+  `--sweep-input`, `--baseline-input`).
 - An NMI raised by enabling it ($4200 bit 7) while the vblank flag is set is taken after the instruction that follows the
   write: fullsnes ("4210h - RDNMI") says the CPU's internal NMI flag "gets set when [4200h].7 AND [4210h].7 changes from
   0-to-1, and gets cleared when the NMI gets executed (which should happen around after the next opcode)". **What was
@@ -185,9 +189,24 @@ hardware's constants (facts, not code); fullsnes is credited as the source.
   2, Harvest Moon, The Lion King, The Death and Return of Superman, Justice League Task Force, Street Hockey '95, Madden
   NFL 96, Earthworm Jim), all still running, with the music's level within 1.2% of the old build's; in the other 2
   (Trinea, Mecarobot Golf) the reads changed nothing further.
-- A clear of the ports by the SPC700 ($F1 bits 4 and 5) clears the console writes due before its cycle with the port; a
-  write stamped with the clear's cycle or later stays queued and is seen after it (`SnesApu.ClearPortIn`; not stated by
-  fullsnes, which gives no order inside a cycle: it follows the rule above). Checked by `snestest --part ports`.
+- Inside a cycle, an SPC700 read takes the port's value at the start of the cycle, a cycle before its access point, and a
+  clear of the ports ($F1 bits 4 and 5) acts at the end: a read in cycle N sees the console writes stamped before N-1
+  (`SnesApu.ReadLead`), and the clear removes every write stamped before N, also the one stamped N-1 that no read has seen
+  yet; a write stamped N or later stays queued and is seen after it (`SnesApu.ClearPortIn`, `ApplyDue`; fullsnes gives no
+  order inside a cycle, so this is inferred from two games, unverified on a console, [errata](../site/errata.md)).
+  **What was wrong** (branch `snes-fixes-2`): Kishin Douji Zenki - Tenchi Meidou (Japan) clears the ports and reads port 1
+  eight SPC700 cycles later, waiting for all four ports to read 0, while the console writes 10h to port 1 every 126 master
+  clocks (6 cycles; 166 clocks, 7.9 cycles, across the DRAM refresh), waiting for $AA on port 0 (FastROM, $420D = 01h,
+  NMI off). With the read and the clear at the same point of their cycles, a write always fell between them and both sides
+  waited for good: black from the start. With the clear 1 cycle later than the read, the write made in the cycle before the
+  clear is cleared and the read 8 cycles later can see 0. Rendering Ranger R2 (Japan) went from black after frame 900 (a
+  port-3 handshake, SPC700 $0961 `CMP A,$F7` against the console's `CMP $2143` at 36:8537, each side waiting for the
+  other's next value) to running through 3600 frames with the same change. Found with `snesrun --ports --port-cycles`
+  (the SPC700 cycle and the console's line and clock at each access) and `--trace`. The Lost Vikings 1 and 2, which need a
+  write seen no earlier than the rule above, still run. Checked by `snestest --part ports` (a write in the cycle before a
+  clear is cleared, one in the clear's cycle or 3 after is seen; a write stamped N+1 is seen by the read two cycles after;
+  with `ReadLead` 0 four checks fail, with the clear removing only writes a read has seen one fails and Zenki is black
+  again) and `snestest --part games` (Zenki and Rendering Ranger R2 added).
 - The queue holds 64 writes: a DMA to the ports, the fastest writer, makes about 2.6 a cycle, so at most 34 wait in the
   13 or so cycles the SPC700 is behind; the due ones are dropped after each run of the SPC700, so `PortIn` is what it
   sees. A loaded state's queue is checked (`SnesApu.StateIsConsistent`: its count, a port 0-3 for each write).
@@ -226,18 +245,10 @@ Checked against the games with `snestest --part games --roms` (all seven run to 
 
 ## Problems found in the SNES set baseline, causes not found
 
-- Kishin Douji Zenki - Tenchi Meidou (Japan): its sound driver's start-up clears the input ports (CONTROL bits 4-5) and waits
-  for all four to read 0, while the console writes 10h to port 1 every 126 master clocks (6 SPC700 cycles) waiting for $AA
-  on port 0. The SPC700 reads port 1 8 cycles (168 clocks) after the clear, so with the CPU's loop as the core times it
-  (FastROM, the DRAM refresh adding 40 clocks once a line) a write always comes in between and both sides wait for good.
-  The game ran on the build of commit 34516c2 (a CPU write seen a cycle later); what lets the SPC700 through on a console
-  is not known (unverified).
-- Rendering Ranger R2 (Japan): streams sound data four bytes at a time with the SPC700 showing FFh on port 0 for about five
-  of its cycles; it goes black after about frame 900 with both sides waiting, and has been black or stopped on every build
-  since at least commit 00e44c4. Cause not found.
-- Ryuukiheidan Dunzarv (Japan): stays on one map scene with the sweep's Start and A presses; its main loop runs every frame
-  (it turns the NMI on, the NMI is taken in each vblank and the loop goes on), so it waits for something else, perhaps
-  other buttons. Cause not found (probably not a fault, unverified).
+- Ryuukiheidan Dunzarv (Japan): not a fault. It waits on its map scene for the D-pad, which the sweep's Start and A presses
+  never give: holding Up, Down, Left or Right changes the picture and Up opens a dialogue (`snesrun --hold 0800@1100`,
+  branch `snes-fixes-2`). Listed in the sweep's notes.
+- Kishin Douji Zenki - Tenchi Meidou (Japan) and Rendering Ranger R2 (Japan): found (the port clear, above).
 - Bill Walsh College Football, FIFA Soccer 97, Touge Densetsu, Famicom Tantei Club Part II, HardBall III, Mouryou Senki
   Madara 2: in `snesrun --start` runs their attract modes and menus cycle through black fades, and the sweep's last picture
   can fall in one; unchanged on every build since commit 00e44c4 (probably not faults, unverified).
@@ -376,3 +387,8 @@ the MSU-1 game's state of main e96937b (fixtures/States/snes/chips), whose raw c
 
 **Open questions for the next reader:** the busy times, the data read value while busy, the reset effect, the end-of-track rule, the
 32-bit wrap, the sample signedness and the volume curve are the points to check against the page text (and the byuu page it cites).
+
+## Errata
+
+Where games showed a public document wrong or incomplete, the finding, its evidence and the proposed correction are in
+`docs/site/errata.md` ("Super NES and add-ons: details the documents leave open"). Nothing was sent to the documents' maintainers.

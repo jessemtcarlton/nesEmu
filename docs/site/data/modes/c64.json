@@ -1,0 +1,4493 @@
+{
+  "set": "c64",
+  "name": "C64",
+  "date": "2026-12-22",
+  "tool": "NesTest compat, 60 s per game, scripted input",
+  "games": 229,
+  "sampleEvery": 4,
+  "modes": [
+    {
+      "mode": "bitmap",
+      "games": [
+        {
+          "title": "Alien Sidestep (USA, Europe)",
+          "frames": 893,
+          "share": 99.6,
+          "first": 20,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites (behind graphics)": 100
+          }
+        },
+        {
+          "title": "Battlezone (USA, Europe)",
+          "frames": 897,
+          "share": 100,
+          "first": 4,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "graphics": 100
+          }
+        },
+        {
+          "title": "Diamond Mine (USA, Europe)",
+          "frames": 858,
+          "share": 95.7,
+          "first": 16,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Gyruss (USA, Europe)",
+          "frames": 753,
+          "share": 83.9,
+          "first": 24,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100
+          }
+        },
+        {
+          "title": "Learning with Leeper (USA, Europe)",
+          "frames": 896,
+          "share": 99.9,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Maze Master (USA, Europe)",
+          "frames": 897,
+          "share": 100,
+          "first": 4,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "graphics": 100
+          }
+        },
+        {
+          "title": "Mr. TNT (USA, Europe)",
+          "frames": 618,
+          "share": 78.7,
+          "first": 788,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.7,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Oil's Well (USA, Europe)",
+          "frames": 892,
+          "share": 100,
+          "first": 24,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "graphics": 100
+          }
+        },
+        {
+          "title": "Pang (Europe)",
+          "frames": 415,
+          "share": 75.5,
+          "first": 1052,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 97.6,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Pitstop (USA, Europe)",
+          "frames": 886,
+          "share": 100,
+          "first": 48,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites (behind graphics)": 100
+          }
+        },
+        {
+          "title": "Popeye (USA, Europe)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 1572,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.7,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Rack 'em Up! (USA, Europe)",
+          "frames": 896,
+          "share": 100,
+          "first": 8,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "graphics": 100
+          }
+        },
+        {
+          "title": "Save New York (USA, Europe)",
+          "frames": 897,
+          "share": 100,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.9,
+            "sprites": 100,
+            "sprites (behind graphics)": 84.2
+          },
+          "holes": 0
+        },
+        {
+          "title": "Tennis (USA) (CCS)",
+          "frames": 848,
+          "share": 96.9,
+          "first": 132,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Tennis (USA) (VICE)",
+          "frames": 848,
+          "share": 96.9,
+          "first": 132,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Threshold (USA, Europe)",
+          "frames": 896,
+          "share": 100,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100,
+            "sprites (behind graphics)": 99.9
+          },
+          "holes": 0
+        },
+        {
+          "title": "Wizard of Id's Wiztype, The (USA, Europe)",
+          "frames": 887,
+          "share": 99.3,
+          "first": 44,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "graphics": 100
+          }
+        }
+      ]
+    },
+    {
+      "mode": "expanded sprites",
+      "games": [
+        {
+          "title": "Adventure Creator (USA, Europe)",
+          "frames": 144,
+          "share": 16.1,
+          "first": 32,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Aegean Voyage (USA, Europe)",
+          "frames": 376,
+          "share": 42.5,
+          "first": 316,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Alf in the Color Caves (USA, Europe)",
+          "frames": 820,
+          "share": 92.9,
+          "first": 308,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 96.5,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Alpha Build (USA, Europe)",
+          "frames": 865,
+          "share": 96.6,
+          "first": 132,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100
+          }
+        },
+        {
+          "title": "Alphabet Zoo (USA, Europe)",
+          "frames": 74,
+          "share": 8.2,
+          "first": 692,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Arnie Armchair's Howzat Cricket Game (USA, Europe)",
+          "frames": 191,
+          "share": 21.4,
+          "first": 24,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.7,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Avenger (USA, Europe) (v03) (MAX)",
+          "frames": 155,
+          "share": 17.3,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Batman - The Movie (Europe)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 452,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Big Bird's Funhouse (USA, Europe)",
+          "frames": 848,
+          "share": 100,
+          "first": 200,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100,
+            "sprites (behind graphics)": 92.9
+          },
+          "holes": 0
+        },
+        {
+          "title": "Bowling (Japan) (MAX)",
+          "frames": 307,
+          "share": 34.2,
+          "first": 804,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.9,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Buck Rogers - Planet of Zoom (USA, Europe)",
+          "frames": 583,
+          "share": 65,
+          "first": 656,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 94.7,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Close Encounters of the Worst Kind (USA, Europe)",
+          "frames": 897,
+          "share": 100,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100,
+            "sprites (behind graphics)": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Coco Notes (USA, Europe)",
+          "frames": 725,
+          "share": 82.2,
+          "first": 692,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.9,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Colossus Chess + Silicon Syborgs + International Football (USA, Europe) (Super Games)",
+          "frames": 707,
+          "share": 81.5,
+          "first": 644,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 97.6,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Cosmic Life (USA, Europe)",
+          "frames": 897,
+          "share": 100,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.6,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Dance Fantasy (USA, Europe)",
+          "frames": 858,
+          "share": 95.7,
+          "first": 160,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Double Dragon (USA, Europe) (Ocean)",
+          "frames": 531,
+          "share": 78.2,
+          "first": 1468,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.8,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Dragonsden (USA, Europe)",
+          "frames": 593,
+          "share": 66.5,
+          "first": 724,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 92.9,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Frogger (USA, Europe)",
+          "frames": 726,
+          "share": 82.5,
+          "first": 688,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.1,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Frogger II - Threeedeep! (USA, Europe)",
+          "frames": 505,
+          "share": 56.7,
+          "first": 28,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.9,
+            "sprites": 100,
+            "sprites (behind graphics)": 90.5
+          },
+          "holes": 0
+        },
+        {
+          "title": "Gateway to Apshai (USA, Europe)",
+          "frames": 891,
+          "share": 99.3,
+          "first": 28,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Gorf (USA, Europe)",
+          "frames": 895,
+          "share": 99.9,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "H.E.R.O. - Helicopter Emergency Rescue Operation (USA, Europe)",
+          "frames": 586,
+          "share": 68.1,
+          "first": 100,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.9,
+            "sprites": 100,
+            "sprites (behind graphics)": 65.9
+          },
+          "holes": 0.4
+        },
+        {
+          "title": "Hop Along Counting (USA, Europe)",
+          "frames": 732,
+          "share": 81.6,
+          "first": 664,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "International Football (USA, Europe)",
+          "frames": 862,
+          "share": 99.3,
+          "first": 20,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 97.6,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Jupiter Lander (World) (v02) (MAX)",
+          "frames": 33,
+          "share": 3.7,
+          "first": 496,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Lazarian (USA, Europe)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 2936,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 96.3,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Logic Levels (USA, Europe)",
+          "frames": 897,
+          "share": 100,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 87,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Mario's Brewery (USA, Europe)",
+          "frames": 839,
+          "share": 93.5,
+          "first": 12,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "MasterType (USA, Europe)",
+          "frames": 897,
+          "share": 100,
+          "first": 4,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "graphics": 99.9,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Memory Manor (USA, Europe)",
+          "frames": 717,
+          "share": 79.9,
+          "first": 724,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.4,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Moon Patrol (USA, Europe)",
+          "frames": 646,
+          "share": 74.9,
+          "first": 680,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Motor Mania (USA, Europe)",
+          "frames": 872,
+          "share": 99.5,
+          "first": 104,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 80.2,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Mountain King (USA, Europe)",
+          "frames": 662,
+          "share": 73.8,
+          "first": 220,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Paint Brush (USA, Europe)",
+          "frames": 897,
+          "share": 100,
+          "first": 4,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "graphics": 94.7,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Pastfinder (USA, Europe)",
+          "frames": 805,
+          "share": 90.3,
+          "first": 368,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100,
+            "sprites (behind graphics)": 96.8
+          },
+          "holes": 0
+        },
+        {
+          "title": "Peanut Butter Panic (USA, Europe)",
+          "frames": 147,
+          "share": 16.6,
+          "first": 260,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Pipes (USA, Europe)",
+          "frames": 897,
+          "share": 100,
+          "first": 4,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Pitfall II - Lost Caverns (USA, Europe)",
+          "frames": 883,
+          "share": 100,
+          "first": 60,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.9,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Pitfall! (USA, Europe)",
+          "frames": 893,
+          "share": 100,
+          "first": 20,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.5,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Pitstop (USA, Europe)",
+          "frames": 886,
+          "share": 100,
+          "first": 48,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites (behind graphics)": 100
+          }
+        },
+        {
+          "title": "Pole Position (USA, Europe)",
+          "frames": 665,
+          "share": 81.2,
+          "first": 932,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 95.3,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Popeye (USA, Europe)",
+          "frames": 516,
+          "share": 59.8,
+          "first": 756,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.6,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Q-bert (USA, Europe)",
+          "frames": 178,
+          "share": 19.9,
+          "first": 608,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.6,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "River Raid (USA, Europe)",
+          "frames": 816,
+          "share": 92,
+          "first": 24,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.9,
+            "sprites": 100,
+            "sprites (behind graphics)": 78.4
+          },
+          "holes": 0
+        },
+        {
+          "title": "RoboCop 3 (Europe)",
+          "frames": 219,
+          "share": 30.6,
+          "first": 1280,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 88.3,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Robotron - 2084 (USA, Europe)",
+          "frames": 892,
+          "share": 99.4,
+          "first": 24,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 85.7,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Sales Cartridge (USA, Europe)",
+          "frames": 640,
+          "share": 71.3,
+          "first": 776,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 97,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Save New York (USA, Europe)",
+          "frames": 892,
+          "share": 99.4,
+          "first": 24,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.9,
+            "sprites": 100,
+            "sprites (behind graphics)": 84.2
+          },
+          "holes": 0
+        },
+        {
+          "title": "Sea Speller (USA, Europe)",
+          "frames": 894,
+          "share": 100,
+          "first": 16,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Sea Wolf (USA, Europe) (MAX)",
+          "frames": 884,
+          "share": 98.6,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites (behind graphics)": 100
+          }
+        },
+        {
+          "title": "Seafox (USA, Europe)",
+          "frames": 135,
+          "share": 15.1,
+          "first": 96,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 89.4,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Seahorse Hide'n Seek (USA, Europe)",
+          "frames": 892,
+          "share": 99.7,
+          "first": 16,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.5,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Sesame Street - Letter-Go-Round (USA, Europe)",
+          "frames": 888,
+          "share": 100,
+          "first": 40,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100,
+            "sprites (behind graphics)": 89.1
+          },
+          "holes": 0
+        },
+        {
+          "title": "Shadow of the Beast (Europe)",
+          "frames": 56,
+          "share": 8.2,
+          "first": 404,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 97.4,
+            "sprites": 100,
+            "sprites (behind graphics)": 61.6
+          },
+          "holes": 0
+        },
+        {
+          "title": "Song Maker (USA, Europe)",
+          "frames": 814,
+          "share": 90.9,
+          "first": 336,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.1,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Space Action (USA, Europe)",
+          "frames": 775,
+          "share": 86.4,
+          "first": 124,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.6,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Space Ric-O-Shay (USA, Europe)",
+          "frames": 897,
+          "share": 100,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100
+          }
+        },
+        {
+          "title": "Space Shuttle - A Journey into Space (USA, Europe)",
+          "frames": 893,
+          "share": 100,
+          "first": 20,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.7,
+            "sprites": 100,
+            "sprites (behind graphics)": 76.5
+          },
+          "holes": 0
+        },
+        {
+          "title": "Star Post (USA, Europe)",
+          "frames": 103,
+          "share": 11.8,
+          "first": 116,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites (behind graphics)": 100
+          }
+        },
+        {
+          "title": "Star Trek - Strategic Operations Simulator (USA, Europe)",
+          "frames": 680,
+          "share": 76.1,
+          "first": 628,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100,
+            "sprites (behind graphics)": 99.9
+          },
+          "holes": 0
+        },
+        {
+          "title": "Star Wars - The Arcade Game (USA, Europe)",
+          "frames": 415,
+          "share": 46.9,
+          "first": 1160,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Stix (USA, Europe)",
+          "frames": 849,
+          "share": 94.6,
+          "first": 44,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.6,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Threshold (USA, Europe)",
+          "frames": 161,
+          "share": 18,
+          "first": 960,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100,
+            "sprites (behind graphics)": 99.9
+          },
+          "holes": 0
+        },
+        {
+          "title": "Toki (Europe)",
+          "frames": 8,
+          "share": 1.1,
+          "first": 692,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Tooth Invaders (USA, Europe)",
+          "frames": 741,
+          "share": 82.6,
+          "first": 628,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.5,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Up & Add'Em (USA, Europe)",
+          "frames": 857,
+          "share": 99.8,
+          "first": 160,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.9,
+            "sprites": 100,
+            "sprites (behind graphics)": 65.8
+          },
+          "holes": 0
+        },
+        {
+          "title": "Viduzzles - Computerized Jigsaw Puzzles (USA, Europe)",
+          "frames": 819,
+          "share": 91.8,
+          "first": 20,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.5,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Visible Solar System, The (USA, Europe) (MAX)",
+          "frames": 472,
+          "share": 52.6,
+          "first": 600,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Webster - The Word Game (USA, Europe)",
+          "frames": 112,
+          "share": 12.5,
+          "first": 640,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Zenji (USA, Europe)",
+          "frames": 265,
+          "share": 29.6,
+          "first": 448,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.5,
+            "sprites": 100,
+            "sprites (behind graphics)": 96.8
+          },
+          "holes": 0
+        },
+        {
+          "title": "Zone Ranger (USA, Europe)",
+          "frames": 793,
+          "share": 90.1,
+          "first": 420,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.7,
+            "sprites": 100,
+            "sprites (behind graphics)": 92.2
+          },
+          "holes": 0
+        }
+      ]
+    },
+    {
+      "mode": "extended colour text",
+      "games": [
+        {
+          "title": "Arnie Armchair's Howzat Cricket Game (USA, Europe)",
+          "frames": 701,
+          "share": 78.5,
+          "first": 788,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.5,
+            "sprites": 100,
+            "sprites (behind graphics)": 97
+          },
+          "holes": 0
+        },
+        {
+          "title": "Batman - The Movie (Europe)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 452,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Cosmic Life (USA, Europe)",
+          "frames": 897,
+          "share": 100,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.6,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "H.E.R.O. - Helicopter Emergency Rescue Operation (USA, Europe)",
+          "frames": 860,
+          "share": 100,
+          "first": 36,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.9,
+            "sprites": 100,
+            "sprites (behind graphics)": 65.7
+          },
+          "holes": 0.3
+        },
+        {
+          "title": "Music Composer (World) (MAX)",
+          "frames": 897,
+          "share": 100,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100
+          }
+        },
+        {
+          "title": "Nova Blast (USA, Europe)",
+          "frames": 809,
+          "share": 90.2,
+          "first": 356,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Space Action (USA, Europe)",
+          "frames": 897,
+          "share": 100,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.7,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Story Machine (USA, Europe)",
+          "frames": 897,
+          "share": 100,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100
+          }
+        },
+        {
+          "title": "Up & Add'Em (USA, Europe)",
+          "frames": 859,
+          "share": 100,
+          "first": 156,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.9,
+            "sprites": 100,
+            "sprites (behind graphics)": 65.8
+          },
+          "holes": 0
+        }
+      ]
+    },
+    {
+      "mode": "invalid mode (black)",
+      "games": [
+        {
+          "title": "Batman - The Movie (Europe)",
+          "frames": 2,
+          "share": 0.3,
+          "first": 452,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Double Dragon (USA, Europe) (Ocean)",
+          "frames": 89,
+          "share": 13.1,
+          "first": 672,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.8,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Toki (Europe)",
+          "frames": 334,
+          "share": 47.7,
+          "first": 792,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 97.7,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Up'n Down (USA, Europe)",
+          "frames": 632,
+          "share": 77.4,
+          "first": 752,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.4,
+            "sprites": 100
+          },
+          "holes": 0
+        }
+      ]
+    },
+    {
+      "mode": "multicolour bitmap",
+      "games": [
+        {
+          "title": "Alphabet Zoo (USA, Europe)",
+          "frames": 873,
+          "share": 97.3,
+          "first": 28,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Batman - The Movie (Europe)",
+          "frames": 87,
+          "share": 11.8,
+          "first": 48,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Battle Command (Europe)",
+          "frames": 710,
+          "share": 100,
+          "first": 168,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "graphics": 100
+          }
+        },
+        {
+          "title": "Big Bird's Special Delivery (USA, Europe)",
+          "frames": 311,
+          "share": 35,
+          "first": 44,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100
+          }
+        },
+        {
+          "title": "Chase H.Q. II - Special Criminal Investigation (Europe)",
+          "frames": 78,
+          "share": 12.3,
+          "first": 52,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.5,
+            "sprites": 100,
+            "sprites (behind graphics)": 85.1
+          },
+          "holes": 0
+        },
+        {
+          "title": "Choplifter! (USA, Europe)",
+          "frames": 891,
+          "share": 99.3,
+          "first": 28,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100
+          }
+        },
+        {
+          "title": "Colossus Chess + Silicon Syborgs + International Football (USA, Europe) (Super Games)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 1792,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100
+          }
+        },
+        {
+          "title": "Diamond Mine (USA, Europe)",
+          "frames": 858,
+          "share": 95.7,
+          "first": 16,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Dig Dug (USA, Europe)",
+          "frames": 873,
+          "share": 100,
+          "first": 100,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Double Dragon (USA, Europe) (Ocean)",
+          "frames": 46,
+          "share": 6.8,
+          "first": 492,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Ernie's Magic Shapes (USA, Europe)",
+          "frames": 247,
+          "share": 27.5,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100
+          }
+        },
+        {
+          "title": "Gyruss (USA, Europe)",
+          "frames": 892,
+          "share": 99.4,
+          "first": 24,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100
+          }
+        },
+        {
+          "title": "International Football (USA, Europe)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 1196,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100
+          }
+        },
+        {
+          "title": "Juice! (USA, Europe)",
+          "frames": 113,
+          "share": 50,
+          "first": 464,
+          "status": "flagged",
+          "check": "blank-end",
+          "shown": {
+            "graphics": 98.2,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Leader Board - Pro Golf Simulator (USA, Europe)",
+          "frames": 28,
+          "share": 3.1,
+          "first": 536,
+          "status": "flagged",
+          "check": "basic-ready",
+          "shown": {
+            "graphics": 100
+          }
+        },
+        {
+          "title": "Lode Runner (USA, Europe)",
+          "frames": 878,
+          "share": 97.9,
+          "first": 80,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Moondust (USA, Europe)",
+          "frames": 895,
+          "share": 99.8,
+          "first": 12,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.4,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Mr. TNT (USA, Europe)",
+          "frames": 618,
+          "share": 78.7,
+          "first": 788,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.7,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Narco Police (USA, Europe)",
+          "frames": 869,
+          "share": 100,
+          "first": 116,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 96.3,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Navy SEALs (Europe)",
+          "frames": 91,
+          "share": 12.6,
+          "first": 52,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "graphics": 100
+          }
+        },
+        {
+          "title": "Pang (Europe)",
+          "frames": 549,
+          "share": 99.8,
+          "first": 144,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 97.3,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Pitstop (USA, Europe)",
+          "frames": 886,
+          "share": 100,
+          "first": 48,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites (behind graphics)": 100
+          }
+        },
+        {
+          "title": "Pole Position (USA, Europe)",
+          "frames": 665,
+          "share": 81.2,
+          "first": 932,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 95.3,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Popeye (USA, Europe)",
+          "frames": 519,
+          "share": 60.1,
+          "first": 752,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.6,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Q-bert (USA, Europe)",
+          "frames": 744,
+          "share": 83.2,
+          "first": 608,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.8,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "RoboCop 2 (Europe)",
+          "frames": 34,
+          "share": 5.3,
+          "first": 52,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100
+          }
+        },
+        {
+          "title": "RoboCop 3 (Europe)",
+          "frames": 32,
+          "share": 4.5,
+          "first": 72,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100
+          }
+        },
+        {
+          "title": "Seafox (USA, Europe)",
+          "frames": 874,
+          "share": 97.4,
+          "first": 96,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.3,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Shadow of the Beast (Europe)",
+          "frames": 64,
+          "share": 9.3,
+          "first": 96,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.8,
+            "sprites": 100,
+            "sprites (behind graphics)": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Star Post (USA, Europe)",
+          "frames": 869,
+          "share": 99.9,
+          "first": 116,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites (behind graphics)": 99.2
+          }
+        },
+        {
+          "title": "Stix (USA, Europe)",
+          "frames": 893,
+          "share": 99.6,
+          "first": 20,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.6,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Timebound (USA, Europe)",
+          "frames": 626,
+          "share": 70.1,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Toki (Europe)",
+          "frames": 105,
+          "share": 15,
+          "first": 152,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 97.9,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Zone Ranger (USA, Europe)",
+          "frames": 793,
+          "share": 90.1,
+          "first": 420,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.7,
+            "sprites": 100,
+            "sprites (behind graphics)": 92.2
+          },
+          "holes": 0
+        }
+      ]
+    },
+    {
+      "mode": "multicolour sprites",
+      "games": [
+        {
+          "title": "Activision Decathlon, The (USA, Europe)",
+          "frames": 887,
+          "share": 100,
+          "first": 44,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.3,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Aegean Voyage (USA, Europe)",
+          "frames": 748,
+          "share": 84.6,
+          "first": 316,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.4,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Alf in the Color Caves (USA, Europe)",
+          "frames": 820,
+          "share": 92.9,
+          "first": 308,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 96.5,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Alpha Build (USA, Europe)",
+          "frames": 865,
+          "share": 96.6,
+          "first": 132,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100
+          }
+        },
+        {
+          "title": "Arnie Armchair's Howzat Cricket Game (USA, Europe)",
+          "frames": 701,
+          "share": 78.5,
+          "first": 788,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.5,
+            "sprites": 100,
+            "sprites (behind graphics)": 97
+          },
+          "holes": 0
+        },
+        {
+          "title": "Astroblitz (USA, Europe)",
+          "frames": 892,
+          "share": 99.4,
+          "first": 24,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.8,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Big Bird's Funhouse (USA, Europe)",
+          "frames": 848,
+          "share": 100,
+          "first": 200,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100,
+            "sprites (behind graphics)": 92.9
+          },
+          "holes": 0
+        },
+        {
+          "title": "Blueprint (USA, Europe)",
+          "frames": 679,
+          "share": 75.7,
+          "first": 524,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.4,
+            "sprites": 100,
+            "sprites (behind graphics)": 93.1
+          },
+          "holes": 0
+        },
+        {
+          "title": "Bubble Burst (USA, Europe)",
+          "frames": 647,
+          "share": 72.5,
+          "first": 504,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.8,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Buck Rogers - Planet of Zoom (USA, Europe)",
+          "frames": 718,
+          "share": 80,
+          "first": 656,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 94.6,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Chase H.Q. II - Special Criminal Investigation (Europe)",
+          "frames": 299,
+          "share": 47.2,
+          "first": 784,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.8,
+            "sprites": 100,
+            "sprites (behind graphics)": 85.1
+          },
+          "holes": 0
+        },
+        {
+          "title": "Close Encounters of the Worst Kind (USA, Europe)",
+          "frames": 897,
+          "share": 100,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100,
+            "sprites (behind graphics)": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Colossus Chess + Silicon Syborgs + International Football (USA, Europe) (Super Games)",
+          "frames": 574,
+          "share": 66.1,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 97.6,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Cosmic Life (USA, Europe)",
+          "frames": 897,
+          "share": 100,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.6,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Dig Dug (USA, Europe)",
+          "frames": 873,
+          "share": 100,
+          "first": 100,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Donkey Kong (USA, Europe)",
+          "frames": 892,
+          "share": 100,
+          "first": 24,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Double Dragon (USA, Europe) (HES)",
+          "frames": 714,
+          "share": 82.6,
+          "first": 736,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.7,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Double Dragon (USA, Europe) (Ocean)",
+          "frames": 531,
+          "share": 78.2,
+          "first": 1468,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.8,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Ducks Ahoy! (USA, Europe)",
+          "frames": 889,
+          "share": 100,
+          "first": 12,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.6,
+            "sprites": 100,
+            "sprites (behind graphics)": 23.8
+          },
+          "holes": 5.6
+        },
+        {
+          "title": "Frogger (USA, Europe)",
+          "frames": 880,
+          "share": 100,
+          "first": 72,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.2,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Frogger II - Threeedeep! (USA, Europe)",
+          "frames": 860,
+          "share": 96.6,
+          "first": 28,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.7,
+            "sprites": 100,
+            "sprites (behind graphics)": 90.2
+          },
+          "holes": 0
+        },
+        {
+          "title": "Gorf (USA, Europe)",
+          "frames": 895,
+          "share": 99.9,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "H.E.R.O. - Helicopter Emergency Rescue Operation (USA, Europe)",
+          "frames": 860,
+          "share": 100,
+          "first": 36,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.9,
+            "sprites": 100,
+            "sprites (behind graphics)": 65.7
+          },
+          "holes": 0.3
+        },
+        {
+          "title": "International Football (USA, Europe)",
+          "frames": 568,
+          "share": 65.4,
+          "first": 1320,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 97.6,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Jukebox (USA, Europe)",
+          "frames": 848,
+          "share": 95,
+          "first": 200,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "graphics": 99.8,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Kickman (World) (v03) (MAX)",
+          "frames": 896,
+          "share": 99.9,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.1,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Lazarian (USA, Europe)",
+          "frames": 717,
+          "share": 79.9,
+          "first": 724,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 96.4,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "LeMans (USA, Europe) (MAX)",
+          "frames": 741,
+          "share": 82.6,
+          "first": 628,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.4,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Logic Levels (USA, Europe)",
+          "frames": 897,
+          "share": 100,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 87,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Mario's Brewery (USA, Europe)",
+          "frames": 839,
+          "share": 93.5,
+          "first": 12,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "MasterType (USA, Europe)",
+          "frames": 897,
+          "share": 100,
+          "first": 4,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "graphics": 99.9,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Math Mileage (USA, Europe)",
+          "frames": 888,
+          "share": 100,
+          "first": 24,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100,
+            "sprites (behind graphics)": 97.5
+          },
+          "holes": 0
+        },
+        {
+          "title": "Moon Patrol (USA, Europe)",
+          "frames": 645,
+          "share": 74.7,
+          "first": 724,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Motor Mania (USA, Europe)",
+          "frames": 872,
+          "share": 99.5,
+          "first": 104,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 80.2,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Mountain King (USA, Europe)",
+          "frames": 800,
+          "share": 89.2,
+          "first": 144,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Movie Musical Madness Starring the Jazz Scats (USA, Europe)",
+          "frames": 764,
+          "share": 85.2,
+          "first": 536,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Mr. TNT (USA, Europe)",
+          "frames": 618,
+          "share": 78.7,
+          "first": 788,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.7,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Nova Blast (USA, Europe)",
+          "frames": 770,
+          "share": 85.8,
+          "first": 356,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Number Tumblers (USA, Europe)",
+          "frames": 629,
+          "share": 76.8,
+          "first": 848,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Paint Brush (USA, Europe)",
+          "frames": 129,
+          "share": 14.4,
+          "first": 4,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "graphics": 94.7,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Pancho (France)",
+          "frames": 749,
+          "share": 99.6,
+          "first": 12,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.9,
+            "sprites": 100,
+            "sprites (behind graphics)": 0
+          },
+          "holes": 0
+        },
+        {
+          "title": "Pang (Europe)",
+          "frames": 505,
+          "share": 91.8,
+          "first": 388,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 97.1,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Pastfinder (USA, Europe)",
+          "frames": 805,
+          "share": 90.3,
+          "first": 368,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100,
+            "sprites (behind graphics)": 96.8
+          },
+          "holes": 0
+        },
+        {
+          "title": "Pitfall II - Lost Caverns (USA, Europe)",
+          "frames": 883,
+          "share": 100,
+          "first": 60,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.9,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Pitfall! (USA, Europe)",
+          "frames": 893,
+          "share": 100,
+          "first": 20,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.5,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Pole Position (USA, Europe)",
+          "frames": 665,
+          "share": 81.2,
+          "first": 932,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 95.3,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Popeye (USA, Europe)",
+          "frames": 516,
+          "share": 59.8,
+          "first": 756,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.6,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Q-bert (USA, Europe)",
+          "frames": 743,
+          "share": 83.1,
+          "first": 608,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.8,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "River Raid (USA, Europe)",
+          "frames": 887,
+          "share": 100,
+          "first": 24,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.9,
+            "sprites": 100,
+            "sprites (behind graphics)": 78.2
+          },
+          "holes": 0
+        },
+        {
+          "title": "RoboCop 2 (Europe)",
+          "frames": 613,
+          "share": 94.9,
+          "first": 312,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.1,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "RoboCop 3 (Europe)",
+          "frames": 273,
+          "share": 38.1,
+          "first": 1280,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 90.1,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Robotron - 2084 (USA, Europe)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 16,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100
+          }
+        },
+        {
+          "title": "Rootin' Tootin' (USA, Europe)",
+          "frames": 893,
+          "share": 99.8,
+          "first": 20,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "graphics": 99.5,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Sales Cartridge (USA, Europe)",
+          "frames": 641,
+          "share": 71.5,
+          "first": 772,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 97,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Save New York (USA, Europe)",
+          "frames": 893,
+          "share": 99.6,
+          "first": 20,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.9,
+            "sprites": 100,
+            "sprites (behind graphics)": 84.2
+          },
+          "holes": 0
+        },
+        {
+          "title": "Seafox (USA, Europe)",
+          "frames": 135,
+          "share": 15.1,
+          "first": 96,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 89.4,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Seahorse Hide'n Seek (USA, Europe)",
+          "frames": 892,
+          "share": 99.7,
+          "first": 16,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.5,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Sesame Street - Letter-Go-Round (USA, Europe)",
+          "frames": 888,
+          "share": 100,
+          "first": 40,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100,
+            "sprites (behind graphics)": 89.1
+          },
+          "holes": 0
+        },
+        {
+          "title": "Shadow of the Beast (Europe)",
+          "frames": 623,
+          "share": 90.8,
+          "first": 404,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.5,
+            "sprites": 100,
+            "sprites (behind graphics)": 96.9
+          },
+          "holes": 0
+        },
+        {
+          "title": "Solar Fox (USA, Europe)",
+          "frames": 884,
+          "share": 100,
+          "first": 20,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Space Action (USA, Europe)",
+          "frames": 835,
+          "share": 93.1,
+          "first": 124,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.7,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Space Ric-O-Shay (USA, Europe)",
+          "frames": 897,
+          "share": 100,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100
+          }
+        },
+        {
+          "title": "Space Shuttle - A Journey into Space (USA, Europe)",
+          "frames": 893,
+          "share": 100,
+          "first": 20,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.7,
+            "sprites": 100,
+            "sprites (behind graphics)": 76.5
+          },
+          "holes": 0
+        },
+        {
+          "title": "Star Post (USA, Europe)",
+          "frames": 611,
+          "share": 70.2,
+          "first": 116,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites (behind graphics)": 99.2
+          }
+        },
+        {
+          "title": "Star Ranger (USA, Europe)",
+          "frames": 724,
+          "share": 80.7,
+          "first": 48,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100,
+            "sprites (behind graphics)": 83.6
+          },
+          "holes": 0
+        },
+        {
+          "title": "Star Trek - Strategic Operations Simulator (USA, Europe)",
+          "frames": 50,
+          "share": 5.6,
+          "first": 2500,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100,
+            "sprites (behind graphics)": 99.9
+          },
+          "holes": 0
+        },
+        {
+          "title": "Star Wars - The Arcade Game (USA, Europe)",
+          "frames": 387,
+          "share": 43.7,
+          "first": 1224,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Tank Wars (USA, Europe)",
+          "frames": 858,
+          "share": 95.7,
+          "first": 160,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Tennis (USA) (CCS)",
+          "frames": 806,
+          "share": 92.1,
+          "first": 368,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Tennis (USA) (VICE)",
+          "frames": 806,
+          "share": 92.1,
+          "first": 368,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Toki (Europe)",
+          "frames": 572,
+          "share": 81.7,
+          "first": 552,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Trashman (USA, Europe)",
+          "frames": 149,
+          "share": 16.6,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Up & Add'Em (USA, Europe)",
+          "frames": 600,
+          "share": 69.8,
+          "first": 1192,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.8,
+            "sprites": 100,
+            "sprites (behind graphics)": 65.8
+          },
+          "holes": 0
+        },
+        {
+          "title": "Up'n Down (USA, Europe)",
+          "frames": 563,
+          "share": 68.9,
+          "first": 752,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.2,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Viduzzles - Computerized Jigsaw Puzzles (USA, Europe)",
+          "frames": 819,
+          "share": 91.8,
+          "first": 20,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.5,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Visible Solar System, The (USA, Europe) (MAX)",
+          "frames": 472,
+          "share": 52.6,
+          "first": 600,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Wizard of Wor (Japan) (v02) (MAX)",
+          "frames": 897,
+          "share": 100,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Wizard of Wor (USA, Europe)",
+          "frames": 23,
+          "share": 2.6,
+          "first": 536,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Wonder Boy (USA, Europe)",
+          "frames": 711,
+          "share": 79.3,
+          "first": 636,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.7,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Zenji (USA, Europe)",
+          "frames": 276,
+          "share": 30.8,
+          "first": 1196,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99,
+            "sprites": 100,
+            "sprites (behind graphics)": 96.9
+          },
+          "holes": 0
+        },
+        {
+          "title": "Zone Ranger (USA, Europe)",
+          "frames": 793,
+          "share": 90.1,
+          "first": 420,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.7,
+            "sprites": 100,
+            "sprites (behind graphics)": 92.2
+          },
+          "holes": 0
+        }
+      ]
+    },
+    {
+      "mode": "multicolour text",
+      "games": [
+        {
+          "title": "Activision Decathlon, The (USA, Europe)",
+          "frames": 887,
+          "share": 100,
+          "first": 44,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.3,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Aegean Voyage (USA, Europe)",
+          "frames": 749,
+          "share": 84.7,
+          "first": 316,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.4,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Alf in the Color Caves (USA, Europe)",
+          "frames": 883,
+          "share": 100,
+          "first": 48,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 96.7,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Alpha Build (USA, Europe)",
+          "frames": 895,
+          "share": 100,
+          "first": 12,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100
+          }
+        },
+        {
+          "title": "Astroblitz (USA, Europe)",
+          "frames": 892,
+          "share": 99.4,
+          "first": 24,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.8,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "BadLands (USA, Europe)",
+          "frames": 897,
+          "share": 100,
+          "first": 4,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "graphics": 100
+          }
+        },
+        {
+          "title": "Batman - The Movie (Europe)",
+          "frames": 639,
+          "share": 86.7,
+          "first": 452,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Big Bird's Funhouse (USA, Europe)",
+          "frames": 848,
+          "share": 100,
+          "first": 200,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100,
+            "sprites (behind graphics)": 92.9
+          },
+          "holes": 0
+        },
+        {
+          "title": "Blueprint (USA, Europe)",
+          "frames": 871,
+          "share": 97.1,
+          "first": 12,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.5,
+            "sprites": 100,
+            "sprites (behind graphics)": 93.1
+          },
+          "holes": 0
+        },
+        {
+          "title": "Bubble Burst (USA, Europe)",
+          "frames": 892,
+          "share": 100,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.9,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Buck Rogers - Planet of Zoom (USA, Europe)",
+          "frames": 711,
+          "share": 79.3,
+          "first": 656,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 94.6,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Bug Crusher (USA, Europe)",
+          "frames": 897,
+          "share": 100,
+          "first": 4,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "graphics": 100
+          }
+        },
+        {
+          "title": "Chase H.Q. II - Special Criminal Investigation (Europe)",
+          "frames": 600,
+          "share": 94.8,
+          "first": 184,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.9,
+            "sprites": 100,
+            "sprites (behind graphics)": 85.1
+          },
+          "holes": 0
+        },
+        {
+          "title": "Choplifter! (USA, Europe)",
+          "frames": 55,
+          "share": 6.1,
+          "first": 128,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100
+          }
+        },
+        {
+          "title": "Close Encounters of the Worst Kind (USA, Europe)",
+          "frames": 897,
+          "share": 100,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100,
+            "sprites (behind graphics)": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Coco Notes (USA, Europe)",
+          "frames": 725,
+          "share": 82.2,
+          "first": 692,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.9,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Colossus Chess + Silicon Syborgs + International Football (USA, Europe) (Super Games)",
+          "frames": 420,
+          "share": 48.4,
+          "first": 1912,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 97.6,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Congo Bongo (USA, Europe)",
+          "frames": 132,
+          "share": 14.7,
+          "first": 4,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "graphics": 100
+          }
+        },
+        {
+          "title": "Cyberball (USA, Europe)",
+          "frames": 897,
+          "share": 100,
+          "first": 4,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "graphics": 100
+          }
+        },
+        {
+          "title": "Dance Fantasy (USA, Europe)",
+          "frames": 748,
+          "share": 83.4,
+          "first": 600,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Defender (USA, Europe)",
+          "frames": 894,
+          "share": 100,
+          "first": 16,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100
+          }
+        },
+        {
+          "title": "Diamond Mine (USA, Europe)",
+          "frames": 37,
+          "share": 4.1,
+          "first": 1124,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100
+          }
+        },
+        {
+          "title": "Dig Dug (USA, Europe)",
+          "frames": 873,
+          "share": 100,
+          "first": 100,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Donkey Kong (USA, Europe)",
+          "frames": 892,
+          "share": 100,
+          "first": 24,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Double Dragon (USA, Europe) (HES)",
+          "frames": 760,
+          "share": 88,
+          "first": 420,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.7,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Double Dragon (USA, Europe) (Ocean)",
+          "frames": 626,
+          "share": 92.2,
+          "first": 1088,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.8,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Dragonsden (USA, Europe)",
+          "frames": 892,
+          "share": 100,
+          "first": 24,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 94.3,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Ducks Ahoy! (USA, Europe)",
+          "frames": 889,
+          "share": 100,
+          "first": 12,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.6,
+            "sprites": 100,
+            "sprites (behind graphics)": 23.8
+          },
+          "holes": 5.6
+        },
+        {
+          "title": "Espial (USA, Europe)",
+          "frames": 682,
+          "share": 76,
+          "first": 628,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Frogger (USA, Europe)",
+          "frames": 880,
+          "share": 100,
+          "first": 72,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.2,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Frogger II - Threeedeep! (USA, Europe)",
+          "frames": 890,
+          "share": 100,
+          "first": 24,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.7,
+            "sprites": 100,
+            "sprites (behind graphics)": 90.7
+          },
+          "holes": 0
+        },
+        {
+          "title": "Gateway to Apshai (USA, Europe)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 28,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Ghostbusters (USA, Europe)",
+          "frames": 735,
+          "share": 81.9,
+          "first": 652,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100,
+            "sprites (behind graphics)": 90.6
+          },
+          "holes": 0
+        },
+        {
+          "title": "Gorf (USA, Europe)",
+          "frames": 895,
+          "share": 99.9,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "H.E.R.O. - Helicopter Emergency Rescue Operation (USA, Europe)",
+          "frames": 860,
+          "share": 100,
+          "first": 36,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.9,
+            "sprites": 100,
+            "sprites (behind graphics)": 65.7
+          },
+          "holes": 0.3
+        },
+        {
+          "title": "Halftime Battlin' Bands (USA, Europe)",
+          "frames": 827,
+          "share": 92.2,
+          "first": 284,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "graphics": 100
+          }
+        },
+        {
+          "title": "Hop Along Counting (USA, Europe)",
+          "frames": 897,
+          "share": 100,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "International Football (USA, Europe)",
+          "frames": 569,
+          "share": 65.6,
+          "first": 1316,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 97.6,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Jack Attack (USA, Europe)",
+          "frames": 896,
+          "share": 100,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100
+          }
+        },
+        {
+          "title": "Jukebox (USA, Europe)",
+          "frames": 893,
+          "share": 100,
+          "first": 16,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "graphics": 99.8,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Jupiter Lander (World) (v02) (MAX)",
+          "frames": 122,
+          "share": 13.6,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100
+          }
+        },
+        {
+          "title": "Kickman (World) (v03) (MAX)",
+          "frames": 897,
+          "share": 100,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.1,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Lazarian (USA, Europe)",
+          "frames": 897,
+          "share": 100,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 96.7,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "LeMans (USA, Europe) (MAX)",
+          "frames": 897,
+          "share": 100,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.5,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Lode Runner (USA, Europe)",
+          "frames": 2,
+          "share": 0.2,
+          "first": 76,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100
+          }
+        },
+        {
+          "title": "Math Mileage (USA, Europe)",
+          "frames": 273,
+          "share": 30.7,
+          "first": 2500,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites (behind graphics)": 97.5
+          }
+        },
+        {
+          "title": "Moon Patrol (USA, Europe)",
+          "frames": 863,
+          "share": 100,
+          "first": 136,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Motor Mania (USA, Europe)",
+          "frames": 872,
+          "share": 99.5,
+          "first": 104,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 80.2,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Mountain King (USA, Europe)",
+          "frames": 892,
+          "share": 99.4,
+          "first": 24,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Movie Musical Madness Starring the Jazz Scats (USA, Europe)",
+          "frames": 768,
+          "share": 85.6,
+          "first": 520,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Ms. Pac-Man (USA, Europe)",
+          "frames": 893,
+          "share": 100,
+          "first": 20,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Number Tumblers (USA, Europe)",
+          "frames": 819,
+          "share": 100,
+          "first": 312,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.2,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Oil's Well (USA, Europe)",
+          "frames": 892,
+          "share": 100,
+          "first": 24,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "graphics": 100
+          }
+        },
+        {
+          "title": "Pancho (France)",
+          "frames": 750,
+          "share": 99.7,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.9,
+            "sprites": 100,
+            "sprites (behind graphics)": 0
+          },
+          "holes": 0
+        },
+        {
+          "title": "Pang (Europe)",
+          "frames": 6,
+          "share": 1.1,
+          "first": 624,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 97.9,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Pastfinder (USA, Europe)",
+          "frames": 805,
+          "share": 90.3,
+          "first": 368,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100,
+            "sprites (behind graphics)": 96.8
+          },
+          "holes": 0
+        },
+        {
+          "title": "Peanut Butter Panic (USA, Europe)",
+          "frames": 834,
+          "share": 93.9,
+          "first": 256,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Pinball Spectacular (World) (MAX)",
+          "frames": 897,
+          "share": 100,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Pit, The (USA, Europe)",
+          "frames": 897,
+          "share": 100,
+          "first": 4,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "graphics": 100
+          }
+        },
+        {
+          "title": "Pitfall II - Lost Caverns (USA, Europe)",
+          "frames": 883,
+          "share": 100,
+          "first": 60,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.9,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Pitfall! (USA, Europe)",
+          "frames": 893,
+          "share": 100,
+          "first": 20,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.5,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Pole Position (USA, Europe)",
+          "frames": 819,
+          "share": 100,
+          "first": 12,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 95.5,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Popeye (USA, Europe)",
+          "frames": 517,
+          "share": 59.9,
+          "first": 752,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.6,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Q-bert (USA, Europe)",
+          "frames": 180,
+          "share": 20.1,
+          "first": 608,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.7,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "River Raid (USA, Europe)",
+          "frames": 690,
+          "share": 77.8,
+          "first": 832,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.9,
+            "sprites": 100,
+            "sprites (behind graphics)": 78.2
+          },
+          "holes": 0
+        },
+        {
+          "title": "RoboCop 2 (Europe)",
+          "frames": 613,
+          "share": 94.9,
+          "first": 312,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.1,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "RoboCop 3 (Europe)",
+          "frames": 685,
+          "share": 95.7,
+          "first": 224,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 93.1,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Robotron - 2084 (USA, Europe)",
+          "frames": 894,
+          "share": 99.7,
+          "first": 16,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 85.7,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Rootin' Tootin' (USA, Europe)",
+          "frames": 893,
+          "share": 99.8,
+          "first": 20,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "graphics": 99.5,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Sea Speller (USA, Europe)",
+          "frames": 894,
+          "share": 100,
+          "first": 16,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Seahorse Hide'n Seek (USA, Europe)",
+          "frames": 892,
+          "share": 99.7,
+          "first": 16,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.5,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Serpentine (USA, Europe)",
+          "frames": 897,
+          "share": 100,
+          "first": 4,
+          "status": "flagged",
+          "check": "blank-end",
+          "shown": {
+            "graphics": 100
+          }
+        },
+        {
+          "title": "Sesame Street - Letter-Go-Round (USA, Europe)",
+          "frames": 888,
+          "share": 100,
+          "first": 40,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100,
+            "sprites (behind graphics)": 89.1
+          },
+          "holes": 0
+        },
+        {
+          "title": "Shadow of the Beast (Europe)",
+          "frames": 623,
+          "share": 90.8,
+          "first": 404,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.5,
+            "sprites": 100,
+            "sprites (behind graphics)": 96.9
+          },
+          "holes": 0
+        },
+        {
+          "title": "Solar Fox (USA, Europe)",
+          "frames": 884,
+          "share": 100,
+          "first": 20,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Song Maker (USA, Europe)",
+          "frames": 814,
+          "share": 90.9,
+          "first": 336,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.1,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Space Ric-O-Shay (USA, Europe)",
+          "frames": 897,
+          "share": 100,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100
+          }
+        },
+        {
+          "title": "Space Shuttle - A Journey into Space (USA, Europe)",
+          "frames": 893,
+          "share": 100,
+          "first": 20,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.7,
+            "sprites": 100,
+            "sprites (behind graphics)": 76.5
+          },
+          "holes": 0
+        },
+        {
+          "title": "Spy Hunter (USA, Europe)",
+          "frames": 832,
+          "share": 99.5,
+          "first": 264,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100
+          }
+        },
+        {
+          "title": "Star Ranger (USA, Europe)",
+          "frames": 891,
+          "share": 99.3,
+          "first": 28,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100,
+            "sprites (behind graphics)": 83.6
+          },
+          "holes": 0
+        },
+        {
+          "title": "Star Trek - Strategic Operations Simulator (USA, Europe)",
+          "frames": 682,
+          "share": 76.4,
+          "first": 628,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100,
+            "sprites (behind graphics)": 99.9
+          },
+          "holes": 0
+        },
+        {
+          "title": "Star Wars - The Arcade Game (USA, Europe)",
+          "frames": 843,
+          "share": 95.3,
+          "first": 220,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Terminator 2 - Judgment Day + Modern Music Maker + Image System, The (Europe)",
+          "frames": 751,
+          "share": 100,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100
+          }
+        },
+        {
+          "title": "Toki (Europe)",
+          "frames": 554,
+          "share": 79.1,
+          "first": 792,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.1,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Tooth Invaders (USA, Europe)",
+          "frames": 207,
+          "share": 23.1,
+          "first": 1268,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.1,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Trashman (USA, Europe)",
+          "frames": 897,
+          "share": 100,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Up'n Down (USA, Europe)",
+          "frames": 635,
+          "share": 77.7,
+          "first": 752,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.4,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Viduzzles - Computerized Jigsaw Puzzles (USA, Europe)",
+          "frames": 678,
+          "share": 76,
+          "first": 880,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.5,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Vindicators (USA, Europe)",
+          "frames": 896,
+          "share": 99.9,
+          "first": 8,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "graphics": 100
+          }
+        },
+        {
+          "title": "Wizard of Wor (USA, Europe)",
+          "frames": 743,
+          "share": 82.8,
+          "first": 20,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Wonder Boy (USA, Europe)",
+          "frames": 739,
+          "share": 82.4,
+          "first": 636,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.7,
+            "sprites": 100
+          },
+          "holes": 0
+        }
+      ]
+    },
+    {
+      "mode": "sprite priority quirk",
+      "games": [
+        {
+          "title": "Ducks Ahoy! (USA, Europe)",
+          "frames": 84,
+          "share": 9.4,
+          "first": 672,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.9,
+            "sprites": 100,
+            "sprites (behind graphics)": 23.8
+          },
+          "holes": 52.6
+        },
+        {
+          "title": "Frogger II - Threeedeep! (USA, Europe)",
+          "frames": 6,
+          "share": 0.7,
+          "first": 416,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.6,
+            "sprites": 100,
+            "sprites (behind graphics)": 84.8
+          },
+          "holes": 1.9
+        },
+        {
+          "title": "H.E.R.O. - Helicopter Emergency Rescue Operation (USA, Europe)",
+          "frames": 49,
+          "share": 5.7,
+          "first": 252,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100,
+            "sprites (behind graphics)": 67.8
+          },
+          "holes": 5.1
+        }
+      ]
+    },
+    {
+      "mode": "sprites behind the graphics",
+      "games": [
+        {
+          "title": "Alien Sidestep (USA, Europe)",
+          "frames": 893,
+          "share": 99.6,
+          "first": 20,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites (behind graphics)": 100
+          }
+        },
+        {
+          "title": "Arnie Armchair's Howzat Cricket Game (USA, Europe)",
+          "frames": 701,
+          "share": 78.5,
+          "first": 788,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.5,
+            "sprites": 100,
+            "sprites (behind graphics)": 97
+          },
+          "holes": 0
+        },
+        {
+          "title": "Big Bird's Funhouse (USA, Europe)",
+          "frames": 844,
+          "share": 99.5,
+          "first": 216,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100,
+            "sprites (behind graphics)": 92.9
+          },
+          "holes": 0
+        },
+        {
+          "title": "Blueprint (USA, Europe)",
+          "frames": 653,
+          "share": 72.8,
+          "first": 980,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.4,
+            "sprites": 100,
+            "sprites (behind graphics)": 93.1
+          },
+          "holes": 0
+        },
+        {
+          "title": "Chase H.Q. II - Special Criminal Investigation (Europe)",
+          "frames": 44,
+          "share": 7,
+          "first": 784,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 97.6,
+            "sprites": 100,
+            "sprites (behind graphics)": 85.1
+          },
+          "holes": 0
+        },
+        {
+          "title": "Close Encounters of the Worst Kind (USA, Europe)",
+          "frames": 896,
+          "share": 99.9,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100,
+            "sprites (behind graphics)": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Clowns (World) (En,Ja) (v02) (MAX)",
+          "frames": 895,
+          "share": 99.8,
+          "first": 12,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites (behind graphics)": 98.4
+          }
+        },
+        {
+          "title": "Ducks Ahoy! (USA, Europe)",
+          "frames": 102,
+          "share": 11.5,
+          "first": 672,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.9,
+            "sprites": 100,
+            "sprites (behind graphics)": 23.8
+          },
+          "holes": 43.2
+        },
+        {
+          "title": "Frogger II - Threeedeep! (USA, Europe)",
+          "frames": 659,
+          "share": 74,
+          "first": 28,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.6,
+            "sprites": 100,
+            "sprites (behind graphics)": 90.7
+          },
+          "holes": 0
+        },
+        {
+          "title": "Ghostbusters (USA, Europe)",
+          "frames": 244,
+          "share": 27.2,
+          "first": 1224,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100,
+            "sprites (behind graphics)": 90.6
+          },
+          "holes": 0
+        },
+        {
+          "title": "H.E.R.O. - Helicopter Emergency Rescue Operation (USA, Europe)",
+          "frames": 860,
+          "share": 100,
+          "first": 36,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.9,
+            "sprites": 100,
+            "sprites (behind graphics)": 65.7
+          },
+          "holes": 0.3
+        },
+        {
+          "title": "Math Mileage (USA, Europe)",
+          "frames": 273,
+          "share": 30.7,
+          "first": 2500,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites (behind graphics)": 97.5
+          }
+        },
+        {
+          "title": "Maze Man (USA, Europe)",
+          "frames": 699,
+          "share": 77.9,
+          "first": 632,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.8,
+            "sprites": 100,
+            "sprites (behind graphics)": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Pancho (France)",
+          "frames": 63,
+          "share": 8.4,
+          "first": 1528,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.8,
+            "sprites": 100,
+            "sprites (behind graphics)": 0
+          },
+          "holes": 0
+        },
+        {
+          "title": "Pastfinder (USA, Europe)",
+          "frames": 690,
+          "share": 77.4,
+          "first": 368,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100,
+            "sprites (behind graphics)": 96.8
+          },
+          "holes": 0
+        },
+        {
+          "title": "Pitstop (USA, Europe)",
+          "frames": 886,
+          "share": 100,
+          "first": 48,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites (behind graphics)": 100
+          }
+        },
+        {
+          "title": "River Raid (USA, Europe)",
+          "frames": 690,
+          "share": 77.8,
+          "first": 832,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.9,
+            "sprites": 100,
+            "sprites (behind graphics)": 78.2
+          },
+          "holes": 0
+        },
+        {
+          "title": "Save New York (USA, Europe)",
+          "frames": 498,
+          "share": 55.5,
+          "first": 292,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100,
+            "sprites (behind graphics)": 84.2
+          },
+          "holes": 0
+        },
+        {
+          "title": "Sea Wolf (USA, Europe) (MAX)",
+          "frames": 884,
+          "share": 98.6,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites (behind graphics)": 100
+          }
+        },
+        {
+          "title": "Sesame Street - Letter-Go-Round (USA, Europe)",
+          "frames": 888,
+          "share": 100,
+          "first": 40,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100,
+            "sprites (behind graphics)": 89.1
+          },
+          "holes": 0
+        },
+        {
+          "title": "Shadow of the Beast (Europe)",
+          "frames": 623,
+          "share": 90.8,
+          "first": 404,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.5,
+            "sprites": 100,
+            "sprites (behind graphics)": 96.9
+          },
+          "holes": 0
+        },
+        {
+          "title": "Space Shuttle - A Journey into Space (USA, Europe)",
+          "frames": 893,
+          "share": 100,
+          "first": 20,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 98.7,
+            "sprites": 100,
+            "sprites (behind graphics)": 76.5
+          },
+          "holes": 0
+        },
+        {
+          "title": "Star Post (USA, Europe)",
+          "frames": 611,
+          "share": 70.2,
+          "first": 116,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites (behind graphics)": 99.2
+          }
+        },
+        {
+          "title": "Star Ranger (USA, Europe)",
+          "frames": 80,
+          "share": 8.9,
+          "first": 308,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites (behind graphics)": 83.6
+          }
+        },
+        {
+          "title": "Star Trek - Strategic Operations Simulator (USA, Europe)",
+          "frames": 674,
+          "share": 75.5,
+          "first": 628,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100,
+            "sprites (behind graphics)": 99.9
+          },
+          "holes": 0
+        },
+        {
+          "title": "Super Smash (USA, Europe)",
+          "frames": 746,
+          "share": 83.2,
+          "first": 608,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites (behind graphics)": 94.2
+          }
+        },
+        {
+          "title": "Threshold (USA, Europe)",
+          "frames": 695,
+          "share": 77.6,
+          "first": 728,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100,
+            "sprites (behind graphics)": 99.9
+          },
+          "holes": 0
+        },
+        {
+          "title": "Turbo Maze Man (USA, Europe)",
+          "frames": 720,
+          "share": 80.3,
+          "first": 632,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.8,
+            "sprites": 100,
+            "sprites (behind graphics)": 100
+          },
+          "holes": 0
+        },
+        {
+          "title": "Tyler's Dungeons (USA, Europe)",
+          "frames": 742,
+          "share": 82.7,
+          "first": 624,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites (behind graphics)": 89.8
+          }
+        },
+        {
+          "title": "Up & Add'Em (USA, Europe)",
+          "frames": 573,
+          "share": 66.7,
+          "first": 1300,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 100,
+            "sprites": 100,
+            "sprites (behind graphics)": 65.8
+          },
+          "holes": 0
+        },
+        {
+          "title": "Zenji (USA, Europe)",
+          "frames": 258,
+          "share": 28.8,
+          "first": 448,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.6,
+            "sprites": 100,
+            "sprites (behind graphics)": 96.8
+          },
+          "holes": 0
+        },
+        {
+          "title": "Zone Ranger (USA, Europe)",
+          "frames": 605,
+          "share": 68.8,
+          "first": 432,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "graphics": 99.7,
+            "sprites": 100,
+            "sprites (behind graphics)": 92.2
+          },
+          "holes": 0
+        }
+      ]
+    }
+  ]
+}

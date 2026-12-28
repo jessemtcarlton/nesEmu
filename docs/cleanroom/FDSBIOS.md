@@ -99,3 +99,8 @@ Only what a public source documents, or what was observed with the black-box tes
 Nothing is fixed: each quirk is relied on by games or could be, and the only crash cases (bad VRAM structures, a file that
 runs into zero page) are undefined in both BIOSes. One difference remains on purpose: a file loaded to $07F0 or $17F0 that
 runs on into zero page hangs the original and not ours.
+
+## Errata
+
+Where games showed a public document wrong or incomplete, the finding, its evidence and the proposed correction are in
+`docs/site/errata.md` ("FDS BIOS: which loads below $2000 are kept", "FDS BIOS: details the documents leave open"). Nothing was sent to the documents' maintainers.

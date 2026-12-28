@@ -18,14 +18,16 @@
       "crc": "29dce257",
       "600": "5b878649:a75c72cb",
       "1800": "019069b2:7cbc219c",
-      "3000": "1e751133:15ae4b8e"
+      "3000": "1e751133:15ae4b8e",
+      "layers": ""
     },
     "set:Sega - 32X/BC Racers (USA).zip": {
       "system": "32X",
       "crc": "936c3d27",
       "600": "9e5729f6:f41d9d55",
       "1800": "d54d16ab:1f1eade1",
-      "3000": "d54d16ab:e71dd038"
+      "3000": "d54d16ab:e71dd038",
+      "layers": ""
     },
     "set:Sega - 32X/Blackthorne (USA).zip": {
       "system": "32X",
@@ -53,7 +55,8 @@
       "crc": "22d7c906",
       "600": "9b1014fc:2f476bf3",
       "1800": "30eb1ca5:e709b965",
-      "3000": "c8bd756e:ae640e7d"
+      "3000": "c8bd756e:ae640e7d",
+      "layers": ""
     },
     "set:Sega - 32X/Doom (Japan, USA) (En).zip": {
       "system": "32X",
@@ -165,7 +168,8 @@
       "crc": "dd9708b9",
       "600": "7cc79cf6:3626edcd",
       "1800": "7b657d4b:56462e1e",
-      "3000": "a78d304e:0a2cc397"
+      "3000": "a78d304e:0a2cc397",
+      "layers": ""
     },
     "set:Sega - 32X/Star Wars Arcade (USA).zip": {
       "system": "32X",
@@ -179,7 +183,8 @@
       "crc": "60c49e4d",
       "600": "b52aa539:b2e5b187",
       "1800": "34c46fcc:42cf55ac",
-      "3000": "e704b46c:1d5bdb86"
+      "3000": "e704b46c:1d5bdb86",
+      "layers": ""
     },
     "set:Sega - 32X/T-MEK (USA, Europe).zip": {
       "system": "32X",

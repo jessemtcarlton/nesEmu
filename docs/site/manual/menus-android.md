@@ -88,13 +88,21 @@ default), **Resume when a game opens** (Ask, Always, Never) and **Autosave every
 - **Keep clear of camera cutout & rounded corners**
 - **Show FPS**
 - **Flash a red mark when the emulation slows down or drops time**
-- **NES picture and palette** (NES only): **Remove sprite limit (less flicker)**, **Emulate OAM corruption (accurate sprite glitches)**, **Use HD pack**,
+- **NES picture and palette** (NES only): **Emulate OAM corruption (accurate sprite glitches)**, **Use HD pack**,
   **Load HD pack (zip)…** (with a status caption), **Palette** (a list), **Load .pal file…**, **NTSC adjust…**
 
 The sections of the Game Boy, Super NES, Game Boy Advance, Master System / Game Gear, Mega Drive / Genesis, PC Engine /
 TurboGrafx-16 and MSX / MSX2 end with their enhancements (off by default; the sprite limit and overclock are greyed out during netplay and movies): **Remove sprite limit (less flicker)**, **Overclock
 CPU (reduce slowdown)** (Off, +25%, +50%, +100%; greyed out in hardcore mode) and, for the Game Boy and the Game Boy
 Advance, **Colour correction (LCD colours)**, with a caption. See [Enhancements](enhancements.md).
+
+## Layers
+
+With a game of a system that has layer switches (see [Display > Layers](display.md#layers)): a caption ("Only the picture
+changes; the game runs as on the console. Not saved.", or why the switches are off), one switch per layer (on: shown),
+**In front** (Console's order, or one layer), the system's priority options, **Reset all** and **Remove sprite limit (less flicker)**
+(the NES's own setting, or the system's enhancement). In netplay, while a movie records or plays and in hardcore mode the
+switches are greyed out, the caption says why ("Layer switches off in netplay.") and the picture is the console's.
 
 ## Cardboard & 3-D
 
@@ -221,6 +229,9 @@ change restarts the game.
 | Sound | Stereo, Mono (the caption says whether the running system's sound is stereo) |
 | Run 50 Hz games at 60 Hz | toggle (a netplay guest follows the host) |
 | Rewind enabled | toggle |
+| Rewind speed | 1×, 2×, 4×, 8× |
+| Rewind length | 30 s, 1 min, 2 min, 5 min, 10 min; the caption says what the length takes for the running game |
+| Save states keep rewind history | toggle (off by default); the caption says what it adds to each state |
 
 See [Speed](speed.md) and [Sound](sound.md).
 
@@ -256,7 +267,13 @@ in the library (downloads covers)**. See [Saves and states](saves-and-states.md#
 
 Shown on the NES, Game Boy, Super NES, GBA, Mega Drive family, Master System family and PC Engine family. **Debugger / viewers…**:
 on the NES the debugger and the memory, pattern, nametable and status viewers; on the other systems the shared tile, layer,
-sprite, palette, sound and memory viewers ([Viewers](../tools/viewers.md#android)). Refused in hardcore.
+sprite, palette, sound and memory viewers ([Viewers](../tools/viewers.md#android)) and the processor debugger
+([Debugger](../tools/debugger.md#android)); on every system the RAM search, the chip debugger (**Chips**,
+[Chip studio](../tools/chip-studio.md#android)) and strict-hardware mode with the profiler (**Strict**,
+[Debugging from an IDE](../tools/ide-debugging.md#android-strict-mode-and-the-profiler)). Refused in hardcore. Caption: "Processor
+debugger, chip debugger and strict mode are tabs of the Debug screen."
+
+**Chip studio…**: the tracker for any emulated sound chip, with or without a game ([Chip studio](../tools/chip-studio.md#android)).
 
 ## Help & about
 
@@ -271,7 +288,8 @@ links; the centre button opens one.
 
 Context help: the Display, Controllers, Netplay, Cheats, RetroAchievements, Library and Debug screens and the Lua
 script and editor dialogs have a **Help** button that opens the help at that screen's page (in Debug, the RAM search tab
-opens the RAM search page).
+opens the RAM search page, the Chips tab the chip studio page and the Strict tab the strict mode page; the chip studio has its
+own Help).
 
 **About BeamRacer…**: the version, build and commit (BeamRacer 1.0.587 is build 587, the 587th commit of the
 repository; the commit, such as c30bed5, is the exact source it was built from). **Copy** puts the line on the clipboard for

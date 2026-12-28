@@ -11,7 +11,7 @@ namespace AtariCore;
 /// write and at the end of the line), so mid-line colour and position changes land where they were made. Colour clock x is
 /// shown at pixel 2 (x - <see cref="FirstClock"/>) of the picture.</para>
 /// </summary>
-public sealed class Gtia
+public sealed partial class Gtia
 {
     public const int FirstClock = 0x30, LastClock = 0xD0, Width = (LastClock - FirstClock) * 2;
 
@@ -108,6 +108,7 @@ public sealed class Gtia
     /// <summary>The start of a line: the players' and missiles' DMA bytes are latched (GRACTL, VDELAY on even lines).</summary>
     public void BeginLine(int line, int row)
     {
+        if (_layers != null) LayerLine();
         RenderedClock = 0;
         _row = row;
         _visible = line >= Antic.FirstLine && line < Antic.VblankLine;
@@ -138,6 +139,8 @@ public sealed class Gtia
         int gmode = Prior >> 6;
         bool p5 = (Prior & 0x10) != 0, multi = (Prior & 0x20) != 0;
         int pri = Prior & 0x0F;
+        bool view = _viewEdit;
+        if (view && _view.OnTop >= 0) pri = _view.OnTop == 0 ? 4 : 1; // the layer switches: playfield or players in front (PRIOR 4 / 1)
         bool pri0 = (pri & 1) != 0, pri1 = (pri & 2) != 0, pri2 = (pri & 4) != 0, pri3 = (pri & 8) != 0;
         bool pri01 = pri0 | pri1, pri12 = pri1 | pri2, pri23 = pri2 | pri3, pri03 = pri0 | pri3;
         int rowBase = _row >= 0 ? _row * Width : -1;
@@ -190,12 +193,14 @@ public sealed class Gtia
                 }
             }
 
+            if (view) ViewBits(ref pl, ref ms, ref v, ref f0, ref f1, ref f2, ref f3, ref nib); // the layer switches (Gtia.View.cs)
             // priority (the manual's equations; missiles are their players' colour unless they are the fifth player)
             int pmAll = p5 ? pl : pl | ms;
             bool P0 = (pmAll & 1) != 0, P1 = (pmAll & 2) != 0, P2 = (pmAll & 4) != 0, P3 = (pmAll & 8) != 0;
             bool five = p5 && ms != 0;
             bool F3 = f3 || five;
             bool pf01 = f0 | f1, pf23 = f2 | F3, p01 = P0 | P1, p23 = P2 | P3;
+            int lShown = -1;
             int colour;
             if (gmode is 1 or 3 && nib >= 0 && pmAll == 0 && !five)
             {
@@ -231,7 +236,9 @@ public sealed class Gtia
                     colour = nib < 4 ? Colour[nib] : Colour[Bak];
                 else if (sb) colour |= Colour[Bak];
                 if (gmode is 1 or 3 && nib >= 0 && five) colour = Colour[7] | (gmode == 1 ? nib : nib << 4);
+                if (_layers != null) lShown = (sp0 || sp1 || sp2 || sp3 ? 1 : 0) | (sf0 || sf1 || sf2 || sf3 ? 2 : 0);
             }
+            if (_layers != null && rowBase >= 0 && x >= FirstClock && x < LastClock) LayerPixel(pl, ms, f0 || f1 || f2 || f3 || (gmode is 1 or 3 && nib > 0), lShown, p5);
             if (rowBase < 0 || x < FirstClock || x >= LastClock) continue;
             int o = rowBase + (x - FirstClock) * 2;
             if (hires && gmode == 0 && v != 0)

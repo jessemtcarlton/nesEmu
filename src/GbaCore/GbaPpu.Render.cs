@@ -59,7 +59,10 @@ public sealed partial class GbaPpu
         Array.Clear(_objWin);
         if (objOn || (_dispcnt & 0x8000) != 0) RenderSprites(line);
         BuildWindows(line);
+        for (int bg = 0; bg < 4; bg++) _bgP[bg] = _bgcnt[bg] & 3;
+        if (_viewEdit) ViewLine(ref bgEnable, ref objOn); // the layer switches (GbaPpu.View.cs): picture only
         Compose(dst, bgEnable, objOn);
+        if (_viewEdit && _view.OnTop >= 0) ViewTop(dst, bgEnable, objOn);
     }
 
     // ---------------------------------------------------------------- backgrounds
@@ -296,11 +299,12 @@ public sealed partial class GbaPpu
         int count = 0;
         for (int p = 0; p < 4; p++)
             for (int bg = 0; bg < 4; bg++)
-                if ((bgEnable & (1 << bg)) != 0 && (_bgcnt[bg] & 3) == p) _order[count++] = bg;
+                if ((bgEnable & (1 << bg)) != 0 && _bgP[bg] == p) _order[count++] = bg;
         ushort backdrop = Pal(0);
         int effect = _bldcnt >> 6 & 3;
         int first = _bldcnt & 0x3F, second = _bldcnt >> 8 & 0x3F;
         int eva = Math.Min(16, _bldalpha & 0x1F), evb = Math.Min(16, _bldalpha >> 8 & 0x1F), evy = Math.Min(16, _bldy & 0x1F);
+        bool track = Layers != null;
         var rgb = _rgb;
         for (int x = 0; x < 240; x++)
         {
@@ -318,7 +322,7 @@ public sealed partial class GbaPpu
                     if (found++ == 0) { c1 = _objColor[x]; l1 = 4; }
                     else { c2 = _objColor[x]; l2 = 4; break; }
                 }
-                for (; k < count && (_bgcnt[_order[k]] & 3) == p && found < 2; k++)
+                for (; k < count && _bgP[_order[k]] == p && found < 2; k++)
                 {
                     int bg = _order[k];
                     if ((mask & (1 << bg)) == 0) continue;
@@ -328,19 +332,22 @@ public sealed partial class GbaPpu
                 }
             }
             ushort outc = c1;
+            bool used2 = false;
             if ((mask & 0x20) != 0)
             {
                 bool secondOk = (second & (1 << l2)) != 0 && l1 != l2;
-                if (l1 == 4 && _objSemi[x] && secondOk) outc = Blend(c1, c2, eva, evb);
+                if (l1 == 4 && _objSemi[x] && secondOk) { outc = Blend(c1, c2, eva, evb); used2 = true; }
                 else if ((first & (1 << l1)) != 0)
                 {
-                    if (effect == 1 && secondOk) outc = Blend(c1, c2, eva, evb);
+                    if (effect == 1 && secondOk) { outc = Blend(c1, c2, eva, evb); used2 = true; }
                     else if (effect == 2) outc = Brighten(c1, evy);
                     else if (effect == 3) outc = Darken(c1, evy);
                 }
             }
+            if (track) { _gWin1[x] = (byte)l1; _gWin2[x] = (byte)(used2 ? l2 : 5); }
             dst[x] = rgb[outc];
         }
+        if (track) LayerLine(bgEnable, objOn);
     }
 
     static ushort Blend(ushort a, ushort b, int eva, int evb)

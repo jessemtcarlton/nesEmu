@@ -48,6 +48,8 @@ public static class MenuScope
     /// <summary>The computers' keyboard and any core's drives (disks, tapes, a Sega CD's disc): only when the running core has one.</summary>
     public static readonly Item KeyboardMedia = S("Keyboard & media", dynamic: true);
     public static readonly Item Display = S("Display");
+    /// <summary>The running core's layer switches and its sprite limit (MainActivity.Layers.cs): only when the game's core has them.</summary>
+    public static readonly Item Layers = S("Layers", dynamic: true);
     /// <summary>The Cardboard view (every system) and the 3-D rows (glasses games, red / blue pictures; scoped rows below).</summary>
     public static readonly Item Cardboard = S("Cardboard & 3-D");
     /// <summary>A plugin platform's own commands (the Atari consoles' switches): named after the running platform.</summary>
@@ -83,7 +85,7 @@ public static class MenuScope
     public static readonly Item FdsBios = R("FDS BIOS (disksys.rom)", SystemScope.Nes);
     public static readonly Item NesPorts = R("NES ports, Four Score, expansion port, Family BASIC", SystemScope.Nes);
     public static readonly Item Microphone = R("NES microphone button (Famicom pad 2)", SystemScope.Nes);
-    public static readonly Item NesPicture = R("NES picture: sprite limit, OAM corruption, HD pack, palette, NTSC", SystemScope.Nes);
+    public static readonly Item NesPicture = R("NES picture: OAM corruption, HD pack, palette, NTSC", SystemScope.Nes);
     public static readonly Item ReduceSlowdown = R("NES reduce slowdown", SystemScope.Nes);
     public static readonly Item Fm2Export = R("NES movie export as .fm2", SystemScope.Nes);
     public static readonly Item LagReset = R("NES reset lag count", SystemScope.Nes);
@@ -94,7 +96,7 @@ public static class MenuScope
     /// <summary>Every section, in menu order.</summary>
     public static readonly Item[] Sections =
     [
-        Game, Achievements, States, Input, KeyboardMedia, Display, Cardboard, PlatformCommands, SuperNes, Gba, Sega8, VirtualBoy,
+        Game, Achievements, States, Input, KeyboardMedia, Display, Layers, Cardboard, PlatformCommands, SuperNes, Gba, Sega8, VirtualBoy,
         PokemonMini, MegaDrive, PcEngine, Mars, SegaCd, GameBoy, Commodore, Atari8, Msx, FmTowns, ConsoleRevision, Speed, Movie, Video,
         Tas, Sync, Debug, About,
     ];

@@ -87,7 +87,12 @@
   "compat": [
     "fmtowns"
   ],
-  "improvements": [],
+  "improvements": [
+    {
+      "title": "Layer switches (View > Layers)",
+      "detail": "Hide layers, draw one in front, change priority rules; only the picture changes, the emulated state stays the same (NesTest layerview). Layer 0 and layer 1 (with the sprites); either in front (src/FmTownsCore/Towns.View.cs)."
+    }
+  ],
   "knownIssues": [
     {
       "title": "Two discs do not start",

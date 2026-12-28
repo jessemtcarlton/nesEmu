@@ -47,6 +47,7 @@ public sealed partial class Snes
         {
             byte v = DmaReadA(aAddr);
             _mdr = v;
+            WriteHook?.Invoke(0x2100u | (uint)(bReg & 0xFF), v, true);
             WriteB(bReg & 0xFF, v);
         }
         else

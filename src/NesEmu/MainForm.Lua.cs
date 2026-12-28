@@ -41,18 +41,7 @@ public sealed partial class MainForm
     /// <summary>Scripts' mouse (emu.getMouseState, input.get) over the game picture, and the debugger window when a script breaks.</summary>
     void InitLuaInput()
     {
-        MouseButtons held = MouseButtons.None;
-        void Report(Point p)
-        {
-            bool inside = _display.ClientToNes(p, out int nx, out int ny);
-            bool inView = p.X >= 0 && p.Y >= 0 && p.X < _display.ClientSize.Width && p.Y < _display.ClientSize.Height; // client pixels = the overlay's
-            Host.SetLuaMouse(inside ? nx : -1, inside ? ny : -1, (held & MouseButtons.Left) != 0, (held & MouseButtons.Right) != 0, (held & MouseButtons.Middle) != 0,
-                inView ? p.X : -1, inView ? p.Y : -1);
-        }
-        _display.MouseMove += (_, e) => Report(e.Location);
-        _display.MouseDown += (_, e) => { held |= e.Button; Report(e.Location); };
-        _display.MouseUp += (_, e) => { held &= ~e.Button; Report(e.Location); };
-        _display.MouseLeave += (_, _) => { held = MouseButtons.None; Host.SetLuaMouse(-1, -1, false, false, false); };
+        // the mouse itself is reported by the display's pointer handling (NesEmu.PointerDevices, DisplayControl.Zapper.cs)
         Host.LuaBreak += () => BeginInvoke(() => { if (!IsDisposed) ShowDebugger(); });
     }
 

@@ -87,6 +87,8 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         _saves = new NesCore.Sync.StagedSaves(m => Notice?.Invoke(m));
         _core = Nes;
         Lua = new NesCore.Scripting.LuaHost(Nes, new LuaEnv(this));
+        _cpuDebugOwner = new NesCore.Inspect.Cpu.CpuDebugOwner(EmuLock);
+        _strictTools = MakeStrictTools(); // EmulatorHost.Strict.cs
     }
 
     // ---------------------------------------------------------------- lifecycle
@@ -112,6 +114,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     public void Stop()
     {
         _quit = true;
+        CpuDebug?.Release(); // a console stopped at a breakpoint runs on, so the emulation thread can end (EmulatorHost.CpuDebug.cs)
         _thread?.Join(2000);
         SaveCloseState(); // quitting writes the "on close" auto state (EmulatorHost.Close.cs)
         WaitAutoSave();
@@ -214,6 +217,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             _lastRom = ephemeralName == null ? (data, displayName, patch, patchName) : null; // a game from the host is not kept for a reload
             NsfAfterLoad(cart);
             ResetRewind();
+            DebugSymbols = null; // the symbols opened for the game before (EmulatorHost.CpuDebug.cs)
             _input.ReleaseLocks();
             RomName = identityName ?? displayName;
             PatchName = patch != null ? patchName ?? "patch" : null;
@@ -263,7 +267,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             if (!_core.IsLoaded) throw new InvalidOperationException("No ROM loaded");
             if (Netplay != null) throw new InvalidOperationException("Save states are not available during netplay");
             if (SaveBase == null) throw new InvalidOperationException("This game is kept in memory only: it has no save states");
-            var data = _core.SaveState();
+            var data = StateFileBytes(_core.SaveState()); // with the rewind history when that setting is on (EmulatorHost.Rewind.cs)
             Directory.CreateDirectory(_saveDir);
             NesCore.Sync.SaveSync.WriteAtomic(StateFile(slot), data);
             var marker = Movies.Marker(); // movie position, so loading this state during the movie can rerecord
@@ -295,7 +299,8 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     {
         lock (EmuLock) if (!_core.IsLoaded) throw new InvalidOperationException("No ROM loaded");
         if (!File.Exists(f)) return false;
-        byte[] data = File.ReadAllBytes(f); // read off the emulation lock
+        // read off the emulation lock; a file with the rewind-history section (NesCore.StateHistoryChunk) splits into the state and it
+        StateHistoryChunk.Split(File.ReadAllBytes(f), out byte[] data, out var history, out int historyVersion);
         var marker = ReadMarker(f);
         // a music state whose track's file is not open yet (after a restart, or a track not played since): the file opens here, on this
         // thread and off the lock, and the load runs again; twice at most, then the core refuses the state with its message
@@ -313,10 +318,12 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                 if (open == null)
                 {
                     uint? bios = (_core as IBiosCore)?.BiosId;
+                    ResumeCpuDebugLocked(); // EmulatorHost.CpuDebug.cs: a stopped instruction starts again from the loaded state
                     _core.LoadState(data);
+                    _strictTools.AfterStateLoad(); // EmulatorHost.Strict.cs: what the state's RAM held before is not known
                     if (BiosIds.SwitchNote(_core, bios) is { } note) Notice?.Invoke(note); // made with the other GBA / FDS BIOS
                     Movies.CommitLoad(marker);
-                    ResetRewind();
+                    LoadStateHistory(history, historyVersion); // the history the file brought, or none (EmulatorHost.Rewind.cs)
                     _input.ReleaseLocks();
                     if (_hd != null) _hd.Capture.Valid = false; // the recording is of the frame before the load
                     Achievements?.OnStateLoaded(); // softcore: hit counts restart on the loaded timeline
@@ -330,7 +337,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         }
     }
 
-    public void Reset() { lock (EmuLock) if (_core.IsLoaded && ResetAllowed(false)) { _core.Reset(); Achievements?.Reset(); Lua.NotifyReset(); } }
+    public void Reset() { lock (EmuLock) if (_core.IsLoaded && ResetAllowed(false)) { ResumeCpuDebugLocked(); _core.Reset(); Achievements?.Reset(); Lua.NotifyReset(); } }
 
     /// <summary>Debug: runs exactly one frame (call while paused) and refreshes the game surface. Same per-frame bookkeeping as
     /// the loop (movie lag log, Lua frame end, achievements, FDS timing), so a stepped frame is an ordinary frame; not in netplay
@@ -340,7 +347,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         if (HardcoreBlocks("Frame advance")) return;
         lock (EmuLock)
         {
-            if (!_core.IsLoaded || Netplay != null) return;
+            if (!_core.IsLoaded || Netplay != null || CpuDebug is { Broken: true }) return; // a stopped console is parked inside its frame
             ApplyHostInput();
             BlockExtraTime();
             _core.RunFrame();
@@ -616,6 +623,9 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             bool hardcore = Hardcore;
             ReleaseUnavailableLocks(np != null, hardcore); // EmulatorHost.Slowdown.cs
             bool ff = np == null && _input.FastForwardHeld, present;
+            // fast-forward held while rewinding scrubs (more snapshots per frame, EmulatorHost.Rewind.cs) at the normal pace
+            _rewindScrub = ff && np == null && RewindHeldNow();
+            if (_rewindScrub) ff = false;
             int speed = np != null ? np.SpeedPercent : ff ? FastForwardPercent : SpeedPercent; // 0 = unlimited; netplay: the session speed, the same on every peer
             if (hardcore && np == null && speed is > 0 and < 100) speed = 100; // RetroAchievements hardcore: no slow motion (fast-forward is fine; netplay refuses < 100%)
             Nes.Cheats.Blocked = hardcore;
@@ -636,7 +646,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                 {
                     if (np != null && Netplay != np) continue; // disconnected meanwhile
                     // Rewind is suspended while a debugger is attached (its re-render would hit breakpoints) and during movies / netplay.
-                    if (NesDebugger == null && np == null && !Movies.Active && !MusicMode && RewindTick())
+                    if (NesDebugger == null && CpuDebug == null && np == null && !Movies.Active && !MusicMode && RewindTick())
                     {
                         // the rewind sound: this frame's samples reversed, by frame so left stays left (EmulatorHost.Rewind.cs)
                         n = AudioFrames.Read(_core, _sampleBuf, out ch);
@@ -648,7 +658,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
                     {
                         if (np != null) ApplyCoreInput(netIn); else ApplyHostInput();
                         frameDone = RunHostFrame(np != null, speed); // real frame + run-ahead (EmulatorHost.RunAhead.cs)
-                        if (frameDone) { if (np == null) Movies.AfterFrame(_core); Lua.AfterFrame(); FramesRun++; AchievementsFrame(); NsfTick(); } // movie lag log (TAS), as on desktop
+                        if (frameDone) { if (np == null) Movies.AfterFrame(_core); Lua.AfterFrame(); FramesRun++; AchievementsFrame(); NsfTick(); DebugToolsFrame(); } // EmulatorHost.Strict.cs: hardcore or netplay closes the debugger // movie lag log (TAS), as on desktop
                         if (frameDone && np == null) AutoSaveTick(); // periodic autosave (EmulatorHost.Close.cs)
                         if (np != null) np.EndFrame();
                         else if (frameDone && !Movies.Active && !MusicMode) RewindCapture();

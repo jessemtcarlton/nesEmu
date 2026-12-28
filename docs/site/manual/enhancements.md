@@ -5,14 +5,14 @@
 Optional changes to how the Master System family, Mega Drive (with the 32X and the Sega CD), PC Engine, Game Boy, Super
 NES, Game Boy Advance, MSX and the Atari 400 / 800 / XL / XE computers run: fewer vanishing sprites, less slowdown, the
 colours of a handheld's own screen. All of them are off by default: off is the real console. The NES has its own options for the same things (**Remove sprite limit**
-in [Display](display.md#nes-picture-options) and **Reduce slowdown** in [Speed](speed.md#reduce-slowdown-nes)).
+in [Display](display.md#nes-picture-options), View > Layers and **Reduce slowdown** in [Speed](speed.md#reduce-slowdown-nes)).
 
 ## Where
 
 - Desktop: at the end of each system's own menu in **Emulation** (shown while one of its games runs, or always when no
   game is loaded): **Remove sprite limit (less flicker)**, **Overclock CPU (reduce slowdown)** with Off (the real console),
   +25% CPU time, +50% CPU time, +100% CPU time, and, for the Game Boy and the Game Boy Advance, **Colour correction (LCD
-  colours)**.
+  colours)**. The running system's **Remove sprite limit** is also in **View > Layers**.
 - Android: ☰ > the system's section: **Remove sprite limit (less flicker)**, **Overclock CPU (reduce slowdown)** (Off, +25%,
   +50%, +100%) and **Colour correction (LCD colours)**.
 - Cross-platform desktop app (preview): **Emulation > *system*: enhancements**, the same items and settings.
@@ -105,6 +105,7 @@ finished its frame's work), so games that do not slow down are not changed much.
   | Game Boy Color | NBA Hoopz (USA) | stops reading the controller |
   | Game Boy Color | The Powerpuff Girls - Paint the Townsville Green (USA) (Rev 2) | shows its "Game Boy Color only" screen |
   | SG-1000 | Elevator Action (Japan) | freezes in play |
+  | Super NES | Aero the Acro-Bat (USA) | stays on the Iguana logo with +50% (found later, December 2026; +25% and +100% get past it) |
 
   '96 Zenkoku Koukou Soccer Senshuken (Super NES), Champion Ice Hockey (SG-1000) and Genghis Khan (MSX) ended on a
   different picture but kept reading the controller (whether they misbehave is unverified). The 39 other games of the first

@@ -116,13 +116,22 @@ averages. Its code was never read or printed.
   takes the rest of that access; a data access to the game pak empties it. The prefetch-disable quirk (a ROM opcode fetch
   after an internal cycle is non-sequential when prefetch is off) is modelled. The extra cycle when the CPU and the PPU use
   video memory at once is not.
-- An IRQ request is taken from 3 cycles after it was raised, standing for the ARM7TDMI's interrupt synchronizer (ARM7TDMI
-  Technical Reference Manual, "Interrupt latencies"; the count is BeamRacer's choice). Without the delay, James Pond -
-  Codename Robocod, Winter Sports and Kisekae Angel never read VCOUNT = 160 before their long V-blank handler, and hang.
-- Addresses from 10000000h up read open bus, although GBATEK's memory map says "upper 4bits of address bus unused" (and the
-  original BIOS's decompressors treat 1E000000h as 0E000000h). Decoding only bits 24-27 lets Hello Kitty Collection -
-  Miracle Fashion Maker leave a list walk that follows the BIOS latch, but breaks Duel Masters (Japan) and The Powerpuff
-  Girls - Mojo Jojo A-Go-Go (also on the original BIOS), so it was not kept; open.
+- An IRQ request is taken from 3 cycles after it was raised, standing for the ARM7TDMI's interrupt synchronizer. The count
+  is the minimum in the ARM7TDMI Technical Reference Manual (DDI 0210, section 2.9 "Interrupt latencies": the minimum
+  latency is Tsyncmin + Tfiq = 5 cycles with Tfiq = 2, and Tsyncmax is 4 cycles). It was not measured on a console
+  (unverified): without a GBA to run a test program on, the only evidence is the games. James Pond - Codename Robocod,
+  Winter Sports and Kisekae Angel never read VCOUNT = 160 before their long V-blank handler with no delay, and hang; they run
+  with any delay from 1 to 12 cycles, so they bound it from below only. `gbatest --part hw` pins the count (1-cycle
+  instructions from IWRAM keep running for 3 cycles after a timer request).
+- Addresses from 10000000h up read open bus, as GBATEK's "Unpredictable Things" says, although its memory map says "upper
+  4bits of address bus unused" (and the original BIOS's decompressors treat 1E000000h as 0E000000h). The games disagree
+  (errata: "GBA: reads from 10000000h up"). Hello Kitty Collection - Miracle Fashion Maker can only leave its heap
+  allocator's merge loop if one of those reads returns 0: decoding only bits 24-27 (E55EC01Eh reads palette RAM, still 0 at
+  that point) runs the game to its name entry. The same decoding breaks Duel Masters (Japan), which reads script bytes
+  through a pointer it takes from past the end of a ROM table (E8400804h would then read ROM data), and The Powerpuff Girls -
+  Mojo Jojo A-Go-Go, which starts its sound driver with a null work area: its writes through the BIOS latch (E3A02004h)
+  would then land in IWRAM. Making the reads return 0 instead also resets The Powerpuff Girls (these trials ran on the
+  built-in BIOS; Duel Masters and The Powerpuff Girls also break on the console's BIOS). Open bus was kept.
 - DMA runs to completion between CPU instructions; timers count lazily and schedule their overflows; the PPU draws a whole line
   at the start of H-blank (changes to registers in the middle of a line show on the next line; the affine reference points
   advance per line as documented); sound is run up to the present on register access and mixed at 32768 Hz.
@@ -137,3 +146,8 @@ averages. Its code was never read or printed.
   Band-Brothers DS expansion cartridge (game code ZBBJ; refused with a message),
   solar sensor (Boktai), tilt (Kirby Tilt 'n' Tumble, Yoshi Topsy-Turvy), gyro and rumble (WarioWare: Twisted!, Drill Dozer):
   the games load with a notice; GB Player detection; Play-Yan and video carts.
+
+## Errata
+
+Where games showed a public document wrong or incomplete, the finding, its evidence and the proposed correction are in
+`docs/site/errata.md` ("Game Boy Advance BIOS: details GBATEK leaves open"). Nothing was sent to the documents' maintainers.

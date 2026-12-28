@@ -1,6 +1,6 @@
 using System.Globalization;
-using System.Text;
 using NesCore.Inspect.Cpu;
+using NesCore.Inspect.Source;
 
 namespace NesEmu.Viewers;
 
@@ -9,7 +9,8 @@ namespace NesEmu.Viewers;
 /// console ("Main 68000", "Z80", "SPC700"...), see its disassembly and registers, set execute, read and write breakpoints with
 /// conditions, step into, over and out, run to a line, and log a trace. It works through NesCore.Inspect.Cpu (the host's
 /// <see cref="EmulatorHost.CpuDebug"/> session). Keys: F6 continue, F11 step into, F10 step over, Shift+F11 step out, F9 toggle a
-/// breakpoint on the selected line, F4 run to the selected line.
+/// breakpoint on the selected line, F4 run to the selected line. With a symbol file beside the game (game.dbg, game.elf, game.sym...,
+/// <see cref="SourceMapLoader"/>) the disassembly names the labels and a source pane shows the line the processor is on.
 /// </summary>
 public sealed class CpuDebuggerForm : ViewerForm
 {
@@ -27,6 +28,11 @@ public sealed class CpuDebuggerForm : ViewerForm
     readonly ToolStripButton _traceBtn = new("Trace…") { ToolTipText = "Log every instruction of every processor to a file." };
     readonly ToolTip _tips = Tips.Track(new ToolTip());
     readonly List<long> _lineAddr = new();
+    readonly ListBox _source = new() { Dock = DockStyle.Bottom, Height = 200, Font = new Font("Consolas", 10f), IntegralHeight = false, BorderStyle = BorderStyle.FixedSingle };
+    readonly Label _sourceTitle = new() { Dock = DockStyle.Bottom, Height = 20, Font = new Font("Consolas", 9.5f), Padding = new Padding(4, 2, 0, 0) };
+    readonly SourceMap _symbols = new();
+    readonly Dictionary<string, string[]?> _sourceFiles = new(StringComparer.OrdinalIgnoreCase);
+    string _sourceKey = "";
     long? _viewAt; // the disassembly's first address when the user moved it; null: follow the PC
     int _lastStop = -1;
     string _listKey = "";
@@ -70,7 +76,7 @@ public sealed class CpuDebuggerForm : ViewerForm
         {
             if (e.KeyCode != Keys.Enter) return;
             e.SuppressKeyPress = true;
-            _viewAt = TryHex(_goto.Text.Trim(), out long a) ? a : null;
+            _viewAt = CpuDebugView.TryHex(_goto.Text, out long a) ? a : null;
             SafeRefresh();
         };
         FitHint(_addr); FitHint(_cond); FitHint(_goto);
@@ -97,6 +103,16 @@ public sealed class CpuDebuggerForm : ViewerForm
         var left = new Panel { Dock = DockStyle.Fill };
         left.Controls.Add(_disasm);
         left.Controls.Add(gotoRow);
+        if (_session is { Hooks.Count: > 0 })
+        {
+            _symbols = SourceMapLoader.LoadForRom(host.RomPath, SourceMapLoader.SystemFor(_session.Hooks[0].Cpu.Disassembler.Name));
+            if (_symbols.LineCount > 0)
+            {
+                left.Controls.Add(_sourceTitle);
+                left.Controls.Add(_source);
+                _tips.SetToolTip(_source, "The source line the processor is on, from the game's symbol file.");
+            }
+        }
         Controls.Add(left);
         Controls.Add(right);
         Controls.Add(tb);
@@ -109,7 +125,7 @@ public sealed class CpuDebuggerForm : ViewerForm
             _cpu.SelectedIndex = 0;
         }
         else _status.Text = refusal ?? "No processor debugger";
-        FormClosed += (_, _) => { if (_session != null && ReferenceEquals(Host.CpuDebug, _session)) Host.CloseCpuDebug(); };
+        FormClosed += (_, _) => { if (_session != null) Host.CloseCpuDebug(_session); };
         Theme.Apply(this, keepFont: true);
     }
 
@@ -154,11 +170,7 @@ public sealed class CpuDebuggerForm : ViewerForm
     {
         if (Hook is not { } h || _disasm.SelectedIndex < 0 || _disasm.SelectedIndex >= _lineAddr.Count) return;
         long a = _lineAddr[_disasm.SelectedIndex];
-        lock (Host.EmuLock)
-        {
-            var bp = h.Breakpoints.FirstOrDefault(b => b.Kind == CpuBreakKind.Exec && b.Start == a && b.End == a);
-            if (bp != null) h.Remove(bp); else h.Add(CpuBreakKind.Exec, a, a);
-        }
+        lock (Host.EmuLock) CpuDebugView.ToggleExec(h, a);
         _listKey = "";
         SafeRefresh();
     }
@@ -166,19 +178,9 @@ public sealed class CpuDebuggerForm : ViewerForm
     void AddBreakpoint()
     {
         if (Hook is not { } h) return;
-        string text = _addr.Text.Trim();
-        int dash = text.IndexOf('-', StringComparison.Ordinal);
-        if (!TryHex(dash < 0 ? text : text[..dash], out long a) || !TryHex(dash < 0 ? text : text[(dash + 1)..], out long b))
-        {
-            _status.Text = "The address is not hex (first or first-last)";
-            return;
-        }
-        try
-        {
-            lock (Host.EmuLock) h.Add((CpuBreakKind)_kind.SelectedIndex, Math.Min(a, b), Math.Max(a, b), _cond.Text);
-            _status.Text = "Breakpoint added";
-        }
-        catch (FormatException ex) { _status.Text = "Condition: " + ex.Message; }
+        string? error;
+        lock (Host.EmuLock) error = CpuDebugView.AddTyped(h, (CpuBreakKind)_kind.SelectedIndex, _addr.Text, _cond.Text);
+        _status.Text = error ?? "Breakpoint added";
         _listKey = "";
         SafeRefresh();
     }
@@ -215,13 +217,6 @@ public sealed class CpuDebuggerForm : ViewerForm
         catch (UnauthorizedAccessException ex) { _status.Text = ex.Message; }
     }
 
-    static bool TryHex(string s, out long v)
-    {
-        s = s.Trim().TrimStart('$');
-        if (s.StartsWith("0x", StringComparison.OrdinalIgnoreCase)) s = s[2..];
-        return long.TryParse(s, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out v);
-    }
-
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
         switch (keyData)
@@ -242,40 +237,18 @@ public sealed class CpuDebuggerForm : ViewerForm
         if (!ReferenceEquals(Host.CpuDebug, _session)) { BeginInvoke(Close); return; } // another game: its session ended
         var cpu = hook.Cpu;
         bool broken = _session.Broken;
-        // registers
-        var sb = new StringBuilder();
-        var names = cpu.RegisterNames;
-        // as many registers a row as the box is wide for (each cell: the name, the value, a gap)
-        int cell = 0;
-        for (int i = 0; i < names.Count; i++) cell = Math.Max(cell, Math.Max(5, names[i].Length + 1) + cpu.RegisterDigits(i) + 3);
+        // registers: as many a row as the box is wide for
+        int cell = CpuDebugView.CellWidth(cpu);
         int charW = Math.Max(1, TextRenderer.MeasureText("0000000000", _regs.Font).Width / 10);
-        int perRow = Math.Max(1, (_regs.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 8) / (charW * cell));
-        for (int i = 0; i < names.Count; i++)
-        {
-            string text = names[i].PadRight(Math.Max(5, names[i].Length + 1)) + cpu.GetRegister(i).ToString("X" + cpu.RegisterDigits(i), CultureInfo.InvariantCulture);
-            bool last = i % perRow == perRow - 1 || i == names.Count - 1;
-            sb.Append(last ? text : text.PadRight(cell));
-            if (last) sb.Append("\r\n");
-        }
-        if (cpu.FlagsText.Length > 0) sb.Append("flags ").Append(cpu.FlagsText);
-        sb.Append("\r\ncycles ").Append(cpu.Cycles.ToString(CultureInfo.InvariantCulture));
-        if (_regs.Text != sb.ToString()) _regs.Text = sb.ToString();
+        int perRow = Math.Max(1, (_regs.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 8) / (charW * Math.Max(1, cell)));
+        string regs = CpuDebugView.Registers(cpu, perRow, "\r\n");
+        if (_regs.Text != regs) _regs.Text = regs;
         // disassembly from the PC (or where the user moved it)
         long pc = cpu.Pc;
-        long at = _viewAt ?? pc;
-        long mask = cpu.AddressBits >= 63 ? -1 : (1L << cpu.AddressBits) - 1;
-        var exec = hook.Breakpoints.Where(b => b.Kind == CpuBreakKind.Exec && b.Enabled).ToArray();
-        var lines = new string[Lines];
+        var rows = CpuDebugView.Disassembly(hook, _viewAt ?? pc, Lines, _symbols);
+        var lines = rows.Select(r => CpuDebugView.RowText(cpu, r)).ToArray();
         _lineAddr.Clear();
-        int digits = (cpu.AddressBits + 3) / 4;
-        for (int i = 0; i < Lines; i++)
-        {
-            var line = cpu.Disassemble(at);
-            bool bp = exec.Any(b => at >= b.Start && at <= b.End);
-            lines[i] = (bp ? "● " : "  ") + (at == pc ? "▶ " : "  ") + at.ToString("X" + digits, CultureInfo.InvariantCulture) + "  " + line.Text;
-            _lineAddr.Add(at);
-            at = (at + Math.Max(1, line.Length)) & mask;
-        }
+        _lineAddr.AddRange(rows.Select(r => r.Address));
         if (!_disasm.Items.Cast<string>().SequenceEqual(lines))
         {
             int sel = _disasm.SelectedIndex;
@@ -285,6 +258,7 @@ public sealed class CpuDebuggerForm : ViewerForm
             if (sel >= 0 && sel < Lines) _disasm.SelectedIndex = sel;
             _disasm.EndUpdate();
         }
+        if (_symbols.LineCount > 0) ShowSource(_symbols.LineAt(pc, (Core as IRomMapping)?.RomOffsetOf(_cpu.SelectedIndex, pc) ?? -1));
         // breakpoints
         string key = string.Join("|", hook.Breakpoints.Select(b => b + ":" + b.Hits));
         if (key != _listKey)
@@ -306,8 +280,39 @@ public sealed class CpuDebuggerForm : ViewerForm
             _lastStop = _session.StopCount;
             if (_session.StoppedOn is { } on && !ReferenceEquals(on, hook)) _cpu.SelectedIndex = _session.Hooks.ToList().IndexOf(on);
         }
-        _status.Text = broken
-            ? $"Stopped: {_session.Reason} ({_session.StoppedOn?.Cpu.Name} at ${_session.StoppedPc.ToString("X", CultureInfo.InvariantCulture)})"
-            : _session.Tracing ? "Running (tracing)" : "Running";
+        _status.Text = CpuDebugView.Status(_session);
+    }
+
+    /// <summary>The source pane: the lines around <paramref name="at"/> (the processor's line), marked.</summary>
+    void ShowSource(SourceLocation? at)
+    {
+        string key = at is { } l ? l.File + ":" + l.Line : "";
+        if (key == _sourceKey) return;
+        _sourceKey = key;
+        _source.BeginUpdate();
+        _source.Items.Clear();
+        if (at is not { } loc)
+        {
+            _sourceTitle.Text = "Source: no source line here";
+        }
+        else
+        {
+            _sourceTitle.Text = $"Source: {Path.GetFileName(loc.File)}:{loc.Line}";
+            if (!_sourceFiles.TryGetValue(loc.File, out var text))
+            {
+                try { text = File.Exists(loc.File) && new FileInfo(loc.File).Length < 16 << 20 ? File.ReadAllLines(loc.File) : null; }
+                catch (IOException) { text = null; }
+                catch (UnauthorizedAccessException) { text = null; }
+                _sourceFiles[loc.File] = text;
+            }
+            if (text == null) _source.Items.Add($"({loc.File} is not on this computer)");
+            else
+            {
+                int first = Math.Max(1, loc.Line - 6), last = Math.Min(text.Length, loc.Line + 12);
+                for (int n = first; n <= last; n++) _source.Items.Add((n == loc.Line ? "▶ " : "  ") + n.ToString(CultureInfo.InvariantCulture).PadLeft(5) + "  " + text[n - 1].Replace("\t", "    ", StringComparison.Ordinal));
+                _source.SelectedIndex = loc.Line - first;
+            }
+        }
+        _source.EndUpdate();
     }
 }

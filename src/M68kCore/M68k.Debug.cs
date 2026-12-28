@@ -20,5 +20,13 @@ public static class DebugCpus68k
             i => i < 8 ? c.D[i] : i < 16 ? c.A[i - 8] : i switch { 16 => (c.SR & 0x2000) != 0 ? c.USP : c.A[7], 17 => (c.SR & 0x2000) != 0 ? c.A[7] : c.SSP, 18 => c.SR, _ => c.PC },
             () => c.PC & 0xFFFFFF, () => c.A[7], () => c.Cycles, a => peek(a & 0xFFFFFF), h => c.Debug = h,
             flags: () => ((c.SR & 0x8000) != 0 ? "T" : "t") + ((c.SR & 0x2000) != 0 ? "S" : "s") + " I" + (c.SR >> 8 & 7) + " " + DebugCpuOf.Flags(c.SR & 0x1F, "xnzvc"),
-            digits: [8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 4, 6]);
+            digits: [8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 4, 6],
+            // D0-D7 and A0-A7 only: SR switches the stack pointers and PC has been prefetched
+            setRegister: (i, v) =>
+            {
+                if (i < 8) c.D[i] = (uint)v;
+                else if (i < 16) c.A[i - 8] = (uint)v;
+                else return false;
+                return true;
+            });
 }

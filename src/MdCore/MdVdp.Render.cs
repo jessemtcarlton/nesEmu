@@ -106,6 +106,8 @@ public sealed partial class MdVdp
         }
         else DrawPlane(_lineA, ntA, hsA, 0, lineY, pw, ph, im2, 0, width);
         DrawSprites(lineY, im2, width);
+        if (_viewEdit) ViewLine(width, wx0, wx1, ref sh); // the layer switches (MdVdp.View.cs): picture only
+        bool track = Layers != null;
 
         for (int x = 0; x < width; x++)
         {
@@ -120,6 +122,7 @@ public sealed partial class MdVdp
             else if (bo) { plane = b; planeHigh = false; }
             else { plane = bd; planeHigh = false; }
             bool spriteWins = so && ((s & 0x40) != 0 || !planeHigh);
+            if (track) _mdWin[x] = (byte)(spriteWins ? 0 : ao && ((a & 0x40) != 0 || !(bo && (b & 0x40) != 0)) ? 1 : bo ? 2 : 3);
             if (mask != null) mask[x] = !spriteWins && !ao && !bo;
             if (!sh)
             {
@@ -143,6 +146,7 @@ public sealed partial class MdVdp
             dst[..8].Fill(_rgb[bd]);
             if (mask != null) Array.Fill(mask, true, 0, 8);
         }
+        if (track) LayerLine(width, wx0, wx1);
     }
 
     /// <summary>Draws a scroll plane's pixels for screen columns [<paramref name="x0"/>, <paramref name="x1"/>).</summary>

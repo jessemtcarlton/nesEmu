@@ -21,7 +21,7 @@ static partial class CpuDebugTest
 
     // entry: moveq #0,d0 / jsr sub / after1: jsr sub / after2: moveq #1,d1 / move.w d1,$FF0010 / move.w $FF0010,d3
     // loop: addq.l #1,d0 / mid: nop / bra.w loop / sub: addq.l #1,d2 / rts
-    static (byte[] Rom, Asm68k Asm) Program()
+    internal static (byte[] Rom, Asm68k Asm) Program()
     {
         var a = new Asm68k(Entry);
         a.Label("entry").Moveq(0, 0)

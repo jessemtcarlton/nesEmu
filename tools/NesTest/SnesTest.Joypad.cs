@@ -219,7 +219,8 @@ static partial class SnesTest
     /// Champions World Class Soccer call the boot program at $FFC9 (SnesTest.Boards.cs); Derby Stallion 96 and Sound Novel
     /// Tsukuru are SpecialLoROM boards (SnesTest.Boards.cs); Popful Mail and Zool need an NMI raised during a DMA taken after the
     /// next instruction (SnesTest.Nmi.cs); Marko's Magic Football needs an IRQ waiting at a CLI taken after the next instruction
-    /// (SnesTest.Irq.cs). With the sweep's input each must show at least 4 different pictures of 4 or more colours from frame 900
+    /// (SnesTest.Irq.cs); Kishin Douji Zenki - Tenchi Meidou and Rendering Ranger R2 need an SPC700 read to take the port before
+    /// a port clear in its cycle acts (SnesTest.Ports.cs). With the sweep's input each must show at least 4 different pictures of 4 or more colours from frame 900
     /// to 2400, sampled every 30 frames, and its CPU must not be stopped.
     /// </summary>
     static int RunSweepFixChecks(string dir)
@@ -229,7 +230,8 @@ static partial class SnesTest
         {
             "Young Merlin (USA).zip", "Champions - World Class Soccer (USA) (En,Fr,De,Es).zip", "Derby Stallion 96 (Japan).zip",
             "Sound Novel Tsukuru (Japan).zip", "Popful Mail (Japan).zip", "Zool - Ninja of the 'Nth' Dimension (USA).zip",
-            "Marko's Magic Football (Europe) (En,Fr,De,Es).zip",
+            "Marko's Magic Football (Europe) (En,Fr,De,Es).zip", "Kishin Douji Zenki - Tenchi Meidou (Japan).zip",
+            "Rendering Ranger R2 (Japan) (En).zip",
         })
         {
             string path = Path.Combine(dir, name);

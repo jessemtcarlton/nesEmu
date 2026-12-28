@@ -23,6 +23,7 @@ public sealed partial class EmulatorHost
         // hardcore mode (NesCore.Systems.EnhancementGate)
         var np = Netplay;
         EnhancementGate.BeforeFrames(_core, EnhancementSettings, np != null || Movies.Active, Hardcore || np?.AnyHardcore == true);
+        ApplyLayers(); // the layer switches (EmulatorHost.Layers.cs)
     }
 
     /// <summary>The enhancement settings of every system family (UI thread replaces the set; the emulation thread applies it

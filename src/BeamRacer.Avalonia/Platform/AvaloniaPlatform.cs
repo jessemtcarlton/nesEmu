@@ -5,8 +5,8 @@ namespace BeamRacer.CrossPlatform;
 
 /// <summary>
 /// The emulation host's view of the machine in the cross-platform app (<see cref="IHostPlatform"/>): keys as the window saw
-/// them (<see cref="KeyState"/>), SDL controllers (<see cref="SdlPads"/>) and sound (<see cref="SdlAudio"/>). No webcam, video
-/// encoder or compositor clock yet (docs/AVALONIA.md, parity checklist).
+/// them (<see cref="KeyState"/>, with the pointer's place for mouse tilt), SDL controllers (<see cref="SdlPads"/>) and sound
+/// (<see cref="SdlAudio"/>). No webcam, video encoder or compositor clock yet (docs/AVALONIA.md, parity checklist).
 /// </summary>
 sealed class AvaloniaPlatform : IHostPlatform, IDisposable
 {
@@ -24,7 +24,7 @@ sealed class AvaloniaPlatform : IHostPlatform, IDisposable
 
     public KeyReader Keys => KeyBoard;
     public bool AppActive() => KeyBoard.WindowActive;
-    public bool CursorPosition(out int x, out int y) { x = y = 0; return false; } // mouse tilt: not yet
+    public bool CursorPosition(out int x, out int y) => KeyBoard.Cursor(out x, out y); // mouse tilt: moves from where the hold key went down
     public IPadBackend Pads => Controllers;
     public IPositionalKeys PositionalKeys => KeyBoard;
     public IHostAudio OpenAudio(int preferredRate) => _audio != null ? _audio(preferredRate) : new SdlAudio(preferredRate);

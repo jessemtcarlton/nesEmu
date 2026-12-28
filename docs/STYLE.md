@@ -180,5 +180,8 @@ drift list in ARCHITECTURE.md.
 ## Before you commit
 
 1. `dotnet build -c Release` for NesEmu, NesTest and NesAndroid: zero warnings, zero errors.
-2. The NesTest commands for the area you touched (and `testsuite`, `accuracycoin`, `statetest` for anything in the core).
+2. The NesTest commands for the area you touched (and `testsuite`, `accuracycoin`, `statetest` for anything in the core;
+   `layertest`, about a minute and a half, for anything in a core's video mixing, priorities or windows: it catches a layer
+   drawn behind another by mistake, as in the SuperGrafx 1941 bug, see `docs/site/layercheck.md`; and `layerview`, about ten
+   minutes, for the same parts and the layer switches: each switch changes the picture only, never the state).
 3. Commit messages say what changed for the user and why, in the present tense.

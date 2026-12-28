@@ -83,3 +83,4 @@ written back, and the divide unit's sixteen ticks before its quotient can be rea
 - The wave table ROM holds BeamRacer's own tables of the documented shapes, not the console's values.
 - The Jaguar CD is not built.
 - The cartridge EEPROM's wiring is BeamRacer's reading (unverified).
+- No layer switches: the object processor's line buffer is readable state (read-modify-write objects, GPU objects), so a hidden object would change what the game can read.

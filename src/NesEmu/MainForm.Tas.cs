@@ -39,14 +39,8 @@ public sealed partial class MainForm
     {
         _repeatTimer.Tick += (_, _) => RepeatTick();
         Host.TasSeekDone += () => BeginInvokeSafe(() => _display.Redraw());
-        var o = OsdItems.None;
-        if (_settings.OsdFrameCounter) o |= OsdItems.FrameCounter;
-        if (_settings.OsdLagCounter) o |= OsdItems.LagCounter;
-        if (_settings.OsdInputDisplay) o |= OsdItems.InputDisplay;
-        if (_settings.OsdRerecords) o |= OsdItems.Rerecords;
-        if (_settings.OsdMovieMode) o |= OsdItems.MovieMode;
         Host.InputDisplay.Options = _settings.InputDisplay;
-        _display.Osd = o;
+        _display.Osd = HudText.FromSettings(_settings);
         FormClosed += (_, _) => _repeatTimer.Stop();
     }
 
@@ -120,11 +114,7 @@ public sealed partial class MainForm
     {
         var o = _display.Osd ^ item;
         _display.Osd = o;
-        _settings.OsdFrameCounter = (o & OsdItems.FrameCounter) != 0;
-        _settings.OsdLagCounter = (o & OsdItems.LagCounter) != 0;
-        _settings.OsdInputDisplay = (o & OsdItems.InputDisplay) != 0;
-        _settings.OsdRerecords = (o & OsdItems.Rerecords) != 0;
-        _settings.OsdMovieMode = (o & OsdItems.MovieMode) != 0;
+        HudText.Store(_settings, item, (o & item) != 0);
         _display.Redraw();
     }
 
