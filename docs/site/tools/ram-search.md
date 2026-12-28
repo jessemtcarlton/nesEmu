@@ -7,7 +7,9 @@ and keep only the addresses whose value changed the way you expect. After a few 
 game keeps the number. You can then watch it, edit it, freeze it, and (on the NES) turn it into a cheat code.
 
 Code: `src/NesCore/RamSearch.cs` (search, value formats, address list), `src/NesEmu/Viewers/RamSearchForm.cs` (desktop window),
-`src/NesAndroid/Debug/RamSearchPanel.cs` (Android).
+`src/NesAndroid/Debug/RamSearchPanel.cs` (Android). The two desktop windows share `src/BeamRacer.Host/RamSearchModel.cs`
+(the scans, the address list's edits and every text); the cross-platform app's is `src/BeamRacer.Avalonia/RamSearchWindow.cs`,
+where the selected row is edited in the boxes below the address list.
 
 ## Where it is
 

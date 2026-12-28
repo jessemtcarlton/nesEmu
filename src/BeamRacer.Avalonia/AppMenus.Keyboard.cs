@@ -1,0 +1,105 @@
+using NesCore.Systems;
+using NesEmu;
+
+namespace BeamRacer.CrossPlatform;
+
+// The Input menu's keyboard items (a computer's keyboard capture, symbolic typing, paste and stop typing; the Family BASIC
+// keyboard mode and tape), autofire / autohold and Emulation > Frame rewind, as the Windows app's MainForm.Keyboard.cs,
+// .FamilyBasic.cs and .Tas.cs, from the shared KeyboardMenuModel's texts.
+static partial class AppMenus
+{
+    /// <summary>A shared text's &amp; access keys as Avalonia's _ (a literal _ doubled, a name's own &amp;&amp; a single &amp;).</summary>
+    static string Access(string t) =>
+        t.Replace("_", "__", StringComparison.Ordinal).Replace("&&", "\0", StringComparison.Ordinal).Replace('&', '_').Replace("\0", "&", StringComparison.Ordinal);
+
+    /// <summary>Input: keyboard capture, symbolic typing, Paste text, Stop typing; shown with no game loaded and while a system
+    /// with a keyboard runs.</summary>
+    static IEnumerable<MenuNode> KeyboardMenuItems(AppCommands c)
+    {
+        var h = c.Session.Host;
+        bool Shows() => KeyboardMenuModel.ComputerItemsShow(h);
+        bool Kb() => h.HasKeyboard;
+        yield return new MenuNode
+        {
+            Text = Access(KeyboardMenuModel.CaptureText), Visible = Shows, Checked = () => h.KeyboardCapture, Click = c.ToggleKeyboardCapture,
+            Enabled = Kb, DisabledReason = () => KeyboardMenuModel.NoKeyboardReason, Description = KeyboardMenuModel.CaptureTip,
+            Shortcut = () => KeyboardMenuModel.CaptureHotkeyText(c.Session.Map) is { Length: > 0 } k ? k : null,
+        };
+        // a setting: it can be made before a computer game runs
+        yield return new MenuNode
+        {
+            Text = Access(KeyboardMenuModel.SymbolicText), Visible = Shows, Checked = () => c.Session.Settings.KeyboardSymbolic,
+            Click = c.ToggleSymbolicKeyboard, Description = KeyboardMenuModel.SymbolicTip,
+        };
+        yield return new MenuNode
+        {
+            Text = Access(KeyboardMenuModel.PasteText), Visible = Shows, Click = () => _ = c.PasteToMachine(), Enabled = Kb,
+            DisabledReason = () => KeyboardMenuModel.NoKeyboardReason, Description = KeyboardMenuModel.PasteTip, Shortcut = () => MenuKey(c, Hotkey.PasteText),
+        };
+        yield return new MenuNode
+        {
+            Text = Access(KeyboardMenuModel.StopText), Visible = Shows, Click = c.StopTyping, Enabled = () => h.Keyboard.Typer.Busy,
+            DisabledReason = () => KeyboardMenuModel.NotTypingReason, Description = KeyboardMenuModel.StopTip,
+        };
+    }
+
+    /// <summary>Input (NES): Family BASIC keyboard mode and the Family BASIC tape submenu.</summary>
+    static IEnumerable<MenuNode> FamilyBasicItems(AppCommands c)
+    {
+        var h = c.Session.Host;
+        yield return new MenuNode
+        {
+            Text = Access(KeyboardMenuModel.ModeText), Systems = SystemScope.Nes, Checked = () => h.Input.KeyboardMode, Click = c.ToggleKeyboardMode,
+            Enabled = () => KeyboardMenuModel.ModeEnabled(h), DisabledReason = () => KeyboardMenuModel.NoFamilyKeyboardReason,
+            Description = KeyboardMenuModel.ModeTip, Shortcut = () => MenuKey(c, Hotkey.ToggleFamilyKeyboard),
+        };
+        string Reason(string state) => KeyboardMenuModel.TapeReason(h, state);
+        yield return new MenuNode
+        {
+            Text = Access(KeyboardMenuModel.TapeMenuText), Systems = SystemScope.Nes, Description = KeyboardMenuModel.TapeMenuTip,
+            Items =
+            {
+                new MenuNode { Text = Access(KeyboardMenuModel.TapeLoadText), Click = () => _ = c.LoadTape(), Enabled = () => KeyboardMenuModel.CanLoadTape(h),
+                    DisabledReason = () => Reason(KeyboardMenuModel.RecordingState) },
+                MenuNode.Separator(),
+                new MenuNode { Text = Access(KeyboardMenuModel.TapePlayText), Click = c.PlayTape, Enabled = () => KeyboardMenuModel.CanPlayTape(h),
+                    DisabledReason = () => Reason(KeyboardMenuModel.TapeWaits(h)) },
+                new MenuNode { Text = Access(KeyboardMenuModel.TapeStopText), Click = c.StopTape, Enabled = () => KeyboardMenuModel.CanStopTape(h),
+                    DisabledReason = () => Reason(KeyboardMenuModel.StoppedState) },
+                new MenuNode { Text = Access(KeyboardMenuModel.TapeRewindText), Click = c.RewindTape, Enabled = () => KeyboardMenuModel.CanRewindTape(h),
+                    DisabledReason = () => Reason(KeyboardMenuModel.TapeWaits(h)) },
+                MenuNode.Separator(),
+                new MenuNode { Text = Access(KeyboardMenuModel.TapeRecordText), Click = () => _ = c.RecordTape(), Enabled = () => KeyboardMenuModel.CanRecordTape(h),
+                    DisabledReason = () => Reason(KeyboardMenuModel.RecordingState) },
+            },
+        };
+    }
+
+    /// <summary>Input &gt; Autofire / autohold (TAS): made again each time the Input menu opens, so the ticks follow the host.</summary>
+    static MenuNode AutofireMenu(AppCommands c) => new()
+    {
+        Text = Access(KeyboardMenuModel.AutoMenuText), Description = KeyboardMenuModel.AutoMenuTip,
+        Dynamic = () => KeyboardMenuModel.AutoItems(c.Session.Host, c.Ui.Status).Select(SharedNode),
+    };
+
+    /// <summary>Emulation &gt; Frame rewind (step back one frame), its hotkey shown beside it; off in hardcore mode.</summary>
+    static MenuNode FrameRewindItem(AppCommands c)
+    {
+        var h = c.Session.Host;
+        return new MenuNode
+        {
+            Text = Access(KeyboardMenuModel.FrameRewindText), Click = () => c.FrameRewindPressed(true), Enabled = () => h.IsLoaded && !h.Hardcore,
+            DisabledReason = () => h.Hardcore ? HardcoreOff : NoGame, Shortcut = () => MenuKey(c, Hotkey.FrameRewind), Description = KeyboardMenuModel.FrameRewindTip,
+        };
+    }
+
+    /// <summary>An item of a shared menu model (<see cref="MediaMenuItem"/>) with its submenu as a menu node.</summary>
+    static MenuNode SharedNode(MediaMenuItem it)
+    {
+        if (it.IsSeparator) return MenuNode.Separator();
+        bool on = it.Checked, enabled = it.Enabled;
+        var n = new MenuNode { Text = Access(it.Text), Click = it.Click, Checked = on ? () => true : null, Enabled = () => enabled };
+        if (it.Items != null) foreach (var sub in it.Items) n.Items.Add(SharedNode(sub));
+        return n;
+    }
+}

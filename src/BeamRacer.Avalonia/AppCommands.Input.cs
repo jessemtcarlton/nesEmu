@@ -29,6 +29,7 @@ sealed partial class AppCommands
         var c = InputSetup.ForGame(Host, Session.Settings, out bool suggested);
         SetInputConfig(suggested ? c : Session.ManualInput, false);
         if (suggested) Ui.Status("Input devices: " + c);
+        if (suggested && c.Expansion == NesCore.ExpansionDevice.FamilyBasicKeyboard) Ui.Status(KeyboardMenuModel.PluggedText(Session.Map));
     }
 
     /// <summary>Which devices the mouse drives, after a setting that changes them (the Master System's Light Phaser).</summary>
@@ -67,6 +68,15 @@ sealed partial class AppCommands
         if (!config.Equals(Host.Nes.InputConfig)) SetInputConfig(config, true);
         Session.Settings.Save();
         Ui.Status("Controllers: the bindings are saved");
+    }
+
+    /// <summary>The Controllers window's Keyboard tab: the running machine's PC keys (defaults are not stored); null = no tab.</summary>
+    public void ApplyKeyboard(NesCore.KeyboardBindings? kb)
+    {
+        if (kb == null) return;
+        string id = EmulatorHost.SystemIdOf(Host.RunningSystem);
+        if (kb.IsDefault) Session.Settings.KeyboardMaps.Remove(id); else Session.Settings.KeyboardMaps[id] = kb.ToString();
+        Host.ReloadKeyboardBindings();
     }
 
     /// <summary>Input &gt; Turbo rate.</summary>

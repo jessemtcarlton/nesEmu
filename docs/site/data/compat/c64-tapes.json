@@ -1,24 +1,27 @@
 {
   "set": "c64-tapes",
   "name": "Commodore 64 (Tapes)",
-  "date": "2026-12-21",
+  "date": "2026-12-27",
   "tool": "NesTest compat, 60 s per game, scripted input",
   "source": "NesTest compat with Commodore's original KERNAL (NES_CBM_ROMS), so turbo loaders run on the datasette signal; 60 s is shorter than most tapes take to load",
   "games": [
     {
       "title": "007 - A View to a Kill (Europe)",
-      "status": "ok",
-      "check": "ok"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "LOADING"
     },
     {
       "title": "1943 - One Year After (Europe)",
-      "status": "ok",
-      "check": "ok"
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 1786 after RUN"
     },
     {
       "title": "ACE 2088 (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "reason": "after RUN"
     },
     {
       "title": "Addams Family, The (Europe)",
@@ -32,8 +35,9 @@
     },
     {
       "title": "Alleykat (Europe)",
-      "status": "ok",
-      "check": "ok"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "LOADING"
     },
     {
       "title": "Angleball (Europe) (Budget)",
@@ -62,8 +66,9 @@
     },
     {
       "title": "Bandana City (Europe)",
-      "status": "ok",
-      "check": "ok"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "RUN"
     },
     {
       "title": "Batman - The Caped Crusader (Europe) (Bleepload)",
@@ -126,8 +131,9 @@
     },
     {
       "title": "Cave Fighter (Europe)",
-      "status": "ok",
-      "check": "ok"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "LOADING"
     },
     {
       "title": "Championship Golf (Europe)",
@@ -159,8 +165,9 @@
     },
     {
       "title": "Cowboy Kidz (Europe)",
-      "status": "ok",
-      "check": "ok"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "LOADING"
     },
     {
       "title": "Creations (Europe)",
@@ -189,8 +196,9 @@
     },
     {
       "title": "Denis through the Drinking Glass (Europe)",
-      "status": "ok",
-      "check": "ok"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "LOADING"
     },
     {
       "title": "Die Hard II - Die Harder (Europe)",
@@ -204,8 +212,9 @@
     },
     {
       "title": "Double, The (Europe)",
-      "status": "ok",
-      "check": "ok"
+      "status": "flagged",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 203 after RUN"
     },
     {
       "title": "Dropzone (Europe)",
@@ -257,8 +266,9 @@
     },
     {
       "title": "Football Manager World Cup Edition (Europe)",
-      "status": "ok",
-      "check": "ok"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "RUN"
     },
     {
       "title": "Frankie Goes to Hollywood (Europe)",
@@ -321,8 +331,9 @@
     },
     {
       "title": "Hideous! (Europe)",
-      "status": "ok",
-      "check": "ok"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "LOADING"
     },
     {
       "title": "Hoodoo Voodoo (Europe)",
@@ -362,8 +373,9 @@
     },
     {
       "title": "Jail Break (Europe) (CHR)",
-      "status": "ok",
-      "check": "ok"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "LOADING"
     },
     {
       "title": "Joe Blade (Europe)",
@@ -400,13 +412,15 @@
     },
     {
       "title": "Last Ninja Remix (Europe)",
-      "status": "ok",
-      "check": "ok"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "RUN"
     },
     {
       "title": "Legend of the Amazon Women, The (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "reason": "after RUN"
     },
     {
       "title": "Loco (Europe)",
@@ -416,8 +430,9 @@
     },
     {
       "title": "Magic Rufus (Europe)",
-      "status": "ok",
-      "check": "ok"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "LOADING"
     },
     {
       "title": "Master Chess (Europe)",
@@ -426,8 +441,9 @@
     },
     {
       "title": "Mean Streak (Europe)",
-      "status": "ok",
-      "check": "ok"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "RUN"
     },
     {
       "title": "Metro Blitz (Europe)",
@@ -442,8 +458,9 @@
     },
     {
       "title": "Mission Elevator (Europe)",
-      "status": "ok",
-      "check": "ok"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "LOADING"
     },
     {
       "title": "Moontorc (Europe)",
@@ -462,18 +479,21 @@
     },
     {
       "title": "Neutral Zone (Europe)",
-      "status": "ok",
-      "check": "ok"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "RUN"
     },
     {
       "title": "Ninja Scooter Simulator (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "reason": "after RUN"
     },
     {
       "title": "Odysseus - Trojan Warrior (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "reason": "after RUN"
     },
     {
       "title": "One Man and His Droid (Europe)",
@@ -482,8 +502,9 @@
     },
     {
       "title": "Orion (Europe)",
-      "status": "ok",
-      "check": "ok"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "LOADING"
     },
     {
       "title": "Paddington and the Disappearing Ink (Europe)",
@@ -523,8 +544,9 @@
     },
     {
       "title": "Protium (Europe)",
-      "status": "ok",
-      "check": "ok"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "LOADING"
     },
     {
       "title": "Punchy (Europe)",
@@ -534,8 +556,9 @@
     },
     {
       "title": "R.B.I. Baseball 2 (Europe)",
-      "status": "ok",
-      "check": "ok"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "RUN"
     },
     {
       "title": "Rambo (Europe)",
@@ -544,8 +567,9 @@
     },
     {
       "title": "Raster Runner (Europe) (Budget)",
-      "status": "ok",
-      "check": "ok"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "LOADING"
     },
     {
       "title": "Red Heat (Europe)",
@@ -571,8 +595,9 @@
     },
     {
       "title": "Rollercoaster Rumbler (Europe)",
-      "status": "ok",
-      "check": "ok"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "RUN"
     },
     {
       "title": "Running Man, The (Europe)",
@@ -596,8 +621,9 @@
     },
     {
       "title": "Shadow Warriors (Europe)",
-      "status": "ok",
-      "check": "ok"
+      "status": "flagged",
+      "check": "blank-end",
+      "reason": "one colour since frame 90 after RUN"
     },
     {
       "title": "Shirley Muldowney's Top Fuel Challenge (Europe)",
@@ -606,8 +632,9 @@
     },
     {
       "title": "Silent Service (Europe)",
-      "status": "ok",
-      "check": "ok"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "RUN"
     },
     {
       "title": "Skramble (Europe) (Anirog)",
@@ -618,12 +645,14 @@
     {
       "title": "Slimey's Mine (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "reason": "after RUN"
     },
     {
       "title": "Snow Queen, The (Europe)",
-      "status": "ok",
-      "check": "ok"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "LOADING"
     },
     {
       "title": "Son of Blagger (Europe) (ROM)",
@@ -665,11 +694,6 @@
       "check": "ok"
     },
     {
-      "title": "Storm Warrior (Europe)",
-      "status": "ok",
-      "check": "ok"
-    },
-    {
       "title": "Street Sports Basketball (Europe)",
       "status": "ok",
       "check": "ok"
@@ -691,8 +715,9 @@
     },
     {
       "title": "Super Snake Simulator (Europe)",
-      "status": "ok",
-      "check": "ok"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "LOADING"
     },
     {
       "title": "Superkid in Space (Europe)",
@@ -707,8 +732,9 @@
     },
     {
       "title": "Tangent (Europe)",
-      "status": "ok",
-      "check": "ok"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "LOADING"
     },
     {
       "title": "Terra Cognita (Europe)",
@@ -717,8 +743,9 @@
     },
     {
       "title": "Thomas the Tank Engine's Fun with Words (Europe)",
-      "status": "ok",
-      "check": "ok"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "LOADING"
     },
     {
       "title": "Tiger Road (Europe)",
@@ -764,8 +791,9 @@
     },
     {
       "title": "Viz (Europe)",
-      "status": "ok",
-      "check": "ok"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "RUN"
     },
     {
       "title": "War in Middle Earth (Europe)",
@@ -785,8 +813,9 @@
     },
     {
       "title": "Wizball (Europe)",
-      "status": "ok",
-      "check": "ok"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "LOADING"
     },
     {
       "title": "World Games (Europe)",
@@ -810,5 +839,5 @@
       "check": "ok"
     }
   ],
-  "sample": "154 of 1684 (every 11th, firmware zips left out)"
+  "sample": "153 of the 154 tapes sampled on 2026-12-21 (every 11th, firmware zips left out); Storm Warrior is now named (Budget) in the set of 1654"
 }

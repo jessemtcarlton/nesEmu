@@ -1,4 +1,3 @@
-using System.Globalization;
 using MusicCore.Studio;
 using MusicCore.Studio.Export;
 using NesCore.ChipStudio;
@@ -49,16 +48,16 @@ sealed class ChipDebuggerForm : ViewerForm
         var top = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, WrapContents = true, Padding = new Padding(4) };
         top.Controls.AddRange([new Label { Text = "Chip", AutoSize = true, Anchor = AnchorStyles.Left }, _pick, _capture, _loop, _save, _vgm, _open, _status]);
         foreach (var c in _chips) _pick.Items.Add(c.Name);
-        _tips.SetToolTip(_capture, "Record every write to the chip from now until Stop.");
-        _tips.SetToolTip(_loop, "Play the captured writes in a loop on the chip alone; the game pauses.");
-        _tips.SetToolTip(_save, "Save the capture as a BeamRacer chip log (.chiplog).");
-        _tips.SetToolTip(_vgm, "Save the capture as a VGM file (chips that VGM has a command for).");
-        _tips.SetToolTip(_open, "Open a chip log or a VGM file and play it in a loop.");
+        _tips.SetToolTip(_capture, ChipToolsModel.CaptureTip);
+        _tips.SetToolTip(_loop, ChipToolsModel.LoopTip);
+        _tips.SetToolTip(_save, ChipToolsModel.SaveLogTip);
+        _tips.SetToolTip(_vgm, ChipToolsModel.VgmTip);
+        _tips.SetToolTip(_open, ChipToolsModel.OpenLogTip);
         _regs.Columns.Add("Register", 90);
         _regs.Columns.Add("Name", 170);
         _regs.Columns.Add("Value", 60);
-        Tips.Columns(_regs, _tips, "The register's address or number.", "What the register does.", "The last value written (-- until one is seen).");
-        _tips.SetToolTip(_pick, "The sound chip to watch (the Mega Drive has two).");
+        Tips.Columns(_regs, _tips, [.. ChipToolsModel.RegisterColumns.Select(c => c.Tip)]);
+        _tips.SetToolTip(_pick, ChipToolsModel.PickTip);
         var split = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Horizontal, SplitterDistance = 300 };
         var upper = new SplitContainer { Dock = DockStyle.Fill, SplitterDistance = 340 };
         upper.Panel1.Controls.Add(_regs);
@@ -76,7 +75,7 @@ sealed class ChipDebuggerForm : ViewerForm
         _open.Click += (_, _) => OpenLog();
         FormClosed += (_, _) => { StopLoop(); lock (host.EmuLock) _mon?.Detach(); };
         if (_chips.Count > 0) _pick.SelectedIndex = 0;
-        else { _status.Text = "This system's sound chip is not one the chip debugger knows."; _capture.Enabled = false; }
+        else { _status.Text = ChipToolsModel.UnknownChip; _capture.Enabled = false; }
         Theme.Apply(this, keepFont: true);
     }
 
@@ -125,7 +124,7 @@ sealed class ChipDebuggerForm : ViewerForm
         Theme.Apply(this, keepFont: true);
         _loop.Enabled = _save.Enabled = true;
         _vgm.Enabled = VgmFile.HasCommand(log.Chip);
-        _status.Text = string.Create(CultureInfo.InvariantCulture, $"{SoundChips.Name(log.Chip, log.Variant)}: {log.Writes.Count} writes, {log.Seconds:0.00} s");
+        _status.Text = ChipToolsModel.LoopText(log);
     }
 
     /// <summary>Plays or stops the loop (the selftest renders it without the sound thread).</summary>
@@ -134,7 +133,7 @@ sealed class ChipDebuggerForm : ViewerForm
         if (_audio != null) { StopLoop(); return; }
         if (_player == null) return;
         if (!Host.Paused) { Host.Paused = true; _pausedByLoop = true; }
-        _audio = new StudioAudio(buf => { lock (_audioLock) _player?.Render(buf); });
+        _audio = new StudioAudio(rate => new AudioOutput(rate), buf => { lock (_audioLock) _player?.Render(buf); });
         _loop.Text = "Stop loop";
     }
 
@@ -161,7 +160,7 @@ sealed class ChipDebuggerForm : ViewerForm
         using var d = new SaveFileDialog { Filter = "VGM files (*.vgm)|*.vgm", FileName = SoundChips.Code(_captured.Chip) + ".vgm" };
         if (d.ShowDialog(this) != DialogResult.OK) return;
         var skipped = new List<string>();
-        try { File.WriteAllBytes(d.FileName, VgmFile.Write([_captured], loopSample: 0, skipped: skipped)); }
+        try { File.WriteAllBytes(d.FileName, ChipToolsModel.Vgm(_captured, skipped)); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { MessageBox.Show(this, e.Message, "Export VGM", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
         if (skipped.Count > 0) MessageBox.Show(this, "Left out of the VGM:\n" + string.Join("\n", skipped), "Export VGM", MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
@@ -172,12 +171,10 @@ sealed class ChipDebuggerForm : ViewerForm
         if (d.ShowDialog(this) != DialogResult.OK) return;
         try
         {
-            var bytes = File.ReadAllBytes(d.FileName);
-            if (bytes.AsSpan().StartsWith("BRCHIPLOG"u8)) { LoadLoop(RegisterLog.Load(bytes)); return; }
-            var logs = VgmFile.Read(bytes);
-            if (logs.Count == 0) { MessageBox.Show(this, "The file has no chip the chip debugger plays.", "Open", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
-            LoadLoop(logs[0]);
-            if (logs.Count > 1) _status.Text += $" (the first of {logs.Count} chips)";
+            var log = ChipToolsModel.ReadLog(File.ReadAllBytes(d.FileName), out int chips);
+            if (log == null) { MessageBox.Show(this, ChipToolsModel.NoChipInFile, "Open", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
+            LoadLoop(log);
+            if (chips > 1) _status.Text += $" (the first of {chips} chips)";
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException)
         {
@@ -212,19 +209,9 @@ sealed class ChipDebuggerForm : ViewerForm
             if (_mon.TotalWrites != _shownWrites)
             {
                 _shownWrites = _mon.TotalWrites;
-                int n = _mon.Recent(_recent);
-                var sb = new System.Text.StringBuilder();
-                double tick = _mon.Chip.TickHz;
-                for (int i = n - 1; i >= 0; i--)
-                {
-                    var w = _recent[i];
-                    int slot = regs.Slot(w.Register);
-                    string name = slot >= 0 ? regs.Info(slot).Label : w.Register.ToString("X", CultureInfo.InvariantCulture);
-                    sb.Append(CultureInfo.InvariantCulture, $"{w.Time / tick,12:0.000000} s  {name,-10} {w.Value:X2}\r\n");
-                }
-                _log.Text = sb.ToString();
+                _log.Text = ChipToolsModel.RecentText(_mon, _recent, "\r\n");
             }
-            if (_mon.Capturing) _status.Text = string.Create(CultureInfo.InvariantCulture, $"Capturing: {_mon.Captured} writes, {_mon.CaptureTicks / _mon.Chip.TickHz:0.0} s");
+            if (_mon.Capturing) _status.Text = ChipToolsModel.CapturingText(_mon);
         }
         _panel?.RefreshScopes();
     }

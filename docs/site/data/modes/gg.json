@@ -1,7 +1,7 @@
 {
   "set": "gg",
   "name": "Game Gear",
-  "date": "2026-12-22",
+  "date": "2026-12-28",
   "tool": "NesTest compat, 60 s per game, scripted input",
   "games": 354,
   "sampleEvery": 4,
@@ -11,9 +11,9 @@
       "games": [
         {
           "title": "Cosmic Spacehead (USA, Europe)",
-          "frames": 741,
-          "share": 94.8,
-          "first": 208,
+          "frames": 740,
+          "share": 94.9,
+          "first": 211,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -24,8 +24,8 @@
         {
           "title": "Micro Machines (USA, Europe)",
           "frames": 802,
-          "share": 91.9,
-          "first": 312,
+          "share": 92,
+          "first": 315,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -35,9 +35,9 @@
         },
         {
           "title": "Micro Machines 2 - Turbo Tournament (Europe)",
-          "frames": 390,
-          "share": 47.5,
-          "first": 28,
+          "frames": 391,
+          "share": 47.6,
+          "first": 27,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -47,29 +47,29 @@
         },
         {
           "title": "Star Trek - The Next Generation - The Advanced Holodeck Tutorial (USA)",
-          "frames": 793,
+          "frames": 788,
           "share": 100,
-          "first": 40,
+          "first": 39,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 99.7,
             "BG (priority tiles)": 100,
-            "sprites": 95
+            "sprites": 94.7
           },
           "holes": 0
         },
         {
           "title": "Star Trek Generations - Beyond the Nexus (USA)",
-          "frames": 812,
+          "frames": 809,
           "share": 100,
-          "first": 40,
+          "first": 39,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 99.7,
             "BG (priority tiles)": 100,
-            "sprites": 96.9
+            "sprites": 96.8
           },
           "holes": 0
         }
@@ -82,7 +82,7 @@
           "title": "Aerial Assault (World) (Rev 1)",
           "frames": 831,
           "share": 93.7,
-          "first": 240,
+          "first": 239,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -96,7 +96,7 @@
           "title": "Arch Rivals - The Arcade Game (USA)",
           "frames": 806,
           "share": 100,
-          "first": 20,
+          "first": 23,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -108,29 +108,29 @@
         },
         {
           "title": "Archer Maclean's Dropzone (Europe)",
-          "frames": 73,
-          "share": 8.3,
-          "first": 8,
+          "frames": 74,
+          "share": 8.4,
+          "first": 7,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 100,
             "BG (priority tiles)": 96.5,
-            "sprites": 1.9
+            "sprites": 1.8
           },
           "holes": 0
         },
         {
           "title": "Asterix and the Great Rescue (USA, Brazil) (En)",
-          "frames": 857,
+          "frames": 855,
           "share": 100,
-          "first": 16,
+          "first": 15,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 97.7,
-            "BG (priority tiles)": 95.4,
-            "sprites": 71.6
+            "BG (priority tiles)": 95.3,
+            "sprites": 71.7
           },
           "holes": 0
         },
@@ -138,7 +138,7 @@
           "title": "Asterix and the Secret Mission (Europe) (En,Fr,De)",
           "frames": 793,
           "share": 92,
-          "first": 12,
+          "first": 11,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -149,14 +149,14 @@
         },
         {
           "title": "Batman Forever (World)",
-          "frames": 898,
+          "frames": 897,
           "share": 100,
-          "first": 0,
+          "first": 3,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 94.7,
-            "BG (priority tiles)": 99.6,
+            "BG (priority tiles)": 100,
             "sprites": 100
           },
           "holes": 0
@@ -165,7 +165,7 @@
           "title": "Batman Returns (World)",
           "frames": 204,
           "share": 23.6,
-          "first": 12,
+          "first": 11,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -177,37 +177,37 @@
         },
         {
           "title": "Beavis and Butt-Head (USA, Europe)",
-          "frames": 888,
+          "frames": 887,
           "share": 100,
-          "first": 20,
+          "first": 19,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 99,
             "BG (priority tiles)": 100,
-            "sprites": 100
+            "sprites": 99.9
           },
           "holes": 0
         },
         {
           "title": "Berenstain Bears' Camping Adventure, The (USA)",
-          "frames": 814,
+          "frames": 815,
           "share": 100,
-          "first": 48,
+          "first": 51,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 98.7,
             "BG (priority tiles)": 100,
-            "sprites": 92.7
+            "sprites": 92.8
           },
           "holes": 0
         },
         {
           "title": "Berlin no Kabe (Japan)",
-          "frames": 858,
+          "frames": 857,
           "share": 100,
-          "first": 4,
+          "first": 3,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -219,15 +219,15 @@
         },
         {
           "title": "Bram Stoker's Dracula (USA)",
-          "frames": 860,
+          "frames": 858,
           "share": 100,
-          "first": 16,
+          "first": 23,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 95.5,
-            "BG (priority tiles)": 99.1,
-            "sprites": 99.8
+            "BG (priority tiles)": 94,
+            "sprites": 99.9
           },
           "holes": 0
         },
@@ -235,7 +235,7 @@
           "title": "Bubble Bobble (USA)",
           "frames": 890,
           "share": 100,
-          "first": 20,
+          "first": 19,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -247,9 +247,9 @@
         },
         {
           "title": "Bugs Bunny in Double Trouble (USA, Europe)",
-          "frames": 756,
+          "frames": 753,
           "share": 100,
-          "first": 0,
+          "first": 3,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -261,9 +261,9 @@
         },
         {
           "title": "Bust-A-Move (USA)",
-          "frames": 844,
+          "frames": 847,
           "share": 100,
-          "first": 92,
+          "first": 91,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -275,9 +275,9 @@
         },
         {
           "title": "Captain America and the Avengers (USA)",
-          "frames": 826,
+          "frames": 827,
           "share": 100,
-          "first": 48,
+          "first": 51,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -290,11 +290,11 @@
           "title": "Chakan (USA, Europe)",
           "frames": 310,
           "share": 35.7,
-          "first": 28,
+          "first": 27,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 98.4,
+            "BG": 98.3,
             "sprites": 100
           },
           "holes": 0
@@ -303,7 +303,7 @@
           "title": "Chuck Rock (World)",
           "frames": 898,
           "share": 100,
-          "first": 4,
+          "first": 3,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -317,21 +317,21 @@
           "title": "CJ Elephant Fugitive (USA, Europe)",
           "frames": 885,
           "share": 100,
-          "first": 8,
+          "first": 7,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 95.8,
-            "BG (priority tiles)": 95.9,
-            "sprites": 87.4
+            "BG": 96.2,
+            "BG (priority tiles)": 95.8,
+            "sprites": 85.5
           },
           "holes": 0
         },
         {
           "title": "Coca-Cola Kid (Japan)",
-          "frames": 895,
+          "frames": 894,
           "share": 100,
-          "first": 8,
+          "first": 11,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -343,23 +343,23 @@
         },
         {
           "title": "Cosmic Spacehead (USA, Europe)",
-          "frames": 41,
-          "share": 5.2,
-          "first": 8,
+          "frames": 40,
+          "share": 5.1,
+          "first": 11,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 100,
             "BG (priority tiles)": 96.5,
-            "sprites": 3.3
+            "sprites": 3.4
           },
           "holes": 0
         },
         {
           "title": "Crystal Warriors (USA, Europe)",
-          "frames": 884,
+          "frames": 883,
           "share": 100,
-          "first": 12,
+          "first": 11,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -370,37 +370,37 @@
         },
         {
           "title": "Daffy Duck in Hollywood (Europe, Brazil) (En,Fr,De,Es,It)",
-          "frames": 639,
-          "share": 71.2,
-          "first": 680,
+          "frames": 638,
+          "share": 71,
+          "first": 679,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 94.6,
             "BG (priority tiles)": 96.7,
-            "sprites": 92.3
+            "sprites": 92.6
           },
           "holes": 0
         },
         {
           "title": "Deep Duck Trouble Starring Donald Duck (USA, Europe)",
-          "frames": 882,
+          "frames": 880,
           "share": 100,
-          "first": 8,
+          "first": 15,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 97.6,
             "BG (priority tiles)": 95.7,
-            "sprites": 75.7
+            "sprites": 75.8
           },
           "holes": 0
         },
         {
           "title": "Dragon - The Bruce Lee Story (USA)",
-          "frames": 899,
+          "frames": 898,
           "share": 100,
-          "first": 0,
+          "first": 3,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -412,7 +412,7 @@
           "title": "Dragon Crystal (USA, Europe)",
           "frames": 870,
           "share": 100,
-          "first": 8,
+          "first": 7,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -424,9 +424,9 @@
         },
         {
           "title": "Earthworm Jim (USA)",
-          "frames": 834,
+          "frames": 835,
           "share": 100,
-          "first": 32,
+          "first": 31,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -439,13 +439,13 @@
           "title": "Ernie Els Golf (Europe) (En,Fr,De,Es,It)",
           "frames": 70,
           "share": 7.9,
-          "first": 8,
+          "first": 7,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 100,
             "BG (priority tiles)": 96.5,
-            "sprites": 2
+            "sprites": 1.9
           },
           "holes": 0
         },
@@ -453,25 +453,25 @@
           "title": "Fantasy Zone (USA, Brazil) (En)",
           "frames": 862,
           "share": 100,
-          "first": 16,
+          "first": 15,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 98.6,
+            "BG": 98.7,
             "BG (priority tiles)": 100,
-            "sprites": 89.4
+            "sprites": 89.5
           },
           "holes": 0
         },
         {
           "title": "FIFA Soccer 96 (USA, Europe) (En,Fr,De,Es)",
-          "frames": 864,
-          "share": 100,
-          "first": 4,
+          "frames": 865,
+          "share": 99.9,
+          "first": 7,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 97.8,
+            "BG": 97.9,
             "sprites": 100
           },
           "holes": 0
@@ -480,7 +480,7 @@
           "title": "Foreman for Real (Japan, USA) (En)",
           "frames": 854,
           "share": 100,
-          "first": 132,
+          "first": 131,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -492,9 +492,9 @@
         },
         {
           "title": "Frank Thomas Big Hurt Baseball (USA)",
-          "frames": 826,
+          "frames": 831,
           "share": 100,
-          "first": 16,
+          "first": 15,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -505,9 +505,9 @@
         },
         {
           "title": "Fray - Shugyou Hen (Japan)",
-          "frames": 848,
+          "frames": 847,
           "share": 100,
-          "first": 16,
+          "first": 19,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -519,9 +519,9 @@
         },
         {
           "title": "Galaga 2 (Europe)",
-          "frames": 885,
+          "frames": 883,
           "share": 100,
-          "first": 0,
+          "first": 3,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -533,9 +533,9 @@
         },
         {
           "title": "Gambler Jiko Chuushinha (Japan)",
-          "frames": 883,
+          "frames": 880,
           "share": 100,
-          "first": 4,
+          "first": 7,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -548,11 +548,11 @@
           "title": "GG Aleste (Japan) (En)",
           "frames": 897,
           "share": 100,
-          "first": 8,
+          "first": 7,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 98.9,
+            "BG": 99,
             "sprites": 100
           },
           "holes": 0
@@ -561,30 +561,30 @@
           "title": "GG Aleste 3 (Japan) (En) (Aleste Collection)",
           "frames": 854,
           "share": 100,
-          "first": 124,
+          "first": 127,
           "status": "fails",
           "check": "blank",
           "shown": {}
         },
         {
           "title": "GG Portrait - Pai Chen (Japan)",
-          "frames": 733,
-          "share": 84.6,
-          "first": 328,
+          "frames": 732,
+          "share": 84.8,
+          "first": 331,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 97.4,
             "BG (priority tiles)": 100,
-            "sprites": 88.8
+            "sprites": 88.9
           },
           "holes": 0
         },
         {
           "title": "GG Portrait - Yuuki Akira (Japan)",
           "frames": 558,
-          "share": 64.4,
-          "first": 424,
+          "share": 64.5,
+          "first": 427,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -596,9 +596,9 @@
         },
         {
           "title": "GP Rider (World)",
-          "frames": 875,
+          "frames": 873,
           "share": 100,
-          "first": 36,
+          "first": 35,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -610,15 +610,15 @@
         },
         {
           "title": "Halley Wars (USA, Europe, Brazil) (En)",
-          "frames": 852,
+          "frames": 848,
           "share": 100,
-          "first": 4,
+          "first": 7,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 99.4,
             "BG (priority tiles)": 100,
-            "sprites": 96.2
+            "sprites": 97.2
           },
           "holes": 0
         },
@@ -626,7 +626,7 @@
           "title": "Head Buster (Japan)",
           "frames": 582,
           "share": 65,
-          "first": 1268,
+          "first": 1267,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -635,27 +635,27 @@
         },
         {
           "title": "Hurricanes (Europe)",
-          "frames": 751,
+          "frames": 753,
           "share": 100,
-          "first": 164,
+          "first": 163,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 96.4,
             "BG (priority tiles)": 100,
-            "sprites": 95.5
+            "sprites": 95.4
           },
           "holes": 0
         },
         {
           "title": "Incredible Crash Dummies, The (World)",
           "frames": 593,
-          "share": 66.6,
-          "first": 1224,
+          "share": 66.7,
+          "first": 1223,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 95.5,
+            "BG": 95.4,
             "sprites": 100
           },
           "holes": 0
@@ -664,11 +664,11 @@
           "title": "Incredible Hulk, The (USA, Europe)",
           "frames": 897,
           "share": 100,
-          "first": 8,
+          "first": 7,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 94.2,
+            "BG": 94.1,
             "BG (priority tiles)": 100,
             "sprites": 100
           },
@@ -676,9 +676,9 @@
         },
         {
           "title": "Iron Man X-O Manowar in Heavy Metal (USA)",
-          "frames": 779,
+          "frames": 775,
           "share": 100,
-          "first": 40,
+          "first": 39,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -690,9 +690,9 @@
         },
         {
           "title": "J.League Soccer - Dream Eleven (Japan)",
-          "frames": 210,
-          "share": 23.9,
-          "first": 28,
+          "frames": 211,
+          "share": 24.1,
+          "first": 27,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -704,23 +704,23 @@
         },
         {
           "title": "Jungle Book, The (USA)",
-          "frames": 841,
+          "frames": 839,
           "share": 100,
-          "first": 16,
+          "first": 27,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 93.6,
-            "BG (priority tiles)": 99.8,
+            "BG (priority tiles)": 99.6,
             "sprites": 91
           },
           "holes": 0
         },
         {
           "title": "Jurassic Park (USA, Europe, Brazil) (En)",
-          "frames": 104,
-          "share": 12,
-          "first": 292,
+          "frames": 105,
+          "share": 12.1,
+          "first": 291,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -731,14 +731,13 @@
         },
         {
           "title": "Krusty's Fun House (USA, Europe)",
-          "frames": 813,
-          "share": 90.6,
-          "first": 8,
+          "frames": 812,
+          "share": 90.5,
+          "first": 7,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 95.9,
-            "BG (priority tiles)": 100,
             "sprites": 100
           },
           "holes": 0
@@ -747,7 +746,7 @@
           "title": "Last Action Hero (USA)",
           "frames": 825,
           "share": 100,
-          "first": 36,
+          "first": 39,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -758,23 +757,23 @@
         },
         {
           "title": "Legend of Illusion Starring Mickey Mouse (USA, Europe)",
-          "frames": 877,
+          "frames": 875,
           "share": 100,
-          "first": 8,
+          "first": 11,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 99.6,
+            "BG": 99.7,
             "BG (priority tiles)": 100,
-            "sprites": 77.3
+            "sprites": 76.3
           },
           "holes": 0
         },
         {
           "title": "Lemmings (World)",
-          "frames": 868,
+          "frames": 866,
           "share": 100,
-          "first": 16,
+          "first": 15,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -786,8 +785,8 @@
         {
           "title": "Lucky Dime Caper Starring Donald Duck, The (USA, Europe, Brazil) (En)",
           "frames": 723,
-          "share": 82.4,
-          "first": 492,
+          "share": 82.3,
+          "first": 491,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -798,9 +797,9 @@
         },
         {
           "title": "Lunar - Sanposuru Gakuen (Japan)",
-          "frames": 885,
+          "frames": 886,
           "share": 100,
-          "first": 12,
+          "first": 11,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -812,9 +811,9 @@
         },
         {
           "title": "Madou Monogatari A - Dokidoki Vacation (Japan)",
-          "frames": 852,
+          "frames": 854,
           "share": 100,
-          "first": 16,
+          "first": 15,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -827,8 +826,8 @@
         {
           "title": "Madou Monogatari I - 3-Tsu no Madoukyuu (Japan)",
           "frames": 532,
-          "share": 60.8,
-          "first": 612,
+          "share": 60.7,
+          "first": 611,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -841,8 +840,8 @@
         {
           "title": "Madou Monogatari II - Arle 16-Sai (Japan)",
           "frames": 665,
-          "share": 75.7,
-          "first": 584,
+          "share": 75.6,
+          "first": 583,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -854,13 +853,13 @@
         },
         {
           "title": "Madou Monogatari III - Kyuukyoku Joou-sama (Japan) (Rev A)",
-          "frames": 872,
+          "frames": 871,
           "share": 100,
-          "first": 36,
+          "first": 35,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 99,
+            "BG": 99.1,
             "BG (priority tiles)": 100,
             "sprites": 97.5
           },
@@ -868,9 +867,9 @@
         },
         {
           "title": "Magical Puzzle Popils (World) (En,Ja)",
-          "frames": 745,
-          "share": 84.2,
-          "first": 328,
+          "frames": 743,
+          "share": 84.1,
+          "first": 331,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -882,9 +881,9 @@
         },
         {
           "title": "Magical Taruruuto-kun (Japan)",
-          "frames": 864,
+          "frames": 863,
           "share": 100,
-          "first": 12,
+          "first": 11,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -896,36 +895,36 @@
         {
           "title": "Man Overboard! (Europe)",
           "frames": 510,
-          "share": 60.3,
-          "first": 8,
+          "share": 60.1,
+          "first": 7,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 95.4,
             "BG (priority tiles)": 94.8,
-            "sprites": 92.1
+            "sprites": 92
           },
           "holes": 0
         },
         {
           "title": "Mappy (Japan)",
-          "frames": 841,
+          "frames": 842,
           "share": 100,
-          "first": 32,
+          "first": 31,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 100,
             "BG (priority tiles)": 100,
-            "sprites": 68.1
+            "sprites": 67.9
           },
           "holes": 0
         },
         {
           "title": "Micro Machines (USA, Europe)",
-          "frames": 71,
-          "share": 8.1,
-          "first": 12,
+          "frames": 70,
+          "share": 8,
+          "first": 15,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -939,13 +938,13 @@
           "title": "Micro Machines 2 - Turbo Tournament (Europe)",
           "frames": 70,
           "share": 8.5,
-          "first": 120,
+          "first": 119,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 100,
             "BG (priority tiles)": 96.5,
-            "sprites": 2
+            "sprites": 1.9
           },
           "holes": 0
         },
@@ -953,11 +952,11 @@
           "title": "Monster Truck Wars (USA, Europe)",
           "frames": 236,
           "share": 30.3,
-          "first": 1684,
+          "first": 1683,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 98.2,
+            "BG": 98.3,
             "sprites": 100
           },
           "holes": 0
@@ -966,21 +965,19 @@
           "title": "Mortal Kombat (USA, Europe)",
           "frames": 716,
           "share": 79.8,
-          "first": 8,
+          "first": 7,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 97.7,
-            "BG (priority tiles)": 100,
-            "sprites": 100
-          },
-          "holes": 0
+            "BG": 97.6,
+            "BG (priority tiles)": 100
+          }
         },
         {
           "title": "Mortal Kombat 3 (Europe)",
-          "frames": 838,
+          "frames": 839,
           "share": 100,
-          "first": 16,
+          "first": 19,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -992,15 +989,15 @@
         },
         {
           "title": "Mortal Kombat II (World)",
-          "frames": 765,
-          "share": 85.3,
-          "first": 8,
+          "frames": 764,
+          "share": 85.2,
+          "first": 7,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 95,
             "BG (priority tiles)": 96.9,
-            "sprites": 99.8
+            "sprites": 99.9
           },
           "holes": 0
         },
@@ -1008,7 +1005,7 @@
           "title": "Nazo Puyo (Japan) (Rev 1)",
           "frames": 50,
           "share": 5.8,
-          "first": 652,
+          "first": 651,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -1019,13 +1016,13 @@
         },
         {
           "title": "Nazo Puyo 2 (Japan)",
-          "frames": 127,
-          "share": 14.6,
-          "first": 312,
+          "frames": 126,
+          "share": 14.5,
+          "first": 311,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 99.6,
+            "BG": 99.5,
             "sprites": 100
           },
           "holes": 0
@@ -1034,21 +1031,21 @@
           "title": "Neko Daisuki! (Japan)",
           "frames": 865,
           "share": 100,
-          "first": 84,
+          "first": 83,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 99.9,
             "BG (priority tiles)": 100,
-            "sprites": 91.7
+            "sprites": 92.4
           },
           "holes": 0
         },
         {
           "title": "NHL Hockey (USA, Europe)",
-          "frames": 775,
+          "frames": 776,
           "share": 100,
-          "first": 40,
+          "first": 43,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -1060,9 +1057,9 @@
         },
         {
           "title": "Ninku Gaiden - Hiroyuki Daikatsugeki (Japan)",
-          "frames": 848,
+          "frames": 850,
           "share": 100,
-          "first": 12,
+          "first": 11,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -1076,7 +1073,7 @@
           "title": "OutRun (Europe, Brazil) (En)",
           "frames": 880,
           "share": 100,
-          "first": 44,
+          "first": 43,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -1087,9 +1084,9 @@
         },
         {
           "title": "Panzer Dragoon Mini (Japan)",
-          "frames": 537,
+          "frames": 538,
           "share": 61.6,
-          "first": 84,
+          "first": 83,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -1103,7 +1100,7 @@
           "title": "Pengo (Europe)",
           "frames": 886,
           "share": 100,
-          "first": 52,
+          "first": 51,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -1114,15 +1111,15 @@
         },
         {
           "title": "Pete Sampras Tennis (USA, Europe)",
-          "frames": 480,
-          "share": 55.8,
-          "first": 8,
+          "frames": 481,
+          "share": 55.9,
+          "first": 7,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 100,
             "BG (priority tiles)": 96.5,
-            "sprites": 2
+            "sprites": 1.9
           },
           "holes": 0
         },
@@ -1130,7 +1127,7 @@
           "title": "Power Drive (Europe)",
           "frames": 550,
           "share": 64.6,
-          "first": 1332,
+          "first": 1335,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -1141,23 +1138,32 @@
         },
         {
           "title": "Power Strike II (Japan, Europe) (En)",
-          "frames": 872,
+          "frames": 874,
           "share": 100,
-          "first": 8,
+          "first": 7,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 96.2,
             "BG (priority tiles)": 100,
-            "sprites": 98.6
+            "sprites": 98.7
           },
           "holes": 0
         },
         {
+          "title": "Primal Rage (USA, Europe)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
           "title": "Pro Yakyuu '91, The (Japan)",
-          "frames": 416,
-          "share": 52,
-          "first": 36,
+          "frames": 417,
+          "share": 51.9,
+          "first": 35,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -1170,7 +1176,7 @@
           "title": "Psychic World (USA, Europe, Brazil) (En) (Rev 1)",
           "frames": 881,
           "share": 100,
-          "first": 20,
+          "first": 19,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -1184,11 +1190,11 @@
           "title": "Puyo Puyo (Japan) (En,Ja)",
           "frames": 178,
           "share": 20.6,
-          "first": 324,
+          "first": 327,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 94.2,
+            "BG": 94.4,
             "BG (priority tiles)": 100,
             "sprites": 53.4
           },
@@ -1198,21 +1204,21 @@
           "title": "Puyo Puyo Tsuu (Japan)",
           "frames": 174,
           "share": 19.5,
-          "first": 168,
+          "first": 167,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 97.1,
+            "BG": 97.2,
             "BG (priority tiles)": 100,
-            "sprites": 62.9
+            "sprites": 60.9
           },
           "holes": 0
         },
         {
           "title": "Quest for the Shaven Yak Starring Ren Hoek & Stimpy (USA, Europe)",
-          "frames": 829,
+          "frames": 833,
           "share": 100,
-          "first": 28,
+          "first": 27,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -1223,9 +1229,9 @@
         },
         {
           "title": "Road Rash (USA)",
-          "frames": 415,
-          "share": 46.4,
-          "first": 16,
+          "frames": 414,
+          "share": 46.3,
+          "first": 15,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -1237,13 +1243,13 @@
         },
         {
           "title": "RoboCop 3 (World)",
-          "frames": 860,
+          "frames": 859,
           "share": 100,
-          "first": 16,
+          "first": 19,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 94.7,
+            "BG": 94.6,
             "BG (priority tiles)": 98.8,
             "sprites": 94.1
           },
@@ -1251,9 +1257,9 @@
         },
         {
           "title": "Samurai Shodown (USA)",
-          "frames": 854,
+          "frames": 853,
           "share": 100,
-          "first": 100,
+          "first": 91,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -1265,9 +1271,9 @@
         },
         {
           "title": "Sensible Soccer - European Champions (Europe)",
-          "frames": 855,
+          "frames": 853,
           "share": 100,
-          "first": 24,
+          "first": 23,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -1276,9 +1282,9 @@
         },
         {
           "title": "Slider (USA, Europe)",
-          "frames": 868,
+          "frames": 867,
           "share": 100,
-          "first": 28,
+          "first": 27,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -1290,9 +1296,9 @@
         },
         {
           "title": "Smurfs Travel the World, The (Europe) (En,Fr,De,Es)",
-          "frames": 796,
+          "frames": 795,
           "share": 100,
-          "first": 256,
+          "first": 255,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -1303,23 +1309,23 @@
         },
         {
           "title": "Sonic Chaos (USA, Europe, Brazil) (En)",
-          "frames": 896,
+          "frames": 894,
           "share": 100,
-          "first": 8,
+          "first": 11,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 98.4,
             "BG (priority tiles)": 100,
-            "sprites": 93.5
+            "sprites": 94
           },
           "holes": 0
         },
         {
           "title": "Sonic Drift (Japan) (En)",
-          "frames": 230,
-          "share": 28.9,
-          "first": 60,
+          "frames": 228,
+          "share": 28.6,
+          "first": 59,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -1328,9 +1334,9 @@
         },
         {
           "title": "Sonic The Hedgehog (Japan, USA) (En)",
-          "frames": 867,
+          "frames": 864,
           "share": 100,
-          "first": 24,
+          "first": 23,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -1342,9 +1348,9 @@
         },
         {
           "title": "Sonic The Hedgehog - Triple Trouble (USA, Europe, Brazil) (En)",
-          "frames": 894,
+          "frames": 893,
           "share": 100,
-          "first": 8,
+          "first": 11,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -1356,9 +1362,9 @@
         },
         {
           "title": "Sonic The Hedgehog 2 (World)",
-          "frames": 895,
+          "frames": 894,
           "share": 100,
-          "first": 8,
+          "first": 15,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -1370,9 +1376,9 @@
         },
         {
           "title": "Spider-Man (USA, Europe)",
-          "frames": 881,
+          "frames": 880,
           "share": 100,
-          "first": 24,
+          "first": 23,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -1385,12 +1391,13 @@
           "title": "Spider-Man - X-Men - Arcade's Revenge (USA)",
           "frames": 81,
           "share": 10.3,
-          "first": 2492,
+          "first": 2491,
           "status": "ok",
           "check": "ok",
           "shown": {
+            "BG": 100,
             "BG (priority tiles)": 100,
-            "sprites": 100
+            "sprites": 99.8
           },
           "holes": 0
         },
@@ -1398,7 +1405,7 @@
           "title": "Stargate (World)",
           "frames": 80,
           "share": 9.6,
-          "first": 3276,
+          "first": 3275,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -1409,9 +1416,9 @@
         },
         {
           "title": "Striker (Europe) (En,Fr,De,Es,It)",
-          "frames": 801,
-          "share": 96.7,
-          "first": 48,
+          "frames": 802,
+          "share": 96.6,
+          "first": 47,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -1423,36 +1430,36 @@
         },
         {
           "title": "Super Momotarou Dentetsu III (Japan)",
-          "frames": 83,
-          "share": 9.7,
-          "first": 304,
+          "frames": 82,
+          "share": 9.6,
+          "first": 307,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 87.5,
+            "BG": 100,
             "BG (priority tiles)": 100,
-            "sprites": 52.3
+            "sprites": 52.8
           },
           "holes": 0
         },
         {
           "title": "Super Monaco GP (USA, Europe, Brazil) (En)",
           "frames": 742,
-          "share": 88.5,
-          "first": 44,
+          "share": 88.6,
+          "first": 43,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 96.9,
-            "sprites": 94.7
+            "sprites": 94.8
           },
           "holes": 0
         },
         {
           "title": "Super Off Road (USA, Europe)",
-          "frames": 899,
+          "frames": 898,
           "share": 100,
-          "first": 0,
+          "first": 3,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -1465,21 +1472,21 @@
           "title": "Super Star Wars - Return of the Jedi (USA, Europe)",
           "frames": 834,
           "share": 100,
-          "first": 40,
+          "first": 39,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 99,
             "BG (priority tiles)": 100,
-            "sprites": 96.2
+            "sprites": 95.4
           },
           "holes": 0
         },
         {
           "title": "Surf Ninjas (USA, Europe, Brazil) (En)",
-          "frames": 882,
+          "frames": 884,
           "share": 100,
-          "first": 16,
+          "first": 15,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -1491,9 +1498,9 @@
         },
         {
           "title": "Tails Adventure (World) (En,Ja)",
-          "frames": 892,
+          "frames": 893,
           "share": 100,
-          "first": 8,
+          "first": 11,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -1505,15 +1512,15 @@
         },
         {
           "title": "Tama & Friends - 3 Choume Kouen Tamalympic (Japan)",
-          "frames": 895,
+          "frames": 893,
           "share": 100,
-          "first": 12,
+          "first": 11,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 93,
             "BG (priority tiles)": 100,
-            "sprites": 99.2
+            "sprites": 99.3
           },
           "holes": 0
         },
@@ -1521,7 +1528,7 @@
           "title": "Tarzan - Lord of the Jungle (Europe)",
           "frames": 887,
           "share": 100,
-          "first": 12,
+          "first": 11,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -1532,9 +1539,9 @@
         },
         {
           "title": "Taz-Mania (USA, Europe, Brazil) (En)",
-          "frames": 883,
+          "frames": 885,
           "share": 100,
-          "first": 16,
+          "first": 15,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -1546,9 +1553,9 @@
         },
         {
           "title": "Terminator 2 - Judgment Day (World)",
-          "frames": 792,
+          "frames": 793,
           "share": 100,
-          "first": 24,
+          "first": 23,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -1559,9 +1566,9 @@
         },
         {
           "title": "Terminator, The (USA, Europe)",
-          "frames": 410,
-          "share": 48.9,
-          "first": 1956,
+          "frames": 409,
+          "share": 48.7,
+          "first": 1959,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -1573,9 +1580,9 @@
         },
         {
           "title": "Tesserae (USA)",
-          "frames": 886,
+          "frames": 884,
           "share": 100,
-          "first": 20,
+          "first": 23,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -1586,9 +1593,9 @@
         },
         {
           "title": "Wagyan Land (Japan)",
-          "frames": 874,
+          "frames": 876,
           "share": 100,
-          "first": 28,
+          "first": 7,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -1600,9 +1607,9 @@
         },
         {
           "title": "Wolfchild (Europe)",
-          "frames": 888,
+          "frames": 887,
           "share": 100,
-          "first": 4,
+          "first": 7,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -1614,9 +1621,9 @@
         },
         {
           "title": "Wonder Boy - The Dragon's Trap (Europe)",
-          "frames": 885,
+          "frames": 886,
           "share": 100,
-          "first": 32,
+          "first": 31,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -1628,9 +1635,9 @@
         },
         {
           "title": "WWF Raw (USA, Europe)",
-          "frames": 871,
+          "frames": 870,
           "share": 100,
-          "first": 52,
+          "first": 51,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -1646,29 +1653,29 @@
       "games": [
         {
           "title": "Aa Harimanada (Japan)",
-          "frames": 81,
-          "share": 9.2,
-          "first": 384,
+          "frames": 80,
+          "share": 9.1,
+          "first": 383,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 96.5,
             "BG (priority tiles)": 100,
-            "sprites": 78.7
+            "sprites": 78.8
           },
           "holes": 0
         },
         {
           "title": "Adventures of Batman & Robin, The (USA, Europe, Brazil) (En)",
-          "frames": 5,
-          "share": 0.6,
-          "first": 1448,
+          "frames": 4,
+          "share": 0.4,
+          "first": 2495,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 97.7,
+            "BG": 97.2,
             "BG (priority tiles)": 100,
-            "sprites": 98.4
+            "sprites": 98.5
           },
           "holes": 0
         },
@@ -1676,7 +1683,7 @@
           "title": "Aladdin (USA, Europe, Brazil) (En)",
           "frames": 4,
           "share": 0.5,
-          "first": 3460,
+          "first": 3459,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -1688,84 +1695,71 @@
         },
         {
           "title": "Alien 3 (USA, Europe)",
-          "frames": 93,
-          "share": 10.4,
-          "first": 680,
+          "frames": 95,
+          "share": 10.6,
+          "first": 679,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 97.2,
+            "BG": 97.3,
             "BG (priority tiles)": 98,
-            "sprites": 94.6
+            "sprites": 94.5
           },
           "holes": 0
         },
         {
           "title": "Alien Syndrome (Europe)",
-          "frames": 65,
-          "share": 7.5,
-          "first": 2476,
+          "frames": 64,
+          "share": 7.3,
+          "first": 2475,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 98.3,
             "BG (priority tiles)": 100,
-            "sprites": 89.2
+            "sprites": 89
           },
           "holes": 0
         },
         {
           "title": "Archer Maclean's Dropzone (Europe)",
-          "frames": 75,
-          "share": 8.5,
-          "first": 8,
+          "frames": 74,
+          "share": 8.4,
+          "first": 7,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 99.8,
+            "BG": 99.9,
             "BG (priority tiles)": 96.5,
-            "sprites": 8.4
+            "sprites": 5.2
           },
           "holes": 0
         },
         {
           "title": "Arena (USA, Europe)",
           "frames": 338,
-          "share": 42.4,
-          "first": 824,
+          "share": 42.3,
+          "first": 827,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 87.9,
             "BG (priority tiles)": 98.2,
-            "sprites": 94.9
+            "sprites": 95
           },
           "holes": 0
         },
         {
           "title": "Asterix and the Great Rescue (USA, Brazil) (En)",
-          "frames": 341,
+          "frames": 340,
           "share": 39.8,
-          "first": 812,
+          "first": 815,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 95.6,
-            "BG (priority tiles)": 95.2,
-            "sprites": 65.6
-          },
-          "holes": 0
-        },
-        {
-          "title": "Ax Battler - A Legend of Golden Axe (USA, Europe, Brazil) (En)",
-          "frames": 12,
-          "share": 1.3,
-          "first": 340,
-          "status": "ok",
-          "check": "ok",
-          "shown": {
-            "BG (priority tiles)": 100,
-            "sprites": 0
+            "BG": 95.8,
+            "BG (priority tiles)": 95,
+            "sprites": 65.8
           },
           "holes": 0
         },
@@ -1773,7 +1767,7 @@
           "title": "Batman Returns (World)",
           "frames": 18,
           "share": 2.1,
-          "first": 3000,
+          "first": 2999,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -1784,16 +1778,30 @@
           "holes": 0
         },
         {
+          "title": "Beavis and Butt-Head (USA, Europe)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 3035,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 95,
+            "BG (priority tiles)": 100,
+            "sprites": 86.6
+          },
+          "holes": 0
+        },
+        {
           "title": "Berenstain Bears' Camping Adventure, The (USA)",
-          "frames": 168,
-          "share": 20.6,
-          "first": 392,
+          "frames": 167,
+          "share": 20.5,
+          "first": 395,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 98.6,
             "BG (priority tiles)": 100,
-            "sprites": 70.8
+            "sprites": 70.7
           },
           "holes": 0
         },
@@ -1801,13 +1809,13 @@
           "title": "Bishoujo Senshi Sailor Moon S (Japan)",
           "frames": 7,
           "share": 0.8,
-          "first": 1904,
+          "first": 1903,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 99.3,
             "BG (priority tiles)": 100,
-            "sprites": 74.4
+            "sprites": 75.4
           },
           "holes": 0
         },
@@ -1815,13 +1823,13 @@
           "title": "Bram Stoker's Dracula (USA)",
           "frames": 10,
           "share": 1.2,
-          "first": 2580,
+          "first": 2583,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 95.6,
             "BG (priority tiles)": 100,
-            "sprites": 92.5
+            "sprites": 92.9
           },
           "holes": 0
         },
@@ -1829,35 +1837,35 @@
           "title": "Bubble Bobble (USA)",
           "frames": 105,
           "share": 11.8,
-          "first": 808,
+          "first": 807,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 98.4,
             "BG (priority tiles)": 100,
-            "sprites": 97.1
+            "sprites": 97
           },
           "holes": 0
         },
         {
           "title": "Bust-A-Move (USA)",
-          "frames": 179,
-          "share": 21.2,
-          "first": 636,
+          "frames": 181,
+          "share": 21.4,
+          "first": 635,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 98.5,
             "BG (priority tiles)": 100,
-            "sprites": 83.1
+            "sprites": 83.2
           },
           "holes": 0
         },
         {
           "title": "Car Licence (Japan)",
-          "frames": 144,
-          "share": 17.2,
-          "first": 640,
+          "frames": 145,
+          "share": 17.3,
+          "first": 639,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -1870,8 +1878,8 @@
         {
           "title": "Championship Hockey (Europe)",
           "frames": 17,
-          "share": 2,
-          "first": 2736,
+          "share": 1.9,
+          "first": 2735,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -1883,15 +1891,15 @@
         },
         {
           "title": "Chicago Syndicate (USA, Brazil) (En)",
-          "frames": 156,
-          "share": 19.7,
-          "first": 2200,
+          "frames": 158,
+          "share": 19.9,
+          "first": 2199,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 98,
             "BG (priority tiles)": 100,
-            "sprites": 79.8
+            "sprites": 79.6
           },
           "holes": 0
         },
@@ -1899,7 +1907,7 @@
           "title": "Chuck Rock (World)",
           "frames": 1,
           "share": 0.1,
-          "first": 1512,
+          "first": 1511,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -1911,29 +1919,29 @@
         },
         {
           "title": "Chuck Rock II - Son of Chuck (USA)",
-          "frames": 665,
-          "share": 74.1,
-          "first": 916,
+          "frames": 659,
+          "share": 73.4,
+          "first": 915,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 95,
+            "BG": 95.1,
             "BG (priority tiles)": 97.1,
-            "sprites": 90.3
+            "sprites": 90.2
           },
           "holes": 0
         },
         {
           "title": "CJ Elephant Fugitive (USA, Europe)",
-          "frames": 128,
-          "share": 14.5,
-          "first": 8,
+          "frames": 124,
+          "share": 14,
+          "first": 7,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 96.2,
+            "BG": 96.6,
             "BG (priority tiles)": 96.5,
-            "sprites": 64.4
+            "sprites": 60.2
           },
           "holes": 0
         },
@@ -1941,119 +1949,119 @@
           "title": "Coca-Cola Kid (Japan)",
           "frames": 20,
           "share": 2.2,
-          "first": 1504,
+          "first": 1503,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 96.2,
+            "BG": 96.3,
             "BG (priority tiles)": 100,
-            "sprites": 44.1
+            "sprites": 43.8
           },
           "holes": 0
         },
         {
           "title": "Cosmic Spacehead (USA, Europe)",
-          "frames": 41,
-          "share": 5.2,
-          "first": 8,
+          "frames": 40,
+          "share": 5.1,
+          "first": 11,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 100,
             "BG (priority tiles)": 96.5,
-            "sprites": 3.3
+            "sprites": 3.4
           },
           "holes": 0
         },
         {
           "title": "CutThroat Island (USA)",
-          "frames": 12,
-          "share": 1.4,
-          "first": 2800,
+          "frames": 11,
+          "share": 1.3,
+          "first": 2803,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 97.3,
-            "BG (priority tiles)": 95,
-            "sprites": 74
+            "BG": 97.2,
+            "BG (priority tiles)": 94.6,
+            "sprites": 75.2
           },
           "holes": 0
         },
         {
           "title": "Daffy Duck in Hollywood (Europe, Brazil) (En,Fr,De,Es,It)",
-          "frames": 66,
-          "share": 7.3,
-          "first": 1028,
+          "frames": 65,
+          "share": 7.2,
+          "first": 1031,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 92.5,
             "BG (priority tiles)": 96.4,
-            "sprites": 64.1
+            "sprites": 64.8
           },
           "holes": 0
         },
         {
           "title": "Deep Duck Trouble Starring Donald Duck (USA, Europe)",
-          "frames": 223,
-          "share": 25.3,
-          "first": 644,
+          "frames": 222,
+          "share": 25.2,
+          "first": 643,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 95.8,
             "BG (priority tiles)": 95.3,
-            "sprites": 65.4
+            "sprites": 65.5
           },
           "holes": 0
         },
         {
           "title": "Defenders of Oasis (USA, Europe)",
-          "frames": 183,
-          "share": 20.4,
-          "first": 52,
+          "frames": 184,
+          "share": 20.5,
+          "first": 55,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 96.8,
             "BG (priority tiles)": 98.1,
-            "sprites": 60.2
+            "sprites": 59.8
           },
           "holes": 0
         },
         {
           "title": "Desert Speedtrap Starring Road Runner and Wile E. Coyote (USA, Brazil) (En)",
-          "frames": 15,
-          "share": 1.7,
-          "first": 2000,
+          "frames": 16,
+          "share": 1.9,
+          "first": 1999,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 95.2,
-            "BG (priority tiles)": 98.8,
-            "sprites": 87.2
+            "BG": 95.1,
+            "BG (priority tiles)": 99.6,
+            "sprites": 87.6
           },
           "holes": 0
         },
         {
           "title": "Donald no Magical World (Japan) (En,Ja)",
-          "frames": 32,
-          "share": 3.8,
-          "first": 2356,
+          "frames": 31,
+          "share": 3.6,
+          "first": 2363,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 96.1,
             "BG (priority tiles)": 100,
-            "sprites": 69.6
+            "sprites": 68.3
           },
           "holes": 0
         },
         {
           "title": "Doraemon - Noranosuke no Yabou (Japan)",
-          "frames": 128,
-          "share": 15.1,
-          "first": 2064,
+          "frames": 129,
+          "share": 15.2,
+          "first": 2063,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -2067,13 +2075,13 @@
           "title": "Doraemon - Waku Waku Pocket Paradise (Japan)",
           "frames": 53,
           "share": 6.6,
-          "first": 1120,
+          "first": 1119,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 97.5,
             "BG (priority tiles)": 100,
-            "sprites": 79.9
+            "sprites": 79.8
           },
           "holes": 0
         },
@@ -2081,13 +2089,13 @@
           "title": "Dr. Robotnik's Mean Bean Machine (USA, Europe)",
           "frames": 46,
           "share": 5.5,
-          "first": 1912,
+          "first": 1911,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 97,
             "BG (priority tiles)": 100,
-            "sprites": 85
+            "sprites": 84.7
           },
           "holes": 0
         },
@@ -2095,13 +2103,13 @@
           "title": "Dragon Crystal (USA, Europe)",
           "frames": 47,
           "share": 5.4,
-          "first": 512,
+          "first": 515,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 99,
             "BG (priority tiles)": 100,
-            "sprites": 91.6
+            "sprites": 91.5
           },
           "holes": 0
         },
@@ -2109,35 +2117,35 @@
           "title": "Ernie Els Golf (Europe) (En,Fr,De,Es,It)",
           "frames": 70,
           "share": 7.9,
-          "first": 8,
+          "first": 7,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 100,
             "BG (priority tiles)": 96.5,
-            "sprites": 2
+            "sprites": 1.9
           },
           "holes": 0
         },
         {
           "title": "Factory Panic (Europe, Brazil) (En)",
-          "frames": 31,
-          "share": 3.5,
-          "first": 436,
+          "frames": 33,
+          "share": 3.7,
+          "first": 435,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 98.9,
             "BG (priority tiles)": 100,
-            "sprites": 74
+            "sprites": 75.9
           },
           "holes": 0
         },
         {
           "title": "Fantasy Zone (USA, Brazil) (En)",
-          "frames": 160,
-          "share": 18.6,
-          "first": 564,
+          "frames": 159,
+          "share": 18.4,
+          "first": 567,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -2148,15 +2156,15 @@
         },
         {
           "title": "Fatal Fury Special (USA)",
-          "frames": 102,
+          "frames": 101,
           "share": 11.8,
-          "first": 476,
+          "first": 475,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 100,
             "BG (priority tiles)": 100,
-            "sprites": 83.6
+            "sprites": 83.9
           },
           "holes": 0
         },
@@ -2164,7 +2172,7 @@
           "title": "Fred Couples Golf (USA)",
           "frames": 139,
           "share": 16.4,
-          "first": 1248,
+          "first": 1247,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -2176,27 +2184,27 @@
         },
         {
           "title": "G-LOC - Air Battle (USA, Europe, Brazil) (En)",
-          "frames": 54,
-          "share": 6.2,
-          "first": 1360,
+          "frames": 55,
+          "share": 6.3,
+          "first": 1359,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 94.2,
             "BG (priority tiles)": 100,
-            "sprites": 88.7
+            "sprites": 88.9
           },
           "holes": 0
         },
         {
           "title": "Galaga 2 (Europe)",
-          "frames": 207,
-          "share": 23.4,
-          "first": 288,
+          "frames": 201,
+          "share": 22.8,
+          "first": 291,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 90.8,
+            "BG": 90.5,
             "BG (priority tiles)": 100,
             "sprites": 94.6
           },
@@ -2204,9 +2212,9 @@
         },
         {
           "title": "GG Portrait - Pai Chen (Japan)",
-          "frames": 256,
-          "share": 29.6,
-          "first": 1584,
+          "frames": 255,
+          "share": 29.5,
+          "first": 1587,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -2218,9 +2226,9 @@
         },
         {
           "title": "GG Portrait - Yuuki Akira (Japan)",
-          "frames": 41,
-          "share": 4.7,
-          "first": 2552,
+          "frames": 42,
+          "share": 4.9,
+          "first": 2551,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -2234,7 +2242,7 @@
           "title": "Greendog - The Beached Surfer Dude! (USA, Brazil) (En)",
           "frames": 314,
           "share": 35.3,
-          "first": 360,
+          "first": 359,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -2246,9 +2254,9 @@
         },
         {
           "title": "Griffin (Japan)",
-          "frames": 50,
-          "share": 5.6,
-          "first": 908,
+          "frames": 48,
+          "share": 5.4,
+          "first": 911,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -2260,37 +2268,37 @@
         },
         {
           "title": "Gunstar Heroes (Japan)",
-          "frames": 197,
-          "share": 22.1,
-          "first": 576,
+          "frames": 199,
+          "share": 22.3,
+          "first": 575,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 95.8,
             "BG (priority tiles)": 100,
-            "sprites": 98.8
+            "sprites": 98.9
           },
           "holes": 0
         },
         {
           "title": "Halley Wars (USA, Europe, Brazil) (En)",
-          "frames": 78,
-          "share": 9.2,
-          "first": 328,
+          "frames": 77,
+          "share": 9.1,
+          "first": 331,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 99.3,
+            "BG": 100,
             "BG (priority tiles)": 100,
-            "sprites": 54.6
+            "sprites": 35.4
           },
           "holes": 0
         },
         {
           "title": "Home Alone (USA, Europe, Brazil) (En)",
-          "frames": 197,
-          "share": 23.2,
-          "first": 1504,
+          "frames": 196,
+          "share": 23.1,
+          "first": 1503,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -2304,7 +2312,7 @@
           "title": "Hyokkori Hyoutan-jima - Hyoutan-jima no Daikoukai (Japan)",
           "frames": 149,
           "share": 17,
-          "first": 256,
+          "first": 255,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -2318,7 +2326,7 @@
           "title": "Indiana Jones and the Last Crusade (USA, Europe, Brazil) (En)",
           "frames": 8,
           "share": 0.9,
-          "first": 3140,
+          "first": 3139,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -2332,7 +2340,7 @@
           "title": "J.League Soccer - Dream Eleven (Japan)",
           "frames": 9,
           "share": 1,
-          "first": 3360,
+          "first": 3359,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -2346,21 +2354,21 @@
           "title": "James Bond 007 - The Duel (Europe)",
           "frames": 66,
           "share": 7.3,
-          "first": 1432,
+          "first": 1435,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 94.7,
             "BG (priority tiles)": 96.9,
-            "sprites": 79.8
+            "sprites": 79.2
           },
           "holes": 0
         },
         {
           "title": "James Pond 3 - Operation Starfi5h (Europe)",
-          "frames": 102,
-          "share": 11.4,
-          "first": 2692,
+          "frames": 101,
+          "share": 11.3,
+          "first": 2691,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -2372,23 +2380,23 @@
         },
         {
           "title": "Journey from Darkness - Strider Returns (USA, Europe)",
-          "frames": 32,
-          "share": 3.6,
-          "first": 492,
+          "frames": 31,
+          "share": 3.5,
+          "first": 495,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 75.1,
+            "BG": 74.5,
             "BG (priority tiles)": 100,
-            "sprites": 92.3
+            "sprites": 92.8
           },
           "holes": 0
         },
         {
           "title": "Jungle Book, The (USA)",
           "frames": 495,
-          "share": 58.9,
-          "first": 1380,
+          "share": 59,
+          "first": 1379,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -2400,43 +2408,43 @@
         },
         {
           "title": "Kenyuu Densetsu Yaiba (Japan)",
-          "frames": 251,
-          "share": 28.6,
-          "first": 1460,
+          "frames": 252,
+          "share": 28.7,
+          "first": 1415,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 99.2,
             "BG (priority tiles)": 100,
-            "sprites": 84.9
+            "sprites": 84.8
           },
           "holes": 0
         },
         {
           "title": "KLAX (USA, Europe)",
-          "frames": 9,
-          "share": 1,
-          "first": 2100,
+          "frames": 13,
+          "share": 1.4,
+          "first": 2031,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 98.1,
+            "BG": 98.2,
             "BG (priority tiles)": 100,
-            "sprites": 86.3
+            "sprites": 81.3
           },
           "holes": 0
         },
         {
           "title": "Kuni-chan no Game Tengoku (Japan)",
-          "frames": 12,
-          "share": 1.3,
-          "first": 1532,
+          "frames": 13,
+          "share": 1.5,
+          "first": 1535,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 96.8,
+            "BG": 96.9,
             "BG (priority tiles)": 100,
-            "sprites": 59.7
+            "sprites": 64.9
           },
           "holes": 0
         },
@@ -2444,35 +2452,35 @@
           "title": "Kuni-chan no Game Tengoku Part 2 (Japan)",
           "frames": 100,
           "share": 11.1,
-          "first": 832,
+          "first": 835,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 100,
+            "BG": 99.9,
             "BG (priority tiles)": 100,
-            "sprites": 0.8
+            "sprites": 1.4
           },
           "holes": 0
         },
         {
           "title": "Legend of Illusion Starring Mickey Mouse (USA, Europe)",
           "frames": 378,
-          "share": 43.1,
-          "first": 2084,
+          "share": 43.2,
+          "first": 2083,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 99.4,
+            "BG": 99.6,
             "BG (priority tiles)": 100,
-            "sprites": 76
+            "sprites": 74.9
           },
           "holes": 0
         },
         {
           "title": "Lost World, The - Jurassic Park (USA)",
-          "frames": 381,
-          "share": 44.3,
-          "first": 2012,
+          "frames": 382,
+          "share": 44.5,
+          "first": 2011,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -2486,7 +2494,7 @@
           "title": "Lunar - Sanposuru Gakuen (Japan)",
           "frames": 216,
           "share": 24.4,
-          "first": 1264,
+          "first": 1263,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -2500,7 +2508,7 @@
           "title": "Madou Monogatari A - Dokidoki Vacation (Japan)",
           "frames": 1,
           "share": 0.1,
-          "first": 2552,
+          "first": 2551,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -2514,48 +2522,48 @@
           "title": "Madou Monogatari II - Arle 16-Sai (Japan)",
           "frames": 20,
           "share": 2.3,
-          "first": 88,
+          "first": 87,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG (priority tiles)": 100,
-            "sprites": 27.2
+            "sprites": 27.3
           },
           "holes": 0
         },
         {
           "title": "Madou Monogatari III - Kyuukyoku Joou-sama (Japan) (Rev A)",
-          "frames": 50,
-          "share": 5.7,
-          "first": 552,
+          "frames": 49,
+          "share": 5.6,
+          "first": 555,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 95.6,
             "BG (priority tiles)": 100,
-            "sprites": 94.9
+            "sprites": 94.8
           },
           "holes": 0
         },
         {
           "title": "Man Overboard! (Europe)",
-          "frames": 143,
-          "share": 16.9,
-          "first": 8,
+          "frames": 144,
+          "share": 17,
+          "first": 7,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 96.8,
             "BG (priority tiles)": 95.9,
-            "sprites": 55
+            "sprites": 54.7
           },
           "holes": 0
         },
         {
           "title": "Mappy (Japan)",
-          "frames": 260,
-          "share": 30.9,
-          "first": 924,
+          "frames": 262,
+          "share": 31.1,
+          "first": 923,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -2567,23 +2575,23 @@
         },
         {
           "title": "Marko's Magic Football (Europe) (En,Fr,De,Es)",
-          "frames": 11,
-          "share": 1.2,
-          "first": 2016,
+          "frames": 12,
+          "share": 1.3,
+          "first": 2015,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 96.8,
             "BG (priority tiles)": 100,
-            "sprites": 82.5
+            "sprites": 83.5
           },
           "holes": 0
         },
         {
           "title": "Mickey's Ultimate Challenge (USA)",
-          "frames": 417,
-          "share": 46.6,
-          "first": 1928,
+          "frames": 416,
+          "share": 46.5,
+          "first": 1931,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -2595,9 +2603,9 @@
         },
         {
           "title": "Micro Machines (USA, Europe)",
-          "frames": 71,
-          "share": 8.1,
-          "first": 12,
+          "frames": 70,
+          "share": 8,
+          "first": 15,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -2611,41 +2619,41 @@
           "title": "Micro Machines 2 - Turbo Tournament (Europe)",
           "frames": 70,
           "share": 8.5,
-          "first": 120,
+          "first": 119,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 100,
             "BG (priority tiles)": 96.5,
-            "sprites": 2
+            "sprites": 1.9
           },
           "holes": 0
         },
         {
           "title": "Mighty Morphin Power Rangers (USA, Europe)",
           "frames": 203,
-          "share": 23.8,
-          "first": 2128,
+          "share": 23.9,
+          "first": 2127,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 97.3,
             "BG (priority tiles)": 100,
-            "sprites": 95.7
+            "sprites": 96
           },
           "holes": 0
         },
         {
           "title": "Mighty Morphin Power Rangers - The Movie (USA, Europe, Brazil) (En)",
-          "frames": 299,
-          "share": 35.1,
-          "first": 1020,
+          "frames": 298,
+          "share": 35,
+          "first": 1019,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 95.8,
+            "BG": 95.7,
             "BG (priority tiles)": 100,
-            "sprites": 87.3
+            "sprites": 87.5
           },
           "holes": 0
         },
@@ -2653,83 +2661,83 @@
           "title": "Mortal Kombat II (World)",
           "frames": 7,
           "share": 0.8,
-          "first": 2336,
+          "first": 2335,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 94.8,
+            "BG": 94.7,
             "BG (priority tiles)": 100,
-            "sprites": 88.4
+            "sprites": 89.2
           },
           "holes": 0
         },
         {
           "title": "Nazo Puyo (Japan) (Rev 1)",
-          "frames": 80,
-          "share": 9.3,
-          "first": 408,
+          "frames": 81,
+          "share": 9.4,
+          "first": 407,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 98.2,
             "BG (priority tiles)": 100,
-            "sprites": 87.3
+            "sprites": 87.6
           },
           "holes": 0
         },
         {
           "title": "Nazo Puyo - Arle no Roux (Japan)",
-          "frames": 161,
-          "share": 18,
-          "first": 184,
+          "frames": 162,
+          "share": 18.1,
+          "first": 183,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 98,
             "BG (priority tiles)": 100,
-            "sprites": 81.2
+            "sprites": 81.3
           },
           "holes": 0
         },
         {
           "title": "Nazo Puyo 2 (Japan)",
-          "frames": 66,
-          "share": 7.6,
-          "first": 1368,
+          "frames": 67,
+          "share": 7.7,
+          "first": 1367,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 98.1,
             "BG (priority tiles)": 100,
-            "sprites": 74.8
+            "sprites": 74.2
           },
           "holes": 0
         },
         {
           "title": "NBA Jam - Tournament Edition (World)",
-          "frames": 83,
-          "share": 13,
-          "first": 2648,
+          "frames": 84,
+          "share": 13.2,
+          "first": 2647,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 97.5,
             "BG (priority tiles)": 100,
-            "sprites": 91.2
+            "sprites": 91.3
           },
           "holes": 0
         },
         {
           "title": "Neko Daisuki! (Japan)",
-          "frames": 20,
-          "share": 2.3,
-          "first": 380,
+          "frames": 19,
+          "share": 2.2,
+          "first": 383,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 99.5,
             "BG (priority tiles)": 100,
-            "sprites": 58.7
+            "sprites": 60.6
           },
           "holes": 0
         },
@@ -2737,7 +2745,7 @@
           "title": "NFL '95 (USA)",
           "frames": 14,
           "share": 1.8,
-          "first": 2556,
+          "first": 2555,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -2751,27 +2759,27 @@
           "title": "NHL All-Star Hockey (USA)",
           "frames": 73,
           "share": 8.6,
-          "first": 3048,
+          "first": 3047,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 97.8,
             "BG (priority tiles)": 100,
-            "sprites": 98.3
+            "sprites": 98.4
           },
           "holes": 0
         },
         {
           "title": "Ninja Gaiden (USA, Europe, Brazil) (En)",
-          "frames": 11,
-          "share": 1.3,
-          "first": 2012,
+          "frames": 12,
+          "share": 1.4,
+          "first": 2011,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 99.3,
             "BG (priority tiles)": 100,
-            "sprites": 79.4
+            "sprites": 80.9
           },
           "holes": 0
         },
@@ -2779,21 +2787,21 @@
           "title": "Pete Sampras Tennis (USA, Europe)",
           "frames": 175,
           "share": 20.3,
-          "first": 8,
+          "first": 7,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 100,
             "BG (priority tiles)": 96.7,
-            "sprites": 63
+            "sprites": 63.1
           },
           "holes": 0
         },
         {
           "title": "Phantom 2040 (USA, Europe)",
-          "frames": 256,
-          "share": 29.3,
-          "first": 1924,
+          "frames": 255,
+          "share": 29.2,
+          "first": 1923,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -2805,9 +2813,9 @@
         },
         {
           "title": "Poker Face Paul's Gin (USA)",
-          "frames": 175,
-          "share": 19.6,
-          "first": 352,
+          "frames": 174,
+          "share": 19.4,
+          "first": 355,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -2820,14 +2828,14 @@
         {
           "title": "Power Strike II (Japan, Europe) (En)",
           "frames": 107,
-          "share": 12.3,
-          "first": 776,
+          "share": 12.2,
+          "first": 775,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 90.8,
+            "BG": 92.6,
             "BG (priority tiles)": 100,
-            "sprites": 85.6
+            "sprites": 85.4
           },
           "holes": 0
         },
@@ -2835,7 +2843,7 @@
           "title": "Psychic World (USA, Europe, Brazil) (En) (Rev 1)",
           "frames": 552,
           "share": 62.7,
-          "first": 1388,
+          "first": 1387,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -2847,9 +2855,9 @@
         },
         {
           "title": "Putt & Putter (USA, Europe, Brazil) (En)",
-          "frames": 174,
-          "share": 19.4,
-          "first": 616,
+          "frames": 178,
+          "share": 19.8,
+          "first": 615,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -2860,57 +2868,57 @@
         },
         {
           "title": "Puyo Puyo (Japan) (En,Ja)",
-          "frames": 731,
+          "frames": 730,
           "share": 84.7,
-          "first": 324,
+          "first": 327,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 98.1,
             "BG (priority tiles)": 100,
-            "sprites": 65.4
+            "sprites": 65.5
           },
           "holes": 0
         },
         {
           "title": "Puyo Puyo Tsuu (Japan)",
-          "frames": 79,
-          "share": 8.9,
-          "first": 476,
-          "status": "ok",
-          "check": "ok",
-          "shown": {
-            "BG": 99,
-            "BG (priority tiles)": 100,
-            "sprites": 57
-          },
-          "holes": 0
-        },
-        {
-          "title": "Puzzle & Action - Ichidanto-R (Japan)",
-          "frames": 140,
-          "share": 16.8,
-          "first": 688,
-          "status": "ok",
-          "check": "ok",
-          "shown": {
-            "BG": 95.2,
-            "BG (priority tiles)": 100,
-            "sprites": 86.1
-          },
-          "holes": 0
-        },
-        {
-          "title": "Quiz Gear Fight!!, The (Japan)",
-          "frames": 26,
-          "share": 3.1,
-          "first": 768,
+          "frames": 83,
+          "share": 9.3,
+          "first": 475,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 98.9,
             "BG (priority tiles)": 100,
-            "sprites": 96.6
+            "sprites": 56.4
+          },
+          "holes": 0
+        },
+        {
+          "title": "Puzzle & Action - Ichidanto-R (Japan)",
+          "frames": 139,
+          "share": 16.6,
+          "first": 691,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 95.2,
+            "BG (priority tiles)": 100,
+            "sprites": 86.2
+          },
+          "holes": 0
+        },
+        {
+          "title": "Quiz Gear Fight!!, The (Japan)",
+          "frames": 28,
+          "share": 3.3,
+          "first": 683,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "BG": 99,
+            "BG (priority tiles)": 100,
+            "sprites": 96
           },
           "holes": 0
         },
@@ -2918,13 +2926,13 @@
           "title": "Rise of the Robots (USA, Europe)",
           "frames": 16,
           "share": 1.8,
-          "first": 2740,
+          "first": 2739,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 94.6,
             "BG (priority tiles)": 100,
-            "sprites": 91.1
+            "sprites": 92
           },
           "holes": 0
         },
@@ -2932,12 +2940,12 @@
           "title": "Ristar (World)",
           "frames": 73,
           "share": 9.7,
-          "first": 36,
+          "first": 39,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG (priority tiles)": 100,
-            "sprites": 95.8
+            "sprites": 96
           },
           "holes": 0
         },
@@ -2945,13 +2953,13 @@
           "title": "Shinobi (World) (Rev A)",
           "frames": 145,
           "share": 16.3,
-          "first": 540,
+          "first": 539,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 94.9,
             "BG (priority tiles)": 100,
-            "sprites": 38.2
+            "sprites": 38.1
           },
           "holes": 0
         },
@@ -2959,27 +2967,27 @@
           "title": "Simpsons, The - Bart vs. the Space Mutants (USA, Europe)",
           "frames": 66,
           "share": 8.7,
-          "first": 1900,
+          "first": 1899,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 99.8,
             "BG (priority tiles)": 100,
-            "sprites": 56.4
+            "sprites": 55.5
           },
           "holes": 0
         },
         {
           "title": "Slider (USA, Europe)",
           "frames": 167,
-          "share": 19.2,
-          "first": 900,
+          "share": 19.3,
+          "first": 899,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 98.1,
             "BG (priority tiles)": 100,
-            "sprites": 88.3
+            "sprites": 88.1
           },
           "holes": 0
         },
@@ -2987,27 +2995,27 @@
           "title": "Sonic Blast (World)",
           "frames": 56,
           "share": 6.7,
-          "first": 1324,
+          "first": 1323,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 94.6,
+            "BG": 94.7,
             "BG (priority tiles)": 100,
-            "sprites": 71.1
+            "sprites": 71
           },
           "holes": 0
         },
         {
           "title": "Sonic Chaos (USA, Europe, Brazil) (En)",
-          "frames": 223,
-          "share": 24.9,
-          "first": 432,
+          "frames": 222,
+          "share": 24.8,
+          "first": 431,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 98.4,
             "BG (priority tiles)": 100,
-            "sprites": 82.1
+            "sprites": 83.1
           },
           "holes": 0
         },
@@ -3015,35 +3023,35 @@
           "title": "Sonic Spinball (USA, Europe, Brazil) (En)",
           "frames": 133,
           "share": 15.1,
-          "first": 1272,
+          "first": 1271,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 99,
             "BG (priority tiles)": 100,
-            "sprites": 80.2
+            "sprites": 80.7
           },
           "holes": 0
         },
         {
           "title": "Sonic The Hedgehog - Triple Trouble (USA, Europe, Brazil) (En)",
-          "frames": 381,
-          "share": 42.6,
-          "first": 996,
+          "frames": 383,
+          "share": 42.9,
+          "first": 995,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 98.2,
             "BG (priority tiles)": 100,
-            "sprites": 86.9
+            "sprites": 87
           },
           "holes": 0
         },
         {
           "title": "Sonic The Hedgehog 2 (World)",
-          "frames": 59,
-          "share": 6.6,
-          "first": 464,
+          "frames": 60,
+          "share": 6.7,
+          "first": 463,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -3055,29 +3063,29 @@
         },
         {
           "title": "Star Trek - The Next Generation - The Advanced Holodeck Tutorial (USA)",
-          "frames": 255,
-          "share": 32.2,
-          "first": 136,
+          "frames": 257,
+          "share": 32.6,
+          "first": 83,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 99.4,
             "BG (priority tiles)": 100,
-            "sprites": 92.9
+            "sprites": 92.6
           },
           "holes": 0
         },
         {
           "title": "Star Trek Generations - Beyond the Nexus (USA)",
-          "frames": 251,
-          "share": 30.9,
-          "first": 68,
+          "frames": 253,
+          "share": 31.3,
+          "first": 43,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 99.9,
             "BG (priority tiles)": 100,
-            "sprites": 86.7
+            "sprites": 87.8
           },
           "holes": 0
         },
@@ -3085,21 +3093,21 @@
           "title": "Streets of Rage (World)",
           "frames": 139,
           "share": 15.8,
-          "first": 2216,
+          "first": 2215,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 98.5,
             "BG (priority tiles)": 100,
-            "sprites": 92.6
+            "sprites": 92.5
           },
           "holes": 0
         },
         {
           "title": "Streets of Rage 2 (World)",
-          "frames": 465,
+          "frames": 467,
           "share": 52.8,
-          "first": 1572,
+          "first": 1571,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -3111,23 +3119,23 @@
         },
         {
           "title": "Super Momotarou Dentetsu III (Japan)",
-          "frames": 75,
-          "share": 8.8,
-          "first": 308,
+          "frames": 74,
+          "share": 8.6,
+          "first": 307,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 87.5,
+            "BG": 100,
             "BG (priority tiles)": 100,
-            "sprites": 48.2
+            "sprites": 48
           },
           "holes": 0
         },
         {
           "title": "Super Smash T.V. (World)",
           "frames": 370,
-          "share": 45.5,
-          "first": 480,
+          "share": 45.6,
+          "first": 483,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -3139,29 +3147,29 @@
         },
         {
           "title": "Super Space Invaders (USA, Europe)",
-          "frames": 118,
-          "share": 13.1,
-          "first": 468,
+          "frames": 117,
+          "share": 13,
+          "first": 463,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 92.4,
+            "BG": 92.8,
             "BG (priority tiles)": 96.9,
-            "sprites": 92.6
+            "sprites": 94
           },
           "holes": 0
         },
         {
           "title": "Super Star Wars - Return of the Jedi (USA, Europe)",
-          "frames": 435,
-          "share": 52.2,
-          "first": 1856,
+          "frames": 434,
+          "share": 52,
+          "first": 1859,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 99.9,
             "BG (priority tiles)": 100,
-            "sprites": 92.9
+            "sprites": 91.2
           },
           "holes": 0
         },
@@ -3169,7 +3177,7 @@
           "title": "Surf Ninjas (USA, Europe, Brazil) (En)",
           "frames": 196,
           "share": 22.2,
-          "first": 1832,
+          "first": 1831,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -3183,7 +3191,7 @@
           "title": "Sylvan Tale (Japan)",
           "frames": 61,
           "share": 6.8,
-          "first": 3060,
+          "first": 3059,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -3195,65 +3203,65 @@
         },
         {
           "title": "T2 - The Arcade Game (USA, Europe)",
-          "frames": 10,
-          "share": 1.1,
-          "first": 3156,
+          "frames": 9,
+          "share": 1,
+          "first": 3155,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 97.6,
+            "BG": 97.7,
             "BG (priority tiles)": 100,
-            "sprites": 97.1
+            "sprites": 97.2
           },
           "holes": 0
         },
         {
           "title": "Tails no Skypatrol (Japan)",
-          "frames": 6,
-          "share": 0.7,
-          "first": 264,
+          "frames": 7,
+          "share": 0.8,
+          "first": 263,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 98.1,
             "BG (priority tiles)": 100,
-            "sprites": 88.9
+            "sprites": 89.8
           },
           "holes": 0
         },
         {
           "title": "Taisen Mahjong HaoPai (Japan)",
-          "frames": 19,
-          "share": 2.2,
-          "first": 1956,
+          "frames": 21,
+          "share": 2.5,
+          "first": 1955,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 100,
             "BG (priority tiles)": 100,
-            "sprites": 46.9
+            "sprites": 50.4
           },
           "holes": 0
         },
         {
           "title": "Taisen Mahjong HaoPai 2 (Japan)",
-          "frames": 20,
-          "share": 2.3,
-          "first": 2300,
+          "frames": 18,
+          "share": 2.1,
+          "first": 2299,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 100,
             "BG (priority tiles)": 100,
-            "sprites": 44.6
+            "sprites": 43.5
           },
           "holes": 0
         },
         {
           "title": "TaleSpin (USA, Europe, Brazil) (En)",
-          "frames": 143,
-          "share": 16.4,
-          "first": 1244,
+          "frames": 147,
+          "share": 16.8,
+          "first": 1243,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -3267,13 +3275,13 @@
           "title": "Tama & Friends - 3 Choume Kouen Tamalympic (Japan)",
           "frames": 54,
           "share": 6,
-          "first": 756,
+          "first": 755,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 94.5,
+            "BG": 94.1,
             "BG (priority tiles)": 100,
-            "sprites": 89.7
+            "sprites": 93.6
           },
           "holes": 0
         },
@@ -3281,41 +3289,41 @@
           "title": "Tatakae! Pro Yakyuu Twin League (Japan)",
           "frames": 27,
           "share": 3.1,
-          "first": 512,
+          "first": 511,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 96.4,
+            "BG": 96.6,
             "BG (priority tiles)": 100,
-            "sprites": 64.2
+            "sprites": 59.6
           },
           "holes": 0
         },
         {
           "title": "Taz in Escape from Mars (USA, Europe, Brazil) (En)",
           "frames": 617,
-          "share": 70.9,
-          "first": 1128,
+          "share": 71,
+          "first": 1127,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 99,
             "BG (priority tiles)": 100,
-            "sprites": 48.6
+            "sprites": 48.7
           },
           "holes": 0
         },
         {
           "title": "Taz-Mania (USA, Europe, Brazil) (En)",
-          "frames": 2,
-          "share": 0.2,
-          "first": 3004,
+          "frames": 3,
+          "share": 0.3,
+          "first": 2063,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 98,
+            "BG": 98.2,
             "BG (priority tiles)": 100,
-            "sprites": 98
+            "sprites": 97.3
           },
           "holes": 0
         },
@@ -3323,13 +3331,13 @@
           "title": "Vampire - Master of Darkness (USA)",
           "frames": 25,
           "share": 3,
-          "first": 3028,
+          "first": 3027,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 96.4,
             "BG (priority tiles)": 97.1,
-            "sprites": 62
+            "sprites": 61.8
           },
           "holes": 0
         },
@@ -3337,21 +3345,21 @@
           "title": "Virtua Fighter Animation (USA, Europe)",
           "frames": 45,
           "share": 5.1,
-          "first": 1252,
+          "first": 1251,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 99.5,
+            "BG": 99.4,
             "BG (priority tiles)": 100,
-            "sprites": 26.2
+            "sprites": 26.3
           },
           "holes": 0
         },
         {
           "title": "VR Troopers (USA, Europe, Brazil) (En)",
-          "frames": 179,
-          "share": 21.8,
-          "first": 2532,
+          "frames": 178,
+          "share": 21.7,
+          "first": 2531,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -3365,7 +3373,7 @@
           "title": "Wizard Pinball (Europe)",
           "frames": 335,
           "share": 37.3,
-          "first": 1444,
+          "first": 1443,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -3378,8 +3386,8 @@
         {
           "title": "Wolfchild (Europe)",
           "frames": 297,
-          "share": 33.4,
-          "first": 2012,
+          "share": 33.5,
+          "first": 2011,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -3391,9 +3399,9 @@
         },
         {
           "title": "Wonder Boy - The Dragon's Trap (Europe)",
-          "frames": 744,
+          "frames": 745,
           "share": 84.1,
-          "first": 616,
+          "first": 615,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -3407,38 +3415,38 @@
           "title": "X-Men (USA)",
           "frames": 119,
           "share": 13.6,
-          "first": 772,
+          "first": 771,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG (priority tiles)": 100,
-            "sprites": 47.8
+            "sprites": 47.7
           },
           "holes": 0
         },
         {
           "title": "X-Men - Gamemaster's Legacy (USA, Europe)",
-          "frames": 31,
-          "share": 3.7,
-          "first": 860,
+          "frames": 32,
+          "share": 3.8,
+          "first": 863,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG (priority tiles)": 100,
-            "sprites": 40.2
+            "sprites": 40.8
           },
           "holes": 0
         },
         {
           "title": "X-Men - Mojo World (USA)",
-          "frames": 32,
-          "share": 3.8,
-          "first": 872,
+          "frames": 31,
+          "share": 3.7,
+          "first": 871,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG (priority tiles)": 100,
-            "sprites": 18.6
+            "sprites": 18.9
           },
           "holes": 0
         },
@@ -3446,7 +3454,7 @@
           "title": "Yu Yu Hakusho II - Gekitou! Nanakyou no Tatakai (Japan)",
           "frames": 9,
           "share": 1,
-          "first": 2680,
+          "first": 2679,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -3458,15 +3466,15 @@
         },
         {
           "title": "Zool - Ninja of the 'Nth' Dimension (USA)",
-          "frames": 281,
-          "share": 33.7,
-          "first": 544,
+          "frames": 279,
+          "share": 33.5,
+          "first": 543,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 96.4,
-            "BG (priority tiles)": 99.1,
-            "sprites": 94.8
+            "BG": 96.5,
+            "BG (priority tiles)": 99.4,
+            "sprites": 94.9
           },
           "holes": 0
         },
@@ -3474,7 +3482,7 @@
           "title": "Zoop (USA)",
           "frames": 150,
           "share": 16.7,
-          "first": 2404,
+          "first": 2403,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -3493,7 +3501,7 @@
           "title": "Virtua Fighter Animation (USA, Europe)",
           "frames": 537,
           "share": 61.4,
-          "first": 1448,
+          "first": 1447,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -3508,28 +3516,37 @@
       "mode": "left column blanked",
       "games": [
         {
+          "title": "Addams Family, The (World)",
+          "frames": 2,
+          "share": 0.3,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
           "title": "Aladdin (USA, Europe, Brazil) (En)",
-          "frames": 821,
+          "frames": 820,
           "share": 100,
-          "first": 44,
+          "first": 43,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 95.3,
+            "BG": 95.4,
             "BG (priority tiles)": 96.9,
-            "sprites": 91.1
+            "sprites": 91
           },
           "holes": 0
         },
         {
           "title": "Alien 3 (USA, Europe)",
-          "frames": 895,
-          "share": 99.8,
-          "first": 12,
+          "frames": 896,
+          "share": 99.9,
+          "first": 11,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 93.4,
+            "BG": 93.5,
             "BG (priority tiles)": 98,
             "sprites": 99.6
           },
@@ -3537,9 +3554,9 @@
         },
         {
           "title": "Archer Maclean's Dropzone (Europe)",
-          "frames": 881,
+          "frames": 882,
           "share": 100,
-          "first": 8,
+          "first": 7,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -3551,29 +3568,29 @@
         },
         {
           "title": "Arena (USA, Europe)",
-          "frames": 797,
+          "frames": 799,
           "share": 100,
-          "first": 104,
+          "first": 103,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 92.4,
             "BG (priority tiles)": 95.6,
-            "sprites": 94.7
+            "sprites": 94.9
           },
           "holes": 0
         },
         {
           "title": "Asterix and the Great Rescue (USA, Brazil) (En)",
-          "frames": 857,
+          "frames": 855,
           "share": 100,
-          "first": 16,
+          "first": 15,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 97.7,
-            "BG (priority tiles)": 95.4,
-            "sprites": 71.6
+            "BG (priority tiles)": 95.3,
+            "sprites": 71.7
           },
           "holes": 0
         },
@@ -3581,7 +3598,7 @@
           "title": "Asterix and the Secret Mission (Europe) (En,Fr,De)",
           "frames": 270,
           "share": 31.3,
-          "first": 12,
+          "first": 11,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -3590,9 +3607,9 @@
         },
         {
           "title": "Baku Baku (USA)",
-          "frames": 847,
+          "frames": 853,
           "share": 100,
-          "first": 12,
+          "first": 15,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -3603,23 +3620,23 @@
         },
         {
           "title": "Batman Forever (World)",
-          "frames": 898,
+          "frames": 897,
           "share": 100,
-          "first": 0,
+          "first": 3,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 94.7,
-            "BG (priority tiles)": 99.6,
+            "BG (priority tiles)": 100,
             "sprites": 100
           },
           "holes": 0
         },
         {
           "title": "Battleship - The Classic Naval Combat Game (USA)",
-          "frames": 874,
+          "frames": 873,
           "share": 100,
-          "first": 12,
+          "first": 11,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -3630,23 +3647,23 @@
         },
         {
           "title": "Bram Stoker's Dracula (USA)",
-          "frames": 860,
+          "frames": 858,
           "share": 100,
-          "first": 16,
+          "first": 23,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 95.5,
-            "BG (priority tiles)": 99.1,
-            "sprites": 99.8
+            "BG (priority tiles)": 94,
+            "sprites": 99.9
           },
           "holes": 0
         },
         {
           "title": "Bust-A-Move (USA)",
-          "frames": 844,
+          "frames": 847,
           "share": 100,
-          "first": 92,
+          "first": 91,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -3660,16 +3677,16 @@
           "title": "Buster Fight (Japan) (En,Ja)",
           "frames": 1,
           "share": 0.1,
-          "first": 0,
+          "first": 3,
           "status": "ok",
           "check": "ok",
           "shown": {}
         },
         {
           "title": "Cheese Cat-Astrophe Starring Speedy Gonzales (USA, Europe, Brazil) (En,Fr,De,Es)",
-          "frames": 805,
+          "frames": 806,
           "share": 100,
-          "first": 76,
+          "first": 75,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -3683,7 +3700,7 @@
           "title": "Chuck Rock II - Son of Chuck (USA)",
           "frames": 898,
           "share": 100,
-          "first": 4,
+          "first": 3,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -3697,13 +3714,13 @@
           "title": "CJ Elephant Fugitive (USA, Europe)",
           "frames": 885,
           "share": 100,
-          "first": 8,
+          "first": 7,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 95.8,
-            "BG (priority tiles)": 95.9,
-            "sprites": 87.4
+            "BG": 96.2,
+            "BG (priority tiles)": 95.8,
+            "sprites": 85.5
           },
           "holes": 0
         },
@@ -3711,7 +3728,7 @@
           "title": "Cliffhanger (USA)",
           "frames": 779,
           "share": 100,
-          "first": 36,
+          "first": 35,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -3720,9 +3737,9 @@
         },
         {
           "title": "Cool Spot (USA)",
-          "frames": 888,
+          "frames": 887,
           "share": 100,
-          "first": 44,
+          "first": 47,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -3734,15 +3751,15 @@
         },
         {
           "title": "Cosmic Spacehead (USA, Europe)",
-          "frames": 782,
+          "frames": 780,
           "share": 100,
-          "first": 8,
+          "first": 11,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 100,
             "BG (priority tiles)": 96.5,
-            "sprites": 83.2
+            "sprites": 83.7
           },
           "holes": 0
         },
@@ -3750,7 +3767,7 @@
           "title": "Crayon Shin-chan - Taiketsu! Kantam Panic!! (Japan)",
           "frames": 838,
           "share": 100,
-          "first": 24,
+          "first": 23,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -3761,15 +3778,15 @@
         },
         {
           "title": "CutThroat Island (USA)",
-          "frames": 865,
+          "frames": 866,
           "share": 100,
-          "first": 24,
+          "first": 23,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 95.9,
             "BG (priority tiles)": 94.7,
-            "sprites": 99.3
+            "sprites": 99.4
           },
           "holes": 0
         },
@@ -3777,27 +3794,27 @@
           "title": "Daffy Duck in Hollywood (Europe, Brazil) (En,Fr,De,Es,It)",
           "frames": 898,
           "share": 100,
-          "first": 4,
+          "first": 3,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 94.7,
-            "BG (priority tiles)": 97.1,
-            "sprites": 93.1
+            "BG (priority tiles)": 97,
+            "sprites": 93.3
           },
           "holes": 0
         },
         {
           "title": "Deep Duck Trouble Starring Donald Duck (USA, Europe)",
-          "frames": 882,
+          "frames": 880,
           "share": 100,
-          "first": 8,
+          "first": 15,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 97.6,
             "BG (priority tiles)": 95.7,
-            "sprites": 75.7
+            "sprites": 75.8
           },
           "holes": 0
         },
@@ -3805,13 +3822,13 @@
           "title": "Defenders of Oasis (USA, Europe)",
           "frames": 897,
           "share": 100,
-          "first": 8,
+          "first": 7,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 96.3,
             "BG (priority tiles)": 95.7,
-            "sprites": 88.1
+            "sprites": 88
           },
           "holes": 0
         },
@@ -3819,7 +3836,7 @@
           "title": "Desert Speedtrap Starring Road Runner and Wile E. Coyote (USA, Brazil) (En)",
           "frames": 862,
           "share": 100,
-          "first": 20,
+          "first": 19,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -3833,7 +3850,7 @@
           "title": "Desert Strike - Return to the Gulf (USA)",
           "frames": 898,
           "share": 100,
-          "first": 4,
+          "first": 3,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -3844,9 +3861,9 @@
         },
         {
           "title": "Devilish (USA)",
-          "frames": 842,
+          "frames": 840,
           "share": 100,
-          "first": 48,
+          "first": 47,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -3857,9 +3874,9 @@
         },
         {
           "title": "Donald no Magical World (Japan) (En,Ja)",
-          "frames": 853,
+          "frames": 854,
           "share": 100,
-          "first": 124,
+          "first": 123,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -3871,9 +3888,9 @@
         },
         {
           "title": "Dragon - The Bruce Lee Story (USA)",
-          "frames": 899,
+          "frames": 898,
           "share": 100,
-          "first": 0,
+          "first": 3,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -3885,7 +3902,7 @@
           "title": "Dragon Crystal (USA, Europe)",
           "frames": 870,
           "share": 100,
-          "first": 8,
+          "first": 7,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -3897,15 +3914,15 @@
         },
         {
           "title": "Dynamite Headdy (USA, Europe)",
-          "frames": 864,
+          "frames": 865,
           "share": 100,
-          "first": 24,
+          "first": 23,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 95.5,
             "BG (priority tiles)": 100,
-            "sprites": 98.9
+            "sprites": 99.1
           },
           "holes": 0
         },
@@ -3913,13 +3930,13 @@
           "title": "Ernie Els Golf (Europe) (En,Fr,De,Es,It)",
           "frames": 70,
           "share": 7.9,
-          "first": 8,
+          "first": 7,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 100,
             "BG (priority tiles)": 96.5,
-            "sprites": 2
+            "sprites": 1.9
           },
           "holes": 0
         },
@@ -3927,7 +3944,7 @@
           "title": "F1 (USA, Europe)",
           "frames": 898,
           "share": 100,
-          "first": 4,
+          "first": 3,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -3940,7 +3957,7 @@
           "title": "FIFA International Soccer (USA, Europe)",
           "frames": 898,
           "share": 100,
-          "first": 4,
+          "first": 3,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -3950,10 +3967,19 @@
           "holes": 0
         },
         {
+          "title": "FIFA Soccer 96 (USA, Europe) (En,Fr,De,Es)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
           "title": "From TV Animation Slam Dunk - Shouri e no Starting 5 (Japan)",
           "frames": 204,
           "share": 23.7,
-          "first": 28,
+          "first": 27,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -3964,9 +3990,9 @@
         },
         {
           "title": "Gamble Panic (Japan)",
-          "frames": 877,
+          "frames": 878,
           "share": 100,
-          "first": 32,
+          "first": 31,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -3979,7 +4005,7 @@
           "title": "Gear Works (USA)",
           "frames": 898,
           "share": 100,
-          "first": 4,
+          "first": 3,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -3992,7 +4018,7 @@
           "title": "George Foreman's KO Boxing (USA, Europe)",
           "frames": 336,
           "share": 38.5,
-          "first": 2252,
+          "first": 2251,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4003,22 +4029,22 @@
         },
         {
           "title": "Global Gladiators (Europe)",
-          "frames": 888,
+          "frames": 887,
           "share": 100,
-          "first": 44,
+          "first": 47,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 93.7,
+            "BG": 93.6,
             "sprites": 100
           },
           "holes": 0
         },
         {
           "title": "Honoo no Toukyuuji - Dodge Danpei (Japan)",
-          "frames": 833,
+          "frames": 834,
           "share": 100,
-          "first": 136,
+          "first": 135,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4030,9 +4056,9 @@
         },
         {
           "title": "Hook (USA)",
-          "frames": 833,
+          "frames": 831,
           "share": 100,
-          "first": 40,
+          "first": 39,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4044,15 +4070,15 @@
         },
         {
           "title": "Hurricanes (Europe)",
-          "frames": 440,
+          "frames": 441,
           "share": 58.6,
-          "first": 164,
+          "first": 163,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 96.1,
             "BG (priority tiles)": 100,
-            "sprites": 72.5
+            "sprites": 72.6
           },
           "holes": 0
         },
@@ -4060,11 +4086,11 @@
           "title": "Incredible Hulk, The (USA, Europe)",
           "frames": 895,
           "share": 99.8,
-          "first": 8,
+          "first": 7,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 94.2,
+            "BG": 94.1,
             "BG (priority tiles)": 100,
             "sprites": 100
           },
@@ -4074,26 +4100,26 @@
           "title": "Indiana Jones and the Last Crusade (USA, Europe, Brazil) (En)",
           "frames": 898,
           "share": 100,
-          "first": 4,
+          "first": 3,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 94.5,
-            "BG (priority tiles)": 99.8,
+            "BG (priority tiles)": 99.6,
             "sprites": 100
           },
           "holes": 0
         },
         {
           "title": "Itchy & Scratchy Game, The (USA, Europe)",
-          "frames": 890,
+          "frames": 885,
           "share": 100,
-          "first": 12,
+          "first": 11,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 100,
-            "sprites": 99.3
+            "sprites": 98.9
           },
           "holes": 0
         },
@@ -4101,7 +4127,7 @@
           "title": "J.League GG Pro-Striker '94 (Japan)",
           "frames": 888,
           "share": 100,
-          "first": 44,
+          "first": 43,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4112,9 +4138,9 @@
         },
         {
           "title": "James Bond 007 - The Duel (Europe)",
-          "frames": 899,
+          "frames": 898,
           "share": 100,
-          "first": 0,
+          "first": 3,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4128,13 +4154,13 @@
           "title": "James Pond 3 - Operation Starfi5h (Europe)",
           "frames": 891,
           "share": 100,
-          "first": 4,
+          "first": 3,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 96.1,
             "BG (priority tiles)": 99.2,
-            "sprites": 84.3
+            "sprites": 84.5
           },
           "holes": 0
         },
@@ -4142,12 +4168,12 @@
           "title": "James Pond II - Codename RoboCod (USA)",
           "frames": 898,
           "share": 100,
-          "first": 4,
+          "first": 3,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 94.7,
-            "BG (priority tiles)": 92.5,
+            "BG (priority tiles)": 92.4,
             "sprites": 100
           },
           "holes": 0
@@ -4156,7 +4182,7 @@
           "title": "Journey from Darkness - Strider Returns (USA, Europe)",
           "frames": 898,
           "share": 100,
-          "first": 4,
+          "first": 3,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4168,28 +4194,28 @@
         },
         {
           "title": "Jungle Book, The (USA)",
-          "frames": 841,
+          "frames": 839,
           "share": 100,
-          "first": 16,
+          "first": 27,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 93.6,
-            "BG (priority tiles)": 99.8,
+            "BG (priority tiles)": 99.6,
             "sprites": 91
           },
           "holes": 0
         },
         {
           "title": "Kaitou Saint Tail (Japan)",
-          "frames": 845,
+          "frames": 844,
           "share": 100,
-          "first": 24,
+          "first": 27,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 96.8,
-            "sprites": 99
+            "sprites": 98.9
           },
           "holes": 0
         },
@@ -4197,7 +4223,7 @@
           "title": "Kawasaki Superbike Challenge (USA)",
           "frames": 898,
           "share": 100,
-          "first": 4,
+          "first": 3,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4210,7 +4236,7 @@
           "title": "Krusty's Fun House (USA, Europe)",
           "frames": 294,
           "share": 32.8,
-          "first": 2420,
+          "first": 2419,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4221,9 +4247,9 @@
         },
         {
           "title": "Land of Illusion Starring Mickey Mouse (USA, Europe, Brazil) (En)",
-          "frames": 857,
+          "frames": 856,
           "share": 100,
-          "first": 28,
+          "first": 27,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4236,7 +4262,7 @@
           "title": "Last Action Hero (USA)",
           "frames": 825,
           "share": 100,
-          "first": 36,
+          "first": 39,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4247,9 +4273,9 @@
         },
         {
           "title": "Lemmings (World)",
-          "frames": 868,
+          "frames": 866,
           "share": 100,
-          "first": 16,
+          "first": 15,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4260,9 +4286,9 @@
         },
         {
           "title": "Lion King, The (USA)",
-          "frames": 802,
+          "frames": 801,
           "share": 100,
-          "first": 44,
+          "first": 47,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4273,9 +4299,9 @@
         },
         {
           "title": "Lucky Dime Caper Starring Donald Duck, The (USA, Europe, Brazil) (En)",
-          "frames": 877,
+          "frames": 878,
           "share": 100,
-          "first": 24,
+          "first": 23,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4286,9 +4312,9 @@
         },
         {
           "title": "Madden 96 (USA, Europe)",
-          "frames": 898,
+          "frames": 897,
           "share": 100,
-          "first": 4,
+          "first": 7,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4299,9 +4325,9 @@
         },
         {
           "title": "Madden NFL 95 (USA)",
-          "frames": 898,
+          "frames": 897,
           "share": 100,
-          "first": 4,
+          "first": 7,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4312,23 +4338,23 @@
         },
         {
           "title": "Man Overboard! (Europe)",
-          "frames": 846,
+          "frames": 849,
           "share": 100,
-          "first": 8,
+          "first": 7,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 96.3,
             "BG (priority tiles)": 94.3,
-            "sprites": 87.7
+            "sprites": 87.5
           },
           "holes": 0
         },
         {
           "title": "Micro Machines (USA, Europe)",
-          "frames": 873,
+          "frames": 872,
           "share": 100,
-          "first": 12,
+          "first": 15,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4340,15 +4366,15 @@
         },
         {
           "title": "Micro Machines 2 - Turbo Tournament (Europe)",
-          "frames": 821,
+          "frames": 822,
           "share": 100,
-          "first": 28,
+          "first": 27,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 94.4,
             "BG (priority tiles)": 96.5,
-            "sprites": 95.1
+            "sprites": 95
           },
           "holes": 0
         },
@@ -4356,7 +4382,7 @@
           "title": "Mighty Morphin Power Rangers (USA, Europe)",
           "frames": 1,
           "share": 0.1,
-          "first": 0,
+          "first": 3,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -4365,7 +4391,7 @@
           "title": "Mortal Kombat (USA, Europe)",
           "frames": 884,
           "share": 98.6,
-          "first": 16,
+          "first": 15,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4377,9 +4403,9 @@
         },
         {
           "title": "Mortal Kombat 3 (Europe)",
-          "frames": 838,
+          "frames": 839,
           "share": 100,
-          "first": 16,
+          "first": 19,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4391,9 +4417,9 @@
         },
         {
           "title": "Mortal Kombat II (World)",
-          "frames": 884,
-          "share": 98.6,
-          "first": 16,
+          "frames": 881,
+          "share": 98.2,
+          "first": 19,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4407,7 +4433,7 @@
           "title": "Paperboy (USA, Europe)",
           "frames": 703,
           "share": 78.8,
-          "first": 640,
+          "first": 639,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4420,7 +4446,7 @@
           "title": "Paperboy 2 (USA)",
           "frames": 2,
           "share": 0.2,
-          "first": 0,
+          "first": 3,
           "status": "ok",
           "check": "ok",
           "shown": {}
@@ -4429,7 +4455,7 @@
           "title": "Pete Sampras Tennis (USA, Europe)",
           "frames": 860,
           "share": 100,
-          "first": 8,
+          "first": 7,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4441,9 +4467,9 @@
         },
         {
           "title": "Poker Face Paul's Blackjack (USA)",
-          "frames": 759,
+          "frames": 760,
           "share": 100,
-          "first": 64,
+          "first": 63,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4454,9 +4480,9 @@
         },
         {
           "title": "Poker Face Paul's Solitaire (USA)",
-          "frames": 757,
+          "frames": 756,
           "share": 100,
-          "first": 72,
+          "first": 75,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4467,13 +4493,13 @@
         },
         {
           "title": "Primal Rage (USA, Europe)",
-          "frames": 884,
+          "frames": 886,
           "share": 100,
-          "first": 12,
+          "first": 3,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 97.1,
+            "BG": 97.3,
             "BG (priority tiles)": 100,
             "sprites": 100
           },
@@ -4481,9 +4507,9 @@
         },
         {
           "title": "Pro Yakyuu '91, The (Japan)",
-          "frames": 544,
-          "share": 68,
-          "first": 36,
+          "frames": 547,
+          "share": 68.1,
+          "first": 35,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4496,7 +4522,7 @@
           "title": "Psychic World (USA, Europe, Brazil) (En) (Rev 1)",
           "frames": 552,
           "share": 62.7,
-          "first": 1388,
+          "first": 1387,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4510,7 +4536,7 @@
           "title": "Revenge of Drancon (USA, Brazil) (En)",
           "frames": 862,
           "share": 100,
-          "first": 64,
+          "first": 63,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4521,15 +4547,15 @@
         },
         {
           "title": "Rise of the Robots (USA, Europe)",
-          "frames": 894,
+          "frames": 893,
           "share": 100,
-          "first": 20,
+          "first": 23,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 96.7,
+            "BG": 96.8,
             "BG (priority tiles)": 100,
-            "sprites": 9.2
+            "sprites": 9.3
           },
           "holes": 0
         },
@@ -4537,7 +4563,7 @@
           "title": "Road Rash (USA)",
           "frames": 895,
           "share": 100,
-          "first": 16,
+          "first": 15,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4549,13 +4575,13 @@
         },
         {
           "title": "RoboCop 3 (World)",
-          "frames": 860,
+          "frames": 859,
           "share": 100,
-          "first": 16,
+          "first": 19,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 94.7,
+            "BG": 94.6,
             "BG (priority tiles)": 98.8,
             "sprites": 94.1
           },
@@ -4565,34 +4591,35 @@
           "title": "RoboCop versus The Terminator (USA, Europe)",
           "frames": 897,
           "share": 100,
-          "first": 8,
+          "first": 7,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 97,
-            "BG (priority tiles)": 94.7,
-            "sprites": 100
+            "BG (priority tiles)": 94.3,
+            "sprites": 99.9
           },
           "holes": 0
         },
         {
           "title": "Samurai Shodown (USA)",
           "frames": 613,
-          "share": 71.8,
-          "first": 100,
+          "share": 71.9,
+          "first": 91,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 96.9,
+            "BG (priority tiles)": 100,
             "sprites": 100
           },
           "holes": 0
         },
         {
           "title": "Sensible Soccer - European Champions (Europe)",
-          "frames": 855,
+          "frames": 853,
           "share": 100,
-          "first": 24,
+          "first": 23,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4603,12 +4630,12 @@
           "title": "Shaq Fu (USA)",
           "frames": 895,
           "share": 100,
-          "first": 16,
+          "first": 15,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 98.4,
-            "sprites": 100
+            "sprites": 99.9
           },
           "holes": 0
         },
@@ -4616,7 +4643,7 @@
           "title": "Shinobi (World) (Rev A)",
           "frames": 889,
           "share": 100,
-          "first": 12,
+          "first": 11,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4628,37 +4655,37 @@
         },
         {
           "title": "Simpsons, The - Bart vs. the Space Mutants (USA, Europe)",
-          "frames": 762,
+          "frames": 759,
           "share": 100,
-          "first": 156,
+          "first": 155,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 96,
             "BG (priority tiles)": 100,
-            "sprites": 97.5
+            "sprites": 97.4
           },
           "holes": 0
         },
         {
           "title": "Simpsons, The - Bart vs. the World (World)",
-          "frames": 618,
+          "frames": 619,
           "share": 100,
-          "first": 76,
+          "first": 75,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 98.8,
             "BG (priority tiles)": 100,
-            "sprites": 82.7
+            "sprites": 82.8
           },
           "holes": 0
         },
         {
           "title": "Simpsons, The - Bartman Meets Radioactive Man (USA)",
-          "frames": 858,
+          "frames": 862,
           "share": 100,
-          "first": 16,
+          "first": 15,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4669,9 +4696,9 @@
         },
         {
           "title": "Smurfs, The (Europe) (En,Fr,De,Es)",
-          "frames": 825,
+          "frames": 823,
           "share": 100,
-          "first": 64,
+          "first": 67,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4684,7 +4711,7 @@
           "title": "Sonic Drift (Japan) (En)",
           "frames": 796,
           "share": 100,
-          "first": 60,
+          "first": 59,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4695,9 +4722,9 @@
         },
         {
           "title": "Sonic Drift 2 (World)",
-          "frames": 785,
+          "frames": 787,
           "share": 100,
-          "first": 60,
+          "first": 59,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4708,9 +4735,9 @@
         },
         {
           "title": "Sonic The Hedgehog (Japan, USA) (En)",
-          "frames": 867,
+          "frames": 864,
           "share": 100,
-          "first": 24,
+          "first": 23,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4722,9 +4749,9 @@
         },
         {
           "title": "Sonic The Hedgehog 2 (World)",
-          "frames": 895,
+          "frames": 894,
           "share": 100,
-          "first": 8,
+          "first": 15,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4736,9 +4763,9 @@
         },
         {
           "title": "Spider-Man - Return of the Sinister Six (USA, Europe)",
-          "frames": 853,
+          "frames": 852,
           "share": 100,
-          "first": 40,
+          "first": 39,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4749,15 +4776,15 @@
         },
         {
           "title": "Spider-Man - X-Men - Arcade's Revenge (USA)",
-          "frames": 787,
+          "frames": 789,
           "share": 100,
-          "first": 144,
+          "first": 143,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 96.6,
             "BG (priority tiles)": 100,
-            "sprites": 100
+            "sprites": 99.9
           },
           "holes": 0
         },
@@ -4765,21 +4792,21 @@
           "title": "Star Wars (USA, Europe)",
           "frames": 121,
           "share": 13.5,
-          "first": 1020,
+          "first": 1019,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 95.8,
-            "BG (priority tiles)": 97.7,
+            "BG (priority tiles)": 97.8,
             "sprites": 100
           },
           "holes": 0
         },
         {
           "title": "Striker (Europe) (En,Fr,De,Es,It)",
-          "frames": 828,
+          "frames": 830,
           "share": 100,
-          "first": 16,
+          "first": 15,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4791,28 +4818,28 @@
         },
         {
           "title": "Super Monaco GP (USA, Europe, Brazil) (En)",
-          "frames": 838,
+          "frames": 837,
           "share": 100,
-          "first": 44,
+          "first": 43,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 97.2,
-            "sprites": 95.6
+            "sprites": 95.7
           },
           "holes": 0
         },
         {
           "title": "Super Smash T.V. (World)",
-          "frames": 813,
+          "frames": 812,
           "share": 100,
-          "first": 188,
+          "first": 187,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 98.7,
             "BG (priority tiles)": 100,
-            "sprites": 94
+            "sprites": 93.9
           },
           "holes": 0
         },
@@ -4820,21 +4847,21 @@
           "title": "Super Space Invaders (USA, Europe)",
           "frames": 898,
           "share": 100,
-          "first": 4,
+          "first": 3,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 93.6,
+            "BG": 93.8,
             "BG (priority tiles)": 94.4,
-            "sprites": 98.8
+            "sprites": 99
           },
           "holes": 0
         },
         {
           "title": "T2 - The Arcade Game (USA, Europe)",
-          "frames": 888,
+          "frames": 887,
           "share": 100,
-          "first": 44,
+          "first": 47,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4846,9 +4873,9 @@
         },
         {
           "title": "Taisen Mahjong HaoPai (Japan)",
-          "frames": 854,
+          "frames": 856,
           "share": 100,
-          "first": 20,
+          "first": 19,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4860,29 +4887,29 @@
         },
         {
           "title": "Taisen Mahjong HaoPai 2 (Japan)",
-          "frames": 865,
+          "frames": 864,
           "share": 100,
-          "first": 20,
+          "first": 19,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 97.2,
             "BG (priority tiles)": 100,
-            "sprites": 98.9
+            "sprites": 99
           },
           "holes": 0
         },
         {
           "title": "Tama & Friends - 3 Choume Kouen Tamalympic (Japan)",
-          "frames": 895,
+          "frames": 893,
           "share": 100,
-          "first": 12,
+          "first": 11,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 93,
             "BG (priority tiles)": 100,
-            "sprites": 99.2
+            "sprites": 99.3
           },
           "holes": 0
         },
@@ -4890,7 +4917,7 @@
           "title": "Tengen World Cup Soccer (USA, Europe)",
           "frames": 885,
           "share": 100,
-          "first": 44,
+          "first": 43,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4901,9 +4928,9 @@
         },
         {
           "title": "Terminator 2 - Judgment Day (World)",
-          "frames": 792,
+          "frames": 793,
           "share": 100,
-          "first": 24,
+          "first": 23,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4914,9 +4941,9 @@
         },
         {
           "title": "Terminator, The (USA, Europe)",
-          "frames": 839,
+          "frames": 840,
           "share": 100,
-          "first": 104,
+          "first": 103,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4928,9 +4955,9 @@
         },
         {
           "title": "Tesserae (USA)",
-          "frames": 886,
+          "frames": 884,
           "share": 100,
-          "first": 20,
+          "first": 23,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4941,9 +4968,9 @@
         },
         {
           "title": "Ultimate Soccer (Japan, Europe, Brazil) (En,Fr,De,Es,It)",
-          "frames": 796,
+          "frames": 793,
           "share": 100,
-          "first": 0,
+          "first": 15,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4956,35 +4983,35 @@
           "title": "Vampire - Master of Darkness (USA)",
           "frames": 846,
           "share": 100,
-          "first": 20,
+          "first": 19,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 97.5,
-            "BG (priority tiles)": 97,
-            "sprites": 93.3
+            "BG (priority tiles)": 97.1,
+            "sprites": 93.2
           },
           "holes": 0
         },
         {
           "title": "VR Troopers (USA, Europe, Brazil) (En)",
-          "frames": 821,
+          "frames": 819,
           "share": 100,
-          "first": 40,
+          "first": 39,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 92.4,
-            "BG (priority tiles)": 99,
+            "BG (priority tiles)": 98.9,
             "sprites": 99.7
           },
           "holes": 0
         },
         {
           "title": "Wagyan Land (Japan)",
-          "frames": 874,
+          "frames": 876,
           "share": 100,
-          "first": 28,
+          "first": 7,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -4995,24 +5022,15 @@
           "holes": 0
         },
         {
-          "title": "Wimbledon (World)",
-          "frames": 1,
-          "share": 0.1,
-          "first": 0,
-          "status": "ok",
-          "check": "ok",
-          "shown": {}
-        },
-        {
           "title": "Winter Olympics (USA, Europe) (En,Fr,De,Es,It,Pt,Sv,No)",
           "frames": 898,
           "share": 100,
-          "first": 4,
+          "first": 3,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 97.7,
-            "sprites": 92.3
+            "sprites": 92.8
           },
           "holes": 0
         },
@@ -5020,7 +5038,7 @@
           "title": "Wizard Pinball (Europe)",
           "frames": 898,
           "share": 100,
-          "first": 4,
+          "first": 3,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -5032,9 +5050,9 @@
         },
         {
           "title": "Wolfchild (Europe)",
-          "frames": 888,
+          "frames": 887,
           "share": 100,
-          "first": 4,
+          "first": 7,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -5046,9 +5064,9 @@
         },
         {
           "title": "World Class Leaderboard (USA, Europe)",
-          "frames": 456,
-          "share": 50.8,
-          "first": 4,
+          "frames": 457,
+          "share": 50.9,
+          "first": 3,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -5058,9 +5076,9 @@
         },
         {
           "title": "Yu Yu Hakusho - Horobishimono no Gyakushuu (Japan)",
-          "frames": 875,
+          "frames": 876,
           "share": 100,
-          "first": 32,
+          "first": 31,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -5073,7 +5091,7 @@
           "title": "Yu Yu Hakusho II - Gekitou! Nanakyou no Tatakai (Japan)",
           "frames": 881,
           "share": 100,
-          "first": 16,
+          "first": 15,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -5087,12 +5105,12 @@
           "title": "Zool - Ninja of the 'Nth' Dimension (USA)",
           "frames": 834,
           "share": 100,
-          "first": 24,
+          "first": 7,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 96.7,
-            "BG (priority tiles)": 97.9,
+            "BG (priority tiles)": 98.1,
             "sprites": 97.6
           },
           "holes": 0
@@ -5104,9 +5122,9 @@
       "games": [
         {
           "title": "Fray - Shugyou Hen (Japan)",
-          "frames": 65,
-          "share": 7.7,
-          "first": 16,
+          "frames": 64,
+          "share": 7.6,
+          "first": 19,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -5120,7 +5138,7 @@
           "title": "Griffin (Japan)",
           "frames": 885,
           "share": 100,
-          "first": 56,
+          "first": 55,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -5132,15 +5150,15 @@
         },
         {
           "title": "Simpsons, The - Bart vs. the Space Mutants (USA, Europe)",
-          "frames": 762,
+          "frames": 759,
           "share": 100,
-          "first": 156,
+          "first": 155,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 96,
             "BG (priority tiles)": 100,
-            "sprites": 97.5
+            "sprites": 97.4
           },
           "holes": 0
         }
@@ -5153,7 +5171,7 @@
           "title": "Foreman for Real (Japan, USA) (En)",
           "frames": 854,
           "share": 100,
-          "first": 132,
+          "first": 131,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -5165,9 +5183,9 @@
         },
         {
           "title": "Fray - Shugyou Hen (Japan)",
-          "frames": 65,
-          "share": 7.7,
-          "first": 16,
+          "frames": 64,
+          "share": 7.6,
+          "first": 19,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -5179,15 +5197,15 @@
         },
         {
           "title": "Hurricanes (Europe)",
-          "frames": 751,
+          "frames": 753,
           "share": 100,
-          "first": 164,
+          "first": 163,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 96.4,
             "BG (priority tiles)": 100,
-            "sprites": 95.5
+            "sprites": 95.4
           },
           "holes": 0
         },
@@ -5195,7 +5213,7 @@
           "title": "Side Pocket (USA)",
           "frames": 867,
           "share": 100,
-          "first": 36,
+          "first": 35,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -5206,9 +5224,9 @@
         },
         {
           "title": "Terminator 2 - Judgment Day (World)",
-          "frames": 792,
+          "frames": 793,
           "share": 100,
-          "first": 24,
+          "first": 23,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -5219,9 +5237,9 @@
         },
         {
           "title": "Ultimate Soccer (Japan, Europe, Brazil) (En,Fr,De,Es,It)",
-          "frames": 796,
+          "frames": 793,
           "share": 100,
-          "first": 0,
+          "first": 15,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -5234,7 +5252,7 @@
           "title": "World Cup USA 94 (USA, Europe, Brazil) (En,Fr,De,Es,It,Nl,Pt,Sv)",
           "frames": 898,
           "share": 100,
-          "first": 4,
+          "first": 3,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -5251,12 +5269,12 @@
         {
           "title": "Aladdin (USA, Europe, Brazil) (En)",
           "frames": 696,
-          "share": 84.8,
-          "first": 44,
+          "share": 84.9,
+          "first": 43,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 95.3,
+            "BG": 95.4,
             "BG (priority tiles)": 96.9,
             "sprites": 99.9
           },
@@ -5266,7 +5284,7 @@
           "title": "Asterix and the Secret Mission (Europe) (En,Fr,De)",
           "frames": 270,
           "share": 31.3,
-          "first": 12,
+          "first": 11,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -5275,9 +5293,9 @@
         },
         {
           "title": "Baku Baku (USA)",
-          "frames": 847,
+          "frames": 853,
           "share": 100,
-          "first": 12,
+          "first": 15,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -5290,7 +5308,7 @@
           "title": "Crayon Shin-chan - Taiketsu! Kantam Panic!! (Japan)",
           "frames": 838,
           "share": 100,
-          "first": 24,
+          "first": 23,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -5301,15 +5319,15 @@
         },
         {
           "title": "Dynamite Headdy (USA, Europe)",
-          "frames": 864,
+          "frames": 865,
           "share": 100,
-          "first": 24,
+          "first": 23,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 95.5,
             "BG (priority tiles)": 100,
-            "sprites": 98.9
+            "sprites": 99.1
           },
           "holes": 0
         },
@@ -5317,7 +5335,7 @@
           "title": "Honoo no Toukyuuji - Dodge Danpei (Japan)",
           "frames": 4,
           "share": 0.5,
-          "first": 648,
+          "first": 651,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -5326,14 +5344,14 @@
         },
         {
           "title": "Kaitou Saint Tail (Japan)",
-          "frames": 845,
+          "frames": 844,
           "share": 100,
-          "first": 24,
+          "first": 27,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 96.8,
-            "sprites": 99
+            "sprites": 98.9
           },
           "holes": 0
         },
@@ -5341,7 +5359,7 @@
           "title": "Sonic Drift (Japan) (En)",
           "frames": 796,
           "share": 100,
-          "first": 60,
+          "first": 59,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -5352,9 +5370,9 @@
         },
         {
           "title": "Sonic Drift 2 (World)",
-          "frames": 785,
+          "frames": 787,
           "share": 100,
-          "first": 60,
+          "first": 59,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -5367,7 +5385,7 @@
           "title": "Super Monaco GP (USA, Europe, Brazil) (En)",
           "frames": 132,
           "share": 15.8,
-          "first": 3068,
+          "first": 3067,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -5378,9 +5396,9 @@
         },
         {
           "title": "Yu Yu Hakusho - Horobishimono no Gyakushuu (Japan)",
-          "frames": 875,
+          "frames": 876,
           "share": 100,
-          "first": 32,
+          "first": 31,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -5393,7 +5411,7 @@
           "title": "Yu Yu Hakusho II - Gekitou! Nanakyou no Tatakai (Japan)",
           "frames": 881,
           "share": 100,
-          "first": 16,
+          "first": 15,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -5412,7 +5430,7 @@
           "title": "Doraemon - Waku Waku Pocket Paradise (Japan)",
           "frames": 201,
           "share": 25,
-          "first": 912,
+          "first": 911,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -5424,8 +5442,8 @@
         {
           "title": "Earthworm Jim (USA)",
           "frames": 503,
-          "share": 60.3,
-          "first": 1584,
+          "share": 60.2,
+          "first": 1583,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -5438,7 +5456,7 @@
           "title": "Tarzan - Lord of the Jungle (Europe)",
           "frames": 562,
           "share": 63.4,
-          "first": 1348,
+          "first": 1347,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -5451,40 +5469,40 @@
           "title": "VR Troopers (USA, Europe, Brazil) (En)",
           "frames": 38,
           "share": 4.6,
-          "first": 2504,
+          "first": 2503,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 85.8,
+            "BG": 85.9,
             "BG (priority tiles)": 99.4,
-            "sprites": 99.9
+            "sprites": 99.8
           },
           "holes": 0
         },
         {
           "title": "X-Men (USA)",
-          "frames": 120,
-          "share": 13.7,
-          "first": 768,
+          "frames": 119,
+          "share": 13.6,
+          "first": 771,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG (priority tiles)": 100,
-            "sprites": 47.8
+            "sprites": 47.7
           },
           "holes": 0
         },
         {
           "title": "X-Men - Gamemaster's Legacy (USA, Europe)",
-          "frames": 97,
-          "share": 11.6,
-          "first": 860,
+          "frames": 96,
+          "share": 11.5,
+          "first": 863,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 85.6,
             "BG (priority tiles)": 100,
-            "sprites": 82.6
+            "sprites": 82.5
           },
           "holes": 0
         },
@@ -5492,13 +5510,13 @@
           "title": "X-Men - Mojo World (USA)",
           "frames": 94,
           "share": 11.3,
-          "first": 872,
+          "first": 871,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 96.4,
             "BG (priority tiles)": 100,
-            "sprites": 75.2
+            "sprites": 75.6
           },
           "holes": 0
         }

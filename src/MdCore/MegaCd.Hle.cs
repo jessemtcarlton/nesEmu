@@ -21,12 +21,15 @@ public sealed partial class MegaCd
     const int SubEntry = 0x1000, SubLevel2 = 0x1020, SubCdbios = 0x1040, SubBuram = 0x1044, SubCdboot = 0x1048, SubWaitV = 0x104C,
         SubSetJmp = 0x1050, SubRts = 0x1054, SubRte = 0x1056;
     const int StatusTable = 0x5E80, UserMode = 0x5EA6;
+    /// <summary>Sub-CPU clocks a CDBSTAT call takes (measured from a game's polling rate under Sega's BIOS; other _CDBIOS calls take
+    /// 200).</summary>
+    const int CdbstatClocks = 1050;
     const int SpBase = 0x6000;
     /// <summary>Where the IP starts on the disc (after the 200h-byte system header).</summary>
     const int IpStart = 0x200;
 
     // the main CPU's ROM layout
-    const int MainBoot = 0x200, MainRte = 0x300, MainVint = 0x310;
+    const int MainBoot = 0x200, MainRte = 0x300, MainVint = 0x310, MainNoBackupRam = 0x1500;
     const uint MainJumpTable = 0xFFFD00;
 
     // boot
@@ -70,15 +73,241 @@ public sealed partial class MegaCd
         // Boot ROM routines games' IPs call by address (a jump table of BRA.Ws from 340h), done as Sega's BIOS was seen to do
         // them run as a black box (NesTest scdromcall; docs/cleanroom/SEGACD.md, "Boot ROM routines")
         // the entries not known yet: a line-A opcode BeamRacer's debug hook sees (scdprobe lists them), then RTS
-        for (int e = 0x340; e < 0x400; e += 4) { W(e, 0xA0FE); W(e + 2, 0x4E75); }
+        // (280h-2FFh too: Dune calls 2A0h; 300h-33Fh hold the built-in BIOS's own RTE, 308h and vertical interrupt)
+        for (int e = 0x280; e < 0x400; e += 4) if (e is < 0x300 or >= 0x340) { W(e, 0xA0FE); W(e + 2, 0x4E75); }
+        var used = new List<(int From, int To)>();
         void Routine(int entry, int at, params ushort[] code)
         {
+            int end = at + code.Length * 2;
+            if (used.Exists(u => at < u.To && end > u.From))
+                throw new InvalidOperationException($"boot ROM routine {entry:X}h at {at:X}h overlaps another");
+            used.Add((at, end));
             W(entry, 0x6000); W(entry + 2, at - (entry + 2));
             for (int i = 0; i < code.Length; i++) W(at + i * 2, code[i]);
         }
         Routine(0x340, 0x1000, 0x7000, 0x4DF8, 0xFDDE, 0x3CC0, 0x3CC0, 0x3CC0, 0x3CC0, 0x3CC0, 0x3CC0, 0x3CC0, 0x3CC0, 0x3CC0, 0x4E75);
         Routine(0x35C, 0x1080, 0x31C0, 0xFDE4, 0x31C1, 0xFDE6, 0x4E75);
         Routine(0x368, 0x10C0, 0x21C9, 0xFD08, 0x4E75);
+        // 344h, a game's vertical interrupt calls it each frame (Final Fight CD, Lords of Thunder): main flag bit 0; when the sub
+        // CPU's flag has bit 0, both flags to FFFDDEh, the command words from FFFDE0h to A12010h (each cleared after), the
+        // status words from A12020h to FFFDF0h; then the sub CPU's level 2 and main flag bit 1. A4-A6 and D0 left as seen.
+        Routine(0x344, 0x1100,
+            0x08F9, 0x0000, 0x00A1, 0x200E, // bset #0,$A1200E
+            0x4DF8, 0xFDDE,                 // lea $FFFDDE,a6
+            0x4BF9, 0x00A1, 0x2001,         // lea $A12001,a5
+            0x0839, 0x0000, 0x00A1, 0x200F, // btst #0,$A1200F
+            0x671E,                         // beq.s the interrupt
+            0x3CF9, 0x00A1, 0x200E,         // move.w $A1200E,(a6)+
+            0x49F9, 0x00A1, 0x2010,         // lea $A12010,a4
+            0x7007, 0x38D6, 0x425E, 0x51C8, 0xFFFA, // moveq #7,d0; move.w (a6),(a4)+; clr.w (a6)+; dbra
+            0x7007, 0x3CDC, 0x51C8, 0xFFFC, // moveq #7,d0; move.w (a4)+,(a6)+; dbra
+            0x08ED, 0x0000, 0xFFFF,         // bset #0,-1(a5): the sub CPU's level 2
+            0x08F9, 0x0001, 0x00A1, 0x200E, // bset #1,$A1200E
+            0x4E75);
+        // 360h: only the sub CPU's level 2 (Vay, Eye of the Beholder call it from their vertical interrupt)
+        Routine(0x360, 0x1180, 0x08F9, 0x0000, 0x00A1, 0x2000, 0x4E75);
+        // 308h waits for the next vertical blank: Panic! calls it from its main loop and Sega's BIOS returned a frame later (seen
+        // with scdprobe --romdiff 308); the wait reads the V counter until line 224 (E0h), so it needs no interrupt handler of the
+        // BIOS's own and still ends with the display off (the VB flag reads 1 all the time then)
+        Routine(0x308, 0x1200, 0x0C39, 0x00E0, 0x00C0, 0x0008, 0x66F6, 0x4E75);
+        // 2D8h and 2DCh turn the display on and off: bit 6 of VDP register 1 in its copy at FFFDB7h, then the register written;
+        // 358h puts D0 and D1 into the command words at FFFDECh and FFFDEEh (as 35Ch does at FFFDE4h): Panic! (scdprobe --romdiff)
+        Routine(0x2D8, 0x1240, 0x08F8, 0x0006, 0xFDB7, 0x3F00, 0x303C, 0x8100, 0x1038, 0xFDB7, 0x33C0, 0x00C0, 0x0004, 0x301F, 0x4E75);
+        Routine(0x2DC, 0x1280, 0x08B8, 0x0006, 0xFDB7, 0x3F00, 0x303C, 0x8100, 0x1038, 0xFDB7, 0x33C0, 0x00C0, 0x0004, 0x301F, 0x4E75);
+        Routine(0x358, 0x12C0, 0x31C0, 0xFDEC, 0x31C1, 0xFDEE, 0x4E75);
+        // 350h: D0 and D1 into the command words at FFFDE0h and FFFDE2h (Final Fight CD)
+        Routine(0x350, 0x12E0, 0x31C0, 0xFDE0, 0x31C1, 0xFDE2, 0x4E75);
+        // 298h, called from games' vertical interrupts (Lords of Thunder, Keio Flying Squadron): both pads read into FFFE20h-
+        // FFFE23h, for each the buttons held and those newly pressed (Start A C B Right Left Down Up, 1 = pressed); A5 ends at
+        // FFFE24h and A6 at A10005h, D6 and D7 0, as seen
+        Routine(0x298, 0x1300,
+            0x4BF8, 0xFE20,                 // lea $FFFE20,a5
+            0x4DF9, 0x00A1, 0x0003,         // lea $A10003,a6
+            0x6106,                         // bsr.s pad
+            0x548E,                         // addq.l #2,a6
+            0x6102,                         // bsr.s pad
+            0x4E75,
+            0x1D7C, 0x0040, 0x0006,         // pad: move.b #$40,6(a6) (TH an output)
+            0x1CBC, 0x0040, 0x4E71, 0x4E71, // move.b #$40,(a6): TH high
+            0x1E16, 0x0207, 0x003F,         // C B Right Left Down Up
+            0x1CBC, 0x0000, 0x4E71, 0x4E71, // TH low
+            0x1C16, 0x1CBC, 0x0040,         // Start A, TH high again
+            0x0206, 0x0030, 0xE50E, 0x8E06, 0x4607, // into bits 7 and 6; 1 = pressed
+            0x1C15, 0x1AC7,                 // the old held byte; the new one stored
+            0x4606, 0xCC07, 0x1AC6,         // newly pressed: new and not old
+            0x7C00, 0x7E00, 0x4E75);
+        // 2B0h writes the VDP register words at A1 (8000h-9700h) to the VDP while the next word has bit 15 set, A1 left at the first
+        // word that has not; registers 0-18 also go to their place in the copy at FFFDB4h (two bytes a register). D0 ends 0 and D1
+        // the last word written (Dune, Formula One: lists of 5, 8 and 14 words; scdprobe --romdiff 2B0). 2ACh does it for the
+        // table Sega's BIOS leaves before the IP (Panic!, Formula One).
+        Routine(0x2B0, 0x1400,
+            0x2F0A,                         // move.l a2,-(sp)
+            0x45F8, 0xFDB4,                 // lea $FFFDB4,a2
+            0x4A51,                         // next: tst.w (a1)
+            0x6A1E,                         // bpl.s done
+            0x3219,                         // move.w (a1)+,d1
+            0x33C1, 0x00C0, 0x0004,         // move.w d1,$C00004
+            0x3001, 0xE048, 0x0240, 0x001F, // move.w d1,d0; lsr.w #8,d0; andi.w #$1F,d0
+            0x0C40, 0x0012, 0x62E6,         // cmpi.w #18,d0; bhi.s next
+            0xD040, 0x3581, 0x0000,         // add.w d0,d0; move.w d1,0(a2,d0.w)
+            0x60DE,                         // bra.s next
+            0x7000, 0x245F, 0x4E75);        // done: moveq #0,d0; movea.l (sp)+,a2; rts
+        Routine(0x2AC, 0x1480, 0x43F9, 0x0000, 0x14A0, 0x6000, 0xFF78);
+        // the table without the registers it leaves unset, ended by a 0
+        int tw = 0;
+        foreach (var w in HleVdpTable) if (w != 0) W(0x14A0 + tw++ * 2, w);
+        W(0x14A0 + tw * 2, 0);
+
+        // 2CCh writes a block of name table words: D2 + 1 rows of D1 + 1 words from A1 (A1 kept), each row at the VDP command in
+        // D0, which moves on by 80h bytes (a 64-cell plane) a row; D0 ends past the last row, D2 and D5 at FFFFh (Panic!)
+        Routine(0x2CC, 0x1540,
+            0x2F09,                         // move.l a1,-(sp)
+            0x23C0, 0x00C0, 0x0004,         // row: move.l d0,$C00004
+            0x3A01,                         // move.w d1,d5
+            0x33D9, 0x00C0, 0x0000,         // col: move.w (a1)+,$C00000
+            0x51CD, 0xFFF8,                 // dbra d5,col
+            0x0680, 0x0080, 0x0000,         // addi.l #$800000,d0
+            0x51CA, 0xFFE6,                 // dbra d2,row
+            0x225F, 0x4E75);                // movea.l (sp)+,a1; rts
+        // 2D4h: a 68000-to-VDP DMA of D2 words from D1 to the VDP address of the command in D0: auto-increment 2, register 1's
+        // copy (FFFDB7h) with DMA on, the length, the source + 2 (the VDP reads Word RAM a word late) in words, the command
+        // with its DMA bit, register 1 as it was, the command again without the bit and the source's first two words written
+        // through the data port, auto-increment 2 (Panic!, Formula One; scdprobe --romdiff). D1 ends as the swapped word
+        // source, D3 as register 22's and 23's words, A6 at C00004h.
+        Routine(0x2D4, 0x1840,
+            0x4DF9, 0x00C0, 0x0004,         // lea $C00004,a6
+            0x2F01,                         // move.l d1,-(sp): the source, for the two words written after
+            0x3CBC, 0x8F02,                 // move.w #$8F02,(a6)
+            0x363C, 0x8100, 0x1638, 0xFDB7, // move.w #$8100,d3; move.b $FFFDB7.w,d3
+            0x08C3, 0x0004, 0x3C83,         // bset #4,d3; move.w d3,(a6)
+            0x3602, 0xE04B, 0x0043, 0x9400, 0x3C83, // the length's high byte to register 20
+            0x3602, 0x0243, 0x00FF, 0x0043, 0x9300, 0x3C83, // its low byte to register 19
+            0x5481, 0xE289,                 // addq.l #2,d1; lsr.l #1,d1
+            0x3601, 0xE04B, 0x0043, 0x9600, 0x3C83, // the source's middle byte to register 22
+            0x4843,                         // swap d3: d3 ends with register 22's word high, 23's low
+            0x3601, 0x0243, 0x00FF, 0x0043, 0x9500, 0x3C83, // its low byte to register 21
+            0x4841, 0x3601, 0x0243, 0x007F, 0x0043, 0x9700, 0x3C83, // swap d1; its high bits to register 23
+            0x08C0, 0x0007, 0x2C80, 0x0880, 0x0007, // the command with the DMA bit (CD5): bset, move.l d0,(a6), bclr
+            0x3F3C, 0x8100, 0x1F78, 0xFDB7, 0x0001, 0x3C9F, // register 1 from its copy (by the stack)
+            0x2C80,                         // the command again
+            0x2C5F,                         // movea.l (sp)+,a6: the source
+            0x23D6, 0x00C0, 0x0000,         // move.l (a6),$C00000: its first two words written again
+            0x4DF9, 0x00C0, 0x0004,         // lea $C00004,a6
+            0x3CBC, 0x8F02, 0x4E75);        // move.w #$8F02,(a6); rts
+        // 2C4h: as 2CCh, with A1 left after the block, D3 the column counter, A5 and A6 the VDP's data and control ports (Panic!)
+        Routine(0x2C4, 0x1600,
+            0x4BF9, 0x00C0, 0x0000,         // lea $C00000,a5
+            0x4DF9, 0x00C0, 0x0004,         // lea $C00004,a6
+            0x2C80,                         // row: move.l d0,(a6)
+            0x3601,                         // move.w d1,d3
+            0x3A99,                         // col: move.w (a1)+,(a5)
+            0x51CB, 0xFFFC,                 // dbra d3,col
+            0x0680, 0x0080, 0x0000,         // addi.l #$800000,d0
+            0x51CA, 0xFFEE,                 // dbra d2,row
+            0x4E75);
+        // 2BCh: a VRAM fill by DMA of D1 + 1 bytes from the VRAM address of the command in D0 with 0: auto-increment 1,
+        // register 1's copy with DMA on, the length, mode fill, the command with its DMA bit (D0 keeps it), a 0 written, the
+        // wait for the DMA's end, register 1 back from its copy, auto-increment 2; D2 ends 0 (Formula One)
+        Routine(0x2BC, 0x1740,
+            0x4DF9, 0x00C0, 0x0004,         // lea $C00004,a6
+            0x7400,                         // moveq #0,d2
+            0x3CBC, 0x8F01,                 // move.w #$8F01,(a6)
+            0x363C, 0x8100, 0x1638, 0xFDB7, 0x08C3, 0x0004, 0x3C83, // register 1's copy with DMA on
+            0x3601, 0xE04B, 0x0043, 0x9400, 0x4843, // the length's high byte to register 20 (d3's high word)
+            0x3601, 0x0243, 0x00FF, 0x0043, 0x9300, 0x2C83, // its low byte to register 19; move.l d3,(a6)
+            0x3CBC, 0x9780,                 // move.w #$9780,(a6): a fill
+            0x08C0, 0x0007, 0x2C80,         // bset #7,d0; move.l d0,(a6)
+            0x33C2, 0x00C0, 0x0000,         // move.w d2,$C00000: the fill starts
+            0x3616, 0x0803, 0x0001, 0x66F8, // wait: move.w (a6),d3; btst #1,d3; bne.s wait
+            0x3F03,                         // move.w d3,-(sp)
+            0x363C, 0x8100, 0x1638, 0xFDB7, 0x3C83, // register 1 from its copy
+            0x361F,                         // move.w (sp)+,d3: d3 keeps register 20's word and the status
+            0x3CBC, 0x8F02, 0x4E75);        // move.w #$8F02,(a6); rts
+        // 2A0h clears the VDP: colour 0 of CRAM, the 40 words of VSRAM, then all of VRAM by 2BCh's fill (D0 40000000h, D1
+        // FFFFh) (Panic!, Dune, Keio Flying Squadron; what changed matches 2BCh's fill and the two clears)
+        Routine(0x2A0, 0x1640,
+            0x4DF9, 0x00C0, 0x0004,         // lea $C00004,a6
+            0x7400,                         // moveq #0,d2
+            0x2CBC, 0xC000, 0x0000,         // move.l #$C0000000,(a6)
+            0x33C2, 0x00C0, 0x0000,         // move.w d2,$C00000
+            0x2CBC, 0x4000, 0x0010,         // move.l #$40000010,(a6)
+            0x7227,                         // moveq #39,d1
+            0x33C2, 0x00C0, 0x0000,         // vs: move.w d2,$C00000
+            0x51C9, 0xFFF8,                 // dbra d1,vs
+            0x203C, 0x4000, 0x0000,         // move.l #$40000000,d0
+            0x4EF9, 0x0000, 0x1740);        // jmp the fill (2BCh)
+        // 2B8h writes D1 + 1 zero words at the VDP address of the command in D0 (Formula One clears VRAM with it); D1 ends
+        // FFFFh, D2 0
+        Routine(0x2B8, 0x17A0,
+            0x23C0, 0x00C0, 0x0004,         // move.l d0,$C00004
+            0x7400,                         // moveq #0,d2
+            0x33C2, 0x00C0, 0x0000,         // loop: move.w d2,$C00000
+            0x51C9, 0xFFF8,                 // dbra d1,loop
+            0x4E75);
+        // 2D0h: a 68000-to-VDP DMA of D2 words from D1 to the address of the command in D0 (D0 keeps the DMA bit): register 1's
+        // copy with DMA on, the length, the source in words, the command, register 1 back; D1 ends as the swapped word source,
+        // A6 at C00004h. Keio Flying Squadron's source is work RAM, read as it is (2D4h adds 2 for Word RAM)
+        Routine(0x2D0, 0x17C0,
+            0x4DF9, 0x00C0, 0x0004,         // lea $C00004,a6
+            0x363C, 0x8100, 0x1638, 0xFDB7, 0x08C3, 0x0004, 0x3C83, // register 1's copy with DMA on
+            0x3602, 0xE04B, 0x0043, 0x9400, 0x3C83, // the length's high byte to register 20
+            0x3602, 0x0243, 0x00FF, 0x0043, 0x9300, 0x3C83, // its low byte to register 19
+            0xE289,                         // lsr.l #1,d1
+            0x3601, 0xE04B, 0x0043, 0x9600, 0x3C83, // the source's middle byte to register 22
+            0x3601, 0x0243, 0x00FF, 0x0043, 0x9500, 0x3C83, // its low byte to register 21
+            0x4841, 0x3601, 0x0243, 0x007F, 0x0043, 0x9700, 0x3C83, // swap d1; its high bits to register 23
+            0x08C0, 0x0007, 0x2C80,         // bset #7,d0; move.l d0,(a6)
+            0x3F03,                         // move.w d3,-(sp): d3 keeps register 23's word
+            0x363C, 0x8100, 0x1638, 0xFDB7, 0x3C83, // register 1 from its copy
+            0x361F, 0x4E75);                // move.w (sp)+,d3; rts
+        // 2A8h clears VSRAM (40 words); D0 ends 40000010h (Panic!)
+        Routine(0x2A8, 0x16C0,
+            0x203C, 0x4000, 0x0010,         // move.l #$40000010,d0
+            0x23C0, 0x00C0, 0x0004,         // move.l d0,$C00004
+            0x7227, 0x7400,                 // moveq #39,d1; moveq #0,d2
+            0x33C2, 0x00C0, 0x0000,         // vs: move.w d2,$C00000
+            0x51C9, 0xFFF8,                 // dbra d1,vs
+            0x4E75);
+        // 378h: the command words FFFDE0h-FFFDE3h get 0019h and D1's low word, D3 the same long, D0's low byte FFh (Panic!; what the
+        // 19h means is not known)
+        Routine(0x378, 0x1700,
+            0x7619, 0x4843, 0x3601,         // moveq #$19,d3; swap d3; move.w d1,d3
+            0x21C3, 0xFDE0,                 // move.l d3,$FFFDE0.w
+            0x50C0, 0x4E75);                // st d0; rts
+        // 2E4h copies colours to the palette buffer at FFFB80h and marks it for 2E8h (FFFE29h = 1): at A1 a word, the first colour
+        // (high byte) and the count - 1 (low byte), then the colours; A1 ends past them, D0 0000FFFFh (Keio Flying Squadron calls
+        // it; scdromcall 2E4 with lists of 1, 2, 4 and 16 colours of our own, and scdprobe --romdiff 2E4 on Keio)
+        Routine(0x2E4, 0x18E0,
+            0x7000, 0x3019,                 // moveq #0,d0; move.w (a1)+,d0
+            0x2F0A, 0x45F8, 0xFB80,         // move.l a2,-(sp); lea $FFFB80,a2
+            0x3F00, 0xEE48, 0x0240, 0x01FE, 0xD4C0, // the first colour: a2 += 2 * the high byte
+            0x301F, 0x0240, 0x00FF,         // the count - 1
+            0x34D9, 0x51C8, 0xFFFC,         // copy: move.w (a1)+,(a2)+; dbra d0,copy
+            0x245F,                         // movea.l (sp)+,a2
+            0x11FC, 0x0001, 0xFE29,         // move.b #1,$FFFE29.w
+            0x4E75);
+        // 2E8h, called each frame (Panic!, Formula One, Keio Flying Squadron): when FFFE29h is set, the 64 colours of the buffer
+        // at FFFB80h to CRAM by DMA (register 1's copy with DMA on, length 40h, source FFFB80h, the CRAM command with its DMA bit,
+        // register 1 back, the command again and colour 0 written through the data port) and FFFE29h cleared; D4 ends 81xxh
+        // (register 1's copy with DMA on), A4 C00004h. Otherwise it changes nothing (scdprobe --romdiff 2E8 on Formula One's
+        // title, scdromcall 2E8)
+        Routine(0x2E8, 0x1940,
+            0x4A38, 0xFE29,                 // tst.b $FFFE29.w
+            0x6700, 0x004E,                 // beq.w done
+            0x49F9, 0x00C0, 0x0004,         // lea $C00004,a4
+            0x383C, 0x8100, 0x1838, 0xFDB7, 0x08C4, 0x0004, 0x3884, // register 1's copy with DMA on (D4 keeps it)
+            0x38BC, 0x9400, 0x38BC, 0x9340, // the length: 40h words
+            0x38BC, 0x96FD, 0x38BC, 0x95C0, 0x38BC, 0x977F, // the source: FFFB80h
+            0x28BC, 0xC000, 0x0080,         // CRAM from 0, by DMA
+            0x3F3C, 0x8100, 0x1F78, 0xFDB7, 0x0001, 0x389F, // register 1 from its copy (by the stack)
+            0x28BC, 0xC000, 0x0000,         // CRAM from 0 again
+            0x33F8, 0xFB80, 0x00C0, 0x0000, // colour 0 written again through the data port
+            0x4238, 0xFE29,                 // clr.b $FFFE29.w
+            0x4E75);                        // done: rts
+        // the main CPU's backup RAM call (FFFDAEh) answers "no RAM": carry set (BRMINIT: "cs: no RAM"), D0 and D1 0 (size 0, no RAM)
+        // and the other flags clear, as Sega's BIOS answered with no cartridge in (scdprobe --romdiff on the routine it points at)
+        W(MainNoBackupRam, 0x7000); W(MainNoBackupRam + 2, 0x7200); W(MainNoBackupRam + 4, 0x44FC); W(MainNoBackupRam + 6, 0x0001);
+        W(MainNoBackupRam + 8, 0x4E75);
         // the default vertical interrupt: the sub CPU's level 2, as a game's own handler does
         W(MainVint, 0x13FC); W(MainVint + 2, 0x0001); L(MainVint + 4, 0x00A12000); W(MainVint + 8, 0x4E73);
         return rom;
@@ -112,6 +341,7 @@ public sealed partial class MegaCd
         _ledMode = 0; _lastHeader = 0; _hleStatusLow = 0;
         // a RAM with no file in it (all zero, or Sega's empty layout) gets BeamRacer's layout; one holding a save in Sega's
         // layout is left as it is for Sega's BIOS
+        BramUpgrade();
         if (!BramFormatted() && (BramBlank() || BramSegaEmpty())) BramFormat();
     }
 
@@ -156,9 +386,18 @@ public sealed partial class MegaCd
     /// once).</summary>
     [NonState] public Action<uint>? UnknownRomCall;
 
+    /// <summary>Debug hook: the built-in BIOS has loaded the IP and SP and starts them (NesTest segacdtest checks the state they
+    /// start in).</summary>
+    [NonState] public Action? BootTrace;
+
+    /// <summary>The VDP register words (8000h-9200h, a 0 for a register not set) that Sega's BIOS leaves in its copy at FFFDB4h
+    /// before the IP; 2ACh loads them.</summary>
+    public static readonly ushort[] HleVdpTable = [0x8004, 0x8124, 0x8230, 0x8334, 0x8407, 0x855C, 0, 0x8700, 0, 0, 0x8A00, 0x8B00,
+        0x8C81, 0x8D2F, 0, 0x8F02, 0x9011, 0x9100, 0x9200];
+
     LineAResult MainLineA(ushort op, uint pc)
     {
-        if (op == 0xA0FE && pc is >= 0x340 and < 0x400 && _bios.Hle) { UnknownRomCall?.Invoke(pc); return LineAResult.Done; }
+        if (op == 0xA0FE && pc is >= 0x280 and < 0x400 && _bios.Hle) { UnknownRomCall?.Invoke(pc); return LineAResult.Done; }
         if (pc >= 0x20000 || op != 0xA000 || !_bios.Hle) return LineAResult.Exception;
         var cpu = _md.Cpu;
         if (_hlePhase == 0)
@@ -179,7 +418,10 @@ public sealed partial class MegaCd
         else msg = 3;
         if (msg != _hleMessage) { ShowBootMessage(msg, disc); _hleMessage = msg; }
         if (msg != 3) { cpu.Cycles += 2000; return LineAResult.Repeat; }
-        uint entry = BootDisc(disc!);
+        // the SP and the IP start together: Sega's BIOS starts the SP's init seconds before the IP, but an SP's init may wait for
+        // its IP (Rise of the Dragon's waits for the main CPU's DMNA)
+        BootDisc(disc!);
+        uint entry = IpEntry;
         cpu.A[0] = entry;
         cpu.A[7] = MainJumpTable;
         // the IP runs with interrupts enabled: games install their vertical interrupt handler (FFFD08h) and wait for it without
@@ -199,6 +441,25 @@ public sealed partial class MegaCd
         Span<byte> s = stackalloc byte[CdImage.UserDataSize];
         return disc.ReadUser(t.Start, s) && s[..14].SequenceEqual("SEGADISCSYSTEM"u8);
     }
+
+    /// <summary>The CRC32 of the first <paramref name="length"/> bytes of the IP (the disc's bytes from 200h, where the security
+    /// block of the disc's region starts).</summary>
+    public static uint IpCrc(CdImage disc, int length)
+    {
+        ArgumentNullException.ThrowIfNull(disc);
+        var b = new byte[Math.Clamp(length, 0, 0x8000)];
+        ReadDiscBytes(disc, IpStart, b);
+        return NesCore.RomPatcher.Crc32(b);
+    }
+
+    /// <summary>The CRC32 of the US security block (584h bytes from 200h), the same on 61 of the 62 discs of the user's collection:
+    /// a fingerprint, not the block (BeamRacer never holds or runs it).</summary>
+    const uint UsSecurityCrc = 0xF361AB57;
+
+    /// <summary>The region whose security block the disc carries, when it is known (only the US block is): Snatcher's header names
+    /// only Japan, but its IP starts with the US block, so Sega's Japanese BIOS shows its CD player and the built-in BIOS started
+    /// the IP's code at the Japanese block's end, inside the US block.</summary>
+    public static MdRegion? SecurityRegion(CdImage disc) => IpCrc(disc, 0x584) == UsSecurityCrc ? MdRegion.Usa : null;
 
     /// <summary>Reads <paramref name="dest"/>.Length bytes of the first data track from byte <paramref name="offset"/>.</summary>
     static void ReadDiscBytes(CdImage disc, long offset, Span<byte> dest)
@@ -222,23 +483,38 @@ public sealed partial class MegaCd
 
     static uint Be32(ReadOnlySpan<byte> d, int at) => (uint)(d[at] << 24 | d[at + 1] << 16 | d[at + 2] << 8 | d[at + 3]);
 
-    /// <summary>Loads the IP and SP, releases the sub CPU and returns where the IP's own code starts.</summary>
-    uint BootDisc(CdImage disc)
+    /// <summary>Where the IP's own code starts: after the security block of the console's region (the disc's own block for that
+    /// region).</summary>
+    uint IpEntry => 0xFF0000 + (_md.Japanese ? 0x156u : _md.Pal ? 0x56Eu : 0x584u);
+
+    /// <summary>Loads the IP and SP and releases the sub CPU.</summary>
+    void BootDisc(CdImage disc)
     {
         Span<byte> head = stackalloc byte[0x200];
         ReadDiscBytes(disc, 0, head);
-        // The IP occupies the disc from 200h (the security block, then the IP's own code) to the end of the area the header names
-        // (typically offset 800h, size 800h): games' code at FF0584h refers to addresses past FF0600h that hold disc bytes from
-        // 800h on, so the whole run from 200h is loaded at FF0000h (docs/cleanroom/SEGACD.md, "The IP").
-        long ipEnd = Math.Max((long)Be32(head, 0x30) + Be32(head, 0x34), IpStart);
-        int ipSize = (int)Math.Min(ipEnd - IpStart, 0x8000);
+        // The IP is the disc from 200h (the security block, then the IP's own code), loaded at FF0000h. Sega's BIOS fills the
+        // whole 32 KB FF0000h-FF7FFFh with the disc's bytes 200h-81FFh, past the end of the IP area the header names (offset 800h,
+        // size 800h on every disc seen): Time Gal, Sol-Feace and Road Avenger run code from there that the header lists as the
+        // SP's (docs/cleanroom/SEGACD.md, "The IP").
+        const int ipSize = 0x8000;
         uint spOff = Be32(head, 0x40), spSize = Math.Min(Be32(head, 0x44), (uint)(_prg.Length - SpBase));
         var ram = _md.WorkRam;
         Array.Clear(ram, 0, 0x8000);
         ReadDiscBytes(disc, IpStart, ram.AsSpan(0, ipSize));
         ReadDiscBytes(disc, spOff, _prg.AsSpan(SpBase, (int)spSize));
-        // Word RAM to the main CPU in 2M mode, the drive paused at the start
-        _mode1M = false; _ret = true; _dmna = false;
+        // the VDP register copy at FFFDB4h as Sega's BIOS leaves it for the IP: its table, register 1 with the display on (64h). The
+        // routines that write register 1 (2A0h, 2BCh, 2D0h, 2D4h) restore it from this copy (Keio Flying Squadron's display and
+        // vertical interrupt stayed off when it held 0)
+        for (int i = 0; i < HleVdpTable.Length; i++)
+        {
+            ushort w = i == 1 ? (ushort)(HleVdpTable[1] | 0x40) : HleVdpTable[i];
+            ram[0xFDB4 + i * 2] = (byte)(w >> 8); ram[0xFDB5 + i * 2] = (byte)w;
+        }
+        // Word RAM in 1M mode with RET 1, program RAM write-protected below 5400h: Sega's BIOS leaves both so when it starts the
+        // SP (it writes 05h to FF8003h; WP reads 2Ah), and SPs switch to 2M themselves when they want it. Time Gal, Sol-Feace and
+        // Road Avenger read their main program into 0C0000h before they set a mode (docs/cleanroom/SEGACD.md). The drive is
+        // paused at the start.
+        _mode1M = true; _ret = true; _dmna = false; _wramToSubAt = 0; _wp = 0x2A;
         _cddLba = 0;
         if (_cddState is CddState.Stopped or CddState.TocReady) _cddState = CddState.Paused;
         _subRunning = true;
@@ -247,9 +523,7 @@ public sealed partial class MegaCd
         // the Z80 out of reset, running a loop (di; jr $): Sega's BIOS leaves it running its own program, and games request its
         // bus and wait for the grant (Lunar: Eternal Blue; docs/cleanroom/SEGACD.md)
         _md.StartZ80([0xF3, 0x18, 0xFE]);
-        // the security block the IP starts with: its size by the console's region (the disc's own block for that region)
-        uint security = _md.Japanese ? 0x156u : _md.Pal ? 0x56Eu : 0x584u;
-        return ipSize > (int)security ? 0xFF0000 + security : 0xFF0000;
+        BootTrace?.Invoke();
     }
 
     void InstallMainJumpTable()
@@ -267,6 +541,9 @@ public sealed partial class MegaCd
         Jmp(MainJumpTable + 0x12, MainRte);
         for (uint i = 0; i < 16; i++) Jmp(MainJumpTable + 0x18 + i * 6, MainRte);
         for (uint i = 0; i < 10; i++) Jmp(MainJumpTable + 0x7E + i * 6, MainRte);
+        // FFFDAEh: a backup RAM call for the main CPU, with _BURAM's function numbers (BRMINIT 0 ...; which RAM it reaches is open), which
+        // games with saves call (Snatcher, Shining Force CD, Eye of the Beholder, Wing Commander, Rise of the Dragon)
+        Jmp(MainJumpTable + 0xAE, MainNoBackupRam);
     }
 
     // ---------------------------------------------------------------- the boot screen
@@ -468,6 +745,15 @@ public sealed partial class MegaCd
         uint a0 = Sub.A[0];
         var disc = _disc;
         Carry(false);
+        // a play, seek or read asked for while DRVINIT's table of contents is read starts when the read ends; here the read ends
+        // at once (the BIOS keeps the request until the drive is ready)
+        if (fn is >= 0x11 and <= 0x21 && _cddState == CddState.ReadingToc && disc != null)
+        {
+            _cddLba = 0;
+            _playEnd = disc.LeadOut;
+            _cddState = CddState.TocReady;
+            _cddAfterToc = CddState.Stopped;
+        }
         switch (fn)
         {
             case 0x02: DriveStop(); _cdcOn = false; break; // MSCSTOP
@@ -480,8 +766,7 @@ public sealed partial class MegaCd
             case 0x09: DriveResume(); break; // ROMPAUSEOFF
             case 0x0A: DriveOpen(); break; // DRVOPEN
             case 0x10: // DRVINIT
-                DriveClose();
-                if (_cddState is CddState.Stopped or CddState.TocReady && disc != null && (Read8(a0) & 0x80) != 0) PlayTrack(disc, disc.Tracks[0].Number, false, false);
+                DriveInit(disc, (Read8(a0) & 0x80) != 0);
                 break;
             case 0x11: if (disc != null) PlayTrack(disc, Read16(a0), false, false); break; // MSCPLAY
             case 0x12: if (disc != null) PlayTrack(disc, Read16(a0), true, false); break; // MSCPLAY1
@@ -495,8 +780,13 @@ public sealed partial class MegaCd
             case 0x20: if (disc != null) { int s = (int)R32(a0); StartRead(s, s + (int)R32(a0 + 4)); } break; // ROMREADN
             case 0x21: if (disc != null) StartRead((int)R32(a0), (int)R32(a0 + 4) + 1); break; // ROMREADE
             case 0x1E: case 0x1F: break; // TESTENTRY, TESTENTRYLOOP
-            case 0x80: Carry(DriveBusy); break; // CDBCHK
-            case 0x81: WriteStatusTable(); Sub.A[0] = StatusTable; break; // CDBSTAT
+            // CDBCHK: the request was taken (the BIOS manual: "check to see request command has been received"); DRVINIT's table
+            // of contents read is reported by CDBSTAT (bios_status 2xxxh) instead, which Flink waits to see begin and end
+            case 0x80: Carry(DriveBusy && _cddState != CddState.ReadingToc); break; // CDBCHK
+            // CDBSTAT. It takes about 1050 sub-CPU clocks under Sega's BIOS (The Terminator polls it about 157 times a frame there, 434
+            // with 200): a game that waits for a read to start polls it a set number of times and starts the read again when they run
+            // out, so a quicker CDBSTAT gives the drive less time (The Terminator retried its read for ever)
+            case 0x81: WriteStatusTable(); Sub.A[0] = StatusTable; Sub.Cycles += CdbstatClocks - 200; break;
             case 0x82: break; // CDBTOCWRITE: the table of contents comes from the disc
             case 0x83: TocRead(disc, (int)(D(1) & 0xFFFF)); break; // CDBTOCREAD
             case 0x84: break; // CDBPAUSE: the drive never goes to stand-by here
@@ -512,8 +802,8 @@ public sealed partial class MegaCd
                     SetFader((int)(v >> 16 & 0x7FFF), false, Math.Max(1, (int)(v & 0xFFFF) / 16));
                     break;
                 }
-            case 0x87: _cdcOn = true; DriveResume(); break; // CDCSTART
-            case 0x88: _cdcOn = true; DriveResume(); break; // CDCSTARTP
+            case 0x87: DecoderInterruptOn(); DriveResume(); break; // CDCSTART
+            case 0x88: DecoderInterruptOn(); DriveResume(); break; // CDCSTARTP
             case 0x89: _cdcOn = false; HleClearQueue(); if (_stalled) { _stalled = false; } break; // CDCSTOP
             case 0x8A: Carry(_qCount == 0); break; // CDCSTAT
             case 0x8B: CdcRead(); break;
@@ -538,6 +828,23 @@ public sealed partial class MegaCd
         }
     }
 
+    /// <summary>DRVINIT: the tray closes and the table of contents is read, also with the disc already in (the BIOS manual: "closes
+    /// the tray and reads the TOC"): Flink calls it and waits for CDBSTAT to show the read (bios_status 2xxxh), then its end.
+    /// With <paramref name="play"/> (bit 7 of the first byte) track 1 plays once the table is read.</summary>
+    void DriveInit(CdImage? disc, bool play)
+    {
+        _cdcOn = false;
+        DriveClose();
+        if (disc == null || _cddState is CddState.TrayOpen or CddState.NoDisc) return;
+        if (_cddState != CddState.ReadingToc)
+        {
+            _cddState = CddState.ReadingToc;
+            _cddBusy = RereadTicks;
+            _cddaCount = 0;
+        }
+        _cddAfterToc = play ? CddState.Playing : CddState.TocReady;
+    }
+
     /// <summary>An LBA from a BCD time (mm ss ff 00).</summary>
     static int BcdTime(uint t) => Msf.ToLba(Msf.FromBcd((int)(t >> 24)), Msf.FromBcd((int)(t >> 16 & 0xFF)), Msf.FromBcd((int)(t >> 8 & 0xFF)));
 
@@ -553,15 +860,36 @@ public sealed partial class MegaCd
     {
         HleClearQueue();
         _stalled = false;
-        _cdcOn = true;
+        DecoderInterruptOn();
         // the decoder on, writing sectors into its buffer
         _ctrl0 |= 0x84;
         DrivePlay(lba, Math.Min(end, _disc!.LeadOut), false);
     }
 
+    /// <summary>A read starts: the decoder's interrupt (DECIEN, DOUTEN) and the sub CPU's level 5 on, as Sega's BIOS sets them
+    /// when a read starts (IFCTRL 3Ah, the mask from 14h to 34h; seen under Sega's BIOS as a black box). Mortal Kombat puts its
+    /// own level 5 handler in the jump table (5F8Eh) and waits for it before its first CDCSTAT.</summary>
+    void DecoderInterruptOn()
+    {
+        _cdcOn = true;
+        _ifctrl |= 0x22;
+        _mask |= 0x20;
+        UpdateIrq();
+    }
+
     void TocRead(CdImage? disc, int number)
     {
         var t = disc?.Track(number);
+        if (t == null && disc != null)
+        {
+            // a track past the last: Sega's BIOS answered Ecco the Dolphin's track 17 (of 16) with 00:02:00, track 0, d1's low
+            // byte 0 and carry clear, and Ecco ends its walk through the tracks on it. Taken as the first track's start with
+            // track 0 (unverified for other numbers and discs)
+            var (m0, s0, f0) = Msf.FromLba(disc.Tracks[0].Start);
+            SetD(0, (uint)(Msf.ToBcd(m0) << 24 | Msf.ToBcd(s0) << 16 | Msf.ToBcd(f0) << 8));
+            SetD(1, D(1) & 0xFFFFFF00);
+            return;
+        }
         if (t == null) { SetD(0, 0xFF); SetD(1, D(1) & 0xFFFFFF00); Carry(true); return; }
         var (m, s, f) = Msf.FromLba(t.Start);
         SetD(0, (uint)(Msf.ToBcd(m) << 24 | Msf.ToBcd(s) << 16 | Msf.ToBcd(f) << 8 | Msf.ToBcd(t.Number)));
@@ -570,6 +898,9 @@ public sealed partial class MegaCd
 
     void CdcRead()
     {
+        // a sector read before and not acknowledged is passed over: Demolition Man and others read on from a sector they did
+        // not want (the decoder starts a few sectors early) with CDCREAD again, without CDCACK, and wait for the next one
+        if (_readPrepared) CdcAck();
         if (_qCount == 0) { Carry(true); return; }
         int pt = _qPt[_qHead];
         _lastHeader = _qHdr[_qHead];
@@ -648,7 +979,14 @@ public sealed partial class MegaCd
         _prg[t + 17] = (byte)(disc?.Tracks[^1].Number ?? 0);
         _prg[t + 18] = 1;
         _prg[t + 19] = (byte)(track is { IsData: true } ? 4 : 0);
-        PL(t + 20, 0xFFFFFFFF);
+        // the lead-out's time, BCD minutes, seconds, frames and a zero (as Sega's BIOS leaves it; Ecco the Dolphin looks a track up
+        // against it); FFFFFFFFh with no disc
+        if (disc != null)
+        {
+            var (lm, ls, lf) = Msf.FromLba(disc.LeadOut);
+            PL(t + 20, (uint)(Msf.ToBcd(lm) << 24 | Msf.ToBcd(ls) << 16 | Msf.ToBcd(lf) << 8));
+        }
+        else PL(t + 20, 0xFFFFFFFF);
         PL(t + 24, (uint)(_masterVolume << 16 | _volume << 4));
         PL(t + 28, (uint)_lastHeader);
     }

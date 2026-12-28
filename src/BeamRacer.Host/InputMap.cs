@@ -46,6 +46,10 @@ public enum Hotkey
     CloseGame,
     /// <summary>Load the running game's "on close" auto state.</summary>
     LoadAutoState,
+    /// <summary>View > Layers: show or hide the first eight layers of the running system, in the menu's order.</summary>
+    ToggleLayer1, ToggleLayer2, ToggleLayer3, ToggleLayer4, ToggleLayer5, ToggleLayer6, ToggleLayer7, ToggleLayer8,
+    /// <summary>View > Layers > Reset all.</summary>
+    ResetLayers,
 }
 
 /// <summary>
@@ -457,6 +461,8 @@ public sealed class InputMap
         Hotkey.PokemonMiniShake => "Pokémon Mini: shake (hold)",
         Hotkey.ToggleFamilyKeyboard => "Keyboard mode on / off (Family BASIC; a computer's keyboard capture)",
         Hotkey.CloseGame => "Close game (back to the library)", Hotkey.LoadAutoState => "Load auto state (on close)",
+        >= Hotkey.ToggleLayer1 and <= Hotkey.ToggleLayer8 => "Layers: show / hide layer " + (h - Hotkey.ToggleLayer1 + 1),
+        Hotkey.ResetLayers => "Layers: reset all",
         _ => h.ToString(),
     };
 

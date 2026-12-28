@@ -117,6 +117,21 @@ public sealed class LayerSettings
     /// <summary>Every layer shown and every option off for <paramref name="core"/>'s layers ("Reset all").</summary>
     public string? Reset(IConsoleCore? core) => Set(core, LayerView.Default);
 
+    /// <summary>The layer hotkeys: shows layer <paramref name="layer"/> (0-based, in View > Layers' order) if it is hidden, else
+    /// hides it. Returns the text for the status line: what changed, or why nothing did.</summary>
+    public string Toggle(IConsoleCore? core, int layer)
+    {
+        if (Of(core) is not { } c) return "Layers: this system has no layer switches";
+        var names = c.LayerSwitches;
+        if ((uint)layer >= (uint)names.Count) return $"Layers: no layer {layer + 1} on this system (it has {names.Count})";
+        bool show = For(core).Hides(layer);
+        return "Layers: " + (Set(core, For(core).WithLayer(layer, show)) ?? names[layer] + (show ? " shown" : " hidden"));
+    }
+
+    /// <summary>The "Reset all" hotkey: <see cref="Reset"/>, with the text for the status line.</summary>
+    public string ResetAll(IConsoleCore? core) =>
+        "Layers: " + (Of(core) == null ? "this system has no layer switches" : Reset(core) ?? "every layer shown, in the console's order");
+
     /// <summary>The index of <paramref name="name"/> in <paramref name="names"/>, case ignored, or -1.</summary>
     public static int IndexOf(IReadOnlyList<string> names, string name)
     {

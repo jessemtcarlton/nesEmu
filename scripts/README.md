@@ -235,3 +235,4 @@ Rewinder and Multitrack run. Scripts that need `iup`/`auxlib` (SMB-HitBoxes, Mem
 ## Packaging
 
 - `package-desktop.sh [scratch dir]` builds `artifacts/BeamRacer-portable-win-x64.zip` (the single-file `BeamRacer.exe`, `openxr_loader.dll`, and from `packaging/desktop/` the `portable.txt` that keeps the copy's data in `UserData` beside it, plus `README.txt`, `LICENSE.txt` and `THIRD-PARTY-NOTICES.txt`). Run it from the repository root.
+- `package-avalonia.sh [scratch dir]` builds `artifacts/BeamRacer-Avalonia-portable-win-x64.zip`: the cross-platform app as one self-contained `BeamRacer.Avalonia.exe` (its native Skia, HarfBuzz and SDL libraries inside it), and from `packaging/avalonia/` its `portable.txt` and `README.txt`, plus `LICENSE.txt` and `THIRD-PARTY-NOTICES.txt`. It stops if anything else is left beside the exe. Run it from the repository root.

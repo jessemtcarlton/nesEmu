@@ -40,6 +40,15 @@ public sealed partial class EmulatorHost
     /// </summary>
     public enum SyncMode { Auto = 0, Timer = 1, Vrr = 2, Display = 3 }
 
+    /// <summary>The sync choices as both desktop apps' Renderer menus show them, in menu order.</summary>
+    public static readonly (SyncMode Mode, string Name)[] SyncChoices =
+    [
+        (SyncMode.Auto, "Sync: automatic - exact console speed (VRR pacing on variable-refresh displays)"),
+        (SyncMode.Display, "Sync: lock to display refresh (smoothest on a 60 Hz display; speed follows the display, can hitch with window moves)"),
+        (SyncMode.Timer, "Sync: timer (exact speed, no VRR)"),
+        (SyncMode.Vrr, "Sync: variable refresh (G-Sync / FreeSync)"),
+    ];
+
     /// <summary>GPU view (null = GDI). Set from the UI thread.</summary>
     public volatile IFramePresenter? Presenter;
     /// <summary>Auto: lock to the display's vblank when its refresh matches (DRC); Timer: always timer pacing; Vrr: timer pacing,

@@ -4,21 +4,21 @@
 
 [All sets](index.md) · [hidden-layer check](../layercheck.md)
 
-Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input; the layer report was on for one frame in 4. Frames are sampled frames in which the mode was in effect on at least one line; share is of the game's sampled frames; shown is the share of each layer's opaque pixels that reached the screen while the mode was in effect, holes the share of front sprite pixels that showed a layer from behind. A game is flagged when the sweep's check found something (see the compatibility page).
+Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input; the layer report was on for one frame in 4. Frames are sampled frames in which the mode was in effect on at least one line; share is of the game's sampled frames; shown is the share of each layer's opaque pixels that reached the screen while the mode was in effect, holes the share of front sprite pixels that showed a layer from behind. A game is flagged when the sweep's check found something (see the compatibility page).
 
 | Mode | Games | Flagged |
 |---|---|---|
 | [graphic 1 (SCREEN 1)](#graphic-1-screen-1) | 1 | 0 |
 | [zoomed sprites](#zoomed-sprites) | 1 | 0 |
 | [graphic 5 (SCREEN 6)](#graphic-5-screen-6) | 4 | 0 |
-| [graphic 7 (SCREEN 8)](#graphic-7-screen-8) | 9 | 0 |
+| [graphic 7 (SCREEN 8)](#graphic-7-screen-8) | 10 | 0 |
+| [graphic 3 (SCREEN 4)](#graphic-3-screen-4) | 12 | 0 |
 | [graphic 2 (SCREEN 2)](#graphic-2-screen-2) | 13 | 0 |
-| [graphic 3 (SCREEN 4)](#graphic-3-screen-4) | 13 | 0 |
-| [vertical scroll (R23)](#vertical-scroll-r23) | 31 | 0 |
-| [graphic 6 (SCREEN 7)](#graphic-6-screen-7) | 33 | 0 |
-| [colour 0 opaque (TP)](#colour-0-opaque-tp) | 40 | 0 |
-| [graphic 4 (SCREEN 5)](#graphic-4-screen-5) | 98 | 0 |
-| [text 1 (SCREEN 0, 40 columns)](#text-1-screen-0-40-columns) | 149 | 0 |
+| [vertical scroll (R23)](#vertical-scroll-r23) | 32 | 0 |
+| [graphic 6 (SCREEN 7)](#graphic-6-screen-7) | 34 | 0 |
+| [colour 0 opaque (TP)](#colour-0-opaque-tp) | 42 | 0 |
+| [text 1 (SCREEN 0, 40 columns)](#text-1-screen-0-40-columns) | 93 | 0 |
+| [graphic 4 (SCREEN 5)](#graphic-4-screen-5) | 101 | 0 |
 
 ## graphic 1 (SCREEN 1)
 
@@ -26,7 +26,7 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input; the layer r
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| Dires - Giger Loop (Japan) | 65 | 7.2% | 4 | BG 100% |  | ok |
+| Dires - Giger Loop (Japan) | 65 | 7.2% | 3 | BG 100% |  | ok |
 
 ## zoomed sprites
 
@@ -34,7 +34,7 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input; the layer r
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| Darwin 4078 (Japan) | 93 | 12.6% | 284 | BG 91.5%, sprites 100% |  | ok |
+| Darwin 4078 (Japan) | 93 | 12.6% | 283 | BG 91.4%, sprites 100% |  | ok |
 
 ## graphic 5 (SCREEN 6)
 
@@ -42,26 +42,46 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input; the layer r
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| Arkanoid II - Revenge of Doh (Japan) | 1 | 0.1% | 8 |  |  | ok |
-| Dires - Giger Loop (Japan) | 833 | 92.7% | 264 | BG 100% |  | ok |
-| Hard Ball (Japan) | 1 | 0.1% | 4 |  |  | ok |
-| Relics (Japan) | 31 | 3.7% | 8 | BG 100% |  | ok |
+| Arkanoid II - Revenge of Doh (Japan) | 1 | 0.1% | 7 |  |  | ok |
+| Dires - Giger Loop (Japan) | 833 | 92.8% | 263 | BG 100% |  | ok |
+| Hard Ball (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Relics (Japan) | 31 | 3.7% | 7 | BG 100% |  | ok |
 
 ## graphic 7 (SCREEN 8)
 
-9 games.
+10 games.
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| Professional Mahjong Gokuu (Japan) | 48 | 5.5% | 32 | BG 100% |  | flagged: frozen |
-| Cockpit, The (Japan) | 151 | 16.9% | 4 | BG 100% |  | ok |
-| Hole in One Special (Japan) | 898 | 99.9% | 4 | BG 100% |  | ok |
-| Ikari (Japan) | 562 | 62.5% | 1348 | BG 99.5%, sprites 100% |  | ok |
-| Kempelen Chess (Japan) | 2 | 0.2% | 716 | BG 100% |  | ok |
-| Project A2 - Shijousaidai no Hyouteki (Japan) | 147 | 17.4% | 4 | BG 100% |  | ok |
-| Rick to Mick no Daibouken (Japan) | 898 | 99.9% | 4 | BG 100% |  | ok |
-| Super Rambo Special (Japan) | 154 | 17.1% | 12 | BG 100% |  | ok |
-| Super Tritorn (Japan) | 864 | 99.9% | 4 | BG 99.9%, sprites 100% |  | ok |
+| Aleste (Japan) | 151 | 17.4% | 23 | BG 100% |  | ok |
+| Cockpit, The (Japan) | 152 | 17% | 3 | BG 100% |  | ok |
+| Hole in One Special (Japan) | 898 | 100% | 3 | BG 100% |  | ok |
+| Ikari (Japan) | 562 | 62.6% | 1347 | BG 99.5%, sprites 100% |  | ok |
+| Kempelen Chess (Japan) | 2 | 0.2% | 715 | BG 100% |  | ok |
+| Professional Mahjong Gokuu (Japan) | 48 | 5.6% | 31 | BG 100% |  | ok |
+| Project A2 - Shijousaidai no Hyouteki (Japan) | 147 | 17.3% | 3 | BG 100% |  | ok |
+| Rick to Mick no Daibouken (Japan) | 898 | 100% | 3 | BG 100% |  | ok |
+| Super Rambo Special (Japan) | 154 | 17.1% | 11 | BG 100% |  | ok |
+| Super Tritorn (Japan) | 863 | 100% | 3 | BG 99.9%, sprites 100% |  | ok |
+
+## graphic 3 (SCREEN 4)
+
+12 games.
+
+| Title | Frames | Share | From frame | Shown | Holes | Status |
+|---|---|---|---|---|---|---|
+| Fantasy Zone II - The Tears of Opa-Opa (Japan) | 898 | 100% | 3 | BG 100% |  | flagged: frozen |
+| Space Manbow (Japan) (Wii U Virtual Console) | 737 | 84.6% | 647 | BG 96.3%, sprites 100% |  | flagged: blank-end |
+| American Soccer (Japan) | 718 | 81.6% | 239 | BG 97.7%, sprites 100% |  | ok |
+| Gekitotsu Pennant Race 2 (Japan) (English Menu) | 779 | 91.1% | 7 | BG 100% |  | ok |
+| Higemaru Makai Shima - Nanatsu no Shima Daibouken (Japan) | 640 | 72.6% | 1035 | BG 99.2%, sprites 100% |  | ok |
+| Moero!! Nettou Yakyuu '88 (Japan) | 532 | 66.8% | 1467 | BG 99%, sprites 100% |  | ok |
+| Nekketsu Juudou (Japan) | 174 | 19.6% | 31 | BG 100% |  | ok |
+| Ninja-kun - Asura no Shou (Japan) | 726 | 82.7% | 59 | BG 98.8%, sprites 100% |  | ok |
+| Out Run (Japan) | 715 | 82.6% | 675 | BG 94.5%, sprites 100% |  | ok |
+| Project A2 - Shijousaidai no Hyouteki (Japan) | 695 | 82% | 711 | BG 98.5%, sprites 100% |  | ok |
+| Super Runner (Japan) | 834 | 92.9% | 67 | BG 98.3%, sprites 100% |  | ok |
+| Ultima Exodus (Japan) | 1 | 0.1% | 27 |  |  | ok |
 
 ## graphic 2 (SCREEN 2)
 
@@ -69,423 +89,354 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input; the layer r
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| Mirai (Japan) | 1 | 50% | 4 |  |  | flagged: blank-end |
-| American Soccer (Japan) | 6 | 0.7% | 228 |  |  | ok |
-| Cockpit, The (Japan) | 740 | 83% | 636 | BG 100% |  | ok |
-| F-15 Strike Eagle (Japan) | 826 | 92.3% | 108 | BG 99.9%, sprites 100% |  | ok |
-| Famicle Parodic (Japan) | 10 | 1.2% | 40 | BG 100% |  | ok |
-| Gambler Jiko Chuushinha 2 - Jishou! Kyougou Janshi Hen (Japan) | 9 | 1.3% | 756 | BG 100% |  | ok |
-| Nekketsu Juudou (Japan) | 2 | 0.2% | 28 |  |  | ok |
-| Ninja-kun - Asura no Shou (Japan) | 7 | 0.8% | 48 |  |  | ok |
-| Project A2 - Shijousaidai no Hyouteki (Japan) | 3 | 0.4% | 688 |  |  | ok |
-| Quinpl (Japan) | 133 | 15.6% | 4 | BG 99.9%, sprites 100% |  | ok |
-| Super Runner (Japan) | 12 | 1.3% | 40 |  |  | ok |
-| Ultima Exodus (Japan) | 3 | 0.4% | 16 |  |  | ok |
-| Yuurei-kun (Japan) | 62 | 7.4% | 4 | BG 100% |  | ok |
-
-## graphic 3 (SCREEN 4)
-
-13 games.
-
-| Title | Frames | Share | From frame | Shown | Holes | Status |
-|---|---|---|---|---|---|---|
-| Fantasy Zone II - The Tears of Opa-Opa (Japan) | 3 | 0.3% | 4 |  |  | flagged: blank-end |
-| Space Manbow (Japan) (Wii U Virtual Console) | 737 | 84.6% | 648 | BG 96.3%, sprites 100% |  | flagged: blank-end |
-| American Soccer (Japan) | 717 | 81.4% | 712 | BG 97.6%, sprites 100% |  | ok |
-| Gekitotsu Pennant Race 2 (Japan) (English Menu) | 778 | 91% | 8 | BG 100% |  | ok |
-| Higemaru Makai Shima - Nanatsu no Shima Daibouken (Japan) | 640 | 72.5% | 1036 | BG 99.2%, sprites 100% |  | ok |
-| Moero!! Nettou Yakyuu '88 (Japan) | 532 | 66.6% | 1468 | BG 99%, sprites 100% |  | ok |
-| Nekketsu Juudou (Japan) | 173 | 19.5% | 32 | BG 100% |  | ok |
-| Ninja-kun - Asura no Shou (Japan) | 725 | 82.7% | 60 | BG 98.8%, sprites 100% |  | ok |
-| Out Run (Japan) | 715 | 82.6% | 672 | BG 94.4%, sprites 100% |  | ok |
-| Project A2 - Shijousaidai no Hyouteki (Japan) | 696 | 82.2% | 712 | BG 98.5%, sprites 100% |  | ok |
-| Super Runner (Japan) | 835 | 93.8% | 68 | BG 98.3%, sprites 100% |  | ok |
-| Ultima Exodus (Japan) | 2 | 0.2% | 28 | BG 100% |  | ok |
-| Victorious Nine II - Koukou Yakyuu Hen (Japan) | 1 | 0.1% | 4 |  |  | ok |
+| Mirai (Japan) | 1 | 100% | 3 |  |  | flagged: blank-end |
+| American Soccer (Japan) | 6 | 0.7% | 227 |  |  | ok |
+| Cockpit, The (Japan) | 741 | 83% | 627 | BG 100% |  | ok |
+| F-15 Strike Eagle (Japan) | 619 | 69.4% | 107 | BG 99.9%, sprites 100% |  | ok |
+| Famicle Parodic (Japan) | 10 | 1.2% | 39 | BG 100% |  | ok |
+| Gambler Jiko Chuushinha 2 - Jishou! Kyougou Janshi Hen (Japan) | 10 | 1.4% | 751 | BG 100% |  | ok |
+| Nekketsu Juudou (Japan) | 2 | 0.2% | 27 |  |  | ok |
+| Ninja-kun - Asura no Shou (Japan) | 6 | 0.7% | 47 |  |  | ok |
+| Project A2 - Shijousaidai no Hyouteki (Japan) | 6 | 0.7% | 687 |  |  | ok |
+| Quinpl (Japan) | 132 | 15.5% | 7 | BG 98.7%, sprites 100% |  | ok |
+| Super Runner (Japan) | 20 | 2.2% | 43 |  |  | ok |
+| Ultima Exodus (Japan) | 4 | 0.5% | 15 |  |  | ok |
+| Yuurei-kun (Japan) | 62 | 7.4% | 3 | BG 100% |  | ok |
 
 ## vertical scroll (R23)
 
-31 games.
+32 games.
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| Pro Yakyuu Family Stadium - Pennant Race (Japan) | 881 | 99.9% | 72 | BG 100% |  | flagged: frozen |
-| Space Manbow (Japan) (Wii U Virtual Console) | 716 | 82.2% | 360 | BG 96.4%, sprites 100% |  | flagged: blank-end |
-| Strategic Mars (Japan) | 897 | 99.8% | 8 |  |  | flagged: blank-end |
-| 1942 (Japan) | 663 | 77.2% | 832 | BG 98.7%, sprites 100% |  | ok |
-| AshGuine Story II - Kokuu no Gajou (Japan) | 743 | 84.1% | 624 | BG 98.4%, sprites 100% |  | ok |
-| Cockpit, The (Japan) | 64 | 7.2% | 28 | BG 100% |  | ok |
-| Darwin 4078 (Japan) | 735 | 99.2% | 284 | BG 98.7%, sprites 100% |  | ok |
-| Dragon Quest II (Japan) | 139 | 15.6% | 260 | BG 98.5%, sprites 100% |  | ok |
-| Famicle Parodic (Japan) | 11 | 1.3% | 40 | BG 100% |  | ok |
-| Fire Ball (Japan) | 470 | 85.1% | 1716 | BG 100% |  | ok |
-| Gekitotsu Pennant Race - Pro Yakyuu, The (Japan) | 80 | 10% | 2196 | BG 98.4%, sprites 100% |  | ok |
-| Gekitotsu Pennant Race 2 (Japan) (English Menu) | 36 | 4.2% | 492 | BG 60.8%, sprites 100% |  | ok |
-| Han Seimei Senki Andorogynus (Japan) | 466 | 51.8% | 1660 | BG 99.6%, sprites 100% |  | ok |
-| Higemaru Makai Shima - Nanatsu no Shima Daibouken (Japan) | 640 | 72.5% | 1036 | BG 99.2%, sprites 100% |  | ok |
-| Hinotori - Houou Hen (Japan) | 448 | 59.8% | 892 | BG 99.2%, sprites 100% |  | ok |
-| Hole in One Special (Japan) | 101 | 11.2% | 532 | BG 100% |  | ok |
-| Ikari (Japan) | 555 | 61.7% | 1376 | BG 99.5%, sprites 100% |  | ok |
-| Inemuriryuu Asada Tetsuya no A-kyuu Mahjong (Japan) | 62 | 7.8% | 624 | BG 100% |  | ok |
-| Kisei (Japan) | 14 | 1.6% | 128 | BG 100% |  | ok |
-| Lupin Sansei - Babylon no Ougon Densetsu (Japan) | 96 | 12.2% | 1020 | BG 100% |  | ok |
-| Lupin Sansei - Cagliostro no Shiro (Japan) | 79 | 9.3% | 328 | BG 100% |  | ok |
-| Quarth (Japan) (Wii U Virtual Console) | 619 | 78.9% | 1072 | BG 99.7%, sprites 100% |  | ok |
-| Rastan Saga (Japan) | 8 | 0.9% | 84 | BG 100% |  | ok |
-| Relics (Japan) | 30 | 3.6% | 8 | BG 100% |  | ok |
-| Return of Ishtar, The (Japan) | 65 | 7.2% | 368 | BG 100% |  | ok |
-| Scramble Formation (Japan) | 359 | 53.9% | 1424 | BG 98.9%, sprites 100% |  | ok |
-| Star Virgin (Japan) | 71 | 8.6% | 348 | BG 100% |  | ok |
-| Ultima Exodus (Japan) | 4 | 0.5% | 16 |  |  | ok |
-| Victorious Nine II - Koukou Yakyuu Hen (Japan) | 92 | 10.2% | 8 | BG 100% |  | ok |
-| Xevious - Fardraut Saga (Japan) | 603 | 74.2% | 1064 | BG 98.9%, sprites 100% |  | ok |
-| Zanac Ex (Japan) | 772 | 88.8% | 40 | BG 98.9%, sprites 100% |  | ok |
+| Pro Yakyuu Family Stadium - Pennant Race (Japan) | 881 | 99.9% | 71 | BG 100% |  | flagged: frozen |
+| Space Manbow (Japan) (Wii U Virtual Console) | 715 | 82.1% | 363 | BG 96.4%, sprites 100% |  | flagged: blank-end |
+| 1942 (Japan) | 675 | 77.4% | 831 | BG 98.7%, sprites 100% |  | ok |
+| Aleste (Japan) | 531 | 61.3% | 999 | BG 98.9%, sprites 100% |  | ok |
+| AshGuine Story II - Kokuu no Gajou (Japan) | 742 | 84.1% | 627 | BG 98.4%, sprites 100% |  | ok |
+| Cockpit, The (Japan) | 65 | 7.3% | 27 | BG 100% |  | ok |
+| Darwin 4078 (Japan) | 739 | 99.9% | 283 | BG 98.7%, sprites 100% |  | ok |
+| Dragon Quest II (Japan) | 140 | 15.8% | 259 | BG 98.4%, sprites 100% |  | ok |
+| Famicle Parodic (Japan) | 11 | 1.3% | 39 | BG 100% |  | ok |
+| Fire Ball (Japan) | 470 | 85.3% | 1715 | BG 100% |  | ok |
+| Gekitotsu Pennant Race - Pro Yakyuu, The (Japan) | 79 | 9.8% | 2231 | BG 98.4%, sprites 100% |  | ok |
+| Gekitotsu Pennant Race 2 (Japan) (English Menu) | 36 | 4.2% | 491 | BG 60.9%, sprites 100% |  | ok |
+| Han Seimei Senki Andorogynus (Japan) | 466 | 51.9% | 1659 | BG 99.6%, sprites 100% |  | ok |
+| Higemaru Makai Shima - Nanatsu no Shima Daibouken (Japan) | 640 | 72.6% | 1035 | BG 99.2%, sprites 100% |  | ok |
+| Hinotori - Houou Hen (Japan) | 449 | 60% | 891 | BG 99.2%, sprites 100% |  | ok |
+| Hole in One Special (Japan) | 102 | 11.4% | 531 | BG 100% |  | ok |
+| Ikari (Japan) | 554 | 61.7% | 1379 | BG 99.5%, sprites 100% |  | ok |
+| Inemuriryuu Asada Tetsuya no A-kyuu Mahjong (Japan) | 61 | 7.7% | 727 | BG 100% |  | ok |
+| Kisei (Japan) | 15 | 1.7% | 127 | BG 100% |  | ok |
+| Lupin Sansei - Babylon no Ougon Densetsu (Japan) | 97 | 12.3% | 1019 | BG 100% |  | ok |
+| Lupin Sansei - Cagliostro no Shiro (Japan) | 80 | 9.5% | 327 | BG 100% |  | ok |
+| Quarth (Japan) (Wii U Virtual Console) | 619 | 79.1% | 1071 | BG 99.7%, sprites 100% |  | ok |
+| Rastan Saga (Japan) | 8 | 1% | 83 | BG 100% |  | ok |
+| Relics (Japan) | 30 | 3.6% | 7 | BG 100% |  | ok |
+| Return of Ishtar, The (Japan) | 64 | 7.1% | 371 | BG 100% |  | ok |
+| Scramble Formation (Japan) | 358 | 53.8% | 1423 | BG 98.9%, sprites 100% |  | ok |
+| Star Virgin (Japan) | 71 | 8.6% | 343 | BG 100% |  | ok |
+| Strategic Mars (Japan) | 719 | 80.1% | 703 | BG 100% |  | ok |
+| Ultima Exodus (Japan) | 4 | 0.5% | 15 |  |  | ok |
+| Victorious Nine II - Koukou Yakyuu Hen (Japan) | 92 | 10.2% | 7 | BG 100% |  | ok |
+| Xevious - Fardraut Saga (Japan) | 604 | 74.3% | 1063 | BG 98.9%, sprites 100% |  | ok |
+| Zanac Ex (Japan) | 840 | 96.7% | 39 | BG 98.9%, sprites 100% |  | ok |
 
 ## graphic 6 (SCREEN 7)
 
-33 games.
+34 games.
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| Arctic - Active Rail Playing (Japan) | 4 | 40% | 12 |  |  | flagged: blank-end |
-| Fleet Commander II - Koukon no Kaiiki (Japan) | 861 | 95.8% | 76 |  |  | flagged: blank-end |
-| Garakuta (Japan) | 859 | 99.9% | 4 | BG 100% |  | flagged: blank-end |
-| Hai no Majutsushi (Japan) | 712 | 95.4% | 8 | BG 97.3%, sprites 100% |  | flagged: no-start |
-| Professional Mahjong Gokuu (Japan) | 826 | 94.3% | 292 | BG 100% |  | flagged: frozen |
-| Sangokushi (Japan) | 897 | 99.8% | 8 | BG 100% |  | flagged: frozen |
-| Super Daisenryaku (Japan) | 872 | 99.9% | 4 | BG 100% |  | flagged: frozen |
-| Aoki Ookami to Shiroki Mejika - Genchou Hishi (Japan) | 868 | 96.6% | 124 | BG 100% |  | ok |
-| Daikoukai Jidai (Japan) | 812 | 94.5% | 188 | BG 100% |  | ok |
-| Empereur, L' (Japan) | 839 | 95.2% | 168 | BG 100% |  | ok |
-| Europe Sensen (Japan) | 852 | 94.8% | 188 | BG 100% |  | ok |
-| Final Mystery Murder Club - Satsujin Club (Japan) | 862 | 95.9% | 148 | BG 100% |  | ok |
-| Gambler Jiko Chuushinha 2 - Jishou! Kyougou Janshi Hen (Japan) | 709 | 98.6% | 4 | BG 100%, sprites 100% |  | ok |
-| Hydlide 3 - The Space Memories (Japan) | 848 | 96.6% | 124 | BG 100% |  | ok |
-| Inindou - Datou Nobunaga (Japan) | 859 | 95.6% | 160 | BG 100% |  | ok |
-| Ishin no Arashi (Japan) | 837 | 95% | 176 | BG 100% |  | ok |
-| Jansei (Japan) | 875 | 99.8% | 68 | BG 100% |  | ok |
-| Kisei (Japan) | 867 | 99.9% | 128 | BG 100% |  | ok |
-| Kitahei (Japan) | 875 | 97.3% | 96 | BG 100% |  | ok |
-| Maison Ikkoku - Kanketsu Hen - Sayonara, Soshite... (Japan) | 840 | 93.4% | 236 | BG 100% |  | ok |
-| Maison Ikkoku - Omoide no Photograph (Japan) | 842 | 93.7% | 228 | BG 100% |  | ok |
-| Nobunaga no Yabou - Bushou Fuuun Roku (Japan) | 858 | 95.4% | 164 | BG 100% |  | ok |
-| Nobunaga no Yabou - Sengoku Gunyuuden (Japan) | 851 | 94.7% | 192 | BG 100%, sprites 100% |  | ok |
-| Nobunaga no Yabou - Zenkoku Ban (Japan) | 894 | 99.4% | 20 | BG 100% |  | ok |
-| Return of Jelda (Japan) | 898 | 99.9% | 4 | BG 100% |  | ok |
-| Royal Blood (Japan) | 883 | 98.2% | 64 | BG 100% |  | ok |
-| Sangokushi II (Japan) | 860 | 97.1% | 104 | BG 100% |  | ok |
-| Shanghai (Japan) | 893 | 99.8% | 24 | BG 100% |  | ok |
-| Suikoden - Tenmei no Chikai (Japan) | 837 | 93.1% | 248 | BG 100% |  | ok |
-| Super Rambo Special (Japan) | 743 | 82.6% | 624 | BG 100% |  | ok |
-| Teitoku no Ketsudan (Japan) | 808 | 94.9% | 172 | BG 100% |  | ok |
-| Tetris (Japan) | 793 | 99.6% | 116 | BG 100% |  | ok |
-| Urusei Yatsura - Koi no Survival Birthday (Japan) | 870 | 96.8% | 116 | BG 100%, sprites 100% |  | ok |
+| Garakuta (Japan) | 859 | 100% | 3 | BG 100% |  | flagged: blank-end |
+| Super Daisenryaku (Japan) | 872 | 100% | 3 | BG 100% |  | flagged: frozen |
+| Aoki Ookami to Shiroki Mejika - Genchou Hishi (Japan) | 868 | 96.7% | 123 | BG 100% |  | ok |
+| Aoki Ookami to Shiroki Mejika - Genghis Khan (Japan) | 885 | 98.6% | 55 | BG 100% |  | ok |
+| Arctic - Active Rail Playing (Japan) | 14 | 27.5% | 15 | BG 100% |  | ok |
+| Daikoukai Jidai (Japan) | 812 | 94.6% | 187 | BG 100% |  | ok |
+| Empereur, L' (Japan) | 839 | 95.3% | 167 | BG 100% |  | ok |
+| Europe Sensen (Japan) | 851 | 94.8% | 191 | BG 100% |  | ok |
+| Final Mystery Murder Club - Satsujin Club (Japan) | 861 | 95.9% | 151 | BG 100% |  | ok |
+| Fleet Commander II - Koukon no Kaiiki (Japan) | 649 | 87.7% | 75 | BG 100% |  | ok |
+| Gambler Jiko Chuushinha 2 - Jishou! Kyougou Janshi Hen (Japan) | 708 | 98.6% | 3 | BG 100%, sprites 100% |  | ok |
+| Hai no Majutsushi (Japan) | 746 | 99.9% | 7 | BG 97.1%, sprites 100% |  | ok |
+| Hydlide 3 - The Space Memories (Japan) | 848 | 96.7% | 123 | BG 100% |  | ok |
+| Inindou - Datou Nobunaga (Japan) | 859 | 95.7% | 159 | BG 100% |  | ok |
+| Ishin no Arashi (Japan) | 837 | 95.1% | 175 | BG 100% |  | ok |
+| Jansei (Japan) | 875 | 99.9% | 67 | BG 100% |  | ok |
+| Kisei (Japan) | 867 | 100% | 127 | BG 100% |  | ok |
+| Kitahei (Japan) | 875 | 97.4% | 95 | BG 100% |  | ok |
+| Maison Ikkoku - Kanketsu Hen - Sayonara, Soshite... (Japan) | 839 | 93.4% | 239 | BG 100% |  | ok |
+| Maison Ikkoku - Omoide no Photograph (Japan) | 842 | 93.8% | 227 | BG 100% |  | ok |
+| Nobunaga no Yabou - Bushou Fuuun Roku (Japan) | 857 | 95.4% | 167 | BG 100% |  | ok |
+| Nobunaga no Yabou - Sengoku Gunyuuden (Japan) | 851 | 94.8% | 191 | BG 100%, sprites 100% |  | ok |
+| Nobunaga no Yabou - Zenkoku Ban (Japan) | 893 | 99.4% | 23 | BG 100% |  | ok |
+| Professional Mahjong Gokuu (Japan) | 810 | 94.2% | 291 | BG 100% |  | ok |
+| Return of Jelda (Japan) | 898 | 100% | 3 | BG 100% |  | ok |
+| Royal Blood (Japan) | 883 | 98.3% | 63 | BG 100% |  | ok |
+| Sangokushi (Japan) | 896 | 99.8% | 11 | BG 100% |  | ok |
+| Sangokushi II (Japan) | 860 | 97.2% | 103 | BG 100% |  | ok |
+| Shanghai (Japan) | 893 | 99.9% | 23 | BG 100% |  | ok |
+| Suikoden - Tenmei no Chikai (Japan) | 836 | 93.1% | 251 | BG 99.2%, sprites 100% |  | ok |
+| Super Rambo Special (Japan) | 742 | 82.6% | 627 | BG 100% |  | ok |
+| Teitoku no Ketsudan (Japan) | 806 | 95% | 171 | BG 100% |  | ok |
+| Tetris (Japan) | 792 | 99.7% | 115 | BG 100% |  | ok |
+| Urusei Yatsura - Koi no Survival Birthday (Japan) | 870 | 96.9% | 115 | BG 98.6%, sprites 100% |  | ok |
 
 ## colour 0 opaque (TP)
 
-40 games.
+42 games.
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| Pro Yakyuu Family Stadium - Pennant Race (Japan) | 881 | 99.9% | 72 | BG 100% |  | flagged: frozen |
-| Professional Mahjong Gokuu (Japan) | 874 | 99.8% | 32 | BG 100% |  | flagged: frozen |
-| Space Manbow (Japan) (Wii U Virtual Console) | 737 | 84.6% | 648 | BG 96.3%, sprites 100% |  | flagged: blank-end |
-| Bubble Bobble (Japan) | 865 | 99.5% | 24 | BG 99.9%, sprites 100% |  | ok |
-| Contra (Japan) (Wii U Virtual Console) | 742 | 99.6% | 52 | BG 99%, sprites 100% |  | ok |
-| Daikoukai Jidai (Japan) | 811 | 94.4% | 192 | BG 100% |  | ok |
-| Dires - Giger Loop (Japan) | 833 | 92.7% | 264 | BG 100% |  | ok |
-| Dragon Buster (Japan) | 848 | 99.6% | 80 | BG 98.8%, sprites 100% |  | ok |
-| Dragon Quest (Japan) | 811 | 99.9% | 4 | BG 99.6%, sprites 100% |  | ok |
-| Dragon Quest II (Japan) | 888 | 99.9% | 40 | BG 99.8%, sprites 100% |  | ok |
-| Dragon Slayer IV - Drasle Family (Japan) | 898 | 99.9% | 4 | BG 97.1%, sprites 100% |  | ok |
-| Famicle Parodic (Japan) | 738 | 88.2% | 508 | BG 100%, sprites 100% |  | ok |
-| Fire Ball (Japan) | 471 | 85.3% | 324 | BG 100% |  | ok |
-| Gakuen Monogatari - High School Story (Japan) | 869 | 99.4% | 120 | BG 99.6%, sprites 100% |  | ok |
-| Han Seimei Senki Andorogynus (Japan) | 898 | 99.9% | 4 | BG 99.6%, sprites 100% |  | ok |
-| Heroes of the Lance (Japan) | 891 | 99.1% | 32 | BG 100%, sprites 100% |  | ok |
-| Hydlide 3 - The Space Memories (Japan) | 847 | 96.5% | 208 | BG 100% |  | ok |
-| Ikari (Japan) | 898 | 99.9% | 4 | BG 99.2%, sprites 100% |  | ok |
-| Ishin no Arashi (Japan) | 836 | 94.9% | 180 | BG 100% |  | ok |
-| Jansei (Japan) | 875 | 99.8% | 68 | BG 100% |  | ok |
-| Kempelen Chess (Japan) | 865 | 99.4% | 36 | BG 99.9%, sprites 100% |  | ok |
-| Kitahei (Japan) | 875 | 97.3% | 96 | BG 100% |  | ok |
-| Labyrinth (Japan) | 869 | 96.7% | 120 | BG 100%, sprites 100% |  | ok |
-| Mississippi Satsujinjiken (Japan) | 863 | 99.8% | 48 | BG 98.6%, sprites 100% |  | ok |
-| Moero!! Nettou Yakyuu '88 (Japan) | 797 | 99.7% | 120 | BG 99.3%, sprites 100% |  | ok |
-| Nobunaga no Yabou - Sengoku Gunyuuden (Japan) | 850 | 94.5% | 196 | BG 100%, sprites 100% |  | ok |
-| Pachi Pro Densetsu (Japan) | 810 | 99.5% | 356 | BG 100% |  | ok |
-| Pro Yakyuu Fan - Telenet Stadium (Japan) | 680 | 75.6% | 632 | BG 99.1%, sprites 100% |  | ok |
-| Quinpl (Japan) | 717 | 84.2% | 728 | BG 99.9%, sprites 100% |  | ok |
-| Rastan Saga (Japan) | 840 | 99.6% | 64 | BG 98.9%, sprites 100% |  | ok |
-| Rick to Mick no Daibouken (Japan) | 897 | 99.8% | 8 | BG 100% |  | ok |
-| Sangokushi II (Japan) | 859 | 97% | 108 | BG 100% |  | ok |
-| Scramble Formation (Japan) | 664 | 99.7% | 60 | BG 99%, sprites 100% |  | ok |
-| Shanghai (Japan) | 893 | 99.8% | 24 | BG 100% |  | ok |
-| Star Virgin (Japan) | 827 | 99.6% | 152 | BG 100% |  | ok |
-| Suikoden - Tenmei no Chikai (Japan) | 836 | 93% | 252 | BG 100% |  | ok |
-| Tetris (Japan) | 793 | 99.6% | 116 | BG 100% |  | ok |
-| Yuurei-kun (Japan) | 839 | 99.8% | 8 | BG 100% |  | ok |
-| Zoids - Chuuou Tairiku no Tatakai (Japan) | 871 | 99.8% | 112 | BG 100% |  | ok |
-| Zombie Hunter (Japan) | 897 | 99.8% | 8 | BG 100% |  | ok |
-
-## graphic 4 (SCREEN 5)
-
-98 games.
-
-| Title | Frames | Share | From frame | Shown | Holes | Status |
-|---|---|---|---|---|---|---|
-| AcroJet (Japan) | 30 | 3.4% | 4 | BG 100% |  | flagged: blank-end |
-| Aleste (Japan) | 898 | 99.9% | 4 |  |  | flagged: blank-end |
-| Hacker (Japan) | 2 | 66.7% | 4 |  |  | flagged: blank-end |
-| Penguin-kun Wars 2 (Japan) | 11 | 1.2% | 8 | BG 100%, sprites 100% |  | flagged: blank-end |
-| Pro Yakyuu Family Stadium - Pennant Race (Japan) | 881 | 99.9% | 72 | BG 100% |  | flagged: frozen |
-| Shiryou Sensen - War of the Dead (Japan) | 882 | 99.5% | 68 | BG 100% |  | flagged: frozen |
-| Space Manbow (Japan) (Wii U Virtual Console) | 286 | 32.8% | 24 | BG 96.7%, sprites 100% |  | flagged: blank-end |
-| Tsurikichi Sanpei - Blue Marine Hen (Japan) | 873 | 99.8% | 104 | BG 100%, sprites 100% |  | flagged: frozen |
-| 1942 (Japan) | 858 | 99.9% | 4 | BG 98.8%, sprites 100% |  | ok |
-| Alges no Yoku (Japan) | 898 | 99.9% | 4 | BG 100% |  | ok |
-| American Soccer (Japan) | 101 | 11.5% | 240 | BG 100% |  | ok |
-| Arkanoid II - Revenge of Doh (Japan) | 811 | 99.6% | 128 | BG 99.3%, sprites 100% |  | ok |
-| AshGuine - Densetsu no Seisenshi (Japan) | 816 | 99.9% | 4 | BG 99%, sprites 100% |  | ok |
-| AshGuine Story II - Kokuu no Gajou (Japan) | 882 | 99.9% | 4 | BG 98.4%, sprites 100% |  | ok |
-| AshGuine Story III - Fukushuu no Honoo (Japan) | 894 | 99.7% | 20 | BG 100% |  | ok |
-| Bubble Bobble (Japan) | 866 | 99.7% | 12 | BG 99.9%, sprites 100% |  | ok |
-| Contra (Japan) (Wii U Virtual Console) | 744 | 99.9% | 4 | BG 99%, sprites 100% |  | ok |
-| Crimson (Japan) | 897 | 99.8% | 8 | BG 100% |  | ok |
-| Daisenryaku (Japan) | 896 | 99.8% | 12 | BG 100% |  | ok |
-| Darwin 4078 (Japan) | 739 | 99.7% | 284 | BG 98.8%, sprites 100% |  | ok |
-| Deep Forest (Japan) | 747 | 99.9% | 4 | BG 98.7%, sprites 100% |  | ok |
-| Dragon Buster (Japan) | 849 | 99.8% | 8 | BG 98.8%, sprites 100% |  | ok |
-| Dragon Quest (Japan) | 810 | 99.8% | 8 | BG 99.6%, sprites 100% |  | ok |
-| Dragon Quest II (Japan) | 888 | 99.9% | 40 | BG 99.8%, sprites 100% |  | ok |
-| Dragon Slayer IV - Drasle Family (Japan) | 898 | 99.9% | 4 | BG 97.1%, sprites 100% |  | ok |
-| Dragon Slayer Jr. - Romancia (Japan) | 817 | 90.9% | 4 |  |  | ok |
-| Druid (Japan) | 794 | 99.9% | 4 | BG 98.5%, sprites 100% |  | ok |
-| Dynamite Bowl (Japan) | 880 | 99.9% | 12 | BG 100% |  | ok |
-| Elthlead (Japan) | 897 | 99.9% | 8 | BG 100%, sprites 100% |  | ok |
-| F-15 Strike Eagle (Japan) | 69 | 7.7% | 4 | BG 100% |  | ok |
-| Famicle Parodic (Japan) | 826 | 98.7% | 4 | BG 99.9%, sprites 100% |  | ok |
-| Family Billiards (Japan) | 897 | 99.8% | 8 | BG 100% |  | ok |
-| Family Boxing - MSX Title Match (Japan) | 820 | 99.8% | 52 | BG 97%, sprites 100% |  | ok |
-| Fire Ball (Japan) | 472 | 85.5% | 320 | BG 100% |  | ok |
-| Gakuen Monogatari - High School Story (Japan) | 871 | 99.7% | 12 | BG 99.6%, sprites 100% |  | ok |
-| Ganbare Goemon! - Karakuri Douchuu (Japan) (Wii U Virtual Console) | 870 | 99.8% | 8 | BG 97.5%, sprites 100% |  | ok |
-| Garyuu Ou (Japan) | 788 | 99.9% | 4 | BG 99.1%, sprites 100% |  | ok |
-| Gekitotsu Pennant Race - Pro Yakyuu, The (Japan) | 796 | 99.7% | 8 | BG 97.1%, sprites 100% |  | ok |
-| Gekitotsu Pennant Race 2 (Japan) (English Menu) | 75 | 8.8% | 492 | BG 85.5%, sprites 100% |  | ok |
-| Han Seimei Senki Andorogynus (Japan) | 898 | 99.9% | 4 | BG 99.6%, sprites 100% |  | ok |
-| Hard Ball (Japan) | 868 | 99.8% | 92 | BG 100%, sprites 100% |  | ok |
-| Heroes of the Lance (Japan) | 898 | 99.9% | 4 | BG 100%, sprites 100% |  | ok |
-| Higemaru Makai Shima - Nanatsu no Shima Daibouken (Japan) | 241 | 27.3% | 32 | BG 100%, sprites 100% |  | ok |
-| High School! Kimengumi (Japan) | 788 | 99.9% | 4 | BG 99.8%, sprites 100% |  | ok |
-| Hinotori - Houou Hen (Japan) | 747 | 99.7% | 8 | BG 99.2%, sprites 100% |  | ok |
-| Hydlide 3 - The Space Memories (Japan) | 29 | 3.3% | 4 | BG 100% |  | ok |
-| Ide Yousuke Meijin no Jissen Mahjong (Japan) | 886 | 99.8% | 8 | BG 100%, sprites 100% |  | ok |
-| Ikari (Japan) | 336 | 37.4% | 4 | BG 98.6%, sprites 100% |  | ok |
-| Inemuriryuu Asada Tetsuya no A-kyuu Mahjong (Japan) | 796 | 99.9% | 4 | BG 100% |  | ok |
-| Kempelen Chess (Japan) | 865 | 99.4% | 12 | BG 99.9%, sprites 100% |  | ok |
-| Kiki Kaikai (Japan) | 820 | 99.9% | 4 | BG 99.3%, sprites 100% |  | ok |
-| King Kong 2 - Yomigaeru Densetsu (Japan) | 868 | 99.8% | 8 | BG 99.6%, sprites 100% |  | ok |
-| Labyrinth (Japan) | 898 | 99.9% | 4 | BG 100%, sprites 100% |  | ok |
-| Lupin Sansei - Babylon no Ougon Densetsu (Japan) | 785 | 99.9% | 4 | BG 99.6%, sprites 100% |  | ok |
-| Lupin Sansei - Cagliostro no Shiro (Japan) | 844 | 99.9% | 8 | BG 98.8%, sprites 100% |  | ok |
-| Mad Rider (Japan) | 869 | 99.9% | 8 | BG 99.7%, sprites 100% |  | ok |
-| Malaya no Hibou (Japan) | 898 | 99.9% | 4 | BG 99.5%, sprites 100% |  | ok |
-| Metal Gear (Europe) | 728 | 99.7% | 8 | BG 99.8%, sprites 100% |  | ok |
-| Metal Gear 2 - Solid Snake (Japan) | 862 | 99.8% | 8 | BG 99.9%, sprites 100% |  | ok |
-| Mississippi Satsujinjiken (Japan) | 864 | 99.9% | 4 | BG 98.6%, sprites 100% |  | ok |
-| Moero!! Nettou Yakyuu '88 (Japan) | 266 | 33.3% | 4 | BG 99.8%, sprites 100% |  | ok |
-| Monmon Kaibutsu (Japan) | 799 | 99.9% | 4 | BG 98.4%, sprites 100% |  | ok |
-| Nekketsu Juudou (Japan) | 707 | 79.5% | 728 | BG 100% |  | ok |
-| Ninja-kun - Asura no Shou (Japan) | 135 | 15.4% | 64 | BG 100% |  | ok |
-| Ogre (Japan) | 864 | 99.9% | 4 | BG 99.9%, sprites 100% |  | ok |
-| Ouke no Tani - El Giza no Fuuin (Japan) | 819 | 99.9% | 4 | BG 99.4%, sprites 100% |  | ok |
-| Out Run (Japan) | 150 | 17.3% | 8 | BG 99.1%, sprites 100% |  | ok |
-| Pac-Mania (Japan) | 898 | 99.9% | 4 | BG 100%, sprites 100% |  | ok |
-| Pachi Pro Densetsu (Japan) | 813 | 99.9% | 4 | BG 100% |  | ok |
-| Predator (Japan) | 898 | 99.9% | 4 | BG 100%, sprites 100% |  | ok |
-| Pro Yakyuu Fan - Telenet Stadium (Japan) | 897 | 99.8% | 8 | BG 99.1%, sprites 100% |  | ok |
-| Quarth (Japan) (Wii U Virtual Console) | 784 | 99.9% | 4 | BG 99.7%, sprites 100% |  | ok |
-| Quinpl (Japan) | 718 | 84.3% | 536 | BG 99.9%, sprites 100% |  | ok |
-| Rastan Saga (Japan) | 841 | 99.8% | 8 | BG 98.9%, sprites 100% |  | ok |
-| Relics (Japan) | 799 | 96.1% | 132 | BG 100% |  | ok |
-| Replicart (Japan) | 856 | 99.8% | 8 | BG 100% |  | ok |
-| Return of Ishtar, The (Japan) | 897 | 99.8% | 8 | BG 98.8%, sprites 100% |  | ok |
-| Scramble Formation (Japan) | 664 | 99.7% | 60 | BG 99%, sprites 100% |  | ok |
-| Seikima II Special - Akuma no Gyakushuu (Japan) | 798 | 99.9% | 4 | BG 98.5%, sprites 100% |  | ok |
-| Star Virgin (Japan) | 829 | 99.9% | 4 | BG 100% |  | ok |
-| Super Runner (Japan) | 34 | 3.8% | 956 | BG 100% |  | ok |
-| Tanikawa Hiroshi no Shougi Shinan 2 (Japan) | 824 | 99.9% | 244 | BG 99.6%, sprites 100% |  | ok |
-| Tengoku Yoitoko (Japan) | 855 | 99.9% | 4 | BG 99.6%, sprites 100% |  | ok |
-| Topple Zip (Japan) | 811 | 99.9% | 284 | BG 100% |  | ok |
-| Treasure of Usas, The (Japan, Europe) (En) | 851 | 99.8% | 8 | BG 98.7%, sprites 100% |  | ok |
-| Tsurikichi Sanpei - Tsuri Sennin Hen (Japan) | 898 | 99.9% | 4 | BG 99.4%, sprites 100% |  | ok |
-| Ultima Exodus (Japan) | 841 | 99.4% | 224 | BG 100%, sprites 100% |  | ok |
-| Vampire Killer (Japan, Europe) (En) | 847 | 99.8% | 8 | BG 98.4%, sprites 100% |  | ok |
-| Victorious Nine II - Koukou Yakyuu Hen (Japan) | 897 | 99.8% | 8 | BG 100% |  | ok |
-| Woody Poco (Japan) | 872 | 99.8% | 8 | BG 99.1%, sprites 100% |  | ok |
-| Xevious - Fardraut Saga (Japan) | 811 | 99.8% | 60 | BG 99%, sprites 100% |  | ok |
-| Yaksa (Japan) | 884 | 99.9% | 4 | BG 100% |  | ok |
-| Yamamura Misa Suspense - Kyoto Ryuu no Tera Satsujinjiken (Japan) | 891 | 99.9% | 4 | BG 100%, sprites 100% |  | ok |
-| Yuurei-kun (Japan) | 778 | 92.5% | 380 | BG 100% |  | ok |
-| Zanac Ex (Japan) | 868 | 99.9% | 40 | BG 99.1%, sprites 100% |  | ok |
-| Zoids - Chuuou Tairiku no Tatakai (Japan) | 871 | 99.8% | 112 | BG 100% |  | ok |
-| Zombie Hunter (Japan) | 898 | 99.9% | 4 | BG 100% |  | ok |
-| Zukkoke Yajikita Onmitsu Douchuu (Japan) | 857 | 99.9% | 4 | BG 99%, sprites 100% |  | ok |
+| Pro Yakyuu Family Stadium - Pennant Race (Japan) | 881 | 99.9% | 71 | BG 100% |  | flagged: frozen |
+| Space Manbow (Japan) (Wii U Virtual Console) | 737 | 84.6% | 647 | BG 96.3%, sprites 100% |  | flagged: blank-end |
+| Arctic - Active Rail Playing (Japan) | 2 | 3.9% | 1559 | BG 100% |  | ok |
+| Bubble Bobble (Japan) | 865 | 99.7% | 79 | BG 99.9%, sprites 100% |  | ok |
+| Contra (Japan) (Wii U Virtual Console) | 742 | 99.9% | 7 | BG 99%, sprites 100% |  | ok |
+| Daikoukai Jidai (Japan) | 811 | 94.5% | 191 | BG 100% |  | ok |
+| Dires - Giger Loop (Japan) | 833 | 92.8% | 263 | BG 100% |  | ok |
+| Dragon Buster (Japan) | 799 | 99.8% | 83 | BG 98.8%, sprites 100% |  | ok |
+| Dragon Quest (Japan) | 809 | 99.9% | 7 | BG 99.3%, sprites 100% |  | ok |
+| Dragon Quest II (Japan) | 887 | 100% | 39 | BG 99.8%, sprites 100% |  | ok |
+| Dragon Slayer IV - Drasle Family (Japan) | 898 | 100% | 3 | BG 97.1%, sprites 100% |  | ok |
+| Dragon Slayer Jr. - Romancia (Japan) | 897 | 99.9% | 7 | BG 100% |  | ok |
+| Famicle Parodic (Japan) | 739 | 88.5% | 503 | BG 100%, sprites 100% |  | ok |
+| Fire Ball (Japan) | 470 | 85.3% | 1715 | BG 100% |  | ok |
+| Gakuen Monogatari - High School Story (Japan) | 870 | 99.5% | 115 | BG 99.6%, sprites 100% |  | ok |
+| Han Seimei Senki Andorogynus (Japan) | 898 | 100% | 3 | BG 99.6%, sprites 100% |  | ok |
+| Heroes of the Lance (Japan) | 891 | 99.2% | 31 | BG 100%, sprites 100% |  | ok |
+| Hydlide 3 - The Space Memories (Japan) | 847 | 96.6% | 207 | BG 100% |  | ok |
+| Ikari (Japan) | 898 | 100% | 3 | BG 99.2%, sprites 100% |  | ok |
+| Ishin no Arashi (Japan) | 836 | 95% | 179 | BG 100% |  | ok |
+| Jansei (Japan) | 875 | 99.9% | 67 | BG 100% |  | ok |
+| Kempelen Chess (Japan) | 865 | 99.5% | 31 | BG 99.9%, sprites 100% |  | ok |
+| Kitahei (Japan) | 875 | 97.4% | 95 | BG 100% |  | ok |
+| Labyrinth (Japan) | 868 | 96.7% | 123 | BG 100%, sprites 100% |  | ok |
+| Mississippi Satsujinjiken (Japan) | 862 | 99.9% | 47 | BG 98.6%, sprites 100% |  | ok |
+| Moero!! Nettou Yakyuu '88 (Japan) | 795 | 99.9% | 119 | BG 99.3%, sprites 100% |  | ok |
+| Nobunaga no Yabou - Sengoku Gunyuuden (Japan) | 850 | 94.7% | 195 | BG 100%, sprites 100% |  | ok |
+| Pachi Pro Densetsu (Japan) | 811 | 99.8% | 351 | BG 100% |  | ok |
+| Pro Yakyuu Fan - Telenet Stadium (Japan) | 680 | 75.7% | 631 | BG 98.9%, sprites 100% |  | ok |
+| Professional Mahjong Gokuu (Japan) | 858 | 99.8% | 31 | BG 100% |  | ok |
+| Quinpl (Japan) | 717 | 84.4% | 727 | BG 99.9%, sprites 100% |  | ok |
+| Rastan Saga (Japan) | 811 | 99.8% | 63 | BG 98.9%, sprites 100% |  | ok |
+| Rick to Mick no Daibouken (Japan) | 897 | 99.9% | 7 | BG 100% |  | ok |
+| Sangokushi II (Japan) | 859 | 97.1% | 107 | BG 100% |  | ok |
+| Scramble Formation (Japan) | 665 | 99.8% | 59 | BG 99%, sprites 100% |  | ok |
+| Shanghai (Japan) | 893 | 99.9% | 23 | BG 100% |  | ok |
+| Star Virgin (Japan) | 827 | 99.8% | 75 | BG 100% |  | ok |
+| Suikoden - Tenmei no Chikai (Japan) | 835 | 93% | 255 | BG 99.2%, sprites 100% |  | ok |
+| Tetris (Japan) | 792 | 99.7% | 115 | BG 100% |  | ok |
+| Yuurei-kun (Japan) | 838 | 99.9% | 7 | BG 98.7%, sprites 100% |  | ok |
+| Zoids - Chuuou Tairiku no Tatakai (Japan) | 871 | 99.9% | 111 | BG 100% |  | ok |
+| Zombie Hunter (Japan) | 386 | 43% | 7 | BG 100%, sprites 100% |  | ok |
 
 ## text 1 (SCREEN 0, 40 columns)
 
-149 games.
+93 games.
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| A Ressha de Ikou MSX (Japan) | 899 | 100% | 0 | BG 100% |  | flagged: no-start |
-| AcroJet (Japan) | 855 | 96.7% | 0 |  |  | flagged: blank-end |
-| Aleste (Japan) | 1 | 0.1% | 0 |  |  | flagged: blank-end |
-| Aoki Ookami to Shiroki Mejika - Genghis Khan (Japan) | 899 | 100% | 0 |  |  | flagged: blank-end |
-| Arctic - Active Rail Playing (Japan) | 7 | 70% | 0 |  |  | flagged: blank-end |
-| Double Vision (Japan) | 899 | 100% | 0 |  |  | flagged: blank-end |
-| Eidolon, The (Europe) | 753 | 100% | 0 |  |  | flagged: blank-end |
-| Fantasy Zone II - The Tears of Opa-Opa (Japan) | 896 | 99.7% | 0 |  |  | flagged: blank-end |
-| Fleet Commander II - Koukon no Kaiiki (Japan) | 38 | 4.2% | 0 |  |  | flagged: blank-end |
-| Garakuta (Japan) | 1 | 0.1% | 0 |  |  | flagged: blank-end |
-| Girly Block (Japan) | 229 | 100% | 0 |  |  | flagged: blank-end |
-| Hacker (Japan) | 1 | 33.3% | 0 |  |  | flagged: blank-end |
-| Hai no Majutsushi (Japan) | 35 | 4.7% | 0 | BG 97.4%, sprites 100% |  | flagged: no-start |
-| Hal Note (Japan) | 899 | 100% | 0 |  |  | flagged: blank-end |
-| Koronis Rift (Europe) | 753 | 100% | 0 |  |  | flagged: blank-end |
-| Mirai (Japan) | 1 | 50% | 0 |  |  | flagged: blank-end |
-| Penguin-kun Wars 2 (Japan) | 888 | 98.8% | 0 |  |  | flagged: blank-end |
-| Pro Yakyuu Family Stadium - Pennant Race (Japan) | 1 | 0.1% | 0 |  |  | flagged: frozen |
-| Professional Mahjong Gokuu (Japan) | 2 | 0.2% | 0 |  |  | flagged: frozen |
-| Sangokushi (Japan) | 2 | 0.2% | 0 |  |  | flagged: frozen |
-| Shiryou Sensen - War of the Dead (Japan) | 4 | 0.5% | 0 |  |  | flagged: frozen |
-| Space Manbow (Japan) (Wii U Virtual Console) | 4 | 0.5% | 0 |  |  | flagged: blank-end |
-| Strategic Mars (Japan) | 899 | 100% | 0 |  |  | flagged: blank-end |
-| Super Daisenryaku (Japan) | 1 | 0.1% | 0 |  |  | flagged: frozen |
-| Super Load Runner (Japan) | 899 | 100% | 0 | BG 100% |  | flagged: no-start |
-| Taiyou no Shinden - Asteka II (Japan) | 899 | 100% | 0 |  |  | flagged: blank-end |
-| Tsurikichi Sanpei - Blue Marine Hen (Japan) | 2 | 0.2% | 0 |  |  | flagged: frozen |
-| Wizardry (Japan) | 899 | 100% | 0 | BG 100% |  | flagged: frozen |
-| 1942 (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Alges no Yoku (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| American Soccer (Japan) | 57 | 6.5% | 0 |  |  | ok |
-| Aoki Ookami to Shiroki Mejika - Genchou Hishi (Japan) | 31 | 3.4% | 0 | BG 100% |  | ok |
-| Arkanoid II - Revenge of Doh (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| AshGuine - Densetsu no Seisenshi (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| AshGuine Story II - Kokuu no Gajou (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| AshGuine Story III - Fukushuu no Honoo (Japan) | 3 | 0.3% | 0 |  |  | ok |
-| Bubble Bobble (Japan) | 3 | 0.3% | 0 |  |  | ok |
-| Cockpit, The (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Contra (Japan) (Wii U Virtual Console) | 1 | 0.1% | 0 |  |  | ok |
-| Crimson (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Daikoukai Jidai (Japan) | 47 | 5.5% | 0 | BG 100% |  | ok |
-| Daisenryaku (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Darwin 4078 (Japan) | 2 | 0.3% | 0 |  |  | ok |
-| Deep Forest (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Dires - Giger Loop (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Dragon Buster (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Dragon Quest (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Dragon Quest II (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Dragon Slayer IV - Drasle Family (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Dragon Slayer Jr. - Romancia (Japan) | 82 | 9.1% | 0 |  |  | ok |
-| Druid (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Dynamite Bowl (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Elthlead (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Empereur, L' (Japan) | 42 | 4.8% | 0 | BG 100% |  | ok |
-| Europe Sensen (Japan) | 48 | 5.3% | 0 | BG 100% |  | ok |
-| F-15 Strike Eagle (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Famicle Parodic (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Family Billiards (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Family Boxing - MSX Title Match (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Final Mystery Murder Club - Satsujin Club (Japan) | 38 | 4.2% | 0 |  |  | ok |
-| Fire Ball (Japan) | 81 | 14.7% | 0 | BG 100% |  | ok |
-| Gakuen Monogatari - High School Story (Japan) | 4 | 0.5% | 0 |  |  | ok |
-| Gambler Jiko Chuushinha 2 - Jishou! Kyougou Janshi Hen (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Ganbare Goemon! - Karakuri Douchuu (Japan) (Wii U Virtual Console) | 2 | 0.2% | 0 |  |  | ok |
-| Garyuu Ou (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Gekitotsu Pennant Race - Pro Yakyuu, The (Japan) | 2 | 0.3% | 0 |  |  | ok |
-| Gekitotsu Pennant Race 2 (Japan) (English Menu) | 2 | 0.2% | 0 |  |  | ok |
-| Han Seimei Senki Andorogynus (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Hard Ball (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Heroes of the Lance (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Higemaru Makai Shima - Nanatsu no Shima Daibouken (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| High School! Kimengumi (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Hinotori - Houou Hen (Japan) | 2 | 0.3% | 0 |  |  | ok |
-| Hole in One Special (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Hydlide 3 - The Space Memories (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Ide Yousuke Meijin no Jissen Mahjong (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Ikari (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Inemuriryuu Asada Tetsuya no A-kyuu Mahjong (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Inindou - Datou Nobunaga (Japan) | 40 | 4.4% | 0 | BG 100% |  | ok |
-| Ishin no Arashi (Japan) | 44 | 5% | 0 | BG 100% |  | ok |
-| Jansei (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Kempelen Chess (Japan) | 4 | 0.5% | 0 |  |  | ok |
-| Kiki Kaikai (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| King Kong 2 - Yomigaeru Densetsu (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Kisei (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Kitahei (Japan) | 24 | 2.7% | 0 |  |  | ok |
-| Labyrinth (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Lupin Sansei - Babylon no Ougon Densetsu (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Lupin Sansei - Cagliostro no Shiro (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Mad Rider (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Maison Ikkoku - Kanketsu Hen - Sayonara, Soshite... (Japan) | 60 | 6.7% | 0 |  |  | ok |
-| Maison Ikkoku - Omoide no Photograph (Japan) | 57 | 6.3% | 0 |  |  | ok |
-| Malaya no Hibou (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Metal Gear (Europe) | 2 | 0.3% | 0 |  |  | ok |
-| Metal Gear 2 - Solid Snake (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Mississippi Satsujinjiken (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Moero!! Nettou Yakyuu '88 (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Monmon Kaibutsu (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Nekketsu Juudou (Japan) | 7 | 0.8% | 0 |  |  | ok |
-| Ninja-kun - Asura no Shou (Japan) | 12 | 1.4% | 0 |  |  | ok |
-| Nobunaga no Yabou - Bushou Fuuun Roku (Japan) | 42 | 4.7% | 0 | BG 100% |  | ok |
-| Nobunaga no Yabou - Sengoku Gunyuuden (Japan) | 48 | 5.3% | 0 | BG 100% |  | ok |
-| Nobunaga no Yabou - Zenkoku Ban (Japan) | 6 | 0.7% | 0 |  |  | ok |
-| Ogre (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Ouke no Tani - El Giza no Fuuin (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Out Run (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Pac-Mania (Japan) | 2 | 0.2% | 0 | BG 100% |  | ok |
-| Pachi Pro Densetsu (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Predator (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Pro Yakyuu Fan - Telenet Stadium (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Project A2 - Shijousaidai no Hyouteki (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Quarth (Japan) (Wii U Virtual Console) | 2 | 0.3% | 0 |  |  | ok |
-| Quinpl (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Rastan Saga (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Relics (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Replicart (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Return of Ishtar, The (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Return of Jelda (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Rick to Mick no Daibouken (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Royal Blood (Japan) | 16 | 1.8% | 0 | BG 100% |  | ok |
-| Sangokushi II (Japan) | 26 | 2.9% | 0 | BG 100% |  | ok |
-| Scramble Formation (Japan) | 2 | 0.3% | 0 |  |  | ok |
-| Seikima II Special - Akuma no Gyakushuu (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Shanghai (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Star Virgin (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Suikoden - Tenmei no Chikai (Japan) | 62 | 6.9% | 0 | BG 100% |  | ok |
-| Super Rambo Special (Japan) | 3 | 0.3% | 0 |  |  | ok |
-| Super Runner (Japan) | 11 | 1.2% | 0 |  |  | ok |
-| Super Tritorn (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Tanikawa Hiroshi no Shougi Shinan 2 (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Teitoku no Ketsudan (Japan) | 43 | 5.1% | 0 | BG 100% |  | ok |
-| Tengoku Yoitoko (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Tetris (Japan) | 3 | 0.4% | 0 |  |  | ok |
-| Topple Zip (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Treasure of Usas, The (Japan, Europe) (En) | 2 | 0.2% | 0 |  |  | ok |
-| Tsurikichi Sanpei - Tsuri Sennin Hen (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Ultima Exodus (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Urusei Yatsura - Koi no Survival Birthday (Japan) | 29 | 3.2% | 0 |  |  | ok |
-| Vampire Killer (Japan, Europe) (En) | 2 | 0.2% | 0 |  |  | ok |
-| Victorious Nine II - Koukou Yakyuu Hen (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Woody Poco (Japan) | 3 | 0.3% | 0 |  |  | ok |
-| Xevious - Fardraut Saga (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Yaksa (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Yamamura Misa Suspense - Kyoto Ryuu no Tera Satsujinjiken (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Yuurei-kun (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Zanac Ex (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Zoids - Chuuou Tairiku no Tatakai (Japan) | 2 | 0.2% | 0 |  |  | ok |
-| Zombie Hunter (Japan) | 1 | 0.1% | 0 |  |  | ok |
-| Zukkoke Yajikita Onmitsu Douchuu (Japan) | 1 | 0.1% | 0 |  |  | ok |
+| AcroJet (Japan) | 854 | 96.7% | 3 |  |  | flagged: blank-end |
+| Double Vision (Japan) | 898 | 100% | 3 |  |  | flagged: blank-end |
+| Eidolon, The (Europe) | 752 | 100% | 3 |  |  | flagged: blank-end |
+| Girly Block (Japan) | 227 | 100% | 11 |  |  | flagged: blank-end |
+| Hal Note (Japan) | 898 | 100% | 3 |  |  | flagged: blank-end |
+| Koronis Rift (Europe) | 752 | 100% | 3 |  |  | flagged: blank-end |
+| Pro Yakyuu Family Stadium - Pennant Race (Japan) | 1 | 0.1% | 3 |  |  | flagged: frozen |
+| Shiryou Sensen - War of the Dead (Japan) | 4 | 0.5% | 3 |  |  | flagged: frozen |
+| Space Manbow (Japan) (Wii U Virtual Console) | 3 | 0.3% | 3 |  |  | flagged: blank-end |
+| Super Load Runner (Japan) | 898 | 100% | 3 |  |  | flagged: blank-end |
+| Taiyou no Shinden - Asteka II (Japan) | 898 | 100% | 3 |  |  | flagged: blank-end |
+| Wizardry (Japan) | 898 | 100% | 3 | BG 100% |  | flagged: frozen |
+| A Ressha de Ikou MSX (Japan) | 5 | 0.6% | 3 |  |  | ok |
+| Aleste (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Alges no Yoku (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| American Soccer (Japan) | 56 | 6.4% | 3 |  |  | ok |
+| Aoki Ookami to Shiroki Mejika - Genchou Hishi (Japan) | 30 | 3.3% | 3 | BG 100% |  | ok |
+| Aoki Ookami to Shiroki Mejika - Genghis Khan (Japan) | 13 | 1.4% | 3 |  |  | ok |
+| Arctic - Active Rail Playing (Japan) | 39 | 76.5% | 3 |  |  | ok |
+| Arkanoid II - Revenge of Doh (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| AshGuine Story III - Fukushuu no Honoo (Japan) | 2 | 0.2% | 3 |  |  | ok |
+| Bubble Bobble (Japan) | 2 | 0.2% | 3 |  |  | ok |
+| Cockpit, The (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Crimson (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Daikoukai Jidai (Japan) | 46 | 5.4% | 3 | BG 100% |  | ok |
+| Daisenryaku (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Darwin 4078 (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Dragon Buster (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Dragon Quest (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Empereur, L' (Japan) | 42 | 4.8% | 3 | BG 100% |  | ok |
+| Europe Sensen (Japan) | 47 | 5.2% | 3 | BG 100% |  | ok |
+| Family Billiards (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Family Boxing - MSX Title Match (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Final Mystery Murder Club - Satsujin Club (Japan) | 37 | 4.1% | 3 |  |  | ok |
+| Fire Ball (Japan) | 80 | 14.5% | 3 | BG 100% |  | ok |
+| Fleet Commander II - Koukon no Kaiiki (Japan) | 18 | 2.4% | 3 |  |  | ok |
+| Gakuen Monogatari - High School Story (Japan) | 3 | 0.3% | 3 |  |  | ok |
+| Ganbare Goemon! - Karakuri Douchuu (Japan) (Wii U Virtual Console) | 1 | 0.1% | 3 |  |  | ok |
+| Gekitotsu Pennant Race - Pro Yakyuu, The (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Gekitotsu Pennant Race 2 (Japan) (English Menu) | 1 | 0.1% | 3 |  |  | ok |
+| Hai no Majutsushi (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Han Seimei Senki Andorogynus (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Heroes of the Lance (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Higemaru Makai Shima - Nanatsu no Shima Daibouken (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Hinotori - Houou Hen (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Ide Yousuke Meijin no Jissen Mahjong (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Inindou - Datou Nobunaga (Japan) | 39 | 4.3% | 3 | BG 100% |  | ok |
+| Ishin no Arashi (Japan) | 43 | 4.9% | 3 | BG 100% |  | ok |
+| Jansei (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Kempelen Chess (Japan) | 3 | 0.3% | 3 |  |  | ok |
+| Kiki Kaikai (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| King Kong 2 - Yomigaeru Densetsu (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Kitahei (Japan) | 23 | 2.6% | 3 |  |  | ok |
+| Maison Ikkoku - Kanketsu Hen - Sayonara, Soshite... (Japan) | 59 | 6.6% | 3 |  |  | ok |
+| Maison Ikkoku - Omoide no Photograph (Japan) | 56 | 6.2% | 3 |  |  | ok |
+| Metal Gear (Europe) | 1 | 0.1% | 3 |  |  | ok |
+| Metal Gear 2 - Solid Snake (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Nekketsu Juudou (Japan) | 6 | 0.7% | 3 |  |  | ok |
+| Ninja-kun - Asura no Shou (Japan) | 11 | 1.3% | 3 |  |  | ok |
+| Nobunaga no Yabou - Bushou Fuuun Roku (Japan) | 41 | 4.6% | 3 | BG 100% |  | ok |
+| Nobunaga no Yabou - Sengoku Gunyuuden (Japan) | 47 | 5.2% | 3 | BG 100% |  | ok |
+| Nobunaga no Yabou - Zenkoku Ban (Japan) | 5 | 0.6% | 3 |  |  | ok |
+| Ouke no Tani - El Giza no Fuuin (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Out Run (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Pac-Mania (Japan) | 1 | 0.1% | 3 | BG 100% |  | ok |
+| Pachi Pro Densetsu (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Penguin-kun Wars 2 (Japan) | 2 | 0.2% | 3 |  |  | ok |
+| Pro Yakyuu Fan - Telenet Stadium (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Professional Mahjong Gokuu (Japan) | 2 | 0.2% | 3 |  |  | ok |
+| Quarth (Japan) (Wii U Virtual Console) | 1 | 0.1% | 3 |  |  | ok |
+| Rastan Saga (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Replicart (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Return of Ishtar, The (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Royal Blood (Japan) | 15 | 1.7% | 3 | BG 100% |  | ok |
+| Sangokushi (Japan) | 2 | 0.2% | 3 |  |  | ok |
+| Sangokushi II (Japan) | 25 | 2.8% | 3 | BG 100% |  | ok |
+| Scramble Formation (Japan) | 1 | 0.2% | 3 |  |  | ok |
+| Shanghai (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Strategic Mars (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Suikoden - Tenmei no Chikai (Japan) | 62 | 6.9% | 3 | BG 100% |  | ok |
+| Super Rambo Special (Japan) | 2 | 0.2% | 3 |  |  | ok |
+| Super Runner (Japan) | 10 | 1.1% | 3 |  |  | ok |
+| Teitoku no Ketsudan (Japan) | 42 | 5% | 3 | BG 100% |  | ok |
+| Tetris (Japan) | 2 | 0.3% | 3 |  |  | ok |
+| Treasure of Usas, The (Japan, Europe) (En) | 1 | 0.1% | 3 |  |  | ok |
+| Tsurikichi Sanpei - Blue Marine Hen (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Tsurikichi Sanpei - Tsuri Sennin Hen (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Urusei Yatsura - Koi no Survival Birthday (Japan) | 29 | 3.2% | 3 |  |  | ok |
+| Vampire Killer (Japan, Europe) (En) | 1 | 0.1% | 3 |  |  | ok |
+| Victorious Nine II - Koukou Yakyuu Hen (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Woody Poco (Japan) | 2 | 0.2% | 3 |  |  | ok |
+| Xevious - Fardraut Saga (Japan) | 1 | 0.1% | 3 |  |  | ok |
+| Zoids - Chuuou Tairiku no Tatakai (Japan) | 1 | 0.1% | 3 |  |  | ok |
+
+## graphic 4 (SCREEN 5)
+
+101 games.
+
+| Title | Frames | Share | From frame | Shown | Holes | Status |
+|---|---|---|---|---|---|---|
+| AcroJet (Japan) | 30 | 3.4% | 3 | BG 100% |  | flagged: blank-end |
+| Hacker (Japan) | 887 | 100% | 3 | sprites 100% |  | flagged: frozen |
+| Pro Yakyuu Family Stadium - Pennant Race (Japan) | 881 | 99.9% | 71 | BG 100% |  | flagged: frozen |
+| Shiryou Sensen - War of the Dead (Japan) | 882 | 99.5% | 67 | BG 100% |  | flagged: frozen |
+| Space Manbow (Japan) (Wii U Virtual Console) | 287 | 33% | 19 | BG 96.8%, sprites 100% |  | flagged: blank-end |
+| 1942 (Japan) | 872 | 100% | 3 | BG 98.8%, sprites 100% |  | ok |
+| A Ressha de Ikou MSX (Japan) | 893 | 99.4% | 23 | BG 100% |  | ok |
+| Aleste (Japan) | 714 | 82.4% | 683 | BG 99%, sprites 100% |  | ok |
+| Alges no Yoku (Japan) | 898 | 100% | 3 | BG 100% |  | ok |
+| American Soccer (Japan) | 100 | 11.4% | 243 | BG 100% |  | ok |
+| Arkanoid II - Revenge of Doh (Japan) | 729 | 99.7% | 127 | BG 99.4%, sprites 100% |  | ok |
+| AshGuine - Densetsu no Seisenshi (Japan) | 815 | 100% | 7 | BG 99.2%, sprites 100% |  | ok |
+| AshGuine Story II - Kokuu no Gajou (Japan) | 882 | 100% | 3 | BG 98.4%, sprites 100% |  | ok |
+| AshGuine Story III - Fukushuu no Honoo (Japan) | 894 | 99.8% | 19 | BG 100% |  | ok |
+| Bubble Bobble (Japan) | 866 | 99.8% | 11 | BG 99.9%, sprites 100% |  | ok |
+| Contra (Japan) (Wii U Virtual Console) | 743 | 100% | 3 | BG 99%, sprites 100% |  | ok |
+| Crimson (Japan) | 897 | 99.9% | 7 | BG 100% |  | ok |
+| Daisenryaku (Japan) | 896 | 99.9% | 11 | BG 100% |  | ok |
+| Darwin 4078 (Japan) | 739 | 99.9% | 283 | BG 98.7%, sprites 100% |  | ok |
+| Deep Forest (Japan) | 750 | 100% | 3 | BG 98.8%, sprites 100% |  | ok |
+| Dragon Buster (Japan) | 800 | 99.9% | 7 | BG 98.8%, sprites 100% |  | ok |
+| Dragon Quest (Japan) | 809 | 99.9% | 7 | BG 99.3%, sprites 100% |  | ok |
+| Dragon Quest II (Japan) | 887 | 100% | 39 | BG 99.8%, sprites 100% |  | ok |
+| Dragon Slayer IV - Drasle Family (Japan) | 898 | 100% | 3 | BG 97.1%, sprites 100% |  | ok |
+| Dragon Slayer Jr. - Romancia (Japan) | 898 | 100% | 3 | BG 100% |  | ok |
+| Druid (Japan) | 794 | 100% | 3 | BG 98.5%, sprites 100% |  | ok |
+| Dynamite Bowl (Japan) | 880 | 100% | 11 | BG 100% |  | ok |
+| Elthlead (Japan) | 897 | 100% | 7 | BG 100%, sprites 100% |  | ok |
+| F-15 Strike Eagle (Japan) | 275 | 30.8% | 3 | BG 100% |  | ok |
+| Famicle Parodic (Japan) | 825 | 98.8% | 7 | BG 99.9%, sprites 100% |  | ok |
+| Family Billiards (Japan) | 897 | 99.9% | 7 | BG 100% |  | ok |
+| Family Boxing - MSX Title Match (Japan) | 820 | 99.9% | 51 | BG 96.9%, sprites 100% |  | ok |
+| Fire Ball (Japan) | 471 | 85.5% | 323 | BG 100% |  | ok |
+| Fleet Commander II - Koukon no Kaiiki (Japan) | 74 | 10% | 79 | BG 100% |  | ok |
+| Gakuen Monogatari - High School Story (Japan) | 871 | 99.7% | 15 | BG 99.6%, sprites 100% |  | ok |
+| Ganbare Goemon! - Karakuri Douchuu (Japan) (Wii U Virtual Console) | 870 | 99.9% | 7 | BG 97.4%, sprites 100% |  | ok |
+| Garyuu Ou (Japan) | 788 | 100% | 3 | BG 99.1%, sprites 100% |  | ok |
+| Gekitotsu Pennant Race - Pro Yakyuu, The (Japan) | 804 | 99.9% | 7 | BG 97.2%, sprites 100% |  | ok |
+| Gekitotsu Pennant Race 2 (Japan) (English Menu) | 75 | 8.8% | 491 | BG 85.4%, sprites 100% |  | ok |
+| Han Seimei Senki Andorogynus (Japan) | 898 | 100% | 3 | BG 99.6%, sprites 100% |  | ok |
+| Hard Ball (Japan) | 867 | 99.9% | 91 | BG 100%, sprites 100% |  | ok |
+| Heroes of the Lance (Japan) | 897 | 99.9% | 7 | BG 100%, sprites 100% |  | ok |
+| Higemaru Makai Shima - Nanatsu no Shima Daibouken (Japan) | 241 | 27.3% | 31 | BG 100%, sprites 100% |  | ok |
+| High School! Kimengumi (Japan) | 787 | 100% | 3 | BG 99.8%, sprites 100% |  | ok |
+| Hinotori - Houou Hen (Japan) | 747 | 99.9% | 7 | BG 99.2%, sprites 100% |  | ok |
+| Hydlide 3 - The Space Memories (Japan) | 29 | 3.3% | 3 | BG 100% |  | ok |
+| Ide Yousuke Meijin no Jissen Mahjong (Japan) | 884 | 99.9% | 7 | BG 100%, sprites 100% |  | ok |
+| Ikari (Japan) | 336 | 37.4% | 3 | BG 98.6%, sprites 100% |  | ok |
+| Inemuriryuu Asada Tetsuya no A-kyuu Mahjong (Japan) | 794 | 100% | 3 | BG 100% |  | ok |
+| Kempelen Chess (Japan) | 864 | 99.4% | 15 | BG 99.9%, sprites 100% |  | ok |
+| Kiki Kaikai (Japan) | 816 | 99.9% | 7 | BG 99.3%, sprites 100% |  | ok |
+| King Kong 2 - Yomigaeru Densetsu (Japan) | 869 | 99.9% | 7 | BG 99.6%, sprites 100% |  | ok |
+| Labyrinth (Japan) | 898 | 100% | 3 | BG 100%, sprites 100% |  | ok |
+| Lupin Sansei - Babylon no Ougon Densetsu (Japan) | 786 | 100% | 3 | BG 99.6%, sprites 100% |  | ok |
+| Lupin Sansei - Cagliostro no Shiro (Japan) | 846 | 100% | 7 | BG 98.8%, sprites 100% |  | ok |
+| Mad Rider (Japan) | 869 | 100% | 7 | BG 99.7%, sprites 100% |  | ok |
+| Malaya no Hibou (Japan) | 898 | 100% | 3 | BG 99.5%, sprites 100% |  | ok |
+| Metal Gear (Europe) | 725 | 99.9% | 7 | BG 99.8%, sprites 100% |  | ok |
+| Metal Gear 2 - Solid Snake (Japan) | 862 | 99.9% | 7 | BG 99.9%, sprites 100% |  | ok |
+| Mississippi Satsujinjiken (Japan) | 863 | 100% | 3 | BG 98.6%, sprites 100% |  | ok |
+| Moero!! Nettou Yakyuu '88 (Japan) | 264 | 33.2% | 3 | BG 99.8%, sprites 100% |  | ok |
+| Monmon Kaibutsu (Japan) | 799 | 100% | 7 | BG 98.3%, sprites 100% |  | ok |
+| Nekketsu Juudou (Japan) | 707 | 79.6% | 727 | BG 100% |  | ok |
+| Ninja-kun - Asura no Shou (Japan) | 135 | 15.4% | 63 | BG 100% |  | ok |
+| Ogre (Japan) | 864 | 100% | 3 | BG 99.9%, sprites 100% |  | ok |
+| Ouke no Tani - El Giza no Fuuin (Japan) | 819 | 100% | 3 | BG 99.4%, sprites 100% |  | ok |
+| Out Run (Japan) | 150 | 17.3% | 7 | BG 99.1%, sprites 100% |  | ok |
+| Pac-Mania (Japan) | 897 | 99.9% | 7 | BG 100%, sprites 100% |  | ok |
+| Pachi Pro Densetsu (Japan) | 812 | 99.9% | 7 | BG 100% |  | ok |
+| Penguin-kun Wars 2 (Japan) | 864 | 99.9% | 7 | BG 99.7%, sprites 100% |  | ok |
+| Predator (Japan) | 898 | 100% | 3 | BG 100%, sprites 100% |  | ok |
+| Pro Yakyuu Fan - Telenet Stadium (Japan) | 897 | 99.9% | 7 | BG 98.9%, sprites 100% |  | ok |
+| Quarth (Japan) (Wii U Virtual Console) | 782 | 99.9% | 7 | BG 99.7%, sprites 100% |  | ok |
+| Quinpl (Japan) | 718 | 84.5% | 535 | BG 99.9%, sprites 100% |  | ok |
+| Rastan Saga (Japan) | 812 | 99.9% | 7 | BG 98.9%, sprites 100% |  | ok |
+| Relics (Japan) | 799 | 96.3% | 131 | BG 100% |  | ok |
+| Replicart (Japan) | 855 | 99.9% | 7 | BG 100% |  | ok |
+| Return of Ishtar, The (Japan) | 897 | 99.9% | 7 | BG 98.8%, sprites 100% |  | ok |
+| Scramble Formation (Japan) | 665 | 99.8% | 59 | BG 99%, sprites 100% |  | ok |
+| Seikima II Special - Akuma no Gyakushuu (Japan) | 796 | 100% | 7 | BG 98.5%, sprites 100% |  | ok |
+| Star Virgin (Japan) | 829 | 100% | 3 | BG 100% |  | ok |
+| Strategic Mars (Japan) | 897 | 99.9% | 7 | BG 100% |  | ok |
+| Super Runner (Japan) | 35 | 3.9% | 955 | BG 100% |  | ok |
+| Tanikawa Hiroshi no Shougi Shinan 2 (Japan) | 824 | 100% | 243 | BG 99.6%, sprites 100% |  | ok |
+| Tengoku Yoitoko (Japan) | 855 | 100% | 7 | BG 99.6%, sprites 100% |  | ok |
+| Topple Zip (Japan) | 811 | 100% | 283 | BG 100% |  | ok |
+| Treasure of Usas, The (Japan, Europe) (En) | 849 | 99.9% | 7 | BG 98.7%, sprites 100% |  | ok |
+| Tsurikichi Sanpei - Blue Marine Hen (Japan) | 818 | 99.9% | 103 | BG 99.6%, sprites 100% |  | ok |
+| Tsurikichi Sanpei - Tsuri Sennin Hen (Japan) | 897 | 99.9% | 7 | BG 99.4%, sprites 100% |  | ok |
+| Ultima Exodus (Japan) | 839 | 99.5% | 231 | BG 100%, sprites 100% |  | ok |
+| Vampire Killer (Japan, Europe) (En) | 849 | 99.9% | 7 | BG 98.4%, sprites 100% |  | ok |
+| Victorious Nine II - Koukou Yakyuu Hen (Japan) | 897 | 99.9% | 7 | BG 100% |  | ok |
+| Woody Poco (Japan) | 871 | 99.8% | 11 | BG 99.2%, sprites 100% |  | ok |
+| Xevious - Fardraut Saga (Japan) | 812 | 99.9% | 59 | BG 99%, sprites 100% |  | ok |
+| Yaksa (Japan) | 882 | 100% | 3 | BG 100% |  | ok |
+| Yamamura Misa Suspense - Kyoto Ryuu no Tera Satsujinjiken (Japan) | 892 | 100% | 3 | BG 100%, sprites 100% |  | ok |
+| Yuurei-kun (Japan) | 778 | 92.7% | 383 | BG 98.6%, sprites 100% |  | ok |
+| Zanac Ex (Japan) | 869 | 100% | 39 | BG 99%, sprites 100% |  | ok |
+| Zoids - Chuuou Tairiku no Tatakai (Japan) | 871 | 99.9% | 111 | BG 100% |  | ok |
+| Zombie Hunter (Japan) | 898 | 100% | 3 | BG 100%, sprites 100% |  | ok |
+| Zukkoke Yajikita Onmitsu Douchuu (Japan) | 855 | 100% | 7 | BG 99%, sprites 100% |  | ok |
 

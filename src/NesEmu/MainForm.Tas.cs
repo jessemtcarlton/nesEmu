@@ -134,48 +134,19 @@ public sealed partial class MainForm
     ToolStripMenuItem? _tasItem, _frameRewindItem, _moviePlayStart;
 
     // ------------------------------------------------------------------ autofire / autohold
-    static readonly (byte Bit, string Name)[] AutoButtons =
-    {
-        (Controller.A, "A"), (Controller.B, "B"), (Controller.Select, "Select"), (Controller.Start, "Start"),
-        (Controller.Up, "Up"), (Controller.Down, "Down"), (Controller.Left, "Left"), (Controller.Right, "Right"),
-    };
-
     ToolStripMenuItem BuildAutoMenu()
     {
-        var m = new ToolStripMenuItem("Auto&fire / autohold (TAS)");
+        var m = new ToolStripMenuItem(KeyboardMenuModel.AutoMenuText) { ToolTipText = KeyboardMenuModel.AutoMenuTip };
         m.DropDownOpening += (_, _) => RebuildAutoMenu(m);
         m.DropDownItems.Add(new ToolStripMenuItem("(building)"));
         return m;
     }
 
+    /// <summary>The shared model's items (KeyboardMenuModel.AutoItems), made again each time the menu opens.</summary>
     void RebuildAutoMenu(ToolStripMenuItem m)
     {
         m.DropDownItems.Clear();
-        int players = Host.Nes.InputConfig.PlayerCount;
-        foreach (var (arr, kind) in new[] { (Host.AutoHold, "Autohold"), (Host.AutoFire, "Autofire") })
-        {
-            var sub = new ToolStripMenuItem(kind + (kind == "Autofire" ? " (pressed every other frame)" : " (held every frame)"));
-            for (int p = 0; p < players; p++)
-            {
-                var ps = new ToolStripMenuItem("Player " + (p + 1));
-                foreach (var (bit, name) in AutoButtons)
-                {
-                    int pp = p; byte b = bit; var a = arr;
-                    var it = new ToolStripMenuItem(name, null, (_, _) =>
-                    {
-                        int v = Volatile.Read(ref a[pp]) ^ b;
-                        Volatile.Write(ref a[pp], v);
-                        if ((v & b) != 0) { int other = ReferenceEquals(a, Host.AutoHold) ? 1 : 0; var o = other == 1 ? Host.AutoFire : Host.AutoHold; Volatile.Write(ref o[pp], o[pp] & ~b); }
-                        _statusLabel.Text = $"{kind} player {pp + 1} {name}: {((v & b) != 0 ? "on" : "off")}";
-                    }) { Checked = (Volatile.Read(ref arr[p]) & bit) != 0 };
-                    ps.DropDownItems.Add(it);
-                }
-                sub.DropDownItems.Add(ps);
-            }
-            m.DropDownItems.Add(sub);
-        }
-        m.DropDownItems.Add(new ToolStripMenuItem("Autofire on &odd frames (instead of even)", null, (_, _) => Host.AutoFireOffset ^= 1) { Checked = Host.AutoFireOffset == 1 });
-        m.DropDownItems.Add(new ToolStripMenuItem("&Clear all", null, (_, _) => { Host.ClearAuto(); _statusLabel.Text = "Autofire / autohold cleared"; }) { Enabled = Host.AutoActive });
+        foreach (var it in KeyboardMenuModel.AutoItems(Host, t => _statusLabel.Text = t)) m.DropDownItems.Add(MenuItemOf(it));
     }
 
     // ------------------------------------------------------------------ frame advance / rewind with hold-to-repeat
@@ -254,19 +225,7 @@ public sealed partial class MainForm
 
     // ------------------------------------------------------------------ bk2
     /// <summary>A .bk2 of a movie for the loaded ROM (game name + BizHawk's SHA1 of the ROM without header). Call under EmuLock.</summary>
-    internal static byte[] Bk2Bytes(EmulatorHost host, Movie m)
-    {
-        string? sha1 = null;
-        var cart = host.Nes.Cart;
-        if (cart != null && cart.Prg.Length > 0)
-        {
-            var all = new byte[cart.Prg.Length + (cart.ChrIsRam ? 0 : cart.Chr.Length)];
-            Buffer.BlockCopy(cart.Prg, 0, all, 0, cart.Prg.Length);
-            if (!cart.ChrIsRam) Buffer.BlockCopy(cart.Chr, 0, all, cart.Prg.Length, cart.Chr.Length);
-            sha1 = Convert.ToHexString(System.Security.Cryptography.SHA1.HashData(all));
-        }
-        return m.ToBk2(host.RomName, sha1);
-    }
+    internal static byte[] Bk2Bytes(EmulatorHost host, Movie m) => host.Bk2Bytes(m);
 
     void ExportBk2()
     {

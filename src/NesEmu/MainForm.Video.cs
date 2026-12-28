@@ -57,14 +57,9 @@ public sealed partial class MainForm
         Radio("Record &sound", o.Audio, () => _settings.Video.Audio = !_settings.Video.Audio);
     }
 
-    string VideoDir() => _settings.VideoFolder is { Length: > 0 } d && Directory.Exists(d) ? d : Settings.DefaultVideoDir;
+    string VideoDir() => _settings.EffectiveVideoDir;
 
-    string VideoFileName(string suffix = "")
-    {
-        string name = string.Concat(Host.RomName.Select(c => Array.IndexOf(Path.GetInvalidFileNameChars(), c) >= 0 ? '_' : c));
-        if (name.Length == 0) name = "BeamRacer";
-        return string.Create(CultureInfo.InvariantCulture, $"{name}{suffix}_{DateTime.Now:yyyyMMdd_HHmmss}.mp4");
-    }
+    string VideoFileName() => Host.VideoFileName();
 
     /// <summary>File > Record video...: asks where, then starts.</summary>
     void RecordVideoAs()
@@ -91,8 +86,7 @@ public sealed partial class MainForm
         {
             Host.StartVideo(path, _settings.Video, _display.Options);
             _settings.VideoFolder = Path.GetDirectoryName(Path.GetFullPath(path)) ?? "";
-            string key = _inputMap.HotkeyText(Hotkey.RecordVideo);
-            _statusLabel.Text = "Recording video to " + Path.GetFileName(path) + (key.Length > 0 ? " (" + key + " or File > Stop recording to finish)" : " (File > Stop recording to finish)");
+            _statusLabel.Text = EmulatorHost.VideoStartedText(path, _inputMap.HotkeyText(Hotkey.RecordVideo));
             return true;
         }
         catch (NotSupportedException ex) { ShowError("Video recording is not available\n\n" + ex.Message); }
@@ -129,7 +123,7 @@ public sealed partial class MainForm
     {
         var v = Host.Video;
         if (v == null) { if (_recLabel.Visible) { _recLabel.Visible = false; _recLabel.Text = ""; } return; }
-        string t = "● REC " + VideoTiming.Clock(v.Seconds) + (v.DroppedFrames > 0 ? string.Create(CultureInfo.InvariantCulture, $" ({v.DroppedFrames} dropped)") : "");
+        string t = Host.VideoRecText();
         if (_recLabel.Text != t) _recLabel.Text = t;
         _recLabel.ToolTipText = Host.VideoPath + (v.DroppedFrames > 0 ? "\nFrames were dropped: the encoder could not keep up (try a smaller size or Raw pixels)" : "");
         _recLabel.ForeColor = v.DroppedFrames > 0 ? Theme.Amber : Theme.Magenta;

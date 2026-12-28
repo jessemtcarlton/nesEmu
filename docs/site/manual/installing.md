@@ -80,27 +80,18 @@ Remove Windows notification registration** first: it deletes the one registry ke
 
 ## Linux and macOS (preview)
 
-`src/BeamRacer.Avalonia` is a desktop app for Windows, Linux and macOS, built with Avalonia UI and SDL 3. It is a preview:
-it opens games (File > Open game…, File > Library…, or a game on the command line), runs the games through the same
-emulation host, cores and settings as the Windows app (its selftest has run the NES, Game Boy, Mega Drive, Sega CD, PC
-Engine, Super NES, Game Boy Advance, Atari 800XL and Atari 2600; the other systems are unverified in this app), and has the
-File, Emulation, View, Input, Tools and Help menus: the full Library (the Systems view, favourites, recent games, the firmware
-box, box art, filters and sorting), File > Recent games, File > Patch (IPS / BPS / UPS), save states and slots, the auto state, Close game, pause, frame advance, reset, fast
-forward, slow motion, speed, rewind, the picture filters and scaling, View > Show FPS and View > On-screen display (the
-counters and the input display, with their hotkeys), Input > Port 1 / Port 2 / Expansion port / Four Score (the Zapper, the
-Master System Light Phaser and the Arkanoid paddle follow the mouse), Auto-select devices and Turbo rate, Input > Controllers,
-buttons & hotkeys (the Players, Buttons and Hotkeys tabs as in the Windows app; no computer keyboard tab), Emulation > Sound,
-View > TV frame, View > Renderer (the GPU shaders through Skia, a preview, or the CPU filters), File > Movie (no TAS editor or
-.bk2 export), Tools > RetroAchievements (popups in the game window), Netplay, the Atari computers' model, video and OS choices,
-Tools > Run a Lua script… (pick a `.lua` file; the script runs on any system and draws over the picture; errors go to the
-status line), Restart and Stop the Lua script (see [Lua: getting started](../lua/getting-started.md); there is no script
-editor or console window here), and Help > BeamRacer help (F1): the same built-in help as the Windows app, with its contents, search, links, **Back** and
-**Forward** (Alt+Left, Alt+Right or the mouse's back and forward buttons; Alt+Home goes to the contents, Ctrl+F to the
-search box). Tab and Shift+Tab move between the page's links and Enter follows one. F1 in the Library opens this section;
-elsewhere it opens the start of the manual.
-Keys and controller buttons follow the bindings in the settings; SDL gamepads are read, with rumble (unverified: no
-controller tested yet). It has no dialogs for display or firmware yet, no netplay, movies, achievements,
-Lua editor, debugger or video recording.
+`src/BeamRacer.Avalonia` is a desktop app for Windows, Linux and macOS, built with Avalonia UI and SDL 3. It is a preview and
+the planned replacement for the Windows app: it runs the games through the same emulation host, cores and settings (its
+selftest has run the NES, Game Boy, Mega Drive, Sega CD, PC Engine, Super NES, Game Boy Advance, Atari 800XL and Atari 2600;
+the other systems are unverified in this app), and its menus have what the Windows app's have, listed in
+[Desktop menus](menus-desktop.md), except VR (OpenXR), which stays in the Windows app. Keys and controller buttons follow the
+bindings in the settings; SDL gamepads are read, with rumble (unverified: no controller tested yet). The differences that
+remain are listed in [AVALONIA.md](../../AVALONIA.md).
+
+To try it on Windows without building it, `scripts/package-avalonia.sh` makes
+`artifacts/BeamRacer-Avalonia-portable-win-x64.zip`: one self-contained `BeamRacer.Avalonia.exe` with `portable.txt` (its
+data in a `UserData` folder beside it; delete the file to share `%APPDATA%\BeamRacer` with the Windows app), `README.txt`,
+`LICENSE.txt` and `THIRD-PARTY-NOTICES.txt`.
 
 Build it with the .NET 11 SDK from the repository root (`-r linux-x64`, `-r osx-arm64` or `-r win-x64`):
 

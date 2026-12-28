@@ -1,6 +1,5 @@
 using System.Runtime.InteropServices;
 using NesCore;
-using NesCore.Media;
 
 namespace NesEmu;
 
@@ -12,11 +11,11 @@ public sealed partial class MainForm
     [DllImport("imm32.dll")] static extern bool ImmAssociateContextEx(IntPtr hWnd, IntPtr hImc, uint dwFlags);
     const uint ImeDefault = 0x10;
 
-    readonly ToolStripStatusLabel _kbLabel = new("KEYBOARD") { Visible = false, ForeColor = Theme.Cyan, ToolTipText = "Keyboard capture: every key goes to the emulated machine. Scroll Lock (Input > Keyboard capture) gives the keys back." };
-    readonly ToolStripMenuItem _kbCapture = new("Keyboard &capture") { CheckOnClick = true, ToolTipText = "Every key goes to the emulated computer, by position, not to pads or hotkeys."};
-    readonly ToolStripMenuItem _kbSymbolic = new("&Type characters (symbolic keyboard)") { CheckOnClick = true, ToolTipText = "Type characters as written (\" is Shift+2 on a C64) instead of by key position."};
-    readonly ToolStripMenuItem _kbPaste = new("&Paste text into the machine");
-    readonly ToolStripMenuItem _kbStop = new("&Stop typing");
+    readonly ToolStripStatusLabel _kbLabel = new(KeyboardMenuModel.IndicatorText) { Visible = false, ForeColor = Theme.Cyan, ToolTipText = "Keyboard capture: every key goes to the emulated machine. Scroll Lock (Input > Keyboard capture) gives the keys back." };
+    readonly ToolStripMenuItem _kbCapture = new(KeyboardMenuModel.CaptureText) { CheckOnClick = true, ToolTipText = KeyboardMenuModel.CaptureTip };
+    readonly ToolStripMenuItem _kbSymbolic = new(KeyboardMenuModel.SymbolicText) { CheckOnClick = true, ToolTipText = KeyboardMenuModel.SymbolicTip };
+    readonly ToolStripMenuItem _kbPaste = new(KeyboardMenuModel.PasteText) { ToolTipText = KeyboardMenuModel.PasteTip };
+    readonly ToolStripMenuItem _kbStop = new(KeyboardMenuModel.StopText) { ToolTipText = KeyboardMenuModel.StopTip };
     readonly ToolStripMenuItem _mediaMenu = new("&Media") { Visible = false };
     bool _imeOff;
 
@@ -26,9 +25,9 @@ public sealed partial class MainForm
         _kbSymbolic.Checked = _settings.KeyboardSymbolic;
         Host.Keyboard.Symbolic = _settings.KeyboardSymbolic;
         _kbCapture.Click += (_, _) => SetKeyboardCapture(_kbCapture.Checked);
-        _kbSymbolic.Click += (_, _) => { _settings.KeyboardSymbolic = _kbSymbolic.Checked; Host.Keyboard.Symbolic = _kbSymbolic.Checked; _settings.Save(); };
+        _kbSymbolic.Click += (_, _) => _statusLabel.Text = KeyboardMenuModel.SetSymbolic(Host, _settings, _kbSymbolic.Checked);
         _kbPaste.Click += (_, _) => PasteToMachine();
-        _kbStop.Click += (_, _) => { Host.Keyboard.Typer.Cancel(); _statusLabel.Text = "Typing stopped"; };
+        _kbStop.Click += (_, _) => _statusLabel.Text = KeyboardMenuModel.StopTyping(Host);
         input.DropDownItems.Add(new ToolStripSeparator());
         // computers only: shown with no game loaded and while a system with a keyboard runs (MainForm.SystemMenus.cs)
         foreach (var it in new ToolStripItem[] { _kbCapture, _kbSymbolic, _kbPaste, _kbStop }) input.DropDownItems.Add(ForSystemsWhere(it, r => r == null || Host.HasKeyboard));
@@ -47,25 +46,14 @@ public sealed partial class MainForm
 
     [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
 
-    /// <summary>The keys that toggle capture: its own hotkey when bound, else the keyboard-mode key (Scroll Lock by default), which
-    /// toggles capture on a computer and the Family BASIC keyboard mode on the NES.</summary>
-    string CaptureHotkeyText()
-    {
-        string own = _inputMap.HotkeyText(Hotkey.KeyboardCapture);
-        return own.Length > 0 ? own : _inputMap.HotkeyText(Hotkey.ToggleFamilyKeyboard);
-    }
-
     /// <summary>Turns keyboard capture on or off (menu, hotkey).</summary>
     internal void SetKeyboardCapture(bool on)
     {
-        if (on && !Host.HasKeyboard) { _statusLabel.Text = "This system has no keyboard to capture"; on = false; }
-        Host.KeyboardCapture = on;
+        _statusLabel.Text = KeyboardMenuModel.SetCapture(Host, _inputMap, on);
+        on = Host.KeyboardCapture;
         _kbCapture.Checked = on;
         _kbLabel.Visible = on;
         SetIme(!on || Host.Keyboard.Symbolic); // positional capture: the IME would eat keys; symbolic typing takes composed text
-        string hk = CaptureHotkeyText();
-        _statusLabel.Text = on ? "Keyboard captured: every key goes to the machine" + (hk.Length > 0 ? " (" + hk + " to release)" : "")
-                               : "Keyboard released: keys drive pads and hotkeys again";
     }
 
     void SetIme(bool enabled)
@@ -85,14 +73,13 @@ public sealed partial class MainForm
 
     void PasteToMachine()
     {
-        if (!Host.HasKeyboard) { _statusLabel.Text = "This system has no keyboard"; return; }
-        string text;
-        try { text = Clipboard.ContainsText() ? Clipboard.GetText() : ""; }
-        catch (ExternalException) { text = ""; } // the clipboard is busy in another program
-        if (text.Length == 0) { _statusLabel.Text = "The clipboard holds no text"; return; }
-        int n = Host.TypeText(text);
-        _statusLabel.Text = n < text.Length ? $"Typing {n} of {text.Length} characters (the rest did not fit) - Input > Stop typing cancels"
-                                            : $"Typing {n} characters - Input > Stop typing cancels";
+        string? text = null;
+        if (Host.HasKeyboard)
+        {
+            try { text = Clipboard.ContainsText() ? Clipboard.GetText() : null; }
+            catch (ExternalException) { text = null; } // the clipboard is busy in another program: said as "no text"
+        }
+        _statusLabel.Text = KeyboardMenuModel.Paste(Host, text);
     }
 
     /// <summary>ProcessCmdKey while capturing: true = the key is the machine's (swallowed); false = let it through (the capture
@@ -152,60 +139,26 @@ public sealed partial class MainForm
     void BuildMediaMenu()
     {
         _mediaMenu.DropDownItems.Clear();
-        var bay = Host.MediaBay;
-        if (bay == null) { _mediaMenu.DropDownItems.Add(new ToolStripMenuItem("(no drives)") { Enabled = false }); return; }
-        MediaSet set; int[] mounted, sides; bool[] protect;
-        lock (Host.EmuLock)
-        {
-            set = bay.Set;
-            mounted = Enumerable.Range(0, bay.Slots.Count).Select(bay.Mounted).ToArray();
-            sides = Enumerable.Range(0, bay.Slots.Count).Select(bay.Side).ToArray();
-            protect = Enumerable.Range(0, bay.Slots.Count).Select(bay.Protected).ToArray();
-        }
-        for (int s = 0; s < bay.Slots.Count; s++)
-        {
-            var slot = bay.Slots[s];
-            int si = s;
-            var sub = new ToolStripMenuItem(slot.Name + (mounted[s] >= 0 && mounted[s] < set.Count ? ": " + set[mounted[s]].Name : ": empty"));
-            for (int i = 0; i < set.Count; i++)
-            {
-                if (!slot.Takes(set[i].FileName)) continue;
-                int ii = i;
-                sub.DropDownItems.Add(new ToolStripMenuItem(set[i].Name, null, (_, _) => PostMedia(new MediaCommand(MediaAction.Insert, si, ii), "Inserted " + set[ii].Name)) { Checked = mounted[s] == i });
-            }
-            if (sub.DropDownItems.Count > 0) sub.DropDownItems.Add(new ToolStripSeparator());
-            sub.DropDownItems.Add(new ToolStripMenuItem("&Next disk", null, (_, _) => PostMedia(new MediaCommand(MediaAction.Next, si, 0), "Next disk")) { Enabled = set.Count > 1 || mounted[s] < 0 });
-            if (mounted[s] >= 0 && mounted[s] < set.Count && set[mounted[s]].Sides > 1)
-                for (int side = 0; side < set[mounted[s]].Sides; side++)
-                {
-                    int sd = side;
-                    sub.DropDownItems.Add(new ToolStripMenuItem("Side " + (char)('A' + side), null, (_, _) => PostMedia(new MediaCommand(MediaAction.Side, si, sd), "Side " + (char)('A' + sd))) { Checked = sides[s] == side });
-                }
-            if (slot.Removable) sub.DropDownItems.Add(new ToolStripMenuItem("&Eject", null, (_, _) => PostMedia(new MediaCommand(MediaAction.Eject, si, 0), "Ejected")) { Enabled = mounted[s] >= 0 });
-            if (slot.Writable)
-            {
-                sub.DropDownItems.Add(new ToolStripMenuItem("&Write protect", null, (_, _) => PostMedia(new MediaCommand(MediaAction.WriteProtect, si, protect[si] ? 0 : 1), protect[si] ? "Write protection off" : "Write protected")) { Checked = protect[s] });
-                sub.DropDownItems.Add(new ToolStripMenuItem("&Revert disk to the original…", null, (_, _) => RevertMedia(si)) { Enabled = mounted[s] >= 0 });
-            }
-            _mediaMenu.DropDownItems.Add(sub);
-        }
+        var items = MediaMenuModel.Bay(Host, text => _statusLabel.Text = text, RevertMedia);
+        if (items.Count == 0) { _mediaMenu.DropDownItems.Add(new ToolStripMenuItem(MediaMenuModel.NoDrives) { Enabled = false }); return; }
+        foreach (var it in items) _mediaMenu.DropDownItems.Add(MenuItemOf(it));
     }
 
-    void PostMedia(MediaCommand c, string status)
+    /// <summary>A Media or Disk menu item of the shared model (MediaMenuModel) as a menu item here.</summary>
+    internal static ToolStripItem MenuItemOf(MediaMenuItem it)
     {
-        if (Host.Movies.Mode == MovieMode.Playing) { _statusLabel.Text = "A movie is playing: media changes come from the movie"; return; }
-        if (Host.Netplay != null && Host.Netplay.PlayerIndex != 0) { _statusLabel.Text = "In netplay only the host changes disks"; return; }
-        Host.PostMedia(c);
-        _statusLabel.Text = status;
+        if (it.IsSeparator) return new ToolStripSeparator();
+        var m = new ToolStripMenuItem(it.Text) { Checked = it.Checked, Enabled = it.Enabled };
+        if (it.Click is { } click) m.Click += (_, _) => click();
+        if (it.Items != null) foreach (var sub in it.Items) m.DropDownItems.Add(MenuItemOf(sub));
+        return m;
     }
 
     void RevertMedia(int slot)
     {
-        if (Host.Netplay != null || Host.Movies.Active) { _statusLabel.Text = "Not during netplay or a movie"; return; }
-        var img = Host.MediaBay?.Image(slot);
-        if (img == null) return;
-        if (MessageBox.Show(this, $"Forget everything the machine wrote to {img.Name} and go back to the original image?", "Revert disk", MessageBoxButtons.OKCancel, MessageBoxIcon.Warning) != DialogResult.OK) return;
-        lock (Host.EmuLock) img.Revert();
-        _statusLabel.Text = img.Name + " is the original again";
+        if (MediaMenuModel.RevertRefusal(Host) is { } no) { _statusLabel.Text = no; return; }
+        if (MediaMenuModel.RevertQuestion(Host, slot) is not { } question) return;
+        if (MessageBox.Show(this, question, MediaMenuModel.RevertTitle, MessageBoxButtons.OKCancel, MessageBoxIcon.Warning) != DialogResult.OK) return;
+        _statusLabel.Text = MediaMenuModel.Revert(Host, slot);
     }
 }

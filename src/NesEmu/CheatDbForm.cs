@@ -8,7 +8,7 @@ namespace NesEmu;
 /// </summary>
 public sealed class CheatDbForm : Form
 {
-    readonly TextBox _search = new() { Dock = DockStyle.Top, PlaceholderText = "Search all games…" };
+    readonly TextBox _search = new() { Dock = DockStyle.Top, PlaceholderText = CheatEditing.DbSearchHint };
     readonly ListBox _games = new() { Dock = DockStyle.Fill, IntegralHeight = false, HorizontalScrollbar = true };
     readonly ListView _cheats = new() { View = View.Details, CheckBoxes = true, FullRowSelect = true, Dock = DockStyle.Fill, HideSelection = false, ShowItemToolTips = true };
     readonly Label _status = new() { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true };
@@ -21,7 +21,7 @@ public sealed class CheatDbForm : Form
 
     public CheatDbForm(params string?[] romNames)
     {
-        Text = "Cheat database";
+        Text = CheatEditing.DbTitle;
         StartPosition = FormStartPosition.CenterParent;
         ClientSize = new Size(820, 480);
         MinimumSize = new Size(560, 300);
@@ -29,7 +29,7 @@ public sealed class CheatDbForm : Form
 
         _cheats.Columns.Add("Cheat", 380);
         _cheats.Columns.Add("Code", 200);
-        Tips.Columns(_cheats, _tips, "What the cheat does. Tick the ones to add.", "The code as the database has it.");
+        Tips.Columns(_cheats, _tips, CheatEditing.DbColumnTips);
         // the cheat's name takes the width the code leaves: no sideways scroll bar
         _cheats.Resize += (_, _) => FitColumns();
         _cheats.HandleCreated += (_, _) => FitColumns();
@@ -45,11 +45,11 @@ public sealed class CheatDbForm : Form
         var all = new Button { Text = "Tick all", AutoSize = true };
         var none = new Button { Text = "Untick all", AutoSize = true };
         var close = new Button { Text = "Cancel", AutoSize = true, DialogResult = DialogResult.Cancel };
-        _tips.SetToolTip(_search, "Find a game in the database by words of its name.");
-        _tips.SetToolTip(add, "Add the ticked cheats to this game's cheat list, turned off.");
-        _tips.SetToolTip(all, "Tick every cheat of the game.");
-        _tips.SetToolTip(none, "Untick every cheat.");
-        _tips.SetToolTip(close, "Close without adding anything.");
+        _tips.SetToolTip(_search, CheatEditing.DbSearchTip);
+        _tips.SetToolTip(add, CheatEditing.DbAddTip);
+        _tips.SetToolTip(all, CheatEditing.DbAllTip);
+        _tips.SetToolTip(none, CheatEditing.DbNoneTip);
+        _tips.SetToolTip(close, CheatEditing.CancelTip);
         Disposed += (_, _) => _tips.Dispose();
         all.Click += (_, _) => SetAll(true);
         none.Click += (_, _) => SetAll(false);
@@ -65,7 +65,7 @@ public sealed class CheatDbForm : Form
         var credit = new Label
         {
             Dock = DockStyle.Bottom, Height = 18, Padding = new Padding(8, 0, 0, 0), ForeColor = Theme.Dim,
-            Text = "Cheats from libretro-database (CC-BY-SA 4.0). Nothing is enabled until you tick it in the Cheats window.",
+            Text = CheatEditing.DbCredit,
         };
 
         Controls.Add(right);
@@ -104,14 +104,7 @@ public sealed class CheatDbForm : Form
     {
         _games.BeginUpdate();
         _games.Items.Clear();
-        string q = _search.Text.Trim();
-        if (q.Length == 0)
-        {
-            foreach (var m in _matches.Take(30)) _games.Items.Add(new GameItem(m.Game, m.Game.Name));
-            if (_games.Items.Count == 0)
-                foreach (var g in CheatDatabase.Games) _games.Items.Add(new GameItem(g, g.Name));
-        }
-        else foreach (var g in CheatDatabase.Search(q, 500)) _games.Items.Add(new GameItem(g, g.Name));
+        foreach (var g in CheatEditing.DbGames(_matches, _search.Text)) _games.Items.Add(new GameItem(g, g.Name));
         _games.EndUpdate();
         if (_games.Items.Count > 0) _games.SelectedIndex = 0; else FillCheats();
     }
@@ -124,7 +117,7 @@ public sealed class CheatDbForm : Form
         if (_games.SelectedItem is GameItem gi)
             foreach (var c in CheatDatabase.Cheats(gi.Game))
             {
-                var it = new ListViewItem(c.Description.Length > 0 ? c.Description : "(no description)") { Tag = c };
+                var it = new ListViewItem(CheatEditing.DbName(c)) { Tag = c };
                 it.SubItems.Add(c.Code);
                 it.ToolTipText = c.Describe();
                 _cheats.Items.Add(it);
@@ -136,14 +129,7 @@ public sealed class CheatDbForm : Form
 
     void UpdateStatus()
     {
-        if (_games.SelectedItem is not GameItem gi)
-        {
-            _status.Text = _search.Text.Length > 0 ? "No game matches the search." : "No matching game found - search for it above.";
-            return;
-        }
-        int n = _cheats.CheckedItems.Count;
-        string how = _search.Text.Length == 0 && _matches.Count > 0 && _matches[0].Game == gi.Game ? " (best match for this ROM)" : "";
-        _status.Text = $"{gi.Game.Name}{how}: {_cheats.Items.Count} cheats, {n} checked";
+        _status.Text = CheatEditing.DbStatus(_matches, _search.Text, (_games.SelectedItem as GameItem)?.Game, _cheats.Items.Count, _cheats.CheckedItems.Count);
     }
 
     void SetAll(bool on)

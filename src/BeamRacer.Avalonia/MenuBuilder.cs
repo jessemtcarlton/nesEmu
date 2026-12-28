@@ -22,6 +22,7 @@ static class MenuBuilder
         foreach (var child in node.Items) item.Items.Add(Make(child, running));
         if (node.Dynamic != null) Fill(item, node, running);
         if (node.Items.Count > 0) item.SubmenuOpened += (_, _) => { foreach (var c in item.Items.OfType<MenuItem>()) Refresh(c, running()); };
+        if (node.FillOnOpen) item.SubmenuOpened += (_, e) => { if (e.Source == item) Fill(item, node, running); };
         Refresh(item, running());
         return item;
     }
@@ -43,10 +44,11 @@ static class MenuBuilder
         if (item.Tag is not MenuNode node) return;
         if (node.Dynamic != null) Fill(item, node, () => running);
         item.IsVisible = node.ShowsFor(running) && (node.Visible?.Invoke() ?? true);
-        if (node.Label != null) item.Header = node.Label();
         item.IsEnabled = (node.Enabled?.Invoke() ?? true) && (node.Dynamic == null || item.Items.Count > 0);
+        // one header: the live text, else the label (or the text) with the reason a disabled item gives after it
         if (node.LiveText != null) item.Header = node.LiveText();
-        else if (node.DisabledReason != null) item.Header = node.Text + (item.IsEnabled ? "" : node.DisabledReason());
+        else if (node.Label != null || node.DisabledReason != null)
+            item.Header = (node.Label?.Invoke() ?? node.Text) + (item.IsEnabled || node.DisabledReason == null ? "" : node.DisabledReason());
         if (node.Checked != null) item.IsChecked = node.Checked();
         if (node.Shortcut?.Invoke() is { } key) item.InputGesture = Gesture(key);
         foreach (var c in item.Items.OfType<MenuItem>()) Refresh(c, running);

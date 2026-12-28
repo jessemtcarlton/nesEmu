@@ -24,6 +24,7 @@ sealed class App : Application
             ChromeMediumLow = C(NesCore.Branding.ControlTokens.Fill),
         };
         Styles.Add(fluent);
+        Styles.Add(new Avalonia.Markup.Xaml.Styling.StyleInclude(new Uri("avares://BeamRacer.Avalonia/")) { Source = new Uri("avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml") }); // the Lua editor
         Resources["ControlCornerRadius"] = new CornerRadius(0); // the desktop app's standard controls are square too
         // the control tokens where the Fluent theme's own greys differ from the Windows app: text boxes outlined in Edge (Cyan
         // with the focus) on the control fill, buttons outlined in Edge, and a selected item in the theme's selection colour

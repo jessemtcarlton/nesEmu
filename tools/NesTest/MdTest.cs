@@ -81,6 +81,30 @@ static class MdTest
         return r;
     }
 
+    /// <summary>A control-port write that enables a vertical interrupt already pending: the 68000 runs the next instruction
+    /// before it takes it (Sesame Street: Counting Cafe needs that instruction run; docs/cleanroom/MDCORE.md).</summary>
+    static int LateInterrupt()
+    {
+        int failed = 0;
+        var r = TinyRom();
+        void Words(int at, params ushort[] w) { for (int i = 0; i < w.Length; i++) { r[at + 2 * i] = (byte)(w[i] >> 8); r[at + 2 * i + 1] = (byte)w[i]; } }
+        // 300h: move #$2000,sr; move.w #$8164,$C00004; moveq #1,d1; bra.s *
+        Words(0x300, 0x46FC, 0x2000, 0x33FC, 0x8164, 0x00C0, 0x0004, 0x7201, 0x60FE);
+        // the vertical interrupt (vector 30, 78h) at 320h: move.w d1,$FF0000; rte
+        r[0x78] = 0; r[0x79] = 0; r[0x7A] = 0x03; r[0x7B] = 0x20;
+        Words(0x320, 0x33C1, 0x00FF, 0x0000, 0x4E73);
+        var md = new Md { DiscardOutput = true };
+        md.Load(r, "late (USA).md");
+        md.RunFrame(); // the vertical interrupt is pending, disabled in register 1
+        bool pending = md.Vdp.VintPending && !md.Vdp.VintEnabled;
+        md.Cpu.D[1] = 0;
+        md.Cpu.PC = 0x300; md.Cpu.Refill();
+        for (int i = 0; i < 6; i++) md.Cpu.Step();
+        int seen = md.Read16(0xFF0000);
+        Report($"an interrupt enabled with one pending is taken after the next instruction (the handler saw d1 = {seen})", pending && seen == 1, ref failed);
+        return failed;
+    }
+
     static int Units()
     {
         int failed = 0;
@@ -179,6 +203,7 @@ static class MdTest
         md.Write16(0xC00004, 0x7000); md.Write16(0xC00004, 0x0080);
         for (int f = 0; f < 2; f++) md.RunFrame();
         Report("DMA from the 68000's bus to VRAM", v.Vram.AsSpan(0x3000, 32).SequenceEqual(rom.AsSpan(0, 32)), ref failed);
+        failed += LateInterrupt();
         // status and HV counter: vblank flag set in blanking, V counter moves line by line
         md.Write16(0xC00004, 0x8C81); // H40
         int hStart = v.HCounterAt(v.LineStart), hEnd = v.HCounterAt(v.LineStart + 3419), hMid = v.HCounterAt(v.LineStart + 3420 * 100 / 210);

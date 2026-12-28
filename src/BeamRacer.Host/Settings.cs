@@ -280,6 +280,9 @@ public sealed class Settings
     public NesCore.Video.VideoOptions Video { get; set; } = new();
     /// <summary>Folder of the last recording ("Record video..." starts there); empty = <see cref="DefaultVideoDir"/>.</summary>
     public string VideoFolder { get; set; } = "";
+    /// <summary>Where Record video starts: the last recording's folder while it exists, else <see cref="DefaultVideoDir"/>.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string EffectiveVideoDir => VideoFolder is { Length: > 0 } d && Directory.Exists(d) ? d : DefaultVideoDir;
 
     /// <summary>Game library window (folder, favourites, play history, layout), see LibraryForm.</summary>
     public LibrarySettings Library { get; set; } = new();

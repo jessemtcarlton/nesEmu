@@ -1,9 +1,9 @@
 {
-  "set": "nes-fds",
-  "name": "Famicom Disk System (No-Intro)",
+  "set": "fds",
+  "name": "Famicom Disk System",
   "date": "2026-12-28",
-  "tool": "NesTest compat, 60 s per game, scripted input, BIOS Auto (the original disksys.rom beside the set)",
-  "source": "NesTest compat --json",
+  "tool": "NesTest compat, 60 s per game, scripted input",
+  "source": "NesTest compat --json, FDS BIOS setting Auto: the user's disksys.rom",
   "games": [
     {
       "title": "Adian no Tsue (Japan)",

@@ -133,7 +133,7 @@ public sealed partial class MainForm
             case Hotkey.RecordVideo: ToggleVideoHotkey(); break; // MainForm.Video.cs
             case Hotkey.SwitchDiskSide:
                 if (Host.DiskSides > 0) Host.NextDiskSide();
-                else if (Host.MediaBay is { } bay && bay.Slots.Count > 0) PostMedia(new NesCore.Media.MediaCommand(NesCore.Media.MediaAction.Next, 0, 0), "Next disk"); // MainForm.Keyboard.cs
+                else if (Host.MediaBay is { } bay && bay.Slots.Count > 0) _statusLabel.Text = MediaMenuModel.PostText(Host, new NesCore.Media.MediaCommand(NesCore.Media.MediaAction.Next, 0, 0), "Next disk");
                 break;
             case Hotkey.KeyboardCapture: SetKeyboardCapture(!Host.KeyboardCapture); break;
             // one key for both: a computer's keyboard capture, else the Family BASIC keyboard mode (MainForm.FamilyBasic.cs)
@@ -141,6 +141,8 @@ public sealed partial class MainForm
             case Hotkey.PasteText: PasteToMachine(); break;
             case Hotkey.CloseGame: CloseGame(true); break; // MainForm.CloseGame.cs
             case Hotkey.LoadAutoState: LoadAutoState(0); break;
+            case >= Hotkey.ToggleLayer1 and <= Hotkey.ToggleLayer8: lock (Host.EmuLock) _statusLabel.Text = Host.Layers.Toggle(Host.Core, h - Hotkey.ToggleLayer1); break;
+            case Hotkey.ResetLayers: lock (Host.EmuLock) _statusLabel.Text = Host.Layers.ResetAll(Host.Core); break; // MainForm.Layers.cs
             case Hotkey.CycleTurboRate:
                 {
                     int i = Array.IndexOf(_turboRates, _settings.TurboRate);

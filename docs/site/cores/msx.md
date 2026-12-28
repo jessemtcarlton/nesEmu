@@ -19,7 +19,7 @@ Diagram source: [`diagrams/core-msx.txt`](../diagrams/core-msx.txt); the code it
 | Sound | `Ay8910`, `Scc`, `SmsCore.Ym2413` | the PSG (with the joystick ports and the keyboard layout bit on its I/O ports), Konami's SCC on SCC cartridges, the FM unit (MSX-MUSIC) |
 | I/O | `Msx.cs` | the PPI's slot select, keyboard row and cassette bits; the clock chip (`Rp5c01`, MSX2); the memory mapper ports FCh-FFh |
 | Memory | `MsxSlotDevice.cs` | primary slots and subslots (FFFFh); MSX1: 64 KB RAM in slot 3; MSX2: a 256 KB memory mapper in slot 3-2 |
-| Cartridges | `MsxCartridge.cs` | plain (8-64 KB), ASCII 8 KB, ASCII 16 KB (both also with battery RAM), Konami, Konami SCC, R-Type |
+| Cartridges | `MsxCartridge.cs` | plain (8-64 KB), ASCII 8 KB, ASCII 16 KB (both also with battery RAM), Konami, Konami SCC, R-Type, Harry Fox; `MsxCartridge.Boards.cs` names the board of 16 cartridges the detector cannot settle |
 | Tape | `MsxCassette.cs` | `.cas` blocks through the BIOS's tape entries |
 | Disk | `MsxDiskInterface.cs`, `MsxDos.cs` | a WD2793 interface at 7FF8h-7FFFh with a disk ROM, `.dsk` images through the shared media layer |
 | Firmware | `MsxBios*.cs`, `MsxFirmwareRom.cs`, `MsxFont.cs` | BeamRacer's own BIOS, MSX2 SUB-ROM, disk ROM and DOS; the user's originals optional |
@@ -55,7 +55,13 @@ images). A larger one is a MegaROM: the loader counts the program's stores to ea
 (fewer than 8 stores, or less than twice the runner-up's), the cartridge starts as that guess and the program's first bank
 write that only one board has (5000h / 9000h / B000h: Konami SCC; 6800h / 7800h: ASCII 8 KB; exactly 8000h / A000h: Konami;
 77FFh: ASCII 16 KB) decides; the bank writes made so far are replayed under the board chosen. The decision is part of the
-save state. Battery RAM is given to the ASCII games known to have it (by title); R-Type's board by its title.
+save state. Battery RAM is given to the ASCII games known to have it (by title); R-Type's board by its title. Some programs
+store to their bank registers in ways the count cannot see (through an index register, a computed address, or only after the
+first frames), and a wrong first guess can crash them before their first telling write: the 16 such cartridges in the sets
+(Aleste, Fantasy Zone II, Gall Force, Super Laydock, the two Harry Fox games and others) are named by CRC-32 in
+`MsxCartridge.Boards.cs`, with boards found by running each game under every board (`NesTest msxshot --mapper <board>`) and
+looking at the pictures. R-Type's board keeps segment 0Fh at 4000h and switches 8000h through 7000h-77FFh; Harry Fox's switches
+16 KB pages at 4000h (6000h) and 8000h (7000h) (msx.org wiki "MegaROM Mappers").
 
 ## Firmware
 
@@ -63,7 +69,9 @@ The built-in BIOS is a ROM image holding the documented jump table, the system w
 real Z80 interrupt handler at 0038h (H.KEYI, the VDP status, H.TIMI, the key scan into the key buffer, JIFFY), and small stubs
 whose addresses the machine traps: before each CPU step, an address that is a trap in a firmware ROM the CPU sees runs a C#
 routine (`MsxBios*.cs`). Inter-slot calls (RDSLT, WRSLT, CALSLT, ENASLT, CALLF) switch the slots as documented, including
-page 0. After the cartridges' INIT routines, a BASIC cartridge (its header's TEXT entry) runs in the built-in MSX-BASIC; with
+page 0. After the cartridges' INIT routines and H.STKE, a BASIC cartridge (its header's TEXT entry) runs in the built-in
+MSX-BASIC, also when the same header has an INIT; the VDP routines and SNSMAT return with interrupts enabled, as games need
+([errata](../errata.md)); with
 nothing else to run, the tape's first file is started (a BASIC program, or machine code as `BLOAD"CAS:",R` would load it), or
 the BIOS shows its own start screen. A disk boots from its boot sector, or BeamRacer DOS (MSX-DOS 1 system calls) starts the
 `.COM` program its AUTOEXEC.BAT names, or AUTOEXEC.BAS runs in the built-in BASIC.
@@ -101,7 +109,12 @@ RetroAchievements' own map).
 and restores states, and unit-tests the PSG, the mappers (including detection), the memory mapper, the V9938's ports, interrupts,
 commands (results and timing) and sprites, and the tape loader. `NesTest coretest` runs the core contract checks (determinism,
 rewind, run-ahead, rollback netplay, movies, RAM search, achievements map) on both machines. `NesTest msxshot <file> <png>` runs
-a game and saves its picture. The desktop selftest runs the test cartridge through the main window.
+a game and saves its picture (`--press` with the sweep's script, `--mapper <board>` to force a board, `--trace` for the BIOS
+entries the game calls, its slot, bank and hook changes and the last addresses run, as addresses only); `NesTest msxmapscan
+<dir>` lists each MegaROM's detected board, the detector's evidence and the cartridge writes it makes per 2 KB area. The
+compatibility sweep (`NesTest compat`) runs each game 60 s with the default pad script plus keys for menus: 1 at 10 s, 0 at
+15 s, SPACE at 20 s and 25 s, repeated every 30 s. The desktop selftest runs the test cartridge
+through the main window.
 
 ## Enhancements
 

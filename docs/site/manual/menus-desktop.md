@@ -10,6 +10,19 @@ access-key markers. Shortcuts shown in the menus follow your bindings; the defau
 
 The menu bar: **File, Emulation, Disk** (NES only), **View, Input, Tools, Netplay, Debug**, **Help**.
 
+The cross-platform (Avalonia) app's menu bar is **File, Emulation, Media, View, Input, Tools, Debug, Netplay, Help**. Its
+**Media** menu holds the Famicom Disk System's sides (Eject disk, Insert disk n side A/B, Switch side / next disk) above the
+drives that the Windows app's Media menu lists, and the **FDS BIOS** choice (also in **Emulation**, so it can be set before a
+disk game opens). Its **Emulation** menu has the Windows app's per-system submenus (Run-ahead, Console revision, Vs. System
+DIP switches as tick items, Game Boy, Super NES, Game Boy Advance, Master System / Game Gear, Virtual Boy, 3-D glasses,
+Pokémon Mini, Mega Drive, PC Engine, 32X, Sega CD, Commodore, MSX, FM Towns, Platforms), Frame rewind, and under **Speed** the
+fast-forward speed, frameskip and pitch correction. **File** has **Battery Save** (with the sync folder), **Auto states** and **Open screenshots folder**; **View** has
+**Fullscreen** and **HD pack**; **Input** has the Family BASIC keyboard mode and tape, keyboard capture, symbolic typing,
+Paste text into the machine, Stop typing and Autofire / autohold (TAS); **Help** has **Licences…** and **Plugins…**. Its Tools
+and Debug menus have the same tools as below (Lua Script Window… with line numbers and the same syntax colours; Chip Studio…;
+Debugger…, Code/Data Logger…, CPU / PPU Status, Audio viewer, Chip Debugger, the IDE and GDB servers and strict hardware mode).
+What it still lacks is listed in the repository's docs/AVALONIA.md.
+
 In the windows and dialogs the menus open, every button, check box, slider and drop-down, and every list's column
 heading, shows a tooltip saying what it does when you rest the pointer on it (the selftest lists any that has none). Menu
 items show their description in the status line instead.
@@ -385,7 +398,9 @@ opens. See [Display > Layers](display.md#layers) for each system's list.
 The switches are kept for each system until the app closes; they are not saved. They are greyed out ("- off in netplay",
 "- off while a movie records or plays", "- off in hardcore mode") in netplay, while a movie or the TAS editor records or
 plays, and in RetroAchievements hardcore mode: the picture is then the console's, and the choice comes back afterwards.
-Lua scripts change the same switches ([layers](../lua/reference.md#layers)).
+Lua scripts change the same switches ([layers](../lua/reference.md#layers)). Hotkeys can show or hide the first eight
+layers and reset all ("Layers: show / hide layer 1" ... "Layers: reset all", unbound until you bind them in
+[Hotkeys](hotkeys.md)); the menu shows a bound key next to its item.
 
 ### View > Renderer
 
@@ -490,7 +505,7 @@ See [Netplay](netplay.md).
 | Audio Viewer | | the systems of Pattern Tables & Sprites | one row per channel, with Mute and Solo; muting is refused in hardcore mode and during netplay |
 | IDE debug server | | the systems of the Debugger | the Debug Adapter Protocol for VS Code and other IDEs, on 127.0.0.1 only (port 4711, `DebugServerPort`); off until turned on, remembered; the status bar shows it while on; blocked in hardcore and during netplay ([Debugging from an IDE](../tools/ide-debugging.md)) |
 | GDB server | | the systems of the Debugger | GDB's remote protocol for GDB, Visual Studio, CLion, Ghidra, IDA, on 127.0.0.1 only (port 2345, `GdbServerPort`); as above |
-| Strict hardware mode | | the systems of the Debugger | warnings about what real hardware punishes (uninitialised RAM, video writes while drawing, open bus, DMA races, sprite limits, ROM writes, misaligned accesses, unofficial opcodes); remembered; blocked in hardcore and during netplay |
+| Strict hardware mode | | the systems of the Debugger | warnings about what real hardware punishes (uninitialised RAM, video writes while drawing, open bus, DMA races, sprite limits, ROM writes, misaligned accesses, unofficial opcodes; the harmless ones, such as sprite limits and ROM writes, marked information); remembered; blocked in hardcore and during netplay |
 | Strict hardware warnings & profiler… | | the systems of the Debugger | the warnings, and the cycle profiler by function |
 | Chip Debugger | | NES (with its expansion chip), Game Boy / Color, Master System / Game Gear, Mega Drive, PC Engine, Super NES, MSX, C64, Atari 8-bit and 5200 | the sound chip's registers and writes; capture the writes and play them in a loop on the chip alone ([Chip studio](../tools/chip-studio.md#the-chip-debugger)) |
 

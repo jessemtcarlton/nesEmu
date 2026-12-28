@@ -15,6 +15,22 @@ public sealed partial class EmulatorHost
     /// <summary>The input display: the user's look, a script's override and the drawing the game view puts over the picture.</summary>
     public readonly InputDisplay InputDisplay = new();
 
+    /// <summary>A .bk2 of a movie for the loaded ROM (game name + BizHawk's SHA1 of the ROM without header). Call under EmuLock.</summary>
+    public byte[] Bk2Bytes(Movie m)
+    {
+        ArgumentNullException.ThrowIfNull(m);
+        string? sha1 = null;
+        var cart = Nes.Cart;
+        if (cart != null && cart.Prg.Length > 0)
+        {
+            var all = new byte[cart.Prg.Length + (cart.ChrIsRam ? 0 : cart.Chr.Length)];
+            Buffer.BlockCopy(cart.Prg, 0, all, 0, cart.Prg.Length);
+            if (!cart.ChrIsRam) Buffer.BlockCopy(cart.Chr, 0, all, cart.Prg.Length, cart.Chr.Length);
+            sha1 = Convert.ToHexString(System.Security.Cryptography.SHA1.HashData(all));
+        }
+        return m.ToBk2(RomName, sha1);
+    }
+
     /// <summary>Opens a project in the TAS editor: stops any movie, starts the project's movie from its start and pauses.</summary>
     public void OpenTas(TasEditor ed, long greenzoneBudget)
     {

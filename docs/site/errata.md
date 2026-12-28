@@ -179,6 +179,34 @@ These are gaps rather than errors; the original BIOS was run as a black box (`Ne
 
 ---
 
+## Game Boy: the VRAM the boot ROMs leave, and SCY in the tile data fetch
+
+- **Document**: Pan Docs, "Power Up Sequence" ("The monochrome boot ROMs read the logo from the header, unpack it into VRAM")
+  and "Pixel FIFO", "Get Tile" ("(currentScanline + SCY) & 255").
+- **Says**: that the logo is unpacked into VRAM, but not where, in which bitplane, or that the ® mark is left there too; and
+  SCY is only named in the "Get Tile" step, so a reader takes the tile row once per tile.
+- **Shown**: (1) test programs that use the boot ROM's leftovers: Mealybug Tearoom's objects all use tile 0x19 and show the ®
+  mark; its pictures show the mark's pattern in tile 0x19 in colour 1 (bitplane 0 only): `m3_scx_low_3_bits` shows it
+  through BGP = 0xFC and `m3_obp0_change` shows it light grey through OBP0 = 0x04 (colour 1 = shade 1). The logo itself
+  goes in tiles 1-24 (24 tiles = the 48-byte logo doubled both ways). (2) SCY is read again for each bitplane: a write
+  between the two reads mixes rows of the tile (`m3_scy_change`, `m3_scy_change2`; Mealybug's own notes say the same for
+  DMG and CGB up to CPU CGB C).
+- **Evidence**: `NesTest gbtest --only mealybug` with the Mealybug ROMs pinned in `scripts/fetch-gb-testroms.sh`: without
+  the ® tile 7 more of its pictures differ; with the row taken only at "Get Tile", `m3_scy_change2` (CGB) fails and
+  `m3_scy_change` differs in 6221 pixels instead of 495 (CGB) and 7472 instead of 855 (DMG). `NesTest gbtest --only boot`
+  checks the unpacked tiles.
+- **Proposed correction**: (1) add to "Power Up Sequence": "The logo is left in VRAM at 8010h-818Fh (tiles 1-24, each
+  nibble doubled to a byte and each row written twice, in bitplane 0 only), followed by the ® mark in tile 19h (8190h-819Fh,
+  bitplane 0: 3C 42 B9 A5 B9 A5 42 3C)." (2) add to "Get Tile Data Low" and "Get Tile Data High": "On DMG and CGB up to
+  revision C the tile row is computed again from SCY in this step."
+- **In BeamRacer**: `src/GbCore/GameBoy.Boot.cs` (`UnpackLogo`), `src/GbCore/GbPpu.Render.cs` (`TileDataAddress`); clean-room
+  note in `docs/cleanroom/GBCORE.md`.
+- **Confidence**: likely (test pictures from one author, made with his emulator and checked against photos of hardware; the
+  order of the doubled rows within a tile and the logo's tile map are not shown by them: unverified).
+- **Status**: drafted, not offered (2026-12-28).
+
+---
+
 ## Game Boy Advance BIOS: details GBATEK leaves open
 
 These are gaps rather than errors; they were measured by running the user's own BIOS as a black box with the same calls on
@@ -288,6 +316,16 @@ These are gaps rather than errors (details in `docs/cleanroom/MDCORE.md`). Repea
   V, C, DIVU / DIVS overflow flags, and a few cycle counts, all taken from the SingleStepTests 680x0 data. Unverified how that
   data was produced (it is test data, not a hardware capture that this repository documents). Repeat: `NesTest m68ktest`.
   Confidence: likely. Status: drafted (2026-12-22).
+- **An interrupt enabled while pending is taken after the next instruction**: the documents say the VDP's interrupt pending
+  state is kept while its enable bit is off, and the MC68000 manual that interrupts are recognised between instructions, but
+  not at which instruction boundary an interrupt raised by an instruction's own last write is taken. Sesame Street: Counting
+  Cafe writes VDP register 1 with IE0 set while a vertical interrupt is pending and needs the instruction after the write run
+  before the handler; taken at the boundary right after the write, the game stayed in a loop with the display off. Repeat:
+  `NesTest mdtest --part units` ("an interrupt enabled with one pending is taken after the next instruction") and `NesTest
+  mdprobe "Sesame Street Counting Cafe (USA).zip" --frames 600 --vdpregs`. Proposed wording: "An interrupt that a write to the
+  VDP's control port enables while it is pending is taken after the instruction that follows the write." In BeamRacer:
+  `src/MdCore/Md.cs` (`UpdateIrqAfterWrite`), `src/M68kCore/M68k.cs` (`IrqRoseLate`). Confidence: likely (one game; unverified
+  on hardware). Status: drafted (2026-12-28).
 
 ---
 
@@ -315,6 +353,46 @@ tools\NesTest\baselines\32x-set.json --roms <ROM-set root>`.
   mask in the slot from a literal pool after the common tail their BRAs jump to. Unverified whether the SH-1 / SH-2
   Programming Manual's delay-slot notes already say this; if they do, this item is not a gap. In BeamRacer:
   `src/Sh2Core/Sh2.Ops.cs` (`Delayed`). Confidence: likely (one game). Status: drafted (2026-12-22).
+
+---
+
+## Sega CD: details the BIOS manual leaves open
+
+These come from discs of the user's collection run under the user's own Sega BIOS files as black boxes (only effects watched:
+the IO registers, the work RAM, the sub CPU's program RAM data area; no BIOS code read) and under BeamRacer's built-in BIOS
+(details in `docs/cleanroom/SEGACD.md`). Repeat with `NesTest scdprobe "<disc>" --bios "<BIOS dir>" --frames <n> --calls
+--watch 5E80` and `NesTest compat "<disc dir>" --recursive --mcdbios "<BIOS dir>"`.
+
+- **Document**: Mega-CD BIOS Manual (Ver 2.00, Feb. 24 '92), CDBCHK. **Says**: the summary table "Check to see request command
+  has been received", the function's FUNC line "Checks to see if request commands to the CD-BIOS control (DRIVE, CD-DA, CD-ROM
+  related) have been completed". **Shown**: after DRVINIT with the disc in, Sega's US BIOS 1.10 cleared CDBCHK's carry at once
+  while CDBSTAT's bios_status showed 2xxxh (reading TOC) for about ten more frames; Flink waits for CDBCHK, then for 2xxxh to
+  appear and then to end, so a CDBCHK that waits for the read's end hangs it. **Proposed correction**: "Checks whether the
+  CD-BIOS has taken the last drive, CD-DA or CD-ROM request. A request still being carried out (a TOC read, a seek) is shown by
+  CDBSTAT's bios_status, not by CDBCHK." **In BeamRacer**: `src/MdCore/MegaCd.Hle.cs` (CDBCHK, `DriveInit`). **Confidence**:
+  likely (one game, the manual's two lines disagree). **Status**: drafted (2026-12-28).
+- **Gap**: the main CPU's boot ROM routines games call by address (298h-368h) and the jump table slot FFFDAEh (a backup RAM
+  call with _BURAM's function numbers, called from the main CPU) are not in the BIOS manual; games from several publishers
+  use them (Final Fight CD, Lords of Thunder, Panic!, Dune, Snatcher, Shining Force CD and others). What each was seen to do is
+  in `docs/cleanroom/SEGACD.md` ("Boot ROM routines"). **Confidence**: confirmed for 298h, 344h, 360h and FFFDAEh (several
+  games), likely for the rest. **Status**: drafted (2026-12-28).
+- **Gap**: CDBTOCREAD past the disc's last track. The manual gives the call's answer for a track on the disc only. Sega's US
+  BIOS 1.10 answered Ecco the Dolphin's track 17 (of 16) with 00:02:00, track 0, carry clear, and the game ends its walk
+  through the tracks on that answer (with carry set and FFh it walks on for ever). Repeat: `NesTest scdprobe "Ecco the
+  Dolphin.chd" --bios "<BIOS dir>" --frames 1420 --calls`. **Proposed wording**: "For a track number past the last track, d0
+  returns 00:02:00 with track number 0 and carry is clear." **In BeamRacer**: `src/MdCore/MegaCd.Hle.cs` (`TocRead`).
+  **Confidence**: likely (one disc, one track number). **Status**: drafted (2026-12-28).
+- **Gap**: CDBSTAT's bytes 20-23 (after first / last track, version and flags). Sega's BIOS keeps the lead-out's time there
+  (BCD minutes, seconds, frames, 00h), seen by comparing Ecco the Dolphin's status area under Sega's BIOS with BeamRacer's
+  offset by offset (`scdprobe --calls --snap`). **Proposed wording**: "+20: lead-out time (BCD mm ss ff 00)." **In
+  BeamRacer**: `WriteStatusTable`. **Confidence**: likely (one disc). **Status**: drafted (2026-12-28).
+- **Gap**: _BURAM's answers. BRMINIT returned d0 = 2 (the internal RAM's size in 4 KB units; a 64 KB RAM cartridge gave 10h
+  through FFFDAEh), d1 = 12 and "SEGA_CD_ROM", 00h at a1; BRMSTAT on an empty internal RAM 125 free blocks; BRMSERCH of a
+  missing file d0 = d1 = 0 with carry. Eye of the Beholder reports the internal RAM "not formatted" when BRMSTAT gives
+  fewer free blocks. FFFDAEh on the main CPU is the RAM cartridge's backup RAM call (no cartridge: carry set, d0 = d1 = 0).
+  Repeat: `NesTest scdprobe "<Eye of the Beholder>.chd" --bios "<BIOS dir>" --frames 1600 --calls` (and `--cartram 64`).
+  **Proposed wording**: add the d0 / d1 values above to BRMINIT, BRMSTAT and BRMSERCH. **In BeamRacer**:
+  `src/MdCore/MegaCd.Backup.cs`. **Confidence**: likely (one game). **Status**: drafted (2026-12-28).
 
 ---
 
@@ -359,9 +437,35 @@ These are gaps rather than errors; they are settled by what games need (details 
   Confidence: confirmed (several games). Status: drafted (2026-12-22).
 - **HuC6270 raster compare**: matches the display's lines and the first line after it (that one a moment after the vertical
   blank interrupt), not further down the blank. Confidence: likely. Status: drafted (2026-12-22).
+- **HuC6270 status read in the instruction that runs across the vertical blank**: the read sees VD (and acknowledges it, so
+  the interrupt is not taken) when it falls after the display's end. Games that poll VD with "BIT 0000h / BEQ" (or "LDA,
+  AND #20h, BEQ") while the vertical blank interrupt is on depend on it: Dungeon Explorer, Busou Keiji - Cyber Cross and Lode
+  Runner - Lost Labyrinth wait so; with the interrupt always first they never leave the loop. Evidence anyone can repeat: run
+  one of these games in an emulator that raises the VDC's events only between instructions and it stops on its first
+  screen with the CPU in that loop (`NesTest pcetest --film <game>` prints the loop). Proposed addition to the VDC status
+  description: "The flags are set at the moment of the event; a status read in the same instruction, after the event, sees
+  them and clears them before the CPU can take the interrupt." Code: `Pce.CatchUpLineEvents`. Confidence: likely (the exact
+  cycle of the read within an instruction is BeamRacer's count of bus accesses). Status: drafted (2026-12-28).
+- **HuC6280 interrupt disable register (1402h)**: a write that unmasks a pending request is followed by one more instruction
+  before the interrupt is taken, as after CLI. After Burner II's timer handler unmasks its still-pending timer request and
+  acknowledges it in the next instruction (STZ 1403h); taken at once, the handler nests until the stack runs into data.
+  Proposed addition: "As with CLI, interrupts are polled before the write's last cycle: an interrupt unmasked by a write to
+  1402h is taken after the next instruction." Code: `HuC6280.PollBeforeWrite`, `Pce.WriteIo`. Confidence: likely. Status:
+  drafted (2026-12-28).
+- **HuC6280 timer, reload 0**: "PC-Engine Documentation", page "Joypad, Timer and IRQ" (pce_doc), says the timer "generates
+  the TIQ IRQ as soon as it reaches 0, and reloads the register immediately". Read literally a reload of 0 would mean 128
+  counts between interrupts (the counter starts at 0 and wraps to 7Fh first). Games show reload 0 as the fastest rate (one
+  interrupt per count, every 1024 cycles): 72 of the 297 HuCards of the set play D/A samples one per timer interrupt at
+  reload 0 (`NesTest pcetest --timer-census <folder>`). The counter is not always 0 at reload 0 though: Battle Royale starts
+  the timer with reload 0 and waits for a count that is not 0, which needs the wrap (7Fh) to show for a moment before the
+  reload. Proposed wording: "The counter counts down once per 1024 CPU cycles; passing 0 it raises TIQ and reloads, so the
+  interrupt comes every reload + 1 counts (reload 0: every count). The wrapped value (7Fh) can be read for a moment before
+  the reload." Code: `Pce.TimerTick`, `Pce.TimerCountAtRead`. Confidence: likely for the rate, open for how long 7Fh shows
+  (unverified). Status: drafted (2026-12-28).
 - **384 KB HuCards**: answer as three 128 KB parts (first 256 KB at banks 00h-1Fh, last 128 KB at 20h-3Fh, 40h-4Fh and
-  60h-6Fh, middle 128 KB again at 50h-5Fh and 70h-7Fh). Confidence: open (one layout breaks Dungeon Explorer). Status: drafted
-  (2026-12-22).
+  60h-6Fh, middle 128 KB again at 50h-5Fh and 70h-7Fh). Confidence: open. Dungeon Explorer's freeze, once blamed on the
+  layout, was its vertical blank poll (above); with that fixed, the documented two-chip layout gives the same pictures for
+  all 67 384 KB cards of the set over 60 s (2026-12-28), so no game seen tells the two apart. Status: drafted (2026-12-22).
 
 ---
 
@@ -463,6 +567,24 @@ sources in `docs/cleanroom/FMTOWNS.md`).
 - **Confidence**: likely. Three games need it and none contradicts; which of the routines enable interrupts (all of them, or
   only some) is not settled by these games (open).
 - **Status**: drafted (2026-12-22).
+
+---
+
+## MSX BIOS: SNSMAT leaves interrupts enabled
+
+- **Document**: Grauw's "MSX BIOS calls" list (map.grauw.nl/resources/msxbios.php), the entry SNSMAT (0141h).
+- **Says**: nothing about the interrupt state after the call.
+- **Shown**: a game depends on SNSMAT ending with interrupts enabled. Exoide-Z disables interrupts, reads keyboard rows with
+  SNSMAT and then waits for a counter its interrupt routine steps; it has no EI on that path. With interrupts left as the caller
+  had them, the screen stays black; with SNSMAT enabling them, the game reaches its title and play. Seen by running the game
+  (BeamRacer's own BIOS, `NesTest msxshot`). Making WRTPSG / RDPSG end with interrupts enabled as well starts Othello (Japan)
+  but stops Replicart (Japan), so those two are left as they were.
+- **Evidence**: `NesTest msxshot "Exoide-Z (Japan).zip" out.png --frames 1800 --press`; `NesTest msxtest` (SNSMAT returns with
+  interrupts enabled).
+- **Proposed correction**: add to the SNSMAT entry: "Interrupts are enabled on return."
+- **In BeamRacer**: `src/MsxCore/MsxBios.cs` (`Snsmat`); clean-room note in `docs/cleanroom/MSX.md`.
+- **Confidence**: likely. One game needs it and none contradicts.
+- **Status**: drafted (2026-12-28).
 
 ---
 

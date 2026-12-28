@@ -39,8 +39,8 @@ using NesCore;
 //   NesTest mos6502test [--root <dir with testroms/>] [--set 6502|synertek65c02|wdc65c02|rockwell65c02] [--only <file>] [--part ss|dormann] [--max N] [--verbose]   (6502 family: SingleStepTests 65x02, Dormann functional / decimal)
 //   NesTest vic6560test [--verbose]                               (VIC-20 video / sound chip 6560 / 6561 alone, Vic6560Test.cs)
 //   NesTest viciitest                                              (Commodore 64 VIC-II: timing, modes, sprites, borders; VicIITest.cs)
-//   NesTest addontest [--part unit|st|bs|probe|trace] [--sets dir] [--st-bios f] [--bs-bios f] [--frames n] [--shots dir]   (Sufami Turbo / Satellaview)
-//   NesTest vbtest [--part cpu|games|state] [--roms dir] [--shots dir] [--frames n] [--jobs n]; vbshot <rom|zip> <frames> <out.png> [--mode anaglyph|left|sbs|cross]   (Virtual Boy core)
+//   NesTest addontest [--part unit|st|bs|probe|trace] [--sets dir] [--st-bios f] [--bs-bios f] [--frames n] [--shots dir] [--jobs n] [--json dir]   (Sufami Turbo / Satellaview)
+//   NesTest vbtest [--part cpu|games|state] [--roms dir] [--shots dir] [--frames n] [--jobs n] [--json file]; vbshot <rom|zip> <frames> <out.png> [--mode anaglyph|left|sbs|cross]   (Virtual Boy core)
 //   NesTest vrtest [--part stereo|cardboard|qr|xr|layout] [--vb <rom|zip>] [--shots dir]   (3-D glasses, stereo views, Cardboard, QR reader, OpenXR session, VrTest.cs)
 //   NesTest pmtest [--part cpu|games|state] [--roms dir] [--shots dir] [--frames n] [--jobs n]   (Pokémon Mini core)
 //   NesTest gwtest [--part cpu|games|state] [--roms dir] [--shots dir] [--frames n]   (Game & Watch core)
@@ -55,7 +55,7 @@ using NesCore;
 //   NesTest fmtownssweep <folder> --roms <folder> [--seconds N] [--jobs 1|2] [--json <file>]   (FM Towns: boots every disc image in a folder, no pictures kept; FmTownsProbe.cs)
 //   NesTest fmtownstest [--roms <folder or zip>]   (FM Towns: chips, floppy and CD images, input; with the user's ROMs a self-written boot floppy, states, determinism, FmTownsTest.cs)
 //   NesTest sh2test [--root <dir with testroms/>] [--only <file>|extra] [--max N] [--show N] [--bench]   (SH-2: SH-4 single-step data + hand-written, Sh2Test.cs)
-//   NesTest mdtest [--part units|roms|state|audio] [--sets <ROM-set root>] [--shots dir]; mdshot <rom|zip> <frames> <out.png>; mdbench <rom|zip>... [--frames N]   (Mega Drive core)
+//   NesTest mdtest [--part units|roms|state|audio] [--sets <ROM-set root>] [--shots dir]; mdshot <rom|zip> <frames> <out.png>; mdprobe <rom|zip> [--frames n] [--pc lo-hi] [--watch addr] [--vdpregs] [--trail] ... (where a cartridge stops, MdProbe.cs); mdbench <rom|zip>... [--frames N]   (Mega Drive core)
 //   NesTest smstest [--root <dir with testroms/>] [--part roms|state] [--shots dir]; smsshot <rom|zip> <frames> <out.png> [--model sg|sms|gg]   (Sega 8-bit core)
 //   NesTest familybasictest [--part unit|real] [--cart <rom|zip>] [--tape <wav|zip>] [--seconds n] [--shots dir]   (Family BASIC keyboard and Data Recorder)
 //   NesTest coretest                                               (system-neutral services on a non-NES test core, CoreTest.cs)
@@ -63,7 +63,7 @@ using NesCore;
 //   NesTest keyboardtest                                           (emulated keyboards: typing, bindings, movies, netplay, display, Lua; KeyboardTest.cs)
 //   NesTest mediatest                                              (removable media: commands, bay, overlays, states, sets, CD images and CHD; MediaTest.cs)
 //   NesTest chdverify <file.chd|dir>... [--extract <dir>]          (decode every hunk of CHDs, check CRCs and SHA-1s, speed; ChdVerify.cs)
-//   NesTest scdprobe <disc> [--bios builtin|dir] [--frames n] [--trace f] [--dump hex]   (where a Sega CD disc stops; ScdProbe.cs)
+//   NesTest scdprobe <disc> [--bios builtin|dir] [--frames n] [--trace f] [--romdiff hex] [--wmap] ...  (where a Sega CD disc stops; ScdProbe.cs)
 //   NesTest scdromcall <disc> <bios dir> <hex addr> [--frames n] [--a1 hex ...]         (a black-box call of a boot ROM routine on an original BIOS; ScdProbe.cs)
 //   NesTest scdref <cue> <bios dir> <out dir> [--frames n] [--at f,f] [--press f] [--side ref|ours|both] [--cdd]   (Sega's BIOS on the reference core and BeamRacer side by side; ScdRef.cs)
 //   NesTest cbmdisktest [--sets <dir>] [--rom <1541 zip>]           (Commodore disks: GCR, D64/G64/NIB, CBM DOS, virtual drive and 1541 on the IEC bus)
@@ -73,7 +73,8 @@ using NesCore;
 //   NesTest compat <dir|rom|@list>... [--seconds 60] [--jobs N] [--csv f] [--md f] [--shots dir]   (library sweep, NES, Game Boy, Sega; --json writes the docs site's compat data; CompatTest.cs)
 //   NesTest datachtest <NES set dir>    (the Datach games take a barcode swipe at their card prompt; DatachTest.cs)
 //   NesTest layertest [--roms dir] | layertest game <rom> [--seconds S] [--documented-vpc] [--film dir [--every N]] | layertest sheet <dir> <prefix>   (hidden-layer check: SuperGrafx regression, per-layer table, films; LayerTest.cs)
-//   NesTest layerview [--roms dir] [--games N] | layerview game <rom> [--every N]   (the layer switches: each layer hidden, alone, in front, on every covered set; the save state unchanged; locks on a host; Lua; LayerViewTest.cs)
+//   NesTest layerview [--roms dir] [--games N] [--bookkeeping] | layerview game <rom> [--every N]   (the layer switches: each layer hidden, alone, in front, on every covered set; the save state unchanged; locks on a host; Lua; the layer hotkeys; LayerViewTest.cs)
+//   NesTest strictsweep <set dir>... [--sample 100] [--seconds 20] [--jobs 2] [--examples K] [--tsv f] [--match text] [--context]   (strict-hardware mode on licensed games: warnings per rule, a survey, StrictSweep.cs)
 //   NesTest lrtest [--dll dir] [--frames N] [--sets dir] [--only fam,...]   (libretro binding, host, exported cores vs the direct cores; Libretro/LrTest.cs)
 //   NesTest lrcompare run [--system id,...] [--count 20] [--frames 1800] [--jobs 2] [--json docs/site/data/compare]   (BeamRacer vs reference libretro cores; Libretro/LrCompare.cs)
 //   NesTest helptest [--root <repo>] [--verbose]   (the in-app help: every embedded page parsed, links, anchors, pictures, context topics, search; HelpTest.cs)
@@ -204,6 +205,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "cpudebugtest" => CpuDebugTest.Run(args),
     "androidtoolstest" => AndroidToolsTest.Run(args),
     "idedebugtest" => IdeDebugTest.Run(args),
+    "strictsweep" => StrictSweep.Run(args),
     "debugmutetest" => DebugMuteHostTest.Run(args),
     "gbboot" => GbBootTest.Run(args),
     "sneschips" => SnesChipTest.Run(args),
@@ -247,9 +249,11 @@ return args.Length == 0 ? Usage() : args[0] switch
     "cbmprobe" => CbmTest.Probe(args),
     "msxtest" => MsxTest.Run(args),
     "msxshot" => MsxTest.ShotCmd(args),
+    "msxmapscan" => MsxTest.MapScanCmd(args),
     "cbmshot" => CbmTest.ShotCmd(args),
     "cbmdebug" => CbmTest.DebugCmd(args),
     "mdshot" => MdTest.Shot(args),
+    "mdprobe" => MdProbe.Run(args),
     "mdbench" => MdTest.Bench(args),
     "smstest" => SmsTest.Run(args),
     "pcetest" => PceTest.Run(args),

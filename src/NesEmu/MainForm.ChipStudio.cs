@@ -11,11 +11,11 @@ public sealed partial class MainForm
 
     /// <summary>Tools > Chip Studio.</summary>
     ToolStripMenuItem BuildChipStudioItem() =>
-        new("Chip &Studio…", null, (_, _) => ShowChipStudio()) { ToolTipText = "Write music for any emulated sound chip; import MIDI; export WAV, VGM, NSF." };
+        new("Chip &Studio…", null, (_, _) => ShowChipStudio()) { ToolTipText = ChipToolsModel.StudioMenuTip };
 
     /// <summary>Debug > Chip Debugger: offered on the systems whose sound chip the debugger knows.</summary>
     ToolStripMenuItem BuildChipDebuggerItem() => ForSystemsWhere(
-        new ToolStripMenuItem("C&hip Debugger", null, (_, _) => ShowChipDebugger()) { ToolTipText = "The sound chip's registers and writes; capture and loop them." },
+        new ToolStripMenuItem("C&hip Debugger", null, (_, _) => ShowChipDebugger()) { ToolTipText = ChipToolsModel.DebuggerMenuTip },
         r => r == null || MusicCore.Studio.LiveChips.Find(Host.Core).Count > 0);
 
     /// <summary>Opens (or brings forward) the chip debugger.</summary>

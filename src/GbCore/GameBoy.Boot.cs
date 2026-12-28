@@ -70,8 +70,35 @@ public sealed partial class GameBoy
             // the palette index registers where the boot ROM's palette writes left them (Mooneye boot_hwio-C)
             Ppu.Bcps = 0x88; Ppu.Ocps = 0x90;
         }
+        UnpackLogo();
         Ppu.SetPostBootPosition();
     }
+
+    /// <summary>The boot ROMs leave the header's logo unpacked in VRAM (Pan Docs "Power Up Sequence"): each nibble of
+    /// 0x0104-0x0133 is 4 pixels, groups top to bottom then left to right, each half 12 groups wide, doubled in both directions,
+    /// so tiles 1-24 at 0x8010 hold the logo; tile 25 holds the ® mark. Test programs use these tiles (Mealybug's objects are
+    /// tile 0x19). The ® pattern and the bitplane (colour 1: plane 0 only) were read off Mealybug's expected pictures
+    /// (m3_scx_low_3_bits shows the mark through BGP 0xFC, m3_obp0_change in colour 1 of OBP0 = 0x04); that the logo uses the
+    /// same plane is (unverified). The tile map the boot ROM draws the logo with is not set (unverified layout).</summary>
+    void UnpackLogo()
+    {
+        var rom = Cart!.Rom;
+        for (int t = 0; t < 24; t++)
+            for (int n = 0; n < 4; n++)
+            {
+                int b = rom[0x104 + t * 2 + (n >> 1)];
+                int nibble = (n & 1) == 0 ? b >> 4 : b & 0x0F;
+                byte row = 0;
+                for (int i = 0; i < 4; i++) if ((nibble >> i & 1) != 0) row |= (byte)(3 << (i * 2));
+                int at = 0x10 + t * 16 + n * 4; // two pixel rows, bitplane 0 of each
+                Ppu.Vram[at] = row;
+                Ppu.Vram[at + 2] = row;
+            }
+        for (int r = 0; r < 8; r++) Ppu.Vram[0x190 + r * 2] = RegisteredMark[r];
+    }
+
+    /// <summary>The ® tile, one byte per row (read off Mealybug's expected pictures; see <see cref="UnpackLogo"/>).</summary>
+    static readonly byte[] RegisteredMark = [0x3C, 0x42, 0xB9, 0xA5, 0xB9, 0xA5, 0x42, 0x3C];
 
     /// <summary>Old licensee 0x01, or 0x33 with new licensee "01": a Nintendo cartridge (gets a title-based compatibility palette).</summary>
     internal static bool NintendoLicensee(GbCartridgeHeader h) => h.OldLicensee == 0x01 || (h.OldLicensee == 0x33 && h.NewLicensee == "01");

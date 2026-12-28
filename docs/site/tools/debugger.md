@@ -9,7 +9,10 @@ them: see [Viewers](viewers.md). To debug from VS Code, Visual Studio, GDB or Gh
 
 Code: `src/NesCore/Debugger.cs`, `src/NesCore/DebugExpr.cs` (expressions), `src/NesCore/Symbols.cs`, `src/NesCore/Cdl.cs`; the
 processor debugger `src/NesCore/Inspect/Cpu/` (hooks, conditions, the shared disassemblers) and each core's `*.Debug.cs`;
-`src/NesEmu/Viewers/*.cs`, `src/NesAndroid/Debug/*.cs`.
+`src/NesEmu/Viewers/*.cs`, `src/NesAndroid/Debug/*.cs`; the cross-platform app's windows `src/BeamRacer.Avalonia/NesDebuggerWindow.cs`
+(the NES debugger), `CpuDebuggerWindow.cs` (the processor debugger) and `DebugViewerWindows.cs` (code/data logger, status, audio
+viewer), with the texts shared in `src/BeamRacer.Host/DebugToolsModel.cs`. The cross-platform app's debugger has the same
+buttons, keys, lists and fields; its selftest checks the NES and the Game Boy.
 
 ## Which systems
 

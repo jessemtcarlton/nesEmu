@@ -119,7 +119,7 @@ public sealed partial class GbPpu
         _objDone = 0; _bgCount = _bgHead = _objHead = 0; _fetchStep = _warmup = _fetchTileX = 0;
         _fetchTile = _fetchAttr = _fetchLo = _fetchHi = 0; _discard = _cx = _x = _stall = 0; _stallObj = -1;
         _inWindow = false; _winRow = 0; _lastObjTile = 0; _fetchRow = 0;
-        _lcdHead = _lcdCount = 0; _glitchBgp = _glitchObp0 = _glitchObp1 = -1;
+        _lcdHead = _lcdCount = 0; _histPos = 0; FillHistory();
         Array.Clear(_objIndex); Array.Clear(_objX); Array.Clear(_objY); Array.Clear(_bgFifo); Array.Clear(_objFifo); Array.Clear(_objFifoIndex);
         Array.Clear(_lcdBg); Array.Clear(_lcdOb); Array.Clear(_lcdX); Array.Clear(_lcdDue);
         Array.Fill(_back, White);
@@ -146,6 +146,7 @@ public sealed partial class GbPpu
         int d = _dot;
         if (_line < Height)
         {
+            RecordHistory();
             if (d < 80)
             {
                 if (!_firstLine && (d & 1) == 1) ScanObject(d >> 1);
@@ -228,8 +229,10 @@ public sealed partial class GbPpu
         if ((select & 0x40) != 0 && _lycEqual) return true;
         if (!LcdOn) return false;
         int mode = _statMode;
-        // the HBlank interrupt is raised one M-cycle before STAT reads mode 0 (Mooneye intr_2_0_timing)
-        if ((select & 0x08) != 0 && _line < Height && !_firstLine && (mode == 0 || (_inTransfer && _x >= Width - 4))) return true;
+        // the HBlank interrupt is raised 3 dots before STAT reads mode 0: within the M-cycle before (Mooneye intr_2_0_timing),
+        // and in its last dot, so each pixel of fine scroll moves it as hblank_ly_scx_timing-GS measures (SCX mod 8 = 1 and 5
+        // each cost one more M-cycle)
+        if ((select & 0x08) != 0 && _line < Height && !_firstLine && (mode == 0 || (_inTransfer && _x >= Width - 3))) return true;
         if ((select & 0x10) != 0 && mode == 1) return true;
         if ((select & 0x20) != 0)
         {
@@ -317,6 +320,7 @@ public sealed partial class GbPpu
         Lcdc = 0x91;
         _line = Lines - 1; _dot = PostBootDot; _ly = 0; _cmpLy = 0; _statMode = 1;
         _firstLine = false; _blankFrame = false; _statLine = false;
+        FillHistory();
     }
 
     const int PostBootDot = 400;

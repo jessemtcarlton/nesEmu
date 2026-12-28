@@ -8,13 +8,13 @@ Titles are the No-Intro names of the files in the set that was swept. No game da
 
 ## PC Engine / TurboGrafx-16
 
-Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
+Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
 
 | Status | Titles | Share |
 |---|---|---|
-| ok | 290 | 97.6% |
-| flagged | 6 | 2.0% |
-| fails | 1 | 0.3% |
+| ok | 295 | 99.3% |
+| flagged | 2 | 0.7% |
+| fails | 0 | 0.0% |
 | unsupported | 0 | 0.0% |
 | total | 297 | |
 
@@ -22,13 +22,8 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 
 | Title | Status | Check | Notes |
 |---|---|---|---|
-| Battle Royale (USA) | fails | blank | never more than one colour 342x240; known issue: Games that stop |
-| After Burner II (Japan) | flagged | frozen | picture unchanged since frame 100 pad not read for 3504 frames, interrupts masked, PC=$EE7B 256x240; known issue: Games that stop |
-| Busou Keiji - Cyber Cross (Japan) | flagged | blank-end | one colour since frame 302 256x240; known issue: Games that stop |
 | Champions Forever Boxing (USA) | flagged | blank-end | one colour since frame 192 342x240; known issue: Games that stop |
-| Dungeon Explorer (USA) | flagged | frozen | picture unchanged since frame 322 256x240; known issue: Games that stop |
 | Energy (Japan) | flagged | frozen | picture unchanged since frame 250 256x240; known issue: Games that stop |
-| Lode Runner - Lost Labyrinth (Japan) | flagged | blank-end | one colour since frame 1811 256x240; known issue: Games that stop |
 
 ### All titles (297)
 
@@ -37,7 +32,7 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | 1943 Kai (Japan) | ok | ok | 256x240 |
 | 21 Emon - Mezase Hotel Ou!! (Japan) | ok | ok | 256x240 |
 | Aero Blasters (USA) | ok | ok | 256x240 |
-| After Burner II (Japan) | flagged | frozen | picture unchanged since frame 100 pad not read for 3504 frames, interrupts masked, PC=$EE7B 256x240; known issue: Games that stop |
+| After Burner II (Japan) | ok | ok | 256x240 |
 | Air Zonk (USA) | ok | ok | 256x240 |
 | Alien Crush (USA) | ok | ok | one colour for the last 2 frames (a fade) 256x240 |
 | Andre Panza Kick Boxing (USA) | ok | ok | 342x240 |
@@ -52,7 +47,7 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Batman (Japan) | ok | ok | 256x240 |
 | Battle Chopper (Japan) | ok | ok | 342x240 |
 | Battle Lode Runner (Japan) | ok | ok | 256x240 |
-| Battle Royale (USA) | fails | blank | never more than one colour 342x240; known issue: Games that stop |
+| Battle Royale (USA) | ok | ok | 342x240 |
 | Benkei Gaiden (Japan) | ok | ok | 256x240 |
 | Bikkuriman World (Japan) | ok | ok | 256x240 |
 | Blazing Lazers (USA) | ok | ok | 256x240 |
@@ -72,7 +67,7 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Bubblegum Crash! - Knight Sabers 2034 (Japan) | ok | ok | 256x240 |
 | Bull Fight - Ring no Hasha (Japan) | ok | ok | 256x240 |
 | Burning Angels (Japan) | ok | ok | 256x240 |
-| Busou Keiji - Cyber Cross (Japan) | flagged | blank-end | one colour since frame 302 256x240; known issue: Games that stop |
+| Busou Keiji - Cyber Cross (Japan) | ok | ok | 256x240 |
 | Cadash (USA) | ok | ok | 256x240 |
 | Champion Wrestler (Japan) | ok | ok | 256x240 |
 | Champions Forever Boxing (USA) | flagged | blank-end | one colour since frame 192 342x240; known issue: Games that stop |
@@ -111,7 +106,7 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Dragon Spirit (USA) | ok | ok | one colour for the last 30 frames (a fade) 256x240 |
 | Dragon's Curse (USA) | ok | ok | 256x240 |
 | Drop Off (USA) | ok | ok | 256x240 |
-| Dungeon Explorer (USA) | flagged | frozen | picture unchanged since frame 322 256x240; known issue: Games that stop |
+| Dungeon Explorer (USA) | ok | ok | 256x240 |
 | Dungeons & Dragons - Order of the Griffon (USA) | ok | ok | 342x240 |
 | Energy (Japan) | flagged | frozen | picture unchanged since frame 250 256x240; known issue: Games that stop |
 | Eternal City - Toshi Tensou Keikaku (Japan) | ok | ok | 256x240 |
@@ -179,7 +174,7 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Legend of Hero Tonma (USA) | ok | ok | 342x240 |
 | Legendary Axe II (USA) | ok | ok | 256x240 |
 | Legendary Axe, The (USA) | ok | ok | 256x240 |
-| Lode Runner - Lost Labyrinth (Japan) | flagged | blank-end | one colour since frame 1811 256x240; known issue: Games that stop |
+| Lode Runner - Lost Labyrinth (Japan) | ok | ok | 256x240 |
 | Maerchen Maze (Japan) | ok | ok | one colour for the last 1 frames (a fade) 256x240 |
 | Magical Chase (USA) | ok | ok | 256x240 |
 | Mahjong Gakuen - Touma Soushirou Toujou (Japan) | ok | ok | 256x240 |
@@ -334,7 +329,7 @@ Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: Nes
 
 ## SuperGrafx
 
-Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
+Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
 
 | Status | Titles | Share |
 |---|---|---|
@@ -356,7 +351,7 @@ Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: Nes
 
 ## PC Engine CD-ROM² / TurboGrafx-CD (built-in System Card)
 
-Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
+Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
 
 | Status | Titles | Share |
 |---|---|---|

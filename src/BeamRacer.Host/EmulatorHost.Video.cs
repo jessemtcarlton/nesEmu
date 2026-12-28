@@ -29,6 +29,48 @@ public sealed partial class EmulatorHost
     /// message says why and where the file is.</summary>
     public event Action<string>? VideoEnded;
 
+    /// <summary>A recording's file name: the game's name (characters a file name cannot hold become _), the suffix and the date
+    /// and time, as .mp4.</summary>
+    public string VideoFileName(string suffix = "")
+    {
+        string name = string.Concat(RomName.Select(c => Array.IndexOf(Path.GetInvalidFileNameChars(), c) >= 0 ? '_' : c));
+        if (name.Length == 0) name = "BeamRacer";
+        return string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{name}{suffix}_{DateTime.Now:yyyyMMdd_HHmmss}.mp4");
+    }
+
+    /// <summary>The status line after a recording starts: where it goes and how to stop it (the hotkey's text, or empty).</summary>
+    public static string VideoStartedText(string path, string hotkey) =>
+        "Recording video to " + Path.GetFileName(path) + (hotkey.Length > 0 ? " (" + hotkey + " or File > Stop recording to finish)" : " (File > Stop recording to finish)");
+
+    /// <summary>The status bar's REC field: "● REC 1:23", with the dropped frames when the encoder fell behind; empty when none runs.</summary>
+    public string VideoRecText() => _video is { } v
+        ? "● REC " + VideoTiming.Clock(v.Seconds) + (v.DroppedFrames > 0 ? string.Create(System.Globalization.CultureInfo.InvariantCulture, $" ({v.DroppedFrames} dropped)") : "")
+        : "";
+
+    // ---- Render movie to video: the progress window's lines (both desktop apps)
+    /// <summary>The Cancel button's tip.</summary>
+    public const string RenderCancelTip = "Stop rendering; the unfinished file is deleted.";
+    /// <summary>The line before the first frame: the movie, its length and the file.</summary>
+    public static string RenderHeadText(string movieName, Movie movie, string path) =>
+        $"{movieName}: {movie.Length} frames ({VideoTiming.Clock(movie.Seconds)}) to {Path.GetFileName(path)}";
+    /// <summary>The progress line: frame, percentage, speed and the time left.</summary>
+    public static string RenderProgressText(int done, int total, double seconds)
+    {
+        double fps = done / Math.Max(0.001, seconds);
+        return string.Create(System.Globalization.CultureInfo.InvariantCulture,
+            $"Frame {done} of {total} ({done * 100.0 / total:0}%), {fps:0} frames a second; about {VideoTiming.Clock((total - done) / Math.Max(1, fps))} left");
+    }
+    /// <summary>The status line after a render: written, cancelled or failed (with why); <paramref name="error"/> is null when written.</summary>
+    public static string RenderResultText(Exception? error, string path, string movieName, int frames, double seconds) => error switch
+    {
+        null => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"Movie rendered: {path} ({frames} frames in {seconds:0.0} s)"),
+        OperationCanceledException => "Movie render cancelled (the partial file was deleted)",
+        _ => "Movie render failed: " + error.Message + (error is InvalidDataException ? "" : $" ({movieName})"),
+    };
+    /// <summary>The errors a render reports (any other is a bug).</summary>
+    public static bool IsRenderError(Exception e) =>
+        e is OperationCanceledException or IOException or InvalidDataException or InvalidOperationException or NotSupportedException or UnauthorizedAccessException or ArgumentException;
+
     /// <summary>
     /// Starts recording the running game to <paramref name="path"/> (.mp4). Throws <see cref="NotSupportedException"/> when Windows
     /// has no H.264 / AAC encoder, <see cref="IOException"/> when the file cannot be written, <see cref="InvalidOperationException"/>

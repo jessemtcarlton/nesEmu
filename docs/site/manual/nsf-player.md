@@ -22,13 +22,13 @@ picture area becomes the player.
 - **⏮ Prev**, **▶ Play** / **⏸ Pause**, **Next ⏭**.
 - Repeat: **Play list once**, **Repeat list**, **Repeat track**.
 - **Channels (untick to mute)**: Pulse 1, Pulse 2, Triangle, Noise, DMC and the expansion chip's channels.
-- Timeline: "Click or drag to seek. Right-click: set loop points. Arrow keys: ±5 s. Red marks: the output clips there."
+- Timeline: "Click or drag to seek; right-click for loop points; arrow keys move 5 s. Red marks: the output clips there."
   Home and End jump to the start and end.
-- **A–B** loop: "first click sets A at the current position, the second sets B, the third clears. Right-click the bar to set
-  A / B anywhere." **Clear A–B**.
+- **A–B** loop: "the first click sets A here, the second sets B, the third clears. Right-click the bar to set A or B
+  anywhere." **Clear A–B**.
 - **CLIP** light: "lights when the output goes past full scale".
 - **Export WAV…** saves the whole track as a WAV file; **Export clip…** saves the A–B part. **Cancel export** stops it.
-- **Audio viewer…** opens the NES audio viewer on the music.
+- **Audio viewer…** opens the NES audio viewer on the music (both desktop apps).
 
 ## Android
 

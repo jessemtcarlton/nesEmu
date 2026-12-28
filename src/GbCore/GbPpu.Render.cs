@@ -26,10 +26,14 @@ public sealed partial class GbPpu
     /// <summary>Pixels on their way to the LCD: colour entries, screen x, dots left.</summary>
     readonly byte[] _lcdBg = new byte[8], _lcdOb = new byte[8], _lcdX = new byte[8], _lcdDue = new byte[8];
     int _lcdHead, _lcdCount;
-
-    /// <summary>DMG: in the dot a palette register is written, the pixel being coloured sees the old and new value ORed
-    /// (Mealybug m3_bgp_change); -1 = no write this dot.</summary>
+    /// <summary>Unused since the register history replaced them (<see cref="PastPalette"/>); kept so save states keep their
+    /// layout and states of earlier builds still load.</summary>
+#pragma warning disable CS0414, CA1823, IDE0051 // saved, never read
     int _glitchBgp = -1, _glitchObp0 = -1, _glitchObp1 = -1;
+#pragma warning restore CS0414, CA1823, IDE0051
+
+    /// <summary>The pixel being coloured is the line's first (set just before <see cref="Mix"/>; see <see cref="MixDelay"/>).</summary>
+    [NonState] bool _mixFirst;
 
     /// <summary>The four DMG shades (colour 0 = lightest), ARGB. A host setting, not console state.</summary>
     [NonState] public uint[] DmgShades = (uint[])Greyscale.Clone();
@@ -46,7 +50,7 @@ public sealed partial class GbPpu
         _bgCount = 0; _bgHead = 0;
         Array.Clear(_objFifo); _objHead = 0;
         _fetchStep = 0; _warmup = 6; _fetchTileX = 0;
-        _discard = Scx & 7;
+        _discard = Past(_hScx, StartDelay) & 7;
         _cx = 8 - _discard;
         _x = 0; _stall = 0; _objDone = 0; _inWindow = false; _lastObjTile = int.MinValue; _lcdHead = _lcdCount = 0;
         _layerWinX = int.MaxValue;
@@ -56,18 +60,20 @@ public sealed partial class GbPpu
     {
         if (_stall > 0)
         {
-            if (--_stall > 0) { FetcherStep(); return; }
+            // the background fetcher finishes its tile in the first part of the stall and waits while the object's own fetch
+            // takes the last ObjectFetchDots (Pan Docs "OBJ penalty algorithm")
+            if (--_stall > 0) { if (_stall >= ObjectFetchDots) FetcherStep(); return; }
             FetchObject(_stallObj);
         }
         if (_bgCount > 0)
         {
-            if (!_inWindow && WindowWanted() && _cx >= Wx + 1)
+            if (!_inWindow && WindowWanted() && _cx >= Past(_hWx, WindowDelay) + 1)
             {
                 StartWindow();
                 FetcherStep();
                 return;
             }
-            if ((Lcdc & 2) != 0 || _gb.IsCgbHardware)
+            if ((Past(_hLcdc, ObjectDelay) & 2) != 0 || _gb.IsCgbHardware)
             {
                 int slot = NextObject();
                 if (slot >= 0)
@@ -75,7 +81,7 @@ public sealed partial class GbPpu
                     _stall = ObjectPenalty(_objX[slot]);
                     _stallObj = slot;
                     _objDone |= 1 << slot;
-                    FetcherStep();
+                    if (_stall > ObjectFetchDots) FetcherStep();
                     return;
                 }
             }
@@ -96,7 +102,7 @@ public sealed partial class GbPpu
     /// </summary>
     int ObjectPenalty(int x)
     {
-        int pos = _inWindow ? x - 8 - (Wx - 7) : x - 8 + (Scx & 7); // the object's leftmost pixel in the tile grid
+        int pos = _inWindow ? x - 8 - (Past(_hWx, ObjectDelay) - 7) : x - 8 + (Past(_hScx, ObjectDelay) & 7); // the object's leftmost pixel in the tile grid
         int tile = (pos + 256) >> 3;
         bool first = tile != _lastObjTile;
         _lastObjTile = tile;
@@ -104,7 +110,11 @@ public sealed partial class GbPpu
         return x == 0 ? 11 : 6 + Math.Max(0, 5 - (pos & 7)); // further objects at X = 0 cost 6 (Mooneye intr_2_mode0_timing_sprites)
     }
 
-    bool WindowWanted() => (Lcdc & 0x20) != 0 && _wyMatched && Wx <= 166 && (_gb.CgbMode || (Lcdc & 1) != 0);
+    bool WindowWanted()
+    {
+        int lcdc = Past(_hLcdc, WindowDelay);
+        return (lcdc & 0x20) != 0 && _wyMatched && Past(_hWx, WindowDelay) <= 166 && (_gb.CgbMode || (lcdc & 1) != 0);
+    }
 
     void StartWindow()
     {
@@ -116,7 +126,8 @@ public sealed partial class GbPpu
         _winRow = _winLine++;
         _lastObjTile = int.MinValue;
         // WX 0-6: the window starts left of the screen and its first pixels are dropped like the fine scroll
-        if (_cx > Wx + 1) _discard += _cx - (Wx + 1);
+        int wx = Past(_hWx, WindowDelay);
+        if (_cx > wx + 1) _discard += _cx - (wx + 1);
     }
 
     /// <summary>The selected object to fetch now: the lowest X at or left of the FIFO head, ties by OAM order (-1 = none).</summary>
@@ -157,17 +168,18 @@ public sealed partial class GbPpu
     void FetchTileNumber()
     {
         int map, tx, ty;
+        int lcdc = Past(_hLcdc, TileDelay);
         if (_inWindow)
         {
-            map = (Lcdc & 0x40) != 0 ? 0x1C00 : 0x1800;
+            map = (lcdc & 0x40) != 0 ? 0x1C00 : 0x1800;
             tx = _fetchTileX & 31;
             ty = _winRow & 0xFF;
         }
         else
         {
-            map = (Lcdc & 0x08) != 0 ? 0x1C00 : 0x1800;
-            tx = ((Scx >> 3) + _fetchTileX) & 31;
-            ty = (_line + Scy) & 0xFF;
+            map = (lcdc & 0x08) != 0 ? 0x1C00 : 0x1800;
+            tx = ((Past(_hScx, TileDelay) >> 3) + _fetchTileX) & 31;
+            ty = (_line + Past(_hScy, TileDelay)) & 0xFF;
         }
         int at = map + (ty >> 3) * 32 + tx;
         _fetchTile = Vram[at];
@@ -177,8 +189,11 @@ public sealed partial class GbPpu
 
     int TileDataAddress()
     {
-        int row = (_fetchAttr & 0x40) != 0 ? 7 - _fetchRow : _fetchRow;
-        int tile = (Lcdc & 0x10) != 0 ? _fetchTile * 16 : 0x1000 + (sbyte)_fetchTile * 16;
+        // the background row is worked out again from SCY for each bitplane, so a write between the two reads mixes rows
+        // (Mealybug m3_scy_change; its notes: DMG and CGB up to CPU CGB C read SCY in all three fetch steps)
+        int fetchRow = _inWindow ? _fetchRow : (_line + Past(_hScy, DataDelay)) & 7;
+        int row = (_fetchAttr & 0x40) != 0 ? 7 - fetchRow : fetchRow;
+        int tile = (Past(_hLcdc, DataDelay) & 0x10) != 0 ? _fetchTile * 16 : 0x1000 + (sbyte)_fetchTile * 16;
         return ((_fetchAttr & 0x08) != 0 ? 0x2000 : 0) + tile + row * 2;
     }
 
@@ -201,18 +216,25 @@ public sealed partial class GbPpu
 
     // ---------------------------------------------------------------- objects
 
+    /// <summary>Address of the low bitplane of an object's row on this line, for the object size in <paramref name="lcdc"/>.</summary>
+    int ObjectRowAddress(int tile, int attr, int y, int lcdc)
+    {
+        bool tall = (lcdc & 4) != 0;
+        int h = tall ? 16 : 8;
+        int row = (_line + 16 - y) & (h - 1);
+        if ((attr & 0x40) != 0) row = h - 1 - row;
+        if (tall) tile &= 0xFE;
+        return tile * 16 + row * 2 + (_gb.CgbMode && (attr & 0x08) != 0 ? 0x2000 : 0);
+    }
+
     void FetchObject(int slot)
     {
         int i = _objIndex[slot];
         int y = _objY[slot], x = _objX[slot];
         int tile = Oam[i * 4 + 2], attr = Oam[i * 4 + 3];
-        bool tall = (Lcdc & 4) != 0;
-        int h = tall ? 16 : 8;
-        int row = (_line + 16 - y) & (h - 1);
-        if ((attr & 0x40) != 0) row = h - 1 - row;
-        if (tall) tile &= 0xFE;
-        int addr = tile * 16 + row * 2 + (_gb.CgbMode && (attr & 0x08) != 0 ? 0x2000 : 0);
-        byte lo = Vram[addr], hi = Vram[addr + 1];
+        // each bitplane read takes the object size (LCDC bit 2) at its own dot (Mealybug m3_lcdc_obj_size_change)
+        byte lo = Vram[ObjectRowAddress(tile, attr, y, Past(_hLcdc, ObjectLowDelay))];
+        byte hi = Vram[ObjectRowAddress(tile, attr, y, Past(_hLcdc, ObjectHighDelay)) + 1];
         bool flip = (attr & 0x20) != 0;
         int pal = _gb.CgbMode ? attr & 7 : attr >> 4 & 1;
         byte entry = (byte)(pal << 2 | (attr & 0x80));
@@ -318,51 +340,49 @@ public sealed partial class GbPpu
             int k = _lcdHead;
             byte ob = _lcdOb[k];
             if (_exCount > 0 && (ob & 3) == 0) ob = ExtraPixel(_lcdX[k]);
+            _mixFirst = _lcdX[k] == 0;
             _back[_line * Width + _lcdX[k]] = _viewEdit ? ViewMix(_lcdBg[k], ob, _lcdX[k]) : Mix(_lcdBg[k], ob);
             if (Layers != null) LayerPixel(_lcdBg[k], ob, _lcdX[k]);
             _lcdHead = (_lcdHead + 1) & 7;
             _lcdCount--;
         }
-        _glitchBgp = _glitchObp0 = _glitchObp1 = -1;
     }
 
     /// <summary>Palette register writes (BGP, OBP0, OBP1).</summary>
     public void WriteBgp(byte v)
     {
-        if (!_gb.IsCgbHardware && _lcdCount > 0) _glitchBgp = Bgp | v;
         Bgp = v;
     }
 
     public void WriteObp0(byte v)
     {
-        if (!_gb.IsCgbHardware && _lcdCount > 0) _glitchObp0 = Obp0 | v;
         Obp0 = v;
     }
 
     public void WriteObp1(byte v)
     {
-        if (!_gb.IsCgbHardware && _lcdCount > 0) _glitchObp1 = Obp1 | v;
         Obp1 = v;
     }
 
     uint Mix(byte bg, byte ob)
     {
         int bgColor = bg & 3, obColor = ob & 3;
-        bool objOn = obColor != 0 && (Lcdc & 2) != 0;
+        int lcdc = Past(_hLcdc, MixDelay);
+        bool objOn = obColor != 0 && (lcdc & 2) != 0;
         if (_gb.CgbMode)
         {
-            bool bgWins = (Lcdc & 1) != 0 && bgColor != 0 && ((bg & 0x80) != 0 || (ob & 0x80) != 0);
+            bool bgWins = (lcdc & 1) != 0 && bgColor != 0 && ((bg & 0x80) != 0 || (ob & 0x80) != 0);
             return objOn && !bgWins ? Color(ObjPalette, ob >> 2 & 7, obColor) : Color(BgPalette, bg >> 2 & 7, bgColor);
         }
-        if ((Lcdc & 1) == 0) bgColor = 0; // DMG: BG and window blank, drawn as BGP colour 0 (TCAGBD 8.2)
+        if ((lcdc & 1) == 0) bgColor = 0; // DMG: BG and window blank, drawn as BGP colour 0 (TCAGBD 8.2)
         if (objOn && !((ob & 0x80) != 0 && bgColor != 0))
         {
             int pal = ob >> 2 & 1;
-            int obp = pal != 0 ? (_glitchObp1 >= 0 ? _glitchObp1 : Obp1) : (_glitchObp0 >= 0 ? _glitchObp0 : Obp0);
+            int obp = PastPalette(pal != 0 ? _hObp1 : _hObp0, PaletteDelay);
             int shade = (obp >> (obColor * 2)) & 3;
             return _gb.IsCgbHardware ? Color(ObjPalette, pal, shade) : DmgShades[shade];
         }
-        int bgShade = ((_glitchBgp >= 0 ? _glitchBgp : Bgp) >> (bgColor * 2)) & 3;
+        int bgShade = (PastPalette(_hBgp, PaletteDelay) >> (bgColor * 2)) & 3;
         return _gb.IsCgbHardware ? Color(BgPalette, 0, bgShade) : DmgShades[bgShade];
     }
 

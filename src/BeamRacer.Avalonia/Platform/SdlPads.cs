@@ -78,6 +78,7 @@ sealed unsafe class SdlPads : IPadBackend, IDisposable
                 var pad = SDL3.SDL_OpenGamepad(id);
                 if (pad == null) continue;
                 _open[id] = ((IntPtr)pad, Describe(id, pad));
+                if (AllowOutput) EnableMotion(pad); // a test run never changes a real pad's state
                 changed = true;
             }
             SDL3.SDL_free(ids);
@@ -123,8 +124,41 @@ sealed unsafe class SdlPads : IPadBackend, IDisposable
         };
     }
 
+    /// <summary>Switches on a pad's accelerometer and gyro when it has both (DualSense, DualShock 4, Switch Pro): Game Boy
+    /// tilt cartridges then follow the pad (Emulation &gt; Game Boy: tilt with the controller's motion sensor).</summary>
+    static void EnableMotion(SDL_Gamepad* pad)
+    {
+        if (!SDL3.SDL_GamepadHasSensor(pad, SDL_SensorType.SDL_SENSOR_ACCEL) || !SDL3.SDL_GamepadHasSensor(pad, SDL_SensorType.SDL_SENSOR_GYRO)) return;
+        SDL3.SDL_SetGamepadSensorEnabled(pad, SDL_SensorType.SDL_SENSOR_ACCEL, true);
+        SDL3.SDL_SetGamepadSensorEnabled(pad, SDL_SensorType.SDL_SENSOR_GYRO, true);
+    }
+
+    const float StandardGravity = 9.80665f, DegreesPerRadian = 57.29578f;
+
+    /// <summary>The pad's motion as the shared <see cref="PadMotion"/> wants it: SDL gives m/s² and rad/s on the axes its
+    /// documentation names for a pad held in front of you (X right, Y up, Z towards you), the same axes as the PlayStation
+    /// reports' (a pad lying flat reads about (0, +1, 0) g). Unverified on a real pad.</summary>
+    static void ReadMotion(SDL_Gamepad* pad, PadDevice dev)
+    {
+        float* a = stackalloc float[3];
+        float* g = stackalloc float[3];
+        if (!SDL3.SDL_GetGamepadSensorData(pad, SDL_SensorType.SDL_SENSOR_ACCEL, a, 3) || !SDL3.SDL_GetGamepadSensorData(pad, SDL_SensorType.SDL_SENSOR_GYRO, g, 3))
+        {
+            dev.Motion = default;
+            return;
+        }
+        dev.Motion = new PadMotion
+        {
+            Valid = true,
+            AccelX = a[0] / StandardGravity, AccelY = a[1] / StandardGravity, AccelZ = a[2] / StandardGravity,
+            GyroX = g[0] * DegreesPerRadian, GyroY = g[1] * DegreesPerRadian, GyroZ = g[2] * DegreesPerRadian,
+            TimestampUs = Environment.TickCount64 * 1000,
+        };
+    }
+
     static void Read(SDL_Gamepad* pad, PadDevice dev)
     {
+        ReadMotion(pad, dev);
         uint b = 0;
         foreach (var (button, elem) in Buttons) if (SDL3.SDL_GetGamepadButton(pad, button)) b |= 1u << elem;
         static int Up(short v) => Math.Clamp(-(int)v, -32768, 32767); // SDL: down is positive; the layout: up is positive

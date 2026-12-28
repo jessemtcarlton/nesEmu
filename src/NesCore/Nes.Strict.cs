@@ -32,7 +32,9 @@ public sealed partial class Nes : IStrictHardware, IRomMapping
 
         public override void Access(StrictMonitor m, int cpu, long address, int value, bool write, int size)
         {
+            bool dummy = !write && DummyRead(cpu, address);
             if (!write && address is >= 0x100 and < 0x200) _stackReads++;
+            if (dummy) return; // a bus cycle whose value the program never sees: not an open-bus or DMA-race read
             if (address is >= 0x2000 and < 0x4000)
             {
                 int reg = (int)(address & 7);
@@ -49,13 +51,13 @@ public sealed partial class Nes : IStrictHardware, IRomMapping
             if (address == 0x4014 && write && Drawing && m.IsNew(StrictKind.DmaRace, 0, 0x4014))
                 m.Report(StrictKind.DmaRace, 0, 0x4014, "OAM DMA ($4014) while the PPU renders: the sprites being drawn are corrupted");
             if (!write && address is 0x4016 or 0x4017 && nes.Apu.DmcBytesLeft > 0 && m.IsNew(StrictKind.DmaRace, 0, address))
-                m.Report(StrictKind.DmaRace, 0, address, $"controller read (${address:X4}) while the DMC plays a sample: a DMC fetch can clock the shift register twice (read the pad until two reads agree)");
+                m.Report(StrictKind.DmaRace, 0, address, $"controller read (${address:X4}) while the DMC plays a sample: a DMC fetch can clock the shift register twice (read the pad until two reads agree)", info: true);
             if (!write && address is >= 0x4000 and < 0x4015 && m.IsNew(StrictKind.OpenBusRead, 0, address))
                 m.Report(StrictKind.OpenBusRead, 0, address, $"read of ${address:X4}, a write-only APU register: the value is open bus");
             if (!write && address is >= 0x6000 and < 0x8000 && nes.Cart is { HasPrgRam: false } && m.IsNew(StrictKind.OpenBusRead, 0, address))
                 m.Report(StrictKind.OpenBusRead, 0, address, $"read of ${address:X4}: this board has no RAM at $6000-$7FFF, the value is open bus");
             if (write && address >= 0x8000 && nes.Cart is { MapperNumber: 0 } && m.IsNew(StrictKind.RomWrite, 0, address))
-                m.Report(StrictKind.RomWrite, 0, address, $"write of ${value:X2} to ROM at ${address:X4}: NROM has no registers there (bank switching code on the wrong board?)");
+                m.Report(StrictKind.RomWrite, 0, address, $"write of ${value:X2} to ROM at ${address:X4}: NROM has no registers there, the write does nothing (bank switching code on the wrong board?)", info: true);
         }
 
         public override void Frame(StrictMonitor m)
@@ -63,17 +65,49 @@ public sealed partial class Nes : IStrictHardware, IRomMapping
             if ((nes.Ppu.Mask & 0x10) != 0) SpriteLines(m, nes, 240, 8, "PPU"); // sprites shown (PPUMASK bit 4)
         }
 
-        // the 6502's dummy stack reads: JSR, RTS, RTI, PLA and PLP read the stack at S once before their real work (the NESdev
-        // wiki's "6502 cycle times" and the MOS hardware manual's cycle tables), a read the program never sees
+        // the 6502's dummy reads (the NESdev wiki's "6502 cycle times" and the MOS hardware manual's cycle tables): bus cycles whose
+        // value the program never sees. JSR, RTS, RTI, PLA and PLP read the stack at S once before their real work. The indexed and
+        // indirect modes read before the index's carry is added: abs,X and abs,Y at the address with the carry left out (the target
+        // itself when no page is crossed; a store, and a read crossing a page, never use that value), zp,X and zp,Y the zero-page
+        // base, (zp),Y like abs,Y. A store reads nothing of its target. The operand and pointer fetches are real reads.
         int _op = -1, _stackReads;
+        long _pc = -1, _ea = -1, _ptr0 = -1, _ptr1 = -1;
+        bool _indexed, _store;
 
         public override void Exec(StrictMonitor m, int cpu, long pc)
         {
             _op = nes.Peek((ushort)pc);
             _stackReads = 0;
+            _pc = pc;
+            _ptr0 = _ptr1 = -1;
+            char mode = Cpu.ModeOf((byte)_op);
+            _indexed = mode is 'b' or 'c' or 'd' or 'e' or 'f' or 'g' or 'h' or 's' or 't';
+            _store = (_op & 0xE0) == 0x80; // STA, STX, STY, SAX and the SH* stores: every one with an indexed mode is a store
+            if (!_indexed) { _ea = -1; return; }
+            var c = nes.Cpu;
+            int lo = nes.Peek((ushort)(pc + 1)), abs = lo | nes.Peek((ushort)(pc + 2)) << 8;
+            switch (mode)
+            {
+                case 'b' or 'c': _ea = (abs + c.X) & 0xFFFF; break;
+                case 'd' or 'e': _ea = (abs + c.Y) & 0xFFFF; break;
+                case 's': _ea = (lo + c.X) & 0xFF; break;
+                case 't': _ea = (lo + c.Y) & 0xFF; break;
+                case 'f':
+                    _ptr0 = (lo + c.X) & 0xFF; _ptr1 = (lo + c.X + 1) & 0xFF;
+                    _ea = nes.Peek((ushort)_ptr0) | nes.Peek((ushort)_ptr1) << 8;
+                    break;
+                default: // (zp),Y
+                    _ptr0 = lo; _ptr1 = (lo + 1) & 0xFF;
+                    _ea = ((nes.Peek((ushort)_ptr0) | nes.Peek((ushort)_ptr1) << 8) + c.Y) & 0xFFFF;
+                    break;
+            }
         }
 
-        public override bool DummyRead(int cpu, long address) =>
-            address is >= 0x100 and < 0x200 && _stackReads == 0 && _op is 0x20 or 0x60 or 0x40 or 0x68 or 0x28;
+        public override bool DummyRead(int cpu, long address)
+        {
+            if (address is >= 0x100 and < 0x200 && _stackReads == 0 && _op is 0x20 or 0x60 or 0x40 or 0x68 or 0x28) return true;
+            if (!_indexed || address == _ptr0 || address == _ptr1 || (address >= _pc && address <= _pc + 2)) return false;
+            return _store || address != _ea;
+        }
     }
 }

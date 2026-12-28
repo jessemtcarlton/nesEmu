@@ -178,6 +178,10 @@ PlayStation or Nintendo), setup uses that family's button names; with a mix, gen
   elsewhere."
 - Android: ☰ > **Game Boy** > **Camera sees** (Phone camera, Picture, Test pattern), **Which camera** (Front, Back),
   **Mirror the front camera**, **Choose picture…**. Android asks for camera permission the first time.
+- The cross-platform desktop app (preview) has the same items under **Emulation > Game Boy: camera and tilt** (Camera,
+  Tilt controls…, the motion sensor switch, Set controller level). Its webcam works on Windows only; on Linux and macOS
+  use a picture file or the test pattern (the Webcam item says why). Its motion sensor comes through SDL from any pad that
+  has one (DualSense, DualShock 4, Switch Pro; unverified on a real pad).
 - During netplay every player's game sees the test pattern.
 
 ## Light guns, paddles and mats

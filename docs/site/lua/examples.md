@@ -178,25 +178,29 @@ weapon. A special starts when the party's FP drop (`$7E:FA0C`); Jump's window is
 What was checked, in BeamRacer with the USA cartridge, driving the first battle in Bowser's Keep (three Terrapins) with
 `NesTest luarun` and driver scripts that press a button in one chosen frame per run, every frame across the window, and
 read the damage and the result byte (frame 0 = the frame of the first restart; weapons equipped by writing the field
-equipment byte `$7F:F80C` before walking into the battle; names of `$06`, `$0E` and `$1C` not checked):
+equipment byte `$7F:F80C` before walking into the battle; the names are the cartridge's own, below):
 
 | action | timed (yellow) | perfect (green) | damage none / timed / perfect |
 |---|---|---|---|
 | no weapon (punch) | frames 0-22 | 8-14 | 12 / 18 / 24 |
-| Hammer (`$05`) and `$1C` | 8-38 | 14-20 | 22 / 33 / 44 and 84 / 126 / 168 |
-| `$06` (a stick) | 8-36 | 18-24 | 33 / 49 / 66 |
+| Hammer (`$05`) and Ultra Hammer (`$1C`) | 8-38 | 14-20 | 22 / 33 / 44 and 84 / 126 / 168 |
+| Froggie Stick (`$06`) | 8-36 | 18-24 | 33 / 49 / 66 |
 | Nok Nok Shell (`$07`; its restart comes 2 frames earlier) | 20-36 | 25-31 | 33 / 49 / 66 |
 | Punch Glove (`$08`) | 4-22 | 8-14 | 43 / 64 / 86 |
-| `$0E` (a hammer) | 8-50 | 40-46 | 53 / 79 / 106 |
+| Super Hammer (`$0E`) | 8-50 | 40-46 | 53 / 79 / 106 |
 | Jump (A or Y; frames after the FP drop, two targets) | 48-93 | 88-91 | 34 / 42 / 51 |
 
 In battle menus the button that opened a menu also confirms in it: Y opens Special, Y picks Jump and Y confirms the target
-(A there starts an attack instead). The enemy boxes' place comes from the enemy slot's feet position (`+$3B` X, `+$3C` Y,
+(A there starts an attack instead). The weapon cue names the weapon (**PRESS A (Hammer)**): the cartridge keeps the item
+names in a table of 15 bytes an item (an icon byte and 14 letters) from `$FA:46EF`, found by searching the cartridge for
+"Hammer" and "Punch Glove" and read in order from `$00` (Weapon) to `$23`. The enemy boxes' place comes from the enemy slot's feet position (`+$3B` X, `+$3C` Y,
 found by searching RAM for the Terrapins' positions) and the sprites standing on it (OAM).
 
 Not checked (marked in the script's header): blocks (bit 7 of `$30DE` marks the enemy's turn, but a press in every frame of
 a Terrapin's attack, with A or Y, changed nothing in RAM, and its 1-point hits cannot show a halved hit, so the BLOCK cue
-has no colours); specials other than Jump (they get the plain cue; hold, mash and rotate inputs are not told apart);
+has no colours; raising a Terrapin's attack byte to 120 still gave 1 point, and a search of work RAM `$0000-$1FFF` and
+`$F000-$FFFF` for a byte that changes only with a press during the hit found none; I-RAM and the rest of work RAM were
+not searched); specials other than Jump (they get the plain cue; hold, mash and rotate inputs are not told apart);
 weapons other than the seven above and allies' weapons (the cue without colours); boxes above enemies taller than a
 Terrapin; the names of party members other than Mario.
 
@@ -223,13 +227,21 @@ moves; a green dot marks a move that was performed in that game and confirmed (b
 Directions are for a character facing right; the key at the bottom of each bar explains the notation.
 
 **Click to perform.** A click on a move (the mouse on the desktop apps, a tap on Android) performs it for that player. The
-script waits until the character is free (up to two seconds), then feeds the input one frame at a time with `joypad.set`,
-with left and right swapped when the character faces left. Where the game's "move came out" signal is known, it first
-takes an in-memory save state (`savestate.save`); if the move does not come out within 45 frames of the last input, it
-loads the state (the rewind) and tries again with slower or faster input (3, 2, 4, 5 and 6 frames per step), and the line
-under the list says `Fireball: done`, `done on try 2` or `missed after 5 tries`. In the games where that signal is not
-known it sends the input once (`sent`). Finishers are for the FINISH HIM window; the script cannot see that window, so
-they stay clickable. It is a practice tool: it refuses with a message during netplay, in RetroAchievements hardcore mode
+script waits until the character is free (up to two seconds); for a throw or a move marked close it first walks the
+character towards the other one (up to three seconds) until they are close. Then it feeds the input one frame at a time
+with `joypad.set`, with left and right swapped when the character faces left. Where the game's "move came out" signal is
+known (below), it first takes an in-memory save state (`savestate.save`); if the move does not come out within 45 frames
+of the last input (150 for a finisher), it loads the state (the rewind) and tries again with other timings: 3 frames per
+step with 1 or 3 neutral frames between the steps, the same with the buttons pressed after the last direction instead of
+with it, 2 frames with 2 neutral, and 5 with 5. The line under the list says `Fireball: done`, `done on try 2` or `missed
+after 6 tries`. In the games or for the moves where no signal is known it sends the input once (`sent`).
+
+**Finishers.** Where the FINISH HIM / HER window is known (Mortal Kombat, Mortal Kombat II and Mortal Kombat 3 on the Super
+NES, below), the finishers are grey under the header `Finishers (at FINISH HIM)` and a click on one says `wait for FINISH
+HIM`; while the window is open the header reads `Finishers: NOW` in green and the finishers are white and clickable. In the
+other games the finishers stay clickable and are only sent.
+
+It is a practice tool: it refuses with a message during netplay, in RetroAchievements hardcore mode
 (`emu.inputblocked`) and while a movie records or plays (`movie.mode`), and the app's own rules for Lua input still apply.
 The pointer comes from the bars' `m:mouse()` ([reference](reference.md)).
 
@@ -240,42 +252,78 @@ so and ends.
 |---|---|---|---|
 | Super NES | Street Fighter II (USA) | `$7E0CD1` / `$7E0ED1` | all eight |
 | Super NES | Street Fighter II Turbo (USA) (Rev 1) | `$7E05D1` / `$7E07D1` | all 12 (as player 1; player 2 only Zangief) |
-| Super NES | Super Street Fighter II (USA) (Rev 1) | `$7E05D1` / `$7E0811` | 12 of 16 |
-| Super NES | Mortal Kombat (USA) (Rev 1) | `$7E0026` / `$7E0028` | 6 of 7 (not Liu Kang) |
-| Super NES | Mortal Kombat II (USA) (Rev 1) | `$7E3332` / `$7E3334` | 7 of 12 |
-| Super NES | Mortal Kombat 3 (USA) | `$7E39AC` / `$7E39AE` | 12 of 15 (not Sub-Zero, Nightwolf, Smoke) |
-| Super NES | Ultimate Mortal Kombat 3 (USA) | `$7E52C8` / `$7E52CA` | 13 (the select screen's top two rows) |
+| Super NES | Super Street Fighter II (USA) (Rev 1) | `$7E05D1` / `$7E0811` | all 16 (as player 1) |
+| Super NES | Mortal Kombat (USA) (Rev 1) | `$7E0026` / `$7E0028` | all 7 |
+| Super NES | Mortal Kombat II (USA) (Rev 1) | `$7E3332` / `$7E3334` | all 12 (as player 1) |
+| Super NES | Mortal Kombat 3 (USA) | `$7E39AC` / `$7E39AE` | all 14 on the select screen (not Smoke, the locked centre cell) |
+| Super NES | Ultimate Mortal Kombat 3 (USA) | `$7E52C8` / `$7E52CA` | the 21 selectable (not the locked cells or the bosses) |
 | Super NES | Killer Instinct (USA) (Rev 1) | `$7E024E` / `$7E0252` | all 10 |
 | Mega Drive | Street Fighter II' Special Champion Edition (USA) | `$FF81DB` / `$FF845B` | 9 of 12 |
 | Mega Drive | Mortal Kombat (World) | `$FFABCD` / `$FFABCF` | all 7 |
 | Mega Drive | Mortal Kombat II (World) | `$FFAB87` / `$FFAB89` | 10 of 12 |
 | Mega Drive | Mortal Kombat 3 (USA) | `$FF9F19` / `$FF9F1B` | 10 |
 
-**What was verified, and how.** Street Fighter II (Super NES): comparing work RAM between a fireball and a jab from the
-same save state found the player's state byte (P1 `$7E0C03`, P2 `$7E0E03`: `$00` standing, `$02` crouching, `$0A` a
-normal attack, `$0E` hit, `$0C` a special move) and the X position word (P1 `$7E0C07`, P2 `$7E0E07`). Then, for each of
-the eight characters, a driver started a V.S. battle with an idle second player and ran the script in its verification
-mode (`FM_VERIFY`, see the script): every special move from the same save state, with the retries, counting it done when
-the state byte read `$0C`. Two controls, a plain jab and half a fireball, had to miss for every character, and did.
-Player 2's Ken, facing left, did his three specials too, so the left-right swap works.
+**What was verified, and how.** Everything below was done black-box in BeamRacer with `NesTest luarun` and driver scripts:
+a driver plays to a fight between two picked characters and saves the state, then the script runs in its verification
+mode (`FM_VERIFY`, see the script): every move of the character from that same state, with the retries. Moves that
+should not count (controls: a jab, half a fireball motion, a plain kick) were run the same way and had to miss.
 
-| character | specials confirmed | notes |
+*Street Fighter games.* Comparing work RAM between a fireball and a jab from the same save state found the player's state
+byte (Super NES Street Fighter II: P1 `$7E0C03`, P2 `$7E0E03`; `$0C` while a special move runs) and the X position word.
+A move counts as done when the state byte reads the special value, and a throw when the other player's thrown byte reads
+`$FF`. Player 2's Ken, facing left, did his specials too, so the left-right swap works.
+
+| game | specials and throws confirmed | not confirmed |
 |---|---|---|
-| Ryu, Ken | 3 of 3 | Ken also as player 2, facing left |
-| E.Honda, Blanka, Guile, Chun-Li, Dhalsim | 2 of 2 each | charges needed 100 frames (60 was too short); tapping needed presses 3 frames long |
-| Zangief | 0 of 2 | the Spinning Piledriver needs to be close (the fight starts apart); the Spinning Clothesline did not come out with all three punches pressed or tapped (unverified) |
+| Street Fighter II | 34 of 38 | Blanka's Head Bite; the air throws (Guile, Chun-Li, Zangief's Air Piledriver: not tried, they need a jump at the right moment) |
+| Street Fighter II Turbo | 59 of 64 | the same, and Vega's Air Throw |
+| Super Street Fighter II | 85 of 92 | the same, and Fei Long's Chicken Wing and Vega's Scarlet Terror |
+| Street Fighter II' Special Champion Edition (Mega Drive) | every special in both modes (Champion Edition moves in Champion mode, Turbo moves in Hyper mode); E.Honda's Hundred Hand Slap with HP (LP missed in Champion mode) | Blanka's Head Bite, the air throws |
 
-So 16 of the 18 special moves of Street Fighter II are confirmed; the throws and other moves were not tried (the state
-byte for them was not looked for). Not verified at all: every move of the other eleven games, the finishers, the button
-layouts of those games (the manuals' defaults as commonly listed), and the character numbers not seen (Mortal Kombat 3's
-Sub-Zero, Nightwolf and Smoke, Ultimate Mortal Kombat 3's lower rows, the bosses: their entries are in the tables, but the
-script cannot show them for a number it does not know).
+Zangief: the Spinning Piledriver needs to be close (the script walks in first) and the Spinning Clothesline is all three
+punches at once; both came out that way.
 
-Test: `NesTest luatest` runs it on nestest like the other examples (it prints that this is not a supported game and
-ends) and, when the Street Fighter II cartridge is there (`BEAMRACER_SF2` or the default library path), starts a V.S.
-battle headless, clicks Fireball in player 1's bar (the state byte shows the special and the script reports it done),
-clicks a throw from across the screen (rewound and tried again four times, then reported missed) and clicks while input
-is blocked (refused).
+*Mortal Kombat games.* No single state byte was found, so the script learns each move's *animation word*: a mirror match
+(both players the same character doing the same thing) showed which word addresses follow the same values for P1 and
+P2; then every control input is done from the save state and its values are recorded as "normal", and a move counts as
+done when the word takes a value no control gave, for at least 8 frames. The first such value is stored in the script
+(`LEARNED`) and checked when you click the move. Some games need several words (a projectile shows in one, a teleport in
+another): the value is stored with the word's number. Finishers were learned in the FINISH window against close-up
+controls and the character's own specials, then checked on screenshots (the stage darkens, the finisher is visible);
+values that the pictures did not back up (a win pose after the finishing hit) were dropped.
+
+| game | specials and throws confirmed | finishers confirmed | FINISH window |
+|---|---|---|---|
+| Mortal Kombat (Super NES) | 20 of 24 (not Cage's Shadow Kick, Kano's Cannonball, Sub-Zero's Slide, Sonya's Leg Grab) | 4 of 7: Kano's Heart Rip, Scorpion's Toasty, Sonya's Kiss of Death, Sub-Zero's Spine Rip | `$7E0453` = `$05` (`$03` while fighting) |
+| Mortal Kombat II (Super NES) | 48 of 54 (not Kung Lao's Spin, Jax's Back Breaker, Scorpion's Teleport Punch, Air Throw and Leg Takedown, Raiden's Electric Grab) | 2 of 59: Reptile's Tongue (far), Baraka's Blade Lift | `$7E020A` = `$14` |
+| Mortal Kombat 3 (Super NES) | 51 of 64 (not Sindel's Levitate, Jax's Gotcha Grab, Kano's Air Throw and Choke, Sonya's Leg Grab, Sub-Zero's Ice Clone and throw, Cyrax's bombs and throw, Sektor's Homing Missile, Sheeva's throw, Kung Lao's Spin) | none of 72 (Sonya's, Kano's and Nightwolf's were tried; the words changed but the pictures showed only the win pose) | `$7E39EA` = `$03` (checked on screenshots with three characters) |
+| Ultimate Mortal Kombat 3 (Super NES) | 84 of 92 for the 21 selectable characters (not Rain's Roundhouse, Jax's Back Breaker, Jade's Flash, Kano's Air Throw, Scorpion's Air Throw and Leg Takedown, Cyrax's bombs) | not tried | not found |
+| Mortal Kombat (Mega Drive) | 12 of 24 (the projectiles, Cage's Shadow Kick, Liu Kang's Flying Kick, Raiden's three, Scorpion's two, Sonya's Square Wave; no throw) | not tried | not found |
+
+Character numbers on the select screens: Mortal Kombat 3's Sub-Zero is 8 and Nightwolf 11 (Smoke's cell is locked);
+Ultimate Mortal Kombat 3's rows three and four are reached from the second column of row two (12 Shang Tsung, 13 Liu
+Kang, 15 Kitana, 18 Scorpion), Ermac, Smoke and the bosses were not reached. Button layouts: Mortal Kombat on the Super
+NES is B low punch, Y high punch, A low kick, X high kick, L or R block (no run); Mortal Kombat 3 adds R run and L block
+(both seen in the animation trace). The Mega Drive Mortal Kombat moves came out with A low punch, B block, C low kick,
+X high punch and Z high kick (a six-button pad; the layout of the other Mega Drive games is the manuals' default,
+unverified).
+
+Not verified: Killer Instinct (no signal looked for: its moves are only sent), Mortal Kombat II and 3 on the Mega Drive
+(their moves are only sent), finishers in the games without a window byte, the moves listed as not confirmed above, and
+the facing of the Mega Drive Mortal Kombat characters (no X word found: the script assumes player 1 faces right).
+
+Tests: `NesTest luatest` runs it on nestest like the other examples (it prints that this is not a supported game and
+ends) and, when the cartridges are there (`BEAMRACER_SF2`, `BEAMRACER_MK1`, `BEAMRACER_MK3` or the default library
+paths), plays headless:
+
+* Street Fighter II: a V.S. battle; Fireball in player 1's bar is done (the state byte), the Shoulder Throw walks in and
+  is done (the thrown byte), a Fireball while the player is held in a hit is rewound and tried again, then reported
+  `missed after 6 tries` (five loads), and a click while input is blocked is refused.
+* Mortal Kombat: Kano against Sub-Zero; Knife Throw is done (its learned word); outside the FINISH window the finishers
+  are grey under `Finishers (at FINISH HIM)` and Heart Rip is refused; with `$7E0453` held at `$05` the header says
+  `Finishers: NOW`, the finishers are white and the click is taken.
+* Mortal Kombat 3: Shang Tsung's Fireball is done (learned on the second animation word) and `$7E39EA` = `$03` opens the
+  window.
 
 ## Writing your own
 

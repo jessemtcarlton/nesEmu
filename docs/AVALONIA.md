@@ -42,9 +42,10 @@ BeamRacer.exe (src/NesEmu, Windows)           BeamRacer.Avalonia (src/BeamRacer.
 | `CursorPosition` | `GetCursorPos` (mouse tilt) | `Platform/KeyState.cs`: the pointer's last place over the game view, in device pixels |
 | `Pads` (`IPadBackend`: devices, poll, player lights, rumble) | `InputDevices` (XInput, Raw Input HID, DualSense / DualShock 4 reports) | `Platform/SdlPads.cs` (SDL 3 gamepads: buttons, sticks, triggers, rumble, light bar colours) |
 | `OpenAudio` (`IHostAudio`) | `AudioOutput` (WASAPI, waveOut) | `Platform/SdlAudio.cs` (an SDL 3 audio stream, float stereo, 50 ms target) |
-| `CreateCamera` (`IHostCamera`, Pocket Camera) | Media Foundation (`MfCamera`) | `NoCamera` (no picture) |
-| `CreateVideoWriter` (MP4 recording) | Media Foundation (`MfVideoWriter`) | not supported (throws `NotSupportedException`) |
-| `CompositorRefresh` (vsync-locked pacing) | DWM (`DisplayTiming.DwmVBlank`) | none: the host paces by its timer |
+| `CreateCamera` (`IHostCamera`, Pocket Camera) | Media Foundation (`MfCamera`) | Windows: the same `MfCamera` (in `src/BeamRacer.Host/Video`); Linux and macOS: `NoCamera` (picture file or test pattern) |
+| `CreateVideoWriter` (MP4 recording) | Media Foundation (`MfVideoWriter`) | Windows: the same `MfVideoWriter` (moved to `src/BeamRacer.Host/Video`); Linux and macOS: not supported (throws `NotSupportedException`, the menu says why) |
+| `CompositorRefresh` (vsync-locked pacing) | DWM (`DisplayTiming.DwmVBlank`) | none (the presenter below waits on the monitor's vblank instead) |
+| `IFramePresenter` (the vsync lock) | the Direct3D 11 swap chain | Windows: `VBlankPresenter` (gdi32 `D3DKMTWaitForVerticalBlankEvent` on the window's monitor, `DisplayTiming` now in the host), only while Sync is "lock to display refresh"; Linux and macOS: none |
 
 The app's own parts:
 
@@ -103,14 +104,15 @@ unverified until someone runs it), **shared** (works through the shared host wit
 | Library: box art, favourites, systems sidebar, firmware box, patches | done (selftest: the Systems view's tiles with a firmware-only system, the system filter, the BIOS / firmware section, region and mapper filters, Favourites / Recent / All and folder views, Ctrl+1 to Ctrl+9, Ctrl+D, Esc, sortable columns, the preview from a screenshot, the right-click menu, a patched game's own entry, every tooltip; the box art download is the shared `BoxArtCache`, unverified here: the selftest never goes online) |
 | Recent files menu | done (File > Recent games, a patched game by its name, Clear the list; a missing game warns and leaves the list; selftest) |
 | Every built-in core | shared; selftest-checked: NES, Game Boy, Mega Drive, PC Engine, Super NES, Game Boy Advance |
-| Plugin platforms (built-in Atari plugin, plugin DLLs) | shared; the selftest checks that the Atari platforms are registered and runs the Atari 2600. Plugin DLLs load with no trust prompt (the Plugins dialog is missing): only plugins already allowed in the settings run. |
-| Firmware (BIOS) and model / region choices from the settings | shared (`HostStartup.ApplyFirmwareChoices`, `AppSession.ApplySettings`); no dialogs to pick files |
+| Plugin platforms (built-in Atari plugin, plugin DLLs) | shared; the selftest checks that the Atari platforms are registered and runs the Atari 2600. Help > Plugins… (the shared `PluginsModel`, which the Windows app's window uses too) lists them and switches one on or off from the next start, asking first; there is still no trust question at start, so a new plugin DLL loads only once it is switched on there. The plugin platforms' commands are in Emulation > Platforms; their settings window is the Windows app's only. |
+| Firmware (BIOS) and model / region choices | done: Emulation's per-system submenus on the shared `SystemMenusModel` (BIOS modes and Set … files for FDS, GBA, Sufami Turbo / BS-X, Pokémon Mini, 32X, Sega CD; Game Boy model and boot ROMs; console revisions and regions; Commodore, MSX and FM Towns ROMs), applied at start by `SystemMenusModel.ApplySettings` (selftest: the scoping, the FDS BIOS choice). A game whose BIOS is set to "original only" and missing still only warns (the Windows app asks for the file) |
 | Atari 400/800/XL/XE: model, video standard, operating system | built (Emulation > Atari computers, shown only while one runs); choosing the original ROM files is not in this app yet (a path set in the Windows app applies) |
 | Close game (auto state, teardown order) | done (selftest) |
-| Exit auto state ("on close") | built |
-| Multi-disc, FDS sides, Sega CD / FM Towns media menus | FDS "next side" hotkey only; no media menus |
-| NSF player view | no (NSF files play through the host; the player view is missing) |
-| Music player view (GBS, VGM, SPC, SID, HES, KSS, SAP, GSF, playlists), Add to playlist | no (the shared host opens and plays them: `EmulatorHost.Music.cs`; the Windows app's `MusicPlayerView` has no Avalonia counterpart yet, so there is no list, transport or editing) |
+| Exit auto state ("on close"), File > Auto states (the list, Save a state when the game closes, Resume when a game opens, Autosave every) | done (selftest: the on-close state listed, the resume question asked, Always loads it) |
+| Multi-disc, FDS sides, Sega CD / FM Towns media menus | done: the Media menu (shown while the game has drives or FDS sides) lists every drive of the running core's `MediaBay` (disk drives, tape decks, CD drives, a multi-disc game's other discs: insert, Next disk, sides, Eject, Write protect, Revert) and, first, the Famicom Disk System's sides, which the Windows app has in its NES Disk menu. Both apps build them from the shared `NesEmu.MediaMenuModel`. Selftest: a two-disc Sega CD game made of the test disc, the second disc chosen and in the drive, the menu hidden for a cartridge |
+| NSF player view | done (`NsfPlayerPanel` shows instead of the picture: header, track list, channel switches with level meters, the scrub bar with the level outline, clip marks, A–B and its right-click menu, transport, repeat, the clip light, Export WAV and Export clip; the lines, tips and actions are `NesEmu.NsfPlayerModel`, which the Windows app's view now uses too; no Audio viewer button until the audio viewer is ported. Selftest: a generated NSFe opens, header, 3 tracks and 6 channels, Next, a channel muted in the APU, A–B, a seek from the bar, Add to playlist, a shot, the picture back after a game) |
+| Music player view (GBS, VGM, SPC, SID, HES, KSS, SAP, GSF, playlists) | done (`MusicPlayerPanel` shows instead of the picture; the list, its editing, Edit track, open and save a list, WAV export, seek and transport are `NesEmu.MusicPlayerModel`, which the Windows app's view now uses too; selftest: a generated SAP playlist plays, Next, a track edited, the list saved, a shot, the picture back after a game) |
+| Add to playlist (NSF player) | done (the button beside the scrub bar; `NsfPlayerModel.AddToPlaylist`, the selftest reads the line back) |
 
 ### Picture
 
@@ -118,8 +120,9 @@ unverified until someone runs it), **shared** (works through the shared host wit
 |---|---|
 | CPU path: Nearest, Smooth, Sharp bilinear, Scanlines, CRT, under any video signal (View > Video signal: RGB, S-Video, composite, RF) | done (selftest: every filter composes a picture that is not blank; composite under scanlines for every console) |
 | Integer scaling, aspect modes | built (menu); the geometry is the shared `DisplayGeometry` |
-| Crop, rotation, Game Boy palette | crop and rotation follow the settings (no menu); Game Boy colours in the menu |
-| HD packs | the composer has the HD path; loading packs needs the HD pack menu (no) |
+| Crop, rotation, Game Boy palette | done (View > Display settings; Game Boy colours also in the View menu) |
+| Display settings dialog (aspect, video signal and its TV knobs, filter, integer scaling, rotation, CRT mounting, TV frame and glass, the handhelds' frame, shell and backlight, overscan crop and presets, scanline / CRT strengths and mask, Game Boy colours, the input display's look) | done (`DisplaySettingsWindow` built from the shared `NesEmu.DisplaySettingsModel` rows, whose labels, choices, ranges and tips the Windows app's DisplayDialog now uses too; live changes, Cancel puts them back. Selftest: every row has its control, the signal, tint, integer scaling, a crop preset and the input display corner apply, the tint reads +15°, closing without OK restores, OK keeps, a shot and tips) |
+| HD packs | done: View > HD pack (NES): Use HD pack, Load HD pack for this game…, Forget chosen pack, the active pack's line, Open HdPacks folder, on the shared `HdPackModel` the Windows app's menu now uses too (selftest: a scale-2 pack written by the test attaches through Load HD pack… and draws 512x480 frames, the line names it, Use off detaches it, Forget drops the choice) |
 | Slowdown indicator | built |
 | GPU shaders (CRT and frame shaders), HDR | built, a preview (View > Renderer > GPU shaders): the Windows app's filter programs as Skia SkSL runtime effects from the same shader body (`ShaderSources.Sksl`), drawn where Skia has a GPU; without one (software rendering) the CPU filters draw. The selftest checks that every program compiles as SkSL and that the view falls back to the CPU picture; running the shaders on a GPU is unverified (the headless selftest has no GPU and the app is never run interactively here). TV frames (View > TV frame, with the handhelds' frames) are drawn in both paths (selftest). HDR output: Windows app only (Avalonia has no HDR swap chain) |
 | On-screen messages, input display | done: the HUD (FPS, frame and lag counters, re-record count, movie mode, achievement lines) is the shared `HudText` both apps draw; the input display (text or diagram, corner, size, opacity, players) is the shared `InputDisplayRenderer` overlay; View > On-screen display and its hotkeys (selftest: the lines, both looks, the hotkeys on and off, a shot) |
@@ -140,13 +143,13 @@ unverified until someone runs it), **shared** (works through the shared host wit
 |---|---|
 | Keyboard bindings (the shared `InputMap`) | built |
 | Computer keyboards by key position (Family BASIC, C64, MSX, FM Towns) | built (HID usages from physical keys) |
-| Hotkeys | built (every hotkey of `AppCommands.RunHotkey`; others say "not in the cross-platform app yet") |
+| Hotkeys | done: every hotkey of the shared `Hotkey` list, with Fullscreen, Frame rewind (held: repeats), Keyboard capture, Paste text, the Family BASIC keyboard key (selftest: Fullscreen, capture refused without a keyboard) |
 | Controller hotkeys | built (polled by the window's timer, as in the Windows app) |
 | SDL gamepads: buttons, sticks, rumble, light bars | built |
-| DualSense / DualShock 4 extras (adaptive triggers, motion tilt, touchpad) | no |
+| DualSense / DualShock 4 extras (motion tilt, light bar, touchpad click; the Windows app has no adaptive trigger effects either) | done: SDL's gamepad sensors are switched on for a pad with an accelerometer and gyro and read into the shared `PadMotion` each poll, so Game Boy tilt cartridges follow player 1's pad (Emulation > Game Boy: camera and tilt > motion sensor, Set controller level); light bars in the player colour and the touchpad click as a button were already there. A test run never switches a real pad's sensors on; the motion path is unverified on a real pad (none here) |
 | Mouse buttons | built |
 | Light guns, mouse aim, paddles, mouse tilt | done: the shared `PointerDevices` (BeamRacer.Host) drives the Zapper, the Master System Light Phaser, the Arkanoid paddle and the scripts' mouse in both apps; Input > Port 1 / Port 2 / Expansion port / Four Score / Auto-select devices / Turbo rate (the shared `InputSetup`); mouse tilt reads the pointer's place (selftest: Zapper aim and off-screen shot, paddle travel, the turbo hotkey, the pointer's place) |
-| Controllers dialog (rebinding) | done: Input > Controllers, buttons & hotkeys, the Players, Buttons (with the controller diagram) and Hotkeys tabs over the shared `ControllersEditor` that the Windows app's dialog now uses too; keys from the window's own key events, SDL pads polled, the shared `CaptureTracker` (selftest: the three tabs shot, 217 tooltips, a key and a hotkey with Ctrl captured, Esc and Delete, a capture from the diagram, a conflict, swapping players, OK in effect and saved). The computer keyboard tab (Family BASIC, C64, MSX, FM Towns key maps) is not in this app yet: maps made in the Windows app apply |
+| Controllers dialog (rebinding) | done: Input > Controllers, buttons & hotkeys, the Players, Buttons (with the controller diagram) and Hotkeys tabs over the shared `ControllersEditor` that the Windows app's dialog now uses too; keys from the window's own key events, SDL pads polled, the shared `CaptureTracker` (selftest: the three tabs shot, 217 tooltips, a key and a hotkey with Ctrl captured, Esc and Delete, a capture from the diagram, a conflict, swapping players, OK in effect and saved). The Keyboard tab (while a computer runs: Family BASIC, C64, MSX, FM Towns and the others with a keyboard) is done: `KeyboardBindingView` draws the machine's keys over the shared `NesEmu.KeyboardBindingEditor`, which the Windows app's KeyboardBindingControl now uses too; OK saves the map per system and the host reads it (before this, the app never handed the host the saved maps, so maps made in the Windows app did not apply here). Selftest: no tab without a keyboard, the C64 keyboard, a key bound by position from the window's key event and taken from the key that had it, Esc, Clear and Default, Reset all, a shot and tips |
 
 ### Time
 
@@ -158,10 +161,10 @@ unverified until someone runs it), **shared** (works through the shared host wit
 | Fast forward (hold and toggle), slow motion, speed | built |
 | Rewind (hold the key) | built (the rewind itself is shared host code) |
 | Rewind settings: speed, history length with its memory, save states that keep the history; shoulder-button roles | built (Emulation > Rewind settings; the shoulder roles are in that submenu and on the Controllers window's Hotkeys tab) |
-| Run-ahead, reduce slowdown, 50 Hz at 60 Hz | shared (settings apply; only "50 Hz at 60 Hz" is in the menu) |
+| Run-ahead, reduce slowdown, 50 Hz at 60 Hz, fast-forward speed, frameskip, pitch correction | done: Emulation > Run-ahead, Emulation > Speed > Fast-forward speed, Frameskip, Pitch-corrected audio, Run 50 Hz games at 60 Hz (selftest); reduce slowdown is the NES enhancement Overclock CPU |
 | Enhancements of the other consoles (sprite limit, overclock, colour correction; docs/site/manual/enhancements.md) | built (Emulation > *system*: enhancements, one submenu per family, shown for its systems; the same `Settings.Enhancements` as the Windows app; the host applies them, `EnhancementGate`) |
 | Layer switches (View > Layers; docs/site/manual/display.md#layers) | built (View > Layers: a check item per layer of the running system, In front, the priority options, Reset all and the running system's sprite limit, which left the Emulation menu; the same `LayerSettings` on the shared host; greyed out with the reason in netplay, movies and hardcore mode) |
-| Vsync-locked pacing | no (timer pacing: no compositor clock) |
+| Vsync-locked pacing | partly: View > Renderer has the four sync choices (`EmulatorHost.SyncChoices`, shared); "lock to display refresh" hands the host `VBlankPresenter` on Windows, so speed and sound lock to the monitor's vblank while the compositor still draws the frame (no per-frame present lock, no VRR). Selftest: the choices, the clock handed over and taken back, no waits without a native window. The lock on a real display is unverified (not run here: no display tests); Linux and macOS have no clock |
 
 ### Everything else
 
@@ -169,28 +172,37 @@ unverified until someone runs it), **shared** (works through the shared host wit
 |---|---|
 | Screenshots (PNG) | built |
 | Built-in help (contents, search, pages, Back and Forward, links by keyboard, F1 context help) | done: the selftest opens the window headless (Avalonia.Headless with Skia), checks the search box's hint contrast, the context targets, Back, Forward, Alt+Left and Alt+Right, Tab between links and Enter on one, and F1 in the Library, and saves screenshots |
-| Video recording | no (Media Foundation is Windows-only; see below) |
-| Movies, TAS editor | movies done: File > Movie (record from power on or from now, play .nesmov / FCEUX .fm2 / BizHawk .bk2, play from start, stop, read-only, export as .fm2; the play-from-start and read-only hotkeys), the loader shared with the Windows app (`MovieFiles`); selftest records, stops, plays from the start, exports .fm2 and plays it back. No TAS editor or .bk2 export yet |
+| Video recording | done on Windows: File > Record video (and its hotkey), Render movie to video (progress window), Video options, Open videos folder, the REC field; the Media Foundation writer and reader moved to `src/BeamRacer.Host/Video` and the texts to `EmulatorHost.Video.cs` for both apps. Selftest: a 2 s recording read back (size, rate, sound, every picture) and a movie rendered through the menu command and read back. Linux and macOS: no encoder yet (the items say so; see below) |
+| Movies, TAS editor | movies done: File > Movie (record from power on or from now, play .nesmov / FCEUX .fm2 / BizHawk .bk2, play from start, stop, read-only, export as .fm2; the play-from-start and read-only hotkeys), the loader shared with the Windows app (`MovieFiles`); selftest records, stops, plays from the start, exports .fm2 and plays it back. The TAS editor: Tools > TAS editor and its hotkey (`TasEditorWindow`, `PianoRollView`), on the project shared with the Windows app (`NesEmu.TasProject`: new, open, save, export .fm2 / .bk2, autosave, markers, branches, the status lines and texts; `EmulatorHost.Bk2Bytes`). Selftest: a project opens, a painted stroke is one undo step, the demo's marker and branch, copy and paste, save, open and export read back, a shot and tips, closing ends the project. .bk2 export from File > Movie is not in this app (the TAS editor exports it) |
 | Netplay | done: the Netplay menu (host, join, disconnect, session speed, statistics, sending games, No-Intro DAT names) and the Host / Join and statistics windows, on a model shared with the Windows app (`NetplayDialog`, `NetplayJoinProvider`). Selftest: the windows shot with their tips, the speed box's refusals, and a real loopback session (this app hosts, a second host in the process joins with its game found in its recent files), the statistics, session speed 125% on both sides, disconnect. Between two computers, and with the Windows app: unverified |
 | RetroAchievements | done: Tools > RetroAchievements (user line, log in / out, switch user, profile and game pages, hardcore mode asked as in the Windows app) and the Achievements & leaderboards window (picture, badges, game line, rows that open their pages), texts shared with the Windows app (`AchievementTexts`); popups in the game window. Selftest against the shared in-process stand-in server (`RaStandIn`, also the Windows app's): login, token kept, set fetched, popup, the window's lines, badges, links, hardcore on and off, logout, shots. No Windows notifications or unlock sound (Windows app only) |
-| Lua scripting | partly: Tools > Run a Lua script…, Restart, Stop (no editor or console window) |
-| Debugger, memory / pattern / nametable viewers, RAM search, cheats, CDL | no |
+| Lua scripting | done: Tools > Lua Script Window… (Ctrl+L): the editor above the console, New / Open / Save / Save as, Save & Run (F5), Stop (Shift+F5), Restart, the recent scripts, auto-reload, overlay in screenshots, the error's line selected; canvases (gui.createcanvas) open in windows of their own; a script's break opens the debugger. The files, the watcher and the error line are the shared `NesEmu.LuaScriptModel`, which the Windows app's LuaForm now uses too. The editor is AvaloniaEdit (MIT) with line numbers, coloured by the shared lexer `NesCore.Scripting.LuaSyntax` (the one `NesTest luatest` checks) in the Windows app's colours; line and column shown. Run a Lua script…, Restart and Stop stay in the Tools menu. Selftest: a canvas script runs and its canvas window draws, an error on line 6 selects line 6 and closes the canvas, untitled text runs, Save keeps CR LF, the lexer colours keywords, API names, strings, numbers and comments, an outside change reloads and restarts |
+| Memory viewer, pattern tables & sprites, nametable (background) viewer | done (Debug menu; `MemoryWindow`, `TilesWindow`, `LayersViewerWindow` read the shared `NesCore.Inspect` interfaces; texts in `NesEmu.ViewerTexts`; selftest: a RAM byte edited by typed hex digits, the tiles, palettes and 64 sprites, the four nametables, hovers, shots, tips) |
+| RAM search | done (Tools > RAM search; the search, address list and texts are `NesEmu.RamSearchModel`, which the Windows app's window now uses too; selftest: first and next scan, a value typed, a frozen row held, a bad address refused) |
+| Cheats | done (Tools > Cheats, NES; `NesEmu.CheatEditing` for both apps; the paste box and the cheat database; selftest: a bad code refused, a RAM code that holds its byte, ticked off and removed) |
+| Debugger, code/data logger, CPU / PPU status, audio viewer | done: Debug > Debugger… (Ctrl+D): the NES debugger (disassembly with labels and a breakpoint margin, registers and flags you can edit, stack, beam, breakpoints and watches with conditions, NMI / IRQ / BRK breaks, step into / over / out, run to cursor, scanline and frame steps, trace log, symbols) and, for every other system with a `NesCore.Inspect.Cpu.ICpuDebugger`, the processor debugger on the shared `CpuDebugView` / `CpuDebugOwner` (as Android); Code/Data Logger…, CPU / PPU Status and the Audio viewer (mute, solo, scopes) for every `ISoundInspector` core. Texts, tips and the status, stack and CDL map are the shared `NesEmu.DebugToolsModel`, used by the Windows app's forms too. Selftest: break, step, frame, a breakpoint added, ticked and removed, a register set, a trace written (NES and Game Boy), the CDL map, the status text, Solo |
+| Chip Studio (Tools) and Chip Debugger (Debug) | done: Tools > Chip Studio… (the tracker: several chips at once, the pattern grid with the piano keys, order list, instruments and their settings, envelope / arpeggio / wave, mixer, New song per chip, Open, Save, Import MIDI, Export WAV / VGM / NSF / chip logs, F5 / F6 / F8) and Debug > Chip Debugger (registers, the last writes, capture, loop with mute / solo / scopes, save as chip log or VGM, open a log or VGM). The editing is `MusicCore.Studio`; texts, file formats and the MIDI transcoding are the shared `NesEmu.ChipToolsModel`, and `StudioAudio` moved to the host, so both apps use them. The studio and the loop play through a sound output of their own (SDL; none in a test run, so their sound is unverified outside Windows). Selftest: a capture on the NES and the Game Boy, Solo, the scopes, a chip log saved and opened, a two-chip song rendered, a note entered and cleared, an order entry and a chip added, a setting typed, save and open, the WAV export, the MIDI import |
+| Strict hardware mode and the profiler | done: Debug > IDE debug server, GDB server, Strict hardware mode and Strict hardware warnings & profiler…, with the servers and strict mode the settings ask for started at start-up. The toggles, texts and the window's text are the shared `NesEmu.IdeToolsModel`, used by the Windows app too. The servers are not started by the selftest (no port is opened in a test run), so they are unverified here. Selftest: the items, strict mode on with its setting, the warnings shown, the profiler's report, off again |
+| Battery saves: export, import, saves folder; the save sync folder (Sync folder…, Sync now, Stop syncing, a sync before a game loads, after a state is saved and at exit) | done: File > Battery Save on the shared `BatterySyncModel`, which the Windows app's menu and sync now use too (selftest: Export greyed out with the reason, the own save folder refused, the folder synced at once, a saved state copied to it, Stop syncing) |
 | Patches (IPS / BPS / UPS) | done (File > Patch: apply, open a game with a patch, remove, the remembered patches of the game, the battery-save copy question, a patch dropped on the window; selftest opens a game with an IPS patch and removes it) |
-| Pocket Camera, Game Boy sensors | no camera (`NoCamera`); tilt from the controller only |
-| Windows toasts | Windows-only; an SDL or desktop notification later |
+| Pocket Camera, Game Boy sensors | done: Emulation > Game Boy: camera and tilt (Camera: webcam, picture file, test pattern, webcam device, mirror, off while minimised; Tilt controls… window; the motion sensor switch; Set controller level) and the "Camera in use" status, on the shared `NesEmu.GbSensorsModel` that the Windows app's menu and Tilt dialog now use too. The webcam is the shared Media Foundation `MfCamera` on Windows (a test run gets none); Linux and macOS have no webcam yet (picture file or test pattern; the item says why). Selftest: the test pattern, a generated PNG read into the camera picture, a bad file warns, the motion switch, the Tilt window binds, Esc, Delete, OK reaching the host, a shot and tips |
+| Windows toasts (Tools > RetroAchievements > Notifications) | done on Windows: `WindowsToasts` moved to the host and the routing (what becomes a toast, the game window as well while Windows holds them back, the fallback when toasts fail, the registration and its removal) to the shared `NesEmu.AchievementToasts`, used by both apps; test runs never write the registry or show a toast. Linux and macOS: popups in the game window (the menu says why; desktop notifications there later). Selftest: the submenu's three choices, Both checked when chosen, no toast in a test run, Remove says why it is off. The Unlock sound is not in this app |
+| Fullscreen | done: View > Fullscreen and its hotkey (the menu shows at the top edge) |
+| Computer keyboards: capture, symbolic typing, paste, Family BASIC keyboard mode and tape; autofire / autohold, frame rewind | done on the shared `KeyboardMenuModel` (the Windows app's menus use it too); selftest: the items, capture refused without a keyboard. Turning the input method off during positional capture is the Windows app's only |
+| Help > Licences…, Plugins… | done (selftest: both windows shot, tips) |
 | Themes, translations of the "Night Drive" look | Fluent dark theme for now |
 
 ## What stays Windows-only in `src/NesEmu`
 
 | Area | Files | Cross-platform replacement |
 |---|---|---|
-| Presentation | `Controls/D3DRenderer.cs`, `Controls/DisplayControl*.cs`, `Controls/HdrOutput.cs`, `DisplayTiming.cs` (DWM) | `GameView`: the CPU path, and `GpuPicture` (the same shaders in SkSL); no HDR |
+| Presentation | `Controls/D3DRenderer.cs`, `Controls/DisplayControl*.cs`, `Controls/HdrOutput.cs` (`DisplayTiming.cs` moved to the host: the cross-platform app's vblank wait uses it on Windows) | `GameView`: the CPU path, and `GpuPicture` (the same shaders in SkSL); no HDR |
 | Sound | `AudioOutput.cs` (waveOut), `WasapiOutput.cs` | `SdlAudio` |
 | Controllers | `InputDevices.cs`, `InputDevices.PlayStation.cs` (XInput, Raw Input HID, DualSense / DualShock 4 reports) | `SdlPads` |
 | Keyboard | `Win32Keys.cs` (`GetAsyncKeyState`), `HidKeyboard.cs` (Raw Input), `MainForm.Keyboard.cs` | `KeyState`, `AvaloniaKeys` |
-| Media | `Video/MediaFoundation.cs`, `MfVideoWriter.cs`, `MfMediaReader.cs`, `MfCamera.cs` | none yet |
+| Media | none (the Media Foundation writer, reader and webcam are in `src/BeamRacer.Host/Video`, used by both apps on Windows) | Linux and macOS: no encoder or webcam yet |
 | VR | `Vr/OpenXr*.cs`, `VrScene.cs`, `VrSession.cs` (D3D11 swapchains) | none yet |
-| Notifications | `WindowsToasts.cs` | none yet |
+| Notifications | none (`WindowsToasts.cs` moved to the host; both apps use it on Windows) | Linux and macOS: the game window |
 | Look | `Theme.cs` (embedded fonts, dark title bar), `BeamToolStripRenderer.cs`, `DpiUi.cs` | Avalonia styles |
 | Windows and dialogs | `MainForm*.cs`, `LibraryForm*.cs`, `ControllersForm.cs`, every `*Form.cs` and the viewers | Avalonia windows, one at a time |
 | Interop in editors | `Controls/LuaEditor.cs`, `LibraryForm.cs` (shell calls) | Avalonia controls |
@@ -248,16 +260,32 @@ silent "dummy" sound driver. For each game it:
 It prints one `selftest: ok` / `selftest: FAIL` line per check and ends with `selftest ok` (exit code 0) or the number of
 failures (exit code 1).
 
+## What the Windows app still has that this app lacks
+
+The round 5 audit went through the Windows app's menus item by item, its settings dialogs and its hotkeys. What is left:
+
+- **VR (OpenXR)**: Windows app only, by design (Direct3D 11 swap chains).
+- **HDR output**: the Windows app's View > Renderer HDR choices (scRGB, always 8-bit SDR, HDR brightness) need its Direct3D
+  path; this app draws SDR.
+- **Plugin platforms**: their settings window ("<platform> settings…") and their command shortcuts; at start there is no trust
+  question, so a new plugin DLL loads only after Help > Plugins… switches it on.
+- **Vs. System DIP switches**: eight tick items in Emulation > Vs. System DIP switches instead of the Windows app's dialog.
+- **32X BIOS**: the files are picked one at a time (the file dialog here takes one file); the status line names those still missing.
+- **View menu shortcuts**: Rotation, Blend alternate fields, Monitor on its side and CRT curvature are set in View > Display
+  settings… here; the Windows app also has them as View menu items.
+- **Help > About**: a status line here, a window in the Windows app.
+- **Keyboard capture**: the Windows app turns the input method (IME) off during positional capture; this app does not.
+- **One copy of the per-system logic**: the Windows app's Emulation submenus still have their own code (`MainForm.Consoles.cs`
+  and the others); `SystemMenusModel` is a second copy with the same texts until the Windows menus are moved onto it.
+- **Not run here**: Linux and macOS builds (they publish with 0 warnings), vsync lock, the TAS clipboard on Linux and macOS, pad
+  motion, the webcam, the Chip Studio's sound and the IDE servers are unverified.
+
 ## Next milestones
 
 1. Run the window on Windows, Linux and macOS by hand, then fix what that shows (focus, key repeat, menu shortcuts, HiDPI).
-2. Light guns and mouse aim (cursor position in `GameView`), and the mouse-tilt path.
-3. The dialogs that make it usable alone: controllers (rebinding), display, sound, firmware, plugins (the trust prompt).
-4. GPU shaders through Skia runtime effects; vsync-locked pacing from the display's refresh.
-5. Movies, netplay, RetroAchievements, Lua: their logic is shared, so these are windows only.
-6. Video recording on Linux and macOS (a choice to make: an encoder such as FFmpeg is LGPL or GPL; the platform encoders
+2. The plugin trust question at start and the plugin platforms' settings window.
+3. Video recording on Linux and macOS (a choice to make: an encoder such as FFmpeg is LGPL or GPL; the platform encoders
    are VA-API / GStreamer on Linux and AVFoundation on macOS).
-7. Packaging: a macOS app bundle, a Linux AppImage or Flatpak.
-8. Move "settings to host options" into `src/BeamRacer.Host`: `AppSession.ApplySettings` repeats the mappings that the Windows
-   window does next to its menu items (`MainForm.Consoles.cs`, `.Msx.cs`, `.Commodore.cs`, `.FmTowns.cs` and others); one
-   shared routine should serve both.
+4. Packaging: a macOS app bundle, a Linux AppImage or Flatpak (Windows: `scripts/package-avalonia.sh`, the portable zip).
+5. Move the Windows app's Emulation submenus (`MainForm.Consoles.cs`, `.Msx.cs`, `.Commodore.cs`, `.FmTowns.cs` and others)
+   onto `SystemMenusModel`, which this app already uses, so one copy serves both.

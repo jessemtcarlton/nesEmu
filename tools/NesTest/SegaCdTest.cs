@@ -218,6 +218,7 @@ static class SegaCdTest
             failed += SaveLayouts(dir, verbose);
             failed += SegaCdHostTest.Run(dir, verbose);
             failed += BootRoutines(dir, verbose);
+            failed += BuiltInBackupRam(dir, verbose);
         }
         finally
         {
@@ -352,7 +353,7 @@ static class SegaCdTest
             Array.Clear(cd.BackupRam);
             SegaTail.CopyTo(cd.BackupRam.AsSpan(0x1FC0));
             md.PowerOn();
-            Check(System.Text.Encoding.ASCII.GetString(cd.BackupRam, 0x1FC0, 16) == "BEAMRACER-BRAM01" && cd.BackupRam.AsSpan(0, 0x1FC0).IndexOfAnyExcept((byte)0) < 0,
+            Check(System.Text.Encoding.ASCII.GetString(cd.BackupRam, 0x1FC0, 16) == "BEAMRACER-BRAM02" && cd.BackupRam.AsSpan(0, 0x1FC0).IndexOfAnyExcept((byte)0) < 0,
                 "an empty RAM in Sega's layout is formatted for the built-in BIOS at power-on");
             md.CloseDiscs();
         }
@@ -408,7 +409,7 @@ static class SegaCdTest
             var cd = md.Mcd!;
             Array.Clear(cd.BackupRam);
             var (returned, carry, _) = CallBuram(md, 6);
-            Check(returned && !carry && System.Text.Encoding.ASCII.GetString(cd.BackupRam, 0x1FC0, 16) == "BEAMRACER-BRAM01",
+            Check(returned && !carry && System.Text.Encoding.ASCII.GetString(cd.BackupRam, 0x1FC0, 16) == "BEAMRACER-BRAM02",
                 "BRMFORMAT formats a blank backup RAM under the built-in BIOS");
             md.CloseDiscs();
         }
@@ -420,7 +421,7 @@ static class SegaCdTest
             Array.Clear(cd.BackupRam);
             SegaTail.CopyTo(cd.BackupRam.AsSpan(0x1FC0));
             var (returned, carry, _) = CallBuram(md, 6);
-            Check(returned && !carry && System.Text.Encoding.ASCII.GetString(cd.BackupRam, 0x1FC0, 16) == "BEAMRACER-BRAM01"
+            Check(returned && !carry && System.Text.Encoding.ASCII.GetString(cd.BackupRam, 0x1FC0, 16) == "BEAMRACER-BRAM02"
                 && cd.BackupRam.AsSpan(0, 0x1FC0).IndexOfAnyExcept((byte)0) < 0,
                 "BRMFORMAT formats Sega's empty layout under the built-in BIOS (nothing else in the RAM)");
             md.CloseDiscs();
@@ -512,6 +513,109 @@ static class SegaCdTest
         return (cpu.PC == park, (cpu.SR & 1) != 0, cpu.D[0]);
     }
 
+    /// <summary>The built-in BIOS's _BURAM answers as Sega's BIOS gave them on Eye of the Beholder's calls (scdprobe --calls,
+    /// docs/cleanroom/SEGACD.md "Backup RAM"): BRMINIT d0 = 2 (8 KB), d1 = 12 and SEGA_CD_ROM at a1; BRMSTAT 125 free blocks on an
+    /// empty RAM; BRMSERCH of a missing file d0 = d1 = 0 with carry. BeamRacer's layout: a directory that takes one more block
+    /// from the data for the ninth file and gives it back when the file goes, and a RAM in the first layout (BRAM01) converted
+    /// with its file kept. Also two _CDBIOS answers matched to Sega's: CDBSTAT's lead-out time and CDBTOCREAD past the last
+    /// track.</summary>
+    static int BuiltInBackupRam(string dir, bool verbose)
+    {
+        int failed = 0;
+        void Check(bool ok, string what)
+        {
+            if (!ok) failed++;
+            if (!ok || verbose) Console.WriteLine($"  {(ok ? "ok  " : "FAIL")} {what}");
+        }
+        using var disc = CdImage.Open(Path.Combine(dir, "BRTEST.iso"));
+        var md = new Md { DiscardOutput = true, McdBiosOverride = McdBios.BuiltIn };
+        md.LoadDisc(disc, "BRTEST.iso");
+        var cd = md.Mcd!;
+        CallBuram(md, 1); // the test program runs to its end first
+        var prg = cd.ProgramRam;
+        const uint nameAt = 0x7F000, bufAt = 0x7E000, dispAt = 0x7FD00;
+        (bool returned, bool carry, uint d0, uint d1) Call(uint fn, uint d1 = 0)
+        {
+            const uint park = 0x7FE00, stack = 0x7FF00;
+            prg[park] = 0x60; prg[park + 1] = 0xFE;
+            prg[stack] = 0x00; prg[stack + 1] = 0x07; prg[stack + 2] = 0xFE; prg[stack + 3] = 0x00;
+            var cpu = cd.Sub;
+            cpu.D[0] = fn; cpu.D[1] = d1; cpu.A[0] = nameAt; cpu.A[1] = fn is 0 or 1 ? dispAt : bufAt; cpu.A[7] = stack;
+            cpu.SetSR(0x2700); cpu.PC = 0x5F16; cpu.Refill(); cpu.Stopped = false;
+            for (int f = 0; f < 5 && cpu.PC != park; f++) md.RunFrame();
+            return (cpu.PC == park, (cpu.SR & 1) != 0, cpu.D[0], cpu.D[1]);
+        }
+        void Name(string n, int blocks)
+        {
+            var b = System.Text.Encoding.ASCII.GetBytes(n.PadRight(11, '\0'));
+            b.CopyTo(prg, (int)nameAt);
+            prg[nameAt + 11] = 0; prg[nameAt + 12] = (byte)(blocks >> 8); prg[nameAt + 13] = (byte)blocks;
+        }
+        Array.Clear(cd.BackupRam);
+        var fmt = Call(6);
+        var init = Call(0);
+        bool display = System.Text.Encoding.ASCII.GetString(prg, (int)dispAt, 12) == "SEGA_CD_ROM\0";
+        Check(fmt.returned && !fmt.carry && init.returned && !init.carry && (init.d0 & 0xFFFF) == 2 && (init.d1 & 0xFFFF) == 12 && display,
+            $"BRMINIT on a formatted RAM: d0 2, d1 12, SEGA_CD_ROM at a1 ({init.d0:X}, {init.d1:X}, display {(display ? "ok" : "other")})");
+        var stat = Call(1);
+        Check(stat.returned && !stat.carry && (stat.d0 & 0xFFFF) == 125 && (stat.d1 & 0xFFFF) == 0, $"BRMSTAT on an empty RAM: 125 blocks free, no file ({stat.d0 & 0xFFFF}, {stat.d1 & 0xFFFF})");
+        Name("NOSUCHFILE", 0);
+        var serch = Call(2, 0x1234);
+        Check(serch.returned && serch.carry && serch.d0 == 0 && (serch.d1 & 0xFFFF) == 0, $"BRMSERCH of a missing file: d0 0, d1 0, carry ({serch.d0:X}, {serch.d1:X})");
+        // nine files of 10 blocks: the ninth takes a third directory block
+        for (int i = 0; i < 10 * 64; i++) prg[bufAt + i] = unchecked((byte)(i * 7 + 1));
+        bool wrote = true;
+        for (int k = 0; k < 8; k++) { Name($"FILE{k}", 10); wrote &= !Call(4).carry; }
+        int free8 = (int)(Call(1).d0 & 0xFFFF);
+        Name("FILE8", 10); wrote &= !Call(4).carry;
+        int free9 = (int)(Call(1).d0 & 0xFFFF);
+        Check(wrote && free8 == 125 - 80 && free9 == 125 - 90 - 1, $"the ninth file takes a directory block from the data (free {free8}, then {free9})");
+        Name("FILE8", 0); bool del = !Call(5).carry;
+        int freeDel = (int)(Call(1).d0 & 0xFFFF);
+        Name("FILE3", 10); Array.Clear(prg, (int)bufAt, 640); bool read = !Call(3).carry && prg[bufAt + 5] == (byte)(5 * 7 + 1) && prg[bufAt + 639] == unchecked((byte)(639 * 7 + 1));
+        Check(del && freeDel == 125 - 80 && read, $"deleting the ninth gives the block back ({freeDel}), the others read back");
+        // the first layout, a fixed directory of 28 entries at block 120 and the data from block 0: converted at the first call
+        Array.Clear(cd.BackupRam);
+        var bram = cd.BackupRam;
+        "BEAMRACER-BRAM01"u8.CopyTo(bram.AsSpan(0x1FC0));
+        "OLDSAVE"u8.CopyTo(bram.AsSpan(120 * 64));
+        bram[120 * 64 + 13] = 3; bram[120 * 64 + 15] = 2; // blocks 3-4
+        for (int i = 0; i < 128; i++) bram[3 * 64 + i] = (byte)(0xA0 + i);
+        Name("OLDSAVE", 2); Array.Clear(prg, (int)bufAt, 128);
+        bool oldRead = !Call(3).carry && prg[bufAt] == 0xA0 && prg[bufAt + 127] == unchecked((byte)(0xA0 + 127));
+        var oldStat = Call(1);
+        Check(oldRead && System.Text.Encoding.ASCII.GetString(bram, 0x1FC0, 16) == "BEAMRACER-BRAM02" && (oldStat.d0 & 0xFFFF) == 123 && (oldStat.d1 & 0xFFFF) == 1,
+            $"a RAM in the first layout is converted, its file kept (free {oldStat.d0 & 0xFFFF}, files {oldStat.d1 & 0xFFFF})");
+        // CDBSTAT (_CDBIOS 81h): the status table's bytes 20-23 hold the lead-out's time in BCD and a zero, as under Sega's BIOS
+        // (Ecco the Dolphin's table compared with Sega's, docs/cleanroom/SEGACD.md)
+        var cpu2 = cd.Sub;
+        prg[0x7FE00] = 0x60; prg[0x7FE01] = 0xFE;
+        prg[0x7FF00] = 0x00; prg[0x7FF01] = 0x07; prg[0x7FF02] = 0xFE; prg[0x7FF03] = 0x00;
+        cpu2.D[0] = 0x81; cpu2.A[7] = 0x7FF00; cpu2.SetSR(0x2700); cpu2.PC = 0x5F22; cpu2.Refill(); cpu2.Stopped = false;
+        for (int f = 0; f < 5 && cpu2.PC != 0x7FE00; f++) md.RunFrame();
+        var (lm, ls, lf) = Msf.FromLba(disc.LeadOut);
+        uint table = cpu2.A[0], leadOut = (uint)(prg[table + 20] << 24 | prg[table + 21] << 16 | prg[table + 22] << 8 | prg[table + 23]);
+        Check(cpu2.PC == 0x7FE00 && leadOut == (uint)(Msf.ToBcd(lm) << 24 | Msf.ToBcd(ls) << 16 | Msf.ToBcd(lf) << 8),
+            $"CDBSTAT: the lead-out's time in BCD at the table's byte 20 ({leadOut:X8})");
+        // CDBSTAT's time: about 1050 sub-CPU clocks, the rate The Terminator polls it at under Sega's BIOS (157 calls a frame
+        // with its loop); the CPU stepped by hand from the call to its return
+        cpu2.D[0] = 0x81; cpu2.A[7] = 0x7FF00; cpu2.SetSR(0x2700); cpu2.PC = 0x5F22; cpu2.Refill(); cpu2.Stopped = false;
+        long clocks = 0;
+        for (int n = 0; n < 50 && cpu2.PC != 0x7FE00; n++) clocks += cpu2.Step();
+        Check(cpu2.PC == 0x7FE00 && clocks is >= 1000 and <= 1200, $"CDBSTAT takes about 1050 sub-CPU clocks ({clocks})");
+        // CDBTOCREAD (83h) of the track after the last: the first track's start, track 0, carry clear, as Sega's BIOS answered
+        // Ecco the Dolphin's track 17 of 16 (the game stops its walk through the tracks on it)
+        cpu2.D[0] = 0x83; cpu2.D[1] = (uint)(disc.Tracks[^1].Number + 1); cpu2.A[7] = 0x7FF00;
+        cpu2.SetSR(0x2700); cpu2.PC = 0x5F22; cpu2.Refill(); cpu2.Stopped = false;
+        for (int f = 0; f < 5 && cpu2.PC != 0x7FE00; f++) md.RunFrame();
+        var (fm, fs, ff) = Msf.FromLba(disc.Tracks[0].Start);
+        uint first = (uint)(Msf.ToBcd(fm) << 24 | Msf.ToBcd(fs) << 16 | Msf.ToBcd(ff) << 8);
+        Check(cpu2.PC == 0x7FE00 && cpu2.D[0] == first && (cpu2.D[1] & 0xFF) == 0 && (cpu2.SR & 1) == 0,
+            $"CDBTOCREAD past the last track: the first track's start, track 0, carry clear (d0 {cpu2.D[0]:X8}, carry {cpu2.SR & 1})");
+        md.CloseDiscs();
+        return failed;
+    }
+
     /// <summary>Sega's empty layout (the last 64 bytes of the internal RAM as Sega's BIOS formats it; the same bytes as
     /// MegaCd's SegaBramEmpty, written out here).</summary>
     static readonly byte[] SegaTail =
@@ -521,6 +625,95 @@ static class SegaCdTest
         .. "SEGA_CD_ROM"u8.ToArray(), 0x00, 0x01, 0x00, 0x00, 0x00,
         .. "RAM_CARTRIDGE___"u8.ToArray(),
     ];
+    /// <summary>The boot ROM's VDP routines (scdprobe --romdiff and scdromcall on Sega's BIOS, docs/cleanroom/SEGACD.md "Boot ROM
+    /// routines"): 2CCh and 2C4h (name table blocks), 2D4h and 2D0h (68000-to-VRAM DMA from Word RAM and work RAM), 2BCh (a VRAM
+    /// fill), 2A0h (CRAM colour 0, VSRAM and VRAM cleared), 2A8h (VSRAM), 2B8h (zero words), 378h (command words), 2E4h and 2E8h
+    /// (the palette buffer at FFFB80h and its upload to CRAM).</summary>
+    static void BootVdpRoutines(Md md, MegaCd cd, Action<bool, string> Check)
+    {
+        const uint park = 0xFFFC00, stack = 0xFFFB00;
+        var cpu = md.Cpu;
+        bool Call(uint addr, uint d0, uint d1, uint d2, uint a1)
+        {
+            cpu.D[0] = d0; cpu.D[1] = d1; cpu.D[2] = d2; cpu.A[1] = a1; cpu.A[7] = stack;
+            md.Write16(park, 0x60FE); md.Write16(stack, 0x00FF); md.Write16(stack + 2, 0xFC00);
+            cpu.SetSR(0x2700); cpu.PC = addr; cpu.Refill();
+            for (int f = 0; f < 10 && cpu.PC != park; f++) md.RunFrame();
+            return cpu.PC == park;
+        }
+        var vram = md.Vdp.Vram;
+        int V(int a) => vram[a] << 8 | vram[a + 1];
+        // VDP command words: a VRAM write at an address
+        static uint VramWrite(int a) => 0x40000000u | (uint)(a & 0x3FFF) << 16 | (uint)(a >> 14);
+        uint buf = 0xFFF000;
+        for (uint i = 0; i < 6; i++) md.Write16(buf + i * 2, (ushort)(0x1111 * (i + 1)));
+        md.Write8(0xFFFDB7, 0x24); // register 1's copy: VINT on, display off
+        // 2CCh: D2 + 1 rows of D1 + 1 words, rows 80h bytes apart, A1 kept, D0 past the last row
+        Array.Clear(vram, 0xC000, 0x200);
+        bool ok = Call(0x2CC, VramWrite(0xC000), 1, 2, buf);
+        Check(ok && V(0xC000) == 0x1111 && V(0xC002) == 0x2222 && V(0xC080) == 0x3333 && V(0xC082) == 0x4444 && V(0xC100) == 0x5555
+            && V(0xC102) == 0x6666 && V(0xC004) == 0 && (cpu.A[1] & 0xFFFFFF) == buf && cpu.D[0] == VramWrite(0xC000) + 3 * 0x800000,
+            $"boot ROM 2CCh writes a block of name table words (rows {V(0xC000):X4} {V(0xC080):X4} {V(0xC100):X4}, D0 {cpu.D[0]:X8})");
+        // 2C4h: the same with A1 left after the block
+        Array.Clear(vram, 0xC000, 0x200);
+        ok = Call(0x2C4, VramWrite(0xC000), 2, 1, buf);
+        Check(ok && V(0xC000) == 0x1111 && V(0xC004) == 0x3333 && V(0xC080) == 0x4444 && V(0xC084) == 0x6666 && (cpu.A[1] & 0xFFFFFF) == buf + 12,
+            $"boot ROM 2C4h writes a block and leaves A1 after it (A1 {cpu.A[1]:X8})");
+        // 2D0h: a DMA of D2 words from work RAM D1 to the VRAM address of the command in D0
+        Array.Clear(vram, 0x1100, 0x20);
+        ok = Call(0x2D0, VramWrite(0x1100), buf, 4, 0);
+        Check(ok && V(0x1100) == 0x1111 && V(0x1106) == 0x4444 && V(0x1108) == 0 && (md.Vdp.Regs[1] & 0x10) == 0 && md.Vdp.Regs[1] == 0x24,
+            $"boot ROM 2D0h copies work RAM to VRAM by DMA and puts register 1 back ({V(0x1100):X4} {V(0x1106):X4}, reg 1 {md.Vdp.Regs[1]:X2})");
+        // 2D4h: the same from Word RAM (2M, the main CPU's): its source is read a word late, so it adds 2, then writes the first
+        // two words again through the data port
+        cd.Write16(0xFF8002, 0x0001);
+        for (uint i = 0; i < 6; i++) md.Write16(0x200100 + i * 2, (ushort)(0xA0A0 + i));
+        Array.Clear(vram, 0x1200, 0x20);
+        ok = Call(0x2D4, VramWrite(0x1200), 0x200100, 4, 0);
+        Check(ok && V(0x1200) == 0xA0A0 && V(0x1202) == 0xA0A1 && V(0x1204) == 0xA0A2 && V(0x1206) == 0xA0A3 && V(0x1208) == 0
+            && (cpu.A[6] & 0xFFFFFF) == 0xC00004 && md.Vdp.Regs[1] == 0x24,
+            $"boot ROM 2D4h copies Word RAM to VRAM by DMA ({V(0x1200):X4} {V(0x1202):X4} {V(0x1204):X4} {V(0x1206):X4})");
+        // 2BCh: a fill of D1 + 1 bytes with 0 from the VRAM address of the command in D0
+        Array.Fill(vram, (byte)0xFF, 0x2000, 0x40);
+        ok = Call(0x2BC, VramWrite(0x2000), 0x1F, 0, 0);
+        bool zero = true;
+        for (int i = 0x2000; i < 0x2020; i++) zero &= vram[i] == 0;
+        Check(ok && zero && vram[0x2021] == 0xFF && md.Vdp.Regs[1] == 0x24 && md.Vdp.Regs[15] == 2,
+            $"boot ROM 2BCh fills VRAM with 0 by DMA (2000h-201Fh {(zero ? "zero" : "not zero")}, 2021h {vram[0x2021]:X2})");
+        // 2B8h: D1 + 1 zero words at the command's address
+        Array.Fill(vram, (byte)0xFF, 0x3000, 0x10);
+        ok = Call(0x2B8, VramWrite(0x3000), 3, 0, 0);
+        Check(ok && V(0x3000) == 0 && V(0x3006) == 0 && V(0x3008) == 0xFFFF, $"boot ROM 2B8h writes D1 + 1 zero words ({V(0x3006):X4} {V(0x3008):X4})");
+        // 2A8h: VSRAM cleared; 2A0h: CRAM colour 0, VSRAM and all of VRAM
+        md.Vdp.Vsram[5] = 0x123;
+        ok = Call(0x2A8, 0, 0, 0, 0);
+        Check(ok && md.Vdp.Vsram[5] == 0 && cpu.D[0] == 0x40000010, $"boot ROM 2A8h clears VSRAM (D0 {cpu.D[0]:X8})");
+        md.Vdp.Vsram[7] = 0x55; md.Vdp.Cram[0] = 0xE0; md.Vdp.Cram[1] = 0x0E; vram[0x8000] = 0x77; vram[0xFFFF] = 0x77;
+        ok = Call(0x2A0, 0, 0, 0, 0);
+        Check(ok && md.Vdp.Vsram[7] == 0 && md.Vdp.Cram[0] == 0 && md.Vdp.Cram[1] == 0x0E && vram[0x8000] == 0 && vram[0xFFFF] == 0 && V(0x1200) == 0
+            && md.Vdp.Regs[1] == 0x24,
+            $"boot ROM 2A0h clears colour 0, VSRAM and VRAM (CRAM 1 kept {md.Vdp.Cram[1]:X3}, VRAM 8000h {vram[0x8000]:X2}, reg 1 {md.Vdp.Regs[1]:X2})");
+        // 378h: 0019h and D1's low word to the command words at FFFDE0h
+        ok = Call(0x378, 0x12345600, 0xABCD1234, 0, 0);
+        Check(ok && md.Read16(0xFFFDE0) == 0x0019 && md.Read16(0xFFFDE2) == 0x1234 && (cpu.D[0] & 0xFF) == 0xFF,
+            $"boot ROM 378h stores 0019h and D1 at FFFDE0h ({md.Read16(0xFFFDE0):X4} {md.Read16(0xFFFDE2):X4})");
+        // 2E4h: colours at A1 (a word: the first colour, the count - 1) to the buffer at FFFB80h, FFFE29h set; 2E8h uploads the
+        // buffer to CRAM and clears FFFE29h, and with FFFE29h clear changes nothing
+        md.Write16(buf, 0x0201); md.Write16(buf + 2, 0x0246); md.Write16(buf + 4, 0x0ACE);
+        md.Write16(0xFFFB80, 0x0E00); md.Write8(0xFFFE29, 0);
+        ok = Call(0x2E4, 0x40000000, 0, 0, buf);
+        Check(ok && md.Read16(0xFFFB84) == 0x0246 && md.Read16(0xFFFB86) == 0x0ACE && md.Read8(0xFFFE29) == 1 && (cpu.A[1] & 0xFFFFFF) == buf + 6
+            && cpu.D[0] == 0xFFFF,
+            $"boot ROM 2E4h copies colours to the palette buffer and marks it (FFFB84h {md.Read16(0xFFFB84):X4}, flag {md.Read8(0xFFFE29)}, A1 {cpu.A[1]:X8})");
+        md.Vdp.Cram[2] = 0; md.Vdp.Cram[3] = 0;
+        ok = Call(0x2E8, 0, 0, 0, 0);
+        Check(ok && md.Vdp.Cram[0] == 0xE00 && md.Vdp.Cram[2] == 0x246 && md.Vdp.Cram[3] == 0xACE && md.Read8(0xFFFE29) == 0 && md.Vdp.Regs[1] == 0x24,
+            $"boot ROM 2E8h uploads the palette buffer to CRAM and clears the mark (CRAM 0 {md.Vdp.Cram[0]:X3}, 2 {md.Vdp.Cram[2]:X3}, 3 {md.Vdp.Cram[3]:X3})");
+        md.Vdp.Cram[2] = 0x111;
+        ok = Call(0x2E8, 0, 0, 0, 0);
+        Check(ok && md.Vdp.Cram[2] == 0x111, "boot ROM 2E8h with the buffer not marked leaves CRAM alone");
+    }
+
     /// <summary>What the built-in BIOS does after a boot, each check removable on its own: the Z80 runs and grants its bus when
     /// a game asks (Lunar: Eternal Blue, MegaCd.Hle.cs StartZ80); in 1M mode a RET shows DMNA 1 at once and DMNA 0 once the sub
     /// CPU has run on (Time Gal, MegaCd.cs WriteMemoryMode / SwapClocks); the boot ROM's routines at 340h, 35Ch and 368h, called
@@ -537,19 +730,57 @@ static class SegaCdTest
         var md = new Md { DiscardOutput = true, McdBiosOverride = McdBios.BuiltIn };
         md.LoadDisc(disc, "BRTEST.iso");
         var cd = md.Mcd!;
+        // the state the IP starts in, as Sega's BIOS leaves it (scdprobe --mapat on its IP entry): Word RAM 1M with RET 1 and
+        // program RAM protected below 5400h (WP 2Ah), the VDP register copy at FFFDB4h with register 1's display on, and work RAM
+        // FF0000h-FF7FFFh holding the disc from 200h, past the IP area the header names (here the SP's first bytes at FF0E00h)
+        string ipState = "";
+        bool copyOk = false, ip32k = false;
+        var user = SegaCdTestDisc.UserData();
+        cd.BootTrace = () =>
+        {
+            ipState = cd.WordRamState;
+            copyOk = md.Read16(0xFFFDB6) == 0x8164 && md.Read16(0xFFFDB4) == 0x8004 && md.Read16(0xFFFDB4 + 12 * 2) == 0x8C81;
+            ip32k = true;
+            for (int i = 0x0E00; i < 0x0E40; i++) ip32k &= md.Read8(0xFF0000 + (uint)i) == user[0x200 + i];
+            ip32k &= md.Read8(0xFF7FFF) == user[0x81FF];
+        };
         for (int f = 0; f < 900 && cd.Read16(0xFF8020) != 0x600D; f++) md.RunFrame();
+        cd.BootTrace = null;
         Check(cd.Read16(0xFF8020) == 0x600D, "the test program finished before the BIOS checks");
+        Check(ipState == "WP 2A 1M DMNA 0 RET 1", $"the IP starts with Word RAM 1M, RET 1 and WP 2Ah ({ipState})");
+        Check(copyOk, "the IP starts with the VDP register copy at FFFDB4h, register 1 with the display on (8164h)");
+        Check(ip32k, "the IP starts with FF0000h-FF7FFFh loaded from the disc's 200h-81FFh");
 
         // the Z80: running after the boot, its bus granted when the 68000 requests it (A11100h bit 8 reads 0)
         md.Write16(0xA11100, 0x0100);
         Check((md.Read16(0xA11100) & 0x0100) == 0, "the built-in BIOS starts the Z80: its bus is granted when a game requests it");
         md.Write16(0xA11100, 0);
 
+        // 2M mode: the main CPU's DMNA gives Word RAM to the sub CPU after a short switch: RET 1 DMNA 0 right after the write, then
+        // RET 0 DMNA 1 (Silpheed's sub CPU writes RET and reads the register a few clocks after its main CPU's DMNA)
+        cd.Write16(0xFF8002, 0x0001);
+        md.Write8(0xA12003, 0x02);
+        int right = cd.Read16(0xFF8002) & 3;
+        md.RunFrame();
+        int later = cd.Read16(0xFF8002) & 3;
+        Check(right == 1 && later == 2, $"2M mode: DMNA reads 0 and RET 1 right after the main CPU's DMNA, then DMNA 1 RET 0 ({right}, {later})");
+        cd.Write16(0xFF8002, 0x0001);
+
         // 1M mode: the sub CPU's RET (FF8003h, 1M and RET) shows DMNA 1 at once and 0 once the sub CPU has run on
         cd.Write16(0xFF8002, 0x0005);
         Check((md.Read16(0xA12002) & 2) != 0, "1M mode: DMNA reads 1 right after the sub CPU writes RET");
         md.RunFrame();
         Check((md.Read16(0xA12002) & 2) == 0, "1M mode: DMNA reads 0 a little later, after the swap");
+        // the main CPU's DMNA written in 1M mode, then the sub CPU's switch to 2M with RET 0: Word RAM goes to the sub CPU (Rise of
+        // the Dragon's sub CPU waits for it)
+        md.Write8(0xA12003, 0x02);
+        cd.Write16(0xFF8002, 0x0000);
+        md.RunFrame();
+        int handed = cd.Read16(0xFF8002) & 3;
+        Check(handed == 2, $"the main CPU's DMNA in 1M mode, then 2M with RET 0: Word RAM to the sub CPU (DMNA 1 RET 0; read {handed})");
+        cd.Write16(0xFF8002, 0x0001);
+        md.Write8(0xA12003, 0x00);
+        md.RunFrame();
 
         // the boot ROM's routines, called as a game's IP calls them (a return to a parking loop at FFFC00h, SR 2700h)
         const uint park = 0xFFFC00, stack = 0xFFFB00;
@@ -580,8 +811,134 @@ static class SegaCdTest
         returned = Call(0x368, 0, 0, 0x00ABCDEF);
         Check(returned == 1 && Long(0xFFFD08) == 0x00ABCDEF, $"boot ROM 368h stores A1 at FFFD08h ({Long(0xFFFD08):X8})");
         // an entry not known returns at once (its line-A opcode is answered and the RTS follows)
-        returned = Call(0x344, 0, 0, 0, 1);
-        Check(returned == 1, "an unknown boot ROM entry (344h) returns at once");
+        returned = Call(0x34C, 0, 0, 0, 1);
+        Check(returned == 1, "an unknown boot ROM entry (34Ch) returns at once");
+
+        // 350h and 358h: D0 and D1 to the command words at FFFDE0h / FFFDE2h and FFFDECh / FFFDEEh
+        returned = Call(0x350, 0x1357, 0x2468, 0) & Call(0x358, 0x9ABC, 0xDEF0, 0);
+        Check(returned == 1 && Long(0xFFFDE0) == 0x13572468 && Long(0xFFFDEC) == 0x9ABCDEF0,
+            $"boot ROM 350h and 358h store D0 and D1 at FFFDE0h and FFFDECh ({Long(0xFFFDE0):X8} {Long(0xFFFDEC):X8})");
+        // 2B0h: register words from A1 to the VDP while bit 15 is set, registers 0-18 also into the copy at FFFDB4h (two bytes
+        // a register); A1 left at the word that ends the list, D1 the last word; 2ACh the same from its own table
+        uint table = 0xFFF000;
+        ushort[] list = [0x8212, 0x8D1D, 0x9301, 0x0000];
+        for (uint i = 0; i < list.Length; i++) md.Write16(table + i * 2, list[i]);
+        md.Write16(0xFFFDB4 + 19 * 2, 0xAAAA);
+        returned = Call(0x2B0, 0, 0, table);
+        Check(returned == 1 && md.Vdp.Regs[2] == 0x12 && md.Vdp.Regs[13] == 0x1D && md.Vdp.Regs[19] == 0x01 && md.Read16(0xFFFDB4 + 13 * 2) == 0x8D1D
+            && md.Read16(0xFFFDB4 + 2 * 2) == 0x8212 && md.Read16(0xFFFDB4 + 19 * 2) == 0xAAAA && (md.Cpu.A[1] & 0xFFFFFF) == table + 6
+            && (md.Cpu.D[1] & 0xFFFF) == 0x9301 && md.Cpu.D[0] == 0,
+            $"boot ROM 2B0h writes the register list at A1 to the VDP and its copy up to a word without bit 15 (reg 2 {md.Vdp.Regs[2]:X2}, reg 13 {md.Vdp.Regs[13]:X2}, A1 {md.Cpu.A[1]:X8}, D1 {md.Cpu.D[1]:X8})");
+        returned = Call(0x2AC, 0, 0, 0);
+        Check(returned == 1 && md.Vdp.Regs[1] == 0x24 && md.Vdp.Regs[2] == 0x30 && md.Vdp.Regs[12] == 0x81 && md.Read16(0xFFFDB4 + 5 * 2) == 0x855C,
+            $"boot ROM 2ACh loads the VDP registers Sega's BIOS leaves (reg 1 {md.Vdp.Regs[1]:X2}, reg 2 {md.Vdp.Regs[2]:X2}, reg 12 {md.Vdp.Regs[12]:X2})");
+        // 2D8h and 2DCh: the display on and off (VDP register 1 bit 6, and its copy)
+        returned = Call(0x2D8, 0, 0, 0);
+        bool on = (md.Vdp.Regs[1] & 0x40) != 0 && md.Read8(0xFFFDB7) == 0x64;
+        returned &= Call(0x2DC, 0, 0, 0);
+        Check(returned == 1 && on && md.Vdp.Regs[1] == 0x24 && md.Read8(0xFFFDB7) == 0x24, $"boot ROM 2D8h and 2DCh turn the display on and off (reg 1 {md.Vdp.Regs[1]:X2})");
+        // 298h: the pads into FFFE20h-FFFE23h, held and newly pressed (Start A C B Right Left Down Up)
+        md.Write16(0xFFFE20, 0); md.Write16(0xFFFE22, 0);
+        md.SetButtons(0, Md.ButtonC | Md.ButtonUp);
+        returned = Call(0x298, 0, 0, 0);
+        int first = md.Read16(0xFFFE20);
+        md.SetButtons(0, Md.ButtonC | Md.ButtonStart | Md.ButtonA);
+        returned &= Call(0x298, 0, 0, 0);
+        int second = md.Read16(0xFFFE20);
+        md.SetButtons(0, 0);
+        Check(returned == 1 && first == 0x2121 && second == 0xE0C0 && md.Read16(0xFFFE22) == 0 && (md.Cpu.A[5] & 0xFFFFFF) == 0xFFFE24,
+            $"boot ROM 298h reads the pads: held and newly pressed ({first:X4}, then {second:X4})");
+        // 308h waits for the next vertical blank
+        // (a caller in work RAM waits for line 40h, calls it and reads the V counter right after it returns:
+        // cmpi.b #$40,$C00008; bne *-8; jsr $308.w; move.w $C00008,$FFF100; rts)
+        ushort[] caller = [0x0C39, 0x0040, 0x00C0, 0x0008, 0x66F6, 0x4EB8, 0x0308, 0x33F9, 0x00C0, 0x0008, 0x00FF, 0xF100, 0x4E75];
+        for (uint i = 0; i < caller.Length; i++) md.Write16(0xFFF200 + i * 2, caller[i]);
+        md.Write16(0xFFF100, 0);
+        returned = Call(0xFFF200, 0, 0, 0, 3);
+        int vAtReturn = md.Read16(0xFFF100) >> 8;
+        Check(returned == 1 && vAtReturn >= 0xE0, $"boot ROM 308h returns in the vertical blank (V counter {vAtReturn:X2})");
+        BootVdpRoutines(md, cd, Check);
+        // FFFDAEh, the main CPU's backup RAM call: no RAM cartridge (carry set, D0 = D1 = 0)
+        returned = Call(0xFFFDAE, 0, 0x1234, 0xFFF300);
+        Check(returned == 1 && (md.Cpu.SR & 1) == 1 && md.Cpu.D[0] == 0 && md.Cpu.D[1] == 0,
+            $"FFFDAEh (backup RAM, cartridge) answers no RAM: carry {md.Cpu.SR & 1}, D0 {md.Cpu.D[0]:X}, D1 {md.Cpu.D[1]:X}");
+        // the security block's region: BeamRacer's test disc has no Sega security block, so its header's region stands
+        Check(MegaCd.SecurityRegion(disc) == null, "a disc without the US security block keeps its header's region");
+        // 360h and 344h raise the sub CPU's level 2 (seen as a write of A12000h with bit 8); 344h also sets the main flag's bits
+        // 0 and 1 and, when the sub CPU's flag has bit 0, trades the command and status words with FFFDDEh-FFFDFFh
+        int level2 = 0;
+        cd.IoTrace = (a, v, w) => { if (w && a == 0xA12000 && (v & 0x0100) != 0) level2++; };
+        returned = Call(0x360, 0, 0, 0);
+        Check(returned == 1 && level2 == 1, $"boot ROM 360h raises the sub CPU's level 2 ({level2} times)");
+        md.Write8(0xA1200E, 0);
+        cd.Write8(0xFF800F, 0);
+        for (uint i = 0; i < 8; i++) { md.Write16(0xFFFDE0 + i * 2, (ushort)(0x1110 + i)); md.Write16(0xA12010 + i * 2, 0); }
+        level2 = 0;
+        returned = Call(0x344, 0, 0, 0);
+        Check(returned == 1 && level2 == 1 && md.Read8(0xA1200E) == 3 && md.Read16(0xA12010) == 0 && md.Read16(0xFFFDE0) == 0x1110,
+            $"boot ROM 344h with the sub flag clear: level 2 and main flag 3, no words traded (flag {md.Read8(0xA1200E):X2}, A12010h {md.Read16(0xA12010):X4})");
+        md.Write8(0xA1200E, 0);
+        cd.Write8(0xFF800F, 0x11);
+        for (uint i = 0; i < 8; i++) cd.Write16(0xFF8020 + i * 2, (ushort)(0x2220 + i));
+        level2 = 0;
+        returned = Call(0x344, 0, 0, 0);
+        bool traded = true;
+        for (uint i = 0; i < 8; i++)
+            traded &= md.Read16(0xA12010 + i * 2) == 0x1110 + i && md.Read16(0xFFFDE0 + i * 2) == 0 && md.Read16(0xFFFDF0 + i * 2) == 0x2220 + i;
+        Check(returned == 1 && level2 == 1 && traded && md.Read16(0xFFFDDE) == 0x0111 && md.Read8(0xA1200E) == 3,
+            $"boot ROM 344h with sub flag bit 0: flags to FFFDDEh ({md.Read16(0xFFFDDE):X4}), commands out and cleared, status in, level 2 ({level2})");
+        cd.IoTrace = null;
+
+        // CDCREAD twice without CDCACK: the second call gives the next sector (Demolition Man passes over the sectors the
+        // decoder reads before the one it asked for this way). The sub CPU runs ROMREADN of sectors 16-19, then CDCSTAT /
+        // CDCREAD until a header comes, twice, and stores both headers at 70110h and 70114h.
+        ushort[] subProgram =
+        [
+            0x41F9, 0x0007, 0x0100, // lea $70100,a0
+            0x303C, 0x0020, 0x4EB8, 0x5F22, // ROMREADN
+            0x303C, 0x008A, 0x4EB8, 0x5F22, 0x65F6, // CDCSTAT, bcs back
+            0x303C, 0x008B, 0x4EB8, 0x5F22, 0x65EC, // CDCREAD, bcs back to CDCSTAT
+            0x23C0, 0x0007, 0x0110, // move.l d0,$70110
+            0x303C, 0x008A, 0x4EB8, 0x5F22, 0x65F6,
+            0x303C, 0x008B, 0x4EB8, 0x5F22, 0x65EC,
+            0x23C0, 0x0007, 0x0114, // move.l d0,$70114
+            0x60FE, // bra *
+        ];
+        var prg = cd.ProgramRam;
+        for (int i = 0; i < subProgram.Length; i++) { prg[0x70000 + i * 2] = (byte)(subProgram[i] >> 8); prg[0x70001 + i * 2] = (byte)subProgram[i]; }
+        byte[] readParams = [0, 0, 0, 16, 0, 0, 0, 4];
+        readParams.CopyTo(prg, 0x70100);
+        Array.Clear(prg, 0x70110, 8);
+        // the level 5 entry of the jump table (5F8Eh) to a counter, as Mortal Kombat puts its own handler there: a read turns the
+        // decoder's interrupt and level 5 on
+        ushort[] level5 = [0x5279, 0x0007, 0x0120, 0x4E73]; // addq.w #1,$70120; rte
+        for (int i = 0; i < level5.Length; i++) { prg[0x70200 + i * 2] = (byte)(level5[i] >> 8); prg[0x70201 + i * 2] = (byte)level5[i]; }
+        byte[] jmp = [0x4E, 0xF9, 0x00, 0x07, 0x02, 0x00];
+        jmp.CopyTo(prg, 0x5F8E);
+        prg[0x70120] = prg[0x70121] = 0;
+        var sub = cd.Sub;
+        sub.SetSR(0x2400); sub.Stopped = false; sub.PC = 0x70000; sub.Refill();
+        for (int f = 0; f < 120 && sub.PC != 0x70042; f++) md.RunFrame();
+        uint SubLong(int a) => (uint)(prg[a] << 24 | prg[a + 1] << 16 | prg[a + 2] << 8 | prg[a + 3]);
+        Check(sub.PC == 0x70042 && SubLong(0x70110) == 0x00021601 && SubLong(0x70114) == 0x00021701,
+            $"CDCREAD again without CDCACK gives the next sector (headers {SubLong(0x70110):X8} {SubLong(0x70114):X8}, sub PC {sub.PC:X6})");
+        int level5Count = prg[0x70120] << 8 | prg[0x70121];
+        Check(level5Count > 0 && (cd.Read16(0xFF8032) & 0x20) != 0, $"a read turns on level 5: the game's handler ran {level5Count} times");
+
+        // DRVINIT with the disc in: the table of contents is read again (Flink waits to see bios_status 2xxxh, then its end)
+        // and CDBCHK right after it shows the request taken (carry clear, stored by SCS at 70140h)
+        ushort[] drvInit = [0x41F9, 0x0007, 0x0130, 0x303C, 0x0010, 0x4EB8, 0x5F22, 0x303C, 0x0080, 0x4EB8, 0x5F22, 0x55F9, 0x0007, 0x0140,
+            0x60FE];
+        for (int i = 0; i < drvInit.Length; i++) { prg[0x70300 + i * 2] = (byte)(drvInit[i] >> 8); prg[0x70301 + i * 2] = (byte)drvInit[i]; }
+        prg[0x70130] = 0;
+        prg[0x70140] = 0xAA;
+        sub.SetSR(0x2700); sub.Stopped = false; sub.PC = 0x70300; sub.Refill();
+        for (int f = 0; f < 10 && sub.PC != 0x7031C; f++) md.RunFrame();
+        var during = cd.DriveState;
+        for (int f = 0; f < 60; f++) md.RunFrame();
+        Check(sub.PC == 0x7031C && during == CddState.ReadingToc && cd.DriveState == CddState.TocReady,
+            $"DRVINIT reads the table of contents again ({during}, then {cd.DriveState})");
+        Check(prg[0x70140] == 0, $"CDBCHK during DRVINIT's table of contents read: the request taken (carry {(prg[0x70140] != 0 ? 1 : 0)})");
         md.CloseDiscs();
         return failed;
     }

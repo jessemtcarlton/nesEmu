@@ -433,6 +433,8 @@ static partial class LuaTest
         FontTests(New);         // LuaTest.Font.cs: smooth text, the overlay between frames
         SmrpgTests();           // LuaTest.Font.cs: the Super Mario RPG example on the cartridge (skipped without it)
         FightTests();           // LuaTest.Fight.cs: fighting-moves click to run on Street Fighter II (skipped without it)
+        FightMk1Tests();        // LuaTest.Fight.cs: learned animation words and the FINISH HIM window on Mortal Kombat
+        FightMk3Tests();        // LuaTest.Fight.cs: a move on the second animation word and the window on Mortal Kombat 3
 
         Console.WriteLine($"\nlua tests: {_pass} passed, {_fail} failed");
         return _fail == 0 ? 0 : 1;

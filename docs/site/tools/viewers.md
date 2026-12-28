@@ -8,6 +8,16 @@ opens for every system that offers its interface. The debugger works on the NES 
 picker, on the systems in the [debugger's table](debugger.md#which-systems). The code/data logger and the CPU / PPU status are
 NES only.
 
+## In the cross-platform app
+
+The cross-platform desktop app (preview) has the Memory viewer, Pattern tables & sprites and the Nametable (background)
+viewer in its **Debug** menu, reading the same interfaces, so the table below holds for it too (its selftest checks the NES;
+the other systems are unverified there). They refresh after every frame the game shows, and close when another system starts.
+The memory viewer edits a byte by clicking it and typing two hex digits. Its Debug menu also has the debugger, the code/data
+logger, the CPU / PPU status, the audio viewer (for the same systems as the table's Audio Viewer column) and the chip
+debugger (`src/BeamRacer.Avalonia/NesDebuggerWindow.cs`, `CpuDebuggerWindow.cs`, `DebugViewerWindows.cs`,
+`ChipDebuggerWindow.cs`); its selftest checks them on the NES and the Game Boy.
+
 ## Which systems
 
 | System | Pattern Tables & Sprites | Nametable (Background) Viewer | Audio Viewer | Memory Viewer |

@@ -68,7 +68,7 @@ public sealed class StrictMonitor : ICpuObserver
         if ((word & bit) != 0) return;
         word |= bit;
         var line = cpu.Disassemble(pc);
-        if (_rules.IsIllegal(line.Text) && IsNew(StrictKind.IllegalOpcode, index, pc))
+        if (_rules.IsIllegalAt(index, pc, line.Text) && IsNew(StrictKind.IllegalOpcode, index, pc))
             Report(StrictKind.IllegalOpcode, index, pc, $"undefined or unofficial opcode: {line.Text}");
     }
 
@@ -102,6 +102,9 @@ public sealed class StrictMonitor : ICpuObserver
         _rules.Access(this, index, address, value, write, size);
     }
 
+    /// <summary>Strict mode ends for this monitor: the rules let go of their core (call before dropping it).</summary>
+    public void Detach() => _rules.Detach();
+
     /// <summary>Call after every frame (on the emulation thread, under the host's lock).</summary>
     public void EndFrame()
     {
@@ -115,16 +118,32 @@ public sealed class StrictMonitor : ICpuObserver
     /// <summary>True when this warning at <paramref name="pc"/> (-1: not tied to an instruction) has not been reported yet.</summary>
     public bool IsNew(StrictKind kind, int cpu, long pc, long address) => Log.IsNew(kind, cpu, pc, address);
 
-    /// <summary>Reports a warning at the current instruction of <paramref name="cpu"/>.</summary>
-    public void Report(StrictKind kind, int cpu, long address, string text)
+    /// <summary>Reports a warning at the current instruction of <paramref name="cpu"/> (<paramref name="info"/>: information, see
+    /// <see cref="StrictWarning.Info"/>).</summary>
+    public void Report(StrictKind kind, int cpu, long address, string text, bool info = false)
     {
-        Log.Add(kind, cpu, NameOf(cpu), PcOf(cpu), address, Frame, text);
+        Log.Add(kind, cpu, NameOf(cpu), PcOf(cpu), address, Frame, text, info);
     }
 
     /// <summary>Reports a warning tied to <paramref name="pc"/> (-1: to no instruction, as a per-frame check).</summary>
-    public void Report(StrictKind kind, int cpu, long pc, long address, string text)
+    public void Report(StrictKind kind, int cpu, long pc, long address, string text, bool info = false)
     {
-        Log.Add(kind, cpu, NameOf(cpu), pc, address, Frame, text);
+        Log.Add(kind, cpu, NameOf(cpu), pc, address, Frame, text, info);
+    }
+
+    /// <summary>Marks <paramref name="count"/> bytes of watched RAM from index <paramref name="ram"/> (<see cref="StrictRules.RamIndex"/>)
+    /// of processor <paramref name="cpu"/> as written by something the monitor does not see as an access (a DMA, a RAM port), wrapping
+    /// at the end of the RAM.</summary>
+    public void MarkWritten(int cpu, long ram, long count)
+    {
+        if ((uint)cpu >= (uint)_written.Length || _written[cpu] is not { } w || ram < 0) return;
+        long size = (long)w.Length * 64;
+        count = Math.Min(count, size);
+        for (long k = 0; k < count; k++)
+        {
+            long r = (ram + k) % size;
+            w[r >> 6] |= 1UL << (int)(r & 63);
+        }
     }
 
     long PcOf(int cpu) => (uint)cpu < (uint)_pc.Length ? _pc[cpu] : -1;
