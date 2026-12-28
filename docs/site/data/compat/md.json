@@ -68,28 +68,28 @@
       "check": "ok",
       "reason": "display off at end",
       "layers": {
-        "sampled": 827,
+        "sampled": 828,
         "layers": {
           "plane A": {
             "on": 0,
             "shown": 96.4,
-            "drawn": 10651466,
-            "big": 450,
+            "drawn": 10667433,
+            "big": 451,
             "hidden": 0
           },
           "plane A (high)": {
             "on": 0,
             "shown": 100,
-            "drawn": 1841692,
-            "big": 380,
+            "drawn": 1846732,
+            "big": 381,
             "hidden": 0
           },
           "plane B": {
             "on": 0,
             "shown": 60.6,
-            "drawn": 23959101,
-            "big": 720,
-            "hidden": 258
+            "drawn": 23977105,
+            "big": 721,
+            "hidden": 256
           },
           "plane B (high)": {
             "on": 0,
@@ -108,8 +108,8 @@
           "sprites (behind high planes)": {
             "on": 0,
             "shown": 99.6,
-            "drawn": 2034296,
-            "big": 362,
+            "drawn": 2037033,
+            "big": 363,
             "hidden": 0
           },
           "sprites (high)": {
@@ -120,8 +120,8 @@
             "hidden": 0
           }
         },
-        "pictured": 823,
-        "bare": 656,
+        "pictured": 824,
+        "bare": 657,
         "frontFrames": 1,
         "holedFrames": 0,
         "holes": 0,
@@ -675,7 +675,7 @@
           "plane A (high)": {
             "on": 0,
             "shown": 97.6,
-            "drawn": 8150152,
+            "drawn": 8156944,
             "big": 607,
             "hidden": 0
           },
@@ -688,10 +688,10 @@
           },
           "plane B (high)": {
             "on": 0,
-            "shown": 51.4,
-            "drawn": 16790839,
+            "shown": 51.5,
+            "drawn": 16807500,
             "big": 590,
-            "hidden": 343
+            "hidden": 342
           },
           "sprites (high)": {
             "on": 0,
@@ -701,8 +701,8 @@
             "hidden": 0
           }
         },
-        "pictured": 889,
-        "bare": 702,
+        "pictured": 890,
+        "bare": 700,
         "frontFrames": 587,
         "holedFrames": 0,
         "holes": 0,
@@ -6992,7 +6992,7 @@
           "plane A": {
             "on": 0,
             "shown": 97.3,
-            "drawn": 20719474,
+            "drawn": 20719549,
             "big": 745,
             "hidden": 1
           },
@@ -7592,7 +7592,7 @@
       "status": "ok",
       "check": "ok",
       "layers": {
-        "sampled": 814,
+        "sampled": 815,
         "layers": {
           "plane A": {
             "on": 0,
@@ -7617,7 +7617,7 @@
           }
         },
         "pictured": 806,
-        "bare": 207
+        "bare": 208
       }
     },
     {
@@ -18777,7 +18777,7 @@
           "plane A": {
             "on": 0,
             "shown": 68.7,
-            "drawn": 12511579,
+            "drawn": 12511256,
             "big": 652,
             "hidden": 14
           },
@@ -18798,7 +18798,7 @@
           "plane B (high)": {
             "on": 0,
             "shown": 96.3,
-            "drawn": 7539569,
+            "drawn": 7539420,
             "big": 650,
             "hidden": 0
           },
@@ -22686,7 +22686,7 @@
           "plane B": {
             "on": 0,
             "shown": 86.4,
-            "drawn": 22635667,
+            "drawn": 22635639,
             "big": 793,
             "hidden": 0
           },
@@ -24121,7 +24121,7 @@
           "plane B": {
             "on": 0,
             "shown": 75.3,
-            "drawn": 19837747,
+            "drawn": 19819543,
             "big": 594,
             "hidden": 2
           },
@@ -25697,21 +25697,21 @@
           "plane A": {
             "on": 0,
             "shown": 98.2,
-            "drawn": 4976992,
+            "drawn": 4957284,
             "big": 534,
             "hidden": 0
           },
           "plane A (high)": {
             "on": 0,
             "shown": 88.2,
-            "drawn": 7150385,
+            "drawn": 7160577,
             "big": 348,
             "hidden": 0
           },
           "plane B": {
             "on": 0,
-            "shown": 82.1,
-            "drawn": 27624790,
+            "shown": 82,
+            "drawn": 27637609,
             "big": 524,
             "hidden": 3
           },
@@ -25725,7 +25725,7 @@
           "sprites (high)": {
             "on": 0,
             "shown": 100,
-            "drawn": 1953638,
+            "drawn": 1976689,
             "big": 553,
             "hidden": 0
           }
@@ -26999,14 +26999,14 @@
           "plane A (high)": {
             "on": 0,
             "shown": 100,
-            "drawn": 4116546,
+            "drawn": 4116497,
             "big": 744,
             "hidden": 0
           },
           "plane B": {
             "on": 0,
             "shown": 86.8,
-            "drawn": 36886016,
+            "drawn": 36885760,
             "big": 646,
             "hidden": 0
           },
@@ -27061,7 +27061,7 @@
           "plane B": {
             "on": 0,
             "shown": 84.8,
-            "drawn": 36439586,
+            "drawn": 36439590,
             "big": 838,
             "hidden": 14
           },
@@ -30514,29 +30514,29 @@
         "layers": {
           "plane A (high)": {
             "on": 0,
-            "shown": 91.3,
-            "drawn": 44558432,
-            "big": 818,
+            "shown": 91.4,
+            "drawn": 44528357,
+            "big": 817,
             "hidden": 0
           },
           "plane B (high)": {
             "on": 0,
             "shown": 0,
-            "drawn": 35670676,
-            "big": 602,
-            "hidden": 602
+            "drawn": 35640601,
+            "big": 601,
+            "hidden": 601
           },
           "sprites (high)": {
             "on": 0,
             "shown": 100,
-            "drawn": 3992919,
-            "big": 712,
+            "drawn": 3968306,
+            "big": 709,
             "hidden": 0
           }
         },
-        "pictured": 818,
+        "pictured": 817,
         "bare": 839,
-        "frontFrames": 717,
+        "frontFrames": 714,
         "holedFrames": 0,
         "holes": 0,
         "modes": [
@@ -31415,7 +31415,7 @@
           "sprites (behind high planes)": {
             "on": 0,
             "shown": 99,
-            "drawn": 3083757,
+            "drawn": 3083754,
             "big": 716,
             "hidden": 0
           },
@@ -36187,14 +36187,52 @@
     },
     {
       "title": "Sesame Street Counting Cafe (USA)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 115 display off at end",
+      "status": "ok",
+      "check": "ok",
       "layers": {
-        "sampled": 3,
-        "layers": {},
-        "pictured": 0,
-        "bare": 3,
+        "sampled": 761,
+        "layers": {
+          "plane A": {
+            "on": 0,
+            "shown": 97.6,
+            "drawn": 14303153,
+            "big": 754,
+            "hidden": 0
+          },
+          "plane A (high)": {
+            "on": 0,
+            "shown": 96.5,
+            "drawn": 3464133,
+            "big": 375,
+            "hidden": 0
+          },
+          "plane B": {
+            "on": 0,
+            "shown": 67.7,
+            "drawn": 30070418,
+            "big": 547,
+            "hidden": 0
+          },
+          "sprites (behind high planes)": {
+            "on": 0,
+            "shown": 98.6,
+            "drawn": 645198,
+            "big": 505,
+            "hidden": 0
+          },
+          "sprites (high)": {
+            "on": 0,
+            "shown": 100,
+            "drawn": 1696041,
+            "big": 478,
+            "hidden": 0
+          }
+        },
+        "pictured": 754,
+        "bare": 68,
+        "frontFrames": 483,
+        "holedFrames": 0,
+        "holes": 0,
         "modes": [
           "H32"
         ]
@@ -39862,7 +39900,7 @@
           "plane A": {
             "on": 0,
             "shown": 99.4,
-            "drawn": 1675456,
+            "drawn": 1676388,
             "big": 381,
             "hidden": 0
           },
@@ -42517,13 +42555,13 @@
       "status": "ok",
       "check": "ok",
       "layers": {
-        "sampled": 826,
+        "sampled": 827,
         "layers": {
           "plane A": {
             "on": 0,
             "shown": 93.9,
-            "drawn": 5909048,
-            "big": 754,
+            "drawn": 5923352,
+            "big": 755,
             "hidden": 0
           },
           "plane A (high)": {
@@ -42536,20 +42574,20 @@
           "plane B (high)": {
             "on": 0,
             "shown": 100,
-            "drawn": 270402,
+            "drawn": 271023,
             "big": 0,
             "hidden": 0
           },
           "sprites (behind high planes)": {
             "on": 0,
-            "shown": 78.6,
-            "drawn": 970190,
+            "shown": 79.5,
+            "drawn": 958104,
             "big": 72,
             "hidden": 0
           }
         },
-        "pictured": 826,
-        "bare": 826
+        "pictured": 827,
+        "bare": 827
       }
     },
     {
@@ -45693,8 +45731,8 @@
           "plane A": {
             "on": 0,
             "shown": 100,
-            "drawn": 10250487,
-            "big": 567,
+            "drawn": 10145224,
+            "big": 565,
             "hidden": 0
           },
           "plane A (high)": {
@@ -45706,16 +45744,16 @@
           },
           "plane B": {
             "on": 0,
-            "shown": 73,
-            "drawn": 5791520,
+            "shown": 73.1,
+            "drawn": 5721030,
             "big": 83,
             "hidden": 0
           },
           "plane B (high)": {
             "on": 0,
             "shown": 85.8,
-            "drawn": 17077483,
-            "big": 297,
+            "drawn": 17020011,
+            "big": 296,
             "hidden": 0
           },
           "sprites (behind high planes)": {
@@ -45733,8 +45771,8 @@
             "hidden": 0
           }
         },
-        "pictured": 867,
-        "bare": 480,
+        "pictured": 865,
+        "bare": 482,
         "frontFrames": 287,
         "holedFrames": 0,
         "holes": 0,
@@ -46571,24 +46609,24 @@
         "layers": {
           "plane A": {
             "on": 0,
-            "shown": 76.9,
-            "drawn": 12642404,
-            "big": 683,
+            "shown": 76.7,
+            "drawn": 12529358,
+            "big": 682,
             "hidden": 0
           },
           "plane A (high)": {
             "on": 0,
             "shown": 100,
-            "drawn": 9344972,
-            "big": 736,
+            "drawn": 9337166,
+            "big": 735,
             "hidden": 0
           },
           "plane B": {
             "on": 0,
             "shown": 70.1,
-            "drawn": 14812442,
-            "big": 614,
-            "hidden": 62
+            "drawn": 14815083,
+            "big": 615,
+            "hidden": 63
           },
           "plane B (high)": {
             "on": 0,
@@ -46612,8 +46650,8 @@
             "hidden": 0
           }
         },
-        "pictured": 843,
-        "bare": 712,
+        "pictured": 842,
+        "bare": 713,
         "frontFrames": 424,
         "holedFrames": 0,
         "holes": 0,
@@ -46628,7 +46666,7 @@
       "status": "ok",
       "check": "ok",
       "layers": {
-        "sampled": 897,
+        "sampled": 898,
         "layers": {
           "plane A": {
             "on": 0,
@@ -46674,7 +46712,7 @@
           }
         },
         "pictured": 893,
-        "bare": 44,
+        "bare": 45,
         "frontFrames": 740,
         "holedFrames": 0,
         "holes": 0,
@@ -48741,7 +48779,7 @@
           "plane B": {
             "on": 0,
             "shown": 78.7,
-            "drawn": 26496217,
+            "drawn": 26497914,
             "big": 696,
             "hidden": 12
           },

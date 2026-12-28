@@ -4,7 +4,7 @@ using NesCore.Media;
 /// <summary>
 /// scdprobe &lt;disc&gt; [--bios builtin|dir] [--frames n] [--trace from-frame] [--dump addr] [--mdump addr] [--skip addr] [--cdd] [--watch addr]
 /// [--pcs addr [n]] [--ring n] [--romdiff addr [--romfrom frame] [--romcalls n]] [--press frame:buttons] [--shot png [--shotat f,f..]] [--bram out] [--bramin file]
-/// [--cartram KB] [--sums] [--wmap] [--mapat pc[-pc2] [--mapfrom frame]] [--areas] [--calls [--snap file fn [from]]] [--dmastat f1-f2] [--every n]: runs a Sega CD disc and prints, once a second, both CPUs'
+/// [--cartram KB] [--sums] [--wmap] [--mapat pc[-pc2] [--mapfrom frame]] [--areas] [--calls [--snap file fn [from]]] [--dmastat f1-f2] [--every n] [--script]: runs a Sega CD disc and prints, once a second, both CPUs'
 /// PCs, the drive's state and position, and the shared registers each side touched (counts); with --trace the register
 /// accesses from that frame on (the last 1500, less the --skip addresses), --dump 64 bytes of the sub CPU's program RAM at an
 /// address, --cdd every change of the CDD command with the status the BIOS saw, --pcs the sub CPU's last PCs (--ring of them)
@@ -17,7 +17,7 @@ using NesCore.Media;
 /// the disc sectors found in Word RAM, work RAM and program RAM, --mapat that map, the Word RAM state and the VDP register copy
 /// at FFFDB4h (compared with the built-in BIOS's table) when the main CPU first reaches a PC, --areas counts of the main CPU's
 /// reads and writes of the program RAM window, Word RAM and the cartridge area, --dmastat each frame's DMA words from the 68000's bus
-/// by target and the lines they ran on, --every the status line every n frames, --snap (with --calls) the sub CPU's program RAM
+/// by target and the lines they ran on, --every the status line every n frames, --script the compat sweep's input, --snap (with --calls) the sub CPU's program RAM
 /// 5E00h-5FFFh written to a file, not printed, at the first _CDBIOS call of a function, to compare two runs offset by offset. A tool for
 /// finding where a disc stops. Under an original BIOS (--bios dir) the dumps are limited to the data area: program RAM from 5400h
 /// (--dump), main work RAM from FF0000h (--mdump), and --pcs lists no PC inside the BIOS image.
@@ -47,6 +47,7 @@ static class ScdProbe
         int pcHit = 1, pcRing = 400;
         bool cddLog = false, calls = false;
         int every = 60; // --every n: the status line every n frames (60: once a second)
+        bool script = false; // --script: compat's scripted input (Start / A / C taps, walking right)
         string? snapFile = null; // --snap file fn [from]: with --calls, program RAM 5E00h-5FFFh to a file at a _CDBIOS call (not printed)
         int snapFn = 0, snapFrom = 0;
         int dmaFrom = int.MaxValue, dmaTo = 0; // --dmastat f1-f2: each frame's 68000-to-VDP DMA words (VRAM in the blank and in the picture, CRAM, VSRAM) and the lines it ran on
@@ -82,6 +83,7 @@ static class ScdProbe
                 case "--mapat": { var r = args[++i].Split('-'); mapAt = Convert.ToUInt32(r[0], 16); mapTo = r.Length > 1 ? Convert.ToUInt32(r[1], 16) : mapAt; break; }
                 case "--calls": calls = true; break;
                 case "--snap": snapFile = args[++i]; snapFn = Convert.ToInt32(args[++i], 16); if (i + 1 < args.Length && int.TryParse(args[i + 1], out int sf)) { snapFrom = sf; i++; } break;
+                case "--script": script = true; break;
                 case "--every": every = int.Parse(args[++i], System.Globalization.CultureInfo.InvariantCulture); break;
                 case "--dmastat": { var r = args[++i].Split('-'); dmaFrom = int.Parse(r[0], System.Globalization.CultureInfo.InvariantCulture); dmaTo = int.Parse(r[1], System.Globalization.CultureInfo.InvariantCulture); break; }
                 case "--romdiff": romDiff = Convert.ToUInt32(args[++i], 16); break;
@@ -374,7 +376,7 @@ static class ScdProbe
             };
         for (frame = 0; frame < frames; frame++)
         {
-            ushort buttons = 0;
+            ushort buttons = script ? MdTest.ScriptedInput(frame) : (ushort)0;
             foreach (var (pf, pb) in presses) if (frame >= pf && frame < pf + 6) buttons |= pb;
             md.SetButtons(0, buttons);
             md.RunFrame();

@@ -365,7 +365,11 @@ The discs of the user's collection (read-only, never copied) were looked at as d
   the 68000-to-VRAM DMA at half rate and at full rate alike; after Start it does no 68000-to-VDP DMA at all
   (`scdprobe --dmastat 2380-2470`: 772 VRAM words a frame before Start, all in the blank, none after). The drive still
   pauses and seeks back twice between frames 2424 and 2459 (`--cdd`) before the read runs on. Which change made it run on is
-  not bisected.
+  not bisected. With the compat sweep's input instead (`scdprobe --script`: Start at 2400, A at 2550, C at 2700, a tap every
+  600 frames) it still fails as before: from frame 2427 Sega's BIOS seeks back to the same place every 11 frames for as long
+  as the run lasts and the screen stays one colour; the game's CDCREAD calls get carry set (no sector ready) between the
+  seeks. So it depends on the input's timing; whether the second press (A, 150 frames after Start) lands while the read is
+  being set up is not checked. Open.
 
 ## BeamRacer's own designs
 

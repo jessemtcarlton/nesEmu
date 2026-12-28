@@ -93,7 +93,9 @@ each H blank (`Mars.HBlank`) and before each 32X line is composed as well. Each 
 
 **Interrupts.**
 - 68000: the VDP asks for level 6 (vertical) or level 4 (horizontal) (`MdVdp.IrqLevel`). `Md.UpdateIrq` copies that to
-  `Cpu.IrqLevel` after every control-port write, interrupt acknowledge and line change.
+  `Cpu.IrqLevel` after every control-port write, interrupt acknowledge and line change. A control-port write that raises the
+  level (an interrupt enabled while it is pending) is taken after the next instruction, not at once (`M68k.IrqRoseLate`;
+  Sesame Street: Counting Cafe needs it; inferred from the game, unverified on hardware).
 - H interrupt counter: it counts picture lines and is reloaded from register 10 during the vertical blank.
 - VDP status F flag: set at the start of the first blank line, before the interrupt itself, which comes at that line's
   picture time (a choice recorded in MDCORE.md).
@@ -516,15 +518,23 @@ the Z80 running; games wait for its bus). The sub CPU's BIOS image has the docum
 (5F0Ah-5FFFh: _CDBIOS, _BURAM, _CDBOOT, the user calls, the level 2-6 and trap entries) whose entries are line-A stubs; the
 calls are implemented natively: the drive and CD-DA functions (MSC*, DRV*, ROM*), the decoder (CDCSTART, CDCREAD, CDCTRN,
 CDCACK, CDCSTAT, with a five-frame queue), subcode (SCD*), fader, LEDs, the 32-byte status table, and the backup RAM
-functions (BRMINIT ... BRMVERIFY, in BeamRacer's own layout). A read (ROMREAD*, CDCSTART) turns the decoder's interrupt and
+functions (BRMINIT ... BRMVERIFY, in BeamRacer's own layout, `MegaCd.Backup.cs`: block 127 holds the signature and the
+directory's size, a directory of 16-byte entries that grows down from block 126 into the data when its slots run out and gives
+the block back when a file goes, the data from block 0 up, 125 blocks free on an empty RAM; BRMINIT answers 2 (8 KB), 12 and
+"SEGA_CD_ROM" and BRMSERCH of a missing file 0 / 0 with carry, as Sega's BIOS did on Eye of the Beholder's calls; a RAM in the
+first layout, BRAM01, is converted at the first call with its files kept). CDBSTAT takes about 1050 sub-CPU clocks and puts the
+lead-out's time at the table's byte 20; CDBTOCREAD of the track after the last answers the first track's start, track 0, carry
+clear (Ecco the Dolphin). A read (ROMREAD*, CDCSTART) turns the decoder's interrupt and
 level 5 on, as Sega's BIOS does; CDCREAD passes over a sector read and not acknowledged; DRVINIT reads the table of contents
 again with the disc in (CDBSTAT shows 2xxxh meanwhile, CDBCHK the request taken). The boot ROM's routines that games' IPs call
 by address run BeamRacer's code, each written from what Sega's BIOS was seen to do on a game's own call: 298h (both pads into
-FFFE20h-FFFE23h), 2ACh / 2B0h (the VDP registers from a table, with the copy at FFFDB4h), 2D8h / 2DCh (display on / off),
+FFFE20h-FFFE23h), 2A0h / 2A8h / 2B8h (VRAM and scroll clears), 2ACh / 2B0h (the VDP registers from a table or list, with the
+copy at FFFDB4h), 2BCh (a VRAM fill), 2C4h / 2CCh (name table blocks), 2D0h / 2D4h (68000-to-VRAM DMA), 2D8h / 2DCh (display
+on / off), 2E4h / 2E8h (the palette buffer and its upload), 378h,
 308h (wait for line 224), 340h, 344h (the command and status words traded with the sub CPU, its level 2), 350h / 358h / 35Ch
 (D0 and D1 to command words), 360h (the sub CPU's level 2) and 368h; an entry not yet known (280h-3FFh) returns at once. The
-jump table's FFFDAEh, the main CPU's backup RAM call, answers "no RAM" (docs/cleanroom/SEGACD.md, "Boot ROM routines";
-unverified). A disc whose IP holds the US security block (its CRC32) boots as a US console whatever its header's region
+jump table's FFFDAEh is the RAM cartridge's backup RAM call (Sega's BIOS answered a 64 KB cartridge with D0 = 10h) and
+answers "no cartridge" without one (docs/cleanroom/SEGACD.md, "Boot ROM routines"). A disc whose IP holds the US security block (its CRC32) boots as a US console whatever its header's region
 (Snatcher's names only Japan). The original BIOS (one 128 KB file per region, `McdBios`, `McdBiosFile`) is optional and runs as a
 black box, its identity in states (`Md.BiosId`). Under it a backup RAM with no file in it (all zero, or BeamRacer's layout
 with no file) is given the empty layout Sega's BIOS formats (its own FORMAT writes the same), so games find it initialized;
@@ -544,11 +554,11 @@ and the first 128 KB of Word RAM (rcheevos' regions; the byte order of the last 
 **Not emulated.** Mode 1 (a cartridge using the CD hardware), the CD 32X combination, CD+G subcode, the CD player and backup
 RAM manager screens of the original BIOS, zipped images and parent CHDs. **Commercial discs** (the 62 in the user's
 collection, 60 s each, 2026-12-28): with Sega's BIOS the automatic check accepts 50 and 12 end blank
-(`docs/site/data/compat/segacd-bios.json`); with the built-in BIOS it accepts 35 (14 on 2026-12-23), 10 end frozen and 17 end
+(`docs/site/data/compat/segacd-bios.json`); with the built-in BIOS it accepts 44 (35 before branch md-fixes-2, 14 on 2026-12-23), 5 end frozen and 13 end
 blank (`docs/site/data/compat/segacd.json`); see the known issues. `NesTest scdprobe` shows where a disc stops (both CPUs, the
 drive, the registers each side touches, `--calls` for the BIOS calls and the register answers of _BURAM, CDBCHK, CDBTOCREAD and CDCSTAT, `--watch` for program RAM,
 `--romdiff` for what a boot ROM routine changes on a game's own call, `--dmastat` for each frame's DMA from the 68000's bus,
-`--every` for a status line every n frames, `--snap` to save the BIOS's status area to a file for comparing two runs); `NesTest scdref --cdd`
+`--every` for a status line every n frames, `--script` for the compat sweep's input, `--snap` to save the BIOS's status area to a file for comparing two runs); `NesTest scdref --cdd`
 puts the drive's command and status nibbles next to the reference core's.
 
 ## Improvements on the original hardware
