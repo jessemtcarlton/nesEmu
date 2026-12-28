@@ -880,6 +880,16 @@ public sealed partial class MegaCd
     void TocRead(CdImage? disc, int number)
     {
         var t = disc?.Track(number);
+        if (t == null && disc != null)
+        {
+            // a track past the last: Sega's BIOS answered Ecco the Dolphin's track 17 (of 16) with 00:02:00, track 0, d1's low
+            // byte 0 and carry clear, and Ecco ends its walk through the tracks on it. Taken as the first track's start with
+            // track 0 (unverified for other numbers and discs)
+            var (m0, s0, f0) = Msf.FromLba(disc.Tracks[0].Start);
+            SetD(0, (uint)(Msf.ToBcd(m0) << 24 | Msf.ToBcd(s0) << 16 | Msf.ToBcd(f0) << 8));
+            SetD(1, D(1) & 0xFFFFFF00);
+            return;
+        }
         if (t == null) { SetD(0, 0xFF); SetD(1, D(1) & 0xFFFFFF00); Carry(true); return; }
         var (m, s, f) = Msf.FromLba(t.Start);
         SetD(0, (uint)(Msf.ToBcd(m) << 24 | Msf.ToBcd(s) << 16 | Msf.ToBcd(f) << 8 | Msf.ToBcd(t.Number)));

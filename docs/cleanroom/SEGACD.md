@@ -346,9 +346,13 @@ The discs of the user's collection (read-only, never copied) were looked at as d
 - **CDBSTAT's lead-out field** (fixed 2026-12-28): the status table's bytes 20-23 held FFFFFFFFh. Ecco the Dolphin's sub
   CPU program RAM 5E80h-5E9Fh, saved to a file at its first CDBTOCREAD of track 2 under each BIOS and compared offset by
   offset (no bytes printed), differed there: Sega's BIOS holds the lead-out's time, BCD minutes, seconds and frames and a
-  zero (the built-in BIOS's lead-out time, written the same way, now compares equal). Ecco still stops under the built-in
-  BIOS: it calls CDBTOCREAD for track 2, 3 and on past the disc's last track for ever, where under Sega's BIOS it calls it
-  once for track 2 (the same answer, 05:41:72) and goes on; what it compares the answers with is not found.
+  zero (the built-in BIOS's lead-out time, written the same way, now compares equal).
+- **CDBTOCREAD past the last track** (fixed 2026-12-28): Ecco the Dolphin walks the tracks with CDBTOCREAD from track 2 up.
+  Under Sega's BIOS (`scdprobe --calls`, the answers in registers) tracks 2-16 gave the same answers as the built-in BIOS's,
+  and track 17 of its 16 gave d0 = 00020000h (00:02:00, track 0), d1's low byte 0 and carry clear; the game stopped there.
+  The built-in BIOS answered FFh with carry set, and the game walked on through track numbers for ever. A track past the last
+  now gets the first track's start with track 0 and carry clear (unverified for other track numbers, for track 0 and on other
+  discs). Sega's BIOS also leaves A0 pointing into its own work area after the call; the built-in BIOS leaves A0 as it was.
 - **CDBSTAT takes time** (2026-12-28, an assumption fitted to one game; unverified how long each call takes on hardware):
   The Terminator starts a read (ROMREADN) and polls CDBSTAT a fixed number of times for bios_status 0101h (reading), starting
   the read again when they run out. Under Sega's BIOS it polled about 157 times a frame and saw 0101h after about 11 frames

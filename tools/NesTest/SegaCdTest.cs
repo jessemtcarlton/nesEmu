@@ -517,7 +517,8 @@ static class SegaCdTest
     /// docs/cleanroom/SEGACD.md "Backup RAM"): BRMINIT d0 = 2 (8 KB), d1 = 12 and SEGA_CD_ROM at a1; BRMSTAT 125 free blocks on an
     /// empty RAM; BRMSERCH of a missing file d0 = d1 = 0 with carry. BeamRacer's layout: a directory that takes one more block
     /// from the data for the ninth file and gives it back when the file goes, and a RAM in the first layout (BRAM01) converted
-    /// with its file kept.</summary>
+    /// with its file kept. Also two _CDBIOS answers matched to Sega's: CDBSTAT's lead-out time and CDBTOCREAD past the last
+    /// track.</summary>
     static int BuiltInBackupRam(string dir, bool verbose)
     {
         int failed = 0;
@@ -596,6 +597,21 @@ static class SegaCdTest
         uint table = cpu2.A[0], leadOut = (uint)(prg[table + 20] << 24 | prg[table + 21] << 16 | prg[table + 22] << 8 | prg[table + 23]);
         Check(cpu2.PC == 0x7FE00 && leadOut == (uint)(Msf.ToBcd(lm) << 24 | Msf.ToBcd(ls) << 16 | Msf.ToBcd(lf) << 8),
             $"CDBSTAT: the lead-out's time in BCD at the table's byte 20 ({leadOut:X8})");
+        // CDBSTAT's time: about 1050 sub-CPU clocks, the rate The Terminator polls it at under Sega's BIOS (157 calls a frame
+        // with its loop); the CPU stepped by hand from the call to its return
+        cpu2.D[0] = 0x81; cpu2.A[7] = 0x7FF00; cpu2.SetSR(0x2700); cpu2.PC = 0x5F22; cpu2.Refill(); cpu2.Stopped = false;
+        long clocks = 0;
+        for (int n = 0; n < 50 && cpu2.PC != 0x7FE00; n++) clocks += cpu2.Step();
+        Check(cpu2.PC == 0x7FE00 && clocks is >= 1000 and <= 1200, $"CDBSTAT takes about 1050 sub-CPU clocks ({clocks})");
+        // CDBTOCREAD (83h) of the track after the last: the first track's start, track 0, carry clear, as Sega's BIOS answered
+        // Ecco the Dolphin's track 17 of 16 (the game stops its walk through the tracks on it)
+        cpu2.D[0] = 0x83; cpu2.D[1] = (uint)(disc.Tracks[^1].Number + 1); cpu2.A[7] = 0x7FF00;
+        cpu2.SetSR(0x2700); cpu2.PC = 0x5F22; cpu2.Refill(); cpu2.Stopped = false;
+        for (int f = 0; f < 5 && cpu2.PC != 0x7FE00; f++) md.RunFrame();
+        var (fm, fs, ff) = Msf.FromLba(disc.Tracks[0].Start);
+        uint first = (uint)(Msf.ToBcd(fm) << 24 | Msf.ToBcd(fs) << 16 | Msf.ToBcd(ff) << 8);
+        Check(cpu2.PC == 0x7FE00 && cpu2.D[0] == first && (cpu2.D[1] & 0xFF) == 0 && (cpu2.SR & 1) == 0,
+            $"CDBTOCREAD past the last track: the first track's start, track 0, carry clear (d0 {cpu2.D[0]:X8}, carry {cpu2.SR & 1})");
         md.CloseDiscs();
         return failed;
     }

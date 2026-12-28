@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using MdCore;
 
 /// <summary>
 /// mdprobe &lt;rom|zip&gt; [--frames n] [--press frame:hex ...] [--idle] [--pc lo[-hi]] [--watch addr] [--vdpregs] [--ctl] [--trail]
