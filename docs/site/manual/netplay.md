@@ -6,8 +6,31 @@ Play with 2 to 5 players (5 only on the PC Engine, with its multitap) over a net
 without waiting, predicts the other players' input, and corrects itself when the real input arrives. Desktop and Android
 play together.
 
-Systems: NES / Famicom, Game Boy, Game Boy Color, Super NES, Game Boy Advance, SG-1000, Master System, Game Gear, Mega
-Drive / Genesis, 32X, Sega CD / Mega-CD, PC Engine / TurboGrafx-16, SuperGrafx, and plugin platforms that declare netplay support.
+Systems: every system BeamRacer runs, except PC Engine CD-ROM² discs (not offered over netplay yet) and the music player:
+
+| Systems | Notes |
+|---|---|
+| NES / Famicom | |
+| Game Boy, Game Boy Color | both players run the host's model (a Color peer is refused by a Game Boy host) |
+| Super NES | a game with MSU-1 files is refused as host; a joiner plays without them |
+| Game Boy Advance | both sides need the same BIOS (the built-in one unless both chose their own) |
+| SG-1000, Master System, Game Gear | |
+| Mega Drive / Genesis, 32X | |
+| Sega CD / Mega-CD | the disc is never sent (below) |
+| PC Engine / TurboGrafx-16, SuperGrafx | up to 5 players with the multitap |
+| Virtual Boy | the display mode (anaglyph, side by side...) is each player's own |
+| Pokémon Mini | the host's BIOS is used when this side has it |
+| Game & Watch | |
+| MSX, MSX2 | the host's machine; region and FM unit come with the host's state |
+| Commodore 64, VIC-20 | a disk set travels as its first disk |
+| Atari 8-bit | a disk set travels as its first disk |
+| FM Towns | nothing is sent: both sides open the same CD or floppy image |
+| Plugin platforms (built in: Atari 2600, 5200, 7800, Lynx, Jaguar) | those whose plugin declares netplay support (`PlatformInfo.Netplay`, on unless the plugin turns it off) |
+
+Every system above passes a rollback session on a simulated network with lag and lost packets in `NesTest coretest` (the
+PC Engine with 5 players; the FM Towns only with the user's ROMs, FMTOWNS_ROMS), except two: the Sega CD, where only finding
+the joiner's disc is checked (`NesTest segacdtest`), and the Jaguar, where netplay is untested (unverified). Play between two
+apps over a real network is unverified for the systems from the Virtual Boy down.
 
 A Sega CD disc is never sent: every player needs their own copy, found by the disc's identity (its table of contents and
 first sectors) among the recent files and the library (desktop). An Android player can host a Sega CD game but cannot join
