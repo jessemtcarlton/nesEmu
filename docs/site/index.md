@@ -27,7 +27,7 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 6 partial, 2 in progress, 1 queued |
 | Core and CPU projects | 19 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 312,364 in 1,684 files |
+| Source lines (non-blank C# and assembly) | 312,392 in 1,684 files |
 | Test commands | 164 `NesTest` commands (`tools/NesTest/Program.cs`) |
 | Games checked by sweeps | 11,496 titles in 34 sets, 10,749 ok (93.5%) |
 
@@ -40,7 +40,7 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 | [NES / Famicom](#nes--famicom) | done | NES / Famicom (No-Intro, headered): 1379 of 1392 ok, 6 flagged, 2026-12-22 | 20 match, 0 close of 20 | None for cartridges; FDS built-in, original optional | 13,714 | 10 | [core](cores/nes.md), [compat](compat/nes.md) |
 | [Game Boy / Game Boy Color](#game-boy--game-boy-color) | done | Game Boy (No-Intro): 1047 of 1051 ok, 1 flagged, 2026-12-19<br>Game Boy Color (No-Intro): 916 of 928 ok, 4 flagged, 2026-12-19 | gb: 14 match, 5 close of 20; gbc: 0 match, 6 close of 20 | Built-in; original optional | 5,123 | 9 | [core](cores/gb.md), [compat](compat/gb.md) |
 | [Super NES / Super Famicom](#super-nes--super-famicom) | done | Super NES / Super Famicom (No-Intro): 1574 of 1746 ok, 153 flagged, 2026-12-27<br>Satellaview (branch nintendo-odd, not merged): 177 of 212 ok, 5 flagged, 2026-12-20<br>Super NES / Super Famicom, Super FX games: 9 of 9 ok, 2026-12-27<br>Super NES / Super Famicom, SA-1 games: 33 of 34 ok, 1 flagged, 2026-12-27 | 7 match, 10 close of 20 | Built-in; none needed | 9,714 | 28 | [core](cores/snes.md), [compat](compat/snes.md) |
-| [Game Boy Advance](#game-boy-advance) | done | Game Boy Advance: 1518 of 1543 ok, 2026-12-27 | 10 match, 8 close of 20 | Built-in; original optional | 5,486 | 14 | [core](cores/gba.md), [compat](compat/gba.md) |
+| [Game Boy Advance](#game-boy-advance) | done | Game Boy Advance: 1518 of 1543 ok, 2026-12-27 | 10 match, 8 close of 20 | Built-in; original optional | 5,488 | 14 | [core](cores/gba.md), [compat](compat/gba.md) |
 | [SG-1000 / Master System / Game Gear](#sg-1000--master-system--game-gear) | done | SG-1000: 73 of 73 ok, 2026-12-27<br>Master System / Mark III (No-Intro): 347 of 348 ok, 2026-12-22<br>Game Gear (No-Intro): 353 of 354 ok, 2026-12-22 | sg1000: 3 match, 17 close of 20; sms: 18 match, 2 close of 20; gg: 20 match, 0 close of 20 | None needed | 3,643 | 10 | [core](cores/sega8.md), [compat](compat/sega8.md) |
 | [Mega Drive / Genesis / 32X / Sega CD](#mega-drive--genesis--32x--sega-cd) | done | Mega Drive / Genesis (No-Intro): 921 of 932 ok, 8 flagged, 2026-12-22<br>32X: 34 of 34 ok, 2026-12-27<br>Sega CD / Mega-CD: 14 of 62 ok, 48 flagged, 2026-12-23<br>Sega CD / Mega-CD (the user's BIOS files: bios_CD_U/E/J.bin): 51 of 62 ok, 11 flagged, 2026-12-23 | md: 14 match, 6 close of 20; 32x: 0 match, 9 close of 20; segacd: 0 match, 0 close of 6 | None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional | 12,911 | 14 | [core](cores/md.md), [compat](compat/md.md) |
 | [Virtual Boy](#virtual-boy) | done | Virtual Boy (branch nintendo-odd, not merged): 22 of 22 ok, 2026-12-20 | 4 match, 16 close of 20 | - | - | 0 | [core](cores/vb.md), [compat](compat/vb.md) |
@@ -405,7 +405,7 @@ As stated in the repository (the source column says where); `docsite` does not r
 | Game Boy Advance | disasmtest: the shared disassemblers' instruction lengths against the data sheets' tables, chosen instructions, assembler round trips | `NesTest disasmtest` | disasmtest: all passed | tools/NesTest/DisasmTest.cs, run on branch debug-viewers-2, 2026-12-27 |
 | Game Boy Advance | SingleStepTests ARM7TDMI (about 2.25 million cases) | `NesTest gbatest --part cpu` | 14288 differ, all in the multiply carry flag | docs/cleanroom/GBACORE.md |
 | Game Boy Advance | jsmolka (13), FuzzARM (5), ARMWrestler, BIOS A/B, hardware rules, saves, states | `NesTest gbatest [--bios <file>]` | 0 failed, with the built-in BIOS and with the original (jsmolka, FuzzARM, ARMWrestler and the hardware rules on both) | gbatest run on branch gba-fixes, 2026-12-27 |
-| Game Boy Advance | Hardware rules games showed (11 checks) | `NesTest gbatest --part hw [--bios <file>]` | all pass on the built-in BIOS and on the original: IRQ synchronizer delay, IntrWait r11/r12, stack frame and stack pointer, decompressor refusals, DS expansion cartridge refused | tools/NesTest/GbaTest.Hw.cs |
+| Game Boy Advance | Hardware rules games showed (12 checks) | `NesTest gbatest --part hw [--bios <file>]` | all pass on the built-in BIOS and on the original: IRQ synchronizer delay and its count (3 cycles, the TRM's Tsyncmin; unverified on a console), IntrWait r11/r12, stack frame and stack pointer, decompressor refusals, DS expansion cartridge refused | tools/NesTest/GbaTest.Hw.cs |
 | Game Boy Advance | Library sweep (No-Intro Game Boy Advance set, 1543 games, 30 s each, scripted Start / A) | `NesTest gbatest --part library --dir <set folder> --sample 100000 --jobs 2 --json docs/site/data/compat/gba.json` | 1518 boot, 24 black, 1 unsupported (the DS expansion cartridge) at 30 s; only Hello Kitty Collection - Miracle Fashion Maker stays black at both 40 s and 60 s (the rest were caught in a fade or a load) | gbatest run on branch gba-fixes, 2026-12-27 |
 | SG-1000 / Master System / Game Gear | inspecttest: the viewer interfaces (memory spaces, reads leave state and picture unchanged, recorded image hashes, 120 frames viewed against a twin run, bad indexes refused, mute rules) | `NesTest inspecttest` | inspecttest: all checks passed (413 checks over every system with test ROMs and the ROM sets present) | tools/NesTest/InspectTest.Systems.cs, InspectTest.Others.cs, run on branch debug-viewers-2, 2026-12-27 |
 | SG-1000 / Master System / Game Gear | disasmtest: the shared disassemblers' instruction lengths against the data sheets' tables, chosen instructions, assembler round trips | `NesTest disasmtest` | disasmtest: all passed | tools/NesTest/DisasmTest.cs, run on branch debug-viewers-2, 2026-12-27 |
@@ -483,7 +483,7 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/CommodoreCore` | 50 | 9,635 |
 | `src/FmTownsCore` | 16 | 3,442 |
 | `src/GbCore` | 44 | 5,123 |
-| `src/GbaCore` | 29 | 5,486 |
+| `src/GbaCore` | 29 | 5,488 |
 | `src/GwCore` | 12 | 1,304 |
 | `src/M68kCore` | 8 | 1,710 |
 | `src/MdCore` | 40 | 7,870 |
@@ -505,8 +505,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `tools/Feasibility` | 3 | 470 |
 | `tools/FeasibilityAndroid` | 1 | 61 |
 | `tools/FeasibilityKernels` | 30 | 5,005 |
-| `tools/NesTest` | 286 | 82,623 |
-| total | 1,684 | 312,364 |
+| `tools/NesTest` | 286 | 82,649 |
+| total | 1,684 | 312,392 |
 
 ## Compatibility statuses
 
