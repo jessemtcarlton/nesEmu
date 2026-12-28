@@ -83,7 +83,7 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **Interrupt latency.** An IRQ is taken from 3 cycles after its request, standing for the CPU's interrupt synchronizer: the minimum the ARM7TDMI Technical Reference Manual gives (Tsyncmin; Tsyncmax is 4). Not measured on a console (unverified); the games that need a delay accept 1 to 12 cycles. (`src/GbaCore/Gba.cs`)
 - **Approximate prefetch buffer.** The cartridge prefetch is approximate; CPU/PPU VRAM contention is not modelled. (`src/GbaCore/Gba.Bus.cs`)
 - **DMA not interleaved.** A DMA runs to completion between instructions. (`docs/cleanroom/GBACORE.md`)
-- **PPU corners.** Vertical mosaic on affine backgrounds, green swap and tiles past background VRAM are not modelled. (`src/GbaCore/GbaPpu.Render.cs`)
+- **PPU corners.** Tiles past background VRAM are transparent; vertical mosaic on affine and bitmap backgrounds steps the reference point back to the block's first line, so a reference point rewritten inside a block is not undone. (`src/GbaCore/GbaPpu.Render.cs`)
 - **Sound bias rates.** Only the 32768 Hz SOUNDBIAS rate is modelled. (`src/GbaCore/GbaApu.cs`)
 - **Stop mode.** Treated as halt. (`src/GbaCore/Gba.Io.cs`)
 - **Link port.** Transfers complete at once with no partner. (`src/GbaCore/Gba.Io.cs`)
@@ -92,8 +92,9 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **Cartridge sensors.** Solar, tilt, gyro and rumble are missing; e-Reader and the Daigassou! Band-Brothers DS expansion cartridge are refused; Game Boy Player detection and Play-Yan are not emulated. (`src/GbaCore/GbaCartridge.cs`)
 - **Save writes are instant.** Flash and EEPROM writes finish at once. (`src/GbaCore/GbaSave.cs`)
 - **Hello Kitty Collection - Miracle Fashion Maker stays black.** Its heap allocator merges free blocks without checking for the end of the list, so it reads block 0 from the BIOS region (the BIOS latch, E55EC002h) and follows that pointer; the loop ends only when a read from E55EC01Eh (or further on) returns 0, which open bus never does. Decoding only address bits 24-27 runs the game (palette RAM, still 0) but breaks Duel Masters (Japan) and The Powerpuff Girls - Mojo Jojo A-Go-Go, and reading 0 resets The Powerpuff Girls, so addresses from 10000000h up still read open bus. Which the console does is not known (unverified; see the errata). (`docs/site/cores/gba.md`)
+- **Konchuu Monster games stop after the title.** Battle Master and Battle Stadium stay on a frame with an empty black window and an empty text box after the title (90 s with the sweep's buttons, also on the console's BIOS), in a loop with only the game pak and DMA 0 interrupts enabled and the serial port in multiplayer mode. The sweep flags them layer-missing: BG0. The cause is not known (unverified). (`docs/site/layercheck.md`)
 - **Madden NFL 06 and 07 show vertical stripes.** The coin-toss screen after the field scene comes up as vertical bars with only the cursor drawn properly; the sweep counts them as booting because the picture is not flat. The game writes the identity rotation for the mode 3 picture at line 111 of a frame in which its H-blank DMA (restarted at the V-blank before) is still running, so the table rows and then the zero bytes past the table's end (read at line 159) overwrite it, leaving BG2PD = 0. With BG2PD = 100h and BG2Y = 0 the picture is right. Why the console keeps the identity (the DMA stopped earlier, or that stretch running at least 60000 cycles longer) is not known (unverified). (`docs/site/cores/gba.md`)
-- **Sweep, Game Boy Advance.** 24 fail, 1 unsupported, 0 flagged of 1543 (2026-12-27): [list](compat/gba.md).
+- **Sweep, Game Boy Advance.** 1 fail, 1 unsupported, 2 flagged of 1543 (2026-12-28): [list](compat/gba.md).
 
 ## SG-1000 / Master System / Game Gear
 

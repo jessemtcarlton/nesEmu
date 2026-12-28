@@ -169,7 +169,7 @@ times are in cycles for a 16-bit (32-bit) access.
 | Address | Register | Status | Notes |
 |---|---|---|---|
 | 4000000h | DISPCNT | implemented | mode, frame select, OBJ mapping, forced blank, layer and window enables |
-| 4000002h | Green swap | partial | stored and readable, ignored when drawing |
+| 4000002h | Green swap | done | the green of each pixel pair of the final picture exchanged (GBATEK); `gbatest --part hw` |
 | 4000004h | DISPSTAT | implemented | V-blank / H-blank / VCOUNT match flags, IRQ enables, LYC |
 | 4000006h | VCOUNT | implemented | |
 | 4000008h-0Eh | BG0-3CNT | implemented | priority, char/screen base, mosaic, 256-colour, size, wrap |
@@ -177,7 +177,7 @@ times are in cycles for a 16-bit (32-bit) access.
 | 4000020h-3Eh | BG2/3 PA-PD, X/Y | implemented | 28-bit signed reference points, internal copies step per line |
 | 4000040h-46h | WIN0/1 H/V | implemented | |
 | 4000048h/4Ah | WININ/WINOUT | implemented | |
-| 400004Ch | MOSAIC | partial | vertical mosaic is not applied to affine BGs |
+| 400004Ch | MOSAIC | done | vertical mosaic on affine and bitmap BGs steps the reference point back to the block's first line (a reference point rewritten inside a block is not undone); `gbatest --part hw` |
 | 4000050h-54h | BLDCNT/BLDALPHA/BLDY | implemented | |
 
 ## Audio
@@ -314,9 +314,9 @@ All of these live in `tools/NesTest`. The ROMs are fetched by `scripts/fetch-gba
 | `NesTest gbatest` (or `--part cpu`) | SingleStepTests ARM7TDMI. Each test compares registers and every bus transaction with its cycle. Reports `passed/total` and the known multiply-C divergences |
 | `NesTest gbatest --part roms` | jsmolka gba-tests (`arm`, `thumb`, `memory`, `bios`, `unsafe`, `nes`, `save/none`, `save/sram`, `save/flash64`, `save/flash128`, `ppu/hello`, `ppu/shades`, `ppu/stripes`), FuzzARM (5 ROMs, by picture hash) and ARMWrestler (5 pages, by hash). With `--bios <file>` it also runs on the original BIOS |
 | `NesTest gbatest --part bios [--bios <file>]` | Built-in BIOS functions through real SWIs. With a user BIOS, an A/B comparison of results, registers left behind, interrupt servicing and cycle counts |
-| `NesTest gbatest --part hw [--bios <file>]` | Rules games showed, with small programs: the IRQ synchronizer delay (a VCOUNT poll past a long V-blank handler, and the count: 3 cycles of 1-cycle instructions after a timer request), IntrWait's r11/r12 and stack frame, the decompressors' refused sources and the DS expansion cartridge. With a user BIOS the same checks also run on it |
+| `NesTest gbatest --part hw [--bios <file>]` | Rules games showed, with small programs: the IRQ synchronizer delay (a VCOUNT poll past a long V-blank handler, and the count: 3 cycles of 1-cycle instructions after a timer request), IntrWait's r11/r12 and stack frame, the decompressors' refused sources, the green swap bit, vertical mosaic on a bitmap background and the DS expansion cartridge. With a user BIOS the same checks also run on it |
 | `NesTest gbatest --part save` / `--part state` | Save-type detection and `.sav` round trips; save states and determinism |
-| `NesTest gbatest --part library --dir <zips> [--dat] [--sample 300] [--seconds 30] [--out] [--json] [--jobs N] [--list <file>]` | Library smoke test, not run by default. Sorts games into boots / static (the picture never changed: often a hang) / blank / black / crash / unsupported; `--list` runs only the zips named in a file |
+| `NesTest gbatest --part library --dir <zips> [--dat] [--sample 300] [--seconds 30] [--out] [--json] [--jobs N] [--list <file>] [--film N]` | Library smoke test, not run by default. Sorts games into boots / static (the picture never changed: often a hang) / blank / black / crash / unsupported. A game whose last picture is black or one colour after it showed pictures (a fade or a load caught at the end) runs on with the same buttons for up to a third of the time again and boots if a picture comes up (the reason gives the frames it took). `--list` runs only the zips named in a file; `--film N` (with `--out`) writes the picture every N frames and a contact sheet per game |
 | `NesTest coretest` | The GBA through `IConsoleCore` (`CoreTest.Gba.cs`): determinism, rewind, run-ahead, rollback netplay, movies, RAM search and the achievements map. `CoreTest.Bios.cs` checks that the BIOS id travels with states, movies and netplay |
 
 **Stated results.** GBACORE.md says that 14288 of about 2.25 million single-step tests differ, and only in the multiply C flag.
@@ -347,6 +347,10 @@ Open:
   60000 cycles longer. Tried and not the answer: no H-blank DMA on line 159 (dark screen), H-blank DMA in V-blank lines too
   (breaks the field), one extra cycle on each VRAM access while a line is drawn (not enough). Open (unverified). Source:
   compat/gba.json.
+- **Konchuu Monster - Battle Master and Battle Stadium** stop after the title on a frame with an empty black window and an
+  empty text box (90 s with the sweep's buttons, the same on the console's BIOS). The game loops with only the game pak and
+  DMA 0 interrupts enabled and the serial port in multiplayer mode; the sweep flags them "layer-missing: BG0" (BG0 names one
+  blank tile). The cause is not known (unverified). Source: compat/gba.json, [layer check](../layercheck.md).
 - **Hello Kitty Collection - Miracle Fashion Maker** stays black. Its heap allocator (one "FREE" block of 30000h bytes at
   02000010h) merges free blocks without checking for the end of the list: with the last block free it reads the "used"
   word and the "next" pointer of block 0, which come from the BIOS region (the BIOS latch, E55EC002h after an IRQ), and
@@ -358,8 +362,8 @@ Open:
   (unverified).
 
 Rendering gaps:
-- **Vertical mosaic** is not applied to affine BGs. Source: `GbaPpu.Render.cs`.
-- **Green swap** is ignored. Source: `GbaPpu.Render.cs`.
+- **Vertical mosaic on affine and bitmap BGs** shows each block's first line by stepping the reference point back by PB / PD;
+  a reference point rewritten inside a block is not undone. Source: `GbaPpu.Render.cs` `AffineRef`.
 - **Tiles past the end of BG VRAM** are transparent; the console shows map data there. Source: `GbaPpu.Render.cs`.
 
 Not emulated:

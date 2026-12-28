@@ -7,11 +7,15 @@ using GbaCore;
 /// seconds of emulated time with Start / A pressed now and then, sorted into boots / blank (one flat colour) / black / crash
 /// (an exception, or the CPU stuck at an exception vector) / static (a picture that never changed in the run: often a hang) /
 /// unsupported (the core refuses the cartridge). Titles come from a No-Intro DAT when given. Screenshots of the last frame go
-/// to --out. --jobs runs games in parallel (capped by the NesTest limits).
+/// to --out; with --film N also the picture every N frames (in a folder per game, with a contact sheet). --jobs runs games in
+/// parallel (capped by the NesTest limits).
+/// A game whose last picture is black or one colour after it showed pictures (a fade or a load caught at the end) runs on with
+/// the same buttons for up to a third of the time again: if a picture (more than one colour) comes up it boots, noted "black or
+/// one colour at 30 s, a picture N frames later" (the picture saved is that one); a game still flat then stays black or blank.
 /// </summary>
 static partial class GbaTest
 {
-    static int RunLibrary(string dir, string? dat, int sample, int seconds, string? outDir, byte[]? bios, string? json, int jobs = 1, string? list = null)
+    static int RunLibrary(string dir, string? dat, int sample, int seconds, string? outDir, byte[]? bios, string? json, int jobs = 1, string? list = null, int film = 0)
     {
         var names = new Dictionary<uint, string>();
         if (dat != null && File.Exists(dat))
@@ -70,24 +74,40 @@ static partial class GbaTest
                 var distinct = new HashSet<uint>();
                 layers = LayerCheck.For(g);
                 if (layers != null) layers.Title = title;
+                string? filmDir = film > 0 && outDir != null ? Path.Combine(outDir, Safe(title)) : null;
+                if (filmDir != null) Directory.CreateDirectory(filmDir);
                 for (int f = 0; f < frames; f++)
                 {
-                    int t = f % 120;
-                    g.Buttons = (ushort)(t < 6 && f > 90 ? ((f / 120) % 2 == 0 ? 8 : 1) : 0);
+                    g.Buttons = SweepButtons(f);
                     layers?.Before();
                     g.RunFrame();
                     layers?.After();
                     if (f % 30 == 0) distinct.Add(FrameHash(g.FrameBuffer));
+                    if (filmDir != null && (f + 1) % film == 0) SavePng(Path.Combine(filmDir, $"{f + 1:D6}.png"), g.FrameBuffer);
                 }
                 Interlocked.Add(ref emulated, frames);
+                static bool Black(uint[] px) => px.All(p => (p & 0xFFFFFF) < 0x101010);
+                static bool Flat(uint[] px) => px.All(p => p == px[0]) || Black(px);
+                // black or one colour at the end of a run that showed pictures: a fade or a load, or a game that went dark for good
+                int later = 0;
+                if (Flat(g.FrameBuffer) && distinct.Count >= 2)
+                    for (int f = frames, end = frames + frames / 3; f < end; f++)
+                    {
+                        g.Buttons = SweepButtons(f);
+                        g.RunFrame();
+                        Interlocked.Increment(ref emulated);
+                        if (!Flat(g.FrameBuffer)) { later = f + 1 - frames; break; }
+                    }
+                if (filmDir != null) PceTest.Sheet(filmDir, Path.Combine(outDir!, Safe(title) + "-sheet"));
                 uint pc = g.Cpu.NextPc;
                 // a game that crashed into an exception vector without a handler loops near 0x00-0x1C in the BIOS
                 vectorStuck = pc < 0x20 && g.Cpu.Mode is Arm7.ModeUnd or Arm7.ModeAbt;
                 var fb = g.FrameBuffer;
                 bool flat = fb.All(p => p == fb[0]);
-                bool black = fb.All(p => (p & 0xFFFFFF) < 0x101010);
+                bool black = Black(fb);
                 cat = vectorStuck ? "crash" : black ? "black" : flat ? "blank" : distinct.Count < 2 ? "static" : "boots";
                 if (cat != "boots") note += $" (pc {pc:X8}, {distinct.Count} different pictures)";
+                else if (later > 0) note += $" (black or one colour at {seconds} s, a picture {later} frames later)";
                 if (layers != null && layers.Flags() is { Count: > 0 } flags)
                 {
                     if (cat == "boots") cat = LayerCheck.Kind(flags)!;
@@ -125,6 +145,9 @@ static partial class GbaTest
         }
         return 0;
     }
+
+    /// <summary>The sweep's buttons: Start, then A, every two seconds after frame 90 (held for 6 frames).</summary>
+    static ushort SweepButtons(int f) => (ushort)(f % 120 < 6 && f > 90 ? ((f / 120) % 2 == 0 ? 8 : 1) : 0);
 
     static void Add(SortedDictionary<string, List<string>> c, string k, string v)
     {
