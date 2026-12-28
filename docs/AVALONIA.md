@@ -44,7 +44,8 @@ BeamRacer.exe (src/NesEmu, Windows)           BeamRacer.Avalonia (src/BeamRacer.
 | `OpenAudio` (`IHostAudio`) | `AudioOutput` (WASAPI, waveOut) | `Platform/SdlAudio.cs` (an SDL 3 audio stream, float stereo, 50 ms target) |
 | `CreateCamera` (`IHostCamera`, Pocket Camera) | Media Foundation (`MfCamera`) | `NoCamera` (no picture) |
 | `CreateVideoWriter` (MP4 recording) | Media Foundation (`MfVideoWriter`) | Windows: the same `MfVideoWriter` (moved to `src/BeamRacer.Host/Video`); Linux and macOS: not supported (throws `NotSupportedException`, the menu says why) |
-| `CompositorRefresh` (vsync-locked pacing) | DWM (`DisplayTiming.DwmVBlank`) | none: the host paces by its timer |
+| `CompositorRefresh` (vsync-locked pacing) | DWM (`DisplayTiming.DwmVBlank`) | none (the presenter below waits on the monitor's vblank instead) |
+| `IFramePresenter` (the vsync lock) | the Direct3D 11 swap chain | Windows: `VBlankPresenter` (gdi32 `D3DKMTWaitForVerticalBlankEvent` on the window's monitor, `DisplayTiming` now in the host), only while Sync is "lock to display refresh"; Linux and macOS: none |
 
 The app's own parts:
 
@@ -162,7 +163,7 @@ unverified until someone runs it), **shared** (works through the shared host wit
 | Run-ahead, reduce slowdown, 50 Hz at 60 Hz | shared (settings apply; only "50 Hz at 60 Hz" is in the menu) |
 | Enhancements of the other consoles (sprite limit, overclock, colour correction; docs/site/manual/enhancements.md) | built (Emulation > *system*: enhancements, one submenu per family, shown for its systems; the same `Settings.Enhancements` as the Windows app; the host applies them, `EnhancementGate`) |
 | Layer switches (View > Layers; docs/site/manual/display.md#layers) | built (View > Layers: a check item per layer of the running system, In front, the priority options, Reset all and the running system's sprite limit, which left the Emulation menu; the same `LayerSettings` on the shared host; greyed out with the reason in netplay, movies and hardcore mode) |
-| Vsync-locked pacing | no (timer pacing: no compositor clock) |
+| Vsync-locked pacing | partly: View > Renderer has the four sync choices (`EmulatorHost.SyncChoices`, shared); "lock to display refresh" hands the host `VBlankPresenter` on Windows, so speed and sound lock to the monitor's vblank while the compositor still draws the frame (no per-frame present lock, no VRR). Selftest: the choices, the clock handed over and taken back, no waits without a native window. The lock on a real display is unverified (not run here: no display tests); Linux and macOS have no clock |
 
 ### Everything else
 

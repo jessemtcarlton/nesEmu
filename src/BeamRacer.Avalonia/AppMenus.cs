@@ -144,6 +144,13 @@ static partial class AppMenus
             Description = "The Windows app's filter shaders, run by Skia on the GPU (the CPU filters without one)." });
         renderer.Items.Add(new MenuNode { Text = "_CPU filters", Checked = () => !s.Settings.SkiaShaders, Click = () => c.SetRenderer(false),
             Description = "The CPU filters, scaled by the window." });
+        renderer.Items.Add(MenuNode.Separator());
+        foreach (var (mode, name) in EmulatorHost.SyncChoices)
+        {
+            var m = mode;
+            renderer.Items.Add(new MenuNode { Text = name, Checked = () => host.Sync == m, Click = () => c.SetSync(m),
+                Enabled = () => m != EmulatorHost.SyncMode.Display || VBlankPresenter.Supported, DisabledReason = () => " - no display clock on this system yet" });
+        }
         view.Items.Add(renderer);
         view.Items.Add(new MenuNode { Text = "Show _FPS", Checked = () => s.Settings.ShowFps, Click = c.ToggleFps, Description = "The frames per second in the picture's top-left corner." });
         view.Items.Add(OsdMenu(c));

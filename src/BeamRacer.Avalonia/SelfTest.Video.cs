@@ -1,5 +1,6 @@
 using NesCore;
 using NesCore.Video;
+using NesEmu;
 using NesEmu.Video;
 
 namespace BeamRacer.CrossPlatform;
@@ -100,5 +101,44 @@ static partial class SelfTest
             info == null ? $"video: {name}: cannot read the file back: {error}"
             : $"video: {name}: the file has {info.Width}x{info.Height} H.264 at {info.Fps:0.0000} fps, {(info.HasAudio ? $"AAC {info.AudioRate} Hz" : "no sound")}");
         Check(pictures == frames, $"video: {name}: {pictures} pictures decoded (want {frames})");
+    }
+}
+
+static partial class SelfTest
+{
+    /// <summary>View &gt; Renderer &gt; Sync: the four choices are in the menu; lock to display refresh hands the host the window's
+    /// vblank clock (Windows), which cannot wait without a native window (headless: no handle), so the game keeps running on the
+    /// timer; any other choice takes the clock away. The real lock needs a display and is checked by hand (unverified here).</summary>
+    static void SyncChecks(AppSession session, AppCommands commands, List<MenuNode> menus)
+    {
+        var h = session.Host;
+        var names = EmulatorHost.SyncChoices.Select(x => x.Name).ToHashSet();
+        Check(menus.SelectMany(m => m.All()).Count(n => names.Contains(n.Text)) == 4, "sync: View > Renderer has the four sync choices");
+        var keep = h.Sync;
+        int speed = h.SpeedPercent;
+        h.SpeedPercent = 100; // the lock is only tried at normal speed
+        var window = new MainWindow(session, null);
+        window.Show();
+        try
+        {
+            commands.SetSync(EmulatorHost.SyncMode.Display);
+            window.TestFollowDisplay();
+            var p = window.HostPresenter;
+            Check(VBlankPresenter.Supported ? p is VBlankPresenter : p == null, $"sync: lock to display refresh gives the host the display clock ({p?.GetType().Name ?? "none"})");
+            if (p != null) Check(!p.CanWaitVBlank && !p.WaitForVBlank(0) && !p.WaitForVBlank(100), "sync: without a native window the clock never waits");
+            h.Paused = false;
+            long f0 = Interlocked.Read(ref h.FramesRun);
+            WaitFrames(h, 30);
+            Check(Interlocked.Read(ref h.FramesRun) >= f0 + 30 && !h.PacingLocked, "sync: the game keeps running on the timer");
+            commands.SetSync(EmulatorHost.SyncMode.Auto);
+            window.TestFollowDisplay();
+            Check(window.HostPresenter == null && session.Settings.SyncMode == 0, "sync: automatic takes the display clock away again");
+        }
+        finally
+        {
+            commands.SetSync(keep);
+            h.SpeedPercent = speed;
+            window.Close();
+        }
     }
 }

@@ -170,6 +170,14 @@ sealed partial class AppCommands(AppSession session, IAppUi ui)
         ui.Status($"State slot {session.Slot}" + (Host.HasState(session.Slot) ? "" : " (empty)"));
     }
 
+    /// <summary>View &gt; Renderer &gt; Sync: how frames are paced (lock to the display refresh: the window's vblank clock).</summary>
+    public void SetSync(EmulatorHost.SyncMode mode)
+    {
+        Host.Sync = mode;
+        session.Settings.SyncMode = (int)mode;
+        session.Settings.Save();
+    }
+
     public void TogglePause() { Host.SetPausedSynced(!Host.Paused); ui.Status(Host.Paused ? "Paused" : "Running"); }
     public void Reset() { Host.Reset(); ui.Status("Reset"); }
     public void PowerCycle() { Host.PowerCycle(); ui.Status("Power cycle"); }

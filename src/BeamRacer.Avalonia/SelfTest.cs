@@ -71,6 +71,7 @@ static partial class SelfTest
         host.SpeedPercent = 0; // as fast as it goes
         foreach (var game in new[] { rom }.Concat(also)) RunGame(session, commands, ui, menus, capture, game, outDir);
         if (commands.OpenGame(rom)) VideoChecks(session, commands, ui, menus, outDir); // SelfTest.Video.cs
+        if (commands.OpenGame(rom)) SyncChecks(session, commands, menus); // SelfTest.Video.cs
         if (commands.OpenGame(rom)) MusicChecks(session, commands, rom, outDir); // SelfTest.Music.cs
         Check(_heard > 0, $"sound not silent in {_heard} of {also.Count + 1} games (a silent NES test ROM counts when its APU tone is heard)");
         Console.WriteLine(_fail == 0 ? $"selftest ok: out={Path.GetFullPath(outDir)}" : $"selftest: {_fail} failure(s)");

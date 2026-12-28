@@ -19,6 +19,8 @@ sealed class MainWindow : Window, IAppUi
     readonly AppCommands _commands;
     readonly GameView _view;
     readonly MusicPlayerPanel _music;
+    /// <summary>The display's vblank clock for Sync: lock to display refresh (Windows; Platform/VBlankPresenter.cs).</summary>
+    readonly VBlankPresenter? _vblank = VBlankPresenter.Supported ? new() : null;
 
     /// <summary>The game view (selftest).</summary>
     internal GameView View => _view;
@@ -103,6 +105,8 @@ sealed class MainWindow : Window, IAppUi
         Closing += (_, _) =>
         {
             _timer.Stop();
+            if (session.Host.Presenter == _vblank) session.Host.Presenter = null;
+            _vblank?.Dispose();
             session.Host.SaveExitState(); // the "on close" auto state, as the Windows app writes it at exit
         };
     }
@@ -133,11 +137,27 @@ sealed class MainWindow : Window, IAppUi
         if (now >= _titleAt)
         {
             _titleAt = now + 500;
+            FollowDisplay(host);
             Title = host.IsLoaded
                 ? $"BeamRacer (preview) - {host.RomName} [{ConsoleSystems.Name(host.RunningSystem)}, {host.Fps:0.0} fps{(host.Paused ? ", paused" : "")}]"
                 : "BeamRacer (cross-platform preview)";
         }
     }
+
+    /// <summary>Sync: lock to display refresh hands the host the window's vblank clock; any other choice takes it away again (the
+    /// host then paces by its timer, as before).</summary>
+    void FollowDisplay(EmulatorHost host)
+    {
+        if (_vblank == null) return;
+        bool want = host.Sync == EmulatorHost.SyncMode.Display;
+        if (want) _vblank.Follow(this);
+        IFramePresenter? p = want ? _vblank : null;
+        if (host.Presenter != p) host.Presenter = p;
+    }
+
+    /// <summary>The selftest: the clock the host paces by (null: its timer).</summary>
+    internal IFramePresenter? HostPresenter => _session.Host.Presenter;
+    internal void TestFollowDisplay() => FollowDisplay(_session.Host);
 
     void UpdateRec(EmulatorHost host)
     {

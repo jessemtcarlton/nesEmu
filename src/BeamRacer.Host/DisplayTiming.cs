@@ -61,6 +61,15 @@ static unsafe class DisplayTiming
         try { return GetDisplayConfigBufferSizes(2, out uint np, out _) == 0 ? (int)np : 0; } catch { return 0; }
     }
 
+    /// <summary>The GDI device name ("\\.\DISPLAY1") of the monitor showing hwnd, or null (the cross-platform app's vblank clock
+    /// opens that monitor's adapter, BeamRacer.Avalonia/Platform/VBlankPresenter.cs).</summary>
+    public static string? MonitorDevice(IntPtr hwnd)
+    {
+        if (!OperatingSystem.IsWindows()) return null;
+        var mi = new MonitorInfoEx { Size = Marshal.SizeOf<MonitorInfoEx>() };
+        return GetMonitorInfo(MonitorFromWindow(hwnd, 2 /* nearest */), ref mi) ? mi.Device : null;
+    }
+
     /// <summary>The display path (and its refresh) of the monitor showing hwnd; falls back to the first path.</summary>
     static bool FindPath(IntPtr hwnd, out PathInfo path, out double hz)
     {

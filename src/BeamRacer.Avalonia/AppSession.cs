@@ -71,6 +71,7 @@ sealed class AppSession : IDisposable
         Map = InputMap.FromSettings(s.InputMap);
         h.Input.Resolver = new InputResolver(Map);
         h.SpeedPercent = s.Speed;
+        h.Sync = (EmulatorHost.SyncMode)Math.Clamp(s.SyncMode, 0, 3);
         h.FastForwardPercent = s.FastForwardSpeed;
         h.FrameSkip = s.FrameSkip;
         h.PitchCorrectAudio = s.PitchCorrectAudio;

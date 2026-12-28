@@ -131,10 +131,7 @@ public sealed partial class MainForm
         rend.DropDownItems.Add(_rendD3d);
         rend.DropDownItems.Add(_rendGdi);
         rend.DropDownItems.Add(new ToolStripSeparator());
-        foreach (var (m, name) in new[] { (EmulatorHost.SyncMode.Auto, SyncAutoText),
-                                          (EmulatorHost.SyncMode.Display, "Sync: lock to display refresh (smoothest on a 60 Hz display; speed follows the display, can hitch with window moves)"),
-                                          (EmulatorHost.SyncMode.Timer, "Sync: timer (exact speed, no VRR)"),
-                                          (EmulatorHost.SyncMode.Vrr, "Sync: variable refresh (G-Sync / FreeSync)") })
+        foreach (var (m, name) in EmulatorHost.SyncChoices)
         {
             var mode = m;
             var it = new ToolStripMenuItem(name, null, (_, _) => { Host.Sync = mode; _settings.SyncMode = (int)mode; RefreshDisplayChecks(); });
@@ -163,7 +160,7 @@ public sealed partial class MainForm
         RefreshDisplayChecks();
     }
 
-    const string SyncAutoText = "Sync: automatic - exact console speed (VRR pacing on variable-refresh displays)";
+    static string SyncAutoText => EmulatorHost.SyncChoices[0].Name;
     readonly ToolStripMenuItem _slowdownItem = new("Flash a red mark when the emulation slows down or drops time") { CheckOnClick = true };
 
     void AddScreenshotMenu(ToolStripMenuItem file)
