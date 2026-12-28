@@ -63,6 +63,12 @@ The desktop Pattern, Nametable, Audio and Memory viewers read only these interfa
 (the Debug menu shows each one only for a running core that offers it). The NES's debugger, status and code/data logger stay
 NES only, and the Android Debug screens still read the NES directly (the next phase).
 
+The chip debugger (Debug > Chip Debugger, `src/NesEmu/ChipStudio`) does not use these interfaces: it listens to the sound chip
+class itself. Each core's chip class has a `WriteSink` (`NesCore.ChipStudio.IChipWriteSink`, not state, a null check when no
+debugger is attached) told every register write; the NES has `Nes.SoundWriteSink`, told every CPU write, which
+`MusicCore.Studio.LiveChips` narrows to the 2A03 and the board's expansion chip. Its mute, solo and scopes act on a standalone
+copy of the chip playing a capture (`SoundChip`), never on the game. See [the chip studio tutorial](site/tools/chip-studio.md).
+
 ## Tests
 
 `NesTest inspecttest [--root <folder with testroms/>]` (run from the repository root, or pass `--root`): the NES checks (the

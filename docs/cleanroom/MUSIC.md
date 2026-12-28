@@ -23,3 +23,18 @@ synthetic test rips in `tools/NesTest/MusicTest.*.cs` follow the same reading, s
 | KSS (`KssEngine.cs`) | Mamiya's KSS specification (OC ReMix wiki "KSS Format Specification"): the KSCC header, the device flags, 16 KB banks by port FEh and 8 KB banks by writes to 9000h / B000h, the SCC at 9800h, the ports of each chip, the RET-filled BIOS area with WRTPSG (0093h) and RDPSG (0096h), the stack at F380h, PLAY at 60 Hz. The KSSX extra header's song range (18h / 1Ah) as described in public notes (unverified) |
 | SAP (`SapEngine.cs`) | the SAP format description published with ASAP (asap.sourceforge.net, "SAP format"; not re-read, unverified): the text tags, TYPE B and C calling conventions, FASTPLAY, TIME with LOOP, the Atari DOS binary blocks, STEREO with the second POKEY at D210h |
 | GSF / miniGSF (`GsfEngine.cs`) | Neill Corlett's PSF format description (not re-read, unverified: the container, the reserved area, zlib, CRC-32, `[TAG]`, `_lib` / `_libN` order, `utf8=1`); the GSF program header (entry, offset, ROM size) as described with the GSF format (unverified beyond the three fields); multiboot programs at 02000000h from GBATEK |
+
+## Chip studio, chip debugger and MIDI transcoder
+
+The chip studio (`src/MusicCore/Studio`, `src/NesCore/ChipStudio`) is BeamRacer's own design: no tracker's, sequencer's or
+MIDI library's source was read (FamiTracker, Furnace, DefleMask, OpenMPT, MilkyTracker, the Standard MIDI File
+libraries of any language, VGMPlay or any emulator). The chips it plays are the cores' own classes, driven with no CPU.
+
+| Part | Sources |
+|---|---|
+| Standard MIDI File parser (`Midi/MidiFile.cs`) | the MIDI Manufacturers Association's Standard MIDI File 1.0 description (header and track chunks, formats 0-2, the division word including SMPTE, variable-length quantities of at most four bytes, running status, note-on with velocity 0 as note-off, meta events FF 51 tempo, FF 03 name, FF 2F end of track, sysex F0 / F7); the RIFF RMID wrapper as Microsoft documents RIFF. As known, not re-read for this work: unverified against the documents beyond the hand-built files in `tools/NesTest/ChipStudioTest.Midi.cs` |
+| General MIDI drum keys (`MidiTranscoder.DrumNote`) | the General MIDI 1 percussion key map (channel 10: 35-36 bass drum, 38 / 40 snare, 42 / 44 / 46 hi-hats, 49 / 57 crashes, 51 ride), as widely published |
+| VGM writer and reader (`Export/VgmFile.cs`) | the VGM specification 1.71 (as for `VgmEngine.cs`): the header clocks of SN76489, YM2612, AY-3-8910, Game Boy DMG, NES APU, HuC6280 and POKEY, the SN76489 feedback and shift-width fields, the commands 4Fh, 50h, 52h / 53h, A0h, B3h, B4h, B9h, BBh, the waits and the loop offset, the GD3 tag. The NES APU command's FDS register numbering (20h-3Eh for $4080-$409E, 3Fh for $4023, 40h-7Fh for the wave RAM) is from the specification as read; it is unverified against other players |
+| NSF writer (`Export/NsfExport.cs`) | the NESdev wiki "NSF" page (header fields, the bank-switch registers $5FF8-$5FFF, the play rate, the expansion-chip byte); the 6502 player is BeamRacer's own |
+| WAV writer (`Export/WavFile.cs`) | Microsoft's RIFF WAVE PCM layout |
+| Chip pitch and register use (`Drivers/*.cs`) | each chip's sources file in this folder (the cores' own); every pitch the drivers claim is measured from the chip's samples by `NesTest chipstudio --part pitch` |

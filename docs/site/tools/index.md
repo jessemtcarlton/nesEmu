@@ -25,6 +25,7 @@ Back to the [documentation index](../index.md) - [User manual](../manual/index.m
 |---|---|---|
 | [Debugger](debugger.md) | Breakpoints, watchpoints, conditions and logpoints, stepping keys, trace log, symbols, code/data logger, status and the NES's PPU viewers | NES only (desktop window; Android debug screen) |
 | [Viewers](viewers.md) | Memory, pattern and sprite, nametable or background layer, and audio viewers, for every system that offers them | NES, Game Boy, Game Boy Color (desktop) |
+| [Chip studio](chip-studio.md) | The chip debugger (registers, writes, capture and loop), the chip studio tracker with its mixer and exports, and MIDI import | Desktop; the chips of the NES (and its expansions), Game Boy, Master System, Mega Drive, PC Engine, Super NES, MSX, C64 and Atari |
 
 ## Playing with others
 
@@ -60,6 +61,8 @@ while another system's game runs.
 | Movies | File > Movie | Menu > Movie & netplay | All (fm2 / bk2: see [TAS editor](tas-editor.md)) |
 | Debugger | Debug > Debugger… (Ctrl+D) | Menu > Debug > Debugger / viewers… | NES |
 | Viewers | Debug > Memory, Pattern, Nametable and Audio viewers | Menu > Debug > Debugger / viewers… (NES) | NES, Game Boy, Game Boy Color (desktop) |
+| Chip Debugger | Debug > Chip Debugger | none (not done) | NES, Game Boy / Color, Master System / Game Gear, Mega Drive, PC Engine, Super NES, MSX, C64, Atari 8-bit / 5200 |
+| Chip Studio | Tools > Chip Studio… | none (not done) | Independent of the game |
 | Netplay | Netplay menu | Menu > Movie & netplay > Netplay… | See [Netplay](netplay.md) |
 | RetroAchievements | Tools > RetroAchievements | Menu > RetroAchievements | See [RetroAchievements](achievements.md) |
 | Library | File > Library… (Ctrl+Shift+O) | Menu > Game > Library… | All |
