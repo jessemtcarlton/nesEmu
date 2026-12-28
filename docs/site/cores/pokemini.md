@@ -21,3 +21,7 @@ Diagram source: [`diagrams/core-pokemini.txt`](../diagrams/core-pokemini.txt), d
 | I/O port | `Pm.Eeprom.cs` | the EEPROM (saves), the rumble motor, the IR port (no partner) |
 | Keys | `Pm.Input.cs`, `PmInputLayout.cs` | A, B, C, the d-pad, Power; the input frame's Shake bit is one shake of the shock sensor |
 | Firmware | `PmBuiltInBios.cs`, `PmBios.cs` | BeamRacer's own 4 KB BIOS, or the user's original (`bios.min`); `IBiosCore` carries its identity in states, movies and netplay |
+
+## Layer switches
+
+None: the PRC renders the map and sprites into RAM the game reads, and the LCD controller's memory is state, so a hidden layer would change the game.

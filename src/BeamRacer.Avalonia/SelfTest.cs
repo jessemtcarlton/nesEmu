@@ -135,6 +135,8 @@ static class SelfTest
         }
         finally { host.SetPausedSynced(false); }
 
+        LayersMenuCheck(host, menus, tag);
+
         // Close game: back to no game, the menus show every system again
         commands.CloseGame();
         Check(!host.IsLoaded, $"{tag}: closed ({ui.Last})");
@@ -276,6 +278,34 @@ static class SelfTest
         }
         var o = host.OptionsForRunning(new DisplayOptions());
         return composer.Compose(host, o, 512, 480) ? composer.SourceHash() : 0;
+    }
+
+    /// <summary>View > Layers for the running game: one shown slot per layer of its core, named as the core names it; clicking the
+    /// first hides it in the core, Reset all shows it again.</summary>
+    static void LayersMenuCheck(EmulatorHost host, List<MenuNode> menus, string tag)
+    {
+        var layers = menus.SelectMany(m => m.All()).FirstOrDefault(n => n.Text == "_Layers");
+        Check(layers != null, $"{tag}: View > Layers is in the menus");
+        if (layers == null) return;
+        ILayerControl? lc;
+        lock (host.EmuLock) lc = LayerSettings.Of(host.Core);
+        var slots = layers.Items.Where(n => n.Visible != null && n.Visible() && n.Label != null && n.Checked != null && n.Items.Count == 0).ToList();
+        if (lc == null)
+        {
+            Check(slots.Count == 0, $"{tag}: no layer switches, no layer slots shown");
+            return;
+        }
+        var names = lc.LayerSwitches;
+        bool named = slots.Count >= names.Count && names.Select((n, i) => slots[i].Label!() == n).All(b => b);
+        Check(named, $"{tag}: View > Layers shows {names.Count} layers: {string.Join(", ", slots.Take(names.Count).Select(s => s.Label!()))}");
+        if (!named) return;
+        slots[0].Click!();
+        bool hidden;
+        lock (host.EmuLock) hidden = lc.LayerView.Hides(0);
+        Check(hidden && !slots[0].Checked!(), $"{tag}: unticking \"{names[0]}\" hides it in the core");
+        layers.Items.First(n => n.Text == "_Reset all").Click!();
+        lock (host.EmuLock) hidden = !lc.LayerView.IsDefault;
+        Check(!hidden, $"{tag}: Reset all gives the console's picture");
     }
 
     /// <summary>The menus for <paramref name="running"/>: exactly the items of that system's family (and the untagged ones) show.</summary>

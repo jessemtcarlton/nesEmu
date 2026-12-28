@@ -160,6 +160,7 @@ unverified until someone runs it), **shared** (works through the shared host wit
 | Rewind settings: speed, history length with its memory, save states that keep the history; shoulder-button roles | built (Emulation > Rewind settings; the shoulder roles are in that submenu, as the app has no controllers dialog yet) |
 | Run-ahead, reduce slowdown, 50 Hz at 60 Hz | shared (settings apply; only "50 Hz at 60 Hz" is in the menu) |
 | Enhancements of the other consoles (sprite limit, overclock, colour correction; docs/site/manual/enhancements.md) | built (Emulation > *system*: enhancements, one submenu per family, shown for its systems; the same `Settings.Enhancements` as the Windows app; the host applies them, `EnhancementGate`) |
+| Layer switches (View > Layers; docs/site/manual/display.md#layers) | built (View > Layers: a check item per layer of the running system, In front, the priority options, Reset all and the running system's sprite limit, which left the Emulation menu; the same `LayerSettings` on the shared host; greyed out with the reason in netplay, movies and hardcore mode) |
 | Vsync-locked pacing | no (timer pacing: no compositor clock) |
 
 ### Everything else

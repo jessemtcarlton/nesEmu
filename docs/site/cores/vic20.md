@@ -41,6 +41,10 @@ RESTOR FD52h, IOINIT FDF9h, CINT E518h, clear screen E55Fh), plus the VIC set-up
 whose effects were taken from the original KERNAL run as a black box (see the clean-room notes). The power-on screen is the
 documented white with a cyan border and blue text. Disk programs load relocated (`LOAD"*",8`) at the start of BASIC.
 
+## Layer switches
+
+View > Layers: the characters (`Vic6560.View.cs`); hidden, the screen shows the background colour.
+
 ## Known gaps
 
 - The 6560's interlace bit, open bus at 9100h-910Fh and light-pen timing beyond the latch are not modelled.

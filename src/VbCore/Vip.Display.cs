@@ -50,12 +50,13 @@ public sealed partial class Vip
             }
         }
         int fb = (eye == 0 ? 0 : 0x10000) + (_displayBuf == 0 ? 0 : 0x8000);
+        var mem = _viewEdit ? _viewFb : Vram; // the layer switches' picture (Vip.View.cs)
         for (int x = 0; x < Width; x++)
         {
             int col = fb + x * 64, sh = (x >> 2) * 4;
             for (int y = 0; y < Height; y++)
             {
-                int v = (Vram[col + (y >> 2)] >> ((y & 3) * 2)) & 3;
+                int v = (mem[col + (y >> 2)] >> ((y & 3) * 2)) & 3;
                 dst[y * Width + x] = _shade[sh + v];
             }
         }

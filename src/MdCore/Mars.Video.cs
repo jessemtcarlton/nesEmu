@@ -24,6 +24,9 @@ public sealed partial class Mars
     [NonState] internal byte[]? LayerDots;
     /// <summary>The 32X's picture is the front layer (PRI 1) and its mode (0 off, 1 packed pixel, 2 direct colour, 3 run length).</summary>
     internal bool PictureInFront => (_mode & 0x80) != 0;
+    /// <summary>The layer switches (Md.View.cs): 0 the 32X's picture as the console mixes it, 1 hidden, 2 in front of the Mega
+    /// Drive's, 3 behind it. A display choice, not state.</summary>
+    [NonState] internal int ViewOrder;
     internal int PictureMode => _mode & 3;
 
     void ResetVideo()
@@ -115,8 +118,8 @@ public sealed partial class Mars
         CatchUp(now);
         if (LayerDots != null) Array.Clear(LayerDots);
         int mode = _mode & 3;
-        if (mode == 0 || line >= 240) return;
-        bool pri = (_mode & 0x80) != 0;
+        if (mode == 0 || line >= 240 || ViewOrder == 1) return;
+        bool pri = ViewOrder == 0 ? (_mode & 0x80) != 0 : ViewOrder == 2;
         int fb = _displayed << 17;
         var buf = _fb;
         var pal = _palette;

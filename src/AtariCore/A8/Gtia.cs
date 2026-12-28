@@ -139,6 +139,8 @@ public sealed partial class Gtia
         int gmode = Prior >> 6;
         bool p5 = (Prior & 0x10) != 0, multi = (Prior & 0x20) != 0;
         int pri = Prior & 0x0F;
+        bool view = _viewEdit;
+        if (view && _view.OnTop >= 0) pri = _view.OnTop == 0 ? 4 : 1; // the layer switches: playfield or players in front (PRIOR 4 / 1)
         bool pri0 = (pri & 1) != 0, pri1 = (pri & 2) != 0, pri2 = (pri & 4) != 0, pri3 = (pri & 8) != 0;
         bool pri01 = pri0 | pri1, pri12 = pri1 | pri2, pri23 = pri2 | pri3, pri03 = pri0 | pri3;
         int rowBase = _row >= 0 ? _row * Width : -1;
@@ -191,6 +193,7 @@ public sealed partial class Gtia
                 }
             }
 
+            if (view) ViewBits(ref pl, ref ms, ref v, ref f0, ref f1, ref f2, ref f3, ref nib); // the layer switches (Gtia.View.cs)
             // priority (the manual's equations; missiles are their players' colour unless they are the fifth player)
             int pmAll = p5 ? pl : pl | ms;
             bool P0 = (pmAll & 1) != 0, P1 = (pmAll & 2) != 0, P2 = (pmAll & 4) != 0, P3 = (pmAll & 8) != 0;

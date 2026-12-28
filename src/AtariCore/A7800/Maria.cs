@@ -85,6 +85,7 @@ public sealed partial class Maria
     public int RunLine()
     {
         Array.Clear(Buffer);
+        if (_viewBuf != null) Array.Clear(_viewBuf);
         if (_owner != null) LayerLineStart();
         int clocks = 16; // start-up
         int dl = DlAddress;
@@ -214,6 +215,7 @@ public sealed partial class Maria
         byte v = c == 0 ? (byte)0 : (byte)(pal * 4 + c);
         Buffer[x * 2] = v; Buffer[x * 2 + 1] = v;
         if (_owner != null) Own(x * 2, 2, v);
+        if (_viewBuf != null) ViewPut(x * 2, 2, v);
     }
 
     void Put160Full(int x, int pal, int c) => Put160(x, pal, c);
@@ -225,6 +227,7 @@ public sealed partial class Maria
         if (c == 0 && !Kangaroo) return;
         Buffer[x] = c == 0 ? (byte)0 : (byte)(pal * 4 + c);
         if (_owner != null) Own(x, 1, Buffer[x]);
+        if (_viewBuf != null) ViewPut(x, 1, Buffer[x]);
     }
 
     /// <summary>The colour byte of a line buffer entry.</summary>

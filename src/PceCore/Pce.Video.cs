@@ -52,12 +52,13 @@ public sealed partial class Pce
         int w1 = _vpc[2] | (_vpc[3] & 3) << 8, w2 = _vpc[4] | (_vpc[5] & 3) << 8;
         int vpc0 = _vpc[0], vpc1 = _vpc[1];
         if (DocumentedVpcOrder) { vpc0 = DocumentedOrder(vpc0); vpc1 = DocumentedOrder(vpc1); }
+        int vpcView = _viewVpc; // the layer switches' VDC in front (Pce.View.cs), 0 for the HuC6202's choice
         for (int i = 0; i < width; i++)
         {
             int x = origin + i;
             bool in1 = w1 >= 0x40 && x < w1, in2 = w2 >= 0x40 && x < w2;
             int setting = in1 ? (in2 ? vpc0 & 0xF : vpc1 & 0xF) : (in2 ? vpc0 >> 4 : vpc1 >> 4);
-            dest[i] = colours[MixVpc(_codes1[i], _codes2[i], setting)];
+            dest[i] = colours[vpcView == 0 ? MixVpc(_codes1[i], _codes2[i], setting) : ViewMixVpc(_codes1[i], _codes2[i], setting, vpcView)];
         }
         if (Layers != null) SgxLayerLine(width, origin, w1, w2, vpc0, vpc1);
     }

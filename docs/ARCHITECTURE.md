@@ -182,6 +182,14 @@ interfaces in `NesCore.Inspect` (`ISpriteInspector`, `ITileInspector`, `ILayerIn
 memory regions are the `Memory` list above). They are read-only, leave the state alone and cost nothing while no viewer is open.
 The NES, Game Boy and Game Boy Color implement them; the Super NES does not yet. The rules and the status per system are in docs/DEBUG.md.
 
+**Layer switches.** View > Layers reaches a core through `NesCore.Systems.ILayerControl`: the core's layer names, the ones that
+can be drawn in front, its priority options and a `LayerView` (hidden layers, options, the layer in front). Each core applies it
+at its mixing step, after everything the game can read (sprite 0 hit, collision and overflow flags) is decided; with the default
+view the renderer takes its normal path (one flag tested a line or a pixel). The view is `[NonState]`: the host's
+`LayerSettings` keeps the user's choice per layer list and gives it to the core before each pass of frames, or the default while
+netplay, a movie or hardcore mode runs. Where the chip draws into memory the game reads (the Virtual Boy's frame buffers, the
+7800's line buffer) the view draws a copy that the picture is made from. `NesTest layerview` checks every covered set.
+
 **Input per console.** The NES, Game Boy and GBA share the D-pad, A, B, Select and Start bindings; the Super NES adds X, Y, L and
 R (desktop `NesButton.SnesA..R`, Android `GameAction.SnesA..R`) and the GBA uses L and R. Defaults: keyboard A / B / X / Y / L / R on X / Z / S / A / Q / W
 (X and Y on the NES's turbo keys: no console reads both, so the conflict check skips such pairs), pads by position (the Super NES's

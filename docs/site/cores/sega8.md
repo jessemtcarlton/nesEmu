@@ -318,3 +318,4 @@ Test ROMs and data are fetched by `scripts/fetch-sms-testroms.sh`.
   past the 8 (TMS modes: 4) of a line while the overflow, fifth-sprite and collision flags follow the chip's limit
   (`EvaluateMode4Sprites`, `EvaluateTmsSprites`, `SmsVdp.NoSpriteLimit`); "Overclock CPU" gives the Z80 held extra time
   before vertical blank (`Sms.Enhance.cs`).
+- **Layer switches.** `SmsVdp.View.cs`: BG and sprites in mode 4 and the TMS modes, and the mode 4 tile priority bit, around the sprite drawing of each line; the collision and overflow flags are set as on the console.

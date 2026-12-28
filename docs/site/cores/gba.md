@@ -389,3 +389,4 @@ Not emulated:
   between BIOSes (`Gba.Core.cs` `LoadState`).
 - No sprite-limit removal or other graphics enhancement options exist in this core. The OBJ cycle budget is always enforced
   (`GbaPpu.Render.cs`).
+- **Layer switches.** `GbaPpu.View.cs`: BG0-BG3, OBJ and its four priority groups, windows and blending, per line before `Compose`; a layer in front is a pass after it. The BG priorities `Compose` uses are a per-line copy, so the registers stay the game's.

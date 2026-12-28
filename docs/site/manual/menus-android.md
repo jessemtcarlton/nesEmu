@@ -88,13 +88,21 @@ default), **Resume when a game opens** (Ask, Always, Never) and **Autosave every
 - **Keep clear of camera cutout & rounded corners**
 - **Show FPS**
 - **Flash a red mark when the emulation slows down or drops time**
-- **NES picture and palette** (NES only): **Remove sprite limit (less flicker)**, **Emulate OAM corruption (accurate sprite glitches)**, **Use HD pack**,
+- **NES picture and palette** (NES only): **Emulate OAM corruption (accurate sprite glitches)**, **Use HD pack**,
   **Load HD pack (zip)…** (with a status caption), **Palette** (a list), **Load .pal file…**, **NTSC adjust…**
 
 The sections of the Game Boy, Super NES, Game Boy Advance, Master System / Game Gear, Mega Drive / Genesis, PC Engine /
 TurboGrafx-16 and MSX / MSX2 end with their enhancements (off by default; the sprite limit and overclock are greyed out during netplay and movies): **Remove sprite limit (less flicker)**, **Overclock
 CPU (reduce slowdown)** (Off, +25%, +50%, +100%; greyed out in hardcore mode) and, for the Game Boy and the Game Boy
 Advance, **Colour correction (LCD colours)**, with a caption. See [Enhancements](enhancements.md).
+
+## Layers
+
+With a game of a system that has layer switches (see [Display > Layers](display.md#layers)): a caption ("Only the picture
+changes; the game runs as on the console. Not saved.", or why the switches are off), one switch per layer (on: shown),
+**In front** (Console's order, or one layer), the system's priority options, **Reset all** and **Remove sprite limit (less flicker)**
+(the NES's own setting, or the system's enhancement). In netplay, while a movie records or plays and in hardcore mode the
+switches are greyed out, the caption says why ("Layer switches off in netplay.") and the picture is the console's.
 
 ## Cardboard & 3-D
 

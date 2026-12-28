@@ -25,7 +25,7 @@ another game of the same system keeps the script running; a game for another sys
 | [Getting started](getting-started.md) | Opening the Lua window (desktop and Android), the first script, the execution model, errors, the command line and the headless test tool |
 | [The script editor](editor.md) | The desktop editor (line numbers, highlighting, Save & Run, auto-reload, error lines) and the Android editor |
 | [Drawing and canvases](canvas.md) | How overlay drawing works: coordinates, resolution, clipping, colours, text, HUD anchors, the screen space, persistence, canvases, and what ends up in screenshots and recordings |
-| [API reference](reference.md) | Every native function: `emu`, `debugger`, `memory`, `ppu`, `oam`, `joypad`, `savestate`, `gui`, colours, `inputdisplay`, `input.layout`, canvases, `movie` and the lag counter |
+| [API reference](reference.md) | Every native function: `emu`, `debugger`, `memory`, `ppu`, `oam`, `joypad`, `savestate`, `gui`, colours, `inputdisplay`, `input.layout`, canvases, `movie`, `layers` (the layer switches) and the lag counter |
 | [BizHawk and FCEUX compatibility](reference-compat.md) | `mainmemory`, memory domains, `event`, `client`, `console`, `bizstring`, `memorysavestate`, the BizHawk `gui.draw*` functions, FCEUX globals and stubs |
 | [Mesen compatibility](reference-mesen.md) | The Mesen 0.9 / Mesen 2 / MesenCE functions on `emu`: memory types, events, memory callbacks, drawing, state, execution control, labels, access counters, CDL, cheats |
 | [Examples](examples.md) | Nine example scripts explained: a HUD, hitboxes, an input recorder, a memory watch, a menu bot, a canvas, TAS helpers, a Super Mario RPG battle helper and fighting-game move lists |

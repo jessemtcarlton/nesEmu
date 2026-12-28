@@ -560,3 +560,4 @@ puts the drive's command and status nibbles next to the reference core's.
   masking follow the chip; a line whose budget is at least half spent on sprites wholly off the picture keeps the limit,
   as games use that to hide sprites (Sonic the Hedgehog's title screen) (`MdVdp.DrawSprites`, `MdVdp.LimitMeant`).
   "Overclock CPU" gives the 68000 held extra time before the vertical interrupt in cartridge games (`Md.Enhance.cs`).
+- **Layer switches.** `MdVdp.View.cs` edits the line buffers of plane A, plane B and the sprites after `DrawSprites`, before the mix (the sprite collision and overflow flags are set while drawing, before it); `Mars.Video.cs` puts the 32X layer behind, in front or away (`ViewOrder`).

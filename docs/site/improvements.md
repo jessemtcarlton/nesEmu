@@ -21,6 +21,7 @@ More in [What the app does](app.md).
 
 ## NES / Famicom
 
+- **Layer switches (View > Layers).** Hide layers, draw one in front, change priority rules; only the picture changes, the emulated state stays the same (NesTest layerview). BG and sprites; either in front (src/NesCore/Ppu.View.cs).
 - **Chip debugger and chip studio.** The 2A03 and the board's expansion chip (VRC6, MMC5, Namco 163, Sunsoft 5B, FDS) in the chip debugger (Debug > Chip Debugger: registers, the write log, capture and a loop on the chip alone) and the chip studio's 2A03 and expansion tracks (docs/site/tools/chip-studio.md; src/MusicCore/Studio). Songs export as NSF.
 - **NSF tracks in playlists.** The NSF player's Add to playlist... writes the track to an extended .m3u playlist; the music player plays NSF tracks mixed with the other systems' rips, and NES APU logs in VGM files (src/NesCore/Music/NsfEngine.cs, src/NesCore/Music; manual: music-player.md).
 - **Sprite limit removal.** Up to 64 sprites a line are drawn while the overflow flag still behaves as with 8 (Ppu.RemoveSpriteLimit).
@@ -34,6 +35,7 @@ More in [What the app does](app.md).
 
 ## Game Boy / Game Boy Color
 
+- **Layer switches (View > Layers).** Hide layers, draw one in front, change priority rules; only the picture changes, the emulated state stays the same (NesTest layerview). BG, window, OBJ; any in front; ignore the OBJ behind-BG bit and the Color BG tile priority (src/GbCore/GbPpu.View.cs).
 - **Chip debugger and chip studio.** The Game Boy APU in the chip debugger (Debug > Chip Debugger: registers, the write log, capture and a loop on the chip alone) and the chip studio's Game Boy APU tracks (docs/site/tools/chip-studio.md; src/MusicCore/Studio).
 - **GBS music rips in the music player.** Game Boy and Game Boy Color music rips (.gbs) play on this core with a small driver: timer or frame rate, double speed; also Game Boy logs in VGM files (src/MusicCore/GbsEngine.cs, VgmEngine.cs; manual: music-player.md).
 - **No boot ROM needed.** Direct start or BeamRacer's own intro; no logo check or checksum lock-up (GameBoy.Boot.cs, GbBootRoms.cs).
@@ -49,6 +51,7 @@ More in [What the app does](app.md).
 
 ## Super NES / Super Famicom
 
+- **Layer switches (View > Layers).** Hide layers, draw one in front, change priority rules; only the picture changes, the emulated state stays the same (NesTest layerview). BG1-BG4, OBJ and its four priority groups, colour math, windows; a BG or OBJ in front; ignore BG tile priority, ignore the mode 1 BG3 priority bit (src/SnesCore/SnesPpu.View.cs).
 - **Chip debugger and chip studio.** The S-DSP (registers and sound RAM read from the APU) in the chip debugger (Debug > Chip Debugger: registers, the write log, capture and a loop on the chip alone) and the chip studio's S-DSP tracks (docs/site/tools/chip-studio.md; src/MusicCore/Studio).
 - **SPC music rips in the music player.** SPC snapshots (.spc, ID666 tags, length and fade) play on this core's SPC700 and S-DSP (src/MusicCore/SpcEngine.cs; manual: music-player.md).
 - **No firmware files.** Sound boot program, DSP-1, DSP-2 and ST010 programs replaced; Cx4 data ROM rebuilt.
@@ -62,6 +65,7 @@ More in [What the app does](app.md).
 
 ## Game Boy Advance
 
+- **Layer switches (View > Layers).** Hide layers, draw one in front, change priority rules; only the picture changes, the emulated state stays the same (NesTest layerview). BG0-BG3, OBJ and its four priority groups, windows, blending; a BG or OBJ in front; BGs ordered by number (src/GbaCore/GbaPpu.View.cs).
 - **GSF music rips in the music player.** GSF and miniGSF rips (PSF container, _lib libraries in the file's folder) play on this core, multiboot programs too (src/MusicCore/GsfEngine.cs; manual: music-player.md).
 - **No BIOS file needed, instant boot.** The built-in BIOS starts the game directly (Gba.Bios.cs Boot).
 - **Automatic save type.** From the ID string, the first access or a .sav file's size (GbaSave.cs).
@@ -73,6 +77,7 @@ More in [What the app does](app.md).
 
 ## SG-1000 / Master System / Game Gear
 
+- **Layer switches (View > Layers).** Hide layers, draw one in front, change priority rules; only the picture changes, the emulated state stays the same (NesTest layerview). BG and sprites (mode 4 and the TMS modes); either in front; ignore the mode 4 tile priority bit (src/SmsCore/SmsVdp.View.cs).
 - **Chip debugger and chip studio.** The SN76489 in the chip debugger (Debug > Chip Debugger: registers, the write log, capture and a loop on the chip alone) and the chip studio's SN76489 tracks (docs/site/tools/chip-studio.md; src/MusicCore/Studio).
 - **VGM logs and KSS rips in the music player.** VGM / VGZ logs of the SN76489 (with Game Gear stereo) and YM2413, and Sega KSS rips, play on this core's chips (src/MusicCore/VgmEngine.cs, KssEngine.cs; manual: music-player.md).
 - **Direct boot.** No BIOS, logo or header check (Sms.Reset).
@@ -86,6 +91,7 @@ More in [What the app does](app.md).
 
 ## Mega Drive / Genesis / 32X / Sega CD
 
+- **Layer switches (View > Layers).** Hide layers, draw one in front, change priority rules; only the picture changes, the emulated state stays the same (NesTest layerview). Plane A, plane B, window, sprites (all, low and high priority), shadow / highlight, and the 32X layer; ignore the priority bits, plane B in front of plane A, 32X behind the Mega Drive (src/MdCore/MdVdp.View.cs, Md.View.cs).
 - **Chip debugger and chip studio.** The YM2612 and the SN76489 in the chip debugger (Debug > Chip Debugger: registers, the write log, capture and a loop on the chip alone) and the chip studio's YM2612 and SN76489 tracks (docs/site/tools/chip-studio.md; src/MusicCore/Studio).
 - **VGM logs in the music player.** VGM / VGZ logs of the YM2612 (with its DAC and the DAC streams) and the SN76489 play on this core's chips, with GD3 tags (src/MusicCore/VgmEngine.cs; manual: music-player.md).
 - **No TMSS screen.** Games boot straight in (Md.Version in Md.Io.cs).
@@ -98,8 +104,13 @@ More in [What the app does](app.md).
 - **Remove sprite limit (optional).** Draws every sprite past the 20 sprites / 320 dots a line (H32: 16 / 256), also for the 32X and Sega CD; lines filled with off-screen sprites on purpose keep the limit (MdVdp.LimitMeant: Sonic's title screen). Off by default.
 - **68000 overclock (optional).** Extra 68000 time before the vertical interrupt for cartridge games, +25/50/100% (Md.Enhance.cs); not for the 32X and Sega CD. Off by default.
 
+## Virtual Boy
+
+- **Layer switches (View > Layers).** Hide layers, draw one in front, change priority rules; only the picture changes, the emulated state stays the same (NesTest layerview). Normal, H-bias, affine and object worlds; object worlds in front; the world order reversed. The VIP draws into the frame buffers games read, so the switches draw a copy the display shows (src/VbCore/Vip.View.cs).
+
 ## PC Engine / TurboGrafx-16
 
+- **Layer switches (View > Layers).** Hide layers, draw one in front, change priority rules; only the picture changes, the emulated state stays the same (NesTest layerview). BG and sprites, per VDC on the SuperGrafx; any in front; the SuperGrafx's VDC 2 in front of VDC 1 (src/PceCore/Pce.View.cs, Vdc.cs).
 - **Chip debugger and chip studio.** The HuC6280 PSG in the chip debugger (Debug > Chip Debugger: registers, the write log, capture and a loop on the chip alone) and the chip studio's HuC6280 tracks (docs/site/tools/chip-studio.md; src/MusicCore/Studio).
 - **HES music rips in the music player.** HES rips (.hes) play on this core's HuC6280 and PSG, with the timer and the VDC's vertical-blank interrupt; also HuC6280 logs in VGM files (src/MusicCore/HesEngine.cs; manual: music-player.md).
 - **Region switch.** Any game runs as a PC Engine or a TurboGrafx-16 (Auto by the file name's region tag), so region-locked HuCards start (Pce.TurboGrafxOverride).
@@ -112,6 +123,7 @@ More in [What the app does](app.md).
 
 ## Commodore 64
 
+- **Layer switches (View > Layers).** Hide layers, draw one in front, change priority rules; only the picture changes, the emulated state stays the same (NesTest layerview). Graphics and sprites, either in front; the collision registers are set before the switches apply (src/CommodoreCore/VicII.View.cs).
 - **Chip debugger and chip studio.** The SID (6581 or 8580) in the chip debugger (Debug > Chip Debugger: registers, the write log, capture and a loop on the chip alone) and the chip studio's SID tracks (docs/site/tools/chip-studio.md; src/MusicCore/Studio).
 - **SID tunes in the music player.** PSID and RSID tunes (.sid) play on this core's 6510 and SID in a small C64 of the player's own: subtunes, 6581 / 8580, PAL / NTSC, up to three SIDs (src/MusicCore/SidEngine.cs; manual: music-player.md).
 - **Runs without Commodore's ROMs.** The built-in KERNAL and BASIC load and run cartridges, programs, tapes and disks.
@@ -121,6 +133,7 @@ More in [What the app does](app.md).
 
 ## Commodore VIC-20
 
+- **Layer switches (View > Layers).** Hide layers, draw one in front, change priority rules; only the picture changes, the emulated state stays the same (NesTest layerview). Characters (src/CommodoreCore/Vic6560.View.cs).
 - **Memory expansion picked for you.** Auto chooses the RAM the cartridge or program needs (Vic20.cs).
 - **Runs without Commodore's ROMs.** The built-in KERNAL and BASIC load and run cartridges, programs, tapes and disks.
 - **Disks are never written.** Writes go to a per-game overlay with the saves; Revert throws it away.
@@ -128,6 +141,7 @@ More in [What the app does](app.md).
 
 ## MSX / MSX2
 
+- **Layer switches (View > Layers).** Hide layers, draw one in front, change priority rules; only the picture changes, the emulated state stays the same (NesTest layerview). BG and sprites on the TMS9918A and the V9938; either in front (src/MsxCore/V9938.View.cs, src/SmsCore/SmsVdp.View.cs).
 - **Chip debugger and chip studio.** The AY-3-8910 in the chip debugger (Debug > Chip Debugger: registers, the write log, capture and a loop on the chip alone) and the chip studio's AY-3-8910 tracks (docs/site/tools/chip-studio.md; src/MusicCore/Studio).
 - **PSG tones at the data sheet's pitch.** The AY-3-8910's tone counters now run at the clock / 8, so a tone of period TP is clock / (16 TP) as the General Instrument data sheet gives it; they had run at half that, an octave low (found by measuring the chip's output in NesTest chipstudio --part pitch; msxtest's PSG check follows). Noise and envelope rates are unchanged (src/MsxCore/Ay8910.cs).
 - **KSS music rips in the music player.** KSS rips (.kss) play on the Z80 with the AY-3-8910, SCC and FM-PAC (MSX-AUDIO not played); also AY-3-8910 and SCC logs in VGM files (src/MusicCore/KssEngine.cs; manual: music-player.md).
@@ -142,6 +156,7 @@ More in [What the app does](app.md).
 
 - **Chip debugger and chip studio.** POKEY in the chip debugger (Debug > Chip Debugger: registers, the write log, capture and a loop on the chip alone) and the chip studio's POKEY (four channels, or two 16-bit pairs) tracks (docs/site/tools/chip-studio.md; src/MusicCore/Studio).
 - **POKEY 16-bit channels at the right pitch.** Joined channels (AUDCTL bits 4 and 3) now count as one 16-bit divider on the low channel's clock, F = Fin / (2 (AUDF + 7)) at 1.79 MHz (+1 on the 64 or 15 kHz clocks), as the Atari 400/800 Hardware Manual gives it; the high channel had counted underflows of the low one, so its period was the product of the two (found by measuring in NesTest chipstudio --part pitch; src/AtariCore/Pokey.cs).
+- **Layer switches (View > Layers).** Hide layers, draw one in front, change priority rules; only the picture changes, the emulated state stays the same (NesTest layerview). 2600: playfield, ball, players, missiles; 7800: direct and character objects (a copy of MARIA's line buffer); 5200 and 400 / 800 / XL / XE: playfield, players, missiles. The collision registers are set before the switches apply (src/AtariCore/A2600/Tia.View.cs, A7800/Maria.View.cs, A8/Gtia.View.cs). The Lynx has none: Suzy draws its sprites into RAM.
 - **SAP music rips in the music player.** SAP rips (.sap, types B and C, mono and stereo) play on the 6502 and this core's POKEY; also POKEY logs in VGM files (src/MusicCore/SapEngine.cs; manual: music-player.md).
 - **Optional overclock (400/800/XL/XE).** Off by default: "Overclock CPU" gives the 6502 +25/50/100% of a frame held at the start of line 248, before the VBI, with ANTIC DMA and WSYNC suspended; ends at a WSYNC write or a pending NMI; not in the first 3 s, refused in hardcore, carried by netplay and movies (AnticMachine.RunHeldTime, Atari8.Enhance.cs). No sprite-limit option: the player-missile graphics have no per-line limit.
 - **No BIOS needed.** The 7800 and the Lynx start without their boot ROMs, with no cartridge signature check and no encryption: homebrew and hacks that were never signed run.
@@ -150,4 +165,8 @@ More in [What the app does](app.md).
 - **Steady picture.** 2600 games that make odd line counts keep a still picture: the shown window and the frame rate follow the count only once it holds for 8 frames.
 - **Lynx held either way.** Games played with the Lynx on its side turn the picture and the d-pad, from the .lnx header or the title.
 - **Atari computers without the OS ROM.** Disks, tapes, binary load files and cartridges boot with BeamRacer's own OS; DOS disks load their programs through it.
+
+## FM Towns
+
+- **Layer switches (View > Layers).** Hide layers, draw one in front, change priority rules; only the picture changes, the emulated state stays the same (NesTest layerview). Layer 0 and layer 1 (with the sprites); either in front (src/FmTownsCore/Towns.View.cs).
 

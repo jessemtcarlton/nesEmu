@@ -89,6 +89,10 @@
   ],
   "improvements": [
     {
+      "title": "Layer switches (View > Layers)",
+      "detail": "Hide layers, draw one in front, change priority rules; only the picture changes, the emulated state stays the same (NesTest layerview). Characters (src/CommodoreCore/Vic6560.View.cs)."
+    },
+    {
       "title": "Memory expansion picked for you",
       "detail": "Auto chooses the RAM the cartridge or program needs (Vic20.cs)."
     },

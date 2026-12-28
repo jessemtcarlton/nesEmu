@@ -108,3 +108,4 @@ a game and saves its picture. The desktop selftest runs the test cartridge throu
 Optional, off by default ([manual](../manual/enhancements.md)): "Remove sprite limit" draws the sprites past the 4 a line
 (sprite mode 2: 8) while the fifth-sprite and collision flags follow the chip (`V9938.Sprites.cs`, `TmsVdp`); "Overclock CPU"
 gives the Z80 extra time after the last display line (`Msx.Enhance.cs`).
+- **Layer switches.** BG and sprites on the TMS9918A (`SmsVdp.View.cs`) and the V9938 (`V9938.View.cs`); the collision and fifth-sprite flags are set as on the console.

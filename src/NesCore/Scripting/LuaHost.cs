@@ -64,6 +64,9 @@ public class LuaEnvironment
     public virtual InputDisplay? InputDisplay => null;
     /// <summary>The running console, whose input layout input.layout() and inputdisplay.* use; null = the NES.</summary>
     public virtual Systems.IConsoleCore? Core => null;
+    /// <summary>The front end's layer switches (layers.* change them as View > Layers does), or null: the script then has its own,
+    /// which still change the running core's picture.</summary>
+    public virtual Systems.LayerSettings? Layers => null;
 
     /// <summary>Helper for frontends: reads <paramref name="name"/> (or name + ".lua") from <paramref name="dir"/>, refusing paths outside it.</summary>
     public static string? ReadModuleFrom(string? dir, string name)

@@ -59,7 +59,10 @@ public sealed partial class GbaPpu
         Array.Clear(_objWin);
         if (objOn || (_dispcnt & 0x8000) != 0) RenderSprites(line);
         BuildWindows(line);
+        for (int bg = 0; bg < 4; bg++) _bgP[bg] = _bgcnt[bg] & 3;
+        if (_viewEdit) ViewLine(ref bgEnable, ref objOn); // the layer switches (GbaPpu.View.cs): picture only
         Compose(dst, bgEnable, objOn);
+        if (_viewEdit && _view.OnTop >= 0) ViewTop(dst, bgEnable, objOn);
     }
 
     // ---------------------------------------------------------------- backgrounds
@@ -296,7 +299,7 @@ public sealed partial class GbaPpu
         int count = 0;
         for (int p = 0; p < 4; p++)
             for (int bg = 0; bg < 4; bg++)
-                if ((bgEnable & (1 << bg)) != 0 && (_bgcnt[bg] & 3) == p) _order[count++] = bg;
+                if ((bgEnable & (1 << bg)) != 0 && _bgP[bg] == p) _order[count++] = bg;
         ushort backdrop = Pal(0);
         int effect = _bldcnt >> 6 & 3;
         int first = _bldcnt & 0x3F, second = _bldcnt >> 8 & 0x3F;
@@ -319,7 +322,7 @@ public sealed partial class GbaPpu
                     if (found++ == 0) { c1 = _objColor[x]; l1 = 4; }
                     else { c2 = _objColor[x]; l2 = 4; break; }
                 }
-                for (; k < count && (_bgcnt[_order[k]] & 3) == p && found < 2; k++)
+                for (; k < count && _bgP[_order[k]] == p && found < 2; k++)
                 {
                     int bg = _order[k];
                     if ((mask & (1 << bg)) == 0) continue;

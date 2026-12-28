@@ -345,7 +345,7 @@ The FDS BIOS choice applies from the next disk game loaded.
 | Fullscreen | F11, Alt+Enter | Esc also leaves fullscreen |
 | Renderer | | submenu, below |
 | Palette | | NES only, below |
-| Remove sprite limit (less flicker) | | NES only |
+| Layers | | submenu, below: hide layers, change their order, the sprite limit |
 | Emulate OAM corruption (hardware-accurate sprite glitches) | | NES only |
 | HD pack | | NES only, below |
 | VR headset | | starts or ends the VR view ([VR and Cardboard](vr.md)) |
@@ -366,6 +366,26 @@ Lime, Clear purple, Clear smoke; **Backlit screen (pocket and wide handhelds)**.
 | Rerecord count | Shift+, |
 | Movie mode (REC / PLAY RO / RW) | / (on by default) |
 | Input display look | submenu: Text (button names), Diagram (controller drawing) (Ctrl+,), Corner (Top left, Top right, Bottom left, Bottom right), Size (Small, Medium, Large), Opacity (100%, 75%, 50%, 25%), Players (Player 1 ... Player 5), Display settings… |
+
+### View > Layers
+
+The running game's layers, as the old emulators' layer switches: hide a background or the sprites, put one layer in front of
+all others, or change a priority rule. Only the picture changes: the game reads the same collision, sprite 0 and overflow
+flags and runs exactly as on the console, and save states are the same. The menu is built for the running system when it
+opens. See [Display > Layers](display.md#layers) for each system's list.
+
+| Item | What it does |
+|---|---|
+| one item per layer (ticked: shown) | shows or hides that layer |
+| In front | The console's order, or one layer drawn in front of all others wherever it has a pixel |
+| the priority options (ticked: on) | the system's own: ignore the tile priority bits, put plane B in front of plane A and the like |
+| Reset all | every layer shown, the console's order, every option off |
+| Remove sprite limit (less flicker) | the running system's sprite limit (the NES's own setting, or the system's enhancement, the same one as in its Emulation menu) |
+
+The switches are kept for each system until the app closes; they are not saved. They are greyed out ("- off in netplay",
+"- off while a movie records or plays", "- off in hardcore mode") in netplay, while a movie or the TAS editor records or
+plays, and in RetroAchievements hardcore mode: the picture is then the console's, and the choice comes back afterwards.
+Lua scripts change the same switches ([layers](../lua/reference.md#layers)).
 
 ### View > Renderer
 
@@ -552,7 +572,7 @@ NES only:
   in [its table](../tools/debugger.md#which-systems))
 - Emulation > Speed > **Reduce slowdown**
 - Emulation > **Console revision**
-- View > **Palette**, **Remove sprite limit (less flicker)**, **Emulate OAM corruption (hardware-accurate sprite glitches)**, **HD pack**
+- View > **Palette**, **Emulate OAM corruption (hardware-accurate sprite glitches)**, **HD pack** (View > **Layers** is for every system with layer switches)
 - Tools > **Cheats…**, **Lua Script Window…**, **TAS Editor…**
 - File > Movie > **TAS Editor…**
 - Input > **Port 1**, **Port 2**, **Expansion port (Famicom)**, **Four Score (4 players, NES)**, **Choose devices by the game**,

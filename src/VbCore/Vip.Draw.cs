@@ -50,14 +50,20 @@ public sealed partial class Vip
             if (Layers != null) LayerGroupEnd(y0);
             // pack: one halfword per column holds rows y0..y0+7
             int fb = (eye == 0 ? 0 : 0x10000) + (buf == 0 ? 0 : 0x8000) + group * 2;
-            for (int x = 0; x < Width; x++)
-            {
-                int hw = 0;
-                for (int r = 0; r < 8; r++) hw |= _strip[r * Width + x] << (r * 2);
-                int a = fb + x * 64;
-                Vram[a] = (byte)hw;
-                Vram[a + 1] = (byte)(hw >> 8);
-            }
+            Pack(Vram, fb);
+            if (_viewEdit) ViewGroup(eye, y0, fb); // the layer switches (Vip.View.cs): a second picture, the frame buffer stays
+        }
+    }
+
+    void Pack(byte[] dst, int fb)
+    {
+        for (int x = 0; x < Width; x++)
+        {
+            int hw = 0;
+            for (int r = 0; r < 8; r++) hw |= _strip[r * Width + x] << (r * 2);
+            int a = fb + x * 64;
+            dst[a] = (byte)hw;
+            dst[a + 1] = (byte)(hw >> 8);
         }
     }
 

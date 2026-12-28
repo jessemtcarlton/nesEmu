@@ -351,6 +351,7 @@ public sealed partial class Towns
             fmt1 = 0;
             if ((CrtOutput & 0x0C) == 0) fmt0 = 0;
         }
+        if (_viewEdit) { if (_view.Hides(0)) fmt0 = 0; if (_view.Hides(1)) fmt1 = 0; } // the layer switches (Towns.View.cs)
         bool hz15 = Hz15;
         int hdiv = hz15 ? 2 : 1;
         int x0 = int.MaxValue, x1 = 0, y0 = int.MaxValue, y1 = 0;
@@ -375,7 +376,7 @@ public sealed partial class Towns
             Array.Fill(frame, 0xFF000000u, 0, w * h);
             return;
         }
-        bool layer1Front = (Voc[1] & 1) != 0;
+        bool layer1Front = _viewEdit && _view.OnTop >= 0 ? _view.OnTop == 1 : (Voc[1] & 1) != 0;
         int front = layer1Front ? 1 : 0, back = front ^ 1;
         int[] fmts = [fmt0, fmt1];
         for (int oy = 0; oy < h; oy++)

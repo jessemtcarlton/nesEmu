@@ -62,7 +62,6 @@ static partial class AppMenus
         emu.Items.Add(new MenuNode { Text = "Run 50 Hz games at 60 Hz", Checked = () => s.Settings.Pal60,
             Click = () => c.Set(x => x.Pal60 = !x.Pal60, (h, x) => h.Pal60 = x.Pal60) });
         emu.Items.Add(MenuNode.Separator());
-        emu.Items.Add(Toggle(c, "NES: _remove the sprite limit", SystemScope.Nes, x => x.RemoveSpriteLimit, (x, v) => x.RemoveSpriteLimit = v, (h, x) => h.RemoveSpriteLimit = x.RemoveSpriteLimit));
         emu.Items.Add(Toggle(c, "NES: emulate OAM corruption", SystemScope.Nes, x => x.EmulateOamCorruption, (x, v) => x.EmulateOamCorruption = v, (h, x) => h.EmulateOamCorruption = x.EmulateOamCorruption));
         emu.Items.Add(Toggle(c, "Game Boy: boot intro", SystemScope.GameBoy, x => x.GameBoyBootIntro, (x, v) => x.GameBoyBootIntro = v, (h, x) => h.GbBootIntro = x.GameBoyBootIntro));
         emu.Items.Add(Toggle(c, "Master System: FM sound unit", SystemScope.Sega8, x => x.SmsFm, (x, v) => x.SmsFm = v, (h, x) => h.SmsFmSetting = x.SmsFm));
@@ -112,6 +111,7 @@ static partial class AppMenus
             aspect.Items.Add(new MenuNode { Text = name, Click = () => c.SetDisplay(d => d.Aspect = m), Checked = () => s.Settings.Display.Aspect == m });
         }
         view.Items.Add(aspect);
+        view.Items.Add(LayersMenu(c)); // AppMenus.Layers.cs: the layer switches and the sprite limit
         view.Items.Add(new MenuNode { Text = "_Integer scaling", Checked = () => s.Settings.Display.IntegerScaling, Click = () => c.SetDisplay(d => d.IntegerScaling = !d.IntegerScaling) });
         var gbPalette = new MenuNode { Text = "Game Boy _colours", Systems = SystemScope.GameBoy };
         foreach (var (pal, name) in new[] { (GameBoyPalette.Greyscale, "Greyscale"), (GameBoyPalette.ClassicGreen, "Classic green") })
@@ -165,12 +165,7 @@ static partial class AppMenus
         var host = c.Session.Host;
         var offered = EnhancementSet.OfferedBy(family);
         Enhancements Now() => host.EnhancementSettings[family];
-        void Change(Enhancements e) => c.Set(x =>
-        {
-            string text = e.ToText();
-            if (text.Length == 0) x.Enhancements.Remove(EnhancementSet.Key(family));
-            else x.Enhancements[EnhancementSet.Key(family)] = text;
-        }, (h, _) => h.EnhancementSettings = h.EnhancementSettings.With(family, e));
+        void Change(Enhancements e) => SetEnhancements(c, family, e);
         var menu = new MenuNode { Text = name + ": enhancements", Systems = systems };
         if ((offered & EnhancementKinds.NoSpriteLimit) != 0)
             menu.Items.Add(new MenuNode { Text = "Remove sprite _limit (less flicker)", Systems = systems, Checked = () => Now().NoSpriteLimit,
@@ -188,6 +183,14 @@ static partial class AppMenus
                 Click = () => Change(Now() with { ColourCorrection = !Now().ColourCorrection }) });
         return menu;
     }
+
+    /// <summary>Saves and applies a family's enhancement set.</summary>
+    static void SetEnhancements(AppCommands c, EnhancementFamily family, Enhancements e) => c.Set(x =>
+    {
+        string text = e.ToText();
+        if (text.Length == 0) x.Enhancements.Remove(EnhancementSet.Key(family));
+        else x.Enhancements[EnhancementSet.Key(family)] = text;
+    }, (h, _) => h.EnhancementSettings = h.EnhancementSettings.With(family, e));
 
     static MenuNode Toggle(AppCommands c, string text, ConsoleSystem[] systems, Func<Settings, bool> get, Action<Settings, bool> set, Action<EmulatorHost, Settings> apply) =>
         new() { Text = text, Systems = systems, Checked = () => get(c.Session.Settings), Click = () => c.Set(x => set(x, !get(x)), apply) };
