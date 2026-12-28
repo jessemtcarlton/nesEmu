@@ -1,0 +1,45 @@
+# The FM Towns core: the board in FmTownsCore, the CPU in X86Core.
+title: FM Towns core
+subtitle: src/FmTownsCore: the Towns board on BeamRacer's 80386; runs on the user's original ROMs (no built-in boot ROM yet)
+source: src/FmTownsCore/FmTowns.cs, Towns.cs, Towns.Io.cs, Towns.Video.cs, Towns.Sound.cs, Towns.Cd.cs, Towns.Input.cs, TownsKeyboard.cs,
+source: Pic8259.cs, Pit8253.cs, Dmac71071.cs, Rtc58321.cs, Fdc8877.cs, FloppyDisk.cs, Rf5c68.cs; src/X86Core (Cpu386*, Fpu387, IX86Bus);
+source: src/MdCore/Ym2612.cs; src/NesCore/Media/Cd (CdImage), src/NesCore/Media (MediaBay)
+legend iface: where the app plugs in
+legend bios: the user's original ROMs (required)
+legend shared: dashed outline: shared with other cores (the box says which)
+
+row
+cpu: 80386DX + 80387 | `src/X86Core` | 16 MHz interpreter, paging; its own project, for any future x86 machine {cpu w=200}
+roms: Original ROMs | fmt_sys, fmt_dos, fmt_fnt (fmt_dic optional), from the user's files or the library {bios w=230}
+
+row
+bus bus: Towns.cs memory map (IX86Bus) and I/O ports (Towns.Io.cs) {memory}
+
+row
+ram: RAM | 6 MB; CMOS and learning RAM saved {memory w=110}
+video: Video | `Towns.Video.cs` | CRTC, two layers, 512 KB VRAM, 1024 sprites {video w=150}
+group sound: Sound (Towns.Sound.cs) {sound}
+row
+ym: YM2612 | the Mega Drive core's {sound shared w=110}
+pcm: RF5C68 | `Rf5c68.cs` | PCM {sound w=90}
+end
+sys: System chips | `Pic8259.cs`, `Pit8253.cs`, `Dmac71071.cs`, `Rtc58321.cs` | two 8259A, two 8253, uPD71071 DMA, clock {io w=180}
+
+row
+cdd: CD-ROM drive | `Towns.Cd.cs` | protocol worked out black-box; CD-DA {media w=170}
+fdc: Floppy | `Fdc8877.cs`, `FloppyDisk.cs` | MB8877A, 2 drives; .d88, .hdm, raw {media w=170}
+input: Keyboard, pads, mouse | `Towns.Input.cs`, `TownsKeyboard.cs` {io w=170}
+
+row fill
+cdl: CD image layer | `src/NesCore/Media/Cd` | .cue, .ccd, .iso, .chd; also the Sega CD's and PC Engine CD's {media shared}
+icore: ICartridgeCore, IBiosCore, IMediaCore | `FmTowns.cs` | frame, input, states; ROM identity; disc and floppies in a MediaBay {iface}
+
+cpu -- bus
+roms -- bus
+ram -- bus
+video -- bus
+sound -- bus
+sys -- bus
+cdd -- sys
+fdc -- sys
+cdl -> cdd

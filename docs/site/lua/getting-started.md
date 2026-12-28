@@ -4,21 +4,24 @@
 
 ## Opening the Lua window
 
-**Desktop.** Load an NES game, then choose **Tools > Lua Script Window…** or press **Ctrl+L**. The menu item (and its
-shortcut) is hidden while a game for another system runs, and loading such a game closes the window. The window has the script editor on top and the console below it (see
+**Desktop.** Load a game (any system), then choose **Tools > Lua Script Window…** or press **Ctrl+L**. Loading a game
+for another system than the script was started on stops the script; the window stays open. The window has the script editor on top and the console below it (see
 [The script editor](editor.md)). Open a `.lua` file with **Open…** (Ctrl+O): it is loaded into the editor and started.
 You can also drop a `.lua` file on the window, or pick one from the recent list in the path box.
 
-**Android.** Load an NES game, open the menu and choose **Game > Lua script…**. The dialog shows the console and has
+**Android.** Load a game (any system), open the menu and choose **Game > Lua script…**. The dialog shows the console and has
 **Load…** (pick a file with the system's document picker; the script starts), **Restart** (reads the last loaded file
 again and restarts it), **Stop**, **Edit script** (a full-screen editor for the loaded script) and **New script** (an
-editor with a starting script that runs without being saved). The **Lua script…** button is only shown for NES games.
+editor with a starting script that runs without being saved).
+
+**Cross-platform app (Avalonia).** Choose **Tools > Run a Lua script…** and pick a `.lua` file: the script starts and its
+errors show on the status line. **Tools > Restart the Lua script** runs the last file again; **Tools > Stop the Lua script**
+stops it. This app has no script editor or console window (use the desktop or Android app for those).
 
 On both, the Lua window is closed and the script stopped when RetroAchievements hardcore mode is turned on; while hardcore
 mode is on the window cannot be opened.
 
-**Command line (desktop).** `BeamRacer.exe <rom> --lua <script.lua>` loads the game and starts the script. This path does
-not check the system: start it with an NES game.
+**Command line (desktop).** `BeamRacer.exe <rom> --lua <script.lua>` loads the game (any system) and starts the script.
 
 **Headless.** The test tool renders a script without a window:
 
@@ -27,8 +30,20 @@ NesTest luashot <rom> <script.lua> <frames> <out.png> [--scale N] [--press <hex>
 ```
 
 It runs `<frames>` frames with the script, then saves the last frame with the overlay at `--scale` (default 4) as a PNG, and
-each canvas as `<out>-canvas<n>.png`. Console output is printed with a `[lua]` prefix. `NesTest luatest [rom]` runs the
-scripting test suite.
+each canvas as `<out>-canvas<n>.png`. Console output is printed with a `[lua]` prefix. `luashot` runs NES games only; for
+any system use `luarun`:
+
+```
+NesTest luarun <rom> <script.lua>... [--frames N] [--out DIR] [--scale K] [--state FILE] [--view WxH]
+```
+
+It runs every script given against the game (all of them each frame, in order, like the apps run one), for `N` frames
+(default 600), starting from the save state `FILE` if given. A script controls the run by printing: `@png NAME` saves the
+picture with every script's overlay as `DIR/NAME.png` (scaled `K` times, default 2) and `DIR/NAME-1x.png`, `@save FILE` and
+`@load FILE` write and read a save state in `DIR`, and `@quit` ends the run. Other console lines are printed with the frame
+number. With `--view WxH` the pictures are a whole W x H window (the picture fitted as the apps fit it, black bars
+beside it, and what scripts draw in them with `gui.margin`). A driver script that presses buttons (`joypad.set`) can so play a game to the point another script is about.
+`NesTest luatest [rom]` runs the scripting test suite.
 
 ## A first script
 

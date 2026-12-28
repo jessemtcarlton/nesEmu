@@ -15,7 +15,7 @@ public enum TownsFirmwareChoice { Auto, BuiltIn, Original }
 /// netplay); the JIS keyboard, two Towns pads and the mouse (on pad port 2 while the frame says it is used); save states,
 /// run-ahead and the memory spaces. The CMOS and the learning RAM are the battery save.
 /// </summary>
-public sealed class FmTowns : ICartridgeCore, IBiosCore, IMediaCore
+public sealed partial class FmTowns : ICartridgeCore, IBiosCore, IMediaCore
 {
     public const int SlotFloppy0 = 0, SlotFloppy1 = 1, SlotCd = 2;
     public static readonly string[] FloppyExtensions = [".d88", ".d77", ".hdm", ".xdf"];

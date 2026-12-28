@@ -13,6 +13,10 @@ Game Boy and Game Boy Color games do **not** run on this core. A GBA cartridge m
 ARM branch at the entry point (`GbaCartridge.Parse`). GB/GBC games run on the Game Boy core, whose models are only `Auto`, `Dmg`
 and `Cgb` (`src/GbCore/GameBoy.cs`, `enum GbModel`). No GBA-mode (AGB) behaviour of Game Boy games is emulated.
 
+![Game Boy Advance core: the ARM7TDMI, BIOS and DMA on the bus with work RAM, I/O, PPU, APU and the cartridge (ROM, save memory, clock)](../img/diagrams/core-gba.png)
+
+Diagram source: [`diagrams/core-gba.txt`](../diagrams/core-gba.txt); the code it was drawn from is listed under the picture.
+
 ## At a glance
 
 | Item | Value | Source |
@@ -56,8 +60,15 @@ The core is **driven by the CPU, with an event table**. Time is counted in CPU c
 - **DMA steals time.** A triggered DMA sets a bit in `_dmaPending`. The next `StepInstruction` runs it to completion before
   any CPU instruction, lowest channel first. DMA uses the same timed bus accesses, plus 2 internal cycles (4 when both ends
   are in the game pak) (`src/GbaCore/Gba.Dma.cs`). Events due during a DMA run between channels.
-- **Interrupts** are checked between instructions (`Arm7.Step`: `IrqLine && !I`). `UpdateIrq` sets `IrqLine` from
-  IME and (IE AND IF). Any pending (IE AND IF) bit clears `Halted`.
+- **Interrupts** are checked between instructions (`Arm7.Step`: `IrqLine && !I && IrqReady`). `UpdateIrq` sets `IrqLine` from
+  IME and (IE AND IF). Any pending (IE AND IF) bit clears `Halted`. A new request is taken only from 3 cycles after it was
+  raised (`IrqSyncCycles`, timed from the event that raised it), standing for the ARM7TDMI's interrupt synchronizer: 3 is
+  the minimum the ARM7TDMI Technical Reference Manual gives (section 2.9, "Interrupt latencies": Tsyncmin + Tfiq = 5 cycles
+  with Tfiq = 2; Tsyncmax is 4). It was not measured on a console (unverified). An instruction that starts inside that window
+  still runs. James Pond - Codename Robocod, Winter Sports and Majokko Cream-chan
+  no Gokko Series 2 - Kisekae Angel poll VCOUNT for 160 with the V-blank IRQ on and a handler that outlasts the vertical blank;
+  they get past the poll only because a read slips in before the IRQ (any delay from 1 to 12 cycles lets them through, so
+  they do not fix the count). A CPU woken from halt takes the IRQ at once.
 - **Wait states** come from WAITCNT (`SetWaitcnt`) and the internal memory control register at 4000800h (`SetMemoryControl`,
   which sets EWRAM waits). Game pak accesses are 16 bits wide. A 32-bit access costs an N or S half plus an S half, and an access
   at every 128 KiB boundary is non-sequential (`RomCycles`).
@@ -85,7 +96,7 @@ times are in cycles for a 16-bit (32-bit) access.
 | 07xxxxxx | OAM 1 KiB | `& 0x3FF` | 1 | 8-bit writes ignored |
 | 08-09, 0A-0B, 0C-0D | Game pak ROM, wait states 0/1/2 | 32 MiB per window | WAITCNT N/S per window | GPIO at C4h-C9h, EEPROM in 0Dxxxxxx |
 | 0E-0F | Backup (SRAM/Flash) | `& 0xFFFF` | WAITCNT SRAM | 8-bit bus: wider reads repeat the byte (`* 0x01010101`) |
-| others | unused | | 1 | open bus |
+| others | unused | | 1 | open bus (GBATEK says the upper 4 address bits are unused; see "Open" below) |
 
 - **Open bus** (`Gba.OpenBus`). In ARM state it is the last fetched opcode. In THUMB state the value depends on the PC's region:
   BIOS and OAM combine two halfwords of the fetched word, IWRAM combines the previous and last fetch, and other regions repeat
@@ -236,7 +247,14 @@ sees the same time (`GbaGpio` class notes).
   SWI dispatcher. The dispatcher runs a trap opcode from the ARM undefined space, which is honoured only while executing from
   the built-in image. The trap performs the function in C# (`src/GbaCore/Gba.Bios.cs`, `HleTrap` / `Swi`), and memory goes
   through the timed bus.
-  - IntrWait / VBlankIntrWait wait in a real loop with IRQs on, so the game's handler runs while they wait.
+  - IntrWait / VBlankIntrWait wait in a real loop with IRQs on, so the game's handler runs while they wait. As on the console
+    (seen by running its BIOS), they wait with r11 = 1Fh and r12 = 04000000h, and keep 16 bytes below the caller's stack
+    pointer: the caller's LR, 0, 170h and r4. Bubble Bobble - Old & New and Elevator Action - Old & New store their flags
+    through r12 in their handler, and both Tennis no Ouji-sama 2004 games read a word of that frame.
+  - The decompressors (10h-18h) refuse a source whose address bits 25-27 are clear, and (all but Huffman) one whose end wraps
+    past 0FFFFFFFh: they write nothing and leave r0 and r3 as the console does (`DecompressRefused`). GBATEK does not say this;
+    it was found by running the console's BIOS (errata entry in `docs/site/errata.md`). Riviera - The Promised Land and Samurai
+    Evolution - Oukoku Geist call LZ77 with FFFFFFFFh.
   - The copy, decompression and affine functions do their work at once. They then spend the measured time with the caller's
     interrupt setting, so interrupts are serviced during them, as on the console.
   - The registers the console's BIOS leaves behind are reproduced for the cases listed in GBACORE.md. For example,
@@ -278,6 +296,15 @@ sees the same time (`GbaGpio` class notes).
 - **Rewind, run-ahead, rollback netplay and movies** are supported through `IConsoleCore`. During speculation the audio is
   discarded.
 
+## Viewers and debugger
+
+The shared viewer interfaces of `src/NesCore/Inspect` ([Viewers](../tools/viewers.md)) are implemented in `Gba.Inspect.cs`, `GbaPpu.Inspect.cs` and `GbaApu.Inspect.cs`: they read
+the console without side effects (no register reads, no open bus or latch changes), and a debug mute changes only what is mixed,
+never the chip's state. The processor debugger ([Debugger](../tools/debugger.md#the-processor-debugger-systems-other-than-the-nes))
+sees the ARM7TDMI (ARM and Thumb, the disassembly following the T bit) through `Gba.Debug.cs` and `Arm7.Debug.cs`: each processor calls its hook (`CpuDebugHook`) before an instruction and, while a read or write
+breakpoint is set, on each data access; with no debugger open the hook is null and costs one test an instruction. None of this is in
+the save state. `NesTest inspecttest`, `cpudebugtest` and `disasmtest` check it.
+
 ## Testing
 
 All of these live in `tools/NesTest`. The ROMs are fetched by `scripts/fetch-gba-testroms.sh`.
@@ -287,6 +314,7 @@ All of these live in `tools/NesTest`. The ROMs are fetched by `scripts/fetch-gba
 | `NesTest gbatest` (or `--part cpu`) | SingleStepTests ARM7TDMI. Each test compares registers and every bus transaction with its cycle. Reports `passed/total` and the known multiply-C divergences |
 | `NesTest gbatest --part roms` | jsmolka gba-tests (`arm`, `thumb`, `memory`, `bios`, `unsafe`, `nes`, `save/none`, `save/sram`, `save/flash64`, `save/flash128`, `ppu/hello`, `ppu/shades`, `ppu/stripes`), FuzzARM (5 ROMs, by picture hash) and ARMWrestler (5 pages, by hash). With `--bios <file>` it also runs on the original BIOS |
 | `NesTest gbatest --part bios [--bios <file>]` | Built-in BIOS functions through real SWIs. With a user BIOS, an A/B comparison of results, registers left behind, interrupt servicing and cycle counts |
+| `NesTest gbatest --part hw [--bios <file>]` | Rules games showed, with small programs: the IRQ synchronizer delay (a VCOUNT poll past a long V-blank handler, and the count: 3 cycles of 1-cycle instructions after a timer request), IntrWait's r11/r12 and stack frame, the decompressors' refused sources and the DS expansion cartridge. With a user BIOS the same checks also run on it |
 | `NesTest gbatest --part save` / `--part state` | Save-type detection and `.sav` round trips; save states and determinism |
 | `NesTest gbatest --part library --dir <zips> [--dat] [--sample 300] [--seconds 30] [--out] [--json] [--jobs N] [--list <file>]` | Library smoke test, not run by default. Sorts games into boots / static (the picture never changed: often a hang) / blank / black / crash / unsupported; `--list` runs only the zips named in a file |
 | `NesTest coretest` | The GBA through `IConsoleCore` (`CoreTest.Gba.cs`): determinism, rewind, run-ahead, rollback netplay, movies, RAM search and the achievements map. `CoreTest.Bios.cs` checks that the BIOS id travels with states, movies and netplay |
@@ -306,6 +334,29 @@ Approximations:
 - **Multiply with S** leaves C unchanged; the hardware's value differs. Source: GBACORE.md, `GbaCpuTest.KnownDivergent`.
 - **Built-in BIOS** gaps: no sound driver SWIs, MultiBoot fails, exact maths, fixed timings. Source: `Gba.Bios.cs`, GBACORE.md.
 
+Open:
+- **Madden NFL 06 and 07** show vertical stripes on the coin-toss screen that follows the field scene. The field scene
+  (mode 2) feeds BG2/BG3's rotation registers from a 160-row table in IWRAM (filled with CpuFastSet, 8C0h words) by channel
+  0 H-blank DMA, 14 words to 4000020h a line, restarted in every V-blank from row 1 with row 0 copied by DMA 3. When the scene
+  ends, the game clears its effect state just after a V-blank (so that V-blank had already restarted the DMA), fills VRAM
+  with a 19200-word CpuSet, then switches to the mode 3 coin-toss picture and writes BG2PA-PD = identity and BG2X/Y (at line
+  111 on the built-in BIOS, 94 on the console's). The DMA is still running: lines 111-159 write table rows over those
+  values, and the transfer at line 159 reads the 18h zero bytes past the table's end, leaving BG2PD = 0; the next V-blank
+  only stops the DMA. Written by hand, BG2PD = 100h and BG2Y = 0 give the right picture. So on the console either the DMA
+  has stopped by then or the identity is written after the next V-blank, which would need that stretch to take at least
+  60000 cycles longer. Tried and not the answer: no H-blank DMA on line 159 (dark screen), H-blank DMA in V-blank lines too
+  (breaks the field), one extra cycle on each VRAM access while a line is drawn (not enough). Open (unverified). Source:
+  compat/gba.json.
+- **Hello Kitty Collection - Miracle Fashion Maker** stays black. Its heap allocator (one "FREE" block of 30000h bytes at
+  02000010h) merges free blocks without checking for the end of the list: with the last block free it reads the "used"
+  word and the "next" pointer of block 0, which come from the BIOS region (the BIOS latch, E55EC002h after an IRQ), and
+  then follows that pointer: the loop ends only when [pointer + 1Ch] reads 0. Every BIOS opcode the latch can hold is
+  E0000000h or above, so on open bus (GBATEK, "Unpredictable Things") the loop never ends. Decoding only address bits 24-27
+  (GBATEK's memory map: "upper 4bits of address bus unused") reads palette RAM there, which is still 0, and the game runs
+  to its name entry; but that breaks Duel Masters (Japan) and The Powerpuff Girls - Mojo Jojo A-Go-Go, and reading 0 from
+  10000000h up resets The Powerpuff Girls (see the [errata](../errata.md)). Which the console does is not known
+  (unverified).
+
 Rendering gaps:
 - **Vertical mosaic** is not applied to affine BGs. Source: `GbaPpu.Render.cs`.
 - **Green swap** is ignored. Source: `GbaPpu.Render.cs`.
@@ -315,7 +366,8 @@ Not emulated:
 - **Stop mode** is treated as halt. Source: `Gba.Io.cs` `Halt`.
 - **Link cable**: transfers complete at once with no partner. Source: `Gba.Io.cs` `SerialControl`.
 - **Solar, tilt, gyro and rumble** are not emulated; these games load with a notice. Source: `GbaCartridge.cs`.
-- **e-Reader** is refused. Source: `GbaCartridge.cs`.
+- **e-Reader** and the **Daigassou! Band-Brothers DS expansion cartridge** (game code ZBBJ, song data for the DS) are refused.
+  Source: `GbaCartridge.cs`.
 - **GB Player detection and Play-Yan / video carts** are not emulated. Source: GBACORE.md.
 - **Flash / EEPROM write timing**: writes and erases finish at once. Source: `GbaSave.cs`.
 
@@ -337,3 +389,4 @@ Not emulated:
   between BIOSes (`Gba.Core.cs` `LoadState`).
 - No sprite-limit removal or other graphics enhancement options exist in this core. The OBJ cycle budget is always enforced
   (`GbaPpu.Render.cs`).
+- **Layer switches.** `GbaPpu.View.cs`: BG0-BG3, OBJ and its four priority groups, windows and blending, per line before `Compose`; a layer in front is a pass after it. The BG priorities `Compose` uses are a per-line copy, so the registers stay the game's.

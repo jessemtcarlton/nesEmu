@@ -64,6 +64,9 @@ public class LuaEnvironment
     public virtual InputDisplay? InputDisplay => null;
     /// <summary>The running console, whose input layout input.layout() and inputdisplay.* use; null = the NES.</summary>
     public virtual Systems.IConsoleCore? Core => null;
+    /// <summary>The front end's layer switches (layers.* change them as View > Layers does), or null: the script then has its own,
+    /// which still change the running core's picture.</summary>
+    public virtual Systems.LayerSettings? Layers => null;
 
     /// <summary>Helper for frontends: reads <paramref name="name"/> (or name + ".lua") from <paramref name="dir"/>, refusing paths outside it.</summary>
     public static string? ReadModuleFrom(string? dir, string name)
@@ -84,8 +87,10 @@ public class LuaEnvironment
     }
 }
 
-/// <summary>Mouse state for scripts (emu.getMouseState, input.get): position in NES pixels (-1 = not over the picture) and buttons.</summary>
-public readonly record struct LuaMouse(int X, int Y, bool Left, bool Right, bool Middle);
+/// <summary>Mouse state for scripts (emu.getMouseState, input.get): position in NES pixels (-1 = not over the picture), buttons,
+/// and the position in the view's output pixels (the overlay's pixels, bars included; -1 = outside the view or not reported)
+/// for gui.mouse and the bars' m:mouse().</summary>
+public readonly record struct LuaMouse(int X, int Y, bool Left, bool Right, bool Middle, int ViewX = -1, int ViewY = -1);
 
 /// <summary>
 /// Lua scripting host (MoonSharp, Lua 5.2 dialect, FCEUX/BizHawk-flavoured API; see scripts/README in the repo).
@@ -162,6 +167,7 @@ public sealed partial class LuaHost : IBusHooks
             _script.Options.CheckThreadAccess = false;
             RegisterApi();
             RegisterTas(_script.Globals); // LuaHost.Tas.cs
+            PrepareSystem(_script.Globals); // LuaHost.Systems.cs: the running console; the NES-only functions off the NES
             var fn = _script.LoadString(code, null, name);
             PrepareMesen2(code);          // LuaHost.Mesen2.cs
             _main = _script.CreateCoroutine(fn);
@@ -192,8 +198,10 @@ public sealed partial class LuaHost : IBusHooks
         _wr = _rd = Array.Empty<Hook>(); _ex = Array.Empty<Hook>();
         Array.Clear(_rw); Array.Clear(_execMask); _execCount = 0;
         _graphs.Clear(); _states.Clear(); ResetCompat(); ResetMesen(); CloseCanvases();
+        if (was) ScriptMargins.ClearReserve(); // gui.reserve: the picture gets its room back
         if (was) ScriptInputDisplay.ClearScript(); // the user's input display look comes back
         _padMask = _padBits = 0;
+        ClearCorePads();
         ResetKeyboard();
         UpdateHooks();
         bool wasRunning = Running;
@@ -222,8 +230,9 @@ public sealed partial class LuaHost : IBusHooks
     /// <summary>Call before Nes.ApplyInput/RunFrame: runs registerbefore callbacks and applies joypad.set overrides.</summary>
     public PortInput BeforeFrame(PortInput input)
     {
-        if (_script == null) return input;
-        _used = 0; _frameIndex++;
+        if (_script == null || StopIfSystemChanged()) return input;
+        _used = 0; _frameIndex++; _ownFrames++;
+        UpdatePictureScale();
         if (!_persist) _draw.Clear();
         CompatBeforeFrame();
         foreach (var f in _before.ToArray()) { if (_script == null) break; CallFn(f); }
@@ -238,13 +247,14 @@ public sealed partial class LuaHost : IBusHooks
             }
             _padMask = _padBits = 0;
         }
+        input = ApplyCorePads(input); // another system's buttons (LuaHost.Systems.cs)
         return ApplyScriptKeys(input); // LuaHost.Keyboard.cs
     }
 
     /// <summary>Call after a completed Nes.RunFrame: runs registerafter callbacks, resumes the script's main body and publishes the overlay.</summary>
     public void AfterFrame()
     {
-        if (_script == null) return;
+        if (_script == null || StopIfSystemChanged()) return;
         CompatAfterFrame();
         foreach (var f in _after.ToArray()) { if (_script == null) break; CallFn(f); }
         RunGuiFn();
@@ -258,7 +268,13 @@ public sealed partial class LuaHost : IBusHooks
     {
         if (_script == null && !_failing) { Overlay = OverlayFrame.Empty; return; }
         int timed = AddTimedDraws(); // Mesen draws with a frame count / delay (LuaHost.Mesen.cs)
-        Overlay = _draw.Count == 0 ? OverlayFrame.Empty : _draw.Snapshot(_nes.Ppu.FrameCount);
+        if (_draw.Count == 0) Overlay = OverlayFrame.Empty;
+        else
+        {
+            var snap = _draw.Snapshot(CoreFrameCount());
+            ScaleToFront(snap.Cmds); // picture pixels to the host's front pixels (LuaHost.Systems.cs)
+            Overlay = snap;
+        }
         _draw.RemoveLast(timed);
         if (_draw.Overflowed) { Print("Warning: too many draw calls in one frame (limit " + OverlayBuilder.MaxCommands + ")"); }
     }

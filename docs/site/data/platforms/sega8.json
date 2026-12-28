@@ -19,7 +19,8 @@
     { "name": "Mappers: Sega, Codemasters, Korean, MSX", "status": "done" },
     { "name": "Light Phaser", "status": "done" },
     { "name": "3-D glasses (SegaScope 3-D)", "status": "done", "notes": "writes to FFF8h-FFFBh pick the eye; shown as anaglyph, one eye, side by side, cross-eye, in a VR headset or Cardboard" },
-    { "name": "Paddle, Sports Pad, link partner", "status": "not supported" }
+    { "name": "Paddle, Sports Pad, link partner", "status": "not supported" },
+    { "name": "Debug viewers (sprites, VRAM tiles, the background in mode 4 and the TMS modes, palettes, the four PSG channels with history and a debug mute, memory) and the processor debugger (Z80)", "status": "done", "notes": "desktop: the shared viewers and Debug > Debugger; Android: the shared viewers on the Debug screen, no processor debugger yet; the Japanese FM unit is not listed in the sound viewer" }
   ],
   "firmware": {
     "summary": "None needed",
@@ -27,6 +28,8 @@
     "original": "Not used: original BIOS images cannot be loaded."
   },
   "tests": [
+    { "suite": "inspecttest: the viewer interfaces (memory spaces, reads leave state and picture unchanged, recorded image hashes, 120 frames viewed against a twin run, bad indexes refused, mute rules)", "command": "NesTest inspecttest", "result": "inspecttest: all checks passed (413 checks over every system with test ROMs and the ROM sets present)", "source": "tools/NesTest/InspectTest.Systems.cs, InspectTest.Others.cs, run on branch debug-viewers-2, 2026-12-27" },
+    { "suite": "disasmtest: the shared disassemblers' instruction lengths against the data sheets' tables, chosen instructions, assembler round trips", "command": "NesTest disasmtest", "result": "disasmtest: all passed", "source": "tools/NesTest/DisasmTest.cs, run on branch debug-viewers-2, 2026-12-27" },
     { "suite": "SingleStepTests Z80", "command": "NesTest z80test", "result": "1,604,000 / 1,604,000", "passed": 1604000, "total": 1604000, "source": "commit d319e31" },
     { "suite": "ZEXDOC, ZEXALL", "command": "NesTest z80test --part zex", "result": "pass", "source": "commit d319e31" },
     { "suite": "FluBBa's VDP test", "command": "NesTest smstest", "result": "55 / 55", "passed": 55, "total": 55, "source": "commit 7804f3a" },
@@ -34,6 +37,8 @@
   ],
   "compat": ["sg1000", "sms", "gg"],
   "improvements": [
+    { "title": "Layer switches (View > Layers)", "detail": "Hide layers, draw one in front, change priority rules; only the picture changes, the emulated state stays the same (NesTest layerview). BG and sprites (mode 4 and the TMS modes); either in front; ignore the mode 4 tile priority bit (src/SmsCore/SmsVdp.View.cs)." },
+    { "title": "Chip debugger and chip studio", "detail": "The SN76489 in the chip debugger (Debug > Chip Debugger: registers, the write log, capture and a loop on the chip alone) and the chip studio's SN76489 tracks (docs/site/tools/chip-studio.md; src/MusicCore/Studio)." },
     { "title": "VGM logs and KSS rips in the music player", "detail": "VGM / VGZ logs of the SN76489 (with Game Gear stereo) and YM2413, and Sega KSS rips, play on this core's chips (src/MusicCore/VgmEngine.cs, KssEngine.cs; manual: music-player.md)." },
     { "title": "Direct boot", "detail": "No BIOS, logo or header check (Sms.Reset)." },
     { "title": "Region, PAL and FM overrides", "detail": "Any game on a Japanese or export, NTSC or PAL console; the FM unit for every Japanese Master System game, on by default, without the add-on." },

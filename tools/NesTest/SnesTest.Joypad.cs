@@ -210,6 +210,46 @@ static partial class SnesTest
             if (!ok) failed++;
         }
         failed += RunRoboCopCheck(dir);
+        failed += RunSweepFixChecks(dir);
+        return failed;
+    }
+
+    /// <summary>
+    /// Games the whole-set sweep found black or crashed, each held up by one cause (docs/cleanroom/SNESCORE.md): Young Merlin and
+    /// Champions World Class Soccer call the boot program at $FFC9 (SnesTest.Boards.cs); Derby Stallion 96 and Sound Novel
+    /// Tsukuru are SpecialLoROM boards (SnesTest.Boards.cs); Popful Mail and Zool need an NMI raised during a DMA taken after the
+    /// next instruction (SnesTest.Nmi.cs); Marko's Magic Football needs an IRQ waiting at a CLI taken after the next instruction
+    /// (SnesTest.Irq.cs); Kishin Douji Zenki - Tenchi Meidou and Rendering Ranger R2 need an SPC700 read to take the port before
+    /// a port clear in its cycle acts (SnesTest.Ports.cs). With the sweep's input each must show at least 4 different pictures of 4 or more colours from frame 900
+    /// to 2400, sampled every 30 frames, and its CPU must not be stopped.
+    /// </summary>
+    static int RunSweepFixChecks(string dir)
+    {
+        int failed = 0;
+        foreach (string name in new[]
+        {
+            "Young Merlin (USA).zip", "Champions - World Class Soccer (USA) (En,Fr,De,Es).zip", "Derby Stallion 96 (Japan).zip",
+            "Sound Novel Tsukuru (Japan).zip", "Popful Mail (Japan).zip", "Zool - Ninja of the 'Nth' Dimension (USA).zip",
+            "Marko's Magic Football (Europe) (En,Fr,De,Es).zip", "Kishin Douji Zenki - Tenchi Meidou (Japan).zip",
+            "Rendering Ranger R2 (Japan) (En).zip",
+        })
+        {
+            string path = Path.Combine(dir, name);
+            if (!File.Exists(path)) { Console.WriteLine($"  FAIL  missing {path}"); failed++; continue; }
+            var s = new Snes();
+            s.Apu.DiscardOutput = true;
+            s.Load(LoadRomFile(path));
+            var seen = new HashSet<uint>();
+            for (int f = 1; f <= 2400; f++)
+            {
+                s.SetButtons(0, SweepButtons(f));
+                s.RunFrame();
+                if (f >= 900 && f % 30 == 0 && DistinctColors(s, 8) >= 4) seen.Add(FrameHash(s));
+            }
+            bool ok = seen.Count >= 4 && !s.Cpu.Stopped;
+            Console.WriteLine($"  {(ok ? "PASS" : "FAIL")} {Path.GetFileNameWithoutExtension(name)} runs to frame 2400 ({seen.Count} pictures from frame 900{(s.Cpu.Stopped ? ", CPU stopped" : "")})");
+            if (!ok) failed++;
+        }
         return failed;
     }
 

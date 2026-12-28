@@ -65,6 +65,7 @@ static class RewindTest
                 var nes = new Nes();
                 nes.LoadCartridge(Cartridge.Load(nes, rom));
                 var rb = new RewindBuffer(seconds, interval);
+                bool ok = true; string why = "";
                 var h = new uint[n + 1];
                 long capTicks = 0, runTicks = 0;
                 for (int f = 1; f <= n; f++)
@@ -78,8 +79,28 @@ static class RewindTest
                 }
                 var endState = nes.SaveState();
                 int held = rb.Count;
+                long perSnap = rb.HistoryBytes / Math.Max(1, held - 1); // a difference's size (the newest snapshot is whole)
+                // a save state with the history (RewindPlan.StateFile): into a fresh console, 90 steps past the save point, at 4x
+                string hist = "";
+                {
+                    var file = RewindPlan.StateFile(endState, nes, rb, true);
+                    StateHistoryChunk.Split(file, out var st, out var section, out int ver);
+                    var fresh = new Nes();
+                    fresh.LoadCartridge(Cartridge.Load(fresh, rom));
+                    fresh.LoadState(st);
+                    var rb2 = RewindPlan.AfterLoad(fresh, section, ver, seconds, 64L << 20, out var note);
+                    bool hok = rb2 != null && rb2.Count == rb.Count;
+                    int at = (n / interval) * interval;
+                    for (int s = 0; s < 30 && hok && at - 4 * interval >= 1; s++)
+                    {
+                        at -= 4 * interval;
+                        hok = rb2!.StepBack(fresh, false, 4) && FbHash(fresh) == h[at + 1];
+                    }
+                    hist = $"history={(file.Length - endState.Length) / 1024}KB({(hok ? "ok" : "BAD " + note)})";
+                    if (!hok) { ok = false; why = "state with history: rewinding the loaded state differs"; }
+                }
                 // history available in frames; go back at most k (limited by buffer)
-                int shown = 0, picMiss = 0; int steps = 0; long stepTicks = 0; bool ok = true; string why = "";
+                int shown = 0, picMiss = 0; int steps = 0; long stepTicks = 0;
                 for (int j = 0; j < k; j++)
                 {
                     long t = Stopwatch.GetTimestamp();
@@ -109,7 +130,7 @@ static class RewindTest
                     int s2 = 0; while (s2 < 10 && rb.StepBack(nes)) s2++;
                     if (s2 != 10 && rb.Count >= 12) { ok = false; why = "second rewind failed"; }
                 }
-                Console.WriteLine($"{(ok ? "PASS" : "FAIL")}  {rom}  steps={steps} held={held} ({rb.SecondsAvailable + steps * interval / 60.0:F1}s) mem={rb.MemoryUsed / 1048576.0:F1}MB " +
+                Console.WriteLine($"{(ok ? "PASS" : "FAIL")}  {rom}  steps={steps} held={held} ({rb.SecondsAvailable + steps * interval / 60.0:F1}s) mem={rb.MemoryUsed / 1048576.0:F1}MB diff={perSnap}B/snapshot {hist} " +
                     $"capture={capTicks * 1000.0 / Stopwatch.Frequency / n:F3}ms/frame frame={runTicks * 1000.0 / Stopwatch.Frequency / n:F3}ms pictureDiff={picMiss}/{shown} stepback={(steps > 0 ? stepTicks * 1000.0 / Stopwatch.Frequency / steps : 0):F3}ms {why}");
                 if (!ok) fails++;
             }

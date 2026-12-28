@@ -3,8 +3,9 @@
 [Lua manual](index.md) | [API reference](reference.md) | [Mesen compatibility](reference-mesen.md) | [Documentation home](../index.md)
 
 Common scripts written for BizHawk or FCEUX run unchanged through the aliases and shims on this page
-(`src/NesCore/Scripting/LuaHost.Compat.cs` and `LuaHost.Tas.cs`). Like the rest of the API they address the **NES only**
-(see [Which systems](reference.md#which-systems)).
+(`src/NesCore/Scripting/LuaHost.Compat.cs` and `LuaHost.Tas.cs`). On the NES they address the NES as described here; on
+the other systems the memory, joypad, savestate and emu functions use that system's memory domains, buttons and state, and
+the NES-only parts raise "only on the NES" (see [Which systems](reference.md#which-systems)).
 
 ## mainmemory
 
@@ -142,7 +143,7 @@ takes BizHawk's argument order and `"P1 A"`-style names. See [joypad](reference.
 
 | function | description |
 |---|---|
-| `gui.drawText(x, y, text, [fore], [back], [size], [family], [style], [halign], [valign])`, `gui.drawString` | BizHawk text. `size` is a font size in points, mapped to our font as `size / 12` rounded to halves (minimum 0.5; 12 = 1x). With a `back` colour the text is on a box, otherwise it has a black outline. `halign`: `left` (default), `center` / `middle`, `right`; `valign`: `top` (default), `center` / `middle`, `bottom`. `family` and `style` are ignored. |
+| `gui.drawText(x, y, text, [fore], [back], [size], [family], [style], [halign], [valign])`, `gui.drawString` | BizHawk text. `size` is a font size in points, mapped to our font as `size / 12` rounded to halves (minimum 0.5; 12 = 1x). With a `back` colour the text is on a box, otherwise it has a black outline. `halign`: `left` (default), `center` / `middle`, `right`; `valign`: `top` (default), `center` / `middle`, `bottom`. `family` and `style` are ignored: BizHawk scripts keep the pixel font. Our smooth font (`gui.font`, `gui.text` with an options table, [Smooth text](canvas.md#smooth-text)) is our own extension; no FCEUX, BizHawk or Mesen call changes because of it. |
 | `gui.pixelText(x, y, text, [fore], [back])` | Text on a box, default black. |
 | `gui.text(x, y, text, [color], anchor)` | BizHawk's anchored text: when the fifth argument is a string that is not a colour (`"topleft"`, `"topright"`, `"bottomleft"`, `"bottomright"` ...), `x, y` is an offset from that corner of the picture. |
 | `gui.drawBox(x1, y1, x2, y2, [line], [bg])` | Corners in any order; `line` default white. |

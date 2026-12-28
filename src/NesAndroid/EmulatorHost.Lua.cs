@@ -17,6 +17,7 @@ public sealed unsafe partial class EmulatorHost
         public LuaEnv(EmulatorHost h) { _h = h; }
         public override NesCore.InputDisplay? InputDisplay => _h.InputDisplay; // inputdisplay.* (LuaHost.InputDisplay.cs)
         public override NesCore.Systems.IConsoleCore? Core => _h.Core;
+        public override NesCore.Systems.LayerSettings? Layers => _h.Layers;
         public override bool NetplayActive => _h.Netplay != null;
         public override bool Paused { get => _h.UserPaused; set => _h.UserPaused = value; }
         public override int SpeedPercent { get => _h.SpeedPercent; set => _h.SpeedPercent = value; }
@@ -56,7 +57,7 @@ public sealed unsafe partial class EmulatorHost
             int k = AndroidKey(vk);
             return k > 0 && k < _h._keys.Length && _h._keys[k];
         }
-        public override LuaMouse Mouse => new(LuaPointer.X, LuaPointer.Y, LuaPointer.Left, LuaPointer.Right, LuaPointer.Middle);
+        public override LuaMouse Mouse => new(LuaPointer.X, LuaPointer.Y, LuaPointer.Left, LuaPointer.Right, LuaPointer.Middle, LuaPointer.ViewX, LuaPointer.ViewY);
         public override string? DataFolder => _h._saveDir;
     }
 
@@ -141,6 +142,7 @@ public sealed unsafe partial class EmulatorHost
     {
         var frame = Lua.Overlay;
         var input = InputDisplay.Frame(_core, o); // the input display, drawn like a script's overlay (cached per input state)
+        if (sw > 0 && sh > 0) ScriptMargins.Report(OverlayView.From(o, sw, sh)); // gui.margin sizes
         if ((frame.IsEmpty && input.IsEmpty) || sw <= 0 || sh <= 0) return;
         int key = HashCode.Combine(o.Aspect, o.IntegerScaling, o.CropLeft, o.CropTop, o.CropRight, o.CropBottom, o.ActiveTvFrame, o.Rotation);
         if (!ReferenceEquals(frame, _luaFrame) || !ReferenceEquals(input, _luaInput) || sw != _luaW || sh != _luaH || key != _luaKey || _luaBmp == null)
@@ -195,5 +197,7 @@ public sealed unsafe partial class EmulatorHost
 public static class LuaPointer
 {
     public static volatile int X = -1, Y = -1;
+    /// <summary>The pointer in the game surface's pixels, the overlay's own (gui.mouse, the bars' m:mouse()); -1 when none.</summary>
+    public static volatile int ViewX = -1, ViewY = -1;
     public static volatile bool Left, Right, Middle;
 }

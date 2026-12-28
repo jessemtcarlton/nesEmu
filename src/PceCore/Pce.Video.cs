@@ -45,25 +45,37 @@ public sealed partial class Pce
                 int c = _codes1[i];
                 dest[i] = colours[c == Vdc.Overscan ? 0x100 : (c & 0xF) == 0 ? 0 : c & 0x1FF];
             }
+            if (Layers != null) PceLayerLine(width);
             return;
         }
         int origin = start - Vdc1.DisplayStartDot + 0x40; // the windows count from the screen's left edge; the display starts at 40h
         int w1 = _vpc[2] | (_vpc[3] & 3) << 8, w2 = _vpc[4] | (_vpc[5] & 3) << 8;
+        int vpc0 = _vpc[0], vpc1 = _vpc[1];
+        if (DocumentedVpcOrder) { vpc0 = DocumentedOrder(vpc0); vpc1 = DocumentedOrder(vpc1); }
+        int vpcView = _viewVpc; // the layer switches' VDC in front (Pce.View.cs), 0 for the HuC6202's choice
         for (int i = 0; i < width; i++)
         {
             int x = origin + i;
             bool in1 = w1 >= 0x40 && x < w1, in2 = w2 >= 0x40 && x < w2;
-            int setting = in1 ? (in2 ? _vpc[0] & 0xF : _vpc[1] & 0xF) : (in2 ? _vpc[0] >> 4 : _vpc[1] >> 4);
-            dest[i] = colours[MixVpc(_codes1[i], _codes2[i], setting)];
+            int setting = in1 ? (in2 ? vpc0 & 0xF : vpc1 & 0xF) : (in2 ? vpc0 >> 4 : vpc1 >> 4);
+            dest[i] = colours[vpcView == 0 ? MixVpc(_codes1[i], _codes2[i], setting) : ViewMixVpc(_codes1[i], _codes2[i], setting, vpcView)];
         }
+        if (Layers != null) SgxLayerLine(width, origin, w1, w2, vpc0, vpc1);
     }
 
     /// <summary>The HuC6202's choice between the two VDCs' pixels for one window setting (bit 0 / 1: VDC 1 / 2 shown; bits 2-3
     /// the priority mode), as a colour index (sgxtech.txt).</summary>
     static int MixVpc(int c1, int c2, int setting)
     {
+        int pick = PickVpc(c1, c2, setting);
+        return pick == 1 ? c1 & 0x1FF : pick == 2 ? c2 & 0x1FF : pick == 3 ? 0x100 : 0;
+    }
+
+    /// <summary>Which VDC's pixel the HuC6202 shows: 1 or 2, 0 for the background colour, 3 for the border.</summary>
+    static int PickVpc(int c1, int c2, int setting)
+    {
         bool border = c1 == Vdc.Overscan && c2 == Vdc.Overscan;
-        if (border) return 0x100;
+        if (border) return 3;
         bool o1 = (setting & 1) != 0 && c1 != Vdc.Overscan && (c1 & 0xF) != 0;
         bool o2 = (setting & 2) != 0 && c2 != Vdc.Overscan && (c2 & 0xF) != 0;
         bool s1 = (c1 & Vdc.SpriteBit) != 0, s2 = (c2 & Vdc.SpriteBit) != 0;
@@ -78,7 +90,7 @@ public sealed partial class Pce
             pick = o1 && !s1 ? 1 : o2 ? 2 : o1 ? 1 : 0; // VDC 1's sprites behind VDC 2's background
         else
             pick = o1 ? 1 : o2 ? 2 : 0;
-        return pick == 1 ? c1 & 0x1FF : pick == 2 ? c2 & 0x1FF : 0;
+        return pick;
     }
 
     /// <summary>Puts the frame's rows together at the widest width used (a narrower row is stretched to it).</summary>

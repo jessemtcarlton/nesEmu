@@ -1,77 +1,47 @@
-
 namespace NesEmu.Controls;
 
-// Pointer devices over the game image.
-//  Zapper: mouse aim, left click = trigger, right click = shoot off-screen.
-//  Arkanoid paddle: mouse X across the image = paddle position, left button = fire.
+// Pointer devices over the game image, through the host's shared PointerDevices (BeamRacer.Host): the Zapper or the Light Phaser
+// (mouse aim, left click = trigger, right click = shoot off-screen), the Arkanoid paddle (mouse X across the image, left button =
+// fire) and the scripts' mouse. This control gives it the pointer in its own pixels; the cursor is a cross while a gun is aimed.
 public sealed partial class DisplayControl
 {
-    bool _zapper, _paddle;
-    bool _rightDown;
+    PointerDevices Pointer => _host.Pointer;
 
-    /// <summary>Where the NES image is drawn inside the control (scaling / letterbox).</summary>
-    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
-    public bool ZapperActive
+    /// <summary>The mouse aims a light gun.</summary>
+    public bool ZapperActive => Pointer.Gun;
+
+    /// <summary>The mouse moves the Arkanoid paddle.</summary>
+    public bool PaddleActive => Pointer.Paddle;
+
+    /// <summary>Which devices the mouse drives, after a game opens or the input setup changes (the cursor follows).</summary>
+    public void RefreshPointer()
     {
-        get => _zapper;
-        set
-        {
-            _zapper = value;
-            Cursor = value ? Cursors.Cross : Cursors.Default;
-            if (!value) _host.Sampler.AimX = _host.Sampler.AimY = -1;
-        }
+        if (Pointer.Refresh()) Cursor = Pointer.Gun ? Cursors.Cross : Cursors.Default;
     }
 
-    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
-    public bool PaddleActive
-    {
-        get => _paddle;
-        set { _paddle = value; if (!value) _host.MouseButton = false; }
-    }
-
-    void Aim(Point p)
-    {
-        var s = _host.Sampler;
-        // ClientToNes accounts for aspect, integer scaling and overscan cropping.
-        if (_rightDown || !ClientToNes(p, out int nx, out int ny)) { s.AimX = s.AimY = -1; return; }
-        s.AimX = nx; s.AimY = ny;
-    }
-
-    void Paddle(Point p)
-    {
-        var d = GetDisplayRect();
-        if (d.Width <= 0) return;
-        _host.Sampler.Paddle = Math.Clamp((p.X - d.X) * 255 / d.Width, 0, 255);
-    }
+    bool Warp => _gpu != null && D3DRenderer.Curved(View);
 
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
-        if (_zapper) Aim(e.Location);
-        if (_paddle) Paddle(e.Location);
+        Pointer.Move(View, ClientSize.Width, ClientSize.Height, e.X, e.Y, Warp);
     }
 
     protected override void OnMouseLeave(EventArgs e)
     {
         base.OnMouseLeave(e);
-        if (_zapper) { var s = _host.Sampler; s.AimX = s.AimY = -1; }
+        Pointer.Leave();
     }
 
     protected override void OnMouseDown(MouseEventArgs e)
     {
         base.OnMouseDown(e);
-        if (_paddle) { Paddle(e.Location); if (e.Button == MouseButtons.Left) _host.MouseButton = true; }
-        if (!_zapper) return;
-        if (e.Button == MouseButtons.Right) _rightDown = true; // aim off-screen while shooting
-        Aim(e.Location);
-        if (e.Button is MouseButtons.Left or MouseButtons.Right) _host.Sampler.Fire(4);
+        Pointer.Down(View, ClientSize.Width, ClientSize.Height, e.X, e.Y, e.Button == MouseButtons.Left, e.Button == MouseButtons.Right, e.Button == MouseButtons.Middle);
     }
 
     protected override void OnMouseUp(MouseEventArgs e)
     {
         base.OnMouseUp(e);
-        if (e.Button == MouseButtons.Left) _host.MouseButton = false;
-        if (!_zapper) return;
-        if (e.Button == MouseButtons.Right) { _rightDown = false; Aim(e.Location); }
+        Pointer.Up(View, ClientSize.Width, ClientSize.Height, e.X, e.Y, e.Button == MouseButtons.Left, e.Button == MouseButtons.Right, e.Button == MouseButtons.Middle);
     }
 }

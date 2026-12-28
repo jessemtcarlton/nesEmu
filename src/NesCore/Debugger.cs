@@ -49,7 +49,7 @@ public sealed class Watchpoint : BreakItem
 /// </summary>
 public sealed class Debugger : IDisposable
 {
-    enum Mode { Run, StepInto, StepOver, StepOut, Scanline, Frame, Count }
+    enum Mode { Run, StepInto, StepOver, StepOut, Scanline, Frame, Count, Until }
 
     readonly Nes _nes;
     readonly bool[] _exec = new bool[0x10000];
@@ -98,9 +98,23 @@ public sealed class Debugger : IDisposable
     public int LogVersion { get; private set; }
     const int MaxLog = 2000;
 
+    Inspect.Cpu.ICpuObserver? _observer;
+
+    /// <summary>The 6502 as the shared debugger code sees it (the debug server, strict mode, the profiler).</summary>
+    public Inspect.Cpu.NesDebugCpu DebugCpu { get; }
+
+    /// <summary>Sees every instruction and, when it wants them, every access (strict mode, the profiler); null: none. Set under the
+    /// emulation lock.</summary>
+    public Inspect.Cpu.ICpuObserver? Observer
+    {
+        get => _observer;
+        set { _observer = value; Rebuild(); }
+    }
+
     public Debugger(Nes nes)
     {
         _nes = nes; _env.Nes = nes;
+        DebugCpu = new Inspect.Cpu.NesDebugCpu(nes);
         Symbols = new Symbols(nes);
         CartChanged();
     }
@@ -272,15 +286,16 @@ public sealed class Debugger : IDisposable
         Array.Clear(_exec);
         foreach (var b in _bps) if (b.Enabled) _exec[b.Address] = true;
         _watchArr = _watch.Where(w => w.Enabled && (w.Read || w.Write)).ToArray();
-        _nes.SetDbgWatch(_watchArr.Length > 0 || CdlLogging);
+        _nes.SetDbgWatch(_watchArr.Length > 0 || CdlLogging || _observer is { WantsAccess: true });
     }
 
-    internal void OnDetach() { _nes.SetDbgWatch(false); _nes.CdlHook = null; if (Cdl != null) Cdl.Logging = false; StopTrace(); }
+    internal void OnDetach() { _observer = null; _nes.SetDbgWatch(false); _nes.CdlHook = null; if (Cdl != null) Cdl.Logging = false; StopTrace(); }
 
     // ------------------------------------------------------------------ watchpoints (called from the bus)
 
     internal void OnAccess(ushort addr, byte value, bool write)
     {
+        _observer?.Access(0, DebugCpu, addr, value, write, 1);
         if (!write && addr >= 0x8000 && CdlLogging && !(addr >= _curPc && addr <= _curEnd)) Cdl!.MarkData(addr, _curInd);
         if (_watchHit) return;
         foreach (var w in _watchArr)
@@ -337,6 +352,12 @@ public sealed class Debugger : IDisposable
     }
 
     public void StepOut() { _runTo = -1; _outSp = _nes.Cpu.SP; Resume(Mode.StepOut); }
+
+    Func<bool>? _until;
+
+    /// <summary>Runs while <paramref name="keepGoing"/> holds, asked after each instruction (a source-line step). It runs on the
+    /// emulation thread and must only read.</summary>
+    public void StepUntil(Func<bool> keepGoing) { _runTo = -1; _until = keepGoing; Resume(Mode.Until); }
 
     public void RunToCursor(ushort addr) { Resume(Mode.Run); _runTo = addr; }
 
@@ -454,6 +475,7 @@ public sealed class Debugger : IDisposable
             if (BreakOnBrk && op == 0x00 && Stop(BreakKind.Brk, $"BRK at ${pc:X4}")) return false;
 
             if (_trace != null) WriteTrace();
+            _observer?.Exec(0, DebugCpu, pc);
             bool cdl = CdlLogging;
             byte cop = 0;
             if (cdl)
@@ -491,6 +513,9 @@ public sealed class Debugger : IDisposable
                         break;
                     case Mode.Count:
                         if (CountDone(intr)) stopped = Stop(BreakKind.Step, $"Step ({_countUnit})");
+                        break;
+                    case Mode.Until:
+                        if (_until == null || !_until()) stopped = Stop(BreakKind.Step, "Step");
                         break;
                 }
             }

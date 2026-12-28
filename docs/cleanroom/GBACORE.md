@@ -72,9 +72,21 @@ Games also read registers the functions leave behind, so the built-in BIOS leave
 RegisterRamReset leaves r0 pointing 20h below the caller's stack and r1 at the end of the IWRAM clear; CpuFastSet leaves
 r3 holding the second word of the last block of eight; ArcTan2, CpuSet, RL and the Diff filters leave r3 = 170h,
 IntrWait, BitUnPack and LZ77 r3 = 0; Sqrt leaves the result in r1 too; ArcTan leaves r1 = -(x*x >> 14). The
-decompressors refuse a source in the BIOS region and write nothing, moving r0 past the header except for BitUnPack and
-Huffman. Super Mario Advance 3 decompresses "from address 0"; with our image's own bytes there it overwrote its
-graphics.
+decompressors refuse a source whose address bits 25-27 are all clear (the BIOS, 00004000h-01FFFFFFh, and the addresses from
+10000000h up that repeat them) and write nothing, moving r0 past the header except for BitUnPack and Huffman; all but
+Huffman also refuse a source whose end (source + 4 + the header's size; for BitUnPack source + the info block's length)
+has those bits clear, i.e. wraps past 0FFFFFFFh. A refused call leaves r3 unchanged (LZ77, Huffman, BitUnPack), 0 (LZ77 to
+VRAM), 170h (RL, Diff8) or BA4h (Diff16). Found by calling each function on the original BIOS with sources 01000000h,
+10000000h, 0F010100h with SRAM filled so the header's size reaches 10000000h, 0F0100FCh (accepted), and FFFFFFFFh
+(`gbatest --part hw --bios` and the A/B list in `--part bios`); GBATEK does not describe it (docs/site/errata.md). Super
+Mario Advance 3 decompresses "from address 0"; with our image's own bytes there it overwrote its graphics. Riviera - The
+Promised Land and Samurai Evolution - Oukoku Geist call LZ77 with FFFFFFFFh; decoded, open bus overwrote a function
+pointer in EWRAM and the game jumped to unmapped memory.
+
+IntrWait and VBlankIntrWait, seen by stopping the original BIOS inside its wait: r11 = 1Fh and r12 = 04000000h while it
+waits, and 16 bytes below the caller's stack pointer hold (from the top) the caller's LR, 0, 170h and r4. Bubble Bobble -
+Old & New and Elevator Action - Old & New write their own flags at [r12 - 8] (03FFFFF8h, the mirror of the BIOS flags) in
+their handler, and both Tennis no Ouji-sama 2004 games read a word of the frame; the built-in BIOS now does the same.
 
 The console starts in the state GBATEK describes for the hand-over to the cartridge (system mode, the three stack pointers,
 PC = 08000000h, POSTFLG = 1, SOUNDBIAS = 200h); the boot intro is not shown. Reads of the BIOS area from outside it return
@@ -104,6 +116,22 @@ averages. Its code was never read or printed.
   takes the rest of that access; a data access to the game pak empties it. The prefetch-disable quirk (a ROM opcode fetch
   after an internal cycle is non-sequential when prefetch is off) is modelled. The extra cycle when the CPU and the PPU use
   video memory at once is not.
+- An IRQ request is taken from 3 cycles after it was raised, standing for the ARM7TDMI's interrupt synchronizer. The count
+  is the minimum in the ARM7TDMI Technical Reference Manual (DDI 0210, section 2.9 "Interrupt latencies": the minimum
+  latency is Tsyncmin + Tfiq = 5 cycles with Tfiq = 2, and Tsyncmax is 4 cycles). It was not measured on a console
+  (unverified): without a GBA to run a test program on, the only evidence is the games. James Pond - Codename Robocod,
+  Winter Sports and Kisekae Angel never read VCOUNT = 160 before their long V-blank handler with no delay, and hang; they run
+  with any delay from 1 to 12 cycles, so they bound it from below only. `gbatest --part hw` pins the count (1-cycle
+  instructions from IWRAM keep running for 3 cycles after a timer request).
+- Addresses from 10000000h up read open bus, as GBATEK's "Unpredictable Things" says, although its memory map says "upper
+  4bits of address bus unused" (and the original BIOS's decompressors treat 1E000000h as 0E000000h). The games disagree
+  (errata: "GBA: reads from 10000000h up"). Hello Kitty Collection - Miracle Fashion Maker can only leave its heap
+  allocator's merge loop if one of those reads returns 0: decoding only bits 24-27 (E55EC01Eh reads palette RAM, still 0 at
+  that point) runs the game to its name entry. The same decoding breaks Duel Masters (Japan), which reads script bytes
+  through a pointer it takes from past the end of a ROM table (E8400804h would then read ROM data), and The Powerpuff Girls -
+  Mojo Jojo A-Go-Go, which starts its sound driver with a null work area: its writes through the BIOS latch (E3A02004h)
+  would then land in IWRAM. Making the reads return 0 instead also resets The Powerpuff Girls (these trials ran on the
+  built-in BIOS; Duel Masters and The Powerpuff Girls also break on the console's BIOS). Open bus was kept.
 - DMA runs to completion between CPU instructions; timers count lazily and schedule their overflows; the PPU draws a whole line
   at the start of H-blank (changes to registers in the middle of a line show on the next line; the affine reference points
   advance per line as documented); sound is run up to the present on register access and mixed at 32768 Hz.
@@ -114,6 +142,12 @@ averages. Its code was never read or printed.
 - Following the single-step data where the manuals say unpredictable: R15 keeps the low bits of a value written to it (the
   fetches are aligned); a load or store whose written-back base is R15 jumps there; MSR can change the T bit; mode bit 4
   is always set; THUMB condition 1110 branches.
-- Not emulated (stage 1): the link port (serial transfers complete at once with no partner), e-Reader (refused with a message),
+- Not emulated (stage 1): the link port (serial transfers complete at once with no partner), e-Reader and the Daigassou!
+  Band-Brothers DS expansion cartridge (game code ZBBJ; refused with a message),
   solar sensor (Boktai), tilt (Kirby Tilt 'n' Tumble, Yoshi Topsy-Turvy), gyro and rumble (WarioWare: Twisted!, Drill Dozer):
   the games load with a notice; GB Player detection; Play-Yan and video carts.
+
+## Errata
+
+Where games showed a public document wrong or incomplete, the finding, its evidence and the proposed correction are in
+`docs/site/errata.md` ("Game Boy Advance BIOS: details GBATEK leaves open"). Nothing was sent to the documents' maintainers.

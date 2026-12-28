@@ -16,7 +16,7 @@ using MdCore;
 /// </summary>
 static class CompatJson
 {
-    internal sealed record Entry(string Title, string Check, string Reason);
+    internal sealed record Entry(string Title, string Check, string Reason, JsonObject? Layers = null);
 
     internal static readonly JsonSerializerOptions Options = new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
@@ -27,7 +27,8 @@ static class CompatJson
         "utility" => "utility",
         "unsupported" => "unsupported",
         "firmware" => "firmware",
-        "blank-end" or "frozen" or "audio-nan" or "audio-clip" or "boots (blank at the end)" or "static" or "basic-ready" or "no-start" or "memo-pad" => "flagged",
+        "blank-end" or "frozen" or "audio-nan" or "audio-clip" or "boots (blank at the end)" or "static" or "basic-ready" or "no-start" or "memo-pad"
+            or "cutout" or "hidden-layer" or "layer-missing" => "flagged",
         _ => "fails",
     };
 
@@ -53,6 +54,7 @@ static class CompatJson
         "A8" => ("atari8bit", "Atari 400/800/XL/XE"),
         "PCE" => ("pce", "PC Engine / TurboGrafx-16"),
         "SGX" => ("sgx", "SuperGrafx"),
+        "VB" => ("vb", "Virtual Boy"),
         "PCECD" => ("pcecd", "PC Engine CD-ROM² / TurboGrafx-CD (built-in System Card)"),
         "SCD" => ("segacd", "Sega CD / Mega-CD (built-in BIOS)"),
         "C64" => ("c64", "Commodore 64 (cartridges)"),
@@ -68,6 +70,7 @@ static class CompatJson
         {
             var o = new JsonObject { ["title"] = g.Title, ["status"] = Map(g.Check), ["check"] = g.Check };
             if (g.Reason.Length > 0) o["reason"] = g.Reason;
+            if (g.Layers != null) o["layers"] = g.Layers;
             arr.Add(o);
         }
         var doc = new JsonObject
@@ -108,7 +111,7 @@ static class CompatJson
                 else setTool = tool + ", built-in BIOS";
             }
             string file = Path.Combine(dir, id + ".json");
-            var games = sys.Select(r => new Entry(Path.GetFileNameWithoutExtension(r.Rom), r.Status, r.Detail)).ToList();
+            var games = sys.Select(r => new Entry(Path.GetFileNameWithoutExtension(r.Rom), r.Status, r.Detail, r.Layers?.ToJson())).ToList();
             int held = TitlesHeld(file);
             if (!replace && held > 0 && games.Count * 2 < held)
             {

@@ -21,7 +21,8 @@ look > Display settings…**). Changes show live; **Cancel** puts back what was 
 | Row | Choices |
 |---|---|
 | Aspect ratio | Square pixels (1:1), NTSC pixel aspect (8:7), 4:3 stretch |
-| Filter | Nearest (sharp), Smooth (bilinear), Scanlines, CRT (scanlines + bloom + phosphor mask), NTSC composite (artifacts / dot crawl), Sharp bilinear (clean, even pixels) |
+| Video signal | RGB (the console's pixels), S-Video (soft colour), Composite (colour bleed, dot crawl), RF (composite with aerial noise) |
+| Filter | Nearest (sharp), Smooth (bilinear), Scanlines, CRT (scanlines + bloom + phosphor mask), Sharp bilinear (clean, even pixels) |
 | (check box) | Integer scaling (largest whole multiple, black bars) |
 | Rotation | None, 90° clockwise (vertical arcade games), 180° (upside down), 270° clockwise (90° anticlockwise) |
 | CRT mounting | Standing (scanlines across the screen), On its side (scanlines down the screen) |
@@ -35,6 +36,10 @@ look > Display settings…**). Changes show live; **Cancel** puts back what was 
 | CRT glow (bloom) | slider |
 | CRT mask strength | slider |
 | CRT phosphor mask | Auto (the TV frame's era), Aperture grille, Slot mask, Dot (shadow mask), None |
+| TV tint | slider, -45° to +45° (S-Video, composite and RF) |
+| TV colour | slider, 0 to 200 % |
+| TV sharpness | slider, 0 to 100 % (50 %: the old composite filter's look) |
+| (check box) | Blend alternate fields (as seen on a CRT; off = stronger dot crawl) |
 | Game Boy colours | Greyscale, Classic green (the original screen) (original Game Boy games only) |
 | Input display | Text (button names in a line), Diagram (a drawing of each controller) |
 | Input display corner | Top left, Top right, Bottom left, Bottom right |
@@ -44,12 +49,19 @@ look > Display settings…**). Changes show live; **Cancel** puts back what was 
 ### Controllers, buttons & hotkeys
 
 **Input > Controllers, buttons & hotkeys…**. Three tabs: **Players**, **Buttons**, **Hotkeys**. Fully described in
-[Controls](controls.md#the-controllers-dialog) and [Hotkeys](hotkeys.md).
+[Controls](controls.md#the-controllers-dialog) and [Hotkeys](hotkeys.md). The Hotkeys tab also sets what the shoulder
+buttons do on consoles without them ([Shoulder buttons](controls.md#shoulder-buttons-on-consoles-without-them)).
+
+### Rewind settings
+
+**Emulation > Rewind settings** (a submenu, not a dialog): **Speed** (1×, 2×, 4×, 8×), **History length** (30 s to
+10 min) with the memory it takes for the running game, and **Save states keep rewind history** with what it adds to each
+state. Android: ☰ > **Speed & audio**. See [Speed](speed.md#rewind).
 
 ### NTSC adjust
 
 **View > Palette > NTSC adjust…** (NES). Sliders for **Hue**, **Saturation**, **Brightness**, **Contrast** and
-**Gamma** of the generated NTSC palette and the NTSC composite filter.
+**Gamma** of the generated NTSC palette and the NES's composite video signal.
 
 ### Tilt controls
 
@@ -121,9 +133,12 @@ See [Auto states](saves-and-states.md#auto-states).
 | Integer scaling | on / off |
 | Rotation (90°: vertical arcade games upright) | None, 90°, 180°, 270° |
 | CRT mounting (Scanlines and CRT filters) | Standing, On its side |
-| Filter | Nearest, Smooth, Scanlines, CRT, NTSC composite, Sharp bilinear. "NTSC composite decodes the video signal on the CPU every frame (dot crawl, colour fringes). It is the heaviest option: use it on a fast phone." |
+| Video signal (with any filter) | RGB, S-Video, Composite, RF |
+| Composite: blend alternate fields (CRT look) | on / off |
+| TV tint, TV colour, TV sharpness | sliders (-45° to +45°, 0 to 200 %, 0 to 100 %) |
+| (note) | "The cable between the console and the TV. S-Video softens the colour; composite adds colour bleed, rainbow fringes and dot crawl; RF adds the aerial's noise. The signal is decoded on the CPU every frame: the heaviest option, best on a fast phone. Any filter draws it, so composite goes with scanlines or CRT." |
+| Filter | Nearest, Smooth, Scanlines, CRT, Sharp bilinear |
 | CRT: curved screen (OpenGL) | on / off |
-| NTSC: blend alternate fields (CRT look) | on / off |
 | TV frame (with any filter) | None and the TV frames, including Arcade |
 | Frame: glass over the picture (reflections, LCD grid) | on / off |
 | Handheld games' frame (Game Boy, Color, Advance) | Auto, None, Same as TV, Brick, Pocket, Wide |

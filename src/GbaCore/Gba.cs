@@ -196,6 +196,7 @@ public sealed partial class Gba
             int ev = 0;
             long t = _events[0];
             for (int i = 1; i < EvCount; i++) if (_events[i] < t) { t = _events[i]; ev = i; }
+            _eventTime = t;
             switch (ev)
             {
                 case EvPpu: _events[EvPpu] = Ppu.RunEvent(t); break;
@@ -204,6 +205,7 @@ public sealed partial class Gba
             }
             UpdateNextEvent();
         }
+        _eventTime = -1;
     }
 
     /// <summary>The PPU entered vertical blank: the frame is complete.</summary>
@@ -231,9 +233,27 @@ public sealed partial class Gba
     void UpdateIrq()
     {
         bool pending = (_ie & _if & 0x3FFF) != 0;
+        bool line = pending && _ime;
+        // a new request passes the CPU's interrupt synchronizer first (the ARM7TDMI Technical Reference Manual, "Interrupt
+        // latencies"), so an instruction that starts within a few cycles of it still runs. James Pond - Codename Robocod and
+        // Winter Sports wait for VCOUNT = 160 with the VBlank IRQ on and a handler longer than the vertical blank: they only
+        // leave the loop because a read of VCOUNT gets in before the IRQ. A CPU woken from halt takes it at once.
+        if (line && !Cpu.IrqLine) _irqReadyAt = Cpu.Halted ? 0 : (_eventTime >= 0 ? _eventTime : _now) + IrqSyncCycles;
         if (pending) Cpu.Halted = false;
-        Cpu.IrqLine = pending && _ime;
+        Cpu.IrqLine = line;
     }
+
+    /// <summary>Cycles from an interrupt request to the first instruction boundary where the CPU can take it: the TRM's
+    /// Tsyncmin ("Minimum interrupt latencies": Tsyncmin + Tfiq = 5 cycles, Tfiq = 2; Tsyncmax is 4). Not measured on a
+    /// console; the games above need at least 1.</summary>
+    internal const int IrqSyncCycles = 3;
+    /// <summary>The cycle from which the CPU takes the pending IRQ.</summary>
+    long _irqReadyAt;
+    /// <summary>The time of the event being run (-1 between events), so a request raised by it is timed from the event.</summary>
+    [NonState] long _eventTime = -1;
+
+    /// <summary>The pending IRQ has passed the synchronizer.</summary>
+    internal bool IrqReady => _now >= _irqReadyAt;
 
     /// <summary>The CPU took the IRQ exception (the built-in BIOS's handler runs from here).</summary>
     internal void OnIrqEntered() { }

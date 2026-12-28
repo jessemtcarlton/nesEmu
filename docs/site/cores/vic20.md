@@ -5,6 +5,10 @@ CPU, the keyboard layer, the datasette, the 1541 drive, the media bay, the firmw
 described on the [C64 page](c64.md). Sources: [`docs/cleanroom/COMMODORE.md`](../../cleanroom/COMMODORE.md). Compatibility:
 [`../compat/vic20.md`](../compat/vic20.md).
 
+![VIC-20 core: the 6502 and firmware on the bus with RAM and expansions, the VIC chip, two VIAs and the cartridge; datasette and serial bus as on the C64](../img/diagrams/core-vic20.png)
+
+Diagram source: [`diagrams/core-vic20.txt`](../diagrams/core-vic20.txt); the code it was drawn from is listed under the picture.
+
 ## At a glance
 
 | Part | Class | Notes |
@@ -36,6 +40,10 @@ exist only on the C64. The routines that cartridges call behind the table have t
 RESTOR FD52h, IOINIT FDF9h, CINT E518h, clear screen E55Fh), plus the VIC set-up at E5C3h and the colour pointer at EAB2h,
 whose effects were taken from the original KERNAL run as a black box (see the clean-room notes). The power-on screen is the
 documented white with a cyan border and blue text. Disk programs load relocated (`LOAD"*",8`) at the start of BASIC.
+
+## Layer switches
+
+View > Layers: the characters (`Vic6560.View.cs`); hidden, the screen shows the background colour.
 
 ## Known gaps
 

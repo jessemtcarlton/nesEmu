@@ -321,12 +321,7 @@ public sealed class TasEditorForm : ViewerForm
     }
 
     /// <summary>.nesmov, FCEUX .fm2 or BizHawk .bk2.</summary>
-    public static Movie LoadMovieFile(string path, List<string> warnings)
-    {
-        if (path.EndsWith(".fm2", StringComparison.OrdinalIgnoreCase)) return Movie.FromFm2(File.ReadAllText(path), warnings);
-        if (path.EndsWith(Movie.Bk2Extension, StringComparison.OrdinalIgnoreCase)) return Movie.FromBk2(path, warnings);
-        return Movie.Load(path);
-    }
+    public static Movie LoadMovieFile(string path, List<string> warnings) => MovieFiles.Load(path, warnings); // shared with the cross-platform app
 
     bool Save(bool saveAs)
     {

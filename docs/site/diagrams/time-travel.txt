@@ -1,0 +1,27 @@
+# How rewind, run-ahead and rollback netplay use a core's raw snapshots.
+title: Rewind, run-ahead and rollback
+subtitle: Three features, one mechanism: the core's fast raw snapshot (SaveStateRaw / LoadStateRaw)
+source: src/NesCore/Rewind.cs, src/NesCore/Systems/RunAhead.cs, src/NesCore/Netplay.cs, src/NesCore/Systems/IConsoleCore.cs,
+source: src/BeamRacer.Host/EmulatorHost.Rewind.cs, EmulatorHost.RunAhead.cs
+legend service: NesCore service
+legend iface: IConsoleCore members every core implements
+legend dashed: speculative: audio dropped, hooks detached
+
+row fill
+rewind: Rewind | `RewindBuffer` | snapshots, one per frame, with its input: the newest whole, older ones as differences; 30 s to 10 min, capped by memory {service}
+ahead: Run-ahead | `RunAhead.RunFrame` | after the real frame: snapshot, 1-4 frames ahead, show the last picture, restore {service}
+roll: Rollback netplay | `NetplaySession` | remote input is guessed; a wrong guess loads that frame's snapshot and runs again {service}
+row fill
+step: Step back | undo 1-32 differences, restore the snapshot, re-run that one frame, so reverse play shows the real pictures {service}
+spec: Speculation | `BeginSpeculation` / `EndSpeculation` | its sound is dropped and script hooks are detached; the state moves on as usual {iface}
+silent: RunAhead.RunSilently | re-runs the frames since the wrong guess inside a speculation; unlike run-ahead the state is kept: it is the real timeline {service}
+row
+raw: SaveStateRaw / LoadStateRaw | the same build only; no header, no compression; an NES snapshot is about 15 KB {iface w=330}
+
+rewind -> step
+ahead ..> spec
+roll ..> silent
+silent ..> spec
+step -> raw
+ahead -> raw
+roll -> raw

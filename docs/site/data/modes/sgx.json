@@ -1,0 +1,95 @@
+{
+  "set": "sgx",
+  "name": "SuperGrafx",
+  "date": "2026-12-27",
+  "tool": "NesTest compat, 60 s per game, scripted input",
+  "games": 5,
+  "sampleEvery": 4,
+  "modes": [
+    {
+      "mode": "VPC priority 01b",
+      "games": [
+        {
+          "title": "1941 - Counter Attack (Japan)",
+          "frames": 900,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "VDC1 BG": 93.1,
+            "VDC1 sprites": 100,
+            "VDC2 BG": 70.7,
+            "VDC2 sprites": 96.5
+          },
+          "holes": 0
+        },
+        {
+          "title": "Aldynes - The Misson Code for Rage Crisis (Japan)",
+          "frames": 450,
+          "share": 50,
+          "first": 643,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "VDC1 BG": 82.9,
+            "VDC1 sprites": 100,
+            "VDC2 BG": 60.1,
+            "VDC2 sprites": 97.7
+          },
+          "holes": 0
+        },
+        {
+          "title": "Daimakaimura (Japan)",
+          "frames": 900,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "VDC1 BG": 93.3,
+            "VDC1 sprites": 100,
+            "VDC2 BG": 77.2,
+            "VDC2 sprites": 90.7
+          },
+          "holes": 0
+        },
+        {
+          "title": "Madou King Granzort (Japan)",
+          "frames": 118,
+          "share": 13.1,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "VDC1 BG": 85.3,
+            "VDC1 sprites": 100,
+            "VDC2 BG": 38.7,
+            "VDC2 sprites": 100
+          },
+          "holes": 0
+        }
+      ]
+    },
+    {
+      "mode": "VPC window 2",
+      "games": [
+        {
+          "title": "Daimakaimura (Japan)",
+          "frames": 522,
+          "share": 58,
+          "first": 1515,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "VDC1 BG": 92.8,
+            "VDC1 sprites": 100,
+            "VDC2 BG": 77.2,
+            "VDC2 sprites": 85.3
+          },
+          "holes": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,9 +1,11 @@
 ; BeamRacer's System Card: a replacement for the PC Engine CD-ROM² System Card's BIOS, written from the public descriptions of its
 ; entry points, its RAM and the disc's IPL header (docs/cleanroom/PCECD.md), without the original's code. MIT licence.
-; One 8 KB bank at E000h (MPR7 = 00h): the entry table, the routines, the interrupt handlers and the vectors.
+; Bank 0 at E000h (MPR7 = 00h): the entry table, the routines, the interrupt handlers and the vectors. Bank 2 (psgdrv.s) is the
+; PSG driver, mapped at C000h while it runs, as the BIOS manual's memory map has it.
 ; Assemble with `NesTest pcecdtest build` (src/PceCore/Resources/syscard.bin).
 
         .include "defs.s"
+        .include "psgdefs.s"
         .include "entries.s"
 
 ; ============================================================================ boot
@@ -490,8 +492,16 @@ irq1:   bbs1 irq_m, @user
         and #$20
         beq @raster
         inc irq_cnt             ; every vertical blank (ex_vsync waits on it)
-        bbs5 irq_m, @vhook      ; bit 5: the game does the card's vertical blank work itself
+        bbs5 irq_m, @psg        ; bit 5: the game does the card's vertical blank work itself
         jsr vsync_work
+@psg:   lda cp_state            ; AD_CPLAY's refills
+        beq @psg2
+        jsr cp_poll
+@psg2:  lda psg_on              ; the PSG driver, when PSG_ON chose the vertical blank
+        beq @vhook
+        lda psg_mode
+        beq @vhook
+        jsr psg_run
 @vhook: bbr4 irq_m, @raster     ; bit 4: the game's vertical blank hook
         jsr call_vsync
 @raster:
@@ -548,6 +558,17 @@ call_hsync:
 
 timer:  bbs2 irq_m, @user
         sta irq_status          ; acknowledge
+        pha
+        lda psg_on              ; the PSG driver, when PSG_ON chose the timer
+        beq @x
+        lda psg_mode
+        bne @x
+        phx
+        phy
+        jsr psg_run
+        ply
+        plx
+@x:     pla
         rti
 @user:  jmp (timer_jmp)
 
@@ -1268,21 +1289,121 @@ cd_fade:
         rts
 
 ; not done here (BeamRacer's core logs their use)
-cd_subrd:
-cd_pcmrd:
-ad_cplay:
 ex_joyrep:
-psg_bios:
 grp_bios:
-psg_driver:
 ad_stream_start:
 ad_stream_poll:
         cla
         rts
 
+; CD_SUBRD: the playing subcode's P-W bits; no subcode port is modelled here, so A = 0 with carry set ("SUBCODE not played",
+; BIOS manual p. 18)
+cd_subrd:
+        cla
+        sec
+        rts
+
+; CD_PCMRD: A = 0 the right channel, 1 the left: the playing CD-DA sample in X (low) and Y (high) (BIOS manual p. 18). 1803h
+; bit 1 says which channel 1805h / 1806h give, and each read of 1803h turns it to the other (pcetech.txt)
+cd_pcmrd:
+        tax
+        lda io_cdirq
+        and #$02                ; the channel given before this read (1 right): the next read gives the other
+        bne @was_r
+        cpx #0
+        beq @ok                 ; was left, now right: wanted right
+        bra @turn
+@was_r: cpx #0
+        bne @ok                 ; was right, now left: wanted left
+@turn:  lda io_cdirq
+@ok:    ldx $1805
+        ldy $1806
+        cla
+        rts
+
+; ============================================================================ the PSG driver (bank 2)
+
+; PSG_BIOS: _dh the function (the PSG driver manual); A broken (its result for PSG_MSTAT / SSTAT), X and Y kept
+psg_bios:
+        php
+        sei
+        phx
+        phy
+        jsr psg_map
+        jsr $C000
+        jsr psg_unmap
+        ply
+        plx
+        lda psg_ret
+        plp
+        rts
+
+; PSG_DRIVER: one tick of the driver, for a game that runs it from its own timer routine (the BIOS manual, EX_SETVEC)
+psg_driver:
+        lda psg_on
+        beq @x
+        php
+        sei
+        phx
+        phy
+        jsr psg_run
+        ply
+        plx
+        plp
+@x:     rts
+
+; one tick, the sound data's banks and the driver mapped and put back
+psg_run:
+        jsr psg_map
+        jsr $C003
+        jsr psg_unmap
+        rts
+
+psg_unmap:
+        pla                     ; (the return address over the three MPRs)
+        sta psg_tmp+2
+        pla
+        sta psg_tmp+3
+        pla
+        tam #$10
+        pla
+        tam #$20
+        pla
+        tam #$40
+        lda psg_tmp+3
+        pha
+        lda psg_tmp+2
+        pha
+        rts
+
+; MPR4-6 kept on the stack under the return address; MPR6 = bank 2 (the driver), MPR4 / MPR5 = PSG_BANK's banks
+psg_map:
+        pla
+        sta psg_tmp+2
+        pla
+        sta psg_tmp+3
+        tma #$40
+        pha
+        tma #$20
+        pha
+        tma #$10
+        pha
+        lda psg_tmp+3
+        pha
+        lda psg_tmp+2
+        pha
+        lda #$02
+        tam #$40
+        lda psg_bank0
+        tam #$10
+        lda psg_bank1
+        tam #$20
+        rts
+
 ; ============================================================================ ADPCM
 
 ad_reset:
+        stz cp_state
         lda #$80
         sta ad_ctrl
         stz ad_ctrl
@@ -1478,9 +1599,223 @@ ad_play:
         rts
 
 ad_stop:
+        stz cp_state
         lda #$60
         trb ad_ctrl
         cla
+        rts
+
+; AD_CPLAY: plays _al / _ah / _bl records (low, middle, high) of ADPCM from record _cl / _ch / _dl at rate _dh, reading them
+; into the ADPCM RAM while it plays (BIOS manual p. 22, at least 32 records). BeamRacer's way: the first 32 records fill the
+; 64 KB; then each time half of it has played (the half flag, the length kept at FFFFh) the vertical blank reads the next 16
+; records into that half by the drive's DMA, the drive left to work between vertical blanks. A game's own drive command while
+; a refill is read ends the streaming (as the manual warns). A = 0, or the drive's status for the first read.
+ad_cplay:
+        stz cp_state
+        jsr rec_to_lba
+        tii lba, cp_lba, 3
+        lda _bl
+        sta cp_left
+        lda _ah
+        sta cp_left+1
+        lda _al
+        sta cp_left+2
+        lda #$80                ; the ADPCM reset, then its write address 0
+        sta ad_ctrl
+        stz ad_ctrl
+        lda _dh
+        sta ad_rate
+        stz ad_addr_lo
+        stz ad_addr_hi
+        lda #$02
+        jsr ad_pulse
+        lda #32                 ; the first fill: 32 records, or all of them
+        jsr cp_take
+        lda cp_n
+        jsr make_read
+        lda #$02
+        sta ad_dma
+        jsr drive_send
+        jsr drive_status
+        pha
+        stz ad_dma
+        pla
+        bne @x
+        stz ad_addr_lo          ; the read address 0
+        stz ad_addr_hi
+        lda #$08
+        jsr ad_pulse
+        jsr cp_more
+        bne @stream
+        lda cp_n                ; all read: the length is n records, stopping at the end
+        asl a
+        asl a
+        asl a
+        sta ad_addr_hi
+        stz ad_addr_lo
+        lda #$10
+        jsr ad_pulse
+        lda #$60
+        tsb ad_ctrl
+        cla
+        rts
+@stream:
+        jsr cp_length
+        stz cp_half
+        stz cp_tail
+        lda #1
+        sta cp_state
+        lda #$40                ; play on (the length is set again at each half)
+        tsb ad_ctrl
+        cla
+@x:     rts
+
+; cp_n = the smaller of A and the records left; the READ command for them at cp_lba in cp_cmd; then cp_lba and cp_left moved
+; on by cp_n (the interrupt's own variables: a game's CD call may be using lba and cmd_buf)
+cp_take:
+        sta cp_n
+        lda cp_left
+        ora cp_left+1
+        bne @n
+        lda cp_left+2
+        cmp cp_n
+        bcs @n
+        sta cp_n
+@n:     lda #$08
+        sta cp_cmd
+        lda cp_lba
+        and #$1F
+        sta cp_cmd+1
+        lda cp_lba+1
+        sta cp_cmd+2
+        lda cp_lba+2
+        sta cp_cmd+3
+        lda cp_n
+        sta cp_cmd+4
+        stz cp_cmd+5
+        clc
+        lda cp_lba+2
+        adc cp_n
+        sta cp_lba+2
+        bcc @l
+        inc cp_lba+1
+        bne @l
+        inc cp_lba
+@l:     sec
+        lda cp_left+2
+        sbc cp_n
+        sta cp_left+2
+        bcs @x
+        lda cp_left+1
+        bne @m
+        dec cp_left
+@m:     dec cp_left+1
+@x:     rts
+
+; Z clear when records are left to read
+cp_more:
+        lda cp_left
+        ora cp_left+1
+        ora cp_left+2
+        rts
+
+; the length FFFFh (the half flag after 32 KB; latching it clears the flag)
+cp_length:
+        lda #$FF
+        sta ad_addr_lo
+        sta ad_addr_hi
+        lda #$10
+        jmp ad_pulse
+
+; the vertical blank's part of AD_CPLAY
+cp_poll:
+        lda cp_state
+        cmp #2
+        bne @play
+        jmp @reading
+@play:  cmp #3
+        beq @start
+        lda io_cdirq            ; playing: has half of the RAM played?
+        and #$04
+        beq @x
+        lda cp_tail
+        beq @refill
+        dec cp_tail
+        beq @stop               ; the half with the last records has played
+        lda cp_last             ; the last records play now: their length, then the stop at the end
+        asl a
+        asl a
+        asl a
+        sta ad_addr_hi
+        stz ad_addr_lo
+        lda #$10
+        jsr ad_pulse
+        lda #$20
+        tsb ad_ctrl
+@stop:  stz cp_state
+        rts
+@refill:
+        jsr cp_length
+        lda #3
+        sta cp_state
+@start: lda io_cdstat           ; the drive must be free
+        bmi @x
+        lda cp_half             ; the half to fill
+        stz ad_addr_lo
+        sta ad_addr_hi
+        lda #$02
+        jsr ad_pulse
+        lda cp_half
+        eor #$80
+        sta cp_half
+        lda #16
+        jsr cp_take
+        sta io_cdstat           ; select the drive
+        ldx #0
+@cmd:   lda io_cdstat
+        and #$F8
+        cmp #PH_COMMAND
+        bne @cmd
+@byte:  lda cp_cmd,x
+        sta io_cddata
+        jsr ack
+        inx
+        cpx #6
+        beq @sent
+        lda io_cdstat
+        and #$F8
+        cmp #PH_COMMAND
+        beq @byte
+@sent:  lda #$02
+        sta ad_dma
+        lda #2
+        sta cp_state
+@x:     rts
+@reading:
+        lda io_cdstat           ; the refill read: done at the status phase
+        bpl @lost               ; the drive was reset (a game's own command)
+        and #$F8
+        cmp #PH_STATUS
+        bne @x
+        lda io_cddata
+        jsr ack
+@m:     lda io_cdstat
+        and #$F8
+        cmp #PH_MESSAGE
+        bne @m
+        jsr ack
+        stz ad_dma
+        lda #1
+        sta cp_state
+        jsr cp_more
+        bne @x
+        lda cp_n                ; that was the last: two more half flags (this half then the one just filled)
+        sta cp_last
+        lda #2
+        sta cp_tail
+        rts
+@lost:  stz ad_dma
+        stz cp_state
         rts
 
 ; AD_STAT: A = 0 when the ADPCM is not playing; X = 1 stopped, 0 playing (BIOS manual; its X = 4, less than half left, is not
@@ -2033,14 +2368,202 @@ ex_setvec:
         plx
         rts
 
-; EX_GETFNT: no kanji font in this card: 32 blank bytes to (_bx); A = 0
+; EX_GETFNT: the character of Shift JIS code _ax (_ah the first byte) to (_bx): _dh 0 as 16 x 16 (32 bytes, two a row),
+; 1 as 12 x 12 (24 bytes, two a row, unverified: the manual shows only the 16 x 16 layout); A = 0, or 1 for a code outside
+; JIS level 1 (BIOS manual p. 27). The font is in the card's banks (SystemCard.Kanji16Bank / Kanji12Bank, from the
+; public-domain Shinonome fonts), seen through A000h-DFFFh, or 6000h-9FFFh when the destination is up there (the manual).
 ex_getfnt:
+        phx
+        phy
+        bra @start
+@bad:   ply
+        plx
+        lda #1
+        rts
+@start: lda _ah                 ; the row pair from the first byte: 81h-9Fh, E0h-EFh
+        cmp #$81
+        bcc @bad
+        cmp #$A0
+        bcc @lo
+        cmp #$E0
+        bcc @bad
+        cmp #$F0
+        bcs @bad
+        sec
+        sbc #$40
+@lo:    sec
+        sbc #$81
+        asl a
+        sta tmp                 ; the JIS row - 1
+        lda _al                 ; the cell from the second byte: 40h-7Eh, 80h-9Eh (the odd row), 9Fh-FCh (the even one)
+        cmp #$40
+        bcc @bad
+        cmp #$7F
+        beq @bad
+        cmp #$FD
+        bcs @bad
+        cmp #$9F
+        bcs @even
+        cmp #$80
+        bcc @odd
+        dec a
+@odd:   sec
+        sbc #$40
+        bra @cell
+@even:  sbc #$9F                ; (carry set)
+        inc tmp
+@cell:  sta tmp+1               ; the cell - 1 (0-93)
+        lda tmp                 ; rows 1-8, then 16-47
+        cmp #8
+        bcc @row
+        cmp #15
+        bcc @bad
+        cmp #47
+        bcs @bad
+        sec
+        sbc #7
+@row:   tax
+        lda tmp+1               ; the character: row x 94 + cell
+        sta cnt
+        stz cnt+1
+@mul:   dex
+        bmi @have
+        clc
+        lda cnt
+        adc #94
+        sta cnt
+        bcc @mul
+        inc cnt+1
+        bra @mul
+@have:  lda _dh
+        bne @f12
+        lda cnt+1               ; 16 x 16: bank 04h + i / 256, at (i mod 256) x 32
+        clc
+        adc #$04
+        sta tmp+2
+        lda cnt
+        stz tmp+1
+        asl a
+        rol tmp+1
+        asl a
+        rol tmp+1
+        asl a
+        rol tmp+1
+        asl a
+        rol tmp+1
+        asl a
+        rol tmp+1
+        sta tmp
+        lda #32
+        bra @map
+@f12:   lda cnt                 ; 12 x 12: i x 24 = i x 8 + i x 16 from bank 13h
+        sta cnt2
+        lda cnt+1
+        sta cnt2+1
+        stz tmp+3
+        ldx #3
+@x8:    asl cnt2                ; cnt2:tmp+3 = i x 8
+        rol cnt2+1
+        rol tmp+3
+        dex
+        bne @x8
+        lda cnt2                ; tmp:cnt = i x 16 (i itself no longer needed)
+        asl a
+        sta tmp
+        lda cnt2+1
+        rol a
+        sta tmp+1
+        lda tmp+3
+        rol a
+        sta cnt
+        clc
+        lda tmp
+        adc cnt2
+        sta tmp
+        lda tmp+1
+        adc cnt2+1
+        sta tmp+1
+        lda cnt
+        adc tmp+3
+        sta tmp+3
+        lda tmp+1               ; bank 13h + offset / 2000h, the address the offset mod 2000h
+        lsr tmp+3
+        ror a
+        lsr tmp+3
+        ror a
+        lsr tmp+3
+        ror a
+        lsr tmp+3
+        ror a
+        lsr tmp+3
+        ror a
+        clc
+        adc #$13
+        sta tmp+2
+        lda tmp+1
+        and #$1F
+        sta tmp+1
+        lda #24
+@map:   sta cnt2                ; the bytes to copy
+        lda _si
+        sta save_si
+        lda _si+1
+        sta save_si+1
+        lda _bh                 ; the window: A000h-DFFFh, or 6000h-9FFFh for a destination up there
+        cmp #$A0
+        bcc @hi
+        cmp #$E0
+        bcs @hi
+        tma #$08
+        sta tmp+3
+        tma #$10
+        pha
+        lda tmp+2
+        tam #$08
+        inc a
+        tam #$10
+        lda #$60
+        bra @copy
+@hi:    tma #$20
+        sta tmp+3
+        tma #$40
+        pha
+        lda tmp+2
+        tam #$20
+        inc a
+        tam #$40
+        lda #$A0
+@copy:  clc
+        adc tmp+1
+        sta _si+1
+        lda tmp
+        sta _si
         cly
-        cla
-@z:     sta (_bx),y
+@b:     lda (_si),y
+        sta (_bx),y
         iny
-        cpy #32
-        bne @z
+        cpy cnt2
+        bne @b
+        lda _bh                 ; the banks back
+        cmp #$A0
+        bcc @hi2
+        cmp #$E0
+        bcs @hi2
+        pla
+        tam #$10
+        lda tmp+3
+        tam #$08
+        bra @done
+@hi2:   pla
+        tam #$40
+        lda tmp+3
+        tam #$20
+@done:  lda save_si
+        sta _si
+        lda save_si+1
+        sta _si+1
+        ply
+        plx
         cla
         rts
 
@@ -2226,6 +2749,13 @@ ex_vmode:
         dec a                   ; 128 wide either way
 @w:     inc a
         bra ex_imode
+; the step of 1 in vdc_crh only (written by the next vertical blank or control register write)
+step_one:
+        lda vdc_crh
+        and #$E7
+        sta vdc_crh
+        rts
+
 ; EX_HMODE: the step of 1
 ex_hmode:
         cla
@@ -2247,24 +2777,34 @@ ex_sprdma:
         ldx #$13
         jmp vdc_write_ret
 
-; EX_SATCLR: the sprite table in VRAM (at satb_addr) cleared; sprptr = 0 and the VRAM step 1 (BIOS manual)
+; EX_SATCLR: the sprite table in VRAM (at satb_addr) cleared; sprptr = 0 and the VRAM step 1 (BIOS manual). The step goes
+; to vdc_crh for the vertical blank to write ("use IRQ routine in BIOS", EX_HMODE): the control register is not written here,
+; as a game that drives the VDC itself (irq_m bit 5) keeps its own (R-Type Complete CD turns the picture on that way and calls
+; EX_SATCLR every frame), so each word is addressed on its own
 ex_satclr:
         phx
         phy
         stz sprptr
-        jsr ex_hmode
+        jsr step_one
         php
         sei
-        st0 #$00
         lda satb_addr
-        sta vdc_lo
+        sta tmp
         lda satb_addr+1
+        sta tmp+1
+        clx
+@z:     st0 #$00
+        lda tmp
+        sta vdc_lo
+        lda tmp+1
         sta vdc_hi
         st0 #$02
-        clx
-@z:     st1 #$00
+        st1 #$00
         st2 #$00
-        inx
+        inc tmp
+        bne @n
+        inc tmp+1
+@n:     inx
         bne @z
         lda vdc_reg
         sta vdc_ctrl
@@ -2278,7 +2818,7 @@ ex_satclr:
 ex_sprput:
         phx
         phy
-        jsr ex_hmode
+        jsr step_one            ; (as EX_SATCLR: the control register is left alone, each word addressed)
         php
         sei
         lda sprptr
@@ -2299,17 +2839,22 @@ ex_sprput:
         lsr a
         clc
         adc tmp+1
-        st0 #$00
-        ldx tmp
-        stx vdc_lo
+        sta tmp+1
+        clx
+@w:     st0 #$00
+        lda tmp
+        sta vdc_lo
+        lda tmp+1
         sta vdc_hi
         st0 #$02
-        clx
-@w:     lda spry,x
+        lda spry,x
         sta vdc_lo
         lda spry+1,x
         sta vdc_hi
-        inx
+        inc tmp
+        bne @n
+        inc tmp+1
+@n:     inx
         inx
         cpx #8
         bne @w

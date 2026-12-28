@@ -149,7 +149,7 @@ public sealed partial class EmulatorHost : IDisposable
             var path = StatePath(slot);
             if (!_core.IsLoaded || path == null) throw new InvalidOperationException("No ROM loaded");
             if (Netplay != null) throw new InvalidOperationException("Save states are not available during netplay");
-            var data = _core.SaveState();
+            var data = StateFileBytes(_core.SaveState()); // with the rewind history when that setting is on (EmulatorHost.Rewind.cs)
             Directory.CreateDirectory(Settings.SaveDir);
             NesCore.Sync.SaveSync.WriteAtomic(path, data);
             var marker = Movies.Marker(); // movie position, so loading this state during the movie can rerecord
@@ -173,7 +173,8 @@ public sealed partial class EmulatorHost : IDisposable
     {
         lock (EmuLock) if (!_core.IsLoaded) throw new InvalidOperationException("No ROM loaded");
         if (!File.Exists(path)) throw new FileNotFoundException(slot >= 0 ? "Slot " + slot + " is empty" : "There is no auto state");
-        byte[] data = File.ReadAllBytes(path); // read off the emulation lock
+        // read off the emulation lock; a file with the rewind-history section (NesCore.StateHistoryChunk) splits into the state and it
+        StateHistoryChunk.Split(File.ReadAllBytes(path), out byte[] data, out var history, out int historyVersion);
         var marker = ReadMarker(path);
         // a music state whose track's file is not open yet (after a restart, or a track not played since): the file opens here, on this
         // thread and off the lock, and the load runs again; twice at most, then the core refuses the state with its message
@@ -192,10 +193,12 @@ public sealed partial class EmulatorHost : IDisposable
                 if (open == null)
                 {
                     uint? bios = (_core as IBiosCore)?.BiosId;
+                    ResumeCpuDebugLocked(); // EmulatorHost.CpuDebug.cs: a stopped instruction starts again from the loaded state
                     _core.LoadState(data);
+                    StrictAfterStateLoad(); // EmulatorHost.Strict.cs: what the state's RAM held before is not known
                     if (BiosIds.SwitchNote(_core, bios) is { } note) Notice?.Invoke(note); // made with the other GBA / FDS BIOS
                     Movies.CommitLoad(marker);
-                    ResetRewind();
+                    LoadStateHistory(history, historyVersion); // the history the file brought, or none (EmulatorHost.Rewind.cs)
                     Achievements?.OnStateLoaded(); // softcore: hit counts restart on the loaded timeline
                     lock (FrontLock) { HdValid = false; CopyCoreFrame(); }
                     if (slot >= 0) Lua.NotifyStateLoaded(slot); // script callbacks (Mesen stateLoaded, BizHawk onloadstate, FCEUX registerload)
@@ -241,7 +244,7 @@ public sealed partial class EmulatorHost : IDisposable
         {
             StopMovieLocked();
             Tas?.Stop(Nes); Tas = null;
-            Lua.Stop();
+            Lua.GameLoading(NesCore.Systems.ConsoleSystem.Nes); // a running script carries on with another NES game
             SaveBattery();
             if (!NesActive) LeaveCartCore();
             ApplyRevisionsForLoad(cart);
@@ -279,8 +282,8 @@ public sealed partial class EmulatorHost : IDisposable
     }
 
     public void SetInputConfig(InputConfig cfg) { lock (EmuLock) Nes.InputConfig = cfg; }
-    public void Reset() { lock (EmuLock) if (_core.IsLoaded && ResetAllowed(false)) { _core.Reset(); Achievements?.Reset(); Lua.NotifyReset(); } }
-    public void PowerCycle() { lock (EmuLock) if (_core.IsLoaded && ResetAllowed(true)) { _core.PowerOn(); Achievements?.Reset(); Lua.NotifyReset(); } }
+    public void Reset() { lock (EmuLock) if (_core.IsLoaded && ResetAllowed(false)) { ResumeCpuDebugLocked(); _core.Reset(); Achievements?.Reset(); Lua.NotifyReset(); } }
+    public void PowerCycle() { lock (EmuLock) if (_core.IsLoaded && ResetAllowed(true)) { _core.PowerOn(); _strict?.PowerOn(); Achievements?.Reset(); Lua.NotifyReset(); } }
     /// <summary>Debugger / memory-editor write (refused in RetroAchievements hardcore mode).</summary>
     public void Poke(ushort addr, byte value) { if (HardcoreBlocks("Memory editing")) return; lock (EmuLock) if (_core.IsLoaded) _core.FindMemory(MemoryKind.Bus)?.Poke(addr, value); }
     public void StepFrame() { if (HardcoreBlocks("Frame advance")) return; Interlocked.Exchange(ref _stepReq, 1); }
@@ -312,6 +315,9 @@ public sealed partial class EmulatorHost : IDisposable
             }
             var np = Netplay;
             bool ff = np == null && (_input.FastForwardHeld || FastForwardLocked);
+            // fast-forward held while rewinding scrubs (more snapshots per frame, EmulatorHost.Rewind.cs) at the normal pace
+            _rewindScrub = ff && np == null && RewindHeldNow();
+            if (_rewindScrub) ff = false;
             IsFastForwarding = ff;
             int speed = np != null ? np.SpeedPercent : ff ? FastForwardPercent : SpeedPercent; // netplay: the session speed, the same on every peer
             bool hardcore = Hardcore;
@@ -336,7 +342,7 @@ public sealed partial class EmulatorHost : IDisposable
                 {
                     // Rewind is suspended while the debugger is attached (its re-render would hit breakpoints) and during movies / netplay.
                     var tas = np == null ? Tas : null;
-                    if (NesDebugger != null || np != null || Movies.Active || tas != null || MusicMode || !RewindTick())
+                    if (NesDebugger != null || _cpuDebug != null || np != null || Movies.Active || tas != null || MusicMode || !RewindTick())
                     {
                         if (np != null && Netplay != np) continue; // disconnected meanwhile: drop this frame
                         var luaIn = Lua.BeforeFrame(ForCore(ApplyAuto(Sampler.Sample()))); // autofire/autohold, script callbacks + joypad.set (ignored while a movie plays)
@@ -354,6 +360,8 @@ public sealed partial class EmulatorHost : IDisposable
                             // RetroAchievements: real frames only (run-ahead's speculative frames were rolled back above)
                             AchievementsFrame(tas != null || Movies.Mode == MovieMode.Playing);
                             EnforceDebugMutes(); // EmulatorHost.DebugMutes.cs: hardcore or netplay clears the viewers' mutes
+                            EnforceCpuDebug(); // EmulatorHost.CpuDebug.cs: and closes the processor debugger
+                            DebugServerFrame(); // EmulatorHost.DebugServer.cs: strict mode's frame checks; hardcore or netplay stops the IDE servers
                             if (Nsf != null) { Nsf.Update(); if (Nsf.Stopped) Paused = true; } // NSF player: fade, end of track, auto-advance
                             else if (MusicActive && Music.Player.Stopped) Paused = true; // the music player: the end of the list
                         }
@@ -461,6 +469,9 @@ public sealed partial class EmulatorHost : IDisposable
     public void Dispose()
     {
         _quit = true;
+        StopDebugServer(); // EmulatorHost.DebugServer.cs: a connected IDE is told the session ended
+        StopGdbServer();
+        _cpuDebug?.Release(); // a console stopped at a breakpoint runs on, so the emulation thread can end
         // The loop finishes its frame and leaves; a frame stuck in a script or a debugger stop can take longer. Audio is only
         // released once the loop has stopped using it: if it is still running (process exit is near), the buffers are left
         // to the OS rather than freed under the loop's feet.

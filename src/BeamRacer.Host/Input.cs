@@ -55,8 +55,11 @@ public sealed class Input
 
     KeyReader? Keys(bool active) => active && !_typing && !KeyboardCaptured ? _platform.Keys : null;
 
-    public bool FastForwardHeld => _res.Held(Hotkey.FastForward, Keys(AppActive()), _anyPads, false);
-    public bool RewindHeld => _res.Held(Hotkey.Rewind, Keys(AppActive()), _anyPads, false);
+    /// <summary>The console of the running game (set by <see cref="Apply"/>): which shoulder buttons are free for their role.</summary>
+    volatile ConsoleSystem _system = ConsoleSystem.Nes;
+
+    public bool FastForwardHeld { get { var r = _res; return r.Held(Hotkey.FastForward, Keys(AppActive()), _anyPads, false) || (_anyPads & r.Shoulders(_system).FastForward) != 0; } }
+    public bool RewindHeld { get { var r = _res; return r.Held(Hotkey.Rewind, Keys(AppActive()), _anyPads, false) || (_anyPads & r.Shoulders(_system).Rewind) != 0; } }
     /// <summary>UI thread: a hotkey's key / controller combination is down right now (frame advance / rewind hold-to-repeat).</summary>
     public bool HotkeyHeld(Hotkey h) => _res.Held(h, Keys(AppActive()), _hotPrev | _anyPads, false);
 
@@ -106,6 +109,7 @@ public sealed class Input
     public void Apply(InputSampler s, InputConfig cfg, bool mouseButton, ConsoleSystem system = ConsoleSystem.Nes)
     {
         var r = _res;
+        _system = system;
         bool active = AppActive();
         bool familyKeyboard = system == ConsoleSystem.Nes && cfg.Expansion == ExpansionDevice.FamilyBasicKeyboard;
         _typing = familyKeyboard && KeyboardMode;
@@ -204,6 +208,10 @@ public sealed class Input
         if (allowed)
             foreach (var d in Devices.Connected) if (d.Connected) now |= d.State.Active(r.Threshold);
         ulong fired = r.PadEdges(_hotPrev, now);
+        // the shoulder roles' save / load state (InputResolver.Shoulders): on the press of a free shoulder button
+        var sh = r.Shoulders(_system);
+        if ((now & ~_hotPrev & sh.Save) != 0) fired |= 1UL << (int)Hotkey.SaveState;
+        if ((now & ~_hotPrev & sh.Load) != 0) fired |= 1UL << (int)Hotkey.LoadState;
         _hotPrev = now;
         return fired;
     }

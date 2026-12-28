@@ -10,9 +10,10 @@ get() { curl -fsSL --max-time 120 -o "$2" "$1"; }
 SEVENZ="$(command -v 7z || command -v 7za || echo "/c/Program Files/7-Zip/7z.exe")"
 AR="https://web.archive.org/web/20140314184537id_/http://blargg.8bitalley.com/parodius/nes-tests"
 
-# AccuracyCoin (MIT)
+# AccuracyCoin, pinned to df7b38b (2026-12-17), the last MIT-licensed commit. Later commits use the
+# "MIT + NO CLAUDE" licence, which withholds all rights (including running it as a test) from Anthropic and Claude: never fetch main.
 mkdir -p "$T/accuracycoin"
-for f in AccuracyCoin.nes AccuracyCoin.asm README.md; do get "https://raw.githubusercontent.com/100thCoin/AccuracyCoin/main/$f" "$T/accuracycoin/$f"; done
+for f in AccuracyCoin.nes AccuracyCoin.asm README.md LICENSE; do get "https://raw.githubusercontent.com/100thCoin/AccuracyCoin/df7b38b3cdd68c6af34c898960e18c58094d6a39/$f" "$T/accuracycoin/$f"; done
 
 # Holy Mapperel v0.02 (zlib)
 get https://github.com/pinobatch/holy-mapperel/releases/download/v0.02/holy-mapperel-bin-0.02.7z "$tmp/hm.7z"

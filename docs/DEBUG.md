@@ -57,13 +57,86 @@ Images are 0xAARRGGBB, row-major, and sized by the info struct the viewer asked 
 |---|---|---|---|---|---|---|
 | Game Boy, Game Boy Color | done | done (both banks) | done (background and window; no per-layer hide yet) | done (colour RAM, or BGP/OBP0/OBP1) | done (4 channels, history, mute) | existing spaces (cpu, wram, hram, save, vram, oam) |
 | NES | done (64 sprites) | done (both pattern tables, palette choice) | done (four nametables, scroll; no per-layer hide yet) | done (8 palettes, palette RAM) | done (2A03 channels, expansion row, master, history, mute) | existing spaces, plus prg and chr (cartridge) |
-| Super NES, GBA and the rest | not yet | | | | | existing where the core has them |
+| Super NES | done (128 sprites, both sizes of OBSEL, name table) | done (VRAM at 2, 4 and 8 bpp: 14 sheets) | done (BG1-BG4 by mode, mode 7 1024x1024, EXTBG) | done (CGRAM as 16 palettes of 16) | done (DSP voices 1-8, history, mute) | existing spaces |
+| Game Boy Advance | done (128 objects; affine objects drawn transformed, double size) | done (charblocks at 4 and 8 bpp, object VRAM: 11 sheets) | done (BG0-BG3 as text, rotation/scaling or bitmap by mode) | done (BG and OBJ palettes: 32 of 16) | done (Pulse 1-2, Wave, Noise, FIFO A/B, history, mute) | existing spaces |
+| Mega Drive (Sega CD and 32X: the Mega Drive side, unverified) | done (80 sprites, link order) | done (VRAM: 4 sheets of 512 tiles) | done (Plane A, Plane B, window) | done (CRAM: 4 palettes) | done (YM2612 FM 1-6, PSG 1-4, history, mute) | existing spaces; CRAM and VSRAM writable, SRAM when the cartridge has it |
+| Master System, Game Gear, SG-1000 | done (64 sprites in mode 4, 32 in TMS modes) | done (VRAM tiles or TMS pattern table) | done (the background) | done (CRAM, or the TMS9918A's 16 colours) | done (PSG 1-4; the YM2413 not listed) | existing spaces |
+| PC Engine, SuperGrafx | done (64 per VDC) | done (per VDC: background tiles and sprite cells, 6 sheets) | done (each VDC's background map) | done (VCE: 16 BG and 16 sprite palettes) | done (PSG 1-6, history, mute; CD audio and ADPCM not listed) | existing spaces |
+| The other cores | not yet | | | | | existing where the core has them |
 
 The desktop Pattern, Nametable, Audio and Memory viewers read only these interfaces, so they work for every core that has them
-(the Debug menu shows each one only for a running core that offers it). The NES's debugger, status and code/data logger stay
-NES only, and the Android Debug screens still read the NES directly (the next phase).
+(the Debug menu shows each one only for a running core that offers it). The NES keeps its own debugger, status
+and code/data logger; the other systems with a CPU debug interface (below) get the processor debugger. On Android the Debug screen
+reads the NES directly on the NES, and shows the shared viewers through these interfaces on the other systems
+(`src/NesAndroid/Debug/InspectPanels.cs`); the processor debugger is desktop only.
+
+## The processor debugger (`NesCore.Inspect.Cpu`)
+
+A core whose processors can be debugged implements `ICpuDebugger`: `DebugCpus` lists one `DebugCpu` per processor, by the name
+the window shows ("Main 65816", "SPC700", "SA-1", "ARM7TDMI", "SM83", "Main 68000", "Z80", "HuC6280").
+
+| Type | What it is |
+|---|---|
+| `DebugCpu` | One processor: `Name`, `Disassembler` and `DisasmMode` (the 65816's M/X/E bits, the ARM7's Thumb bit), `AddressBits`, `RegisterNames` / `GetRegister` / `RegisterDigits`, `Pc`, `StackPointer`, `Cycles`, `FlagsText`, a side-effect-free `Peek`, `Disassemble(address)`. `DebugCpuOf` builds one from functions, so a core adds a processor in a few lines (`*.Debug.cs`). |
+| `CpuDebugHook` | Set on a processor while a session is open (`[NonState]`, null otherwise). The processor calls `Debug?.Exec(pc)` before each instruction and, only when a read or write breakpoint is set (`WatchesAccess`), `Access(address, value, write)` from its memory funnels. It holds the processor's breakpoints and its step mode (into, over, out, to an address; over and out use the disassembler's `DisasmFlow.Call` / `Return`). |
+| `CpuDebugSession` | Every processor of one console. A stop parks the emulation thread inside the frame with `Monitor.Wait` on the host's `EmuLock`, so the UI and the viewers read the console while it is stopped; `Continue`, `StepInto`, `StepOver`, `StepOut`, `RunTo` and `RequestBreak` resume or stop it; `Release` removes every hook. `StartTrace` logs every instruction (processor, address, text, registers) to a file and keeps the newest 2000 lines. |
+| `CpuBreakpoint` | Exec, read or write, over an address range, enabled or not, with a `DebugCondition` and a hit count. An exec breakpoint stops before its instruction; a read or write breakpoint stops at the next instruction boundary after the access. |
+| `DebugCondition` | A C-like expression over the processor's registers by name, numbers (`$FF`, `0xFF`, `255`), `[address]` (a byte through `Peek`) and the operators `! ~ - * / % + - << >> < <= > >= == != & ^ \| && \|\|`. An unknown register makes it false. |
+| `IDisassembler` | One per instruction set, shared by every core that has it: `Disasm6502` (NMOS 6502, 65C02, HuC6280), `Disasm65816`, `DisasmSpc700`, `DisasmZ80`, `DisasmSm83`, `Disasm68000`, `DisasmArm7` (ARM and Thumb). `Decode(code, pc, mode)` gives the length, the text, the flow (jump, call, return, conditional) and the target. |
+
+Rules:
+
+- **No cost without a session.** With the window closed every hook is null: the processors pay one null test per instruction
+  and per memory access (not measured yet: unverified).
+- **Watches see what the processor's own funnel sees.** On the SM83 and the SPC700 the funnel also carries the instruction fetches,
+  so a read breakpoint on code fires on its fetch; on the 65816, 68000, ARM7, Z80 and HuC6280 the opcode fetches do not go through the
+  watch. The HuC6280's addresses are logical (as the program sees them through the MPRs).
+- **The host keeps a stop consistent.** Rewind and run-ahead are off while a session is open (their re-run frames would stop at
+  breakpoints); a state load or a reset resumes the parked thread first and keeps the session; a game change, hardcore mode, a
+  netplay session and closing the app release it. A save state taken while stopped is taken at an instruction boundary, and a
+  processor fetches its opcode only after `Exec` returns, so a state loaded while parked runs on correctly.
+- **Not yet:** the processors of the other cores (the V810, Jaguar RISC, x86, the Sega CD and 32X processors, the
+  Super FX), logpoints and a code/data logger outside the NES. Hit counts (`CpuBreakpoint.BreakAfter`) and symbols in conditions
+  (`DebugCondition.Parse(text, symbols)`) are there for the IDE servers; the window does not offer them yet.
+
+## Debugging from an IDE (`NesEmu.DebugServer`, `NesCore.Inspect.Source`, `NesCore.Inspect.Strict`)
+
+Tutorial: [Debugging from an IDE](site/tools/ide-debugging.md).
+
+| Type | What it is |
+|---|---|
+| `DebugTarget` (Host) | One debugger as the servers see it: processors, memory regions, symbols, stop state and cause, continue / pause / step (into, over, out, until a predicate), breakpoints with conditions, hit counts and a ROM offset, memory writes, an `ICpuObserver`. `NesTarget` wraps the NES's `Debugger` (stops by returning from `RunFrame`; the host idles); `CpuSessionTarget` wraps the host's `CpuDebugSession`, which the window, the servers and strict mode share (`OpenCpuDebug` counts its users; `CloseCpuDebug(session)` gives one back). |
+| `DapSession`, `DapStream` | The Debug Adapter Protocol: Content-Length framing (16 MiB cap), requests on the connection's thread, a watch thread for stops, another game, refusals (hardcore, netplay end the session) and strict warnings. Source-line steps run inside the debugger (`StepUntil`), not as a round trip per instruction. |
+| `GdbSession`, `GdbArch` | The GDB remote serial protocol: packets and checksums, acks and no-ack mode, the interrupt byte, the target description per processor (GDB's `arm`, `m68k`, `z80` features; descriptions of our own for the rest), registers, memory, Z0-Z4, c / s / vCont, monitor commands. |
+| `LoopbackServer` | A TCP listener on `IPAddress.Loopback` only, one client at a time. |
+| `IDebugHost` | What the servers need from the app; `EmulatorHost.DebugServer.cs` gives it, the tests give their own. |
+| `SourceMap`, `SourceMapLoader` | Lines (file, line, address, size, ROM offset) and symbols; `AddressesFor(file, line)`, `EntryAt(address, romOffset)`, `FunctionAt`. Readers: `Ld65DbgReader`, `ElfImage` + `DwarfLineReader` (DWARF 2-5 line programs, our own), `SymbolTextReaders` (RGBDS / WLA-DX / asar / bass `.sym`, RGBDS `.map`, SDCC `.noi` / `.cdb`). Damaged files throw `InvalidDataException`; the loader turns that into a warning. |
+| `IRomMapping` | A core's ROM offset of an address now (NES through the mapper, Game Boy through the MBC): bank-aware line breakpoints. |
+| `StackWalker` | A guessed call stack: return addresses on the stack (per ISA) that follow a call instruction. Every frame but the first is marked guessed. |
+| `ICpuObserver`, `StrictMonitor`, `StrictRules`, `IStrictHardware` | Strict-hardware mode: an observer on the debugger's hooks sees every instruction and access (only while on); per-core rules in `*.Strict.cs` (NES, Game Boy, Super NES, GBA, Mega Drive, Master System; the other systems get undefined-opcode checks only). `StrictLog` keeps each warning once (5000 at most) with its count. |
+| `CycleProfiler` | Clocks per instruction address (and ROM offset), grouped by function from the symbols. |
+
+Rules: the servers are off by default, listen on 127.0.0.1 only, and are refused in hardcore mode and netplay (`DebugRefusal`;
+the frame loop stops them when either starts). Strict mode and the profiler change nothing in the emulation; with them off no
+observer is set and the hooks cost what they cost before. The Android app has no servers (its `EmulatorHost` is its own and has
+no network debug surface); the symbol, strict and profiler code in NesCore would run there.
+
+The chip debugger (Debug > Chip Debugger, `src/NesEmu/ChipStudio`) does not use these interfaces: it listens to the sound chip
+class itself. Each core's chip class has a `WriteSink` (`NesCore.ChipStudio.IChipWriteSink`, not state, a null check when no
+debugger is attached) told every register write; the NES has `Nes.SoundWriteSink`, told every CPU write, which
+`MusicCore.Studio.LiveChips` narrows to the 2A03 and the board's expansion chip. Its mute, solo and scopes act on a standalone
+copy of the chip playing a capture (`SoundChip`), never on the game. See [the chip studio tutorial](site/tools/chip-studio.md).
 
 ## Tests
+
+`NesTest idedebugtest` (from the repository root): the DAP server over a socket on `tools/NesTest/fixtures/ide/ide.s` with its
+hand-made `ide.dbg` (initialize, attach, line, function, data, conditional and hit-count breakpoints, stack, scopes, variables,
+setVariable, next / stepIn / stepOut, readMemory, writeMemory, evaluate, disassemble, pause, the hardcore and netplay refusals);
+the GDB server on a Mega Drive program (checksums, acks, qSupported, qXfer, g/G/p/P, m/M/X, Z0/z0, Z2, c, s, the interrupt,
+monitor, detach); the symbol readers; the ELF/DWARF reader on `arm-dwarf4.elf` and `m68k-dwarf5.elf`, built by the test itself
+(`idedebugtest --write-fixtures`) and fuzzed by cutting and flipping bytes; strict mode on `strict.s` and a Mega Drive program;
+the profiler's clocks against the 6502's documented instruction times.
+
 
 `NesTest inspecttest [--root <folder with testroms/>]` (run from the repository root, or pass `--root`): the NES checks (the
 per-read side-effect check on both NES test ROMs, the viewer images against the hashes main's viewer code gave for two ROMs,

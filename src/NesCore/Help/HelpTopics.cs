@@ -18,6 +18,7 @@ public static class HelpTopics
     public const string CheatDatabase = "tools/cheat-codes.md#the-cheat-database";
     public const string RamSearch = "tools/ram-search.md#the-window-piece-by-piece-desktop";
     public const string Debugger = "tools/debugger.md#the-debugger-window";
+    public const string CpuDebugger = "tools/debugger.md#the-processor-debugger-systems-other-than-the-nes";
     public const string CodeDataLogger = "tools/debugger.md#codedata-logger";
     public const string MemoryViewer = "tools/debugger.md#memory-viewer";
     public const string Viewers = "tools/viewers.md#what-the-viewers-do";

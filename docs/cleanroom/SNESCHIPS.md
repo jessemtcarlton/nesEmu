@@ -493,3 +493,8 @@ Every program is built by the test in its own image; no commercial ROM byte is u
 
 - **S-DD1, SPC7110, OBC-1, S-RTC, Satellaview, Sufami Turbo**: separate processors or mappers, not firmware;
   refused as before.
+
+## Errata
+
+Where games showed a public document wrong or incomplete, the finding, its evidence and the proposed correction are in
+`docs/site/errata.md` ("Super NES DSP-1: the azimuth's zero and direction", "Super NES and add-ons: details the documents leave open"). Nothing was sent to the documents' maintainers.

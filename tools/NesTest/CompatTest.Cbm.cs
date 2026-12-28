@@ -47,9 +47,10 @@ static partial class CompatTest
         bool typed = TypedByApp(content);
         string hw = m.RegionName;
         if (frames <= 0) frames = (int)Math.Round(seconds * m.FrameRate);
+        var layers = LayerCheck.For(m);
         var p = new Probe();
         string status = "ok", detail = "";
-        Run(m, p, 0, frames, both: true, ref status, ref detail, "");
+        Run(m, p, layers, 0, frames, both: true, ref status, ref detail, "");
         string screen = CbmTest.Screen(m);
         bool atReady = status == "ok" && ReadyLast(screen) && !screen.Contains("  ERROR", StringComparison.Ordinal);
         var tk = atReady && IsUtility(rom, m) ? TookOver(m, content, originals, screen) : default;
@@ -64,7 +65,7 @@ static partial class CompatTest
             for (int f = 0; f < 5; f++) { m.ApplyInput(new NesCore.Systems.InputFrame()); m.RunFrame(); }
             m.AutoType("RUN\r");
             p = new Probe();
-            Run(m, p, frames, frames, both: false, ref status, ref detail, " (after RUN)");
+            Run(m, p, layers, frames, frames, both: false, ref status, ref detail, " (after RUN)");
             screen = CbmTest.Screen(m);
             atReady = status == "ok" && ReadyLast(screen) && !screen.Contains("  ERROR", StringComparison.Ordinal);
             if (status == "ok" && !atReady) detail = "after RUN";
@@ -103,11 +104,11 @@ static partial class CompatTest
             status = "basic-ready";
             detail = screen.Split('\n').Select(l => l.Trim()).LastOrDefault(l => l.Length > 0 && l != "READY." && !Typed(l)) ?? "";
         }
-        return Finish(rom, sysName, hw, m.ContentCrc, m is Vic20 v ? (int)v.Expansion : ((C64)m).Cart?.Hardware ?? -1, status, detail, m.FrameBuffer, m.FrameWidth, m.FrameHeight, p, frames, shots, sw);
+        return Finish(rom, sysName, hw, m.ContentCrc, m is Vic20 v ? (int)v.Expansion : ((C64)m).Cart?.Hardware ?? -1, status, detail, m.FrameBuffer, m.FrameWidth, m.FrameHeight, p, frames, shots, sw, layers);
     }
 
     // runs n frames of the script from frame `from` (both ports, or port 2 alone), feeding the probe; a jam or an exception ends it
-    static void Run(CbmMachine m, Probe p, int from, int n, bool both, ref string status, ref string detail, string when)
+    static void Run(CbmMachine m, Probe p, LayerCheck? layers, int from, int n, bool both, ref string status, ref string detail, string when)
     {
         try
         {
@@ -118,7 +119,9 @@ static partial class CompatTest
                 input[0] = b;
                 if (both) input[1] = b;
                 m.ApplyInput(input);
+                layers?.Before();
                 m.RunFrame();
+                layers?.After();
                 p.After(m.FrameBuffer, m.FrameWidth * m.FrameHeight, m.ReadSamples, true);
                 if (m.Cpu.Jammed) { status = "jam"; detail = $"CPU jammed at frame {f} PC=${m.Cpu.PC:X4}{when}"; return; }
             }

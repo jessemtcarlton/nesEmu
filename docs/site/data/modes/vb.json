@@ -1,0 +1,430 @@
+{
+  "set": "vb",
+  "name": "Virtual Boy",
+  "date": "2026-12-22",
+  "tool": "NesTest compat, 60 s per game, scripted input",
+  "games": 22,
+  "sampleEvery": 4,
+  "modes": [
+    {
+      "mode": "H-bias world",
+      "games": [
+        {
+          "title": "Golf (USA)",
+          "frames": 5,
+          "share": 4,
+          "first": 656,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "worlds (normal)": 57.4,
+            "worlds (H-bias)": 99.4
+          }
+        },
+        {
+          "title": "Insmouth no Yakata (Japan)",
+          "frames": 46,
+          "share": 6.1,
+          "first": 392,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "worlds (normal)": 77.7,
+            "worlds (H-bias)": 88.7,
+            "worlds (affine)": 90.4,
+            "objects": 35.9
+          }
+        },
+        {
+          "title": "Space Invaders - Virtual Collection (Japan)",
+          "frames": 253,
+          "share": 34,
+          "first": 1004,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "worlds (H-bias)": 100
+          }
+        },
+        {
+          "title": "Virtual Fishing (Japan)",
+          "frames": 649,
+          "share": 86.2,
+          "first": 420,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "worlds (normal)": 10.5,
+            "worlds (H-bias)": 99.9,
+            "objects": 11.1
+          }
+        }
+      ]
+    },
+    {
+      "mode": "affine world",
+      "games": [
+        {
+          "title": "Golf (USA)",
+          "frames": 27,
+          "share": 21.8,
+          "first": 1060,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "worlds (normal)": 100,
+            "worlds (affine)": 67.1
+          }
+        },
+        {
+          "title": "Insmouth no Yakata (Japan)",
+          "frames": 57,
+          "share": 7.6,
+          "first": 300,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "worlds (normal)": 85.9,
+            "worlds (H-bias)": 94.7,
+            "worlds (affine)": 96.5,
+            "objects": 36.1
+          }
+        },
+        {
+          "title": "Jack Bros. (USA)",
+          "frames": 5,
+          "share": 0.7,
+          "first": 384,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "worlds (normal)": 100
+          }
+        },
+        {
+          "title": "Mario's Tennis (Japan, USA) (En)",
+          "frames": 341,
+          "share": 45.6,
+          "first": 268,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "worlds (normal)": 100,
+            "worlds (affine)": 100
+          }
+        },
+        {
+          "title": "Nester's Funky Bowling (USA)",
+          "frames": 161,
+          "share": 21.4,
+          "first": 268,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "worlds (normal)": 99.4,
+            "worlds (affine)": 97.8,
+            "objects": 93.2
+          }
+        },
+        {
+          "title": "Panic Bomber (USA)",
+          "frames": 530,
+          "share": 70.7,
+          "first": 896,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "worlds (normal)": 78.7,
+            "worlds (affine)": 100,
+            "objects": 94.1
+          }
+        },
+        {
+          "title": "SD Gundam - Dimension War (Japan)",
+          "frames": 292,
+          "share": 48.3,
+          "first": 1268,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "worlds (normal)": 78.6,
+            "worlds (affine)": 92,
+            "objects": 89
+          }
+        },
+        {
+          "title": "Space Invaders - Virtual Collection (Japan)",
+          "frames": 378,
+          "share": 50.8,
+          "first": 404,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "worlds (normal)": 83.1,
+            "worlds (affine)": 99.7,
+            "objects": 82.7
+          }
+        },
+        {
+          "title": "Space Squash (Japan)",
+          "frames": 42,
+          "share": 5.7,
+          "first": 828,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "worlds (normal)": 86.8,
+            "worlds (affine)": 100,
+            "objects": 100
+          }
+        },
+        {
+          "title": "Teleroboxer (Japan, USA) (En)",
+          "frames": 183,
+          "share": 26.7,
+          "first": 492,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "worlds (normal)": 76.6,
+            "worlds (affine)": 99.9,
+            "objects": 89.2
+          }
+        },
+        {
+          "title": "V-Tetris (Japan)",
+          "frames": 13,
+          "share": 1.7,
+          "first": 276,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "worlds (normal)": 96.4,
+            "worlds (affine)": 100
+          }
+        },
+        {
+          "title": "Vertical Force (USA)",
+          "frames": 149,
+          "share": 19.8,
+          "first": 260,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "worlds (normal)": 93.7,
+            "worlds (affine)": 100,
+            "objects": 97.2
+          }
+        },
+        {
+          "title": "Virtual Bowling (Japan)",
+          "frames": 487,
+          "share": 75.4,
+          "first": 640,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "worlds (normal)": 92.2,
+            "worlds (affine)": 91,
+            "objects": 80.8
+          }
+        },
+        {
+          "title": "Virtual Boy Wario Land (Japan, USA) (En)",
+          "frames": 19,
+          "share": 2.5,
+          "first": 804,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "worlds (normal)": 93.7,
+            "worlds (affine)": 100,
+            "objects": 92.5
+          }
+        }
+      ]
+    },
+    {
+      "mode": "overplane character",
+      "games": [
+        {
+          "title": "3-D Tetris (USA)",
+          "frames": 517,
+          "share": 95,
+          "first": 12,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "worlds (normal)": 97.5,
+            "objects": 100
+          }
+        },
+        {
+          "title": "Insmouth no Yakata (Japan)",
+          "frames": 57,
+          "share": 7.6,
+          "first": 300,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "worlds (normal)": 85.9,
+            "worlds (H-bias)": 94.7,
+            "worlds (affine)": 96.5,
+            "objects": 36.1
+          }
+        },
+        {
+          "title": "Jack Bros. (USA)",
+          "frames": 668,
+          "share": 90.3,
+          "first": 56,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "worlds (normal)": 63,
+            "objects": 72.7
+          }
+        },
+        {
+          "title": "Mario's Tennis (Japan, USA) (En)",
+          "frames": 391,
+          "share": 52.3,
+          "first": 40,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "worlds (normal)": 100,
+            "worlds (affine)": 100
+          }
+        },
+        {
+          "title": "Nester's Funky Bowling (USA)",
+          "frames": 203,
+          "share": 27,
+          "first": 160,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "worlds (normal)": 98.4,
+            "worlds (affine)": 97.8,
+            "objects": 94.6
+          }
+        },
+        {
+          "title": "Panic Bomber (USA)",
+          "frames": 12,
+          "share": 1.6,
+          "first": 1052,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "worlds (normal)": 72.2,
+            "worlds (affine)": 100,
+            "objects": 74.6
+          }
+        },
+        {
+          "title": "Space Squash (Japan)",
+          "frames": 42,
+          "share": 5.7,
+          "first": 828,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "worlds (normal)": 86.8,
+            "worlds (affine)": 100,
+            "objects": 100
+          }
+        },
+        {
+          "title": "Teleroboxer (Japan, USA) (En)",
+          "frames": 446,
+          "share": 65,
+          "first": 1232,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "worlds (normal)": 80.9,
+            "worlds (affine)": 99.9,
+            "objects": 89.3
+          }
+        },
+        {
+          "title": "V-Tetris (Japan)",
+          "frames": 13,
+          "share": 1.7,
+          "first": 280,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "worlds (normal)": 95.9,
+            "worlds (affine)": 100
+          }
+        },
+        {
+          "title": "Vertical Force (USA)",
+          "frames": 588,
+          "share": 78.1,
+          "first": 664,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "worlds (normal)": 96.1,
+            "worlds (affine)": 100,
+            "objects": 98.2
+          }
+        },
+        {
+          "title": "Virtual Bowling (Japan)",
+          "frames": 442,
+          "share": 68.4,
+          "first": 824,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "worlds (normal)": 95.1,
+            "worlds (affine)": 90.9,
+            "objects": 80.8
+          }
+        },
+        {
+          "title": "Virtual Boy Wario Land (Japan, USA) (En)",
+          "frames": 33,
+          "share": 4.4,
+          "first": 556,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "worlds (normal)": 64.3,
+            "objects": 96.3
+          }
+        },
+        {
+          "title": "Virtual Fishing (Japan)",
+          "frames": 616,
+          "share": 81.8,
+          "first": 552,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "worlds (normal)": 7.4,
+            "worlds (H-bias)": 99.9,
+            "objects": 9
+          }
+        },
+        {
+          "title": "Virtual Lab (Japan)",
+          "frames": 594,
+          "share": 79.3,
+          "first": 20,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "worlds (normal)": 90.8,
+            "objects": 98.3
+          }
+        }
+      ]
+    }
+  ]
+}

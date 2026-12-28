@@ -46,6 +46,7 @@ public sealed partial class Spc700
         if (_made != 0) { StepWithin(int.MaxValue); return; }
         if (Halted) { _bus.Idle(); return; }
         StepHook?.Invoke();
+        Debug?.Exec(PC);
         Execute(Fetch());
     }
 
@@ -61,8 +62,17 @@ public sealed partial class Spc700
     }
 
     // Every bus cycle of an instruction goes through these three, so that StepWithin can stop it at any cycle (Spc700.Stop.cs).
-    byte Read(int a) => _bounded ? BoundedRead(a) : _bus.Read((ushort)a);
-    void Write(int a, byte v) { if (_bounded) BoundedWrite(a, v); else _bus.Write((ushort)a, v); }
+    byte Read(int a)
+    {
+        byte v = _bounded ? BoundedRead(a) : _bus.Read((ushort)a);
+        if (Debug is { WatchesAccess: true } d) d.Access(a & 0xFFFF, v, false);
+        return v;
+    }
+    void Write(int a, byte v)
+    {
+        if (Debug is { WatchesAccess: true } d) d.Access(a & 0xFFFF, v, true);
+        if (_bounded) BoundedWrite(a, v); else _bus.Write((ushort)a, v);
+    }
     void Idle() { if (_bounded) BoundedIdle(); else _bus.Idle(); }
     /// <summary>The dummy read of the byte after the opcode that one-byte instructions do.</summary>
     void DummyFetch() => Read(PC);

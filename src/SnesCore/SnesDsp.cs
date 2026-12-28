@@ -8,7 +8,7 @@ namespace SnesCore;
 /// (32000 Hz). Emulated per sample (not per DSP cycle), from the fullsnes "SNES APU DSP" chapters; KON is acted on every
 /// second sample as fullsnes describes ("KON/KOFF Notes").
 /// </summary>
-public sealed class SnesDsp
+public sealed partial class SnesDsp
 {
     /// <summary>The 128 DSP registers as the SPC700 reads and writes them through $F2/$F3.</summary>
     public readonly byte[] Regs = new byte[128];
@@ -65,9 +65,14 @@ public sealed class SnesDsp
         return Regs[a];
     }
 
+    /// <summary>The chip debugger's listener (NesCore.ChipStudio): told every register write while attached. Not state.</summary>
+    [NonState] public NesCore.ChipStudio.IChipWriteSink? WriteSink;
+
+    /// <summary>A write to DSP register <paramref name="a"/> (through $F2 / $F3).</summary>
     public void Write(int a, byte v)
     {
         if (a >= 0x80) return;
+        WriteSink?.ChipWrite(a, v);
         Regs[a] = v;
         if (a == 0x4C) _konPending = v;
         else if (a == 0x7C) Regs[0x7C] = 0;
@@ -247,7 +252,7 @@ public sealed class SnesDsp
             Regs[b + 8] = (byte)(_env[v] >> 4);
             Regs[b + 9] = (byte)(s >> 7);
             int l = (s * (sbyte)Regs[b]) >> 6, r = (s * (sbyte)Regs[b + 1]) >> 6;
-            sumL = Clamp16(sumL + l); sumR = Clamp16(sumR + r);
+            if ((MuteMask >> v & 1) == 0) { sumL = Clamp16(sumL + l); sumR = Clamp16(sumR + r); } // a debug mute leaves the voice out of the dry mix only (SnesDsp.Inspect.cs)
             if ((eon >> v & 1) != 0) { echoL = Clamp16(echoL + l); echoR = Clamp16(echoR + r); }
             // pitch
             int step = (Regs[b + 2] | Regs[b + 3] << 8) & 0x3FFF;
@@ -292,6 +297,7 @@ public sealed class SnesDsp
 
         if ((flg & 0x40) != 0) outL = outR = 0;
         OutL = outL; OutR = outR;
+        if (History.On) RecordHistory();
     }
 
     internal bool StateIsConsistent()

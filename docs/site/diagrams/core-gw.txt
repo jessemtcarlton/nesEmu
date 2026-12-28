@@ -1,0 +1,32 @@
+# The Game & Watch core.
+title: Game & Watch core
+subtitle: src/GwCore: one Sharp 4-bit microcontroller holds everything; a frame is one LCD frame, 64 a second
+source: src/GwCore/Gw.cs, Gw.Core.cs, Gw.Display.cs, GwCpu.cs, GwCpu.Sm510.cs, GwCpu.Sm5a.cs, GwChip.cs, GwBuzzer.cs, GwKeyMap.cs,
+source: GwInputLayout.cs, GwNesPad.cs; src/NesCore/GameAndWatch (GwArtwork.cs, GwArtMap.cs, MgwArchive.cs, Bzip2.cs, RlePicture.cs)
+legend iface: where the app plugs in
+legend media: the user's artwork package
+
+row
+group mcu: Sharp SM510 or SM-5A (picked by the program ROM's size, GwChip.cs) {cpu}
+row
+cpu: CPU | `GwCpu*.cs` | 4-bit; polynomial program counter, stack {cpu w=150}
+rom: Program ROM | the game's dump {cart w=120}
+ram: Data RAM | 4-bit cells, BM / BL pointer {memory w=130}
+div: Divider | 32.768 kHz crystal, 15 stages, 1-second flag {io w=150}
+end
+
+row
+keys: Key matrix | `GwKeyMap.cs`, `GwInputLayout.cs` | strobes and K lines; pad mapping in `GwNesPad.cs` {io w=200}
+lcd: LCD latches | `Gw.Display.cs` | segment outputs, 1/4 or 1/2 duty {video w=170}
+buzz: Buzzer | `GwBuzzer.cs` | R latch level, 16,384 a second, DC removed {sound w=170}
+
+row
+art: Artwork | `NesCore/GameAndWatch` | the user's .mgw package and this project's map for the game; otherwise a grid of segments {media w=260}
+
+row fill
+icore: ICartridgeCore | `Gw.Core.cs` | frame, input, states, memory spaces; no BIOS {iface}
+
+keys -> mcu
+mcu -> lcd
+mcu -> buzz
+art -> lcd: picture

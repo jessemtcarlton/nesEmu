@@ -44,6 +44,7 @@ public sealed partial class MainForm : Form
     /// <summary>Player view shown while the music player runs (every other rip format and playlists).</summary>
     readonly MusicPlayerView _musicView;
     DebuggerForm? _debugger;
+    CpuDebuggerForm? _cpuDebugger;
     CdlForm? _cdl;
     RamSearchForm? _ramSearch;
 
@@ -260,6 +261,9 @@ public sealed partial class MainForm : Form
         _rewindItem.Click += (_, _) => { Host.RewindEnabled = _settings.RewindEnabled = _rewindItem.Checked; };
         MarkHardcoreOff(_rewindItem);
         emu.DropDownItems.Add(_rewindItem);
+        var rewindSettings = BuildRewindMenu(); // MainForm.Rewind.cs
+        MarkHardcoreOff(rewindSettings);
+        emu.DropDownItems.Add(rewindSettings);
         emu.DropDownItems.Add(BuildSoundMenu());
         var vsDip = PaletteUi.BuildVsItem(this, () => Host.Nes.Vs);
         emu.DropDownItems.Add(NesOnly(BuildConsoleMenu()));
@@ -304,10 +308,8 @@ public sealed partial class MainForm : Form
         view.DropDownItems.Add(BuildOsdMenu());
         BuildDisplayMenu(view);
         view.DropDownItems.Add(NesOnly(PaletteUi.BuildMenu(this, _settings)));
-        var noLimit = new ToolStripMenuItem("Remove sprite &limit (less flicker)") { CheckOnClick = true, Checked = _settings.RemoveSpriteLimit };
         Host.RemoveSpriteLimit = _settings.RemoveSpriteLimit;
-        noLimit.Click += (_, _) => { Host.RemoveSpriteLimit = _settings.RemoveSpriteLimit = noLimit.Checked; };
-        view.DropDownItems.Add(NesOnly(noLimit));
+        view.DropDownItems.Add(BuildLayersMenu()); // the layer switches and the sprite limit (MainForm.Layers.cs)
         var oamCorrupt = new ToolStripMenuItem("Emulate &OAM corruption (hardware-accurate sprite glitches)") { CheckOnClick = true, Checked = _settings.EmulateOamCorruption };
         Host.EmulateOamCorruption = _settings.EmulateOamCorruption;
         oamCorrupt.Click += (_, _) => { Host.EmulateOamCorruption = _settings.EmulateOamCorruption = oamCorrupt.Checked; };
@@ -329,18 +331,19 @@ public sealed partial class MainForm : Form
         MarkHardcoreOff(cheats, ram, lua, _tasItem);
         tools.DropDownItems.Add(NesOnly(cheats));
         tools.DropDownItems.Add(ram);
-        tools.DropDownItems.Add(NesOnly(lua));
+        tools.DropDownItems.Add(lua); // every system (LuaHost.Systems.cs)
         tools.DropDownItems.Add(NesOnly(_tasItem));
+        tools.DropDownItems.Add(BuildChipStudioItem()); // MainForm.ChipStudio.cs
 
         var dbg = new ToolStripMenuItem("&Debug");
-        var debugger = new ToolStripMenuItem("&Debugger…", null, (_, _) => { if (!HardcoreBlocked("The debugger")) ShowDebugger(); }) { ShortcutKeys = Keys.Control | Keys.D };
+        var debugger = new ToolStripMenuItem("&Debugger…", null, (_, _) => { if (!HardcoreBlocked("The debugger")) { if (Host.NesActive || !Host.IsLoaded) ShowDebugger(); else ShowCpuDebugger(); } }) { ShortcutKeys = Keys.Control | Keys.D };
         debugger.ToolTipText = "Step through the game's code; breakpoints and watches.";
         var cdl = new ToolStripMenuItem("&Code/Data Logger…", null, (_, _) => { if (!HardcoreBlocked("The code/data logger")) ShowCdl(); });
         cdl.ToolTipText = "Log which ROM bytes run as code and which are read as data.";
         var memory = new ToolStripMenuItem("&Memory Viewer", null, (_, _) => { if (!HardcoreBlocked("The memory viewer")) ShowMemory(); });
         memory.ToolTipText = "View and edit the console's memory.";
         MarkHardcoreOff(debugger, cdl, memory);
-        dbg.DropDownItems.Add(NesOnly(debugger));
+        dbg.DropDownItems.Add(ForSystemsWhere(debugger, running => running == null || NesCore.Systems.SystemScope.Shows(NesCore.Systems.SystemScope.Nes, running) || Host.Core is NesCore.Inspect.Cpu.ICpuDebugger));
         dbg.DropDownItems.Add(NesOnly(cdl));
         dbg.DropDownItems.Add(NesOnly(new ToolStripSeparator())); // NES-only items above: no leading separator elsewhere
         // the viewers that work on any system: each shows when the running core implements the interfaces it reads (NesCore.Inspect)
@@ -349,6 +352,8 @@ public sealed partial class MainForm : Form
         dbg.DropDownItems.Add(ForSystemsWhere(new ToolStripMenuItem("&Nametable (Background) Viewer", null, (_, _) => ShowNametables()) { ToolTipText = "The background maps and the scroll position." }, r => r == null || Host.Core is NesCore.Inspect.ILayerInspector));
         dbg.DropDownItems.Add(NesOnly(new ToolStripMenuItem("CPU / PPU &Status", null, (_, _) => ShowStatus()) { ToolTipText = "CPU registers and PPU state, updated live." }));
         dbg.DropDownItems.Add(ForSystemsWhere(new ToolStripMenuItem("&Audio Viewer", null, (_, _) => ShowAudio()) { ToolTipText = "Each sound channel's wave; mute or solo channels." }, r => r == null || Host.Core is NesCore.Inspect.ISoundInspector));
+        dbg.DropDownItems.Add(BuildChipDebuggerItem()); // MainForm.ChipStudio.cs
+        dbg.DropDownItems.AddRange(BuildIdeDebugItems()); // MainForm.IdeDebug.cs: the IDE and GDB servers, strict hardware mode
 
         var input = new ToolStripMenuItem("&Input");
         input.DropDownItems.Add(new ToolStripMenuItem("&Controllers, buttons && hotkeys…", null, (_, _) => ShowControllers()));
@@ -395,16 +400,7 @@ public sealed partial class MainForm : Form
         input.DropDownItems.Add(BuildAutoMenu());
         input.DropDownItems.Add(NesOnly(_micItem));
         SetTurbo(_settings.TurboRate);
-        if (_settings.ZapperPort != 0 && _settings.Port1 == 0 && _settings.Port2 == 0)
-        {
-            if (_settings.ZapperPort == 1) _settings.Port1 = (int)PortDevice.Zapper; else _settings.Port2 = (int)PortDevice.Zapper;
-            _settings.ZapperPort = 0;
-        }
-        _manualConfig = new InputConfig
-        {
-            Port1 = (PortDevice)_settings.Port1, Port2 = (PortDevice)_settings.Port2,
-            Expansion = (ExpansionDevice)_settings.Expansion, FourScore = _settings.FourScore,
-        };
+        _manualConfig = InputSetup.Manual(_settings);
         SetInputConfig(_manualConfig, false);
 
         var disk = new ToolStripMenuItem("&Disk");
@@ -534,8 +530,7 @@ public sealed partial class MainForm : Form
 
     void SetTurbo(int hz)
     {
-        _settings.TurboRate = hz;
-        Host.Sampler.TurboPeriod = Math.Max(2, 60 / hz);
+        InputSetup.SetTurbo(Host, _settings, hz);
         foreach (var (r, it) in _turboItems) it.Checked = r == hz;
     }
 
@@ -545,13 +540,11 @@ public sealed partial class MainForm : Form
         if (persist)
         {
             _manualConfig = c;
-            _settings.Port1 = (int)c.Port1; _settings.Port2 = (int)c.Port2; _settings.Expansion = (int)c.Expansion; _settings.FourScore = c.FourScore;
+            InputSetup.Store(_settings, c);
             _settings.Save();
         }
         Host.SetInputConfig(c);
-        bool Is(PortDevice d) => !c.FourScore && (c.Port1 == d || c.Port2 == d);
-        RefreshPointerDevice(); // the Zapper (or a Master System game's Light Phaser): MainForm.Consoles.cs
-        _display.PaddleActive = Is(PortDevice.Arkanoid) || c.Expansion == ExpansionDevice.ArkanoidFamicom;
+        RefreshPointerDevice(); // the Zapper (or a Master System game's Light Phaser) and the Arkanoid paddle: MainForm.Consoles.cs
         for (int p = 0; p < 2; p++)
             foreach (var (d, it) in _portItems[p]) it.Checked = !c.FourScore && (int)(p == 0 ? c.Port1 : c.Port2) == d;
         foreach (var (e, it) in _expItems) it.Checked = (int)c.Expansion == e;
@@ -564,10 +557,10 @@ public sealed partial class MainForm : Form
     {
         var cart = Host.Nes.Cart;
         if (cart == null) return;
-        var c = _settings.AutoDevices ? InputDb.Suggest(cart) : null;
-        SetInputConfig(c ?? _manualConfig, false);
-        if (c != null) _statusLabel.Text = "Input devices: " + c.Value;
-        if (c?.Expansion == ExpansionDevice.FamilyBasicKeyboard)
+        var c = InputSetup.ForGame(Host, _settings, out bool suggested);
+        SetInputConfig(suggested ? c : _manualConfig, false);
+        if (suggested) _statusLabel.Text = "Input devices: " + c;
+        if (suggested && c.Expansion == ExpansionDevice.FamilyBasicKeyboard)
             _statusLabel.Text = "Family BASIC keyboard plugged in: " + _inputMap.HotkeyText(Hotkey.ToggleFamilyKeyboard) + " (Input > Family BASIC keyboard mode) types on it";
     }
 
@@ -853,8 +846,9 @@ public sealed partial class MainForm : Form
     public StatusForm ShowStatus() => Show(ref _status, () => new StatusForm(Host), new Point(100, 100));
     public AudioViewerForm ShowAudio() => Show(ref _audio, () => new AudioViewerForm(Host), new Point(120, 120));
     public DebuggerForm ShowDebugger() => NetBlocked() ? _debugger! : Show(ref _debugger, () => new DebuggerForm(Host), new Point(30, 30));
+    public CpuDebuggerForm ShowCpuDebugger() => NetBlocked() ? _cpuDebugger! : Show(ref _cpuDebugger, () => new CpuDebuggerForm(Host), new Point(30, 30));
     public CdlForm ShowCdl() => NetBlocked() ? _cdl! : Show(ref _cdl, () => new CdlForm(Host), new Point(50, 50));
     public RamSearchForm ShowRamSearch() => Show(ref _ramSearch, () => new RamSearchForm(Host), new Point(70, 70));
 
-    public IEnumerable<ViewerForm> OpenViewers => new ViewerForm?[] { _mem, _pat, _nt, _status, _audio, _debugger, _cdl, _ramSearch }.Where(v => v != null && !v.IsDisposed)!;
+    public IEnumerable<ViewerForm> OpenViewers => new ViewerForm?[] { _mem, _pat, _nt, _status, _audio, _debugger, _cpuDebugger, _cdl, _ramSearch }.Where(v => v != null && !v.IsDisposed)!;
 }

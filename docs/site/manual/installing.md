@@ -25,6 +25,9 @@ The app is then `src\NesEmu\bin\Release\net11.0-windows\BeamRacer.exe`. You can 
 
     BeamRacer.exe path\to\game.nes
 
+`--debug-server <port>` and `--gdb-server <port>` start the IDE debug servers on 127.0.0.1 (see
+[Debugging from an IDE](../tools/ide-debugging.md)).
+
 ### The zip and portable mode
 
 BeamRacer keeps its settings, saves, states, screenshots and other data in one folder:
@@ -81,15 +84,23 @@ Remove Windows notification registration** first: it deletes the one registry ke
 it opens games (File > Open game…, File > Library…, or a game on the command line), runs the games through the same
 emulation host, cores and settings as the Windows app (its selftest has run the NES, Game Boy, Mega Drive, Sega CD, PC
 Engine, Super NES, Game Boy Advance, Atari 800XL and Atari 2600; the other systems are unverified in this app), and has the
-File, Emulation, View and Help menus: save states and slots, the auto state, Close game, pause, frame advance, reset, fast
-forward, slow motion, speed, rewind, the picture filters and scaling, the Atari computers' model, video and OS choices,
-and Help > BeamRacer help (F1): the same built-in help as the Windows app, with its contents, search, links, **Back** and
+File, Emulation, View, Input, Tools and Help menus: the full Library (the Systems view, favourites, recent games, the firmware
+box, box art, filters and sorting), File > Recent games, File > Patch (IPS / BPS / UPS), save states and slots, the auto state, Close game, pause, frame advance, reset, fast
+forward, slow motion, speed, rewind, the picture filters and scaling, View > Show FPS and View > On-screen display (the
+counters and the input display, with their hotkeys), Input > Port 1 / Port 2 / Expansion port / Four Score (the Zapper, the
+Master System Light Phaser and the Arkanoid paddle follow the mouse), Auto-select devices and Turbo rate, Input > Controllers,
+buttons & hotkeys (the Players, Buttons and Hotkeys tabs as in the Windows app; no computer keyboard tab), Emulation > Sound,
+View > TV frame, View > Renderer (the GPU shaders through Skia, a preview, or the CPU filters), File > Movie (no TAS editor or
+.bk2 export), Tools > RetroAchievements (popups in the game window), Netplay, the Atari computers' model, video and OS choices,
+Tools > Run a Lua script… (pick a `.lua` file; the script runs on any system and draws over the picture; errors go to the
+status line), Restart and Stop the Lua script (see [Lua: getting started](../lua/getting-started.md); there is no script
+editor or console window here), and Help > BeamRacer help (F1): the same built-in help as the Windows app, with its contents, search, links, **Back** and
 **Forward** (Alt+Left, Alt+Right or the mouse's back and forward buttons; Alt+Home goes to the contents, Ctrl+F to the
 search box). Tab and Shift+Tab move between the page's links and Enter follows one. F1 in the Library opens this section;
 elsewhere it opens the start of the manual.
 Keys and controller buttons follow the bindings in the settings; SDL gamepads are read, with rumble (unverified: no
-controller tested yet). It has no dialogs for controllers, display, sound or firmware yet, no netplay, movies, achievements,
-Lua, debugger or video recording.
+controller tested yet). It has no dialogs for display or firmware yet, no netplay, movies, achievements,
+Lua editor, debugger or video recording.
 
 Build it with the .NET 11 SDK from the repository root (`-r linux-x64`, `-r osx-arm64` or `-r win-x64`):
 

@@ -200,7 +200,8 @@ public partial class MainActivity : Activity
         PrefFfSpeed = "ff_speed", PrefSpeed = "emu_speed", PrefPitchAudio = "pitch_audio", PrefStereoAudio = "stereo_audio", PrefSkip = "frameskip", PrefRunAhead = "run_ahead", PrefZapper = "zapper", PrefNoSpriteLimit = "no_sprite_limit", PrefOamCorruption = "oam_corruption", PrefCpuRev = "cpu_revision", PrefPpuRev = "ppu_revision", PrefSuggestedRev = "suggested_revisions", PrefRegion = "console_region", PrefHdPacks = "hd_packs",
         PrefPort1 = "port1", PrefPort2 = "port2", PrefExp = "expansion", PrefFourScore = "fourscore", PrefAutoDev = "auto_devices",
         PrefTurbo = "turbo_rate", PrefShowTurbo = "show_turbo", PrefMic = "mic_button", PrefSafeZone = "safe_zone", PrefFourWay = "dpad_4way",
-        PrefSlowdownMark = "slowdown_mark", PrefReduceSlowdown = "reduce_slowdown", PrefPal60 = "pal60";
+        PrefSlowdownMark = "slowdown_mark", PrefReduceSlowdown = "reduce_slowdown", PrefPal60 = "pal60",
+        PrefRewindSpeed = "rewind_speed", PrefRewindSeconds = "rewind_seconds", PrefRewindStates = "rewind_states";
     InputConfig _manualCfg;
     bool _autoDev = true, _showTurbo, _micBtn;
     int _turboRate = 15;
@@ -267,6 +268,12 @@ public partial class MainActivity : Activity
         InitCardboard(); // MainActivity.Cardboard.cs
         _controls = new TouchControlsView(this, _input) { Sampler = _host.Sampler };
         _host.RewindEnabled = _controls.RewindVisible = GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetBoolean(PrefRewind, true);
+        {
+            var rp = GetSharedPreferences(Prefs, FileCreationMode.Private)!;
+            _host.RewindSpeed = RewindBuffer.ValidSpeed(rp.GetInt(PrefRewindSpeed, 1));
+            _host.RewindSeconds = RewindBuffer.ValidLength(rp.GetInt(PrefRewindSeconds, 30));
+            _host.RewindInStates = rp.GetBoolean(PrefRewindStates, false);
+        }
         _controls.Touched = () => { };
         LoadTownsPrefs(); // MainActivity.FmTowns.cs (after the touch controls exist)
         {
@@ -532,6 +539,10 @@ public partial class MainActivity : Activity
         Store.Edit()!.PutBoolean(PrefRewind, on)!.Apply();
         _controls.Invalidate();
     }
+
+    void SetRewindSpeed(int i) { _host.RewindSpeed = RewindBuffer.Speeds[i]; Store.Edit()!.PutInt(PrefRewindSpeed, _host.RewindSpeed)!.Apply(); }
+    void SetRewindSeconds(int i) { _host.RewindSeconds = RewindBuffer.Lengths[i]; Store.Edit()!.PutInt(PrefRewindSeconds, _host.RewindSeconds)!.Apply(); }
+    void SetRewindInStates(bool on) { _host.RewindInStates = on; Store.Edit()!.PutBoolean(PrefRewindStates, on)!.Apply(); }
 
     void SetSlowdownMark(bool on) { _host.Slowdown.Enabled = on; Store.Edit()!.PutBoolean(PrefSlowdownMark, on)!.Apply(); }
 

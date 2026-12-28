@@ -325,6 +325,7 @@ public sealed partial class Nes
 
     public void CpuWrite(ushort addr, byte value)
     {
+        SoundWriteSink?.ChipWrite(addr, value); // the chip debugger (Nes.ChipTap.cs)
         StartCycle(false);
         WriteBus(addr, value);
         EndCycle(false);

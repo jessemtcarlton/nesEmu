@@ -12,6 +12,18 @@ documents and black-box observation only; provenance and sources: [`docs/cleanro
 The 400/800/XL/XE computers (`A8/Atari8*.cs`) are a built-in system (`ConsoleSystem.Atari8Bit`), not a plugin platform,
 because they need the shared keyboard and media layers the plugin SDK does not carry (as the Commodore machines).
 
+![Atari 2600 and 7800: the shared 6502 core with the TIA, RIOT and cartridges, MARIA and POKEY on the 7800, registered through AtariPlugin](../img/diagrams/core-atari-tia.png)
+
+Diagram source: [`diagrams/core-atari-tia.txt`](../diagrams/core-atari-tia.txt); the code it was drawn from is listed under the picture.
+
+![Atari 5200 and 400/800/XL/XE: the AnticMachine (6502, ANTIC, GTIA, POKEY) shared by both, with the 5200 cartridge and firmware and the computers' OS, cartridges, disk drive and recorder](../img/diagrams/core-atari-antic.png)
+
+Diagram source: [`diagrams/core-atari-antic.txt`](../diagrams/core-atari-antic.txt); the code it was drawn from is listed under the picture.
+
+![Atari Lynx: the 65SC02 on 64 KB of RAM with Suzy, Mikey and its sound, the boot ROM and the cartridge read through Suzy](../img/diagrams/core-lynx.png)
+
+Diagram source: [`diagrams/core-lynx.txt`](../diagrams/core-lynx.txt); the code it was drawn from is listed under the picture.
+
 ## At a glance
 
 | Item | 2600 | 5200 | 7800 | Lynx |
@@ -126,6 +138,10 @@ travelling as its first disk.
   switching, detection, hashing, determinism, rewind, run-ahead, netplay, movies).
 - `NesTest compat <set>`: the sweeps (`../compat/a2600.md`, `../compat/a5200.md`, `../compat/a7800.md`, `../compat/lynx.md`).
 - `NesTest lynxprobe`, `a26probe`, `a52probe`: black-box probes used to learn the Lynx boot layout and to debug 2600 games.
+
+## Layer switches
+
+View > Layers: the 2600's playfield, ball, players and missiles (`Tia.View.cs`), the 7800's direct and character objects (`Maria.View.cs`: a copy of the line buffer is drawn and shown, since MARIA's own buffer is state), and the playfield, players and missiles of the 5200 and the computers (`Gtia.View.cs`). The collision registers are set before the switches apply. The Lynx has none: Suzy draws its sprites into RAM, which games read.
 
 ## Gaps
 

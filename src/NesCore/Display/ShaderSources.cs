@@ -6,11 +6,24 @@ namespace NesCore.Display;
 /// </summary>
 public static class ShaderSources
 {
-    /// <summary>Program ids: the <see cref="FilterMode"/> values, plus the overlay pass.</summary>
+    /// <summary>Program ids: the <see cref="FilterMode"/> values (the screen stage), plus the overlay pass. The signal stage runs on
+    /// the CPU (<see cref="FrameFilter.RenderSignal"/>); its picture is drawn by these programs like the console's own.</summary>
     public const int Overlay = 9;
 
     /// <summary>Every program a renderer needs (all filters + overlay).</summary>
     public static readonly int[] AllPrograms = { (int)FilterMode.Nearest, (int)FilterMode.Smooth, (int)FilterMode.Scanlines, (int)FilterMode.Crt, (int)FilterMode.Ntsc, (int)FilterMode.SharpBilinear, Overlay };
+
+    /// <summary>
+    /// The program that draws the screen stage of <paramref name="o"/>: its filter, but a decoded signal picture (about 683
+    /// columns for 256 pixels) on the plain screen is scaled sharp bilinear, as the composite filter always was (nearest would
+    /// give its columns uneven widths).
+    /// </summary>
+    public static int ScreenProgram(DisplayOptions o)
+    {
+        ArgumentNullException.ThrowIfNull(o);
+        if (o.Filter == FilterMode.Ntsc) return (int)FilterMode.SharpBilinear;
+        return o.SignalActive && o.Filter == FilterMode.Nearest ? (int)FilterMode.SharpBilinear : (int)o.Filter;
+    }
 
     static string Load(string name)
     {
@@ -34,14 +47,21 @@ public static class ShaderSources
     public static string GlslFragment(int program, bool srgbTexture = false) =>
         $"#version 300 es\n#define FILTER {program}\n{(srgbTexture ? "#define SRGB_TEXTURE 1\n" : "")}{GlslPrelude.Value}\n{Body.Value}\nvoid main() {{ fragColor = FilterMain(vUv); }}\n";
 
+    static readonly Lazy<string> SkslPrelude = new(() => Load("prelude.sksl"));
+
+    /// <summary>Skia SkSL (runtime effect) source for the given program, expanded by <see cref="ShaderPreprocessor"/> (SkSL has no
+    /// preprocessor). Its uniforms are the HLSL cbuffer's (<see cref="FilterParams"/>) plus uDest, the destination rectangle in
+    /// the canvas's pixels; the source picture is the child shader uSrc.</summary>
+    public static string Sksl(int program) =>
+        ShaderPreprocessor.Expand(SkslPrelude.Value + "\n" + Body.Value, new Dictionary<string, string> { ["FILTER"] = program.ToString(System.Globalization.CultureInfo.InvariantCulture) }) +
+        "half4 main(float2 fragCoord) { return half4(FilterMain((fragCoord - uDest.xy) / uDest.zw)); }\n";
+
     /// <summary>GLSL ES 3.00 vertex shader: a full-viewport quad from gl_VertexID (4-vertex triangle strip, no buffers).</summary>
     public const string GlslVertex =
         "#version 300 es\nout vec2 vUv;\nvoid main() {\n" +
         "  vec2 t = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1));\n" +
         "  vUv = t;\n  gl_Position = vec4(t.x * 2.0 - 1.0, 1.0 - t.y * 2.0, 0.0, 1.0);\n}\n";
 
-    /// <summary>The source texture a filter samples: the CPU-decoded composite image for NTSC, else the raw frame.</summary>
-    public static bool UsesNtscTexture(FilterMode f) => f == FilterMode.Ntsc;
 
     /// <summary>Floats in a pass's uniform block (five float4: uSrcRect, uTexSize, uOutSize, uParams, uOrient).</summary>
     public const int ParamCount = 20;
@@ -62,7 +82,14 @@ public static class ShaderSources
         p[15] = o.CrtBloom / 100f;
         // orientation: the tube on its side takes one quarter of the user's turn, the picture in the tube the rest
         int tube = o.VerticalScan ? 1 : 0;
-        p[16] = (o.QuarterTurns - tube) & 3; p[17] = tube; p[18] = 0; p[19] = 0;
+        p[16] = (o.QuarterTurns - tube) & 3; p[17] = tube; p[18] = 1; p[19] = 1;
+    }
+
+    /// <summary>A screen pass over a decoded signal picture: <paramref name="across"/> texels per console pixel across the source
+    /// (its columns), <paramref name="down"/> down it (call after <see cref="FilterParams"/>).</summary>
+    public static void SignalTexels(Span<float> p, float across, float down = 1)
+    {
+        p[18] = across; p[19] = down;
     }
 
     /// <summary>The overlay pass's orientation (Lua drawings over a curved picture are bent as the tube is mounted).</summary>

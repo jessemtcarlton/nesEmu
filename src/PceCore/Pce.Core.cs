@@ -258,10 +258,10 @@ public sealed partial class Pce : ICartridgeCore
                 new("bus", MemoryKind.Bus, 0x200000, Peek, (a, v) => { int p = (a >> 13) & 0xFF; if (p is >= 0xF8 and < 0xFC) _ram[SuperGrafx ? a & 0x7FFF : a & 0x1FFF] = v; }),
                 MemorySpace.OfArray("ram", MemoryKind.WorkRam, _ram, 0x1F0000, searchable: true),
                 MemorySpace.OfArray("bram", MemoryKind.SaveRam, _bram, 0x1EE000, searchable: true),
-                new("vram", MemoryKind.VideoRam, 0x10000, a => (byte)(Vdc1.Vram[(a >> 1) & 0x7FFF] >> ((a & 1) * 8)), (_, _) => { }),
-                new("palette", MemoryKind.Palette, 1024, a => (byte)(Vce.Palette[(a >> 1) & 0x1FF] >> ((a & 1) * 8)), (_, _) => { }),
+                new("vram", MemoryKind.VideoRam, 0x10000, a => (byte)(Vdc1.Vram[(a >> 1) & 0x7FFF] >> ((a & 1) * 8))),
+                new("palette", MemoryKind.Palette, 1024, a => (byte)(Vce.Palette[(a >> 1) & 0x1FF] >> ((a & 1) * 8))),
             };
-            if (SuperGrafx) list.Add(new("vram2", MemoryKind.VideoRam, 0x10000, a => (byte)(Vdc2.Vram[(a >> 1) & 0x7FFF] >> ((a & 1) * 8)), (_, _) => { }));
+            if (SuperGrafx) list.Add(new("vram2", MemoryKind.VideoRam, 0x10000, a => (byte)(Vdc2.Vram[(a >> 1) & 0x7FFF] >> ((a & 1) * 8))));
             if (Cd != null) list.Add(MemorySpace.OfArray("cdram", MemoryKind.WorkRam, Cd.Ram, 0x100000, searchable: true));
             list.Add(new MemorySpace("achievements", MemoryKind.Achievements, 0x42800, AchievementsRead, AchievementsWrite));
             return _memory = list.ToArray();

@@ -1,5 +1,4 @@
 using System.Drawing.Imaging;
-using System.Net;
 using NesCore.Achievements;
 using Brand = NesCore.Branding.Theme;
 
@@ -7,55 +6,6 @@ namespace NesEmu;
 
 static partial class Program
 {
-    /// <summary>A stand-in for retroachievements.org inside the process (nothing goes on the network): dorequest.php answers for a
-    /// login, a small set and a session, and generated PNGs for badges and the user picture (a 404 for "NoPic").</summary>
-    sealed class FakeRaHandler : HttpMessageHandler
-    {
-        public int ImageRequests;
-
-        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
-        {
-            if (request.Method == HttpMethod.Get)
-            {
-                Interlocked.Increment(ref ImageRequests);
-                string path = request.RequestUri!.AbsolutePath;
-                if (path.Contains("NoPic", StringComparison.Ordinal)) return new HttpResponseMessage(HttpStatusCode.NotFound);
-                bool avatar = path.Contains("/UserPic/", StringComparison.Ordinal), locked = path.Contains("_lock", StringComparison.Ordinal);
-                return new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(Png(avatar ? Theme.Magenta : locked ? Theme.Rim : Theme.Amber, avatar)) };
-            }
-            var form = (await request.Content!.ReadAsStringAsync(cancellationToken)).Split('&')
-                .Select(kv => kv.Split('=', 2)).ToDictionary(kv => WebUtility.UrlDecode(kv[0]), kv => kv.Length > 1 ? WebUtility.UrlDecode(kv[1]) : "");
-            string json = form.GetValueOrDefault("r") switch
-            {
-                "login2" => $$"""{"Success":true,"User":"{{form.GetValueOrDefault("u")}}","Token":"SELFTEST","Score":1234,"SoftcoreScore":56}""",
-                "achievementsets" => """
-                    {"Success":true,"GameId":4321,"Title":"Selftest Quest","ImageIconUrl":"https://media.retroachievements.org/Images/000001.png","RichPresencePatch":"",
-                     "Sets":[{"Achievements":[
-                       {"ID":9001,"Title":"First steps","Description":"Leave the starting room","Flags":3,"Points":5,"MemAddr":"0xH0010=1","BadgeName":"90001"},
-                       {"ID":9002,"Title":"Treasure hunter","Description":"Open every chest in the first dungeon","Flags":3,"Points":10,"MemAddr":"0xH0010=2","BadgeName":"90002"},
-                       {"ID":9003,"Title":"No damage","Description":"Beat the first boss without getting hit","Flags":3,"Points":25,"MemAddr":"0xH0010=3","BadgeName":"90003"}],
-                      "Leaderboards":[{"ID":7001,"Title":"Speedrun","Description":"Fastest time to the credits","Mem":"STA:0xH0011=1::CAN:0xH0011=2::SUB:0xH0011=3::VAL:0xH0012","Format":"FRAMES"}]}]}
-                    """,
-                "startsession" => """{"Success":true,"Unlocks":[{"ID":9001}],"HardcoreUnlocks":[{"ID":9001}]}""",
-                _ => """{"Success":true}""",
-            };
-            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(json) };
-        }
-
-        static byte[] Png(Color c, bool ring)
-        {
-            using var b = new Bitmap(64, 64);
-            using (var g = Graphics.FromImage(b))
-            {
-                g.Clear(c);
-                if (ring) using (var p = new Pen(Theme.Cyan, 6)) g.DrawEllipse(p, 10, 10, 44, 44);
-            }
-            using var ms = new MemoryStream();
-            b.Save(ms, ImageFormat.Png);
-            return ms.ToArray();
-        }
-    }
-
     /// <summary>
     /// Selftest: the RetroAchievements window with a fake session (in-process fake server): the user header (picture, name, mode,
     /// points; Profile, Switch user, Log out), the game line with its page link, badges, and the links each row opens (captured,
@@ -66,12 +16,12 @@ static partial class Program
         int fail = 0;
         void Check(bool ok, string what) { if (!ok) { fail++; Console.Error.WriteLine("selftest: achievements window: FAIL " + what); } }
         string cacheDir = Path.Combine(Settings.AchievementsDir, "ra-selftest");
-        var handler = new FakeRaHandler();
+        var handler = new RaStandIn(); // shared with the cross-platform app's selftest
         var opened = new List<string>();
         AchievementsForm.OpenOverride = u => { opened.Add(u); return true; };
         try
         {
-            using var session = new AchievementSession(new RaApi("https://ra.selftest.invalid/dorequest.php", MainForm.RaUserAgent(), handler), null);
+            using var session = new AchievementSession(new RaApi(RaStandIn.Url, MainForm.RaUserAgent(), handler), null);
             using var badges = new RaImageCache(Path.Combine(cacheDir, "badges"), MainForm.RaUserAgent(), null, handler);
             using var avatars = new RaImageCache(Path.Combine(cacheDir, "avatars"), MainForm.RaUserAgent(), TimeSpan.FromDays(1), handler);
             session.LoginAsync("Tester", "not-a-real-password").GetAwaiter().GetResult();

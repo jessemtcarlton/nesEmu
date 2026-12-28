@@ -109,6 +109,7 @@ file**, **Quality: Good**, **Quality: High**, **Quality: Best**, and **Record so
 | Speed | | submenu, below |
 | Run-ahead | | Off, 1 frame, 2 frames, 3 frames, 4 frames |
 | Rewind (hold Backspace) | | check item: rewind on or off. The caption names the bound key, or "(hotkey not bound)" |
+| Rewind settings | | submenu: **Speed** (1×, 2×, 4×, 8×), **History length** (30 s, 1 min, 2 min, 5 min, 10 min), a line with the memory the length takes for the running game, **Save states keep rewind history** (check item) and a line with what it adds to each state. See [Speed](speed.md#rewind) |
 | Sound | | Stereo, Mono (one speaker) |
 | Console revision | | NES only; submenu, below |
 | Vs. System DIP switches… | | NES only; greyed out unless a Vs. System game runs |
@@ -336,14 +337,15 @@ The FDS BIOS choice applies from the next disk game loaded.
 | Show FPS | | |
 | On-screen display | | submenu, below |
 | Aspect ratio | | Square pixels (1:1), NTSC pixel aspect (8:7), 4:3 stretch |
-| Filter | | Nearest (sharp), Sharp bilinear (clean, even pixels), Smooth (bilinear), Scanlines, CRT (scanlines + bloom + phosphor mask), NTSC composite (artifacts / dot crawl); then NTSC: blend alternate fields (as seen on a CRT), CRT: curved screen (Direct3D) |
+| Video signal | | RGB (the console's pixels), S-Video (soft colour), Composite (colour bleed, artifacts, dot crawl), RF (composite with aerial noise); then Blend alternate fields (as seen on a CRT) |
+| Filter | | Nearest (sharp), Sharp bilinear (clean, even pixels), Smooth (bilinear), Scanlines, CRT (scanlines + bloom + phosphor mask); then CRT: curved screen (Direct3D) |
 | Rotation | | None, 90° clockwise (vertical arcade games), 180° (upside down), 270° clockwise (90° anticlockwise); then Monitor on its side (scanlines and phosphor mask run down the screen) |
 | TV frame | | None, 70s wood console, 80s silver portable, 90s black TV, Arcade cabinet, Grey brick handheld, Pocket colour handheld, Wide handheld, The platform's own frame; Glass over the picture (off = pure pixels); Handheld games (Game Boy, Color, Advance) submenu |
 | Display settings (overscan, scanlines, Game Boy colours)… | | the Display settings dialog ([Settings](settings.md#display-settings)) |
 | Fullscreen | F11, Alt+Enter | Esc also leaves fullscreen |
 | Renderer | | submenu, below |
 | Palette | | NES only, below |
-| Remove sprite limit (less flicker) | | NES only |
+| Layers | | submenu, below: hide layers, change their order, the sprite limit |
 | Emulate OAM corruption (hardware-accurate sprite glitches) | | NES only |
 | HD pack | | NES only, below |
 | VR headset | | starts or ends the VR view ([VR and Cardboard](vr.md)) |
@@ -364,6 +366,26 @@ Lime, Clear purple, Clear smoke; **Backlit screen (pocket and wide handhelds)**.
 | Rerecord count | Shift+, |
 | Movie mode (REC / PLAY RO / RW) | / (on by default) |
 | Input display look | submenu: Text (button names), Diagram (controller drawing) (Ctrl+,), Corner (Top left, Top right, Bottom left, Bottom right), Size (Small, Medium, Large), Opacity (100%, 75%, 50%, 25%), Players (Player 1 ... Player 5), Display settings… |
+
+### View > Layers
+
+The running game's layers, as the old emulators' layer switches: hide a background or the sprites, put one layer in front of
+all others, or change a priority rule. Only the picture changes: the game reads the same collision, sprite 0 and overflow
+flags and runs exactly as on the console, and save states are the same. The menu is built for the running system when it
+opens. See [Display > Layers](display.md#layers) for each system's list.
+
+| Item | What it does |
+|---|---|
+| one item per layer (ticked: shown) | shows or hides that layer |
+| In front | The console's order, or one layer drawn in front of all others wherever it has a pixel |
+| the priority options (ticked: on) | the system's own: ignore the tile priority bits, put plane B in front of plane A and the like |
+| Reset all | every layer shown, the console's order, every option off |
+| Remove sprite limit (less flicker) | the running system's sprite limit (the NES's own setting, or the system's enhancement, the same one as in its Emulation menu) |
+
+The switches are kept for each system until the app closes; they are not saved. They are greyed out ("- off in netplay",
+"- off while a movie records or plays", "- off in hardcore mode") in netplay, while a movie or the TAS editor records or
+plays, and in RetroAchievements hardcore mode: the picture is then the console's, and the choice comes back afterwards.
+Lua scripts change the same switches ([layers](../lua/reference.md#layers)).
 
 ### View > Renderer
 
@@ -418,8 +440,9 @@ status line ("No HD pack active" or "Active: <name> (<n>x, last frame <ms> ms)")
 | RetroAchievements | | submenu, below. Reads "RetroAchievements: <user>" when logged in |
 | Cheats… | | NES only; blocked in hardcore |
 | RAM Search… | Ctrl+F | all systems; blocked in hardcore |
-| Lua Script Window… | Ctrl+L | NES only; blocked in hardcore |
+| Lua Script Window… | Ctrl+L | all systems (the NES-only functions raise an error elsewhere); blocked in hardcore |
 | TAS Editor… | Ctrl+Shift+T | NES only; blocked in hardcore |
+| Chip Studio… | | all systems, with or without a game: a tracker for any emulated sound chip ([Chip studio](../tools/chip-studio.md)) |
 
 See the [tool tutorials](../tools/index.md) and the [Lua manual](../lua/index.md).
 
@@ -457,13 +480,18 @@ See [Netplay](netplay.md).
 
 | Item | Shortcut | Systems | Notes |
 |---|---|---|---|
-| Debugger… | Ctrl+D | NES | blocked in hardcore and during netplay |
+| Debugger… | Ctrl+D | NES; the processor debugger on the Super NES, Game Boy, Game Boy Color, GBA, Mega Drive, Master System, Game Gear, SG-1000, PC Engine, SuperGrafx | blocked in hardcore and during netplay; rewind and run-ahead are off while it is open |
 | Code/Data Logger… | | NES | blocked in hardcore and during netplay |
 | Memory Viewer | | every core that lists its memory | blocked in hardcore |
-| Pattern Tables & Sprites | | NES, Game Boy, Game Boy Color | the tiles, the palettes and the sprites; the Game Boy's second VRAM bank too |
-| Nametable (Background) Viewer | | NES, Game Boy, Game Boy Color | the NES's four nametables; the Game Boy's background and window (a Layer box) |
+| Pattern Tables & Sprites | | NES, Game Boy, Game Boy Color, Super NES, GBA, Mega Drive, Master System, Game Gear, SG-1000, PC Engine, SuperGrafx | the tiles, the palettes and the sprites; two Sheet boxes on systems with more than two sheets |
+| Nametable (Background) Viewer | | the systems of Pattern Tables & Sprites | the NES's four nametables; other systems' layers in a Layer box (BG1-BG4 and mode 7, the GBA's BG0-BG3, the Mega Drive's planes and window) |
 | CPU / PPU Status | | NES | |
-| Audio Viewer | | NES, Game Boy, Game Boy Color | one row per channel, with Mute and Solo; muting is refused in hardcore mode and during netplay |
+| Audio Viewer | | the systems of Pattern Tables & Sprites | one row per channel, with Mute and Solo; muting is refused in hardcore mode and during netplay |
+| IDE debug server | | the systems of the Debugger | the Debug Adapter Protocol for VS Code and other IDEs, on 127.0.0.1 only (port 4711, `DebugServerPort`); off until turned on, remembered; the status bar shows it while on; blocked in hardcore and during netplay ([Debugging from an IDE](../tools/ide-debugging.md)) |
+| GDB server | | the systems of the Debugger | GDB's remote protocol for GDB, Visual Studio, CLion, Ghidra, IDA, on 127.0.0.1 only (port 2345, `GdbServerPort`); as above |
+| Strict hardware mode | | the systems of the Debugger | warnings about what real hardware punishes (uninitialised RAM, video writes while drawing, open bus, DMA races, sprite limits, ROM writes, misaligned accesses, unofficial opcodes); remembered; blocked in hardcore and during netplay |
+| Strict hardware warnings & profiler… | | the systems of the Debugger | the warnings, and the cycle profiler by function |
+| Chip Debugger | | NES (with its expansion chip), Game Boy / Color, Master System / Game Gear, Mega Drive, PC Engine, Super NES, MSX, C64, Atari 8-bit and 5200 | the sound chip's registers and writes; capture the writes and play them in a loop on the chip alone ([Chip studio](../tools/chip-studio.md#the-chip-debugger)) |
 
 A viewer is listed only for a running system that offers it (with no game loaded, all of them are listed). See
 [Debugger and viewers](../tools/debugger.md).
@@ -534,15 +562,17 @@ item is tagged with the systems it belongs to (`ForSystems` in the code); a fami
 | Input > Keyboard capture, Type characters, Paste text, Stop typing | systems with a keyboard |
 | the items below | NES only |
 
-When a game of another system starts, the Debugger, the code/data logger and the CPU / PPU status windows close at once.
+When a game of another system starts, the Debugger, the code/data logger and the CPU / PPU status windows close at once (the
+processor debugger closes when any other game starts).
 The shared viewers (memory, pattern, nametable and audio) close at their next refresh on any change of system, and the
 audio viewer unmutes its channels when it closes. The RAM Search window stays open.
 NES only:
 
-- the **Disk** menu, and the Debug items for the debugger, the code/data logger and the CPU / PPU status
+- the **Disk** menu, and the Debug items for the code/data logger and the CPU / PPU status (the debugger also opens on the systems
+  in [its table](../tools/debugger.md#which-systems))
 - Emulation > Speed > **Reduce slowdown**
 - Emulation > **Console revision**
-- View > **Palette**, **Remove sprite limit (less flicker)**, **Emulate OAM corruption (hardware-accurate sprite glitches)**, **HD pack**
+- View > **Palette**, **Emulate OAM corruption (hardware-accurate sprite glitches)**, **HD pack** (View > **Layers** is for every system with layer switches)
 - Tools > **Cheats…**, **Lua Script Window…**, **TAS Editor…**
 - File > Movie > **TAS Editor…**
 - Input > **Port 1**, **Port 2**, **Expansion port (Famicom)**, **Four Score (4 players, NES)**, **Choose devices by the game**,

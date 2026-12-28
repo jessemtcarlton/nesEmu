@@ -19,6 +19,15 @@ public sealed partial class Mars
     int _displayed;     // the buffer shown
     int _drawSelect;    // FS as written: the buffer the game asked to show
     [NonState] readonly uint[] _rgb = new uint[0x8000];
+    /// <summary>When set (the layer report is on): per dot of the line composed last, bit 0 the 32X drew an opaque dot, bit 1 it
+    /// was shown over the Mega Drive's picture.</summary>
+    [NonState] internal byte[]? LayerDots;
+    /// <summary>The 32X's picture is the front layer (PRI 1) and its mode (0 off, 1 packed pixel, 2 direct colour, 3 run length).</summary>
+    internal bool PictureInFront => (_mode & 0x80) != 0;
+    /// <summary>The layer switches (Md.View.cs): 0 the 32X's picture as the console mixes it, 1 hidden, 2 in front of the Mega
+    /// Drive's, 3 behind it. A display choice, not state.</summary>
+    [NonState] internal int ViewOrder;
+    internal int PictureMode => _mode & 3;
 
     void ResetVideo()
     {
@@ -107,9 +116,10 @@ public sealed partial class Mars
     internal void ComposeLine(int line, Span<uint> dst, ReadOnlySpan<bool> mdBackdrop, long now)
     {
         CatchUp(now);
+        if (LayerDots != null) Array.Clear(LayerDots);
         int mode = _mode & 3;
-        if (mode == 0 || line >= 240) return;
-        bool pri = (_mode & 0x80) != 0;
+        if (mode == 0 || line >= 240 || ViewOrder == 1) return;
+        bool pri = ViewOrder == 0 ? (_mode & 0x80) != 0 : ViewOrder == 2;
         int fb = _displayed << 17;
         var buf = _fb;
         var pal = _palette;
@@ -158,5 +168,6 @@ public sealed partial class Mars
         bool through = (c & 0x8000) != 0;
         bool show = pri ? !transparent && !(through && !mdBackdrop[x]) : mdBackdrop[x] ? !transparent || through : through;
         if (show) dst[x] = _rgb[c & 0x7FFF];
+        if (LayerDots is { } ld) ld[x] = (byte)((transparent ? 0 : 1) | (show ? 2 : 0));
     }
 }

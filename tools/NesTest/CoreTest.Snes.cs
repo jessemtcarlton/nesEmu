@@ -31,6 +31,7 @@ static partial class CoreTest
         GbDeterminism(make, sys);
         StateFileMutations(make, sys, 40);
         GbRewind(make, sys);
+        RewindMemoryCap(make, sys); // CoreTest.RewindHistory.cs
         GbRunAhead(make, sys);
         GbNetplay(make, sys);
         GbMovies(make, sys);

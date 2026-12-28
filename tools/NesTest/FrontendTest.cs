@@ -128,8 +128,9 @@ static partial class FrontendTest
         // display options: the Super NES at its low-resolution size with the aspect choice and the TV frame, the GBA in its handheld
         var o = new NesCore.Display.DisplayOptions { Aspect = NesCore.Display.AspectMode.Ntsc87, CropTop = 8, TvFrame = NesCore.Display.TvFrameStyle.BlackTv, Filter = NesCore.Display.FilterMode.Ntsc };
         var so = o.ForSystem(NesCore.Systems.ConsoleSystem.SuperNes, 512, 448);
-        Check("Super NES hi-res interlaced frame drawn as 256x224, 8:7 kept, no crop, no NTSC decode",
-            so.SourceWidth == 256 && so.SourceHeight == 224 && so.Aspect == NesCore.Display.AspectMode.Ntsc87 && so.CropTop == 0 && so.Filter != NesCore.Display.FilterMode.Ntsc);
+        Check("Super NES hi-res interlaced frame drawn as 256x224, 8:7 kept, no crop, the old NTSC choice as the composite signal",
+            so.SourceWidth == 256 && so.SourceHeight == 224 && so.Aspect == NesCore.Display.AspectMode.Ntsc87 && so.CropTop == 0 && so.Filter == NesCore.Display.FilterMode.Nearest
+            && so.Signal == NesCore.Display.SignalMode.Composite && !so.WantsNesIndices);
         Eq("Super NES overscan frame drawn 239 high", o.ForSystem(NesCore.Systems.ConsoleSystem.SuperNes, 256, 239).SourceHeight, 239);
         var go = o.ForSystem(NesCore.Systems.ConsoleSystem.GameBoyAdvance, 240, 160);
         Check("GBA drawn 240x160, square pixels, in the wide handheld (not the TV frame)", go.SourceWidth == 240 && go.SourceHeight == 160
@@ -150,7 +151,7 @@ static partial class FrontendTest
         Eq("content: TMR SEGA header, Game Gear region", NesCore.Systems.RomFiles.Detect(tmr, "game.bin"), NesCore.Systems.ConsoleSystem.GameGear);
         var mo = o.ForSystem(NesCore.Systems.ConsoleSystem.MasterSystem, 256, 192);
         Check("Master System drawn 256x192, 8:7 kept, no crop, in the TV frame", mo.SourceWidth == 256 && mo.SourceHeight == 192
-            && mo.Aspect == NesCore.Display.AspectMode.Ntsc87 && mo.CropTop == 0 && mo.ActiveTvFrame == NesCore.Display.TvFrameStyle.BlackTv && mo.Filter != NesCore.Display.FilterMode.Ntsc);
+            && mo.Aspect == NesCore.Display.AspectMode.Ntsc87 && mo.CropTop == 0 && mo.ActiveTvFrame == NesCore.Display.TvFrameStyle.BlackTv && mo.Filter != NesCore.Display.FilterMode.Ntsc && !mo.WantsNesIndices);
         var ggo = o.ForSystem(NesCore.Systems.ConsoleSystem.GameGear, 160, 144);
         Check("Game Gear drawn 160x144, square pixels, no frame (none drawn for it yet)", ggo.SourceWidth == 160 && ggo.SourceHeight == 144
             && ggo.ActiveTvFrame == NesCore.Display.TvFrameStyle.None && ggo.Aspect == NesCore.Display.AspectMode.Square);
@@ -245,7 +246,7 @@ static partial class FrontendTest
         var vo = o.ForSystem(NesCore.Systems.ConsoleSystem.VirtualBoy, 384, 224);
         Check("Virtual Boy drawn 384x224 (256 squeezed, stretch 1.5), square pixels, no crop, in the TV frame", vo.SourceWidth == 256 && vo.SourceHeight == 224
             && Math.Abs(vo.SourceStretch - 1.5) < 1e-9 && vo.Aspect == NesCore.Display.AspectMode.Square && vo.CropTop == 0 && vo.CropLeft == 0
-            && vo.ActiveTvFrame == NesCore.Display.TvFrameStyle.BlackTv && vo.Filter != NesCore.Display.FilterMode.Ntsc
+            && vo.ActiveTvFrame == NesCore.Display.TvFrameStyle.BlackTv && vo.Filter != NesCore.Display.FilterMode.Ntsc && !vo.WantsNesIndices
             && Math.Abs(NesCore.Display.DisplayGeometry.DisplayAspect(vo) - 384.0 / 224) < 1e-6);
         var vs = o.ForSystem(NesCore.Systems.ConsoleSystem.VirtualBoy, 768, 224);
         Check("Virtual Boy side by side drawn 768x224", Math.Abs(vs.SourceStretch - 3) < 1e-9 && Math.Abs(NesCore.Display.DisplayGeometry.DisplayAspect(vs) - 768.0 / 224) < 1e-6);
@@ -295,6 +296,18 @@ static partial class FrontendTest
         Check("Game & Watch: 64 Hz, no battery, no achievements", NesCore.Systems.ConsoleSystems.NominalFrameRate(NesCore.Systems.ConsoleSystem.GameAndWatch) == 64
             && !new GwCore.Gw().HasBattery && !NesCore.Achievements.AchievementSession.SupportsSystem(NesCore.Systems.ConsoleSystem.GameAndWatch)
             && NesCore.Achievements.AchievementSession.SupportsSystem(NesCore.Systems.ConsoleSystem.PokemonMini));
+        {
+            // a system with no achievements console id is never looked up (it used to fall through to the NES id and hash)
+            var jag = NesCore.Systems.Platforms.Find(AtariCore.JaguarPlatform.Id) ?? NesCore.Systems.Platforms.Register(new AtariCore.JaguarPlatform(), new AtariCore.AtariPlugin().Info, null);
+            Check("achievements: the Jaguar (no console id declared) is not supported", !NesCore.Achievements.AchievementSession.SupportsSystem(jag.System), jag.System.ToString());
+            var noId = NesCore.Systems.Platforms.All.Where(e => e.Info != null && e.Info.Achievements == null && NesCore.Systems.Platforms.IsPlugin(e.System)).Select(e => e.System).ToList();
+            Check("achievements: no NES fallback for PC Engine CD or for platforms without a console id",
+                !NesCore.Achievements.AchievementSession.SupportsSystem(NesCore.Systems.ConsoleSystem.PcEngineCd)
+                && NesCore.Achievements.AchievementSession.SupportsSystem(NesCore.Systems.ConsoleSystem.Nes)
+                && NesCore.Achievements.AchievementSession.SupportsSystem(NesCore.Systems.ConsoleSystem.SuperNes)
+                && noId.All(s => !NesCore.Achievements.AchievementSession.SupportsSystem(s)),
+                $"{noId.Count} platforms without an id: " + string.Join(", ", noId));
+        }
         Check("Game & Watch keys from the NES rows", GwCore.GwNesPad.FromNesPad(NesCore.Controller.A | NesCore.Controller.B | NesCore.Controller.Start | NesCore.Controller.Select | NesCore.Controller.Up, true)
             == (GwCore.GwInputLayout.Action | GwCore.GwInputLayout.Time | GwCore.GwInputLayout.GameA | GwCore.GwInputLayout.GameB | GwCore.GwInputLayout.Up | GwCore.GwInputLayout.Alarm));
         {

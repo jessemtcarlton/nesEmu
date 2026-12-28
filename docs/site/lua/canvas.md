@@ -47,15 +47,87 @@ pixel, as in the NES space.
 In screen space the text `size` counts screen pixels per font pixel and defaults to 2; in NES space it counts NES pixels
 per font pixel and defaults to 1.
 
+### Drawing beside the picture: margins
+
+When the window is wider (or taller) than the picture, the picture has empty bars beside it. `gui.margin(side)` gives a
+surface for one of them (`"left"`, `"right"`, `"top"` or `"bottom"`):
+
+| method | does |
+|---|---|
+| `m:size()` -> w, h; `m:width()`, `m:height()` | the bar's size in output pixels, as the app last drew the window (0 x 0 before the first draw and in headless runs without `--view`) |
+| `m:text(x, y, s, [color], [back], [size])`, `m:textbox`, `m:box` / `m:rect`, `m:drawrect`, `m:line`, `m:pixel`, `m:circle`, `m:graph`, `m:measure`, `m:inputdisplay` | the `gui.*` function of the same name, in the bar: output pixels from the bar's top-left corner, negative coordinates from its right / bottom edge, clipped to the bar; text size counts output pixels per font pixel and defaults to 2, as in screen space |
+| `m:mouse()` -> `{x, y, inside, left, right, middle}` | the pointer in the bar's output pixels (x = y = -1 when it is not over the bar) and the buttons; on Android a finger on the screen is the left button. Watch `left` going from false to true for a click. `gui.mouse()` gives the same in the whole view's pixels |
+| `m.side` | the side's name |
+
+The left and right bars run the full height of the view, the top and bottom bars its full width. The drawing is placed
+when the frame is drawn, so it follows a resized window or a turned phone at once; read `m:size()` each frame to lay text
+out. `gui.view()` returns the whole view: `width`, `height`, and the picture's `x`, `y`, `picturewidth`, `pictureheight`.
+
+`gui.reserve(side, px)` shrinks the picture so that the bar on that side is at least `px` output pixels wide (or high);
+`gui.reserve(side, 0)` gives the room back, `gui.reserve()` clears every side, and stopping the script clears them too.
+With a TV or handheld frame on, the frame's artwork fixes where the picture goes: the reserve is ignored and the margins
+are the artwork beside the picture, which margin drawing covers. With integer scaling the picture may shrink by a whole
+step to make the room.
+
+```lua
+gui.reserve("left", 220)
+local left = gui.margin("left")
+while true do
+  local w, h = left:size()
+  left:box(0, 0, w - 1, h - 1, "#000000C0", "clear")
+  left:text(8, 8, "Player 1", "yellow")
+  emu.frameadvance()
+end
+```
+
+Screenshots and recordings show the picture only: margin drawing is not in them (there is no setting to include it yet).
+`NesTest luarun ... --view WxH` saves pictures of a whole W x H window with the margins (see
+[Getting started](getting-started.md)). The desktop app (Direct3D and GDI), the cross-platform app and Android (canvas
+and OpenGL drawing, both orientations) all report their view and place margin drawing the same way, through the shared
+renderer. The renderer's placement and clipping are tested (`NesTest luatest`) and the pictures were checked in `luarun`;
+margin drawing has not yet been looked at in the apps' own windows (unverified).
+
 ### Text
 
-Text uses an embedded 5x7 pixel font: each character is 6 font pixels wide and each line 8 font pixels high, `\n` starts a
+By default text uses an embedded 5x7 pixel font: each character is 6 font pixels wide and each line 8 font pixels high, `\n` starts a
 new line. `gui.measure(text, [size])` returns the width and height in NES pixels:
 `(columns x 6 - 1) x size` by `(lines x 8 - 1) x size`. `size` scales the font: `0.5` is a tiny font that is still legible
 on a large window, `2` is double size.
 
 `gui.text` draws white text with a black outline. The fifth argument is the outline colour (`"clear"` for none). For text
 on a box use `gui.textbox` (the default box is black at about 70% opacity) or `gui.hudbox`.
+
+### Smooth text
+
+Besides the pixel font, text can be drawn in a smooth font: the app's own Chakra Petch (sans and bold) or JetBrains Mono
+(fixed width; bold is drawn twice a little apart), bundled under the SIL Open Font License. Smooth text is anti-aliased
+and drawn at the window's resolution, not in the game's pixels, by the same renderer on every front end (Direct3D and GDI
+on Windows, the cross-platform app, Android, headless pictures), so it looks the same everywhere.
+
+Turn it on for all later text with `gui.font`, or for one call with a table of options as `gui.text`'s fourth argument:
+
+```lua
+gui.font({ font = "sans", size = 9, outline = "black" })   -- gui.text, textbox, hud, hudbox and measure use it from now on
+gui.text(10, 10, "HP 25/30")                                -- old arguments still work: colour, outline (or box), size multiple
+gui.text(128, 40, "PERFECT x2", { color = "lime", bold = true, size = 12, align = "center", shadow = true })
+local w, h = gui.measure("PERFECT x2", { bold = true, size = 12 })
+gui.font("pixel")                                           -- back to the 5x7 font (also gui.font())
+```
+
+| option | meaning |
+|---|---|
+| `font` / `face` | `"sans"` (default), `"bold"`, `"mono"`, or `"pixel"` for the 5x7 font |
+| `size` | the font's em in NES pixels (default 10), or output pixels in screen space and in the bars (default 16); 1-512 |
+| `bold` | `true` for the bold face |
+| `color` / `fg`, `back` / `box` | text colour (default white) and a box behind it (default none for `text`, black at 69% for `textbox`) |
+| `outline` | a ring around each glyph (a twelfth of the em, at least one output pixel); `true` = black; default black for `text` |
+| `shadow` | a drop shadow below right, as far as the outline; `true` = black at 75% |
+| `align` | `"left"` (default), `"center"` or `"right"`: `x` is the text's left edge, middle or right edge |
+
+`gui.measure` with smooth text returns exact widths: they are a multiple of the size, so a layout measured once is the same
+in any window. Positions and sizes follow `gui.space` and the bars as the pixel font does. In `gui.font`'s positional form
+(`gui.text(x, y, s, color, outline, size)`) `size` multiplies the font's size. `gui.hud` / `gui.hudbox` take the options table
+as their third argument (then `dx, dy`).
 
 The Mesen function `emu.drawString` lays text out with Mesen's proportional metrics (2 to 7 pixels per character, 9-pixel
 lines and Mesen's background box) so that layouts made for Mesen line up; the letter shapes are the same 5x7 glyphs.
@@ -133,6 +205,7 @@ end
 | Android screenshot | included (burned in at 4x the console resolution) | no | no |
 | Video recording (desktop and Android) | **no**: the recorder takes the console's own frame | no | no |
 | `NesTest luashot` | included | saved as separate PNG files | no |
+| `NesTest luarun` | included; with `--view WxH` the whole window with the margins | no | no |
 | Mesen `emu.takeScreenshot()` | no: the console's frame only | no | no |
 
 For a raw desktop screenshot (the 256x240 frame) the overlay is burned in at 4x so that its text stays sharp; a filtered

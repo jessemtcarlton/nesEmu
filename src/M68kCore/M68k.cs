@@ -163,6 +163,7 @@ public sealed partial class M68k
             return (int)(Cycles - start);
         }
         if (Stopped) { Cycles += 4; return 4; }
+        Debug?.Exec(PC & 0xFFFFFF);
         bool trace = (SR & FlagT) != 0;
         _noTrace = false;
         _fp = PC + 4;
@@ -191,14 +192,18 @@ public sealed partial class M68k
     byte ReadB(uint a)
     {
         Cycles += 4;
-        return _bus.Read8(a & 0xFFFFFF);
+        byte v = _bus.Read8(a & 0xFFFFFF);
+        if (Debug is { WatchesAccess: true } d) d.Access(a & 0xFFFFFF, v, false, 1);
+        return v;
     }
 
     ushort ReadW(uint a)
     {
         if ((a & 1) != 0) Odd(a, true, false);
         Cycles += 4;
-        return _bus.Read16(a & 0xFFFFFF);
+        ushort v = _bus.Read16(a & 0xFFFFFF);
+        if (Debug is { WatchesAccess: true } d) d.Access(a & 0xFFFFFF, v, false, 2);
+        return v;
     }
 
     uint ReadL(uint a)
@@ -207,17 +212,21 @@ public sealed partial class M68k
         Cycles += 4;
         uint hi = _bus.Read16(a & 0xFFFFFF);
         Cycles += 4;
-        return hi << 16 | _bus.Read16((a + 2) & 0xFFFFFF);
+        uint v = hi << 16 | _bus.Read16((a + 2) & 0xFFFFFF);
+        if (Debug is { WatchesAccess: true } d) d.Access(a & 0xFFFFFF, (int)v, false, 4);
+        return v;
     }
 
     void WriteB(uint a, uint v)
     {
+        if (Debug is { WatchesAccess: true } d) d.Access(a & 0xFFFFFF, (int)v, true, 1);
         Cycles += 4;
         _bus.Write8(a & 0xFFFFFF, (byte)v);
     }
 
     void WriteW(uint a, uint v)
     {
+        if (Debug is { WatchesAccess: true } d) d.Access(a & 0xFFFFFF, (int)v, true, 2);
         if ((a & 1) != 0) Odd(a, false, false);
         Cycles += 4;
         _bus.Write16(a & 0xFFFFFF, (ushort)v);
@@ -226,6 +235,7 @@ public sealed partial class M68k
     /// <summary>A long write, high word first.</summary>
     void WriteL(uint a, uint v)
     {
+        if (Debug is { WatchesAccess: true } d) d.Access(a & 0xFFFFFF, (int)v, true, 4);
         if ((a & 1) != 0) Odd(a, false, false);
         Cycles += 4;
         _bus.Write16(a & 0xFFFFFF, (ushort)(v >> 16));
@@ -236,6 +246,7 @@ public sealed partial class M68k
     /// <summary>A long write, low word first (pushes and -(An) destinations).</summary>
     void WriteLDown(uint a, uint v)
     {
+        if (Debug is { WatchesAccess: true } d) d.Access(a & 0xFFFFFF, (int)v, true, 4);
         if ((a & 1) != 0) Odd(a + 2, false, false);
         Cycles += 4;
         _bus.Write16((a + 2) & 0xFFFFFF, (ushort)v);

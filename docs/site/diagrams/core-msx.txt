@@ -1,0 +1,48 @@
+# The MSX / MSX2 core.
+title: MSX and MSX2 core
+subtitle: src/MsxCore: one machine class for both generations; lines of 228 CPU cycles; sound chips catch up when touched
+source: src/MsxCore/Msx.cs, Msx.Core.cs, Msx.Audio.cs, Msx.Media.cs, Msx.Enhance.cs, MsxSlotDevice.cs, MsxCartridge.cs, MsxCassette.cs,
+source: MsxDiskInterface.cs, MsxDos.cs, MsxBios*.cs, MsxFirmwareRom.cs, IMsxVdp.cs, V9938*.cs, Ay8910.cs, Scc.cs, Rp5c01.cs, MsxKeyboard.cs;
+source: src/Z80Core; src/SmsCore (SmsVdp, Ym2413); src/NesCore/Media (MediaBay)
+legend iface: where the app plugs in
+legend bios: firmware (BeamRacer's own, or the user's originals)
+legend shared: dashed outline: shared with other cores (the box says which)
+
+row
+fw: BIOS, SUB-ROM, disk ROM | `MsxBios*.cs` | built in (traps run as C#, MSX-BASIC, BeamRacer DOS), or the originals {bios w=200}
+cpu: Z80 | `src/Z80Core` | 3.58 MHz, one wait state on each M1; also the Sega 8-bit's and Mega Drive's {cpu shared w=190}
+
+row
+bus slots: Slots and subslots (MsxSlotDevice.cs, FFFFh) {memory}
+bus ports: I/O ports (Msx.cs) {io}
+
+row
+group slotdev: In the slots {cart}
+row
+ram: RAM | MSX1 64 KB in slot 3; MSX2 256 KB mapper in slot 3-2 {memory w=130}
+cart: Cartridges | `MsxCartridge.cs` | plain, ASCII 8 / 16, Konami, Konami SCC, R-Type {cart w=150}
+row
+disk: Disk interface | `MsxDiskInterface.cs` | WD2793, .dsk images {media w=140}
+scc: SCC | `Scc.cs` | on SCC cartridges {sound w=110}
+end
+group iodev: On the I/O ports {io}
+row
+vdp: Video | TMS9918A (MSX1, the Sega core's `SmsVdp`) or V9938 (MSX2, `V9938*.cs`) {video shared w=180}
+psg: AY-3-8910 PSG | `Ay8910.cs` | joystick ports {sound w=130}
+row
+fm: YM2413 | the Sega core's; MSX-MUSIC {sound shared w=130}
+ppi: PPI, clock | slot select, keyboard, cassette; RP5C01 (MSX2) {io w=170}
+end
+
+row fill
+icore: ICartridgeCore, IBiosCore, IMediaCore | `Msx.Core.cs` | frame, keyboard, states; firmware CRC; disks and tapes in a MediaBay {iface}
+ienh: IEnhancedCore | `Msx.Enhance.cs` {iface}
+tape: Cassette | `MsxCassette.cs` | .cas through the BIOS's tape entries {media w=150}
+
+slotdev -- slots
+iodev -- ports
+cpu -- slots
+cpu -- ports
+fw -- slots
+scc -- cart
+ppi -- tape

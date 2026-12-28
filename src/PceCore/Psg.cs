@@ -7,7 +7,7 @@ namespace PceCore;
 /// clocks and leaves one averaged stereo sample per 16 clocks in the console's mixer. Written from Paul Clifford's PSG notes
 /// (MagicKit documentation) and pcetech.txt (docs/cleanroom/PCENGINE.md).
 /// </summary>
-public sealed class Psg
+public sealed partial class Psg
 {
     /// <summary>One channel's registers and counters.</summary>
     public sealed class Channel
@@ -49,9 +49,13 @@ public sealed class Psg
         Select = 0; MainBalance = 0; LfoFrequency = 0; LfoControl = 0; NoiseLfsr = 1; _lfoCounter = 0;
     }
 
+    /// <summary>The chip debugger's listener (NesCore.ChipStudio): told every register write while attached. Not state.</summary>
+    [NesCore.NonState] public NesCore.ChipStudio.IChipWriteSink? WriteSink;
+
     /// <summary>Writes register 0800h + <paramref name="reg"/>.</summary>
     public void Write(int reg, byte v)
     {
+        WriteSink?.ChipWrite(reg & 0xF, v);
         var c = Channels[Select < 6 ? Select : 0];
         bool valid = Select < 6;
         switch (reg & 0xF)
@@ -139,8 +143,10 @@ public sealed class Psg
                     }
                 }
             }
-            if (sample < 0 || vol == 0) continue;
+            if (sample < 0 || vol == 0) { LastOutput[i] = 0; continue; }
             float s = (sample - 15.5f) / 15.5f;
+            LastOutput[i] = s * vol / 31f; // Psg.Inspect.cs: the viewers' waveform
+            if ((MuteMask >> i & 1) != 0) continue; // a debug mute: the channel runs, unheard
             if (balL != 0 && mainL != 0) l += s * Gain[(0x1F - vol) + 2 * (0xF - balL) + 2 * (0xF - mainL)];
             if (balR != 0 && mainR != 0) r += s * Gain[(0x1F - vol) + 2 * (0xF - balR) + 2 * (0xF - mainR)];
         }

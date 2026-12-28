@@ -1,0 +1,41 @@
+# The Atari Jaguar platform of the Atari plugin.
+title: Atari Jaguar (Atari plugin)
+subtitle: src/AtariCore/Jaguar: a field a line at a time; the 68000, GPU and DSP share each line in 64-clock slices
+source: src/AtariCore/Jaguar/Jaguar.cs, Jaguar.Bus.cs, Tom.cs, Tom.Objects.cs, Blitter.cs, JaguarRisc.cs, Jerry.cs, JaguarEeprom.cs, JaguarCart.cs,
+source: JaguarBoot.cs, JaguarColour.cs, JaguarPlatform.cs; src/AtariCore/AtariPlugin.cs; src/M68kCore
+legend iface: where the app plugs in
+legend bios: boot (built in, or jagboot.rom)
+legend shared: dashed outline: shared with other cores (the box says which)
+
+row
+cpu: 68000 | `src/M68kCore`, through IM68kBus | 13.3 MHz; also the Mega Drive's and Sega CD's {cpu shared w=200}
+boot: Boot ROM (E00000h) | `JaguarBoot.cs` built in (the state the boot ROM leaves), or the original jagboot.rom {bios w=220}
+
+row
+bus bus: Jaguar.Bus.cs: big-endian, 8 / 16 / 32 / 64-bit paths; the Object Processor and blits hold the 68000 {memory}
+
+row
+dram: DRAM | 2 MB at 000000h, mirrored below 800000h {memory w=120}
+group tom: Tom (F00000h) {video}
+row
+op: Object Processor | `Tom.Objects.cs` | bitmap, scaled, GPU, branch objects into line buffers {video w=150}
+gpu: GPU | `JaguarRisc.cs` | RISC at 26.6 MHz, 4 KB local RAM {cpu w=120}
+blit: Blitter | `Blitter.cs` | A1 / A2 windows, LFU, Gouraud, Z {video w=120}
+end
+cart: Cartridge (800000h) | `JaguarCart.cs` | .j64, .jag, .rom, .abs; 93C46 EEPROM {cart w=150}
+
+row
+group jerry: Jerry (F10000h) {sound}
+row
+dsp: DSP | `JaguarRisc.cs` (the same interpreter) | 8 KB local RAM, 40-bit MAC {cpu w=160}
+i2s: I2S output | 48 kHz stereo; BeamRacer's own wave tables {sound w=150}
+jio: Timers, pads, UART | `Jerry.cs` | J_INT; the UART with nothing connected {io w=170}
+end
+plat: IPlatform, IPlatformCore | `JaguarPlatform.cs`, `Jaguar.cs` | run behind PluginConsoleCore; registered by AtariPlugin {iface w=200}
+
+cpu -- bus
+boot -- bus
+dram -- bus
+tom -- bus
+cart -- bus
+jerry -- bus

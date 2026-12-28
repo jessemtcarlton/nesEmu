@@ -14,6 +14,10 @@ CD games from the disc to their title screens and into play, with CD-DA: 7 of th
 no boot sector, see the compatibility list). The CD drive's unpublished protocol was worked out black-box. BeamRacer has no
 boot ROM of its own for the machine yet.
 
+![FM Towns core: the 80386 and original ROMs on the Towns memory map and I/O ports, with RAM, video, sound (YM2612, RF5C68), system chips, CD-ROM drive, floppy and input](../img/diagrams/core-fmtowns.png)
+
+Diagram source: [`diagrams/core-fmtowns.txt`](../diagrams/core-fmtowns.txt); the code it was drawn from is listed under the picture.
+
 ## At a glance
 
 | | |
@@ -96,7 +100,8 @@ missing. The clean-room record lists what a BeamRacer replacement must provide.
 States are the reflection snapshot of the machine (`FmTowns` and everything below it) with the media bay's state (what is
 inserted, the floppies' written sectors). RAM, VRAM and sprite RAM (7 MB) are written after it as 4 KB pages, the all-zero
 ones as one bit each (`FmTowns.SavePages`), so a raw state is about 0.4-1 MB; saved files are Brotli-compressed. Rewind keeps
-every third frame in up to 192 MB on the desktop and every fourth in 48 MB on Android (`EmulatorHost.Rewind.cs`). The CD reader and the parsed floppies are rebuilt after a load. A
+every third frame on the desktop and every fourth on Android, in the shared rewind budget (256 MB / 96 MB of compressed
+history, `NesCore.RewindPlan`). The CD reader and the parsed floppies are rebuilt after a load. A
 power cycle goes back to the state right after loading. Netplay runs FM Towns games when both sides open the same image
 (CD tracks are never sent; a floppy set travels as its first disk); protocol 27 (25 on its branch).
 
@@ -104,6 +109,10 @@ power cycle goes back to the state right after loading. Netplay runs FM Towns ga
 
 RetroAchievements names a console id for the FM Towns (58, rc_consoles.h) but publishes no hash method for its discs or
 floppies, so achievements are off for it (`AchievementSession.SupportsSystem`).
+
+## Layer switches
+
+View > Layers: layer 0 and layer 1 (with the sprites), either in front (`Towns.View.cs`), at the mix of the two video layers.
 
 ## Known gaps
 

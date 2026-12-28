@@ -16,12 +16,34 @@ Windows and Android apps. Its status and parity checklist: [AVALONIA.md](../AVAL
 The tables mark what is system-neutral (works on every core that implements the interface) and what is NES-only today.
 The [user manual](manual/index.md) explains how to use each one.
 
+## How it fits together
+
+The pictures below are drawn by `NesTest diagrams` from the text sources in [`diagrams/`](diagrams/); each lists the code it
+was drawn from. Each core's own diagram is at the top of its page (for example [NES](cores/nes.md), [Mega Drive](cores/md.md));
+which shared parts and host features each platform uses is in [How we build cores](how-we-build-cores.md#where-the-cores-hook-together).
+
+![How BeamRacer is built: four front ends, the desktop, Android and libretro hosts, the NesCore services, the core contract and the cores that implement it, built in or through the plugin SDK](img/diagrams/app-overview.png)
+
+![How a core plugs in: built-in cores implement the IConsoleCore family directly; plugin platforms implement IPlatformCore from BeamRacer.Sdk and run behind PluginConsoleCore](img/diagrams/core-plugin.png)
+
+### One frame
+
+A host frame starts with the input (pads, netplay, Lua, movies, freezes) and the core's `RunFrame`, then hands the picture and
+the samples to their own chains. Rewind, run-ahead and rollback netplay all work through the core's raw snapshots
+([Time travel](#time-travel)).
+
+![One frame, part 1: pads, netplay, Lua and movies feed the input hub; freezes and ApplyInput; then the host runs the frame, with run-ahead around core.RunFrame](img/diagrams/frame-input.png)
+
+![One frame, part 2: after RunFrame the bookkeeping, rewind capture and netplay end the frame; the picture goes through the front picture, HD pack, VR feed and display chain; the samples through the speed and rate stages to the audio device](img/diagrams/frame-output.png)
+
 ## Time travel
+
+![Rewind, run-ahead and rollback netplay: three features over one mechanism, the core's raw snapshot (SaveStateRaw / LoadStateRaw)](img/diagrams/time-travel.png)
 
 | Feature | What it does | Systems | Code |
 |---|---|---|---|
 | Save states | Ten slots per game with 128x120 thumbnails (`<game>.ss<N>.png`); states load in later builds; damaged, foreign or mismatched states are refused without touching the running game | all | `SaveState.cs`, `StateFormat.cs`, `StateSnapshot.cs`, `StateThumbnail.cs` |
-| Rewind | A ring of raw snapshots taken every frame with that frame's input. Stepping back restores and re-runs one frame, so reverse play shows the original pictures. 30 s by default, capped by memory (64 MB desktop, 32 MB Android); audio muted while rewinding | all | `Rewind.cs` |
+| Rewind | Raw snapshots taken every frame with that frame's input: the newest whole, each older one as its XOR difference to the next with the zero runs left out (a NES frame costs a few hundred bytes). Stepping back undoes one difference, restores and re-runs one frame, so reverse play shows the original pictures; the sound plays backwards. Speed 1×-8× (fast-forward held: 4 times more), length 30 s to 10 min, at most 256 MB on the desktop and 96 MB on Android (oldest history dropped past it). Save states can carry the history (`StateHistoryChunk`) | all | `Rewind.cs`, `RewindPlan.cs`, `StateHistoryChunk.cs` |
 | Run-ahead | Runs 0-4 frames ahead (default 1 on the desktop, off on Android) and shows the future frame, removing the game's own input lag; speculative frames drop their audio and hooks | all | `RunAhead.cs`, `Systems/RunAhead` |
 | Fast-forward, slow motion, frame advance | Speed changes are pacing only; every frame is emulated the same | all | `Pacing/HostRate.cs` |
 | Movies | `.nesmov` record and playback from power-on or a state, read-only or read+write (re-recording through states). The NES also imports and exports FCEUX `.fm2` and BizHawk `.bk2` | all; fm2 / bk2 NES | `Movie.cs`, `Movie.Bk2.cs` |
@@ -75,7 +97,7 @@ exact list from the code). On Windows, unlocks can be Windows notifications.
 |---|---|
 | Presentation | Direct3D 11 on Windows (GDI fallback), OpenGL ES on Android; HDR displays get the SDR picture converted the way Windows shows SDR apps, so it looks the same |
 | Scaling | Aspect (the console's pixel shape: 8:7 for the NES, Super NES, Master System and Mega Drive; square for the handhelds), integer scaling, stretch, overscan crop (NES) |
-| Filters | Nearest, sharp bilinear, smooth, scanlines, CRT (curvature, glass), shader presets; the NTSC composite filter and palettes for the NES |
+| Filters | Video signal (RGB, S-Video, composite, RF; every console, the NES's from its palette indices) under any filter: nearest, sharp bilinear, smooth, scanlines, CRT (curvature, glass), shader presets; palettes for the NES |
 | TV frames | A 70s wood console, an 80s silver portable, a 90s black TV or an arcade cabinet, drawn procedurally around the picture (`Display/TvFrame*.cs`) |
 | Handheld frames | Game Boy, Color and Advance games in handheld cases of BeamRacer's own design (no makers' names or logos), with an LCD pixel grid; Auto picks the matching one per system (`Display/SystemFrames.cs`) |
 | Rotation | 0, 90, 180, 270 degrees, with the tube's mounting (`PictureRotation`) |
@@ -132,7 +154,7 @@ exact list from the code). On Windows, unlocks can be Windows notifications.
 - Storage through the Storage Access Framework; battery saves in the app's private files; recordings go to
   `Movies/BeamRacer` through MediaStore.
 - A slide-out menu ("Pit stop") in the Night Drive theme; touch controls per console layout; gamepad hotkeys (L1 rewind,
-  R1 fast-forward, the Mode button opens the menu).
+  R1 fast-forward, the Mode button opens the menu; L2 / R2 rewind and fast-forward on consoles without L / R).
 - Refresh-rate matching (Surface.setFrameRate on Android 11+, display modes on 6-10) and Choreographer vsync pacing.
 - Google TV / Android TV from the same APK: a home-screen banner, the remote (Back opens the menu, the D-pad moves a cyan
   focus ring through every screen or plays as player 1), touch controls off, landscape, overscan-safe margins and larger

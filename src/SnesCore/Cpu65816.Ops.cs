@@ -503,7 +503,7 @@ public sealed partial class Cpu65816
             // ---- flags
             case 0x18: Idle(); P &= unchecked((byte)~FlagC); break;
             case 0x38: Idle(); P |= FlagC; break;
-            case 0x58: Idle(); P &= unchecked((byte)~FlagI); break;
+            case 0x58: Idle(); P &= unchecked((byte)~FlagI); IrqAfterCli = true; break;
             case 0x78: Idle(); P |= FlagI; break;
             case 0xB8: Idle(); P &= unchecked((byte)~FlagV); break;
             case 0xD8: Idle(); P &= unchecked((byte)~FlagD); break;

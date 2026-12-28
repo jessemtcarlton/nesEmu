@@ -108,9 +108,13 @@ public sealed partial class SnesPpu
 
         var z = BgZ[mode];
         bool bg3Top = mode == 1 && (Bgmode & 0x08) != 0;
-        bool useSub = hires || (CgWSel & 0x02) != 0;
+        // the registers the mix reads, as locals so that the layer switches (SnesPpu.View.cs) can change them for this line only
+        int tmw = Tmw, tsw = Tsw, adSub = CgAdSub, wSel = CgWSel;
+        if (_viewEdit) ViewLine(bgWidth, ref drawn, ref z, ref bg3Top, ref tmw, ref tsw, ref adSub, ref wSel);
+        bool useSub = hires || (wSel & 0x02) != 0;
         ushort backdrop = Color(0);
         ushort fixedColor = (ushort)(FixedR | FixedG << 5 | FixedB << 10);
+        bool track = Layers != null;
         for (int x = 0; x < 256; x++)
         {
             byte win = _window[x];
@@ -118,32 +122,39 @@ public sealed partial class SnesPpu
             int mainLayer = 5, mainZ = -1;
             ushort mainColor = backdrop;
             int bgx = bgWidth == 512 ? x * 2 + 1 : x;
-            int mainMask = Tm & drawn & ~(Tmw & win);
+            int mainMask = Tm & drawn & ~(tmw & win);
             Pick(mainMask, bgx, x, z, bg3Top, ref mainLayer, ref mainZ, ref mainColor);
             ushort subColor = fixedColor;
+            int subLayer = 5;
             bool subBackdrop = true;
             if (useSub)
             {
-                int subLayer = 5, subZ = -1;
+                int subZ = -1;
                 ushort sc = hires ? backdrop : fixedColor;
-                int subMask = Ts & drawn & ~(Tsw & win);
+                int subMask = Ts & drawn & ~(tsw & win);
                 Pick(subMask, bgWidth == 512 ? x * 2 : x, x, z, bg3Top, ref subLayer, ref subZ, ref sc);
                 subColor = sc;
                 subBackdrop = subLayer == 5;
             }
             // colour math
             bool colorWin = (win & 0x20) != 0;
-            int black = CgWSel >> 6;
+            int black = wSel >> 6;
             bool forceBlack = black == 3 || (black == 1 && !colorWin) || (black == 2 && colorWin);
-            int region = CgWSel >> 4 & 3;
+            int region = wSel >> 4 & 3;
             bool mathAllowed = region == 0 || (region == 1 && colorWin) || (region == 2 && !colorWin);
-            bool layerMath = mainLayer == 4 ? (CgAdSub & 0x10) != 0 && _objMath[x] : (CgAdSub >> mainLayer & 1) != 0;
+            bool layerMath = mainLayer == 4 ? (adSub & 0x10) != 0 && _objMath[x] : (adSub >> mainLayer & 1) != 0;
             ushort outMain = forceBlack ? (ushort)0 : mainColor;
             if (mathAllowed && layerMath)
             {
-                ushort operand = (CgWSel & 0x02) != 0 && !hires ? (subBackdrop ? fixedColor : subColor) : fixedColor;
-                bool half = (CgAdSub & 0x40) != 0 && !forceBlack && !((CgWSel & 0x02) != 0 && subBackdrop && !hires);
-                outMain = Blend(outMain, operand, (CgAdSub & 0x80) != 0, half);
+                ushort operand = (wSel & 0x02) != 0 && !hires ? (subBackdrop ? fixedColor : subColor) : fixedColor;
+                bool half = (adSub & 0x40) != 0 && !forceBlack && !((wSel & 0x02) != 0 && subBackdrop && !hires);
+                outMain = Blend(outMain, operand, (adSub & 0x80) != 0, half);
+            }
+            if (track)
+            {
+                _mainWin[x] = (byte)(forceBlack ? 6 : mainLayer);
+                // the sub screen reaches the picture through colour math (when it is the operand) or as the hi-res even pixel
+                _subWin[x] = (byte)(hires || (mathAllowed && layerMath && (wSel & 0x02) != 0 && !subBackdrop) ? subLayer : 5);
             }
             if (hires)
             {
@@ -152,6 +163,7 @@ public sealed partial class SnesPpu
             }
             else dst[x] = ToArgb(outMain, bright);
         }
+        if (track) LayerLine(bgWidth, mode, hires);
     }
 
     void Pick(int mask, int bgx, int x, byte[] z, bool bg3Top, ref int layer, ref int bestZ, ref ushort color)

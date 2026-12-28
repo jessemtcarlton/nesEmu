@@ -158,7 +158,8 @@ CRT shader - after Timothy Lottes' public-domain CRT shader.
 
 ==============================================================================
 Fonts (user interface and store art) - SIL Open Font License 1.1
-Bundled unmodified (src/NesCore/Branding/Fonts); the licence text follows.
+Bundled unmodified (src/NesCore/Branding/Fonts; Chakra Petch Medium and Bold and JetBrains Mono
+are also embedded in NesCore.dll for the Lua overlay's smooth text); the licence text follows.
 
 Chakra Petch - https://github.com/google/fonts/tree/main/ofl/chakrapetch
 Copyright 2018 The Chakra Petch Project Authors (https://github.com/m4rc1e/Chakra-Petch.git)
@@ -304,3 +305,19 @@ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
 IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
 WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+==============================================================================
+Shinonome fonts 0.9.11 (the PC Engine CD-ROM System Card's kanji font,
+src/PceCore/Resources/kanji.bin) - public domain
+http://openlab.ring.gr.jp/efont/shinonome/
+
+The Electronic Font Open Laboratory (/efont/), 2001. All font data, documents
+and scripts in the Shinonome archive are offered as public domain; the authors
+listed in its AUTHORS file (16-dot design: Yasuyuki Furukawa; 12-dot: Yasuyuki
+Furukawa, from the "kaname-alter" font of Kurihara and Nakamura, by their
+permission) declare that they will not exercise their rights. They may be
+modified, converted, embedded and redistributed freely. No warranty.
+
+BeamRacer uses the JIS X 0208 rows 1-8 and 16-47 of shnmk16.bdf and shnmk12.bdf,
+converted to a plain bitmap file. No condition binds this use; the notice is
+given as a courtesy.

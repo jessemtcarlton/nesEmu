@@ -23,6 +23,7 @@ static partial class Program
         double pacingSecs = 0;
         string? renderer = null, sync = null, hdr = null;
         bool approvePlugins = false;
+        int? debugServer = null, gdbServer = null;
         for (int i = 0; i < args.Length; i++)
         {
             if (args[i] == "--selftest" && i + 1 < args.Length) selfTest = args[++i];
@@ -38,6 +39,8 @@ static partial class Program
             else if (args[i] == "--renderer" && i + 1 < args.Length) renderer = args[++i];
             else if (args[i] == "--sync" && i + 1 < args.Length) sync = args[++i];
             else if (args[i] == "--hdr" && i + 1 < args.Length) hdr = args[++i];
+            else if (args[i] == "--debug-server" && i + 1 < args.Length) debugServer = MainForm.PortArg(args[++i]) ?? throw new ArgumentException("--debug-server needs a port, 1-65535");
+            else if (args[i] == "--gdb-server" && i + 1 < args.Length) gdbServer = MainForm.PortArg(args[++i]) ?? throw new ArgumentException("--gdb-server needs a port, 1-65535");
             else if (args[i] == "--approve-plugins") approvePlugins = true; // test runs: load every plugin found without asking
             else if (args[i] == "--ui-only") _uiOnly = true; // selftest: only the windows and dialogs (shots and theme audit), no cores or GPU
             else if (!args[i].StartsWith("--", StringComparison.Ordinal)) rom ??= args[i];
@@ -63,6 +66,7 @@ static partial class Program
         if (pacingSecs > 0 && rom != null) return PacingTest(form, host, rom, pacingSecs);
         if (selfTest != null) { int rc = SelfTest(form, host, selfTest, outDir ?? ".", lua, hdPack, gbRom); return rc == 0 && SelfTestFatal > 0 ? 34 : rc; }
 
+        form.Shown += (_, _) => form.StartIdeServers(debugServer, gdbServer); // MainForm.IdeDebug.cs: off unless asked for
         if (Settings.LoadError is string settingsError)
             form.Shown += (_, _) => MessageBox.Show(form, settingsError, "BeamRacer settings", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         if (rom != null) form.Shown += (_, _) => form.BeginInvoke(() => { form.OpenRom(rom); if (lua != null) host.RunLuaScript(lua); });
@@ -224,20 +228,30 @@ static partial class Program
         Console.WriteLine("selftest: renderer " + view.RendererName);
         Console.WriteLine($"selftest: {view.HdrStatus}; swap chain {(view.HdrActive ? "FP16 scRGB" : "8-bit sRGB")}; {view.Output?.ToString() ?? "output unknown"}");
         var keep = view.Options;
-        var ntsc = keep.Clone(); ntsc.Filter = NesCore.Display.FilterMode.Ntsc;
-        view.Options = ntsc; // the presenter captures palette indices while NTSC is selected
+        var ntsc = keep.Clone(); ntsc.Signal = NesCore.Display.SignalMode.Composite;
+        view.Options = ntsc; // the presenter captures palette indices while the composite signal is selected
         Pump(300);
+        // every screen over RGB, the composite signal on the plain screen (the old NTSC filter) and under the scanline screens,
+        // and the other signals
+        var shots = new List<(string Name, NesCore.Display.SignalMode Signal, NesCore.Display.FilterMode Filter)>();
         foreach (var f in new[] { NesCore.Display.FilterMode.Nearest, NesCore.Display.FilterMode.SharpBilinear, NesCore.Display.FilterMode.Smooth,
-                                  NesCore.Display.FilterMode.Scanlines, NesCore.Display.FilterMode.Crt, NesCore.Display.FilterMode.Ntsc })
+                                  NesCore.Display.FilterMode.Scanlines, NesCore.Display.FilterMode.Crt })
+            shots.Add((f.ToString().ToLowerInvariant(), NesCore.Display.SignalMode.Rgb, f));
+        shots.Add(("ntsc", NesCore.Display.SignalMode.Composite, NesCore.Display.FilterMode.Nearest));
+        shots.Add(("composite-scanlines", NesCore.Display.SignalMode.Composite, NesCore.Display.FilterMode.Scanlines));
+        shots.Add(("composite-crt", NesCore.Display.SignalMode.Composite, NesCore.Display.FilterMode.Crt));
+        shots.Add(("svideo-crt", NesCore.Display.SignalMode.SVideo, NesCore.Display.FilterMode.Crt));
+        shots.Add(("rf-scanlines", NesCore.Display.SignalMode.Rf, NesCore.Display.FilterMode.Scanlines));
+        foreach (var (name, signal, f) in shots)
         {
-            var o = keep.Clone(); o.Filter = f; o.Aspect = NesCore.Display.AspectMode.Ntsc87; o.CropTop = o.CropBottom = 8;
+            var o = keep.Clone(); o.Filter = f; o.Signal = signal; o.Aspect = NesCore.Display.AspectMode.Ntsc87; o.CropTop = o.CropBottom = 8;
             var sw = System.Diagnostics.Stopwatch.StartNew();
             var px = view.CaptureGpu(o, true, out int w, out int h, 896);
             if (px == null) { Console.Error.WriteLine("selftest: GPU capture failed"); return 7; }
             long sum = 0; foreach (var c in px) sum += (c & 0xFF) + ((c >> 8) & 0xFF) + ((c >> 16) & 0xFF);
-            NesCore.Display.PngWriter.Save(Path.Combine(outDir, "gpu-" + f.ToString().ToLowerInvariant() + ".png"), px, w, h);
-            Console.WriteLine($"selftest: gpu-{f,-14} {w}x{h} mean {sum / (3.0 * px.Length):0.0} ({sw.Elapsed.TotalMilliseconds:0.0} ms)");
-            if (sum == 0) { Console.Error.WriteLine("selftest: GPU filter " + f + " drew nothing"); return 8; }
+            NesCore.Display.PngWriter.Save(Path.Combine(outDir, "gpu-" + name + ".png"), px, w, h);
+            Console.WriteLine($"selftest: gpu-{name,-19} {w}x{h} mean {sum / (3.0 * px.Length):0.0} ({sw.Elapsed.TotalMilliseconds:0.0} ms)");
+            if (sum == 0) { Console.Error.WriteLine("selftest: GPU picture " + name + " drew nothing"); return 8; }
         }
         // TV frame (CRT filter): the whole 1280x720 view; where the frame is opaque the GPU must show exactly the CPU-made frame
         var tvo = keep.Clone();
@@ -1077,9 +1091,11 @@ static partial class Program
         if (ToastTest() is int toastFail and > 0) return toastFail;
         if (VideoSelfTest(form, host, outDir) is int videoFail and > 0) return videoFail; // Program.Video.cs
         if (LabelFitSelfTest() is int labelFail and > 0) return labelFail; // Program.Labels.cs
+        if (LayersSelfTest(form, host, rom) is int layersFail and > 0) return layersFail; // Program.Layers.cs
         if (HardcoreMenusSelfTest(form, host, rom, gbRom) is int hcMenuFail and > 0) return hcMenuFail; // Program.HardcoreMenus.cs
         if (GameBoySelfTest(form, host, outDir, gbRom, Shot) is int gbFail and > 0) return gbFail; // Program.GameBoy.cs
         if (ViewersSelfTest(form, host, rom, gbRom, Shot) is int viewersFail and > 0) return viewersFail; // Program.Viewers.cs
+        if (ChipStudioSelfTest(form, host, rom, gbRom, Shot) is int chipFail and > 0) return chipFail; // Program.ChipStudio.cs
         if (SuperNesSelfTest(form, host, outDir, Shot) is int snesFail and > 0) return snesFail; // Program.Consoles.cs
         if (GbaSelfTest(form, host, outDir, Shot) is int gbaFail and > 0) return gbaFail;
         if (SegaSelfTest(form, host, outDir, Shot) is int segaFail and > 0) return segaFail; // Program.Sega.cs

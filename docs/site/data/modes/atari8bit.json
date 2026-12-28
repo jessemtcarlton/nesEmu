@@ -1,0 +1,100 @@
+{
+  "set": "atari8bit",
+  "name": "Atari 400/800/XL/XE",
+  "date": "2026-12-22",
+  "tool": "NesTest compat, 60 s per game, scripted input",
+  "games": 5,
+  "sampleEvery": 4,
+  "modes": [
+    {
+      "mode": "PRIOR 0 (conflicting priorities)",
+      "games": [
+        {
+          "title": "3-D Tic-Tac-Toe (USA)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        },
+        {
+          "title": "A.E. (USA) (Side A)",
+          "frames": 22,
+          "share": 100,
+          "first": 0,
+          "status": "fails",
+          "check": "jam",
+          "shown": {
+            "playfield": 100
+          }
+        },
+        {
+          "title": "Acey-Deucey (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100
+          }
+        },
+        {
+          "title": "Air Rescue I (USA)",
+          "frames": 274,
+          "share": 100,
+          "first": 0,
+          "status": "fails",
+          "check": "jam",
+          "shown": {
+            "playfield": 100
+          }
+        },
+        {
+          "title": "Centipede (Europe)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {}
+        }
+      ]
+    },
+    {
+      "mode": "PRIOR 4 (playfield over players)",
+      "games": [
+        {
+          "title": "3-D Tic-Tac-Toe (USA)",
+          "frames": 899,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100
+          }
+        }
+      ]
+    },
+    {
+      "mode": "fifth player",
+      "games": [
+        {
+          "title": "Centipede (Europe)",
+          "frames": 747,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "playfield": 100,
+            "players": 100
+          },
+          "holes": 0
+        }
+      ]
+    }
+  ]
+}

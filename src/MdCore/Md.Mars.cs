@@ -30,11 +30,13 @@ public sealed partial class Md
         {
             Mars = null;
             Vdp.Backdrop = null;
+            LayerView = _view; // the layer switches without the 32X's (Md.View.cs)
             return;
         }
         Mars ??= new Mars(this);
         Mars.UseBios(MarsBiosOverride ?? MarsBiosFile.ForGame(romPath));
         Vdp.Backdrop = _marsBackdrop;
+        LayerView = _view;
     }
 
     // ---------------------------------------------------------------- BIOS identity (IBiosCore)

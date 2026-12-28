@@ -1,0 +1,23 @@
+# Which sound and video chips one core lends to another (the ProjectReference items of src/*/*.csproj).
+title: Shared sound and video chips
+subtitle: the chip's own core is named in the column; a check: the platform runs that class
+source: src/*/*.csproj (ProjectReference); src/SmsCore/SmsPsg.cs, SmsVdp*.cs, Ym2413.cs; src/MdCore/Ym2612.cs; src/AtariCore/Pokey.cs, A2600/Tia.cs, A2600/Riot.cs;
+source: src/MusicCore (the music player plays the chips of every core it references)
+legend y: uses it
+legend -: -
+legend p: -
+
+table
+corner: Platform
+columns: SN76489 PSG (SmsCore) | TMS9918A VDP (SmsCore) | YM2413 FM (SmsCore) | YM2612 FM (MdCore) | POKEY (AtariCore) | TIA, RIOT (AtariCore)
+section: Sega
+r: SG-1000, Master System, Game Gear | y | y | y | | |
+r: Mega Drive, 32X, Sega CD | y | | | y | |
+section: Atari
+r: 2600 | | | | | | y
+r: 7800 | | | | | y | y
+r: 5200, 400 / 800 / XL / XE | | | | | y |
+section: MSX, Fujitsu
+r: MSX (TMS9918A), MSX2 (V9938) | | y | y | | |
+r: FM Towns | | | | y | |
+end

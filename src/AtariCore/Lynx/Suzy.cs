@@ -7,7 +7,7 @@ namespace AtariCore;
 /// stretch and tilt per line, flips, the eight sprite types and the collision buffer and depository. The math unit multiplies
 /// 16 x 16 (signed or not, optionally accumulating) and divides 32 / 16. Also the joystick, the switches and the cartridge port.
 /// </summary>
-public sealed class Suzy
+public sealed partial class Suzy
 {
     // the sprite registers (FC00h-FC2Fh), 16 bits each
     public int TmpAdr, TiltAcum, HOff, VOff, VidBas, CollBas, VidAdr, CollAdr, ScbNext, SprDLine, HPosStrt, VPosStrt;
@@ -230,6 +230,7 @@ public sealed class Suzy
         int bpp = (SprCtl0 >> 6) + 1;
         bool hflip = (SprCtl0 & 0x20) != 0, vflip = (SprCtl0 & 0x10) != 0;
         int type = SprCtl0 & 7;
+        if (_owner != null) SpriteStarted(type);
         bool literal = (SprCtl1 & 0x80) != 0;
         bool collide = (SprColl & 0x20) == 0 && (SprSys & 0x20) == 0 && type is not (1 or 5);
         int collNum = SprColl & 0x0F;
@@ -350,6 +351,7 @@ public sealed class Suzy
         int cur = old >> shift & 0x0F;
         int nv = type == 6 ? cur ^ pen : pen;
         _write(a, (byte)(old & ~(0x0F << shift) | nv << shift));
+        if (_owner != null) Own(x, y, type);
         if (collide && pen != 14 || collide && type is 3 or 4)
         {
             int ca = (CollBas + y * 80 + (x >> 1)) & 0xFFFF;

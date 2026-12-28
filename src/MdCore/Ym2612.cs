@@ -97,6 +97,10 @@ public sealed partial class Ym2612
     // ---------------------------------------------------------------- register interface
 
     /// <summary>A write to the address port of part 0 (A04000h) or part 1 (A04002h).</summary>
+    /// <summary>The chip debugger's listener (NesCore.ChipStudio): told every register write while attached. Not state.</summary>
+    [NesCore.NonState] public NesCore.ChipStudio.IChipWriteSink? WriteSink;
+
+    /// <summary>A write to the address port of part 0 or part 1.</summary>
     public void WriteAddress(int part, byte value) => _address[part & 1] = value;
 
     /// <summary>A write to the data port of part 0 (A04001h) or part 1 (A04003h); the register is the last address written
@@ -104,6 +108,7 @@ public sealed partial class Ym2612
     public void WriteData(int part, byte value)
     {
         part &= 1;
+        WriteSink?.ChipWrite(part << 8 | _address[part], value);
         int a = _address[part];
         // 32 internal clocks (192 68000 clocks, 1.33 samples): busy until the second sample boundary from now
         _busy = 2;
@@ -398,7 +403,8 @@ public sealed partial class Ym2612
             }
             else v9 = ChannelOutput(ch, amLevel) >> 5;
             int pan = _pan[ch];
-            if (pan == 0) continue;
+            LastOutput[ch] = pan == 0 ? 0 : v9; // for the viewers (Ym2612.Inspect.cs)
+            if (pan == 0 || (MuteMask >> ch & 1) != 0) continue;
             if (Ladder) v9 += v9 >= 0 ? 4 : -4;
             v9 <<= 5;
             if ((pan & 2) != 0) left += v9;

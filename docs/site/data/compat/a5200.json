@@ -8,361 +8,2639 @@
     {
       "title": "Activision Decathlon, The (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 93,
+            "drawn": 4079400,
+            "big": 891,
+            "hidden": 0
+          },
+          "players": {
+            "on": 99.1,
+            "shown": 88.7,
+            "drawn": 5475934,
+            "big": 891,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 99.1,
+            "shown": 90.1,
+            "drawn": 1347682,
+            "big": 891,
+            "hidden": 0
+          }
+        },
+        "pictured": 891,
+        "frontFrames": 891,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "PRIOR 4 (playfield over players)",
+          "fifth player"
+        ]
+      }
     },
     {
       "title": "Astro Chase (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 97.6,
+            "drawn": 8197550,
+            "big": 894,
+            "hidden": 0
+          },
+          "players": {
+            "on": 99.7,
+            "shown": 100,
+            "drawn": 363278,
+            "big": 508,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 99.7,
+            "shown": 78.8,
+            "drawn": 61988,
+            "big": 40,
+            "hidden": 0
+          }
+        },
+        "pictured": 894,
+        "frontFrames": 534,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "PRIOR 4 (playfield over players)",
+          "fifth player"
+        ]
+      }
     },
     {
       "title": "Ballblazer (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 11187720,
+            "big": 868,
+            "hidden": 0
+          },
+          "players": {
+            "on": 96.3,
+            "shown": 100,
+            "drawn": 1050,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 96.3,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 868,
+        "holes": 0,
+        "modes": [
+          "GTIA mode 9",
+          "PRIOR 0 (conflicting priorities)",
+          "fifth player"
+        ]
+      }
     },
     {
       "title": "Beamrider (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 26438734,
+            "big": 898,
+            "hidden": 0
+          },
+          "players": {
+            "on": 99.9,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 99.9,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 898,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "fifth player"
+        ]
+      }
     },
     {
       "title": "BerZerk (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2795876,
+            "big": 887,
+            "hidden": 0
+          },
+          "players": {
+            "on": 99.2,
+            "shown": 100,
+            "drawn": 24988,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 99.2,
+            "shown": 100,
+            "drawn": 254,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 887,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "fifth player"
+        ]
+      }
     },
     {
       "title": "Blue Print (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 99.7,
+            "drawn": 11876142,
+            "big": 896,
+            "hidden": 0
+          },
+          "players": {
+            "on": 99.8,
+            "shown": 93.2,
+            "drawn": 156770,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 99.8,
+            "shown": 100,
+            "drawn": 12013,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 896,
+        "frontFrames": 112,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "PRIOR 2",
+          "PRIOR 4 (playfield over players)",
+          "fifth player",
+          "multicolour players"
+        ]
+      }
     },
     {
       "title": "Bounty Bob Strikes Back! (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 97.8,
+            "drawn": 5088674,
+            "big": 867,
+            "hidden": 0
+          },
+          "players": {
+            "on": 60.4,
+            "shown": 100,
+            "drawn": 245763,
+            "big": 463,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 60.4,
+            "shown": 100,
+            "drawn": 142119,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 867,
+        "frontFrames": 519,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "fifth player",
+          "multicolour players"
+        ]
+      }
     },
     {
       "title": "Buck Rogers - Planet of Zoom (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 1573793,
+            "big": 858,
+            "hidden": 0
+          }
+        },
+        "pictured": 858,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)"
+        ]
+      }
     },
     {
       "title": "Carol Shaw's River Raid (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 98.9,
+            "drawn": 20949001,
+            "big": 896,
+            "hidden": 0
+          },
+          "players": {
+            "on": 99.7,
+            "shown": 99.9,
+            "drawn": 378984,
+            "big": 662,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 99.7,
+            "shown": 90.6,
+            "drawn": 18160,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 896,
+        "frontFrames": 791,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "PRIOR 4 (playfield over players)"
+        ]
+      }
     },
     {
       "title": "Centipede (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2674757,
+            "big": 877,
+            "hidden": 0
+          },
+          "players": {
+            "on": 97.9,
+            "shown": 100,
+            "drawn": 29356,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 97.9,
+            "shown": 50.9,
+            "drawn": 8841,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 877,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "fifth player"
+        ]
+      }
     },
     {
       "title": "Choplifter! (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 25115470,
+            "big": 896,
+            "hidden": 0
+          }
+        },
+        "pictured": 896,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)"
+        ]
+      }
     },
     {
       "title": "Congo Bongo (USA)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 301"
+      "reason": "picture unchanged since frame 301",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 844229,
+            "big": 898,
+            "hidden": 0
+          },
+          "players": {
+            "on": 99.9,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 99.9,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 898,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)"
+        ]
+      }
     },
     {
       "title": "Countermeasure (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 9280254,
+            "big": 893,
+            "hidden": 0
+          },
+          "players": {
+            "on": 82.4,
+            "shown": 100,
+            "drawn": 58693,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 82.4,
+            "shown": 100,
+            "drawn": 884,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 893,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "PRIOR 8",
+          "fifth player"
+        ]
+      }
     },
     {
       "title": "David Crane's Pitfall II - Lost Caverns (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 99.6,
+            "drawn": 17577399,
+            "big": 883,
+            "hidden": 0
+          },
+          "players": {
+            "on": 98.2,
+            "shown": 100,
+            "drawn": 261309,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 883,
+        "frontFrames": 883,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "PRIOR 2"
+        ]
+      }
     },
     {
       "title": "Defender (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 923362,
+            "big": 888,
+            "hidden": 0
+          }
+        },
+        "pictured": 888,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)"
+        ]
+      }
     },
     {
       "title": "Dig Dug (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 99.9,
+            "drawn": 15970094,
+            "big": 875,
+            "hidden": 0
+          },
+          "players": {
+            "on": 99.8,
+            "shown": 100,
+            "drawn": 123896,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 99.8,
+            "shown": 87.5,
+            "drawn": 1096,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 875,
+        "frontFrames": 566,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "fifth player"
+        ]
+      }
     },
     {
       "title": "Dreadnaught Factor, The (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 99.8,
+            "drawn": 2160800,
+            "big": 287,
+            "hidden": 0
+          },
+          "players": {
+            "on": 97.9,
+            "shown": 100,
+            "drawn": 42279,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 97.9,
+            "shown": 100,
+            "drawn": 368,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 287,
+        "frontFrames": 149,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)"
+        ]
+      }
     },
     {
       "title": "Frogger (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 99.6,
+            "drawn": 5869922,
+            "big": 891,
+            "hidden": 0
+          },
+          "players": {
+            "on": 99.2,
+            "shown": 100,
+            "drawn": 108309,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 99.2,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 891,
+        "frontFrames": 799,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "fifth player"
+        ]
+      }
     },
     {
       "title": "Frogger II - Threeedeep! (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 99.9,
+            "drawn": 7911579,
+            "big": 894,
+            "hidden": 0
+          },
+          "players": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 107183,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 100,
+            "shown": 99.6,
+            "drawn": 46703,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 894,
+        "frontFrames": 794,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "fifth player"
+        ]
+      }
     },
     {
       "title": "Galaxian (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2207360,
+            "big": 898,
+            "hidden": 0
+          },
+          "players": {
+            "on": 99.9,
+            "shown": 100,
+            "drawn": 29854,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 99.9,
+            "shown": 99.9,
+            "drawn": 56569,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 898,
+        "frontFrames": 134,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "fifth player",
+          "multicolour players"
+        ]
+      }
     },
     {
       "title": "Gorf (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2274793,
+            "big": 864,
+            "hidden": 0
+          },
+          "players": {
+            "on": 96.3,
+            "shown": 100,
+            "drawn": 72261,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 96.3,
+            "shown": 100,
+            "drawn": 5261,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 864,
+        "frontFrames": 675,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "fifth player"
+        ]
+      }
     },
     {
       "title": "Gremlins (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 99.9,
+            "drawn": 3367916,
+            "big": 842,
+            "hidden": 0
+          },
+          "players": {
+            "on": 99.7,
+            "shown": 100,
+            "drawn": 58992,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 99.7,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 842,
+        "frontFrames": 525,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "fifth player",
+          "multicolour players"
+        ]
+      }
     },
     {
       "title": "Gyruss (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 4992889,
+            "big": 867,
+            "hidden": 0
+          },
+          "players": {
+            "on": 96.8,
+            "shown": 100,
+            "drawn": 15606,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 96.8,
+            "shown": 100,
+            "drawn": 15606,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 867,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "fifth player"
+        ]
+      }
     },
     {
       "title": "H.E.R.O. (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 10955612,
+            "big": 892,
+            "hidden": 0
+          },
+          "players": {
+            "on": 99.3,
+            "shown": 100,
+            "drawn": 196546,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 99.3,
+            "shown": 62.5,
+            "drawn": 64,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 892,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "PRIOR 4 (playfield over players)"
+        ]
+      }
     },
     {
       "title": "James Bond 007 (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 12998224,
+            "big": 892,
+            "hidden": 0
+          }
+        },
+        "pictured": 892,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "PRIOR 4 (playfield over players)",
+          "fifth player"
+        ]
+      }
     },
     {
       "title": "Joust (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 5575002,
+            "big": 878,
+            "hidden": 0
+          },
+          "players": {
+            "on": 98.6,
+            "shown": 99.9,
+            "drawn": 91092,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 98.6,
+            "shown": 79,
+            "drawn": 18295,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 878,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "PRIOR 8",
+          "fifth player"
+        ]
+      }
     },
     {
       "title": "Jungle Hunt (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 8276887,
+            "big": 897,
+            "hidden": 0
+          },
+          "players": {
+            "on": 100,
+            "shown": 99.8,
+            "drawn": 71196,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 100,
+            "shown": 79.5,
+            "drawn": 137890,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 897,
+        "frontFrames": 747,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "PRIOR 4 (playfield over players)",
+          "fifth player"
+        ]
+      }
     },
     {
       "title": "K-Razy Shoot-Out (USA)",
       "status": "fails",
       "check": "blank",
-      "reason": "never more than one colour"
+      "reason": "never more than one colour",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 9754667,
+            "big": 803,
+            "hidden": 0
+          },
+          "players": {
+            "on": 4.6,
+            "shown": 100,
+            "drawn": 5420,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 4.7,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 803,
+        "frontFrames": 32,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Kaboom! (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 98.5,
+            "drawn": 22890209,
+            "big": 898,
+            "hidden": 0
+          },
+          "players": {
+            "on": 99.9,
+            "shown": 100,
+            "drawn": 549912,
+            "big": 898,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 99.9,
+            "shown": 94.3,
+            "drawn": 92168,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 898,
+        "frontFrames": 898,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "PRIOR 4 (playfield over players)"
+        ]
+      }
     },
     {
       "title": "Kangaroo (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 99.7,
+            "drawn": 9155792,
+            "big": 888,
+            "hidden": 0
+          },
+          "players": {
+            "on": 98.8,
+            "shown": 91.6,
+            "drawn": 780649,
+            "big": 856,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 98.8,
+            "shown": 99.9,
+            "drawn": 3659,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 888,
+        "frontFrames": 742,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "PRIOR 2",
+          "fifth player"
+        ]
+      }
     },
     {
       "title": "Keystone Kapers (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 99.3,
+            "drawn": 3541651,
+            "big": 893,
+            "hidden": 0
+          },
+          "players": {
+            "on": 99.3,
+            "shown": 84.7,
+            "drawn": 363729,
+            "big": 748,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 99.3,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 893,
+        "frontFrames": 893,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "PRIOR 2",
+          "PRIOR 4 (playfield over players)"
+        ]
+      }
     },
     {
       "title": "Mario Bros. (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 4275299,
+            "big": 898,
+            "hidden": 0
+          },
+          "players": {
+            "on": 100,
+            "shown": 99.6,
+            "drawn": 41974,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 100,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 898,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)"
+        ]
+      }
     },
     {
       "title": "MegaMania (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 99.9,
+            "drawn": 1442420,
+            "big": 891,
+            "hidden": 0
+          },
+          "players": {
+            "on": 99.9,
+            "shown": 100,
+            "drawn": 667199,
+            "big": 748,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 99.9,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 891,
+        "frontFrames": 815,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "fifth player"
+        ]
+      }
     },
     {
       "title": "Meteorites (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 3047127,
+            "big": 869,
+            "hidden": 0
+          }
+        },
+        "pictured": 869,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)"
+        ]
+      }
     },
     {
       "title": "Miner 2049er Starring Bounty Bob (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 99.9,
+            "drawn": 3601132,
+            "big": 883,
+            "hidden": 0
+          },
+          "players": {
+            "on": 73.2,
+            "shown": 100,
+            "drawn": 83952,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 73.2,
+            "shown": 100,
+            "drawn": 100612,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 883,
+        "frontFrames": 583,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "fifth player",
+          "multicolour players"
+        ]
+      }
     },
     {
       "title": "Missile Command (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 99.9,
+            "drawn": 1543887,
+            "big": 898,
+            "hidden": 0
+          },
+          "players": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 38088,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 100,
+            "shown": 98.9,
+            "drawn": 3384,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 898,
+        "frontFrames": 350,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "fifth player"
+        ]
+      }
     },
     {
       "title": "Montezuma's Revenge - Featuring Panama Joe (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 8503551,
+            "big": 896,
+            "hidden": 0
+          },
+          "players": {
+            "on": 99.7,
+            "shown": 100,
+            "drawn": 89032,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 99.7,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 896,
+        "frontFrames": 893,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "multicolour players"
+        ]
+      }
     },
     {
       "title": "Moon Patrol (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 99.8,
+            "drawn": 11743194,
+            "big": 881,
+            "hidden": 0
+          },
+          "players": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 144613,
+            "big": 24,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 88,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 881,
+        "frontFrames": 508,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "fifth player"
+        ]
+      }
     },
     {
       "title": "Mountain King (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 99.9,
+            "drawn": 3862564,
+            "big": 899,
+            "hidden": 0
+          },
+          "players": {
+            "on": 96.1,
+            "shown": 88.2,
+            "drawn": 173443,
+            "big": 373,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 96.1,
+            "shown": 74.9,
+            "drawn": 53712,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 899,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "PRIOR 2"
+        ]
+      }
     },
     {
       "title": "Mr. Do!'s Castle (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 99,
+            "drawn": 11514463,
+            "big": 895,
+            "hidden": 0
+          },
+          "players": {
+            "on": 99.6,
+            "shown": 85.6,
+            "drawn": 352867,
+            "big": 666,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 99.6,
+            "shown": 97.2,
+            "drawn": 212,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 895,
+        "frontFrames": 823,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "PRIOR 8",
+          "fifth player"
+        ]
+      }
     },
     {
       "title": "Ms. Pac-Man (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 6528494,
+            "big": 888,
+            "hidden": 0
+          },
+          "players": {
+            "on": 99.1,
+            "shown": 100,
+            "drawn": 212467,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 99.1,
+            "shown": 20.6,
+            "drawn": 116250,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 888,
+        "frontFrames": 744,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "fifth player"
+        ]
+      }
     },
     {
       "title": "Pac-Man (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 99.9,
+            "drawn": 6150956,
+            "big": 897,
+            "hidden": 0
+          },
+          "players": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 133338,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 22704,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 897,
+        "frontFrames": 543,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "fifth player"
+        ]
+      }
     },
     {
       "title": "Pengo (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 6910381,
+            "big": 896,
+            "hidden": 0
+          },
+          "players": {
+            "on": 99.7,
+            "shown": 97.8,
+            "drawn": 70532,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 99.7,
+            "shown": 100,
+            "drawn": 433664,
+            "big": 896,
+            "hidden": 0
+          }
+        },
+        "pictured": 896,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "PRIOR 8",
+          "fifth player",
+          "multicolour players"
+        ]
+      }
     },
     {
       "title": "Pitfall! (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 99.6,
+            "drawn": 19248978,
+            "big": 895,
+            "hidden": 0
+          },
+          "players": {
+            "on": 99.7,
+            "shown": 100,
+            "drawn": 92185,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 99.7,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 895,
+        "frontFrames": 895,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "PRIOR 8",
+          "fifth player",
+          "multicolour players"
+        ]
+      }
     },
     {
       "title": "Pole Position (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 97.5,
+            "drawn": 16334960,
+            "big": 880,
+            "hidden": 0
+          },
+          "players": {
+            "on": 98.9,
+            "shown": 100,
+            "drawn": 409344,
+            "big": 687,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 98.9,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 880,
+        "frontFrames": 687,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "fifth player",
+          "multicolour players"
+        ]
+      }
     },
     {
       "title": "Popeye (USA)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 22"
+      "reason": "picture unchanged since frame 22",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 10026604,
+            "big": 893,
+            "hidden": 0
+          },
+          "players": {
+            "on": 99.4,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 99.4,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 893,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "fifth player",
+          "multicolour players"
+        ]
+      }
     },
     {
       "title": "Q-bert (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 99,
+            "drawn": 7461971,
+            "big": 897,
+            "hidden": 0
+          },
+          "players": {
+            "on": 99.8,
+            "shown": 100,
+            "drawn": 145968,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 99.8,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 897,
+        "frontFrames": 704,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "fifth player"
+        ]
+      }
     },
     {
       "title": "QIX (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 99.6,
+            "drawn": 1420657,
+            "big": 888,
+            "hidden": 0
+          },
+          "players": {
+            "on": 98.7,
+            "shown": 100,
+            "drawn": 51775,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 98.7,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 888,
+        "frontFrames": 443,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "fifth player"
+        ]
+      }
     },
     {
       "title": "Quest for Quintana Roo (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 99.1,
+            "drawn": 13166470,
+            "big": 895,
+            "hidden": 0
+          },
+          "players": {
+            "on": 99.6,
+            "shown": 100,
+            "drawn": 334542,
+            "big": 491,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 99.6,
+            "shown": 100,
+            "drawn": 384,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 895,
+        "frontFrames": 664,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "fifth player"
+        ]
+      }
     },
     {
       "title": "RealSports Baseball (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 9949235,
+            "big": 895,
+            "hidden": 0
+          },
+          "players": {
+            "on": 100,
+            "shown": 71.3,
+            "drawn": 29703,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 1598,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 895,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "PRIOR 2"
+        ]
+      }
     },
     {
       "title": "RealSports Basketball (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 99.8,
+            "drawn": 4875681,
+            "big": 894,
+            "hidden": 0
+          },
+          "players": {
+            "on": 99.4,
+            "shown": 100,
+            "drawn": 97374,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 99.4,
+            "shown": 90,
+            "drawn": 13573,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 894,
+        "frontFrames": 747,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "fifth player"
+        ]
+      }
     },
     {
       "title": "RealSports Football (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 4587840,
+            "big": 897,
+            "hidden": 0
+          },
+          "players": {
+            "on": 99.8,
+            "shown": 100,
+            "drawn": 93425,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 99.8,
+            "shown": 99,
+            "drawn": 990288,
+            "big": 897,
+            "hidden": 0
+          }
+        },
+        "pictured": 897,
+        "frontFrames": 746,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "fifth player"
+        ]
+      }
     },
     {
       "title": "RealSports Soccer (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 99.9,
+            "drawn": 1953718,
+            "big": 831,
+            "hidden": 0
+          },
+          "players": {
+            "on": 83.1,
+            "shown": 100,
+            "drawn": 179634,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 83.1,
+            "shown": 99.3,
+            "drawn": 3072,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 831,
+        "frontFrames": 650,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "fifth player"
+        ]
+      }
     },
     {
       "title": "RealSports Tennis (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 99.7,
+            "drawn": 15946278,
+            "big": 894,
+            "hidden": 0
+          },
+          "players": {
+            "on": 98.9,
+            "shown": 100,
+            "drawn": 125982,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 98.9,
+            "shown": 97.3,
+            "drawn": 6796,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 894,
+        "frontFrames": 884,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "fifth player"
+        ]
+      }
     },
     {
       "title": "Rescue on Fractalus! (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 99.1,
+            "drawn": 15497080,
+            "big": 877,
+            "hidden": 0
+          },
+          "players": {
+            "on": 97.6,
+            "shown": 51.1,
+            "drawn": 960022,
+            "big": 748,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 97.6,
+            "shown": 73,
+            "drawn": 307352,
+            "big": 332,
+            "hidden": 0
+          }
+        },
+        "pictured": 877,
+        "frontFrames": 411,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "GTIA mode 10",
+          "GTIA mode 9",
+          "PRIOR 0 (conflicting priorities)",
+          "PRIOR 2",
+          "PRIOR 4 (playfield over players)",
+          "fifth player"
+        ]
+      }
     },
     {
       "title": "Robotron 2084 (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 99.8,
+            "drawn": 2909522,
+            "big": 873,
+            "hidden": 0
+          },
+          "players": {
+            "on": 99.9,
+            "shown": 100,
+            "drawn": 19787,
+            "big": 20,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 99.9,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 873,
+        "frontFrames": 31,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "multicolour players"
+        ]
+      }
     },
     {
       "title": "Space Dungeon (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 1722220,
+            "big": 894,
+            "hidden": 0
+          },
+          "players": {
+            "on": 82.9,
+            "shown": 95.2,
+            "drawn": 1452,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 82.9,
+            "shown": 100,
+            "drawn": 18500,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 894,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "PRIOR 4 (playfield over players)",
+          "fifth player"
+        ]
+      }
     },
     {
       "title": "Space Invaders (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 3169275,
+            "big": 898,
+            "hidden": 0
+          },
+          "players": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 48812,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2688,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 898,
+        "frontFrames": 395,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)"
+        ]
+      }
     },
     {
       "title": "Space Shuttle - A Journey Into Space (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 99.8,
+            "drawn": 12715324,
+            "big": 895,
+            "hidden": 0
+          },
+          "players": {
+            "on": 99.6,
+            "shown": 98,
+            "drawn": 841089,
+            "big": 743,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 99.6,
+            "shown": 100,
+            "drawn": 1676,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 895,
+        "frontFrames": 28,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "PRIOR 2",
+          "PRIOR 8"
+        ]
+      }
     },
     {
       "title": "Star Raiders (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 528953,
+            "big": 746,
+            "hidden": 0
+          },
+          "players": {
+            "on": 99.9,
+            "shown": 100,
+            "drawn": 4050,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 99.9,
+            "shown": 100,
+            "drawn": 516,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 746,
+        "frontFrames": 2,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "fifth player"
+        ]
+      }
     },
     {
       "title": "Star Trek - Strategic Operations Simulator (USA)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 36"
+      "reason": "picture unchanged since frame 36",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 5334660,
+            "big": 890,
+            "hidden": 0
+          },
+          "players": {
+            "on": 99,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 99,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 890,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)"
+        ]
+      }
     },
     {
       "title": "Star Wars - Return of the Jedi - Death Star Battle (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 99.7,
+            "drawn": 516098,
+            "big": 897,
+            "hidden": 0
+          },
+          "players": {
+            "on": 100,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 1794,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 897
+      }
     },
     {
       "title": "Star Wars - The Arcade Game (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 1448828,
+            "big": 894,
+            "hidden": 0
+          },
+          "players": {
+            "on": 99.4,
+            "shown": 98.8,
+            "drawn": 27674,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 99.4,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 894,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)"
+        ]
+      }
     },
     {
       "title": "Super Breakout (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 3860323,
+            "big": 898,
+            "hidden": 0
+          },
+          "players": {
+            "on": 100,
+            "shown": 98,
+            "drawn": 33762,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2806108,
+            "big": 898,
+            "hidden": 0
+          }
+        },
+        "pictured": 898,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "PRIOR 4 (playfield over players)",
+          "fifth player"
+        ]
+      }
     },
     {
       "title": "Super Cobra (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 7830347,
+            "big": 873,
+            "hidden": 0
+          },
+          "players": {
+            "on": 91.7,
+            "shown": 98.7,
+            "drawn": 46660,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 91.7,
+            "shown": 100,
+            "drawn": 83,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 873,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "PRIOR 4 (playfield over players)",
+          "fifth player"
+        ]
+      }
     },
     {
       "title": "Tempest (USA) (AtariAge)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 99.7,
+            "drawn": 5351933,
+            "big": 896,
+            "hidden": 0
+          },
+          "players": {
+            "on": 92.5,
+            "shown": 100,
+            "drawn": 97925,
+            "big": 148,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 99.7,
+            "shown": 100,
+            "drawn": 13060,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 896,
+        "frontFrames": 358,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "fifth player"
+        ]
+      }
     },
     {
       "title": "Vanguard (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 6221920,
+            "big": 892,
+            "hidden": 0
+          },
+          "players": {
+            "on": 99.8,
+            "shown": 100,
+            "drawn": 65814,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 99.8,
+            "shown": 100,
+            "drawn": 926,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 892,
+        "frontFrames": 332,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)"
+        ]
+      }
     },
     {
       "title": "Wizard of Wor (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 3424975,
+            "big": 884,
+            "hidden": 0
+          },
+          "players": {
+            "on": 99.6,
+            "shown": 100,
+            "drawn": 34840,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 99.6,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 884,
+        "frontFrames": 404,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)"
+        ]
+      }
     },
     {
       "title": "Zaxxon (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 98.7,
+            "drawn": 21527800,
+            "big": 899,
+            "hidden": 0
+          },
+          "players": {
+            "on": 79.2,
+            "shown": 93.2,
+            "drawn": 358001,
+            "big": 455,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 79.2,
+            "shown": 98.9,
+            "drawn": 23660,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 899,
+        "frontFrames": 710,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "PRIOR 2",
+          "fifth player"
+        ]
+      }
     },
     {
       "title": "Zenji (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 98.9,
+            "drawn": 3822411,
+            "big": 898,
+            "hidden": 0
+          },
+          "players": {
+            "on": 99.9,
+            "shown": 97.5,
+            "drawn": 231498,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 99.9,
+            "shown": 100,
+            "drawn": 2984,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 898,
+        "frontFrames": 746,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "PRIOR 4 (playfield over players)"
+        ]
+      }
     },
     {
       "title": "Zone Ranger (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 899,
+        "layers": {
+          "playfield": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 1355468,
+            "big": 884,
+            "hidden": 0
+          },
+          "players": {
+            "on": 99.2,
+            "shown": 96.6,
+            "drawn": 62629,
+            "big": 0,
+            "hidden": 0
+          },
+          "players (missiles)": {
+            "on": 99.2,
+            "shown": 100,
+            "drawn": 11254,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 884,
+        "modes": [
+          "PRIOR 0 (conflicting priorities)",
+          "PRIOR 2",
+          "PRIOR 4 (playfield over players)",
+          "fifth player",
+          "multicolour players"
+        ]
+      }
     }
   ]
 }

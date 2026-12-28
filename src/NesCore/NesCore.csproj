@@ -26,6 +26,8 @@
     <EmbeddedResource Include="Resources\state-layouts-v1.txt.gz" LogicalName="NesCore.state-layouts-v1.txt.gz" />
     <!-- Game & Watch artwork maps (this project's own data: which .mgw picture each segment lights and where), see GameAndWatch/GwArtMap.cs -->
     <EmbeddedResource Include="Resources\GwArt\*.gwart" LogicalName="NesCore.GwArt.%(Filename)%(Extension)" />
+    <!-- The Lua overlay's smooth text (Scripting/SmoothFont.cs): bundled OFL fonts, see THIRD-PARTY-NOTICES.txt -->
+    <EmbeddedResource Include="Branding\Fonts\ChakraPetch-Medium.ttf;Branding\Fonts\ChakraPetch-Bold.ttf;Branding\Fonts\JetBrainsMono-Regular.ttf" LogicalName="NesCore.Fonts.%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="MoonSharp" Version="2.0.0" />

@@ -8,42 +8,35 @@ Titles are the No-Intro names of the files in the set that was swept. No game da
 
 ## Super NES / Super Famicom (No-Intro)
 
-Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: NesTest snessweep --json.
+Swept 2026-12-28 with NesTest snessweep, 30 s per game, scripted input. Source: NesTest snessweep --json.
 
 | Status | Titles | Share |
 |---|---|---|
-| ok | 1561 | 89.4% |
-| flagged | 160 | 9.2% |
-| fails | 13 | 0.7% |
-| unsupported | 12 | 0.7% |
+| ok | 1570 | 89.9% |
+| flagged | 158 | 9.0% |
+| fails | 1 | 0.1% |
+| unsupported | 17 | 1.0% |
 | total | 1746 | |
 
 ### Not ok
 
 | Title | Status | Check | Notes |
 |---|---|---|---|
-| Champions - World Class Soccer (USA) (En,Fr,De,Es) | fails | black screen | 256x224 colours 1 lively 0/60 pictures 1 LoRom; known issue: Games that stay on a black screen |
-| Derby Stallion 96 (Japan) | fails | black screen | 256x224 colours 3 lively 0/60 pictures 1 LoRom; known issue: Games that stay on a black screen |
-| Ganso Pachinko Ou (Japan) | fails | black screen | 512x224 colours 2 lively 0/60 pictures 3 LoRom; known issue: Sweep false alarms: few-colour menus and special hardware |
-| Kishin Douji Zenki - Tenchi Meidou (Japan) | fails | black screen | 256x224 colours 1 lively 0/60 pictures 1 HiRom; known issue: Games that stay on a black screen |
-| Paladin's Quest (USA) | fails | black screen | 256x224 colours 3 lively 0/60 pictures 10 LoRom; known issue: Sweep false alarms: few-colour menus and special hardware |
-| Popful Mail (Japan) | fails | black screen | 256x224 colours 1 lively 0/60 pictures 1 LoRom; known issue: Games that stay on a black screen |
-| PowerFest 94 (USA) (Competition Cart) | fails | black screen | 256x224 colours 1 lively 0/60 pictures 1 LoRom; known issue: Sweep false alarms: few-colour menus and special hardware |
-| Sound Novel Tsukuru (Japan) | fails | black screen | 256x224 colours 1 lively 0/60 pictures 1 LoRom; known issue: Games that stay on a black screen |
 | Sufami Turbo (Japan) | fails | not loaded | This is the Sufami Turbo BIOS itself: open a Sufami Turbo game (.st) instead |
-| Super Famicom Box 4S Attraction (Japan) | fails | black screen | 256x224 colours 1 lively 0/60 pictures 1 LoRom; known issue: Sweep false alarms: few-colour menus and special hardware |
-| Super Nintendo Campus Challenge 1992 (Japan) (En) (Competition Cart) | fails | black screen | 256x224 colours 1 lively 0/60 pictures 1 LoRom; known issue: Sweep false alarms: few-colour menus and special hardware |
-| Young Merlin (USA) | fails | black screen | 256x224 colours 1 lively 0/60 pictures 1 LoRom; known issue: Games that stay on a black screen |
-| Zool - Ninja of the 'Nth' Dimension (USA) | fails | black screen | 256x239 colours 1 lively 0/60 pictures 2 LoRom; known issue: Games that stay on a black screen |
 | BS-X - Sore wa Namae o Nusumareta Machi no Monogatari (Japan) (Rev 1) | unsupported | unsupported | "Satellaview BS-X" needs the Satellaview hardware, which this Super NES core does not emulate yet; known issue: Unsupported chips |
 | Daikaijuu Monogatari II (Japan) | unsupported | unsupported | "DAIKAIJYUMONOGATARI2" needs the S-RTC clock chip, which this Super NES core does not emulate yet; known issue: Unsupported chips |
+| Ganso Pachinko Ou (Japan) | unsupported | unsupported | asks for its pachinko controller (not emulated); 512x224 colours 2 lively 0/60 pictures 3 LoRom; known issue: Sweep false alarms: few-colour menus and special hardware |
+| Get in the Hole (Japan) | unsupported | unsupported | asks for its sensor mat (not emulated); 256x224 colours 8 lively 57/60 pictures 2 HiRom; known issue: Sweep false alarms: few-colour menus and special hardware |
 | Hayazashi Nidan Morita Shougi (Japan) | unsupported | unsupported | "2DAN MORITA SHOUGI" needs the ST011 coprocessor, which this Super NES core does not emulate; known issue: Unsupported chips |
 | Hayazashi Nidan Morita Shougi 2 (Japan) | unsupported | unsupported | "NIDAN MORITASHOGI2" needs the ST018 coprocessor, which this Super NES core does not emulate yet; known issue: Unsupported chips |
 | Metal Combat - Falcon's Revenge (USA) | unsupported | unsupported | "METAL COMBAT" needs the OBC1 sprite controller, which this Super NES core does not emulate yet; known issue: Unsupported chips |
 | Momotarou Dentetsu Happy (Japan) | unsupported | unsupported | "MOMOTETSU HAPPY" needs the SPC7110 decompression chip, which this Super NES core does not emulate yet; known issue: Unsupported chips |
+| PowerFest 94 (USA) (Competition Cart) | unsupported | unsupported | competition cartridge for event hardware or settings (unverified); 256x224 colours 1 lively 0/60 pictures 1 LoRom; known issue: Sweep false alarms: few-colour menus and special hardware |
 | SD Gundam GX (Japan) | unsupported | unsupported | "SD      GX" needs the DSP-3 math coprocessor, which this Super NES core does not emulate yet; known issue: Unsupported chips |
 | Star Ocean (Japan) | unsupported | unsupported | "Star Ocean" needs the S-DD1 decompression chip, which this Super NES core does not emulate yet; known issue: Unsupported chips |
 | Street Fighter Alpha 2 (USA) | unsupported | unsupported | "STREET FIGHTER ALPHA2" needs the S-DD1 decompression chip, which this Super NES core does not emulate yet; known issue: Unsupported chips |
+| Super Famicom Box 4S Attraction (Japan) | unsupported | unsupported | made for the Super Famicom Box (unverified); 256x224 colours 1 lively 0/60 pictures 1 LoRom; known issue: Sweep false alarms: few-colour menus and special hardware |
+| Super Nintendo Campus Challenge 1992 (Japan) (En) (Competition Cart) | unsupported | unsupported | competition cartridge for event hardware or settings (unverified); 256x224 colours 1 lively 0/60 pictures 1 LoRom; known issue: Sweep false alarms: few-colour menus and special hardware |
 | Super Power League 4 (Japan) | unsupported | unsupported | "SUPER POWER LEAG 4" needs the SPC7110 decompression chip, which this Super NES core does not emulate yet; known issue: Unsupported chips |
 | Tengai Makyou Zero (Japan) | unsupported | unsupported | "HU TENGAI MAKYO ZERO" needs the SPC7110 decompression chip, which this Super NES core does not emulate yet; known issue: Unsupported chips |
 | Top Gear 3000 (USA) | unsupported | unsupported | "TOP GEAR 3000" needs the DSP-4 math coprocessor, which this Super NES core does not emulate yet; known issue: Unsupported chips |
@@ -52,63 +45,59 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Aero the Acro-Bat 2 (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 34/60 pictures 29 LoRom |
 | Aerobiz (USA) | flagged | boots (blank at the end) | 256x224 colours 2 lively 44/60 pictures 23 LoRom |
 | Aerobiz Supersonic (USA) | flagged | boots (blank at the end) | 256x224 colours 2 lively 36/60 pictures 19 LoRom |
-| Arcana (USA) | flagged | boots (blank at the end) | 256x224 colours 2 lively 19/60 pictures 40 LoRom |
+| Arcana (USA) | flagged | boots (blank at the end) | 256x224 colours 2 lively 20/60 pictures 40 LoRom |
 | Barkley Shut Up and Jam! (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 34/60 pictures 35 LoRom |
-| Battle Grand Prix (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 37/60 pictures 34 LoRom |
-| Battle Soccer - Field no Hasha (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 41/60 pictures 25 HiRom |
+| Battle Grand Prix (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 37/60 pictures 33 LoRom |
+| Battle Soccer - Field no Hasha (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 40/60 pictures 24 HiRom |
 | Beavis and Butt-Head (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 24/60 pictures 14 LoRom |
-| Bebe's Kids (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 8/60 pictures 4 LoRom; known issue: Games black at the end of every sweep length |
 | Benkei Gaiden - Suna no Shou (Japan) | flagged | boots (blank at the end) | 256x224 colours 2 lively 32/60 pictures 33 LoRom |
 | Bill Walsh College Football (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 31/60 pictures 14 HiRom; known issue: Games black at the end of every sweep length |
 | Bishoujo Senshi Sailor Moon S - Kurukkurin (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 40/60 pictures 37 LoRom |
-| Bounty Sword (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 32/60 pictures 24 HiRom |
+| Bounty Sword (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 32/60 pictures 22 HiRom |
 | Boxing Legends of the Ring (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 41/60 pictures 36 LoRom |
-| Brain Lord (USA) | flagged | boots (blank at the end) | 256x224 colours 3 lively 26/60 pictures 23 HiRom; known issue: Sweep false alarms: few-colour menus and special hardware |
-| Burai - Hachigyoku no Yuushi Densetsu (Japan) | flagged | boots (blank at the end) | 256x239 colours 1 lively 29/60 pictures 13 LoRom |
-| CB Chara Wars - Ushinawareta Gag (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 13/60 pictures 23 LoRom |
+| Burai - Hachigyoku no Yuushi Densetsu (Japan) | flagged | boots (blank at the end) | 256x239 colours 1 lively 29/60 pictures 12 LoRom |
+| CB Chara Wars - Ushinawareta Gag (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 13/60 pictures 24 LoRom |
 | Chaos Seed - Fuusui Kairouki (Japan) | flagged | boots (blank at the end) | 256x224 colours 3 lively 29/60 pictures 34 HiRom |
-| Chibi Maruko-chan - Harikiri 365-nichi no Maki (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 6/60 pictures 4 LoRom; known issue: Games black at the end of every sweep length |
-| Chou Aniki - Bakuretsu Rantou Hen (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 25/60 pictures 20 LoRom |
+| Chou Aniki - Bakuretsu Rantou Hen (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 26/60 pictures 20 LoRom |
 | Clock Tower (Japan) | flagged | boots (blank at the end) | 256x224 colours 3 lively 10/60 pictures 20 HiRom |
 | Cool World (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 30/60 pictures 27 LoRom |
-| Daikaijuu Monogatari (Japan) (Rev 1) | flagged | boots (blank at the end) | 256x224 colours 1 lively 37/60 pictures 24 HiRom |
+| Daikaijuu Monogatari (Japan) (Rev 1) | flagged | boots (blank at the end) | 256x224 colours 1 lively 37/60 pictures 24 HiRom layer-missing: BG3 |
+| Death and Return of Superman, The (USA) (Rev 1) | flagged | boots (blank at the end) | 256x224 colours 1 lively 22/60 pictures 14 LoRom |
 | Donkey Kong Country 3 - Dixie Kong's Double Trouble! (USA) (En,Fr) | flagged | boots (blank at the end) | 256x224 colours 1 lively 46/60 pictures 45 HiRom |
 | Doraemon 3 - Nobita to Toki no Hougyoku (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 15/60 pictures 15 HiRom |
 | DoReMi Fantasy - Milon no Dokidoki Daibouken (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 23/60 pictures 22 HiRom |
-| Drift King Shutokou Battle 2 - Tsuchiya Keiichi & Bandou Masaaki (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 27/60 pictures 18 HiRom |
+| Drift King Shutokou Battle 2 - Tsuchiya Keiichi & Bandou Masaaki (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 26/60 pictures 17 HiRom |
 | Earth Defense Force (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 32/60 pictures 32 LoRom |
-| ESPN Baseball Tonight (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 23/60 pictures 13 LoRom; known issue: Games black at the end of every sweep length |
-| ESPN National Hockey Night (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 33/60 pictures 20 LoRom |
+| Elfaria II - The Quest of the Meld (Japan) | flagged | layer-missing | 256x224 colours 64 lively 38/60 pictures 27 HiRom layer-missing: BG3 |
+| ESPN Baseball Tonight (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 49/60 pictures 38 LoRom |
+| ESPN National Hockey Night (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 35/60 pictures 23 LoRom |
 | ESPN Speedworld (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 45/60 pictures 25 LoRom |
 | ESPN Sunday Night NFL (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 31/60 pictures 19 LoRom |
-| F-1 Grand Prix (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 29/60 pictures 18 LoRom |
+| F-1 Grand Prix (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 29/60 pictures 19 LoRom |
 | F1 World Championship Edition (Europe) | flagged | boots (blank at the end) | 256x224 colours 1 lively 37/60 pictures 21 LoRom |
-| Famicom Tantei Club Part II - Ushiro ni Tatsu Shoujo (Japan) (Rev 1) (NP) | flagged | boots (blank at the end) | 256x239 colours 2 lively 30/60 pictures 38 LoRom; known issue: Games black at the end of every sweep length |
+| Famicom Tantei Club Part II - Ushiro ni Tatsu Shoujo (Japan) (Rev 1) (NP) | flagged | boots (blank at the end) | 256x239 colours 2 lively 30/60 pictures 37 LoRom; known issue: Games black at the end of every sweep length |
 | FIFA Soccer 97 (USA) (En,Fr,De,Es,It,Sv) | flagged | boots (blank at the end) | 256x224 colours 1 lively 43/60 pictures 27 LoRom; known issue: Games black at the end of every sweep length |
 | Final Stretch (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 34/60 pictures 28 HiRom |
 | Fishing Koushien (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 36/60 pictures 36 LoRom |
-| Genghis Khan II - Clan of the Gray Wolf (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 38/60 pictures 17 HiRom |
+| Genghis Khan II - Clan of the Gray Wolf (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 38/60 pictures 17 HiRom layer-missing: BG3 |
 | Gerry Anderson's Thunderbirds - Kokusai Kyuujotai Shutsudou Seyo!! (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 30/60 pictures 31 LoRom |
-| Get in the Hole (Japan) | flagged | frozen | 256x224 colours 8 lively 57/60 pictures 2 HiRom; known issue: Sweep false alarms: few-colour menus and special hardware |
-| Gionbana (Japan) | flagged | boots (blank at the end) | 256x224 colours 3 lively 39/60 pictures 32 LoRom |
 | Gokinjo Boukentai (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 38/60 pictures 29 HiRom |
-| Hakunetsu Pro Yakyuu '93 - Ganba League (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 44/60 pictures 32 LoRom |
+| Hakunetsu Pro Yakyuu '93 - Ganba League (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 44/60 pictures 33 LoRom |
 | HardBall III (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 17/60 pictures 4 HiRom; known issue: Games black at the end of every sweep length |
 | Hebereke's Popoon (Europe) | flagged | boots (blank at the end) | 256x224 colours 1 lively 43/60 pictures 40 LoRom |
 | Heiwa Pachinko World (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 52/60 pictures 28 LoRom |
-| Hokuto no Ken 5 - Tenma Ryuuseiden Ai Zetsu Shou (Japan) | flagged | boots (blank at the end) | 512x224 colours 3 lively 19/60 pictures 39 LoRom; known issue: Sweep false alarms: few-colour menus and special hardware |
 | Honkaku Shougi - Fuuunji Ryuuou (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 38/60 pictures 26 LoRom |
 | Hyper Iria (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 42/60 pictures 39 HiRom |
 | Illusion of Gaia (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 40/60 pictures 22 HiRom |
 | Ippatsu Gyakuten (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 48/60 pictures 46 LoRom |
-| Itchy & Scratchy Game, The (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 33/60 pictures 27 LoRom |
+| Itchy & Scratchy Game, The (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 32/60 pictures 26 LoRom |
 | J.League Soccer - Prime Goal (Japan) (Rev 1) | flagged | boots (blank at the end) | 256x224 colours 1 lively 40/60 pictures 39 LoRom |
 | J.League Soccer - Prime Goal 2 (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 40/60 pictures 38 LoRom |
-| Jikkyou Powerful Pro Yakyuu '96 - Kaimaku Ban (Japan) (Rev 1) | flagged | boots (blank at the end) | 256x224 colours 1 lively 39/60 pictures 34 LoRom |
-| Jikkyou Powerful Pro Yakyuu - Basic Ban '98 (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 39/60 pictures 34 LoRom |
+| Jikkyou Powerful Pro Yakyuu '96 - Kaimaku Ban (Japan) (Rev 1) | flagged | boots (blank at the end) | 256x224 colours 1 lively 40/60 pictures 34 LoRom |
+| Jikkyou Powerful Pro Yakyuu - Basic Ban '98 (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 40/60 pictures 34 LoRom |
 | Jikkyou Powerful Pro Yakyuu 2 (Japan) (Rev 2) | flagged | boots (blank at the end) | 256x224 colours 1 lively 45/60 pictures 43 LoRom |
-| Jikkyou Powerful Pro Yakyuu 3 (Japan) (Rev 1) | flagged | boots (blank at the end) | 256x224 colours 1 lively 39/60 pictures 34 LoRom |
-| Jikkyou Powerful Pro Yakyuu 3 - '97 Haru (Japan) (Rev 1) | flagged | boots (blank at the end) | 256x224 colours 1 lively 39/60 pictures 34 LoRom |
+| Jikkyou Powerful Pro Yakyuu 3 (Japan) (Rev 1) | flagged | boots (blank at the end) | 256x224 colours 1 lively 40/60 pictures 34 LoRom |
+| Jikkyou Powerful Pro Yakyuu 3 - '97 Haru (Japan) (Rev 1) | flagged | boots (blank at the end) | 256x224 colours 1 lively 40/60 pictures 34 LoRom |
 | Jissen! Pachi-Slot Hisshouhou! Yamasa Densetsu (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 36/60 pictures 46 LoRom |
 | Kawasaki Caribbean Challenge (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 49/60 pictures 17 LoRom |
 | Ken Griffey Jr.'s Winning Run (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 48/60 pictures 42 HiRom |
@@ -121,22 +110,20 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Lady Stalker - Kako kara no Chousen (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 49/60 pictures 22 HiRom |
 | Laplace no Ma (Japan) | flagged | boots (blank at the end) | 256x224 colours 2 lively 53/60 pictures 21 LoRom |
 | Light Fantasy (Japan) | flagged | boots (blank at the end) | 256x239 colours 1 lively 37/60 pictures 31 LoRom |
-| Lost Vikings, The (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 27/60 pictures 19 LoRom; known issue: Timing margins |
 | Madden NFL '94 (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 49/60 pictures 38 HiRom |
-| Magical Pop'n (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 17/60 pictures 13 LoRom |
 | Magical Quest Starring Mickey Mouse, The (USA) (Rev 1) | flagged | boots (blank at the end) | 256x224 colours 1 lively 37/60 pictures 36 LoRom |
 | Makeruna! Makendou 2 - Kimero! Youkai Souridaijin (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 29/60 pictures 18 LoRom |
-| Marko's Magic Football (Europe) (En,Fr,De,Es) | flagged | boots (blank at the end) | 256x224 colours 1 lively 23/60 pictures 14 LoRom; known issue: Marko's Magic Football crashes |
+| Mario Paint (Japan, USA) (En) | flagged | layer-missing | 256x224 colours 14 lively 56/60 pictures 45 LoRom layer-missing: BG1; layer-missing: BG2 |
+| Marvel Super Heroes in War of the Gems (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 44/60 pictures 25 HiRom |
 | Metal Warriors (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 26/60 pictures 22 LoRom |
-| Michael Andretti's Indy Car Challenge (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 34/60 pictures 14 HiRom |
+| Michael Andretti's Indy Car Challenge (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 34/60 pictures 13 HiRom |
 | Mickey to Donald - Magical Adventure 3 (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 47/60 pictures 36 HiRom |
 | Mighty Morphin Power Rangers - The Fighting Edition (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 47/60 pictures 38 LoRom |
 | Monopoly Game 2, The (Japan) (Rev 1) | flagged | boots (blank at the end) | 256x224 colours 1 lively 45/60 pictures 45 LoRom |
 | Mortal Kombat (USA) (Rev 1) | flagged | boots (blank at the end) | 256x224 colours 1 lively 34/60 pictures 20 LoRom |
-| Mouryou Senki Madara 2 (Japan) | flagged | boots (blank at the end) | 512x224 colours 1 lively 31/60 pictures 22 LoRom; known issue: Games black at the end of every sweep length |
 | Nage Libre - Seijaku no Suishin (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 36/60 pictures 23 LoRom |
 | Natsuki Crisis Battle (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 32/60 pictures 35 HiRom |
-| NBA Jam - Tournament Edition (USA) | flagged | boots (blank at the end) | 256x224 colours 2 lively 44/60 pictures 19 LoRom |
+| NBA Jam - Tournament Edition (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 44/60 pictures 19 LoRom |
 | NBA Live 97 (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 26/60 pictures 16 LoRom |
 | New Yatterman - Nandai Kandai Yajirobee (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 30/60 pictures 27 LoRom |
 | NHL '94 (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 40/60 pictures 37 LoRom |
@@ -146,64 +133,68 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Olivia no Mystery (Japan) | flagged | boots (blank at the end) | 256x224 colours 3 lively 8/60 pictures 52 LoRom |
 | Otoboke Ninja Colosseum (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 31/60 pictures 30 LoRom |
 | Pachinko Wars II (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 53/60 pictures 38 LoRom |
-| Phalanx (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 37/60 pictures 34 LoRom |
+| Paladin's Quest (USA) | flagged | layer-missing | looked at: a 3-colour menu; 256x224 colours 3 lively 0/60 pictures 10 LoRom layer-missing: BG1; layer-missing: BG2; known issue: Sweep false alarms: few-colour menus and special hardware |
+| Phalanx (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 36/60 pictures 33 LoRom |
 | Phantom 2040 (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 25/60 pictures 17 LoRom |
 | Pirates of Dark Water, The (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 30/60 pictures 29 LoRom |
 | Porky Pig's Haunted Holiday (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 41/60 pictures 12 LoRom |
-| Power Instinct (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 23/60 pictures 23 HiRom |
+| Power Instinct (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 23/60 pictures 22 HiRom |
 | Power Rangers Zeo - Battle Racers (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 48/60 pictures 36 LoRom; known issue: SA-1 sweep: Power Rangers Zeo |
 | Prince of Persia 2 (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 46/60 pictures 26 LoRom |
 | Pro Sport Hockey (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 47/60 pictures 34 LoRom |
 | Push-Over (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 32/60 pictures 19 LoRom |
 | Puzzle Nintama Rantarou - Ninjutsu Gakuen Puzzle Taikai no Dan (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 27/60 pictures 26 LoRom |
-| Rendering Ranger R2 (Japan) (En) | flagged | boots (blank at the end) | 256x239 colours 1 lively 10/60 pictures 5 LoRom; known issue: Games black at the end of every sweep length |
 | Revolution X (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 42/60 pictures 15 LoRom |
 | Rise of the Robots (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 22/60 pictures 19 HiRom |
-| RoboCop versus The Terminator (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 23/60 pictures 12 LoRom |
 | Robotrek (USA) | flagged | boots (blank at the end) | 256x224 colours 3 lively 27/60 pictures 27 HiRom |
 | Rock N' Roll Racing (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 29/60 pictures 22 LoRom |
 | Rocko's Modern Life - Spunky's Dangerous Day (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 43/60 pictures 32 LoRom |
-| Ryuukiheidan Dunzarv (Japan) | flagged | frozen | 256x224 colours 35 lively 55/60 pictures 2 HiRom; known issue: Ryuukiheidan Dunzarv frozen |
-| Samsara Naga 2 (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 34/60 pictures 31 LoRom |
+| Samsara Naga 2 (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 32/60 pictures 30 LoRom |
 | Sengoku no Hasha - Tenkafubu e no Michi (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 32/60 pictures 22 HiRom |
 | Shaq-Fu (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 31/60 pictures 21 HiRom |
 | Shin Mahjong (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 41/60 pictures 27 LoRom |
-| Shin Momotarou Densetsu (Japan) (Rev 1) | flagged | boots (blank at the end) | 256x224 colours 1 lively 20/60 pictures 25 HiRom |
+| Shin Momotarou Densetsu (Japan) (Rev 1) | flagged | boots (blank at the end) | 256x224 colours 3 lively 20/60 pictures 26 HiRom |
 | Shin Nihon Pro Wrestling Kounin - '95 Tokyo Dome Battle 7 (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 36/60 pictures 18 LoRom |
+| Shiroi Ring e - Twinkle Little Star (Japan) | flagged | layer-missing | 256x224 colours 17 lively 31/60 pictures 26 LoRom layer-missing: BG1; layer-missing: BG3 |
 | Shougi Club (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 27/60 pictures 14 HiRom |
 | Shougi Zanmai (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 41/60 pictures 27 LoRom |
 | SimEarth - The Living Planet (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 18/60 pictures 18 LoRom |
-| SOS (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 12/60 pictures 14 LoRom |
 | Sougou Kakutougi Rings - Astral Bout 3 (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 30/60 pictures 27 LoRom |
-| Spider-Man (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 49/60 pictures 15 LoRom |
-| Street Sports - Street Hockey '95 (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 8/60 pictures 6 HiRom; known issue: Games black at the end of every sweep length |
+| Soukou Kihei Votoms - The Battling Road (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 30/60 pictures 17 HiRom |
+| Spanky's Quest (USA) | flagged | layer-missing | 256x224 colours 18 lively 56/60 pictures 30 LoRom layer-missing: BG3 |
+| Spider-Man (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 49/60 pictures 16 LoRom |
+| Super Back to the Future Part II (Japan) | flagged | layer-missing | 256x224 colours 15 lively 35/60 pictures 29 LoRom layer-missing: BG2 |
 | Super Bomberman 3 (Europe) | flagged | boots (blank at the end) | 256x224 colours 1 lively 34/60 pictures 34 HiRom |
+| Super Bomberman 4 (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 39/60 pictures 31 HiRom |
 | Super Drift Out - World Rally Championships (Japan) (En) | flagged | boots (blank at the end) | 256x224 colours 1 lively 33/60 pictures 23 LoRom |
 | Super Family Gelaende (Japan) (NP) | flagged | boots (blank at the end) | 256x224 colours 1 lively 46/60 pictures 38 LoRom |
 | Super Famista 2 (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 40/60 pictures 31 LoRom |
-| Super Honmei - GI Seiha (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 36/60 pictures 25 LoRom |
-| Super Kyousouba - Kaze no Sylphid (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 32/60 pictures 29 LoRom |
+| Super Honmei - GI Seiha (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 36/60 pictures 24 LoRom |
+| Super Kyousouba - Kaze no Sylphid (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 32/60 pictures 28 LoRom |
 | Super Kyoutei (Japan) (Rev 1) | flagged | boots (blank at the end) | 256x224 colours 1 lively 29/60 pictures 20 LoRom |
 | Super Kyuukyoku Harikiri Stadium 2 (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 28/60 pictures 36 HiRom |
-| Super Naxat Open - Golf de Shoubu da Dorabocchan (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 27/60 pictures 23 LoRom |
+| Super Naxat Open - Golf de Shoubu da Dorabocchan (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 25/60 pictures 21 LoRom |
 | Super Slap Shot (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 33/60 pictures 31 LoRom |
 | Tecmo Super NBA Basketball (USA) (SNS-NA) | flagged | boots (blank at the end) | 256x239 colours 2 lively 52/60 pictures 32 LoRom |
 | Terminator, The (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 46/60 pictures 40 LoRom |
 | Tick, The (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 44/60 pictures 7 LoRom |
 | Timeslip (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 19/60 pictures 16 LoRom |
+| Tintin - Prisoners of the Sun (Europe) (En,Fr,De,Es) | flagged | layer-missing | 256x224 colours 17 lively 57/60 pictures 36 LoRom layer-missing: BG1 |
 | Tiny Toon Adventures - Wacky Sports Challenge (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 40/60 pictures 32 LoRom |
 | Touge Densetsu - Saisoku Battle (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 31/60 pictures 25 LoRom; known issue: Games black at the end of every sweep length |
 | Toy Story (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 23/60 pictures 8 HiRom |
-| Tuff E Nuff (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 21/60 pictures 17 LoRom |
+| Tuff E Nuff (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 20/60 pictures 17 LoRom |
 | U.F.O. Kamen Yakisoban - Kettler no Kuroi Inbou (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 20/60 pictures 24 LoRom |
 | Wagyan Paradise (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 34/60 pictures 31 LoRom |
 | Wakataka Oozumou - Yume no Kyoudai Taiketsu (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 27/60 pictures 22 LoRom |
 | WCW Super Brawl Wrestling (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 39/60 pictures 20 LoRom |
 | Wild Guns (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 44/60 pictures 31 LoRom |
+| Wizardry V - Heart of the Maelstrom (USA) | flagged | hidden-layer | 256x224 colours 17 lively 15/60 pictures 18 LoRom hidden-layer: OBJ (priority 3) |
 | Wonder Project J - Kikai no Shounen Pino (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 33/60 pictures 30 HiRom |
-| World Heroes 2 (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 43/60 pictures 41 LoRom |
+| World Heroes 2 (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 42/60 pictures 41 LoRom |
 | WWF Raw (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 45/60 pictures 38 HiRom |
-| Yam Yam (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 52/60 pictures 44 HiRom |
+| Yadamon - Wonderland Dreams (Japan) | flagged | layer-missing | 256x224 colours 62 lively 52/60 pictures 7 LoRom layer-missing: BG3 |
+| Yam Yam (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 51/60 pictures 43 HiRom |
 | Yokoyama Mitsuteru Sangokushi 2 (Japan) | flagged | boots (blank at the end) | 256x239 colours 1 lively 41/60 pictures 29 LoRom |
 | Yuuyu no Quiz de Go! Go! (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 32/60 pictures 28 LoRom |
 | Zen-Nihon Pro Wres' - Sekai Saikyou Tag (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 45/60 pictures 33 HiRom |
@@ -220,22 +211,22 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | 7th Saga, The (USA) | ok | boots | 256x224 colours 6 lively 46/60 pictures 24 HiRom |
 | 90 Minutes - European Prime Goal (Europe) | ok | boots | 256x224 colours 64 lively 51/60 pictures 46 LoRom |
 | A.S.P. - Air Strike Patrol (USA) | ok | boots | 512x448 colours 64 lively 33/60 pictures 42 LoRom |
-| Aaahh!!! Real Monsters (USA) | ok | boots | 256x224 colours 64 lively 33/60 pictures 32 LoRom |
-| ABC Monday Night Football (USA) | ok | boots | 256x224 colours 64 lively 47/60 pictures 28 LoRom |
-| Accele Brid (Japan) | ok | boots | 256x224 colours 64 lively 39/60 pictures 37 LoRom |
+| Aaahh!!! Real Monsters (USA) | ok | boots | 256x224 colours 64 lively 32/60 pictures 32 LoRom |
+| ABC Monday Night Football (USA) | ok | boots | 256x224 colours 64 lively 46/60 pictures 27 LoRom |
+| Accele Brid (Japan) | ok | boots | 256x224 colours 64 lively 39/60 pictures 38 LoRom |
 | Ace o Nerae! (Japan) | ok | boots | 256x224 colours 64 lively 28/60 pictures 21 HiRom; known issue: DSP-1 details |
-| ACME Animation Factory (USA) | ok | boots | 256x224 colours 58 lively 49/60 pictures 22 LoRom |
+| ACME Animation Factory (USA) | ok | boots | 256x224 colours 58 lively 49/60 pictures 23 LoRom |
 | Acrobat Mission (Japan) (En) | ok | boots | 256x224 colours 16 lively 44/60 pictures 27 LoRom |
 | Action Pachio (Japan) | ok | boots | 256x224 colours 64 lively 31/60 pictures 28 LoRom |
 | ActRaiser (USA) | ok | boots | 256x224 colours 40 lively 50/60 pictures 51 LoRom |
 | ActRaiser 2 (USA) | ok | boots | 256x224 colours 64 lively 35/60 pictures 26 HiRom |
-| Addams Family Values (USA) (En,Fr,De) | ok | boots | 256x224 colours 28 lively 34/60 pictures 29 LoRom |
+| Addams Family Values (USA) (En,Fr,De) | ok | boots | 256x224 colours 28 lively 33/60 pictures 30 LoRom |
 | Addams Family, The (USA) | ok | boots | 256x224 colours 36 lively 48/60 pictures 28 LoRom |
 | Addams Family, The - Pugsley's Scavenger Hunt (USA) | ok | boots | 256x224 colours 64 lively 36/60 pictures 27 LoRom |
-| Advanced Dungeons & Dragons - Eye of the Beholder (USA) | ok | boots | 256x224 colours 18 lively 32/60 pictures 10 LoRom |
+| Advanced Dungeons & Dragons - Eye of the Beholder (USA) | ok | boots | 256x224 colours 18 lively 32/60 pictures 11 LoRom |
 | Adventures of Batman & Robin, The (USA) | ok | boots | 256x224 colours 49 lively 44/60 pictures 26 LoRom |
 | Adventures of Dr. Franken, The (USA) | ok | boots | 256x224 colours 64 lively 53/60 pictures 38 LoRom |
-| Adventures of Kid Kleets, The (USA) (En,Fr,Es) | ok | boots | 256x224 colours 64 lively 39/60 pictures 19 LoRom |
+| Adventures of Kid Kleets, The (USA) (En,Fr,Es) | ok | boots | 256x224 colours 64 lively 39/60 pictures 20 LoRom |
 | Adventures of Rocky and Bullwinkle and Friends, The (USA) | ok | boots | 256x224 colours 41 lively 31/60 pictures 29 LoRom |
 | Adventures of Yogi Bear (USA) | ok | boots | 256x224 colours 64 lively 40/60 pictures 19 LoRom |
 | Aero Fighters (USA) | ok | boots | 256x224 colours 23 lively 46/60 pictures 28 LoRom |
@@ -243,7 +234,7 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Aero the Acro-Bat 2 (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 34/60 pictures 29 LoRom |
 | Aerobiz (USA) | flagged | boots (blank at the end) | 256x224 colours 2 lively 44/60 pictures 23 LoRom |
 | Aerobiz Supersonic (USA) | flagged | boots (blank at the end) | 256x224 colours 2 lively 36/60 pictures 19 LoRom |
-| AIII S.V. - A Ressha de Ikou 3 - Super Version (Japan) | ok | boots | 256x224 colours 22 lively 48/60 pictures 38 LoRom |
+| AIII S.V. - A Ressha de Ikou 3 - Super Version (Japan) | ok | boots | 256x224 colours 22 lively 48/60 pictures 41 LoRom |
 | Air Cavalry (USA) | ok | boots | 256x224 colours 64 lively 49/60 pictures 39 LoRom |
 | Akagawa Jirou - Majotachi no Nemuri (Japan) (Rev 1) | ok | boots | 256x224 colours 30 lively 37/60 pictures 18 HiRom |
 | Akazukin Chacha (Japan) | ok | boots | 256x224 colours 61 lively 52/60 pictures 26 HiRom |
@@ -259,38 +250,38 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | America Oudan Ultra Quiz (Japan) | ok | boots | 256x224 colours 57 lively 34/60 pictures 28 LoRom |
 | American Battle Dome (Japan) | ok | boots | 256x224 colours 64 lively 48/60 pictures 35 LoRom |
 | American Gladiators (USA) | ok | boots | 256x224 colours 32 lively 47/60 pictures 28 LoRom |
-| American Tail, An - Fievel Goes West (USA) | ok | boots | 256x224 colours 38 lively 51/60 pictures 42 HiRom |
-| Ancient Magic - Bazoe! Mahou Sekai (Japan) | ok | boots | 256x224 colours 5 lively 42/60 pictures 19 LoRom |
+| American Tail, An - Fievel Goes West (USA) | ok | boots | 256x224 colours 38 lively 52/60 pictures 41 HiRom |
+| Ancient Magic - Bazoe! Mahou Sekai (Japan) | ok | boots | 256x224 colours 5 lively 40/60 pictures 18 LoRom |
 | Andre Agassi Tennis (USA) | ok | boots | 256x224 colours 18 lively 42/60 pictures 20 LoRom |
 | Angelique (Japan) (Premium Box) | ok | boots | 256x224 colours 11 lively 49/60 pictures 44 HiRom |
 | Animaniacs (USA) | ok | boots | 256x224 colours 64 lively 46/60 pictures 35 LoRom |
 | Aoki Densetsu Shoot! (Japan) | ok | boots | 256x224 colours 50 lively 28/60 pictures 29 LoRom |
 | Appleseed - Prometheus no Shintaku (Japan) | ok | boots | 256x224 colours 36 lively 46/60 pictures 28 LoRom |
 | Arabian Nights - Sabaku no Seirei Ou (Japan) | ok | boots | 256x224 colours 51 lively 49/60 pictures 25 HiRom |
-| Araiguma Rascal (Japan) | ok | boots | 256x224 colours 64 lively 33/60 pictures 30 HiRom |
+| Araiguma Rascal (Japan) | ok | boots | 256x224 colours 64 lively 32/60 pictures 30 HiRom |
 | Arcade's Greatest Hits - The Atari Collection 1 (USA) | ok | boots | 256x224 colours 6 lively 58/60 pictures 34 LoRom |
-| Arcana (USA) | flagged | boots (blank at the end) | 256x224 colours 2 lively 19/60 pictures 40 LoRom |
-| Archer Maclean's Super Dropzone (Europe) | ok | boots | 256x224 colours 64 lively 52/60 pictures 38 LoRom |
+| Arcana (USA) | flagged | boots (blank at the end) | 256x224 colours 2 lively 20/60 pictures 40 LoRom |
+| Archer Maclean's Super Dropzone (Europe) | ok | boots | 256x224 colours 64 lively 54/60 pictures 39 LoRom |
 | Arcus Spirits (Japan) | ok | boots | 256x224 colours 25 lively 29/60 pictures 14 LoRom |
-| Ardy Lightfoot (USA) | ok | boots | 256x224 colours 49 lively 40/60 pictures 37 LoRom |
+| Ardy Lightfoot (USA) | ok | boots | 256x224 colours 50 lively 40/60 pictures 37 LoRom |
 | Aretha (Japan) (Rev 1) (NP) | ok | boots | 256x224 colours 64 lively 45/60 pictures 36 LoRom |
-| Aretha II - Ariel no Fushigi na Tabi (Japan) | ok | boots | 256x224 colours 47 lively 38/60 pictures 25 LoRom |
-| Arkanoid - Doh It Again (USA) | ok | boots | 256x224 colours 64 lively 42/60 pictures 36 LoRom |
+| Aretha II - Ariel no Fushigi na Tabi (Japan) | ok | boots | 256x224 colours 48 lively 38/60 pictures 25 LoRom |
+| Arkanoid - Doh It Again (USA) | ok | boots | 256x224 colours 64 lively 42/60 pictures 35 LoRom |
 | Art of Fighting (USA) | ok | boots | 256x224 colours 64 lively 37/60 pictures 43 HiRom |
 | Aryol (Japan) | ok | boots | 256x224 colours 64 lively 39/60 pictures 39 LoRom |
 | Asahi Shinbun Rensai - Katou Hifumi Kudan Shougi - Shingiryuu (Japan) | ok | boots | 256x224 colours 19 lively 47/60 pictures 39 LoRom |
-| Asameshimae Nyanko (Japan) | ok | boots | 256x224 colours 61 lively 50/60 pictures 42 LoRom |
+| Asameshimae Nyanko (Japan) | ok | boots | 256x224 colours 59 lively 51/60 pictures 41 LoRom |
 | Ashita no Joe (Japan) | ok | boots | 256x224 colours 64 lively 54/60 pictures 41 LoRom |
 | Asterix & Obelix (Europe) (En,Fr,De,Es) | ok | boots | 256x224 colours 64 lively 40/60 pictures 24 LoRom |
 | Asterix (Europe) (En,Fr,De,Es) | ok | boots | 256x224 colours 64 lively 50/60 pictures 34 LoRom |
-| Atlas, The - Renaissance Voyager (Japan) (Rev 1) (NP) | ok | boots | 512x224 colours 25 lively 30/60 pictures 24 LoRom |
+| Atlas, The - Renaissance Voyager (Japan) (Rev 1) (NP) | ok | boots | 512x224 colours 25 lively 31/60 pictures 24 LoRom |
 | Axelay (USA) | ok | boots | 256x224 colours 64 lively 49/60 pictures 39 LoRom |
 | B.O.B. (USA) | ok | boots | 256x224 colours 57 lively 38/60 pictures 38 LoRom |
 | Bahamut Lagoon (Japan) | ok | boots | 256x224 colours 64 lively 46/60 pictures 44 HiRom |
-| Bakukyuu Renpatsu!! Super B-Daman (Japan) | ok | boots | 256x224 colours 64 lively 44/60 pictures 35 HiRom |
+| Bakukyuu Renpatsu!! Super B-Daman (Japan) | ok | boots | 256x224 colours 64 lively 44/60 pictures 38 HiRom |
 | Bakumatsu Kourinden Oni (Japan) | ok | boots | 256x224 colours 64 lively 43/60 pictures 41 HiRom |
-| Bakutou Dochers - Bumps-jima wa Oosawagi (Japan) | ok | boots | 256x224 colours 6 lively 35/60 pictures 28 HiRom |
-| Ball Bullet Gun (Japan) | ok | boots | 256x224 colours 20 lively 52/60 pictures 24 LoRom |
+| Bakutou Dochers - Bumps-jima wa Oosawagi (Japan) | ok | boots | 256x224 colours 7 lively 35/60 pictures 25 HiRom |
+| Ball Bullet Gun (Japan) | ok | boots | 256x224 colours 20 lively 52/60 pictures 25 LoRom |
 | Ballz 3D - Fighting at Its Ballziest (USA) | ok | boots | 256x224 colours 64 lively 42/60 pictures 29 HiRom |
 | Barbarossa (Japan) | ok | boots | 256x224 colours 9 lively 32/60 pictures 27 LoRom |
 | Barbie Super Model (USA) | ok | boots | 256x224 colours 49 lively 56/60 pictures 41 LoRom |
@@ -303,37 +294,37 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Battle Blaze (USA) | ok | boots | 256x224 colours 49 lively 58/60 pictures 18 LoRom |
 | Battle Cars (USA) | ok | boots | 256x224 colours 64 lively 51/60 pictures 30 LoRom |
 | Battle Clash (USA) | ok | boots | 256x224 colours 43 lively 51/60 pictures 6 LoRom |
-| Battle Commander - Hachibushuu, Shura no Heihou (Japan) | ok | boots | 256x224 colours 24 lively 38/60 pictures 37 LoRom |
+| Battle Commander - Hachibushuu, Shura no Heihou (Japan) | ok | boots | 256x224 colours 24 lively 37/60 pictures 36 LoRom |
 | Battle Cross (Japan) | ok | boots | 512x224 colours 64 lively 38/60 pictures 41 LoRom |
 | Battle Dodge Ball (Japan) | ok | boots | 256x224 colours 64 lively 52/60 pictures 34 LoRom |
 | Battle Dodge Ball II (Japan) | ok | boots | 256x224 colours 9 lively 50/60 pictures 33 HiRom |
-| Battle Grand Prix (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 37/60 pictures 34 LoRom |
+| Battle Grand Prix (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 37/60 pictures 33 LoRom |
 | Battle Jockey (Japan) | ok | boots | 256x224 colours 39 lively 39/60 pictures 26 HiRom |
 | Battle Master - Kyuukyoku no Senshi-tachi (Japan) | ok | boots | 256x224 colours 57 lively 49/60 pictures 40 LoRom |
 | Battle Pinball (Japan) | ok | boots | 256x224 colours 64 lively 42/60 pictures 29 LoRom |
 | Battle Racers (Japan) | ok | boots | 256x224 colours 64 lively 43/60 pictures 43 HiRom |
 | Battle Robot Retsuden (Japan) (Rev 1) | ok | boots | 256x224 colours 64 lively 52/60 pictures 45 HiRom |
-| Battle Soccer - Field no Hasha (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 41/60 pictures 25 HiRom |
+| Battle Soccer - Field no Hasha (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 40/60 pictures 24 HiRom |
 | Battle Soccer 2 (Japan) | ok | boots | 256x224 colours 64 lively 43/60 pictures 36 HiRom |
 | Battle Submarine (Japan) | ok | boots | 256x224 colours 14 lively 42/60 pictures 23 LoRom |
 | Battle Tycoon - Flash Hiders SFX (Japan) (Rev 1) | ok | boots | 256x224 colours 64 lively 47/60 pictures 49 HiRom |
 | Battle Zeque Den (Japan) | ok | boots | 256x224 colours 64 lively 45/60 pictures 42 LoRom |
-| Battletoads in Battlemaniacs (USA) | ok | boots | 256x224 colours 63 lively 57/60 pictures 40 LoRom |
-| Battletoads-Double Dragon (USA) | ok | boots | 256x224 colours 64 lively 57/60 pictures 35 LoRom |
+| Battletoads in Battlemaniacs (USA) | ok | boots | 256x224 colours 63 lively 57/60 pictures 41 LoRom |
+| Battletoads-Double Dragon (USA) | ok | boots | 256x224 colours 64 lively 56/60 pictures 35 LoRom |
 | Bazooka Blitzkrieg (USA) | ok | boots | 256x239 colours 33 lively 41/60 pictures 46 LoRom |
 | Beauty and the Beast (USA) | ok | boots | 256x224 colours 64 lively 33/60 pictures 28 LoRom |
 | Beavis and Butt-Head (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 24/60 pictures 14 LoRom |
-| Bebe's Kids (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 8/60 pictures 4 LoRom; known issue: Games black at the end of every sweep length |
+| Bebe's Kids (USA) | ok | boots | 256x224 colours 33 lively 40/60 pictures 23 LoRom |
 | Beethoven - The Ultimate Canine Caper! (USA) | ok | boots | 256x224 colours 58 lively 40/60 pictures 29 LoRom |
 | Benkei Gaiden - Suna no Shou (Japan) | flagged | boots (blank at the end) | 256x224 colours 2 lively 32/60 pictures 33 LoRom |
 | Best of the Best - Championship Karate (USA) | ok | boots | 256x224 colours 37 lively 52/60 pictures 32 LoRom |
 | Best Shot Pro Golf (Japan) | ok | boots | 256x224 colours 64 lively 47/60 pictures 13 HiRom |
 | Big Ichigeki! Pachi-Slot Daikouryaku (Japan) | ok | boots | 256x224 colours 64 lively 39/60 pictures 17 LoRom |
-| Big Ichigeki! Pachi-Slot Daikouryaku 2 - Universal Collection (Japan) | ok | boots | 256x224 colours 64 lively 50/60 pictures 49 HiRom |
-| Big Sky Trooper (USA) | ok | boots | 256x224 colours 63 lively 54/60 pictures 46 LoRom |
+| Big Ichigeki! Pachi-Slot Daikouryaku 2 - Universal Collection (Japan) | ok | boots | 256x224 colours 64 lively 50/60 pictures 48 HiRom |
+| Big Sky Trooper (USA) | ok | boots | 256x224 colours 63 lively 54/60 pictures 45 LoRom |
 | Bike Daisuki! Hashiriya Tamashii (Japan) | ok | boots | 256x224 colours 15 lively 46/60 pictures 15 HiRom |
 | Biker Mice from Mars (USA) | ok | boots | 256x224 colours 53 lively 45/60 pictures 46 LoRom |
-| Bill Laimbeer's Combat Basketball (USA) | ok | boots | 256x224 colours 22 lively 28/60 pictures 33 LoRom |
+| Bill Laimbeer's Combat Basketball (USA) | ok | boots | 256x224 colours 22 lively 27/60 pictures 32 LoRom |
 | Bill Walsh College Football (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 31/60 pictures 14 HiRom; known issue: Games black at the end of every sweep length |
 | Bing Bing! Bingo (Japan) | ok | boots | 256x224 colours 64 lively 50/60 pictures 22 LoRom |
 | BioMetal (USA) | ok | boots | 256x224 colours 64 lively 55/60 pictures 39 LoRom |
@@ -342,7 +333,7 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Bishoujo Senshi Sailor Moon (Japan) | ok | boots | 256x224 colours 56 lively 51/60 pictures 22 HiRom |
 | Bishoujo Senshi Sailor Moon - Another Story (Japan) | ok | boots | 256x224 colours 64 lively 49/60 pictures 36 HiRom |
 | Bishoujo Senshi Sailor Moon R (Japan) | ok | boots | 256x224 colours 39 lively 34/60 pictures 31 HiRom |
-| Bishoujo Senshi Sailor Moon S - Jougai Rantou! Shuyaku Soudatsusen (Japan) | ok | boots | 256x224 colours 64 lively 39/60 pictures 36 HiRom |
+| Bishoujo Senshi Sailor Moon S - Jougai Rantou! Shuyaku Soudatsusen (Japan) | ok | boots | 256x224 colours 64 lively 38/60 pictures 35 HiRom |
 | Bishoujo Senshi Sailor Moon S - Kondo wa Puzzle de Oshioki yo! (Japan) | ok | boots | 256x224 colours 64 lively 48/60 pictures 38 LoRom |
 | Bishoujo Senshi Sailor Moon S - Kurukkurin (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 40/60 pictures 37 LoRom |
 | Bishoujo Senshi Sailor Moon SuperS - Fuwafuwa Panic (Japan) | ok | boots | 256x224 colours 64 lively 48/60 pictures 45 LoRom |
@@ -356,39 +347,39 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Bomberman B-Daman (Japan) | ok | boots | 256x224 colours 62 lively 49/60 pictures 38 HiRom |
 | Bonkers (USA) | ok | boots | 256x224 colours 64 lively 46/60 pictures 31 LoRom |
 | Boogerman - A Pick and Flick Adventure (USA) | ok | boots | 256x224 colours 34 lively 42/60 pictures 35 HiRom |
-| Bounty Sword (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 32/60 pictures 24 HiRom |
+| Bounty Sword (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 32/60 pictures 22 HiRom |
 | Boxing Legends of the Ring (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 41/60 pictures 36 LoRom |
-| Brain Lord (USA) | flagged | boots (blank at the end) | 256x224 colours 3 lively 26/60 pictures 23 HiRom; known issue: Sweep false alarms: few-colour menus and special hardware |
-| Brainies, The (USA) | ok | boots | 256x224 colours 64 lively 40/60 pictures 41 LoRom |
+| Brain Lord (USA) | ok | boots | looked at: a 3-colour menu; 256x224 colours 3 lively 26/60 pictures 24 HiRom; known issue: Sweep false alarms: few-colour menus and special hardware |
+| Brainies, The (USA) | ok | boots | 256x224 colours 64 lively 41/60 pictures 42 LoRom |
 | Bram Stoker's Dracula (USA) | ok | boots | 256x224 colours 39 lively 33/60 pictures 24 LoRom |
 | Brandish (USA) | ok | boots | 256x224 colours 49 lively 39/60 pictures 29 HiRom |
 | Brandish 2 - Expert (Japan) | ok | boots | 256x224 colours 50 lively 43/60 pictures 37 HiRom |
-| Brandish 2 - The Planet Buster (Japan) | ok | boots | 256x224 colours 49 lively 44/60 pictures 37 HiRom |
-| Brawl Brothers (USA) | ok | boots | 256x239 colours 64 lively 22/60 pictures 16 LoRom |
+| Brandish 2 - The Planet Buster (Japan) | ok | boots | 256x224 colours 49 lively 44/60 pictures 38 HiRom |
+| Brawl Brothers (USA) | ok | boots | 256x239 colours 64 lively 22/60 pictures 18 LoRom |
 | BreakThru! (USA) | ok | boots | 256x224 colours 24 lively 53/60 pictures 29 LoRom |
 | Breath of Fire (USA) | ok | boots | 256x224 colours 10 lively 38/60 pictures 22 LoRom |
-| Breath of Fire II (USA) | ok | boots | 256x224 colours 4 lively 27/60 pictures 25 HiRom |
+| Breath of Fire II (USA) | ok | boots | 256x224 colours 4 lively 27/60 pictures 26 HiRom |
 | Brett Hull Hockey (USA) | ok | boots | 256x224 colours 55 lively 46/60 pictures 15 LoRom |
-| Brett Hull Hockey 95 (USA) | ok | boots | 256x224 colours 45 lively 44/60 pictures 32 LoRom |
+| Brett Hull Hockey 95 (USA) | ok | boots | 256x224 colours 44 lively 44/60 pictures 32 LoRom |
 | Bronkie the Bronchiasaurus (USA) (En,Es) | ok | boots | 256x224 colours 25 lively 48/60 pictures 37 LoRom |
 | Brunswick World Tournament of Champions (USA) | ok | boots | 256x224 colours 29 lively 56/60 pictures 43 HiRom |
-| Brutal - Paws of Fury (USA) | ok | boots | 256x224 colours 60 lively 51/60 pictures 36 LoRom |
+| Brutal - Paws of Fury (USA) | ok | boots | 256x224 colours 60 lively 51/60 pictures 35 LoRom |
 | BS-X - Sore wa Namae o Nusumareta Machi no Monogatari (Japan) (Rev 1) | unsupported | unsupported | "Satellaview BS-X" needs the Satellaview hardware, which this Super NES core does not emulate yet; known issue: Unsupported chips |
-| Bubsy II (USA) | ok | boots | 256x224 colours 59 lively 44/60 pictures 45 HiRom |
+| Bubsy II (USA) | ok | boots | 256x224 colours 59 lively 44/60 pictures 44 HiRom |
 | Bubsy in - Claws Encounters of the Furred Kind (USA) | ok | boots | 256x224 colours 50 lively 55/60 pictures 41 LoRom |
 | Bugs Bunny - Rabbit Rampage (USA) | ok | boots | 256x224 colours 57 lively 36/60 pictures 36 LoRom |
-| Bulls vs Blazers and the NBA Playoffs (USA) (Rev 1) | ok | boots | 256x224 colours 58 lively 45/60 pictures 36 LoRom |
-| Burai - Hachigyoku no Yuushi Densetsu (Japan) | flagged | boots (blank at the end) | 256x239 colours 1 lively 29/60 pictures 13 LoRom |
+| Bulls vs Blazers and the NBA Playoffs (USA) (Rev 1) | ok | boots | 256x224 colours 57 lively 45/60 pictures 36 LoRom |
+| Burai - Hachigyoku no Yuushi Densetsu (Japan) | flagged | boots (blank at the end) | 256x239 colours 1 lively 29/60 pictures 12 LoRom |
 | Bushi Seiryuuden - Futari no Yuusha (Japan) | ok | boots | 256x224 colours 6 lively 35/60 pictures 40 LoRom |
 | Bust-A-Move (USA) | ok | boots | 256x224 colours 64 lively 52/60 pictures 46 LoRom |
-| Cacoma Knight in Bizyland (USA) | ok | boots | 256x224 colours 59 lively 48/60 pictures 46 LoRom |
+| Cacoma Knight in Bizyland (USA) | ok | boots | 256x224 colours 53 lively 48/60 pictures 45 LoRom |
 | Cal Ripken Jr. Baseball (USA) | ok | boots | 256x224 colours 23 lively 50/60 pictures 10 LoRom |
 | California Games II (USA) | ok | boots | 256x224 colours 64 lively 51/60 pictures 44 LoRom |
 | Cannon Fodder (Europe) | ok | boots | 256x224 colours 35 lively 41/60 pictures 30 LoRom |
 | Capcom's MVP Football (USA) | ok | boots | 256x224 colours 47 lively 48/60 pictures 31 LoRom |
 | Capcom's Soccer Shootout (USA) | ok | boots | 256x224 colours 61 lively 54/60 pictures 42 LoRom |
 | Captain America and the Avengers (USA) | ok | boots | 256x224 colours 35 lively 21/60 pictures 12 LoRom |
-| Captain Commando (USA) | ok | boots | 256x224 colours 64 lively 40/60 pictures 30 HiRom |
+| Captain Commando (USA) | ok | boots | 256x224 colours 64 lively 39/60 pictures 31 HiRom |
 | Captain Novolin (USA) (En,Fr,Es) | ok | boots | 256x224 colours 12 lively 47/60 pictures 36 LoRom |
 | Captain Tsubasa III - Koutei no Chousen (Japan) | ok | boots | 256x224 colours 48 lively 46/60 pictures 37 LoRom |
 | Captain Tsubasa IV - Pro no Rival-tachi (Japan) | ok | boots | 256x224 colours 38 lively 50/60 pictures 30 LoRom |
@@ -399,25 +390,25 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Casper (Japan) | ok | boots | 256x224 colours 54 lively 51/60 pictures 35 HiRom |
 | Casper (USA) | ok | boots | 256x224 colours 61 lively 37/60 pictures 9 LoRom |
 | Castlevania - Dracula X (USA) | ok | boots | 256x224 colours 64 lively 50/60 pictures 32 LoRom |
-| CB Chara Wars - Ushinawareta Gag (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 13/60 pictures 23 LoRom |
-| Champions - World Class Soccer (USA) (En,Fr,De,Es) | fails | black screen | 256x224 colours 1 lively 0/60 pictures 1 LoRom; known issue: Games that stay on a black screen |
+| CB Chara Wars - Ushinawareta Gag (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 13/60 pictures 24 LoRom |
+| Champions - World Class Soccer (USA) (En,Fr,De,Es) | ok | boots | 256x224 colours 64 lively 44/60 pictures 36 LoRom |
 | Championship Pool (USA) | ok | boots | 256x224 colours 43 lively 59/60 pictures 26 LoRom |
 | Championship Soccer '94 (USA) (En,Fr,De,It) | ok | boots | 256x224 colours 13 lively 53/60 pictures 36 LoRom |
 | Chaos Seed - Fuusui Kairouki (Japan) | flagged | boots (blank at the end) | 256x224 colours 3 lively 29/60 pictures 34 HiRom |
 | Chessmaster, The (USA) | ok | boots | 256x224 colours 25 lively 57/60 pictures 34 LoRom |
 | Chester Cheetah - Too Cool to Fool (USA) | ok | boots | 256x224 colours 60 lively 51/60 pictures 28 LoRom |
 | Chester Cheetah - Wild Wild Quest (USA) | ok | boots | 256x224 colours 59 lively 47/60 pictures 27 LoRom |
-| Chibi Maruko-chan - Harikiri 365-nichi no Maki (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 6/60 pictures 4 LoRom; known issue: Games black at the end of every sweep length |
+| Chibi Maruko-chan - Harikiri 365-nichi no Maki (Japan) | ok | boots | 256x224 colours 64 lively 58/60 pictures 37 LoRom |
 | Chibi Maruko-chan - Mezase! Minami no Island!! (Japan) | ok | boots | 256x224 colours 64 lively 41/60 pictures 35 LoRom |
-| Chinhai (Japan) | ok | boots | 256x224 colours 23 lively 45/60 pictures 30 LoRom |
+| Chinhai (Japan) | ok | boots | 256x224 colours 23 lively 45/60 pictures 29 LoRom |
 | Choplifter III - Rescue-Survive (USA) | ok | boots | 256x224 colours 64 lively 46/60 pictures 30 LoRom |
-| Chou Aniki - Bakuretsu Rantou Hen (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 25/60 pictures 20 LoRom |
+| Chou Aniki - Bakuretsu Rantou Hen (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 26/60 pictures 20 LoRom |
 | Chou Mahou Tairiku WOZZ (Japan) | ok | boots | 256x224 colours 11 lively 51/60 pictures 14 LoRom |
 | Choujikuu Yousai Macross - Scrambled Valkyrie (Japan) (En) | ok | boots | 256x224 colours 37 lively 36/60 pictures 25 HiRom |
 | Chrono Trigger (USA) | ok | boots | 256x224 colours 64 lively 49/60 pictures 47 HiRom |
 | Chuck Rock (USA) | ok | boots | 256x224 colours 64 lively 30/60 pictures 21 LoRom |
 | Classic Road (Japan) | ok | boots | 256x224 colours 21 lively 26/60 pictures 18 LoRom |
-| Classic Road II (Japan) | ok | boots | 256x224 colours 61 lively 45/60 pictures 22 LoRom |
+| Classic Road II (Japan) | ok | boots | 256x224 colours 62 lively 45/60 pictures 22 LoRom |
 | Clay Fighter (USA) | ok | boots | 256x224 colours 64 lively 41/60 pictures 36 HiRom |
 | Clay Fighter - Tournament Edition (USA) | ok | boots | 256x224 colours 64 lively 41/60 pictures 33 HiRom |
 | Clay Fighter 2 - Judgment Clay (USA) | ok | boots | 256x224 colours 64 lively 36/60 pictures 28 HiRom |
@@ -439,7 +430,7 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Coron Land (Japan) | ok | boots | 256x224 colours 50 lively 40/60 pictures 41 HiRom |
 | Cosmo Gang - The Puzzle (Japan) | ok | boots | 256x224 colours 57 lively 48/60 pictures 36 LoRom |
 | Cosmo Gang - The Video (Japan) | ok | boots | 256x224 colours 43 lively 52/60 pictures 40 LoRom |
-| Cosmo Police Galivan II - Arrow of Justice (Japan) | ok | boots | 256x224 colours 63 lively 38/60 pictures 21 LoRom |
+| Cosmo Police Galivan II - Arrow of Justice (Japan) | ok | boots | 256x224 colours 57 lively 48/60 pictures 25 LoRom |
 | Crayon Shin-chan - Arashi o Yobu Enji (Japan) | ok | boots | 256x224 colours 34 lively 53/60 pictures 42 LoRom |
 | Crayon Shin-chan 2 - Daimaou no Gyakushuu (Japan) | ok | boots | 256x224 colours 64 lively 41/60 pictures 36 LoRom |
 | Crystal Beans from Dungeon Explorer (Japan) | ok | boots | 512x224 colours 61 lively 37/60 pictures 33 HiRom |
@@ -447,8 +438,8 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | CutThroat Island (USA) | ok | boots | 256x224 colours 64 lively 33/60 pictures 27 LoRom |
 | Cyber Knight (Japan) | ok | boots | 256x224 colours 13 lively 35/60 pictures 51 LoRom |
 | Cyber Knight II - Chikyuu Teikoku no Yabou (Japan) | ok | boots | 256x224 colours 17 lively 32/60 pictures 45 LoRom |
-| Cyber Spin (USA) | ok | boots | 256x224 colours 53 lively 42/60 pictures 29 LoRom |
-| Cybernator (USA) | ok | boots | 256x224 colours 51 lively 30/60 pictures 25 LoRom |
+| Cyber Spin (USA) | ok | boots | 256x224 colours 53 lively 42/60 pictures 28 LoRom |
+| Cybernator (USA) | ok | boots | 256x224 colours 48 lively 29/60 pictures 25 LoRom |
 | Cyborg 009 (Japan) | ok | boots | 256x224 colours 59 lively 40/60 pictures 45 LoRom |
 | D-Force (USA) | ok | boots | 256x239 colours 36 lively 52/60 pictures 35 LoRom |
 | Daffy Duck - The Marvin Missions (USA) | ok | boots | 256x224 colours 64 lively 40/60 pictures 37 LoRom |
@@ -458,7 +449,7 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Daibakushou Jinsei Gekijou - Dokidoki Seishun Hen (Japan) | ok | boots | 256x224 colours 25 lively 52/60 pictures 13 LoRom |
 | Daibakushou Jinsei Gekijou - Ooedo Nikki (Japan) | ok | boots | 256x224 colours 64 lively 49/60 pictures 17 HiRom |
 | Daibakushou Jinsei Gekijou - Zukkoke Salaryman Hen (Japan) (Rev 1) (NP) | ok | boots | 256x224 colours 39 lively 47/60 pictures 15 HiRom |
-| Daikaijuu Monogatari (Japan) (Rev 1) | flagged | boots (blank at the end) | 256x224 colours 1 lively 37/60 pictures 24 HiRom |
+| Daikaijuu Monogatari (Japan) (Rev 1) | flagged | boots (blank at the end) | 256x224 colours 1 lively 37/60 pictures 24 HiRom layer-missing: BG3 |
 | Daikaijuu Monogatari II (Japan) | unsupported | unsupported | "DAIKAIJYUMONOGATARI2" needs the S-RTC clock chip, which this Super NES core does not emulate yet; known issue: Unsupported chips |
 | Daisenryaku Expert (Japan) | ok | boots | 256x239 colours 4 lively 47/60 pictures 22 LoRom |
 | Daisenryaku Expert WWII - War in Europe (Japan) | ok | boots | 256x224 colours 59 lively 38/60 pictures 19 LoRom |
@@ -466,20 +457,20 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Dark Half (Japan) | ok | boots | 256x224 colours 47 lively 48/60 pictures 46 HiRom |
 | Dark Kingdom (Japan) | ok | boots | 256x224 colours 63 lively 41/60 pictures 39 HiRom |
 | Dark Law - Meaning of Death (Japan) | ok | boots | 512x224 colours 64 lively 31/60 pictures 27 HiRom |
-| Date Kimiko no Virtual Tennis (Japan) | ok | boots | 256x224 colours 44 lively 41/60 pictures 26 LoRom |
+| Date Kimiko no Virtual Tennis (Japan) | ok | boots | 256x224 colours 44 lively 41/60 pictures 24 LoRom |
 | David Crane's Amazing Tennis (USA) | ok | boots | 256x224 colours 63 lively 56/60 pictures 34 LoRom |
 | Daze Before Christmas (Europe) | ok | boots | 256x224 colours 43 lively 49/60 pictures 36 LoRom |
 | Deae Tonosama Appare Ichiban (Japan) | ok | boots | 256x224 colours 64 lively 28/60 pictures 24 LoRom |
 | Dear Boys (Japan) | ok | boots | 256x224 colours 47 lively 46/60 pictures 39 LoRom |
-| Death and Return of Superman, The (USA) (Rev 1) | ok | boots | 256x224 colours 7 lively 23/60 pictures 15 LoRom |
+| Death and Return of Superman, The (USA) (Rev 1) | flagged | boots (blank at the end) | 256x224 colours 1 lively 22/60 pictures 14 LoRom |
 | Death Brade (Japan) | ok | boots | 256x224 colours 61 lively 47/60 pictures 36 LoRom |
-| Dekitate High School (Japan) | ok | boots | 256x224 colours 40 lively 40/60 pictures 37 LoRom |
-| Demolition Man (USA) | ok | boots | 256x224 colours 62 lively 40/60 pictures 41 LoRom |
-| Demon's Crest (USA) | ok | boots | 256x224 colours 45 lively 40/60 pictures 38 LoRom |
+| Dekitate High School (Japan) | ok | boots | 256x224 colours 40 lively 40/60 pictures 36 LoRom |
+| Demolition Man (USA) | ok | boots | 256x224 colours 64 lively 40/60 pictures 41 LoRom |
+| Demon's Crest (USA) | ok | boots | 256x224 colours 48 lively 38/60 pictures 36 LoRom |
 | Dennis the Menace (USA) | ok | boots | 256x224 colours 64 lively 27/60 pictures 28 LoRom |
 | Derby Jockey - Kishu Ou e no Michi (Japan) (Rev 1) | ok | boots | 256x224 colours 35 lively 48/60 pictures 21 LoRom |
 | Derby Jockey 2 (Japan) (Rev 1) | ok | boots | 256x224 colours 22 lively 40/60 pictures 31 LoRom |
-| Derby Stallion 96 (Japan) | fails | black screen | 256x224 colours 3 lively 0/60 pictures 1 LoRom; known issue: Games that stay on a black screen |
+| Derby Stallion 96 (Japan) | ok | boots | 256x239 colours 14 lively 51/60 pictures 31 LoRom |
 | Derby Stallion 98 (Japan) (NP) | ok | boots | 256x239 colours 14 lively 52/60 pictures 31 LoRom |
 | Derby Stallion II (Japan) | ok | boots | 256x239 colours 30 lively 45/60 pictures 14 LoRom |
 | Derby Stallion III (Japan) (Rev 3) | ok | boots | 256x239 colours 51 lively 45/60 pictures 26 LoRom |
@@ -487,15 +478,15 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Dharma Doujou (Japan) | ok | boots | 256x224 colours 46 lively 38/60 pictures 34 LoRom |
 | Dig & Spike Volleyball (USA) | ok | boots | 256x224 colours 34 lively 36/60 pictures 23 LoRom |
 | Dino Dini's Soccer! (Europe) (En,Fr,De) | ok | boots | 256x239 colours 28 lively 54/60 pictures 32 LoRom |
-| DinoCity (USA) | ok | boots | 256x224 colours 58 lively 53/60 pictures 37 LoRom |
+| DinoCity (USA) | ok | boots | 256x224 colours 58 lively 53/60 pictures 38 LoRom |
 | Dirt Racer (Europe) (En,Fr,De) | ok | boots | 256x224 colours 64 lively 52/60 pictures 43 LoRom |
-| Dirt Trax FX (USA) | ok | boots | 256x224 colours 64 lively 53/60 pictures 44 LoRom |
+| Dirt Trax FX (USA) | ok | boots | 256x224 colours 64 lively 53/60 pictures 43 LoRom |
 | Dokapon 3-2-1 - Arashi o Yobu Yuujou (Japan) (Rev 1) | ok | boots | 256x224 colours 26 lively 36/60 pictures 38 LoRom |
 | Dokapon Gaiden - Honoo no Audition (Japan) | ok | boots | 256x224 colours 40 lively 38/60 pictures 36 LoRom |
 | Dolucky no A.League Soccer (Japan) | ok | boots | 256x224 colours 46 lively 51/60 pictures 44 LoRom |
 | Dolucky no Kusayakiu (Japan) | ok | boots | 256x224 colours 42 lively 55/60 pictures 48 LoRom |
 | Dolucky no Puzzle Tour '94 (Japan) | ok | boots | 256x224 colours 64 lively 53/60 pictures 44 LoRom |
-| Donald Duck no Mahou no Boushi (Japan) | ok | boots | 256x224 colours 64 lively 27/60 pictures 27 HiRom |
+| Donald Duck no Mahou no Boushi (Japan) | ok | boots | 256x224 colours 64 lively 26/60 pictures 27 HiRom |
 | Donkey Kong Country (USA) (Rev 2) | ok | boots | 256x224 colours 64 lively 52/60 pictures 41 HiRom |
 | Donkey Kong Country 2 - Diddy's Kong Quest (USA) (En,Fr) (Rev 1) | ok | boots | 256x224 colours 64 lively 40/60 pictures 38 HiRom |
 | Donkey Kong Country 3 - Dixie Kong's Double Trouble! (USA) (En,Fr) | flagged | boots (blank at the end) | 256x224 colours 1 lively 46/60 pictures 45 HiRom |
@@ -512,9 +503,9 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Doukyuusei 2 (Japan) (NP) | ok | boots | 512x224 colours 54 lively 51/60 pictures 26 LoRom |
 | Down the World - Mervil's Ambition (Japan) | ok | boots | 256x224 colours 19 lively 50/60 pictures 16 HiRom |
 | Downtown - Nekketsu Baseball Monogatari - Yakyuu de Shoubu da! Kunio-kun (Japan) | ok | boots | 256x224 colours 45 lively 54/60 pictures 43 LoRom |
-| Dr. Mario (Japan) (En) (NP) | ok | boots | 256x239 colours 64 lively 59/60 pictures 48 LoRom |
+| Dr. Mario (Japan) (En) (NP) | ok | boots | 256x239 colours 64 lively 59/60 pictures 40 LoRom |
 | Dragon - The Bruce Lee Story (USA) | ok | boots | 256x224 colours 64 lively 31/60 pictures 16 HiRom |
-| Dragon Ball Z - Hyper Dimension (Japan) | ok | boots | 256x224 colours 27 lively 46/60 pictures 37 LoRom |
+| Dragon Ball Z - Hyper Dimension (Japan) | ok | boots | 256x224 colours 29 lively 46/60 pictures 33 LoRom |
 | Dragon Ball Z - Super Butouden (Japan) | ok | boots | 256x224 colours 64 lively 42/60 pictures 27 LoRom |
 | Dragon Ball Z - Super Butouden 2 (Japan) (Rev 1) | ok | boots | 256x224 colours 48 lively 43/60 pictures 37 LoRom |
 | Dragon Ball Z - Super Butouden 3 (Japan) | ok | boots | 256x224 colours 64 lively 40/60 pictures 15 LoRom |
@@ -522,21 +513,21 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Dragon Ball Z - Super Gokuu Den - Totsugeki Hen (Japan) | ok | boots | 256x239 colours 64 lively 51/60 pictures 32 LoRom |
 | Dragon Ball Z - Super Saiya Densetsu (Japan) (Rev 1) | ok | boots | 256x239 colours 44 lively 47/60 pictures 40 LoRom |
 | Dragon Knight 4 (Japan) | ok | boots | 512x224 colours 64 lively 54/60 pictures 22 LoRom |
-| Dragon Quest I & II (Japan) | ok | boots | 256x239 colours 57 lively 45/60 pictures 26 LoRom |
+| Dragon Quest I & II (Japan) | ok | boots | 256x239 colours 57 lively 45/60 pictures 27 LoRom |
 | Dragon Quest III - Soshite Densetsu e... (Japan) | ok | boots | 256x224 colours 64 lively 47/60 pictures 26 HiRom |
 | Dragon Quest V - Tenkuu no Hanayome (Japan) | ok | boots | 256x239 colours 27 lively 49/60 pictures 27 LoRom |
-| Dragon Quest VI - Maboroshi no Daichi (Japan) | ok | boots | 256x224 colours 64 lively 44/60 pictures 26 HiRom |
+| Dragon Quest VI - Maboroshi no Daichi (Japan) | ok | boots | 256x224 colours 64 lively 44/60 pictures 25 HiRom |
 | Dragon Slayer - Eiyuu Densetsu (Japan) (Rev 1) (NP) | ok | boots | 256x224 colours 28 lively 47/60 pictures 31 LoRom |
 | Dragon Slayer - Eiyuu Densetsu II (Japan) | ok | boots | 256x224 colours 20 lively 46/60 pictures 9 HiRom |
 | Dragon View (USA) | ok | boots | 256x224 colours 64 lively 51/60 pictures 42 LoRom |
-| Dragon's Earth (Japan) | ok | boots | 256x224 colours 64 lively 33/60 pictures 31 LoRom |
+| Dragon's Earth (Japan) | ok | boots | 256x224 colours 63 lively 33/60 pictures 31 LoRom |
 | Dragon's Lair (USA) | ok | boots | 256x224 colours 64 lively 46/60 pictures 28 LoRom |
 | Drakkhen (USA) | ok | boots | 256x224 colours 53 lively 46/60 pictures 29 LoRom |
 | Dream Basketball - Dunk & Hoop (Japan) | ok | boots | 256x224 colours 38 lively 51/60 pictures 41 LoRom; known issue: Timing margins |
 | Dream Maze - Kigurumi Daibouken (Japan) | ok | boots | 256x224 colours 64 lively 52/60 pictures 45 LoRom |
 | Dream T.V. (USA) | ok | boots | 256x224 colours 56 lively 53/60 pictures 34 LoRom |
-| Drift King Shutokou Battle '94 - Tsuchiya Keiichi & Bandou Masaaki (Japan) | ok | boots | 256x224 colours 4 lively 40/60 pictures 26 HiRom |
-| Drift King Shutokou Battle 2 - Tsuchiya Keiichi & Bandou Masaaki (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 27/60 pictures 18 HiRom |
+| Drift King Shutokou Battle '94 - Tsuchiya Keiichi & Bandou Masaaki (Japan) | ok | boots | 256x224 colours 4 lively 40/60 pictures 27 HiRom |
+| Drift King Shutokou Battle 2 - Tsuchiya Keiichi & Bandou Masaaki (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 26/60 pictures 17 HiRom |
 | Dual Orb - Seirei Tama Densetsu (Japan) | ok | boots | 256x224 colours 41 lively 53/60 pictures 42 LoRom |
 | Dual Orb II (Japan) | ok | boots | 256x224 colours 44 lively 46/60 pictures 46 HiRom |
 | Duel, The - Test Drive II (USA) | ok | boots | 256x224 colours 48 lively 46/60 pictures 17 LoRom |
@@ -555,8 +546,8 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Eek! The Cat (USA) | ok | boots | 256x224 colours 50 lively 48/60 pictures 15 LoRom |
 | Eien no Filerna (Japan) | ok | boots | 256x224 colours 64 lively 28/60 pictures 31 LoRom |
 | Elfaria - The Isle of the Blest (Japan) | ok | boots | 256x224 colours 11 lively 32/60 pictures 16 LoRom |
-| Elfaria II - The Quest of the Meld (Japan) | ok | boots | 256x224 colours 64 lively 38/60 pictures 29 HiRom |
-| Elite Soccer (USA) | ok | boots | 256x224 colours 35 lively 42/60 pictures 32 HiRom |
+| Elfaria II - The Quest of the Meld (Japan) | flagged | layer-missing | 256x224 colours 64 lively 38/60 pictures 27 HiRom layer-missing: BG3 |
+| Elite Soccer (USA) | ok | boots | 256x224 colours 38 lively 42/60 pictures 32 HiRom |
 | Emerald Dragon (Japan) | ok | boots | 256x224 colours 16 lively 40/60 pictures 19 HiRom |
 | Emit Vol. 1 - Toki no Maigo (Japan) | ok | boots | 256x224 colours 19 lively 58/60 pictures 11 HiRom |
 | Emit Vol. 2 - Inochigake no Tabi (Japan) | ok | boots | 256x224 colours 19 lively 58/60 pictures 11 HiRom |
@@ -565,39 +556,39 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Energy Breaker (Japan) | ok | boots | 256x224 colours 64 lively 58/60 pictures 28 LoRom |
 | Equinox (USA) | ok | boots | 256x224 colours 62 lively 46/60 pictures 36 LoRom |
 | Esparks - Ijikuu kara no Raihousha (Japan) | ok | boots | 256x224 colours 4 lively 53/60 pictures 14 HiRom |
-| ESPN Baseball Tonight (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 23/60 pictures 13 LoRom; known issue: Games black at the end of every sweep length |
-| ESPN National Hockey Night (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 33/60 pictures 20 LoRom |
+| ESPN Baseball Tonight (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 49/60 pictures 38 LoRom |
+| ESPN National Hockey Night (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 35/60 pictures 23 LoRom |
 | ESPN Speedworld (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 45/60 pictures 25 LoRom |
 | ESPN Sunday Night NFL (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 31/60 pictures 19 LoRom |
 | Exertainment Mountain Bike Rally (USA) | ok | boots | 256x224 colours 10 lively 48/60 pictures 11 LoRom |
 | Extra Innings (USA) | ok | boots | 256x224 colours 12 lively 50/60 pictures 27 LoRom |
-| F-1 Grand Prix (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 29/60 pictures 18 LoRom |
-| F-1 Grand Prix - Part II (Japan) | ok | boots | 256x224 colours 24 lively 35/60 pictures 20 HiRom |
+| F-1 Grand Prix (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 29/60 pictures 19 LoRom |
+| F-1 Grand Prix - Part II (Japan) | ok | boots | 256x224 colours 24 lively 35/60 pictures 15 HiRom |
 | F-1 Grand Prix - Part III (Japan) | ok | boots | 256x224 colours 6 lively 37/60 pictures 27 HiRom |
 | F-Zero (USA) | ok | boots | 256x224 colours 64 lively 55/60 pictures 42 LoRom |
 | F1 Pole Position (USA) | ok | boots | 256x224 colours 64 lively 42/60 pictures 10 LoRom |
 | F1 Pole Position 2 (Europe) | ok | boots | 256x224 colours 23 lively 25/60 pictures 15 LoRom |
-| F1 ROC - Race of Champions (USA) | ok | boots | 256x224 colours 64 lively 44/60 pictures 30 LoRom |
+| F1 ROC - Race of Champions (USA) | ok | boots | 256x224 colours 64 lively 44/60 pictures 34 LoRom |
 | F1 World Championship Edition (Europe) | flagged | boots (blank at the end) | 256x224 colours 1 lively 37/60 pictures 21 LoRom |
 | F1-ROC II - Race of Champions (USA) | ok | boots | 256x224 colours 64 lively 46/60 pictures 37 LoRom |
 | Faceball 2000 (USA) | ok | boots | 256x224 colours 42 lively 44/60 pictures 38 LoRom |
-| Famicom Bunko - Hajimari no Mori (Japan) (NP) | ok | boots | 256x224 colours 16 lively 54/60 pictures 24 HiRom |
-| Famicom Tantei Club Part II - Ushiro ni Tatsu Shoujo (Japan) (Rev 1) (NP) | flagged | boots (blank at the end) | 256x239 colours 2 lively 30/60 pictures 38 LoRom; known issue: Games black at the end of every sweep length |
+| Famicom Bunko - Hajimari no Mori (Japan) (NP) | ok | boots | 256x224 colours 16 lively 53/60 pictures 23 HiRom |
+| Famicom Tantei Club Part II - Ushiro ni Tatsu Shoujo (Japan) (Rev 1) (NP) | flagged | boots (blank at the end) | 256x239 colours 2 lively 30/60 pictures 37 LoRom; known issue: Games black at the end of every sweep length |
 | Family Dog (USA) | ok | boots | 256x224 colours 32 lively 54/60 pictures 29 LoRom |
 | Family Feud (USA) (Rev 1) | ok | boots | 256x224 colours 42 lively 47/60 pictures 36 LoRom |
-| Farland Story (Japan) | ok | boots | 256x224 colours 50 lively 49/60 pictures 36 HiRom |
+| Farland Story (Japan) | ok | boots | 256x224 colours 50 lively 50/60 pictures 36 HiRom |
 | Farland Story 2 (Japan) | ok | boots | 256x224 colours 64 lively 51/60 pictures 41 HiRom |
 | Fatal Fury (USA) | ok | boots | 256x224 colours 22 lively 46/60 pictures 10 LoRom |
 | Fatal Fury 2 (USA) | ok | boots | 256x224 colours 64 lively 43/60 pictures 34 HiRom |
 | Fatal Fury Special (USA) | ok | boots | 256x224 colours 64 lively 40/60 pictures 31 HiRom |
-| Feda - The Emblem of Justice (Japan) | ok | boots | 256x224 colours 31 lively 38/60 pictures 35 HiRom |
+| Feda - The Emblem of Justice (Japan) | ok | boots | 256x224 colours 32 lively 38/60 pictures 35 HiRom |
 | FIFA - Road to World Cup 98 (Europe) (En,Fr,De,Es,It,Sv) (A8FP) | ok | boots | 256x224 colours 64 lively 43/60 pictures 27 LoRom |
 | FIFA International Soccer (USA) | ok | boots | 256x224 colours 16 lively 48/60 pictures 44 LoRom |
 | FIFA Soccer 96 (USA) (En,Fr,De,Es,It,Sv) | ok | boots | 256x224 colours 42 lively 44/60 pictures 28 LoRom |
 | FIFA Soccer 97 (USA) (En,Fr,De,Es,It,Sv) | flagged | boots (blank at the end) | 256x224 colours 1 lively 43/60 pictures 27 LoRom; known issue: Games black at the end of every sweep length |
 | Fighter's History (USA) (Rev 1) | ok | boots | 256x224 colours 64 lively 43/60 pictures 39 HiRom |
-| Fighter's History - Mizoguchi Kikiippatsu!! (Japan) | ok | boots | 256x224 colours 64 lively 32/60 pictures 25 HiRom |
-| Final Fantasy - Mystic Quest (USA) (Rev 1) | ok | boots | 256x224 colours 24 lively 52/60 pictures 37 LoRom |
+| Fighter's History - Mizoguchi Kikiippatsu!! (Japan) | ok | boots | 256x224 colours 64 lively 32/60 pictures 26 HiRom |
+| Final Fantasy - Mystic Quest (USA) (Rev 1) | ok | boots | 256x224 colours 24 lively 51/60 pictures 37 LoRom |
 | Final Fantasy II (USA) (Rev 1) | ok | boots | 256x224 colours 42 lively 40/60 pictures 41 LoRom |
 | Final Fantasy III (USA) (Rev 1) | ok | boots | 256x224 colours 64 lively 38/60 pictures 38 HiRom |
 | Final Fantasy IV - Easy Type (Japan) | ok | boots | 256x224 colours 42 lively 37/60 pictures 39 LoRom |
@@ -612,30 +603,30 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Fire Emblem - Seisen no Keifu (Japan) | ok | boots | 256x224 colours 64 lively 48/60 pictures 47 HiRom |
 | Fire Emblem - Thracia 776 (Japan) (Rev 1) (NP) | ok | boots | 256x224 colours 64 lively 42/60 pictures 39 LoRom |
 | Fire Pro Joshi - All Star Dream Slam (Japan) | ok | boots | 256x224 colours 64 lively 47/60 pictures 43 HiRom |
-| Firemen, The (Europe) (En,Fr,De) | ok | boots | 256x224 colours 64 lively 44/60 pictures 28 LoRom |
+| Firemen, The (Europe) (En,Fr,De) | ok | boots | 256x224 colours 64 lively 43/60 pictures 31 LoRom |
 | Firepower 2000 (USA) | ok | boots | 256x224 colours 40 lively 47/60 pictures 35 LoRom |
 | FireStriker (USA) | ok | boots | 256x224 colours 37 lively 57/60 pictures 33 LoRom |
 | First Queen - Ornic Senki (Japan) | ok | boots | 256x224 colours 64 lively 53/60 pictures 14 HiRom |
 | First Samurai (USA) | ok | boots | 256x224 colours 64 lively 45/60 pictures 29 LoRom |
 | Fishing Koushien (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 36/60 pictures 36 LoRom |
 | Flashback - The Quest for Identity (USA) (En,Fr,De) | ok | boots | 256x224 colours 30 lively 45/60 pictures 34 HiRom |
-| Flintstones, The (USA) (En,Fr,De,Es,It) | ok | boots | 256x224 colours 50 lively 41/60 pictures 30 LoRom |
+| Flintstones, The (USA) (En,Fr,De,Es,It) | ok | boots | 256x224 colours 49 lively 40/60 pictures 33 LoRom |
 | Flintstones, The - The Treasure of Sierra Madrock (USA) | ok | boots | 256x224 colours 46 lively 39/60 pictures 25 LoRom |
-| Flying Hero - Bugyuru no Daibouken (Japan) | ok | boots | 256x224 colours 31 lively 48/60 pictures 34 LoRom |
-| Football Fury (USA) | ok | boots | 256x224 colours 33 lively 50/60 pictures 30 LoRom |
+| Flying Hero - Bugyuru no Daibouken (Japan) | ok | boots | 256x224 colours 31 lively 47/60 pictures 32 LoRom |
+| Football Fury (USA) | ok | boots | 256x224 colours 33 lively 50/60 pictures 29 LoRom |
 | Foreman for Real (USA) | ok | boots | 256x224 colours 36 lively 32/60 pictures 24 LoRom |
 | Fortune Quest - Dice o Korogase (Japan) | ok | boots | 256x224 colours 63 lively 51/60 pictures 42 HiRom |
-| Frank Thomas Big Hurt Baseball (USA) | ok | boots | 256x224 colours 28 lively 8/60 pictures 13 LoRom |
+| Frank Thomas Big Hurt Baseball (USA) | ok | boots | 256x224 colours 29 lively 8/60 pictures 13 LoRom |
 | Frantic Flea (USA) | ok | boots | 256x224 colours 5 lively 42/60 pictures 35 LoRom |
 | Frogger (USA) | ok | boots | 256x224 colours 64 lively 48/60 pictures 28 LoRom |
 | From TV Animation Slam Dunk - SD Heat Up!! (Japan) | ok | boots | 256x224 colours 43 lively 52/60 pictures 25 LoRom |
 | From TV Animation Slam Dunk - Yonkyou Gekitotsu!! (Japan) (Rev 1) | ok | boots | 256x224 colours 56 lively 42/60 pictures 24 LoRom |
 | From TV Animation Slam Dunk 2 - IH Yosen Kanzen Ban!! (Japan) | ok | boots | 256x224 colours 64 lively 48/60 pictures 40 HiRom |
-| Front Mission (Japan) (Rev 1) | ok | boots | 256x224 colours 64 lively 36/60 pictures 27 HiRom |
+| Front Mission (Japan) (Rev 1) | ok | boots | 256x224 colours 64 lively 33/60 pictures 26 HiRom |
 | Front Mission Series - Gun Hazard (Japan) | ok | boots | 256x224 colours 64 lively 44/60 pictures 41 HiRom |
-| Full Throttle - All-American Racing (USA) | ok | boots | 256x224 colours 39 lively 46/60 pictures 19 LoRom |
+| Full Throttle - All-American Racing (USA) | ok | boots | 256x224 colours 39 lively 46/60 pictures 18 LoRom |
 | Fun 'n Games (USA) | ok | boots | 256x224 colours 36 lively 47/60 pictures 49 LoRom |
-| Funaki Masakatsu Hybrid Wrestler - Tougi Denshou (Japan) | ok | boots | 256x224 colours 22 lively 48/60 pictures 8 LoRom |
+| Funaki Masakatsu Hybrid Wrestler - Tougi Denshou (Japan) | ok | boots | 256x224 colours 22 lively 48/60 pictures 6 LoRom |
 | Fune Tarou (Japan) | ok | boots | 256x224 colours 16 lively 51/60 pictures 24 HiRom |
 | Furuta Atsuya no Simulation Pro Yakyuu 2 (Japan) | ok | boots | 512x224 colours 47 lively 41/60 pictures 38 LoRom |
 | Fushigi no Dungeon 2 - Fuurai no Shiren (Japan) (Rev 1) (NP) | ok | boots | 256x224 colours 35 lively 56/60 pictures 11 HiRom |
@@ -643,11 +634,11 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Gaia Saver - Hero Saidai no Sakusen (Japan) | ok | boots | 256x224 colours 13 lively 38/60 pictures 22 LoRom |
 | Gakkou de Atta Kowai Hanashi (Japan) (Rev 1) | ok | boots | 256x224 colours 33 lively 45/60 pictures 39 HiRom |
 | Galaxy Robo (Japan) | ok | boots | 256x224 colours 64 lively 49/60 pictures 50 LoRom |
-| Galaxy Wars (Japan) (En) | ok | boots | 256x224 colours 12 lively 52/60 pictures 33 LoRom |
+| Galaxy Wars (Japan) (En) | ok | boots | 256x224 colours 15 lively 52/60 pictures 34 LoRom |
 | Gambler Jiko Chuushinha - Mahjong Ooisen (Japan) | ok | boots | 256x224 colours 64 lively 51/60 pictures 10 LoRom |
 | Gambler Jiko Chuushinha 2 - Dorapon Quest (Japan) | ok | boots | 256x224 colours 64 lively 44/60 pictures 10 LoRom |
 | Gambling Hourouki (Japan) | ok | boots | 256x224 colours 64 lively 36/60 pictures 35 LoRom |
-| Game no Tatsujin (Japan) | ok | boots | 256x224 colours 31 lively 57/60 pictures 31 LoRom |
+| Game no Tatsujin (Japan) | ok | boots | 256x224 colours 31 lively 56/60 pictures 31 LoRom |
 | Game no Tetsujin - The Shanghai (Japan) | ok | boots | 256x224 colours 64 lively 46/60 pictures 35 LoRom |
 | Gamera - Gyaos Gekimetsu Sakusen (Japan) | ok | boots | 256x224 colours 43 lively 47/60 pictures 37 LoRom |
 | Ganbare Goemon 2 - Kiteretsu Shougun Magginesu (Japan) | ok | boots | 256x224 colours 64 lively 51/60 pictures 48 LoRom |
@@ -657,58 +648,58 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Gangan Gan-chan (Japan) | ok | boots | 256x224 colours 64 lively 46/60 pictures 41 LoRom |
 | Ganpuru - Gunman's Proof (Japan) | ok | boots | 256x224 colours 25 lively 29/60 pictures 34 LoRom |
 | Ganso Pachi-Slot Nihonichi (Japan) | ok | boots | 256x224 colours 64 lively 44/60 pictures 41 LoRom |
-| Ganso Pachinko Ou (Japan) | fails | black screen | 512x224 colours 2 lively 0/60 pictures 3 LoRom; known issue: Sweep false alarms: few-colour menus and special hardware |
+| Ganso Pachinko Ou (Japan) | unsupported | unsupported | asks for its pachinko controller (not emulated); 512x224 colours 2 lively 0/60 pictures 3 LoRom; known issue: Sweep false alarms: few-colour menus and special hardware |
 | Garry Kitchen's Super Battletank - War in the Gulf (USA) (Rev 1) | ok | boots | 256x224 colours 53 lively 55/60 pictures 35 LoRom |
 | Gdleen (Japan) (Rev 1) | ok | boots | 256x224 colours 22 lively 45/60 pictures 27 LoRom |
 | Gegege no Kitarou - Fukkatsu! Tenma Daiou (Japan) | ok | boots | 256x224 colours 64 lively 51/60 pictures 42 LoRom |
 | Gekitotsu Dangan Jidousha Kessen - Battle Mobile (Japan) (En) | ok | boots | 256x224 colours 35 lively 48/60 pictures 34 LoRom |
-| Gekitou Burning Pro Wres (Japan) | ok | boots | 256x224 colours 15 lively 48/60 pictures 45 HiRom |
+| Gekitou Burning Pro Wres (Japan) | ok | boots | 256x224 colours 15 lively 48/60 pictures 44 HiRom |
 | Gemfire (USA) | ok | boots | 256x224 colours 22 lively 46/60 pictures 29 LoRom |
-| Genghis Khan II - Clan of the Gray Wolf (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 38/60 pictures 17 HiRom |
+| Genghis Khan II - Clan of the Gray Wolf (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 38/60 pictures 17 HiRom layer-missing: BG3 |
 | Genjuu Ryodan (Japan) (NP) | ok | boots | 256x224 colours 32 lively 47/60 pictures 48 LoRom |
 | Genocide 2 (Japan) | ok | boots | 256x224 colours 62 lively 55/60 pictures 43 LoRom |
 | George Foreman's KO Boxing (USA) (Rev 1) | ok | boots | 256x224 colours 64 lively 42/60 pictures 34 LoRom |
 | Gerry Anderson's Thunderbirds - Kokusai Kyuujotai Shutsudou Seyo!! (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 30/60 pictures 31 LoRom |
-| Get in the Hole (Japan) | flagged | frozen | 256x224 colours 8 lively 57/60 pictures 2 HiRom; known issue: Sweep false alarms: few-colour menus and special hardware |
+| Get in the Hole (Japan) | unsupported | unsupported | asks for its sensor mat (not emulated); 256x224 colours 8 lively 57/60 pictures 2 HiRom; known issue: Sweep false alarms: few-colour menus and special hardware |
 | Getsumen no Anubis (Japan) | ok | boots | 256x224 colours 27 lively 39/60 pictures 34 LoRom |
 | Ghost Chaser Densei (Japan) | ok | boots | 256x224 colours 64 lively 46/60 pictures 39 HiRom |
 | Ghoul Patrol (USA) | ok | boots | 256x224 colours 64 lively 39/60 pictures 40 LoRom |
 | Gindama Oyakata no Pachinko Hisshouhou (Japan) (Rev 1) | ok | boots | 256x224 colours 64 lively 52/60 pictures 49 LoRom |
 | Ginga Eiyuu Densetsu (Japan) | ok | boots | 256x239 colours 27 lively 58/60 pictures 24 LoRom |
-| Ginga Sengoku Gunyuuden Rai (Japan) | ok | boots | 256x224 colours 64 lively 49/60 pictures 33 LoRom |
-| Gionbana (Japan) | flagged | boots (blank at the end) | 256x224 colours 3 lively 39/60 pictures 32 LoRom |
+| Ginga Sengoku Gunyuuden Rai (Japan) | ok | boots | 256x224 colours 64 lively 49/60 pictures 32 LoRom |
+| Gionbana (Japan) | ok | boots | 256x224 colours 19 lively 40/60 pictures 31 LoRom |
 | Go Go Ackman (Japan) | ok | boots | 256x224 colours 64 lively 34/60 pictures 34 LoRom |
 | Go Go Ackman 2 (Japan) | ok | boots | 256x224 colours 61 lively 39/60 pictures 34 LoRom |
 | Go Go Ackman 3 (Japan) | ok | boots | 256x224 colours 49 lively 49/60 pictures 26 LoRom |
 | Go! Go! Dodge League (Japan) (Rev 1) | ok | boots | 256x224 colours 64 lively 49/60 pictures 43 LoRom |
-| Goal! (USA) | ok | boots | 256x239 colours 26 lively 39/60 pictures 45 LoRom |
+| Goal! (USA) | ok | boots | 256x239 colours 26 lively 39/60 pictures 46 LoRom |
 | Gods (USA) | ok | boots | 256x224 colours 57 lively 44/60 pictures 28 LoRom |
 | Gojira - Kaijuu Daikessen (Japan) (Rev 1) | ok | boots | 256x224 colours 33 lively 30/60 pictures 31 HiRom |
 | Gokinjo Boukentai (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 38/60 pictures 29 HiRom |
-| Gokujou Parodius (Japan) | ok | boots | 256x224 colours 64 lively 46/60 pictures 39 LoRom |
+| Gokujou Parodius (Japan) | ok | boots | 256x224 colours 64 lively 46/60 pictures 37 LoRom |
 | Gon (Japan) (En) | ok | boots | 256x239 colours 37 lively 44/60 pictures 26 LoRom |
-| Goof Troop (USA) | ok | boots | 256x224 colours 61 lively 53/60 pictures 36 LoRom |
+| Goof Troop (USA) | ok | boots | 256x224 colours 60 lively 53/60 pictures 37 LoRom |
 | Gourmet Sentai Barayarou (Japan) | ok | boots | 256x224 colours 64 lively 56/60 pictures 40 LoRom |
 | Gourmet Warriors (World) (QUByte Classics) | ok | boots | 256x224 colours 64 lively 57/60 pictures 41 LoRom |
-| GP-1 (USA) | ok | boots | 256x224 colours 27 lively 37/60 pictures 31 LoRom |
-| GP-1 - Part II (USA) | ok | boots | 256x224 colours 39 lively 45/60 pictures 43 HiRom |
+| GP-1 (USA) | ok | boots | 256x224 colours 27 lively 37/60 pictures 32 LoRom |
+| GP-1 - Part II (USA) | ok | boots | 256x224 colours 34 lively 45/60 pictures 42 HiRom |
 | Gradius III (USA) | ok | boots | 256x224 colours 26 lively 38/60 pictures 28 LoRom |
 | Granhistoria - Genshi Sekaiki (Japan) (Rev 1) | ok | boots | 256x224 colours 5 lively 45/60 pictures 14 LoRom |
-| Great Battle Gaiden 2, The - Matsuri da Wasshoi (Japan) | ok | boots | 256x224 colours 63 lively 29/60 pictures 25 LoRom |
+| Great Battle Gaiden 2, The - Matsuri da Wasshoi (Japan) | ok | boots | 256x224 colours 64 lively 28/60 pictures 27 LoRom |
 | Great Battle II, The - Last Fighter Twin (Japan) | ok | boots | 256x224 colours 64 lively 47/60 pictures 36 LoRom |
 | Great Battle III, The (Japan) | ok | boots | 256x224 colours 62 lively 49/60 pictures 35 LoRom |
 | Great Battle IV, The (Japan) | ok | boots | 256x224 colours 56 lively 45/60 pictures 33 LoRom |
 | Great Battle V, The (Japan) | ok | boots | 256x224 colours 64 lively 49/60 pictures 43 LoRom |
-| Great Circus Mystery Starring Mickey & Minnie, The (USA) | ok | boots | 256x224 colours 61 lively 46/60 pictures 38 HiRom |
+| Great Circus Mystery Starring Mickey & Minnie, The (USA) | ok | boots | 256x224 colours 61 lively 46/60 pictures 37 HiRom |
 | Great Waldo Search, The (USA) | ok | boots | 256x224 colours 16 lively 44/60 pictures 38 LoRom |
 | GS Mikami - Joreishi wa Nice Body (Japan) | ok | boots | 256x224 colours 64 lively 47/60 pictures 22 LoRom |
 | GT Racing (Japan) | ok | boots | 256x224 colours 33 lively 48/60 pictures 41 LoRom |
 | GunForce (USA) | ok | boots | 256x224 colours 43 lively 36/60 pictures 35 LoRom |
-| Habu Meijin no Omoshiro Shougi (Japan) | ok | boots | 256x224 colours 33 lively 51/60 pictures 34 LoRom |
-| Hagane - The Final Conflict (USA) | ok | boots | 256x224 colours 64 lively 45/60 pictures 30 HiRom |
+| Habu Meijin no Omoshiro Shougi (Japan) | ok | boots | 256x224 colours 34 lively 51/60 pictures 34 LoRom |
+| Hagane - The Final Conflict (USA) | ok | boots | 256x224 colours 64 lively 44/60 pictures 30 HiRom |
 | Haisei Mahjong - Ryouga (Japan) | ok | boots | 256x224 colours 16 lively 53/60 pictures 41 LoRom |
-| Hakunetsu Pro Yakyuu '93 - Ganba League (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 44/60 pictures 32 LoRom |
-| Hakunetsu Pro Yakyuu '94 - Ganba League 3 (Japan) | ok | boots | 256x224 colours 23 lively 43/60 pictures 29 LoRom |
+| Hakunetsu Pro Yakyuu '93 - Ganba League (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 44/60 pictures 33 LoRom |
+| Hakunetsu Pro Yakyuu '94 - Ganba League 3 (Japan) | ok | boots | 256x224 colours 23 lively 43/60 pictures 28 LoRom |
 | HAL's Hole in One Golf (USA) | ok | boots | 256x224 colours 47 lively 45/60 pictures 32 LoRom |
 | Hameln no Violin Hiki (Japan) | ok | boots | 256x224 colours 64 lively 50/60 pictures 50 LoRom |
 | Hammer Lock Wrestling (USA) | ok | boots | 256x224 colours 64 lively 40/60 pictures 38 LoRom |
@@ -718,14 +709,14 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Haou Taikei Ryuu Knight - Lord of Paladin (Japan) (Rev 1) | ok | boots | 256x224 colours 45 lively 39/60 pictures 29 LoRom |
 | HardBall III (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 17/60 pictures 4 HiRom; known issue: Games black at the end of every sweep length |
 | Harley's Humongous Adventure (USA) | ok | boots | 256x224 colours 64 lively 43/60 pictures 31 LoRom |
-| Harvest Moon (USA) | ok | boots | 256x224 colours 47 lively 25/60 pictures 20 LoRom |
+| Harvest Moon (USA) | ok | boots | 256x224 colours 47 lively 25/60 pictures 15 LoRom |
 | Hashire Hebereke (Japan) | ok | boots | 256x224 colours 64 lively 40/60 pictures 37 LoRom |
 | Hat Trick Hero 2 (Japan) | ok | boots | 256x224 colours 64 lively 37/60 pictures 25 LoRom |
 | Hatayama Hatch no Pro Yakyuu News! - Jitsumei Ban (Japan) | ok | boots | 256x224 colours 64 lively 36/60 pictures 32 HiRom |
 | Hayazashi Nidan Morita Shougi (Japan) | unsupported | unsupported | "2DAN MORITA SHOUGI" needs the ST011 coprocessor, which this Super NES core does not emulate; known issue: Unsupported chips |
 | Hayazashi Nidan Morita Shougi 2 (Japan) | unsupported | unsupported | "NIDAN MORITASHOGI2" needs the ST018 coprocessor, which this Super NES core does not emulate yet; known issue: Unsupported chips |
 | Head-On Soccer (USA) | ok | boots | 256x224 colours 49 lively 53/60 pictures 25 LoRom |
-| Hebereke no Oishii Puzzle wa Irimasenka (Japan) | ok | boots | 256x224 colours 59 lively 49/60 pictures 40 LoRom |
+| Hebereke no Oishii Puzzle wa Irimasenka (Japan) | ok | boots | 256x224 colours 23 lively 51/60 pictures 42 LoRom |
 | Hebereke's Popoitto (Europe) | ok | boots | 256x224 colours 64 lively 44/60 pictures 34 LoRom |
 | Hebereke's Popoon (Europe) | flagged | boots (blank at the end) | 256x224 colours 1 lively 43/60 pictures 40 LoRom |
 | Heian Fuuunden (Japan) | ok | boots | 256x224 colours 4 lively 38/60 pictures 37 HiRom |
@@ -739,11 +730,11 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Heiwa Parlor! Mini 8 - Pachinko Jikki Simulation Game (Japan) | ok | boots | 256x224 colours 26 lively 52/60 pictures 55 HiRom |
 | Heracles no Eikou III - Kamigami no Chinmoku (Japan) | ok | boots | 256x224 colours 37 lively 49/60 pictures 34 LoRom |
 | Heracles no Eikou IV - Kamigami kara no Okurimono (Japan) | ok | boots | 256x224 colours 34 lively 52/60 pictures 22 LoRom |
-| Hero Senki - Project Olympus (Japan) | ok | boots | 256x224 colours 28 lively 51/60 pictures 50 LoRom |
+| Hero Senki - Project Olympus (Japan) | ok | boots | 256x224 colours 27 lively 50/60 pictures 49 LoRom |
 | Hi no Ouji - Yamato Takeru (Japan) | ok | boots | 256x224 colours 6 lively 42/60 pictures 41 HiRom |
 | Higashio Osamu Kanshuu Super Pro Yakyuu Stadium (Japan) | ok | boots | 256x224 colours 30 lively 44/60 pictures 40 LoRom |
 | Hiouden - Mamono-tachi to no Chikai (Japan) | ok | boots | 256x224 colours 45 lively 48/60 pictures 47 LoRom |
-| Hiryuu no Ken S - Golden Fighter (Japan) | ok | boots | 256x224 colours 14 lively 48/60 pictures 14 LoRom |
+| Hiryuu no Ken S - Golden Fighter (Japan) | ok | boots | 256x224 colours 14 lively 48/60 pictures 15 LoRom |
 | Hissatsu Pachinko Collection (Japan) | ok | boots | 256x224 colours 28 lively 42/60 pictures 43 LoRom |
 | Hissatsu Pachinko Collection 2 (Japan) | ok | boots | 256x224 colours 6 lively 42/60 pictures 45 LoRom |
 | Hissatsu Pachinko Collection 3 (Japan) | ok | boots | 256x224 colours 64 lively 39/60 pictures 40 LoRom |
@@ -753,30 +744,30 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Hisshou 777 Fighter III - Kokuryuu Ou no Fukkatsu (Japan) | ok | boots | 256x224 colours 64 lively 40/60 pictures 17 LoRom |
 | Hisshou Pachi-Slot Fun (Japan) | ok | boots | 256x224 colours 64 lively 55/60 pictures 45 LoRom |
 | Hit the Ice - VHL - The Official Video Hockey League (USA) | ok | boots | 256x239 colours 15 lively 42/60 pictures 28 LoRom |
-| Hokuto no Ken 5 - Tenma Ryuuseiden Ai Zetsu Shou (Japan) | flagged | boots (blank at the end) | 512x224 colours 3 lively 19/60 pictures 39 LoRom; known issue: Sweep false alarms: few-colour menus and special hardware |
+| Hokuto no Ken 5 - Tenma Ryuuseiden Ai Zetsu Shou (Japan) | ok | boots | looked at: a 3-colour menu; 512x224 colours 3 lively 19/60 pictures 39 LoRom; known issue: Sweep false alarms: few-colour menus and special hardware |
 | Hokuto no Ken 6 - Gekitou Denshouken Haou e no Michi (Japan) | ok | boots | 256x224 colours 63 lively 46/60 pictures 32 LoRom |
 | Hokuto no Ken 7 - Seiken Retsuden Denshousha e no Michi (Japan) | ok | boots | 256x224 colours 64 lively 35/60 pictures 29 HiRom |
-| Holy Umbrella - Dondera no Mubou!! (Japan) | ok | boots | 256x224 colours 8 lively 31/60 pictures 37 LoRom |
-| Home Alone (USA) | ok | boots | 256x224 colours 64 lively 56/60 pictures 25 LoRom |
+| Holy Umbrella - Dondera no Mubou!! (Japan) | ok | boots | 256x224 colours 8 lively 30/60 pictures 36 LoRom |
+| Home Alone (USA) | ok | boots | 256x224 colours 64 lively 55/60 pictures 24 LoRom |
 | Home Alone 2 - Lost in New York (USA) | ok | boots | 256x224 colours 58 lively 34/60 pictures 27 LoRom |
 | Home Improvement - Power Tool Pursuit! (USA) | ok | boots | 256x224 colours 51 lively 37/60 pictures 26 LoRom |
-| Honkaku Mahjong - Tetsuman (Japan) | ok | boots | 256x224 colours 35 lively 45/60 pictures 18 LoRom |
+| Honkaku Mahjong - Tetsuman (Japan) | ok | boots | 256x224 colours 35 lively 46/60 pictures 20 LoRom |
 | Honkaku Mahjong - Tetsuman II (Japan) | ok | boots | 256x224 colours 36 lively 52/60 pictures 48 LoRom |
 | Honkaku Shougi - Fuuunji Ryuuou (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 38/60 pictures 26 LoRom |
 | Honkakuha Igo - Gosei (Japan) | ok | boots | 256x224 colours 37 lively 47/60 pictures 25 HiRom |
 | Honke Hanafuda (Japan) | ok | boots | 256x224 colours 48 lively 52/60 pictures 44 HiRom |
-| Honke Sankyo Fever - Jikki Simulation (Japan) | ok | boots | 256x224 colours 63 lively 38/60 pictures 33 LoRom |
+| Honke Sankyo Fever - Jikki Simulation (Japan) | ok | boots | 256x224 colours 61 lively 37/60 pictures 32 LoRom |
 | Honke Sankyo Fever 2 - Jikki Simulation (Japan) | ok | boots | 256x224 colours 64 lively 43/60 pictures 22 LoRom |
-| Honke Sankyo Fever 3 - Jikki Simulation (Japan) | ok | boots | 256x224 colours 64 lively 47/60 pictures 14 LoRom |
-| Honoo no Toukyuuji - Dodge Danpei (Japan) | ok | boots | 256x224 colours 24 lively 43/60 pictures 31 LoRom |
+| Honke Sankyo Fever 3 - Jikki Simulation (Japan) | ok | boots | 256x224 colours 64 lively 47/60 pictures 15 LoRom |
+| Honoo no Toukyuuji - Dodge Danpei (Japan) | ok | boots | 256x224 colours 24 lively 42/60 pictures 30 LoRom |
 | Hook (USA) | ok | boots | 256x224 colours 64 lively 39/60 pictures 28 LoRom |
 | Houkago in Beppin Jogakuin (Japan) | ok | boots | 256x224 colours 26 lively 43/60 pictures 27 LoRom |
 | Hourai Gakuen no Bouken! - Tenkousei Scramble (Japan) | ok | boots | 256x224 colours 21 lively 41/60 pictures 38 HiRom |
 | Human Baseball (Japan) | ok | boots | 256x224 colours 64 lively 37/60 pictures 21 LoRom |
-| Human Grand Prix III - F1 Triple Battle (Japan) (En) | ok | boots | 256x224 colours 50 lively 52/60 pictures 7 LoRom |
+| Human Grand Prix III - F1 Triple Battle (Japan) (En) | ok | boots | 256x224 colours 50 lively 52/60 pictures 6 LoRom |
 | Human Grand Prix IV - F1 Dream Battle (Japan) (En) | ok | boots | 256x224 colours 7 lively 41/60 pictures 15 HiRom |
 | Humans, The (Europe) | ok | boots | 256x224 colours 64 lively 40/60 pictures 18 LoRom |
-| Hungry Dinosaurs (Europe) | ok | boots | 256x224 colours 64 lively 50/60 pictures 40 HiRom |
+| Hungry Dinosaurs (Europe) | ok | boots | 256x224 colours 64 lively 49/60 pictures 39 HiRom |
 | Hunt for Red October, The (USA) | ok | boots | 256x239 colours 48 lively 46/60 pictures 41 LoRom |
 | Hurricanes (USA) | ok | boots | 256x224 colours 37 lively 54/60 pictures 10 LoRom |
 | Hyper Iria (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 42/60 pictures 39 HiRom |
@@ -787,7 +778,7 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Igo Club (Japan) (Rev 2) | ok | boots | 256x224 colours 28 lively 57/60 pictures 22 LoRom |
 | Ihatovo Monogatari (Japan) | ok | boots | 256x224 colours 53 lively 44/60 pictures 45 LoRom |
 | Illusion of Gaia (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 40/60 pictures 22 HiRom |
-| Illvanian no Shiro (Japan) | ok | boots | 256x224 colours 56 lively 49/60 pictures 44 LoRom |
+| Illvanian no Shiro (Japan) | ok | boots | 256x224 colours 56 lively 49/60 pictures 45 LoRom |
 | Imperium (USA) | ok | boots | 256x224 colours 54 lively 37/60 pictures 29 LoRom |
 | Inazuma Serve da! Super Beach Volley (Japan) (En) | ok | boots | 256x224 colours 64 lively 58/60 pictures 48 LoRom |
 | Incantation (USA) | ok | boots | 256x224 colours 64 lively 47/60 pictures 12 LoRom |
@@ -796,20 +787,20 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Indiana Jones' Greatest Adventures (USA) | ok | boots | 256x224 colours 64 lively 37/60 pictures 26 LoRom |
 | Inindo - Way of the Ninja (USA) | ok | boots | 256x239 colours 6 lively 45/60 pictures 26 LoRom |
 | Inspector Gadget (USA) | ok | boots | 256x224 colours 64 lively 38/60 pictures 38 HiRom |
-| International Superstar Soccer (USA) | ok | boots | 256x224 colours 64 lively 48/60 pictures 46 LoRom |
+| International Superstar Soccer (USA) | ok | boots | 256x224 colours 64 lively 48/60 pictures 45 LoRom |
 | International Superstar Soccer Deluxe (USA) | ok | boots | 256x224 colours 64 lively 47/60 pictures 44 LoRom |
 | International Tennis Tour (USA) | ok | boots | 256x224 colours 64 lively 36/60 pictures 30 LoRom |
 | Ippatsu Gyakuten (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 48/60 pictures 46 LoRom |
 | Irem Skins Game, The (USA) | ok | boots | 256x224 colours 64 lively 53/60 pictures 26 LoRom |
-| Iron Commando (World) (QUByte Classics) | ok | boots | 256x224 colours 36 lively 50/60 pictures 28 LoRom |
+| Iron Commando (World) (QUByte Classics) | ok | boots | 256x224 colours 35 lively 50/60 pictures 28 LoRom |
 | Isozuri - Ritou Hen (Japan) | ok | boots | 256x224 colours 8 lively 54/60 pictures 21 HiRom |
-| Itadaki Street 2 - Neon Sign wa Barairo ni (Japan) | ok | boots | 256x224 colours 29 lively 38/60 pictures 28 LoRom |
-| Itchy & Scratchy Game, The (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 33/60 pictures 27 LoRom |
+| Itadaki Street 2 - Neon Sign wa Barairo ni (Japan) | ok | boots | 256x224 colours 29 lively 38/60 pictures 27 LoRom |
+| Itchy & Scratchy Game, The (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 32/60 pictures 26 LoRom |
 | Itoi Shigesato no Bass Tsuri No. 1 (Japan) | ok | boots | 256x224 colours 64 lively 46/60 pictures 41 LoRom |
 | Itou Hatasu Rokudan no Shougi Doujou (Japan) (Rev 1) | ok | boots | 256x224 colours 34 lively 47/60 pictures 45 LoRom |
-| Izzy's Quest for the Olympic Rings (USA) | ok | boots | 256x224 colours 64 lively 49/60 pictures 39 LoRom |
+| Izzy's Quest for the Olympic Rings (USA) | ok | boots | 256x224 colours 64 lively 49/60 pictures 40 LoRom |
 | J.League '96 Dream Stadium (Japan) | ok | boots | 256x224 colours 50 lively 30/60 pictures 28 LoRom |
-| J.League Excite Stage '95 (Japan) | ok | boots | 256x224 colours 54 lively 47/60 pictures 38 LoRom |
+| J.League Excite Stage '95 (Japan) | ok | boots | 256x224 colours 60 lively 47/60 pictures 38 LoRom |
 | J.League Excite Stage '96 (Japan) (Rev 1) | ok | boots | 256x224 colours 64 lively 43/60 pictures 35 LoRom |
 | J.League Soccer - Prime Goal (Japan) (Rev 1) | flagged | boots (blank at the end) | 256x224 colours 1 lively 40/60 pictures 39 LoRom |
 | J.League Soccer - Prime Goal 2 (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 40/60 pictures 38 LoRom |
@@ -825,15 +816,15 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Jeopardy! (USA) | ok | boots | 256x224 colours 13 lively 48/60 pictures 24 LoRom |
 | Jeopardy! - Deluxe Edition (USA) | ok | boots | 256x224 colours 9 lively 46/60 pictures 24 LoRom |
 | Jeopardy! - Sports Edition (USA) | ok | boots | 256x224 colours 9 lively 46/60 pictures 24 LoRom |
-| Jetsons, The - Invasion of the Planet Pirates (USA) | ok | boots | 256x224 colours 52 lively 39/60 pictures 31 LoRom |
-| Jikkyou Oshaberi Parodius (Japan) | ok | boots | 256x224 colours 56 lively 39/60 pictures 37 LoRom |
-| Jikkyou Power Pro Wrestling '96 - Max Voltage (Japan) | ok | boots | 256x224 colours 64 lively 43/60 pictures 42 LoRom |
-| Jikkyou Powerful Pro Yakyuu '94 (Japan) | ok | boots | 256x224 colours 64 lively 45/60 pictures 44 LoRom |
-| Jikkyou Powerful Pro Yakyuu '96 - Kaimaku Ban (Japan) (Rev 1) | flagged | boots (blank at the end) | 256x224 colours 1 lively 39/60 pictures 34 LoRom |
-| Jikkyou Powerful Pro Yakyuu - Basic Ban '98 (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 39/60 pictures 34 LoRom |
+| Jetsons, The - Invasion of the Planet Pirates (USA) | ok | boots | 256x224 colours 52 lively 40/60 pictures 35 LoRom |
+| Jikkyou Oshaberi Parodius (Japan) | ok | boots | 256x224 colours 56 lively 38/60 pictures 36 LoRom |
+| Jikkyou Power Pro Wrestling '96 - Max Voltage (Japan) | ok | boots | 256x224 colours 64 lively 42/60 pictures 41 LoRom |
+| Jikkyou Powerful Pro Yakyuu '94 (Japan) | ok | boots | 256x224 colours 64 lively 45/60 pictures 43 LoRom |
+| Jikkyou Powerful Pro Yakyuu '96 - Kaimaku Ban (Japan) (Rev 1) | flagged | boots (blank at the end) | 256x224 colours 1 lively 40/60 pictures 34 LoRom |
+| Jikkyou Powerful Pro Yakyuu - Basic Ban '98 (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 40/60 pictures 34 LoRom |
 | Jikkyou Powerful Pro Yakyuu 2 (Japan) (Rev 2) | flagged | boots (blank at the end) | 256x224 colours 1 lively 45/60 pictures 43 LoRom |
-| Jikkyou Powerful Pro Yakyuu 3 (Japan) (Rev 1) | flagged | boots (blank at the end) | 256x224 colours 1 lively 39/60 pictures 34 LoRom |
-| Jikkyou Powerful Pro Yakyuu 3 - '97 Haru (Japan) (Rev 1) | flagged | boots (blank at the end) | 256x224 colours 1 lively 39/60 pictures 34 LoRom |
+| Jikkyou Powerful Pro Yakyuu 3 (Japan) (Rev 1) | flagged | boots (blank at the end) | 256x224 colours 1 lively 40/60 pictures 34 LoRom |
+| Jikkyou Powerful Pro Yakyuu 3 - '97 Haru (Japan) (Rev 1) | flagged | boots (blank at the end) | 256x224 colours 1 lively 40/60 pictures 34 LoRom |
 | Jim Lee's WildC.A.T.S - Covert-Action-Teams (USA) | ok | boots | 256x224 colours 64 lively 47/60 pictures 34 LoRom |
 | Jim Power - The Lost Dimension in 3D (USA) | ok | boots | 256x224 colours 64 lively 49/60 pictures 27 LoRom |
 | Jimmy Connors Pro Tennis Tour (USA) | ok | boots | 256x224 colours 26 lively 43/60 pictures 37 LoRom |
@@ -845,25 +836,25 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Jissen! Mahjong Shinan (Japan) | ok | boots | 256x224 colours 50 lively 47/60 pictures 21 LoRom |
 | Jissen! Pachi-Slot Hisshouhou! (Japan) | ok | boots | 256x224 colours 36 lively 51/60 pictures 37 LoRom |
 | Jissen! Pachi-Slot Hisshouhou! 2 (Japan) (Rev 1) | ok | boots | 256x224 colours 64 lively 47/60 pictures 40 LoRom |
-| Jissen! Pachi-Slot Hisshouhou! Classic (Japan) | ok | boots | 256x224 colours 26 lively 49/60 pictures 35 LoRom |
+| Jissen! Pachi-Slot Hisshouhou! Classic (Japan) | ok | boots | 256x224 colours 26 lively 48/60 pictures 35 LoRom |
 | Jissen! Pachi-Slot Hisshouhou! Yamasa Densetsu (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 36/60 pictures 46 LoRom |
 | Joe & Mac (USA) | ok | boots | 256x224 colours 64 lively 56/60 pictures 14 LoRom |
 | Joe & Mac 2 - Lost in the Tropics (USA) | ok | boots | 256x224 colours 64 lively 49/60 pictures 29 LoRom |
 | John Madden Football '93 (USA) (Rev 1) | ok | boots | 256x224 colours 31 lively 44/60 pictures 39 LoRom |
 | John Madden Football (USA) | ok | boots | 256x224 colours 15 lively 48/60 pictures 30 LoRom |
-| JoJo no Kimyou na Bouken (Japan) | ok | boots | 256x224 colours 52 lively 50/60 pictures 22 LoRom |
-| Joushou Mahjong Tenpai (Japan) | ok | boots | 256x224 colours 30 lively 50/60 pictures 40 HiRom |
+| JoJo no Kimyou na Bouken (Japan) | ok | boots | 256x224 colours 52 lively 50/60 pictures 23 LoRom |
+| Joushou Mahjong Tenpai (Japan) | ok | boots | 256x224 colours 31 lively 50/60 pictures 40 HiRom |
 | JRA PAT (Japan) (TJCJ) | ok | boots | 256x224 colours 17 lively 54/60 pictures 17 LoRom |
 | JRA PAT - Wide Taiouban (Japan) (TJEJ) | ok | boots | 256x224 colours 17 lively 55/60 pictures 18 LoRom |
 | Judge Dredd (USA) | ok | boots | 256x224 colours 64 lively 34/60 pictures 24 LoRom |
 | Jumpin' Derby (Japan) | ok | boots | 256x224 colours 59 lively 56/60 pictures 46 LoRom |
-| Jungle Book, The (USA) | ok | boots | 256x224 colours 58 lively 30/60 pictures 24 LoRom |
+| Jungle Book, The (USA) | ok | boots | 256x224 colours 55 lively 30/60 pictures 24 LoRom |
 | Jungle no Ouja Tar-chan - Sekaimanyuu Daikakutou no Maki (Japan) | ok | boots | 256x224 colours 43 lively 37/60 pictures 13 LoRom |
-| Jungle Strike (USA) | ok | boots | 256x224 colours 64 lively 50/60 pictures 39 LoRom |
-| Jungle Wars 2 - Kodai Mahou Atimos no Nazo (Japan) | ok | boots | 256x224 colours 7 lively 56/60 pictures 28 LoRom |
+| Jungle Strike (USA) | ok | boots | 256x224 colours 64 lively 50/60 pictures 41 LoRom |
+| Jungle Wars 2 - Kodai Mahou Atimos no Nazo (Japan) | ok | boots | 256x224 colours 7 lively 56/60 pictures 26 LoRom |
 | Jurassic Park (USA) (Rev 1) | ok | boots | 512x224 colours 57 lively 58/60 pictures 45 LoRom |
-| Jurassic Park Part 2 - The Chaos Continues (USA) (En,Fr,De,It) | ok | boots | 256x224 colours 64 lively 36/60 pictures 25 LoRom |
-| Justice League Task Force (USA) | ok | boots | 256x224 colours 8 lively 29/60 pictures 19 LoRom |
+| Jurassic Park Part 2 - The Chaos Continues (USA) (En,Fr,De,It) | ok | boots | 256x224 colours 64 lively 37/60 pictures 24 LoRom |
+| Justice League Task Force (USA) | ok | boots | 256x224 colours 8 lively 29/60 pictures 18 LoRom |
 | Jutei Senki (Japan) | ok | boots | 256x224 colours 33 lively 48/60 pictures 22 HiRom |
 | JWP Joshi Pro Wres - Pure Wrestle Queens (Japan) | ok | boots | 256x239 colours 64 lively 35/60 pictures 35 HiRom |
 | Ka-blooey (USA) | ok | boots | 256x224 colours 15 lively 58/60 pictures 40 LoRom |
@@ -871,7 +862,7 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Kabuki Rocks (Japan) | ok | boots | 256x224 colours 34 lively 41/60 pictures 42 LoRom |
 | Kachiuma Yosou Soft - Baken Renkinjutsu (Japan) | ok | boots | 256x224 colours 36 lively 55/60 pictures 49 LoRom |
 | Kachou Shima Kousaku (Japan) | ok | boots | 256x224 colours 14 lively 6/60 pictures 37 LoRom |
-| Kaite Tsukutte Asoberu Dezaemon (Japan) | ok | boots | 256x224 colours 25 lively 34/60 pictures 25 LoRom |
+| Kaite Tsukutte Asoberu Dezaemon (Japan) | ok | boots | 256x224 colours 25 lively 35/60 pictures 23 LoRom |
 | Kaizou Choujin Shubibinman Zero (Japan) | ok | boots | 256x224 colours 64 lively 50/60 pictures 40 LoRom |
 | Kakinoki Shougi (Japan) | ok | boots | 256x224 colours 20 lively 43/60 pictures 26 LoRom |
 | Kamaitachi no Yoru (Japan) | ok | boots | 256x224 colours 39 lively 46/60 pictures 29 LoRom |
@@ -880,15 +871,15 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Kashiwagi Shigetaka no Top Water Bassing (Japan) | ok | boots | 256x224 colours 64 lively 52/60 pictures 37 LoRom |
 | Kat's Run - Zen-Nihon K-Car Senshuken (Japan) | ok | boots | 256x224 colours 63 lively 29/60 pictures 27 LoRom |
 | Katou Hifumi Kudan - Shougi Club (Japan) | ok | boots | 256x224 colours 22 lively 46/60 pictures 22 HiRom |
-| Kawa no Nushi Tsuri 2 (Japan) | ok | boots | 256x224 colours 24 lively 54/60 pictures 33 LoRom |
+| Kawa no Nushi Tsuri 2 (Japan) | ok | boots | 256x224 colours 24 lively 54/60 pictures 32 LoRom |
 | Kawasaki Caribbean Challenge (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 49/60 pictures 17 LoRom |
 | Kawasaki Superbike Challenge (USA) | ok | boots | 256x224 colours 64 lively 34/60 pictures 37 LoRom |
-| Keeper (Japan) | ok | boots | 256x224 colours 64 lively 37/60 pictures 32 LoRom |
-| Keiba Eight Special (Japan) (Rev 1) | ok | boots | 256x224 colours 10 lively 40/60 pictures 18 LoRom |
+| Keeper (Japan) | ok | boots | 256x224 colours 58 lively 36/60 pictures 32 LoRom |
+| Keiba Eight Special (Japan) (Rev 1) | ok | boots | 256x224 colours 10 lively 40/60 pictures 21 LoRom |
 | Keiba Eight Special 2 (Japan) | ok | boots | 256x224 colours 35 lively 34/60 pictures 24 LoRom |
 | Ken Griffey Jr. Presents Major League Baseball (USA) (Rev 1) | ok | boots | 256x224 colours 44 lively 43/60 pictures 26 LoRom |
 | Ken Griffey Jr.'s Winning Run (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 48/60 pictures 42 HiRom |
-| Kendo Rage (USA) | ok | boots | 256x224 colours 64 lively 49/60 pictures 32 LoRom |
+| Kendo Rage (USA) | ok | boots | 256x224 colours 64 lively 49/60 pictures 36 LoRom |
 | Kenyuu Densetsu Yaiba (Japan) | ok | boots | 256x224 colours 46 lively 54/60 pictures 41 LoRom |
 | Kero Kero Keroppi no Bouken Nikki - Nemureru Mori no Keroleen (Japan) | ok | boots | 256x224 colours 57 lively 57/60 pictures 14 LoRom |
 | Kessen! Dokapon Oukoku IV - Densetsu no Yuusha-tachi (Japan) | ok | boots | 256x224 colours 41 lively 51/60 pictures 41 LoRom |
@@ -896,14 +887,14 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Kick Off (Europe) | ok | boots | 256x224 colours 57 lively 55/60 pictures 4 LoRom |
 | Kick Off 3 - European Challenge (Europe) (En,Fr,De,Es,It) | flagged | boots (blank at the end) | 256x224 colours 1 lively 48/60 pictures 37 LoRom |
 | Kid Klown in Crazy Chase (USA) | ok | boots | 256x224 colours 64 lively 38/60 pictures 36 LoRom |
-| Kidou Butouden G Gundam (Japan) | ok | boots | 256x224 colours 64 lively 44/60 pictures 38 HiRom |
+| Kidou Butouden G Gundam (Japan) | ok | boots | 256x224 colours 64 lively 43/60 pictures 37 HiRom |
 | Kidou Keisatsu Patlabor (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 48/60 pictures 34 LoRom |
-| Kidou Senshi Gundam - Cross Dimension 0079 (Japan) | ok | boots | 256x224 colours 38 lively 16/60 pictures 20 LoRom |
+| Kidou Senshi Gundam - Cross Dimension 0079 (Japan) | ok | boots | 256x224 colours 38 lively 16/60 pictures 18 LoRom |
 | Kidou Senshi Gundam F91 - Formula Senki 0122 (Japan) | ok | boots | 256x224 colours 16 lively 49/60 pictures 52 LoRom |
 | Kidou Senshi V Gundam (Japan) | ok | boots | 256x224 colours 64 lively 38/60 pictures 44 LoRom |
 | Kidou Senshi Z Gundam - Away to the Newtype (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 35/60 pictures 23 LoRom |
 | Kijin Kourinden Oni (Japan) | ok | boots | 256x224 colours 41 lively 56/60 pictures 44 HiRom |
-| Kikou Keisatsu Metal Jack (Japan) | ok | boots | 256x224 colours 50 lively 49/60 pictures 24 LoRom |
+| Kikou Keisatsu Metal Jack (Japan) | ok | boots | 256x224 colours 50 lively 49/60 pictures 23 LoRom |
 | Kikuni Masahiko no Jantoushi Doraou (Japan) | ok | boots | 256x224 colours 32 lively 50/60 pictures 41 LoRom |
 | Kikuni Masahiko no Jantoushi Doraou 2 (Japan) | ok | boots | 256x224 colours 5 lively 41/60 pictures 33 LoRom |
 | Killer Instinct (USA) (Rev 1) | ok | boots | 256x224 colours 64 lively 46/60 pictures 33 HiRom |
@@ -923,22 +914,22 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Kirby's Dream Land 3 (USA) | ok | boots | 256x224 colours 64 lively 43/60 pictures 41 LoRom |
 | Kishin Douji Zenki - Battle Raiden (Japan) | ok | boots | 256x224 colours 64 lively 45/60 pictures 33 HiRom |
 | Kishin Douji Zenki - Denei Raibu (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 31/60 pictures 29 HiRom |
-| Kishin Douji Zenki - Tenchi Meidou (Japan) | fails | black screen | 256x224 colours 1 lively 0/60 pictures 1 HiRom; known issue: Games that stay on a black screen |
+| Kishin Douji Zenki - Tenchi Meidou (Japan) | ok | boots | 256x224 colours 64 lively 43/60 pictures 44 HiRom; known issue: Port clear inside an SPC700 cycle |
 | Kiteretsu Daihyakka - Choujikuu Sugoroku (Japan) | ok | boots | 256x224 colours 55 lively 38/60 pictures 30 LoRom |
 | Knights of the Round (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 39/60 pictures 24 LoRom |
-| Konpeki no Kantai (Japan) | ok | boots | 256x224 colours 16 lively 43/60 pictures 35 LoRom |
+| Konpeki no Kantai (Japan) | ok | boots | 256x224 colours 16 lively 43/60 pictures 36 LoRom |
 | Kouryaku Casino Bar (Japan) | ok | boots | 256x224 colours 28 lively 42/60 pictures 34 LoRom |
 | Kouryuu Densetsu Villgust - Kieta Shoujo (Japan) (Rev 1) | ok | boots | 256x224 colours 15 lively 51/60 pictures 35 LoRom |
 | Kouryuu no Mimi (Japan) | ok | boots | 256x224 colours 64 lively 24/60 pictures 23 LoRom |
-| Koushien 2 (Japan) | ok | boots | 256x224 colours 55 lively 59/60 pictures 44 LoRom |
+| Koushien 2 (Japan) | ok | boots | 256x224 colours 56 lively 59/60 pictures 44 LoRom |
 | Koushien 3 (Japan) | ok | boots | 256x224 colours 19 lively 34/60 pictures 39 LoRom |
 | Koushien 4 (Japan) | ok | boots | 256x224 colours 14 lively 42/60 pictures 22 LoRom |
-| Kousoku Shikou Shougi Ou (Japan) | ok | boots | 256x224 colours 46 lively 53/60 pictures 32 HiRom |
+| Kousoku Shikou Shougi Ou (Japan) | ok | boots | 256x224 colours 46 lively 53/60 pictures 33 HiRom |
 | Koutetsu no Kishi (Japan) | ok | boots | 256x224 colours 43 lively 43/60 pictures 10 LoRom |
 | Koutetsu no Kishi 2 - Sabaku no Rommel Gundan (Japan) | ok | boots | 256x224 colours 22 lively 49/60 pictures 19 LoRom |
 | Koutetsu no Kishi 3 - Gekitotsu Europe Sensen (Japan) (Rev 1) | ok | boots | 256x224 colours 25 lively 48/60 pictures 15 LoRom |
 | Krusty's Super Fun House (USA) (Rev 1) | ok | boots | 256x224 colours 53 lively 41/60 pictures 31 LoRom |
-| Kunio no Oden (Japan) | ok | boots | 256x224 colours 38 lively 58/60 pictures 41 LoRom |
+| Kunio no Oden (Japan) | ok | boots | 256x224 colours 37 lively 58/60 pictures 41 LoRom |
 | Kunio-kun no Dodge Ball Da yo Zenin Shuugou! (Japan) | ok | boots | 256x224 colours 25 lively 53/60 pictures 12 LoRom |
 | Kuusou Kagaku Sekai Gulliver Boy (Japan) | ok | boots | 256x224 colours 34 lively 35/60 pictures 33 LoRom |
 | Kyle Petty's No Fear Racing (USA) | ok | boots | 256x224 colours 62 lively 54/60 pictures 37 HiRom |
@@ -950,38 +941,38 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Langrisser, Der (Japan) (Rev 1) | ok | boots | 256x224 colours 61 lively 41/60 pictures 24 LoRom |
 | Laplace no Ma (Japan) | flagged | boots (blank at the end) | 256x224 colours 2 lively 53/60 pictures 21 LoRom |
 | Last Action Hero (USA) | ok | boots | 256x224 colours 53 lively 42/60 pictures 26 LoRom |
-| Last Battle, The (Japan) | ok | boots | 256x224 colours 64 lively 46/60 pictures 35 LoRom |
+| Last Battle, The (Japan) | ok | boots | 256x224 colours 64 lively 47/60 pictures 35 LoRom |
 | Last Bible III (Japan) | ok | boots | 256x224 colours 19 lively 26/60 pictures 28 HiRom |
-| Lawnmower Man, The (USA) | ok | boots | 256x224 colours 43 lively 34/60 pictures 18 LoRom |
+| Lawnmower Man, The (USA) | ok | boots | 256x224 colours 42 lively 34/60 pictures 18 LoRom |
 | Leading Company (Japan) | ok | boots | 256x224 colours 29 lively 34/60 pictures 43 LoRom |
 | Leading Jockey (Japan) | ok | boots | 256x224 colours 17 lively 44/60 pictures 19 HiRom |
 | Leading Jockey 2 (Japan) | ok | boots | 256x224 colours 27 lively 42/60 pictures 19 HiRom |
-| Legend (USA) | ok | boots | 256x224 colours 49 lively 43/60 pictures 42 LoRom |
+| Legend (USA) | ok | boots | 256x224 colours 49 lively 46/60 pictures 44 LoRom |
 | Legend of the Mystical Ninja, The (USA) | ok | boots | 256x224 colours 64 lively 45/60 pictures 38 LoRom |
 | Legend of Zelda, The - A Link to the Past (USA) | ok | boots | 256x224 colours 47 lively 47/60 pictures 40 LoRom |
 | Lemmings (USA) (Rev 1) | ok | boots | 256x224 colours 40 lively 49/60 pictures 26 LoRom |
 | Lemmings 2 - The Tribes (USA) | ok | boots | 256x224 colours 64 lively 49/60 pictures 5 LoRom |
 | Lennus II - Fuuin no Shito (Japan) | ok | boots | 256x224 colours 64 lively 43/60 pictures 11 HiRom |
 | Lester the Unlikely (USA) | ok | boots | 256x224 colours 64 lively 32/60 pictures 30 HiRom |
-| Lethal Enforcers (USA) | ok | boots | 256x224 colours 22 lively 49/60 pictures 15 LoRom |
+| Lethal Enforcers (USA) | ok | boots | 256x224 colours 22 lively 48/60 pictures 14 LoRom |
 | Lethal Weapon (USA) | ok | boots | 256x224 colours 60 lively 22/60 pictures 24 LoRom |
 | Libble Rabble (Japan) | ok | boots | 256x224 colours 9 lively 56/60 pictures 32 HiRom |
 | Liberty or Death (USA) | ok | boots | 256x224 colours 31 lively 44/60 pictures 29 HiRom |
 | Light Fantasy (Japan) | flagged | boots (blank at the end) | 256x239 colours 1 lively 37/60 pictures 31 LoRom |
 | Light Fantasy II (Japan) | ok | boots | 256x239 colours 7 lively 41/60 pictures 43 LoRom |
-| Lion King, The (USA) | ok | boots | 256x224 colours 32 lively 51/60 pictures 24 HiRom |
+| Lion King, The (USA) | ok | boots | 256x224 colours 32 lively 51/60 pictures 23 HiRom |
 | Little Magic (Japan) | ok | boots | 256x224 colours 53 lively 51/60 pictures 28 LoRom |
 | Little Master - Nijiiro no Maseki (Japan) | ok | boots | 256x239 colours 56 lively 45/60 pictures 25 LoRom |
 | Live A Live (Japan) | ok | boots | 256x224 colours 39 lively 27/60 pictures 16 HiRom |
 | Lock On (USA) | ok | boots | 256x224 colours 64 lively 44/60 pictures 40 HiRom |
 | Lode Runner Twin - Justy to Liberty no Daibouken (Japan) | ok | boots | 256x224 colours 36 lively 49/60 pictures 55 LoRom |
 | Lodoss-tou Senki (Japan) | ok | boots | 256x224 colours 64 lively 47/60 pictures 34 LoRom |
-| Logos Panic Goaisatsu (Japan) | ok | boots | 256x224 colours 59 lively 53/60 pictures 38 LoRom |
+| Logos Panic Goaisatsu (Japan) | ok | boots | 256x224 colours 59 lively 53/60 pictures 39 LoRom |
 | Looney Tunes B-Ball (USA) | ok | boots | 256x224 colours 64 lively 55/60 pictures 41 LoRom |
 | Lord Monarch (Japan) (Rev 1) (NP) | ok | boots | 256x224 colours 61 lively 51/60 pictures 52 HiRom |
 | Lord of Darkness (USA) | ok | boots | 256x239 colours 28 lively 44/60 pictures 29 LoRom |
 | Lost Vikings 2 (USA) | ok | boots | 256x224 colours 64 lively 30/60 pictures 30 LoRom; known issue: Timing margins |
-| Lost Vikings, The (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 27/60 pictures 19 LoRom; known issue: Timing margins |
+| Lost Vikings, The (USA) | ok | boots | 256x224 colours 56 lively 29/60 pictures 16 LoRom; known issue: Timing margins |
 | Love Quest (Japan) | ok | boots | 256x224 colours 18 lively 51/60 pictures 13 LoRom |
 | Lucky Luke (Europe) (En,Fr,De,Es) | ok | boots | 256x224 colours 64 lively 39/60 pictures 29 LoRom |
 | Lufia & the Fortress of Doom (USA) | ok | boots | 256x224 colours 40 lively 42/60 pictures 41 LoRom |
@@ -992,20 +983,20 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Madden NFL 96 (USA) | ok | boots | 256x224 colours 64 lively 54/60 pictures 31 HiRom |
 | Madden NFL 97 (USA) | ok | boots | 256x224 colours 64 lively 45/60 pictures 36 HiRom |
 | Madden NFL 98 (USA) | ok | boots | 256x224 colours 64 lively 51/60 pictures 43 HiRom |
-| Madou Monogatari - Hanamaru Daiyouchienji (Japan) | ok | boots | 256x224 colours 7 lively 52/60 pictures 49 LoRom |
+| Madou Monogatari - Hanamaru Daiyouchienji (Japan) | ok | boots | 256x224 colours 7 lively 51/60 pictures 49 LoRom |
 | Maerchen Adventure Cotton 100% (Japan) | ok | boots | 256x224 colours 64 lively 48/60 pictures 35 LoRom |
 | Magic Boy (USA) | ok | boots | 256x224 colours 64 lively 57/60 pictures 44 LoRom |
 | Magic Knight Rayearth (Japan) | ok | boots | 256x224 colours 35 lively 51/60 pictures 30 HiRom |
 | Magic Sword (USA) | ok | boots | 256x224 colours 64 lively 44/60 pictures 34 LoRom |
 | Magical Drop (Japan) | ok | boots | 256x224 colours 64 lively 55/60 pictures 41 LoRom |
-| Magical Drop II (USA, Europe) (Switch Online) | ok | boots | 256x224 colours 64 lively 36/60 pictures 27 HiRom |
-| Magical Pop'n (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 17/60 pictures 13 LoRom |
+| Magical Drop II (USA, Europe) (Switch Online) | ok | boots | 256x224 colours 64 lively 35/60 pictures 27 HiRom |
+| Magical Pop'n (Japan) | ok | boots | 256x224 colours 37 lively 21/60 pictures 16 LoRom |
 | Magical Quest Starring Mickey Mouse, The (USA) (Rev 1) | flagged | boots (blank at the end) | 256x224 colours 1 lively 37/60 pictures 36 LoRom |
 | Magical Taruruuto-kun - Magic Adventure (Japan) | ok | boots | 256x224 colours 52 lively 43/60 pictures 27 LoRom |
 | Magna Braban - Henreki no Yuusha (Japan) | ok | boots | 256x224 colours 28 lively 49/60 pictures 39 LoRom |
 | Mahjong Club (Japan) | ok | boots | 256x224 colours 23 lively 43/60 pictures 28 LoRom |
-| Mahjong Gokuu Tenjiku (Japan) | ok | boots | 256x224 colours 16 lively 51/60 pictures 34 LoRom |
-| Mahjong Hanjouki (Japan) | ok | boots | 256x224 colours 20 lively 41/60 pictures 25 LoRom |
+| Mahjong Gokuu Tenjiku (Japan) | ok | boots | 256x224 colours 21 lively 51/60 pictures 34 LoRom |
+| Mahjong Hanjouki (Japan) | ok | boots | 256x224 colours 19 lively 41/60 pictures 24 LoRom |
 | Mahjong Hishouden - Shin Naki no Ryuu (Japan) | ok | boots | 256x224 colours 59 lively 42/60 pictures 20 LoRom |
 | Mahjong Sengoku Monogatari (Japan) | ok | boots | 256x224 colours 48 lively 56/60 pictures 34 LoRom |
 | Mahjong Taikai II (Japan) (Rev 1) | ok | boots | 256x224 colours 64 lively 52/60 pictures 35 LoRom |
@@ -1013,71 +1004,71 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Mahou Poi Poi Poitto! (Japan) | ok | boots | 256x224 colours 45 lively 51/60 pictures 34 LoRom |
 | Mahoujin Guruguru (Japan) | ok | boots | 256x224 colours 17 lively 20/60 pictures 24 HiRom |
 | Mahoujin Guruguru 2 (Japan) | ok | boots | 256x224 colours 16 lively 39/60 pictures 36 HiRom |
-| Majin Tensei (Japan) (Rev 2) | ok | boots | 256x224 colours 26 lively 47/60 pictures 33 LoRom |
+| Majin Tensei (Japan) (Rev 2) | ok | boots | 256x224 colours 26 lively 47/60 pictures 32 LoRom |
 | Majin Tensei II - Spiral Nemesis (Japan) | ok | boots | 256x224 colours 25 lively 34/60 pictures 22 HiRom |
 | Majuu Ou (Japan) | ok | boots | 256x224 colours 52 lively 40/60 pictures 20 LoRom |
 | Maka Maka (Japan) | ok | boots | 256x224 colours 11 lively 47/60 pictures 19 LoRom |
 | Makeruna! Makendou 2 - Kimero! Youkai Souridaijin (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 29/60 pictures 18 LoRom |
 | Manchester United Championship Soccer (Europe) | ok | boots | 256x224 colours 22 lively 52/60 pictures 9 LoRom |
 | Mario Is Missing! (USA) | ok | boots | 256x224 colours 55 lively 44/60 pictures 22 LoRom |
-| Mario no Super Picross (Japan) | ok | boots | 512x224 colours 64 lively 33/60 pictures 29 HiRom |
-| Mario Paint (Japan, USA) (En) | ok | boots | 256x224 colours 14 lively 56/60 pictures 45 LoRom |
+| Mario no Super Picross (Japan) | ok | boots | 512x224 colours 64 lively 33/60 pictures 28 HiRom |
+| Mario Paint (Japan, USA) (En) | flagged | layer-missing | 256x224 colours 14 lively 56/60 pictures 45 LoRom layer-missing: BG1; layer-missing: BG2 |
 | Mario to Wario (Japan) (En) | ok | boots | 256x224 colours 64 lively 47/60 pictures 14 LoRom |
 | Mario's Early Years - Fun with Letters (USA) | ok | boots | 256x224 colours 64 lively 50/60 pictures 47 HiRom |
 | Mario's Early Years - Fun with Numbers (USA) | ok | boots | 256x224 colours 64 lively 50/60 pictures 47 HiRom |
 | Mario's Early Years - Preschool Fun (USA) | ok | boots | 256x224 colours 64 lively 50/60 pictures 47 HiRom |
 | Mario's Time Machine (USA) | ok | boots | 256x224 colours 64 lively 43/60 pictures 20 LoRom |
 | Mark Davis' The Fishing Master (USA) | ok | boots | 256x224 colours 54 lively 47/60 pictures 43 HiRom |
-| Marko's Magic Football (Europe) (En,Fr,De,Es) | flagged | boots (blank at the end) | 256x224 colours 1 lively 23/60 pictures 14 LoRom; known issue: Marko's Magic Football crashes |
+| Marko's Magic Football (Europe) (En,Fr,De,Es) | ok | boots | 256x224 colours 21 lively 42/60 pictures 31 LoRom |
 | Marmalade Boy (Japan) | ok | boots | 256x224 colours 53 lively 51/60 pictures 33 LoRom |
-| Marvel Super Heroes in War of the Gems (USA) | ok | boots | 256x224 colours 12 lively 45/60 pictures 28 HiRom |
+| Marvel Super Heroes in War of the Gems (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 44/60 pictures 25 HiRom |
 | Marvelous - Mouhitotsu no Takara-jima (Japan) | ok | boots | 512x224 colours 36 lively 47/60 pictures 38 LoRom |
-| Mary Shelley's Frankenstein (USA) | ok | boots | 256x224 colours 20 lively 32/60 pictures 18 LoRom |
+| Mary Shelley's Frankenstein (USA) | ok | boots | 256x224 colours 20 lively 31/60 pictures 15 LoRom |
 | Mask, The (USA) | ok | boots | 256x224 colours 64 lively 38/60 pictures 30 LoRom |
 | Masters - Harukanaru Augusta 2 (Japan) | ok | boots | 256x224 colours 13 lively 57/60 pictures 11 LoRom |
 | Masters New - Harukanaru Augusta 3 (Japan) (Rev 1) | ok | boots | 256x224 colours 64 lively 55/60 pictures 18 LoRom |
 | Maten Densetsu - Senritsu no Ooparts (Japan) | ok | boots | 256x224 colours 37 lively 51/60 pictures 27 HiRom |
 | Math Blaster - Episode 1 (USA) | ok | boots | 256x224 colours 60 lively 46/60 pictures 30 LoRom |
-| Matsukata Hiroki no Super Trolling (Japan) | ok | boots | 256x224 colours 52 lively 40/60 pictures 12 LoRom |
+| Matsukata Hiroki no Super Trolling (Japan) | ok | boots | 256x224 colours 52 lively 40/60 pictures 11 LoRom |
 | Matsumura Kunihiro Den - Saikyou no Rekishi o Nurikaero! (Japan) | ok | boots | 256x224 colours 64 lively 48/60 pictures 31 HiRom |
 | Maui Mallard in Cold Shadow (USA) | ok | boots | 256x224 colours 4 lively 48/60 pictures 34 LoRom |
-| Mazinger Z (Japan) | ok | boots | 256x224 colours 42 lively 42/60 pictures 35 LoRom |
+| Mazinger Z (Japan) | ok | boots | 256x224 colours 42 lively 41/60 pictures 34 LoRom |
 | Mecarobot Golf (USA) | ok | boots | 256x239 colours 28 lively 30/60 pictures 31 LoRom |
 | MechWarrior (USA) | ok | boots | 256x224 colours 64 lively 53/60 pictures 26 LoRom |
 | MechWarrior 3050 (USA) | ok | boots | 256x224 colours 41 lively 37/60 pictures 25 HiRom |
 | Mega Man 7 (USA) | ok | boots | 256x224 colours 64 lively 41/60 pictures 44 HiRom |
-| Mega Man Soccer (USA) | ok | boots | 256x224 colours 39 lively 39/60 pictures 24 LoRom |
+| Mega Man Soccer (USA) | ok | boots | 256x224 colours 27 lively 39/60 pictures 25 LoRom |
 | Mega Man X (USA) (Rev 1) | ok | boots | 256x224 colours 59 lively 46/60 pictures 22 LoRom |
 | Mega Man X2 (USA) | ok | boots | 256x224 colours 64 lively 47/60 pictures 38 LoRom |
-| Mega Man X3 (USA) | ok | boots | 256x224 colours 59 lively 43/60 pictures 37 LoRom |
+| Mega Man X3 (USA) | ok | boots | 256x224 colours 61 lively 43/60 pictures 37 LoRom |
 | Mega-lo-Mania (Europe) (En,Fr,De) | ok | boots | 256x224 colours 31 lively 54/60 pictures 8 LoRom |
-| Melfand Stories (Japan) | ok | boots | 256x224 colours 64 lively 39/60 pictures 41 LoRom |
+| Melfand Stories (Japan) | ok | boots | 256x224 colours 64 lively 39/60 pictures 42 LoRom |
 | Metal Combat - Falcon's Revenge (USA) | unsupported | unsupported | "METAL COMBAT" needs the OBC1 sprite controller, which this Super NES core does not emulate yet; known issue: Unsupported chips |
 | Metal Marines (USA) | ok | boots | 256x224 colours 58 lively 47/60 pictures 46 LoRom |
 | Metal Max 2 (Japan) | ok | boots | 256x224 colours 47 lively 35/60 pictures 21 LoRom |
 | Metal Max Returns (Japan) | ok | boots | 256x224 colours 64 lively 39/60 pictures 24 LoRom |
 | Metal Morph (USA) | ok | boots | 256x224 colours 64 lively 32/60 pictures 35 LoRom |
-| Metal Slader Glory - Director's Cut (Japan) (NP) | ok | boots | 256x239 colours 17 lively 24/60 pictures 13 LoRom |
+| Metal Slader Glory - Director's Cut (Japan) (NP) | ok | boots | 256x239 colours 17 lively 25/60 pictures 13 LoRom |
 | Metal Warriors (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 26/60 pictures 22 LoRom |
-| Michael Andretti's Indy Car Challenge (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 34/60 pictures 14 HiRom |
+| Michael Andretti's Indy Car Challenge (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 34/60 pictures 13 HiRom |
 | Michael Jordan - Chaos in the Windy City (USA) | ok | boots | 256x224 colours 64 lively 46/60 pictures 35 HiRom |
 | Mickey Mania - The Timeless Adventures of Mickey Mouse (USA) | ok | boots | 256x224 colours 15 lively 45/60 pictures 36 LoRom |
-| Mickey no Tokyo Disneyland Daibouken (Japan) | ok | boots | 256x224 colours 64 lively 53/60 pictures 39 LoRom |
+| Mickey no Tokyo Disneyland Daibouken (Japan) | ok | boots | 256x224 colours 64 lively 54/60 pictures 40 LoRom |
 | Mickey to Donald - Magical Adventure 3 (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 47/60 pictures 36 HiRom |
 | Mickey's Ultimate Challenge (USA) | ok | boots | 256x224 colours 28 lively 55/60 pictures 42 LoRom |
 | Micro Machines (USA) | ok | boots | 256x224 colours 27 lively 46/60 pictures 20 LoRom |
 | Micro Machines 2 - Turbo Tournament (Europe) | ok | boots | 256x224 colours 34 lively 36/60 pictures 27 LoRom |
 | Might and Magic - Book II (Japan) | ok | boots | 256x224 colours 41 lively 46/60 pictures 16 LoRom |
 | Might and Magic II (Europe) | ok | boots | 256x224 colours 23 lively 57/60 pictures 38 LoRom |
-| Might and Magic III - Isles of Terra (USA) | ok | boots | 256x224 colours 64 lively 39/60 pictures 27 LoRom |
+| Might and Magic III - Isles of Terra (USA) | ok | boots | 256x224 colours 64 lively 40/60 pictures 28 LoRom |
 | Mighty Max (USA) | ok | boots | 256x224 colours 64 lively 46/60 pictures 32 LoRom |
 | Mighty Morphin Power Rangers (USA) | ok | boots | 256x224 colours 64 lively 47/60 pictures 34 LoRom |
 | Mighty Morphin Power Rangers - The Fighting Edition (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 47/60 pictures 38 LoRom |
-| Mighty Morphin Power Rangers - The Movie (USA) | ok | boots | 256x224 colours 64 lively 48/60 pictures 38 LoRom |
-| Milandra (Japan) | ok | boots | 256x224 colours 28 lively 43/60 pictures 32 LoRom |
+| Mighty Morphin Power Rangers - The Movie (USA) | ok | boots | 256x224 colours 64 lively 48/60 pictures 37 LoRom |
+| Milandra (Japan) | ok | boots | 256x224 colours 28 lively 42/60 pictures 31 LoRom |
 | Mini Yonku Let's & Go!! - Power WGP 2 (Japan) | ok | boots | 256x224 colours 62 lively 38/60 pictures 36 HiRom |
 | Mini Yonku Shining Scorpion - Let's & Go!! (Japan) | ok | boots | 256x224 colours 56 lively 40/60 pictures 34 LoRom |
-| Miracle Casino Paradise (Japan) | ok | boots | 256x224 colours 29 lively 47/60 pictures 30 LoRom |
+| Miracle Casino Paradise (Japan) | ok | boots | 256x224 colours 29 lively 47/60 pictures 32 LoRom |
 | Miracle Girls (Japan) | ok | boots | 256x224 colours 64 lively 38/60 pictures 25 HiRom |
 | Miracle Piano Teaching System, The (USA) | ok | boots | 256x224 colours 11 lively 57/60 pictures 17 LoRom |
 | Miyaji Shachou no Pachinko Fan - Shouri Sengen 2 (Japan) | ok | boots | 256x224 colours 54 lively 52/60 pictures 41 LoRom |
@@ -1088,16 +1079,16 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Monopoly (Japan) | ok | boots | 256x224 colours 7 lively 56/60 pictures 16 LoRom |
 | Monopoly (USA) (Rev 1) | ok | boots | 256x224 colours 30 lively 52/60 pictures 19 LoRom |
 | Monopoly Game 2, The (Japan) (Rev 1) | flagged | boots (blank at the end) | 256x224 colours 1 lively 45/60 pictures 45 LoRom |
-| Monstania (Japan) | ok | boots | 256x224 colours 42 lively 39/60 pictures 35 HiRom |
+| Monstania (Japan) | ok | boots | 256x224 colours 41 lively 39/60 pictures 35 HiRom |
 | Monster Maker III - Hikari no Majutsushi (Japan) | ok | boots | 256x224 colours 64 lively 47/60 pictures 53 LoRom |
 | Monster Maker Kids - Ousama ni Naritai (Japan) | ok | boots | 256x224 colours 55 lively 46/60 pictures 52 LoRom |
 | Mortal Kombat (USA) (Rev 1) | flagged | boots (blank at the end) | 256x224 colours 1 lively 34/60 pictures 20 LoRom |
-| Mortal Kombat 3 (USA) | ok | boots | 256x224 colours 4 lively 34/60 pictures 29 HiRom |
+| Mortal Kombat 3 (USA) | ok | boots | 256x224 colours 4 lively 34/60 pictures 28 HiRom |
 | Mortal Kombat II (USA) (Rev 1) | ok | boots | 256x224 colours 64 lively 42/60 pictures 37 HiRom |
-| Motoko-chan no Wonder Kitchen (Japan) | ok | boots | 256x224 colours 56 lively 46/60 pictures 45 LoRom |
+| Motoko-chan no Wonder Kitchen (Japan) | ok | boots | 256x224 colours 56 lively 47/60 pictures 46 LoRom |
 | Motteke Oh! Dorobou (Japan) | ok | boots | 256x224 colours 64 lively 47/60 pictures 48 HiRom |
-| Mouryou Senki Madara 2 (Japan) | flagged | boots (blank at the end) | 512x224 colours 1 lively 31/60 pictures 22 LoRom; known issue: Games black at the end of every sweep length |
-| Mr. Do! (USA) | ok | boots | 256x224 colours 19 lively 47/60 pictures 38 LoRom |
+| Mouryou Senki Madara 2 (Japan) | ok | boots | looked at: black after the name entry until A is held, then the town and its dialogue; 512x224 colours 1 lively 30/60 pictures 21 LoRom; known issue: Sweep false alarms: few-colour menus and special hardware |
+| Mr. Do! (USA) | ok | boots | 256x224 colours 19 lively 46/60 pictures 37 LoRom |
 | Mr. Nutz (USA) (En,Fr) | ok | boots | 256x224 colours 64 lively 41/60 pictures 25 LoRom |
 | Ms. Pac-Man (USA) | ok | boots | 256x224 colours 27 lively 56/60 pictures 30 LoRom |
 | Mujintou Monogatari (Japan) | ok | boots | 256x224 colours 20 lively 49/60 pictures 50 LoRom |
@@ -1108,50 +1099,50 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Nage Libre - Seijaku no Suishin (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 36/60 pictures 23 LoRom |
 | Nakajima Satoru Kanshuu - F-1 Hero '94 (Japan) | ok | boots | 256x224 colours 7 lively 45/60 pictures 38 HiRom |
 | Nakajima Satoru Kanshuu - Super F-1 Hero (Japan) | ok | boots | 256x224 colours 9 lively 46/60 pictures 41 LoRom |
-| Nakano Kouichi Kanshuu Keirin Ou (Japan) | ok | boots | 256x224 colours 7 lively 41/60 pictures 19 LoRom |
+| Nakano Kouichi Kanshuu Keirin Ou (Japan) | ok | boots | 256x224 colours 7 lively 40/60 pictures 19 LoRom |
 | Naki no Ryuu - Mahjong Hishouden (Japan) | ok | boots | 256x224 colours 34 lively 48/60 pictures 33 LoRom |
-| Namcot Open (Japan) | ok | boots | 256x239 colours 49 lively 42/60 pictures 21 LoRom |
+| Namcot Open (Japan) | ok | boots | 256x239 colours 49 lively 42/60 pictures 20 LoRom |
 | Nangoku Shounen Papuwa-kun (Japan) | ok | boots | 256x224 colours 64 lively 39/60 pictures 37 LoRom |
 | Naruhodo! The World (Japan) | ok | boots | 256x224 colours 64 lively 39/60 pictures 39 LoRom |
 | Natsuki Crisis Battle (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 32/60 pictures 35 HiRom |
 | Natsume Championship Wrestling (USA) | ok | boots | 256x224 colours 64 lively 39/60 pictures 32 HiRom |
 | Naxat Super Pinball - Jaki Crush (Japan) | ok | boots | 256x224 colours 60 lively 52/60 pictures 38 LoRom |
 | NBA All-Star Challenge (USA) | ok | boots | 256x224 colours 64 lively 39/60 pictures 30 LoRom |
-| NBA Give 'n Go (USA) | ok | boots | 256x224 colours 36 lively 39/60 pictures 33 LoRom |
+| NBA Give 'n Go (USA) | ok | boots | 256x224 colours 40 lively 39/60 pictures 34 LoRom |
 | NBA Hang Time (USA) | ok | boots | 256x224 colours 44 lively 44/60 pictures 35 HiRom |
 | NBA Jam (USA) (Rev 1) | ok | boots | 256x224 colours 64 lively 49/60 pictures 29 LoRom |
-| NBA Jam - Tournament Edition (USA) | flagged | boots (blank at the end) | 256x224 colours 2 lively 44/60 pictures 19 LoRom |
+| NBA Jam - Tournament Edition (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 44/60 pictures 19 LoRom |
 | NBA Live 95 (USA) | ok | boots | 256x224 colours 6 lively 29/60 pictures 23 LoRom |
 | NBA Live 96 (USA) | ok | boots | 256x224 colours 6 lively 25/60 pictures 16 LoRom |
 | NBA Live 97 (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 26/60 pictures 16 LoRom |
 | NBA Live 98 (USA) | ok | boots | 256x224 colours 18 lively 30/60 pictures 16 LoRom |
 | NBA Showdown (USA) | ok | boots | 256x224 colours 59 lively 36/60 pictures 24 LoRom |
 | NCAA Basketball (USA) (Rev 1) | ok | boots | 256x224 colours 40 lively 51/60 pictures 12 LoRom |
-| NCAA Final Four Basketball (USA) | ok | boots | 256x224 colours 36 lively 54/60 pictures 49 LoRom |
-| NCAA Football (USA) | ok | boots | 256x224 colours 18 lively 51/60 pictures 41 LoRom |
+| NCAA Final Four Basketball (USA) | ok | boots | 256x224 colours 41 lively 55/60 pictures 49 LoRom |
+| NCAA Football (USA) | ok | boots | 256x224 colours 18 lively 52/60 pictures 42 LoRom |
 | Nekketsu Tairiku - Burning Heroes (Japan) | ok | boots | 256x224 colours 16 lively 35/60 pictures 36 HiRom |
-| Neugier - Umi to Kaze no Kodou (Japan) | ok | boots | 256x224 colours 49 lively 41/60 pictures 31 LoRom |
+| Neugier - Umi to Kaze no Kodou (Japan) | ok | boots | 256x224 colours 49 lively 41/60 pictures 33 LoRom |
 | New 3D Golf Simulation - Harukanaru Augusta (Japan) (Rev 1) | ok | boots | 256x224 colours 64 lively 28/60 pictures 17 LoRom |
 | New Horizons (USA) | ok | boots | 256x224 colours 32 lively 44/60 pictures 31 HiRom |
 | New Yatterman - Nandai Kandai Yajirobee (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 30/60 pictures 27 LoRom |
 | Newman Haas IndyCar featuring Nigel Mansell (USA) | ok | boots | 256x224 colours 29 lively 41/60 pictures 26 LoRom |
 | NFL Football (USA) | ok | boots | 256x224 colours 16 lively 45/60 pictures 32 LoRom |
-| NFL Quarterback Club (USA) | ok | boots | 256x224 colours 6 lively 44/60 pictures 18 LoRom |
+| NFL Quarterback Club (USA) | ok | boots | 256x224 colours 6 lively 45/60 pictures 19 LoRom |
 | NFL Quarterback Club 96 (USA) | ok | boots | 256x224 colours 64 lively 45/60 pictures 23 LoRom |
 | NHL '94 (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 40/60 pictures 37 LoRom |
 | NHL 95 (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 36/60 pictures 25 HiRom |
 | NHL 96 (USA) | ok | boots | 256x224 colours 49 lively 37/60 pictures 32 HiRom |
-| NHL 97 (USA) (Rev 1) | ok | boots | 256x224 colours 50 lively 33/60 pictures 32 HiRom |
-| NHL 98 (USA) | ok | boots | 256x224 colours 26 lively 42/60 pictures 24 HiRom |
+| NHL 97 (USA) (Rev 1) | ok | boots | 256x224 colours 50 lively 33/60 pictures 31 HiRom |
+| NHL 98 (USA) | ok | boots | 256x224 colours 26 lively 43/60 pictures 25 HiRom |
 | NHL Stanley Cup (USA) (En,Fr) | ok | boots | 256x224 colours 64 lively 41/60 pictures 34 LoRom |
 | NHLPA Hockey 93 (USA) (Rev 1) | ok | boots | 256x224 colours 40 lively 53/60 pictures 39 LoRom |
-| Nice de Shot (Japan) | ok | boots | 256x224 colours 64 lively 52/60 pictures 40 LoRom |
+| Nice de Shot (Japan) | ok | boots | 256x224 colours 64 lively 52/60 pictures 39 LoRom |
 | Nichibutsu Arcade Classics (Japan) | ok | boots | 256x224 colours 16 lively 43/60 pictures 40 HiRom |
-| Nichibutsu Arcade Classics 2 - Heiankyou Alien (Japan) | ok | boots | 256x224 colours 6 lively 37/60 pictures 30 LoRom |
-| Nichibutsu Collection 1 (Japan) | ok | boots | 256x224 colours 7 lively 43/60 pictures 30 LoRom |
+| Nichibutsu Arcade Classics 2 - Heiankyou Alien (Japan) | ok | boots | 256x224 colours 6 lively 36/60 pictures 29 LoRom |
+| Nichibutsu Collection 1 (Japan) | ok | boots | 256x224 colours 7 lively 43/60 pictures 32 LoRom |
 | Nichibutsu Collection 2 (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 32/60 pictures 26 LoRom |
 | Nickelodeon GUTS (USA) | ok | boots | 256x224 colours 19 lively 51/60 pictures 11 LoRom |
-| Nigel Mansell's World Championship Racing (USA) | ok | boots | 256x224 colours 64 lively 45/60 pictures 38 LoRom |
+| Nigel Mansell's World Championship Racing (USA) | ok | boots | 256x224 colours 64 lively 46/60 pictures 33 LoRom |
 | Ninja Gaiden Trilogy (USA) | ok | boots | 256x224 colours 26 lively 42/60 pictures 24 LoRom |
 | Ninjawarriors (USA) | ok | boots | 256x224 colours 64 lively 49/60 pictures 34 LoRom |
 | Nintama Rantarou (Japan) | ok | boots | 256x224 colours 46 lively 56/60 pictures 53 LoRom |
@@ -1170,8 +1161,8 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Nontan to Issho - Kurukuru Puzzle (Japan) | ok | boots | 256x239 colours 64 lively 46/60 pictures 42 LoRom |
 | Nosferatu (USA) | ok | boots | 256x224 colours 27 lively 35/60 pictures 24 LoRom |
 | Numbers Paradise (Japan) (Rev 1) | ok | boots | 256x224 colours 44 lively 56/60 pictures 28 LoRom |
-| Obitus (USA) | ok | boots | 256x224 colours 39 lively 43/60 pictures 19 LoRom |
-| Oda Nobunaga - Haou no Gundan (Japan) | ok | boots | 256x239 colours 39 lively 43/60 pictures 35 LoRom |
+| Obitus (USA) | ok | boots | 256x224 colours 39 lively 43/60 pictures 18 LoRom |
+| Oda Nobunaga - Haou no Gundan (Japan) | ok | boots | 256x239 colours 39 lively 43/60 pictures 34 LoRom |
 | Oekaki Logic (Japan) (NP) | ok | boots | 256x224 colours 64 lively 37/60 pictures 27 HiRom |
 | Oekaki Logic 2 (Japan) (NP) | ok | boots | 256x224 colours 64 lively 36/60 pictures 22 HiRom |
 | Ogre Battle - The March of the Black Queen (USA) | ok | boots | 256x224 colours 53 lively 41/60 pictures 33 LoRom |
@@ -1181,10 +1172,10 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | On the Ball (USA) | ok | boots | 256x224 colours 57 lively 48/60 pictures 22 LoRom |
 | Ongaku Tsukuru Kanadeeru (Japan) | ok | boots | 256x224 colours 16 lively 52/60 pictures 9 HiRom |
 | Onizuka Katsuya Super Virtual Boxing - Shin Kentou Ou Densetsu (Japan) | ok | boots | 256x224 colours 64 lively 45/60 pictures 40 LoRom |
-| Oonita Atsushi FMW (Japan) | ok | boots | 256x224 colours 64 lively 37/60 pictures 29 LoRom |
+| Oonita Atsushi FMW (Japan) | ok | boots | 256x224 colours 64 lively 37/60 pictures 28 LoRom |
 | Oozumou Spirits (Japan) | ok | boots | 256x224 colours 33 lively 46/60 pictures 21 LoRom |
 | Operation Europe - Path to Victory 1939-45 (USA) | ok | boots | 256x224 colours 21 lively 44/60 pictures 29 HiRom |
-| Operation Logic Bomb - The Ultimate Search & Destroy (USA) | ok | boots | 256x224 colours 64 lively 49/60 pictures 36 LoRom |
+| Operation Logic Bomb - The Ultimate Search & Destroy (USA) | ok | boots | 256x224 colours 64 lively 49/60 pictures 38 LoRom |
 | Operation Starfi5h (Europe) | ok | boots | 256x224 colours 30 lively 32/60 pictures 30 HiRom |
 | Operation Thunderbolt (USA) | ok | boots | 256x224 colours 22 lively 47/60 pictures 10 HiRom |
 | Oraga Land Shusai - Best Farmer Shuukakusai (Japan) | ok | boots | 256x224 colours 64 lively 44/60 pictures 34 LoRom |
@@ -1193,12 +1184,12 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Othello World (Japan) | ok | boots | 256x239 colours 64 lively 53/60 pictures 42 LoRom |
 | Otoboke Ninja Colosseum (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 31/60 pictures 30 LoRom |
 | Otogirisou (Japan) | ok | boots | 256x224 colours 20 lively 40/60 pictures 42 LoRom |
-| Ou-chan no Oekaki Logic (Japan) | ok | boots | 256x224 colours 41 lively 43/60 pictures 29 LoRom |
+| Ou-chan no Oekaki Logic (Japan) | ok | boots | 256x224 colours 41 lively 43/60 pictures 28 LoRom |
 | Out of This World (USA) | ok | boots | 256x224 colours 7 lively 45/60 pictures 31 LoRom |
 | Out to Lunch (USA) | ok | boots | 256x224 colours 57 lively 42/60 pictures 34 LoRom |
 | Outlander (USA) | ok | boots | 256x224 colours 64 lively 45/60 pictures 26 LoRom |
 | P.T.O. - Pacific Theater of Operations (USA) | ok | boots | 256x224 colours 4 lively 46/60 pictures 20 LoRom |
-| P.T.O. II - Pacific Theater of Operations (USA) | ok | boots | 256x224 colours 19 lively 36/60 pictures 21 HiRom |
+| P.T.O. II - Pacific Theater of Operations (USA) | ok | boots | 256x224 colours 19 lively 35/60 pictures 20 HiRom |
 | Pac-Attack (USA) | ok | boots | 256x224 colours 64 lively 53/60 pictures 33 LoRom |
 | Pac-In-Time (USA) | ok | boots | 256x224 colours 37 lively 35/60 pictures 22 LoRom |
 | Pac-Man 2 - The New Adventures (USA) | ok | boots | 256x224 colours 58 lively 46/60 pictures 39 LoRom |
@@ -1223,7 +1214,7 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Pachio-kun Special 3 (Japan) | ok | boots | 256x224 colours 61 lively 53/60 pictures 32 LoRom |
 | Packy & Marlon (USA) (En,Fr,Es) | ok | boots | 256x224 colours 35 lively 51/60 pictures 45 LoRom |
 | Pagemaster, The (USA) | ok | boots | 256x239 colours 64 lively 42/60 pictures 10 LoRom |
-| Paladin's Quest (USA) | fails | black screen | 256x224 colours 3 lively 0/60 pictures 10 LoRom; known issue: Sweep false alarms: few-colour menus and special hardware |
+| Paladin's Quest (USA) | flagged | layer-missing | looked at: a 3-colour menu; 256x224 colours 3 lively 0/60 pictures 10 LoRom layer-missing: BG1; layer-missing: BG2; known issue: Sweep false alarms: few-colour menus and special hardware |
 | Panic in Nakayoshi World (Japan) | ok | boots | 256x224 colours 8 lively 48/60 pictures 44 LoRom |
 | Paperboy 2 (USA) | ok | boots | 256x224 colours 30 lively 57/60 pictures 32 LoRom |
 | Parlor! Mini - Pachinko Jikki Simulation Game (Japan) (Rev 1) | ok | boots | 256x224 colours 64 lively 48/60 pictures 39 HiRom |
@@ -1238,27 +1229,27 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Parlor! Parlor! 3 (Japan) | ok | boots | 256x224 colours 23 lively 46/60 pictures 24 HiRom |
 | Parlor! Parlor! 5 (Japan) | ok | boots | 256x224 colours 15 lively 51/60 pictures 21 HiRom |
 | Parlor! Parlor! IV CR (Japan) | ok | boots | 256x224 colours 27 lively 44/60 pictures 25 HiRom |
-| Parodius (Europe) | ok | boots | 256x224 colours 50 lively 52/60 pictures 36 LoRom |
-| Peace Keepers, The (USA) | ok | boots | 256x224 colours 40 lively 47/60 pictures 40 HiRom |
+| Parodius (Europe) | ok | boots | 256x224 colours 51 lively 52/60 pictures 36 LoRom |
+| Peace Keepers, The (USA) | ok | boots | 256x224 colours 43 lively 46/60 pictures 38 HiRom |
 | Pebble Beach no Hatou New - Tournament Edition (Japan) | ok | boots | 256x224 colours 64 lively 55/60 pictures 16 LoRom |
-| PGA European Tour (USA) | ok | boots | 256x224 colours 13 lively 50/60 pictures 17 LoRom |
-| PGA Tour 96 (USA) (Rev 1) | ok | boots | 256x224 colours 15 lively 50/60 pictures 17 LoRom |
+| PGA European Tour (USA) | ok | boots | 256x224 colours 32 lively 44/60 pictures 23 LoRom |
+| PGA Tour 96 (USA) (Rev 1) | ok | boots | 256x224 colours 6 lively 50/60 pictures 19 LoRom |
 | PGA Tour Golf (USA) (Rev 1) | ok | boots | 256x239 colours 32 lively 47/60 pictures 26 LoRom |
-| Phalanx (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 37/60 pictures 34 LoRom |
+| Phalanx (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 36/60 pictures 33 LoRom |
 | Phantom 2040 (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 25/60 pictures 17 LoRom |
 | Picross NP Vol. 1 (Japan) (Rev 1) (NP) | ok | boots | 512x224 colours 64 lively 34/60 pictures 26 HiRom |
-| Picross NP Vol. 2 (Japan) (Rev 1) (NP) | ok | boots | 512x224 colours 64 lively 34/60 pictures 27 HiRom |
-| Picross NP Vol. 3 (Japan) (Rev 1) (NP) | ok | boots | 512x224 colours 64 lively 34/60 pictures 27 HiRom |
-| Picross NP Vol. 4 (Japan) (Rev 1) (NP) | ok | boots | 512x224 colours 64 lively 34/60 pictures 27 HiRom |
-| Picross NP Vol. 5 (Japan) (Rev 1) (NP) | ok | boots | 512x224 colours 64 lively 34/60 pictures 27 HiRom |
-| Picross NP Vol. 6 (Japan) (Rev 1) (NP) | ok | boots | 512x224 colours 64 lively 34/60 pictures 26 HiRom |
-| Picross NP Vol. 7 (Japan) (Rev 1) (NP) | ok | boots | 512x224 colours 64 lively 34/60 pictures 26 HiRom |
-| Picross NP Vol. 8 (Japan) (Rev 1) (NP) | ok | boots | 512x224 colours 64 lively 34/60 pictures 26 HiRom |
+| Picross NP Vol. 2 (Japan) (Rev 1) (NP) | ok | boots | 512x224 colours 64 lively 34/60 pictures 26 HiRom |
+| Picross NP Vol. 3 (Japan) (Rev 1) (NP) | ok | boots | 512x224 colours 64 lively 34/60 pictures 26 HiRom |
+| Picross NP Vol. 4 (Japan) (Rev 1) (NP) | ok | boots | 512x224 colours 64 lively 34/60 pictures 26 HiRom |
+| Picross NP Vol. 5 (Japan) (Rev 1) (NP) | ok | boots | 512x224 colours 64 lively 34/60 pictures 26 HiRom |
+| Picross NP Vol. 6 (Japan) (Rev 1) (NP) | ok | boots | 512x224 colours 64 lively 34/60 pictures 25 HiRom |
+| Picross NP Vol. 7 (Japan) (Rev 1) (NP) | ok | boots | 512x224 colours 64 lively 34/60 pictures 25 HiRom |
+| Picross NP Vol. 8 (Japan) (Rev 1) (NP) | ok | boots | 512x224 colours 64 lively 34/60 pictures 25 HiRom |
 | Pieces (USA) | ok | boots | 256x224 colours 29 lively 43/60 pictures 36 HiRom |
 | Pikiinya! (Japan) | ok | boots | 256x224 colours 64 lively 45/60 pictures 45 LoRom |
 | Pilotwings (USA) | ok | boots | 256x224 colours 9 lively 49/60 pictures 24 LoRom |
 | Pinball Dreams (USA) | ok | boots | 256x224 colours 22 lively 53/60 pictures 21 LoRom |
-| Pinball Fantasies (USA) | ok | boots | 256x224 colours 36 lively 46/60 pictures 28 LoRom |
+| Pinball Fantasies (USA) | ok | boots | 256x224 colours 36 lively 45/60 pictures 29 LoRom |
 | Pink Goes to Hollywood (USA) | ok | boots | 256x224 colours 37 lively 44/60 pictures 39 LoRom |
 | Pinocchio (USA) | ok | boots | 256x224 colours 64 lively 42/60 pictures 22 HiRom |
 | Pipe Dream (Japan) | ok | boots | 256x224 colours 48 lively 30/60 pictures 29 LoRom |
@@ -1271,20 +1262,20 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Pokonyan! - Henpokorin Adventure (Japan) | ok | boots | 256x224 colours 55 lively 39/60 pictures 36 LoRom |
 | Pop'n TwinBee (Europe) | ok | boots | 256x224 colours 33 lively 49/60 pictures 41 LoRom |
 | Pop'n TwinBee - Rainbow Bell Adventures (Europe) | ok | boots | 256x224 colours 64 lively 52/60 pictures 54 LoRom |
-| Popeye - Ijiwaru Majo Sea Hag no Maki (Japan) | ok | boots | 256x224 colours 62 lively 50/60 pictures 35 LoRom |
-| Popful Mail (Japan) | fails | black screen | 256x224 colours 1 lively 0/60 pictures 1 LoRom; known issue: Games that stay on a black screen |
+| Popeye - Ijiwaru Majo Sea Hag no Maki (Japan) | ok | boots | 256x224 colours 62 lively 50/60 pictures 36 LoRom |
+| Popful Mail (Japan) | ok | boots | 256x224 colours 51 lively 46/60 pictures 28 LoRom |
 | Populous (USA) | ok | boots | 256x224 colours 22 lively 37/60 pictures 24 LoRom |
-| Populous II - Trials of the Olympian Gods (Europe) | ok | boots | 256x224 colours 53 lively 35/60 pictures 33 LoRom |
+| Populous II - Trials of the Olympian Gods (Europe) | ok | boots | 256x224 colours 53 lively 34/60 pictures 33 LoRom |
 | Porky Pig's Haunted Holiday (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 41/60 pictures 12 LoRom |
 | Power Drive (Europe) (En,Fr,De,Es,Pt) | ok | boots | 256x224 colours 63 lively 35/60 pictures 34 LoRom |
-| Power Instinct (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 23/60 pictures 23 HiRom |
+| Power Instinct (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 23/60 pictures 22 HiRom |
 | Power Lode Runner (Japan) (NP) | ok | boots | 256x224 colours 64 lively 46/60 pictures 43 LoRom |
 | Power Moves (USA) | ok | boots | 256x224 colours 56 lively 51/60 pictures 40 LoRom |
-| Power of the Hired (Japan) | ok | boots | 256x224 colours 44 lively 41/60 pictures 40 LoRom |
+| Power of the Hired (Japan) | ok | boots | 256x224 colours 44 lively 41/60 pictures 41 LoRom |
 | Power Piggs of the Dark Age (USA) | ok | boots | 256x224 colours 61 lively 35/60 pictures 27 LoRom |
 | Power Rangers Zeo - Battle Racers (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 48/60 pictures 36 LoRom; known issue: SA-1 sweep: Power Rangers Zeo |
-| Power Soukoban (Japan) | ok | boots | 256x224 colours 55 lively 49/60 pictures 37 LoRom |
-| PowerFest 94 (USA) (Competition Cart) | fails | black screen | 256x224 colours 1 lively 0/60 pictures 1 LoRom; known issue: Sweep false alarms: few-colour menus and special hardware |
+| Power Soukoban (Japan) | ok | boots | 256x224 colours 55 lively 48/60 pictures 35 LoRom |
+| PowerFest 94 (USA) (Competition Cart) | unsupported | unsupported | competition cartridge for event hardware or settings (unverified); 256x224 colours 1 lively 0/60 pictures 1 LoRom; known issue: Sweep false alarms: few-colour menus and special hardware |
 | PowerMonger (Europe) | ok | boots | 256x224 colours 64 lively 56/60 pictures 12 LoRom |
 | Prehistorik Man (USA) (En,Fr,Es) | ok | boots | 256x224 colours 64 lively 39/60 pictures 28 LoRom |
 | Primal Rage (USA) | ok | boots | 256x224 colours 64 lively 52/60 pictures 33 HiRom |
@@ -1293,45 +1284,45 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Princess Maker - Legend of Another World (Japan) | ok | boots | 256x224 colours 56 lively 54/60 pictures 24 HiRom |
 | Princess Minerva (Japan) | ok | boots | 256x224 colours 29 lively 31/60 pictures 26 LoRom |
 | Pro Kishi Jinsei Simulation - Shougi no Hanamichi (Japan) | ok | boots | 256x224 colours 48 lively 39/60 pictures 29 LoRom |
-| Pro Mahjong Kiwame (Japan) (Rev 1) | ok | boots | 256x224 colours 39 lively 41/60 pictures 40 LoRom |
-| Pro Mahjong Kiwame II (Japan) (Rev 1) | ok | boots | 256x224 colours 40 lively 43/60 pictures 32 LoRom |
-| Pro Mahjong Kiwame III (Japan) | ok | boots | 256x224 colours 53 lively 45/60 pictures 41 LoRom |
+| Pro Mahjong Kiwame (Japan) (Rev 1) | ok | boots | 256x224 colours 39 lively 40/60 pictures 40 LoRom |
+| Pro Mahjong Kiwame II (Japan) (Rev 1) | ok | boots | 256x224 colours 37 lively 43/60 pictures 34 LoRom |
+| Pro Mahjong Kiwame III (Japan) | ok | boots | 256x224 colours 53 lively 45/60 pictures 42 LoRom |
 | Pro Mahjong Tsuwamono (Japan) (Renkaban) | ok | boots | 256x224 colours 18 lively 45/60 pictures 38 LoRom |
 | Pro Quarterback (USA) | ok | boots | 256x224 colours 56 lively 44/60 pictures 30 LoRom |
 | Pro Sport Hockey (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 47/60 pictures 34 LoRom |
 | Pro Yakyuu Nettou - Puzzle Stadium (Japan) | ok | boots | 256x224 colours 64 lively 55/60 pictures 53 LoRom |
 | Pro Yakyuu Star (Japan) | ok | boots | 256x239 colours 24 lively 45/60 pictures 40 LoRom |
-| Psycho Dream (Japan) | ok | boots | 256x224 colours 52 lively 40/60 pictures 45 HiRom |
+| Psycho Dream (Japan) | ok | boots | 256x224 colours 51 lively 40/60 pictures 45 HiRom |
 | Push-Over (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 32/60 pictures 19 LoRom |
 | Putty Squad (Europe) | ok | boots | 256x224 colours 64 lively 40/60 pictures 32 LoRom |
 | Puzzle Nintama Rantarou - Ninjutsu Gakuen Puzzle Taikai no Dan (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 27/60 pictures 26 LoRom |
 | Puzzle'n Desu! (Japan) | ok | boots | 256x224 colours 28 lively 46/60 pictures 48 LoRom |
 | Q-bert 3 (USA) | ok | boots | 256x224 colours 55 lively 35/60 pictures 34 LoRom |
-| R-Type III (USA) | ok | boots | 256x224 colours 39 lively 44/60 pictures 44 LoRom |
+| R-Type III (USA) | ok | boots | 256x224 colours 40 lively 44/60 pictures 44 LoRom |
 | Race Drivin' (USA) | ok | boots | 256x224 colours 42 lively 55/60 pictures 39 LoRom |
 | Radical Psycho Machine Racing (USA) | ok | boots | 512x448 colours 26 lively 44/60 pictures 12 LoRom |
 | Radical Rex (USA) | ok | boots | 256x224 colours 64 lively 47/60 pictures 33 LoRom |
 | Raiden Trad (USA) | ok | boots | 256x224 colours 32 lively 33/60 pictures 27 LoRom |
 | Rampart (USA) | ok | boots | 256x239 colours 18 lively 48/60 pictures 29 LoRom |
-| Ranma 1-2 - Akanekodan Teki Hihou (Japan) | ok | boots | 256x224 colours 49 lively 49/60 pictures 42 LoRom |
+| Ranma 1-2 - Akanekodan Teki Hihou (Japan) | ok | boots | 256x224 colours 49 lively 48/60 pictures 42 LoRom |
 | Ranma 1-2 - Chougi Ranbu Hen (Japan) | ok | boots | 256x224 colours 41 lively 46/60 pictures 44 HiRom |
 | Ranma 1-2 - Hard Battle (USA) | ok | boots | 256x224 colours 64 lively 45/60 pictures 40 HiRom |
-| Ranma 1-2 - Ougi Jaanken (Japan) | ok | boots | 256x224 colours 64 lively 33/60 pictures 27 LoRom |
+| Ranma 1-2 - Ougi Jaanken (Japan) | ok | boots | 256x224 colours 62 lively 34/60 pictures 27 LoRom |
 | Rap Jam - Volume One (USA) (En,Fr,Es) | ok | boots | 512x224 colours 6 lively 47/60 pictures 32 LoRom |
 | Realm (USA) | ok | boots | 256x224 colours 64 lively 43/60 pictures 26 LoRom |
 | Redline F-1 Racer (USA) | ok | boots | 256x224 colours 15 lively 38/60 pictures 11 LoRom |
-| Rejoice - Aretha Oukoku no Kanata (Japan) | ok | boots | 256x224 colours 25 lively 43/60 pictures 31 LoRom |
+| Rejoice - Aretha Oukoku no Kanata (Japan) | ok | boots | 256x224 colours 26 lively 43/60 pictures 32 LoRom |
 | Relief Pitcher (USA) | ok | boots | 256x224 colours 14 lively 58/60 pictures 6 LoRom |
 | Ren & Stimpy Show, The - Buckeroo$! (USA) | ok | boots | 256x224 colours 60 lively 42/60 pictures 26 LoRom |
 | Ren & Stimpy Show, The - Fire Dogs (USA) | ok | boots | 256x239 colours 64 lively 43/60 pictures 35 LoRom |
 | Ren & Stimpy Show, The - Time Warp (USA) | ok | boots | 256x224 colours 28 lively 50/60 pictures 35 LoRom |
 | Ren & Stimpy Show, The - Veediots! (USA) | ok | boots | 256x224 colours 62 lively 53/60 pictures 28 LoRom |
-| Rendering Ranger R2 (Japan) (En) | flagged | boots (blank at the end) | 256x239 colours 1 lively 10/60 pictures 5 LoRom; known issue: Games black at the end of every sweep length |
-| Res Arcana - Diana Ray - Uranai no Meikyuu (Japan) | ok | boots | 256x224 colours 45 lively 42/60 pictures 36 LoRom |
+| Rendering Ranger R2 (Japan) (En) | ok | boots | 256x239 colours 64 lively 43/60 pictures 24 LoRom; known issue: Port clear inside an SPC700 cycle |
+| Res Arcana - Diana Ray - Uranai no Meikyuu (Japan) | ok | boots | 256x224 colours 45 lively 41/60 pictures 36 LoRom |
 | Revolution X (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 42/60 pictures 15 LoRom |
 | Rex Ronan - Experimental Surgeon (USA) (En,Es) | ok | boots | 256x224 colours 64 lively 43/60 pictures 35 LoRom |
 | Riddick Bowe Boxing (USA) | ok | boots | 256x224 colours 47 lively 60/60 pictures 20 LoRom |
-| Rin Kaihou Kudan no Igo Taidou (Japan) | ok | boots | 256x224 colours 61 lively 40/60 pictures 18 LoRom |
+| Rin Kaihou Kudan no Igo Taidou (Japan) | ok | boots | 256x224 colours 61 lively 40/60 pictures 19 LoRom |
 | Ring ni Kakero (Japan) (NP) | ok | boots | 256x224 colours 64 lively 44/60 pictures 34 LoRom |
 | Rise of the Phoenix (USA) | ok | boots | 256x224 colours 19 lively 36/60 pictures 30 HiRom |
 | Rise of the Robots (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 22/60 pictures 19 HiRom |
@@ -1340,11 +1331,11 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Road Riot 4WD (USA) | ok | boots | 256x224 colours 64 lively 46/60 pictures 21 LoRom |
 | Road Runner's Death Valley Rally (USA) | ok | boots | 256x224 colours 61 lively 39/60 pictures 30 LoRom |
 | RoboCop 3 (USA) | ok | boots | 256x224 colours 64 lively 50/60 pictures 44 LoRom |
-| RoboCop versus The Terminator (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 23/60 pictures 12 LoRom |
+| RoboCop versus The Terminator (USA) | ok | boots | 256x224 colours 15 lively 37/60 pictures 18 LoRom |
 | Robotrek (USA) | flagged | boots (blank at the end) | 256x224 colours 3 lively 27/60 pictures 27 HiRom |
 | Rock N' Roll Racing (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 29/60 pictures 22 LoRom |
 | Rocketeer, The (USA) | ok | boots | 256x224 colours 64 lively 51/60 pictures 29 LoRom |
-| Rockman & Forte (Japan) | ok | boots | 256x224 colours 32 lively 46/60 pictures 39 HiRom |
+| Rockman & Forte (Japan) | ok | boots | 256x224 colours 32 lively 46/60 pictures 38 HiRom |
 | Rocko's Modern Life - Spunky's Dangerous Day (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 43/60 pictures 32 LoRom |
 | Rocky Rodent (USA) | ok | boots | 256x224 colours 64 lively 50/60 pictures 20 LoRom |
 | Roger Clemens' MVP Baseball (USA) (Rev 1) | ok | boots | 256x224 colours 24 lively 44/60 pictures 30 LoRom |
@@ -1354,46 +1345,46 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Romance of the Three Kingdoms IV - Wall of Fire (USA) | ok | boots | 256x224 colours 10 lively 37/60 pictures 23 HiRom |
 | Romancing Sa-Ga (Japan) (Rev 1) | ok | boots | 256x224 colours 24 lively 54/60 pictures 20 LoRom |
 | Romancing Sa-Ga 2 (Japan) | ok | boots | 256x224 colours 64 lively 49/60 pictures 48 HiRom |
-| Romancing Sa-Ga 3 (Japan) (Rev 1) | ok | boots | 256x224 colours 64 lively 46/60 pictures 37 HiRom |
+| Romancing Sa-Ga 3 (Japan) (Rev 1) | ok | boots | 256x224 colours 64 lively 46/60 pictures 38 HiRom |
 | RPG Tsukuru - Super Dante (Japan) | ok | boots | 256x224 colours 20 lively 47/60 pictures 13 LoRom |
 | RPG Tsukuru 2 (Japan) | ok | boots | 256x224 colours 24 lively 43/60 pictures 45 LoRom |
 | Rudra no Hihou (Japan) | ok | boots | 512x224 colours 64 lively 56/60 pictures 43 HiRom |
 | Ruin Arm (Japan) | ok | boots | 256x224 colours 29 lively 38/60 pictures 26 LoRom |
 | Run Saber (USA) | ok | boots | 256x224 colours 64 lively 40/60 pictures 30 LoRom |
-| Ryuukiheidan Dunzarv (Japan) | flagged | frozen | 256x224 colours 35 lively 55/60 pictures 2 HiRom; known issue: Ryuukiheidan Dunzarv frozen |
+| Ryuukiheidan Dunzarv (Japan) | ok | boots | looked at: waits on its map for the D-pad, which the sweep never presses; 256x224 colours 35 lively 55/60 pictures 2 HiRom; known issue: Sweep false alarms: few-colour menus and special hardware |
 | Ryuuko no Ken 2 (Japan) | ok | boots | 256x224 colours 64 lively 44/60 pictures 34 HiRom |
 | S.O.S - Sink or Swim (USA) | ok | boots | 256x224 colours 64 lively 43/60 pictures 31 LoRom |
 | Saibara Rieko no Mahjong Hourouki (Japan) | ok | boots | 256x224 colours 35 lively 49/60 pictures 45 HiRom |
 | Saikousoku Shikou Shougi Mahjong (Japan) | ok | boots | 256x224 colours 30 lively 51/60 pictures 46 LoRom |
 | Saikyou - Takada Nobuhiko (Japan) | ok | boots | 256x224 colours 32 lively 39/60 pictures 36 HiRom |
 | Sakurai Shouichi no Jankiryuu Mahjong Hisshouhou (Japan) | ok | boots | 256x224 colours 15 lively 47/60 pictures 51 LoRom |
-| Same Game (Japan) | ok | boots | 256x224 colours 64 lively 37/60 pictures 17 HiRom |
-| Samsara Naga 2 (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 34/60 pictures 31 LoRom |
+| Same Game (Japan) | ok | boots | 256x224 colours 64 lively 37/60 pictures 27 HiRom |
+| Samsara Naga 2 (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 32/60 pictures 30 LoRom |
 | Samurai Shodown (USA) | ok | boots | 256x224 colours 64 lively 46/60 pictures 35 HiRom |
 | Sangokushi Eiketsuden (Japan) (Rev 1) | ok | boots | 256x224 colours 49 lively 42/60 pictures 38 HiRom |
 | Sangokushi Seishi - Tenbu Spirits (Japan) | ok | boots | 256x224 colours 10 lively 41/60 pictures 17 LoRom |
 | Sankyo Fever! Fever! (Japan) | ok | boots | 256x224 colours 33 lively 46/60 pictures 49 HiRom; known issue: Timing margins |
-| Sanrio Shanghai (Japan) | ok | boots | 256x224 colours 56 lively 46/60 pictures 16 HiRom |
+| Sanrio Shanghai (Japan) | ok | boots | 256x224 colours 64 lively 47/60 pictures 17 HiRom |
 | Sanrio World Smash Ball! (Japan) | ok | boots | 256x224 colours 64 lively 41/60 pictures 30 LoRom |
-| Sanspo Fishing - Keiryuu Ou (Japan) | ok | boots | 256x224 colours 64 lively 31/60 pictures 34 LoRom |
-| Saturday Night Slam Masters (USA) | ok | boots | 256x224 colours 64 lively 39/60 pictures 30 HiRom |
+| Sanspo Fishing - Keiryuu Ou (Japan) | ok | boots | 256x224 colours 64 lively 31/60 pictures 33 LoRom |
+| Saturday Night Slam Masters (USA) | ok | boots | 256x224 colours 64 lively 38/60 pictures 30 HiRom |
 | Scooby-Doo Mystery (USA) | ok | boots | 256x224 colours 44 lively 39/60 pictures 23 LoRom |
 | SD F-1 Grand Prix (Japan) | ok | boots | 256x224 colours 57 lively 44/60 pictures 12 LoRom |
-| SD Gundam - Power Formation Puzzle (Japan) | ok | boots | 256x224 colours 64 lively 40/60 pictures 29 LoRom |
+| SD Gundam - Power Formation Puzzle (Japan) | ok | boots | 256x224 colours 64 lively 37/60 pictures 27 LoRom |
 | SD Gundam G Next (Japan) | ok | boots | 256x224 colours 14 lively 51/60 pictures 10 LoRom |
 | SD Gundam Gaiden - Knight Gundam Monogatari - Ooinaru Isan (Japan) (Rev 1) | ok | boots | 256x224 colours 38 lively 50/60 pictures 33 LoRom |
 | SD Gundam Gaiden 2 - Entaku no Kishi (Japan) | ok | boots | 256x224 colours 38 lively 38/60 pictures 29 LoRom |
 | SD Gundam GX (Japan) | unsupported | unsupported | "SD      GX" needs the DSP-3 math coprocessor, which this Super NES core does not emulate yet; known issue: Unsupported chips |
 | SD Hiryuu no Ken (Japan) | ok | boots | 256x239 colours 64 lively 44/60 pictures 43 LoRom |
-| SD Kidou Senshi Gundam - V Sakusen Shidou (Japan) | ok | boots | 256x224 colours 64 lively 47/60 pictures 38 LoRom |
+| SD Kidou Senshi Gundam - V Sakusen Shidou (Japan) | ok | boots | 256x224 colours 64 lively 48/60 pictures 38 LoRom |
 | SD Kidou Senshi Gundam 2 (Japan) | ok | boots | 256x224 colours 4 lively 41/60 pictures 39 LoRom |
-| SD The Great Battle - Aratanaru Chousen (Japan) (Rev 1) | ok | boots | 256x224 colours 50 lively 26/60 pictures 35 LoRom |
+| SD The Great Battle - Aratanaru Chousen (Japan) (Rev 1) | ok | boots | 256x224 colours 50 lively 26/60 pictures 36 LoRom |
 | seaQuest DSV (USA) | ok | boots | 256x224 colours 64 lively 48/60 pictures 32 LoRom |
 | Secret of Evermore (USA) | ok | boots | 256x224 colours 64 lively 48/60 pictures 15 HiRom |
 | Secret of Mana (USA) | ok | boots | 512x224 colours 34 lively 58/60 pictures 41 HiRom |
 | Seifuku Densetsu - Pretty Fighter (Japan) | ok | boots | 256x224 colours 64 lively 46/60 pictures 44 HiRom |
 | Seijuu Maden Beasts & Blades (Japan) | ok | boots | 256x224 colours 12 lively 31/60 pictures 32 HiRom |
-| Sengoku Denshou (Japan) | ok | boots | 256x224 colours 52 lively 53/60 pictures 33 LoRom |
+| Sengoku Denshou (Japan) | ok | boots | 256x224 colours 58 lively 53/60 pictures 34 LoRom |
 | Sengoku no Hasha - Tenkafubu e no Michi (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 32/60 pictures 22 HiRom |
 | Sgt. Saunders' Combat! (Japan) | ok | boots | 512x224 colours 14 lively 44/60 pictures 11 HiRom |
 | Shadowrun (USA) | ok | boots | 256x224 colours 56 lively 47/60 pictures 29 LoRom |
@@ -1410,14 +1401,14 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Shin Ikkakusenkin (Japan) | ok | boots | 256x224 colours 32 lively 40/60 pictures 22 LoRom |
 | Shin Kidou Senki Gundam W - Endless Duel (Japan) | ok | boots | 256x224 colours 64 lively 42/60 pictures 39 LoRom |
 | Shin Mahjong (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 41/60 pictures 27 LoRom |
-| Shin Megami Tensei (Japan) (Rev 1) | ok | boots | 256x224 colours 40 lively 56/60 pictures 58 LoRom |
+| Shin Megami Tensei (Japan) (Rev 1) | ok | boots | 256x224 colours 40 lively 55/60 pictures 58 LoRom |
 | Shin Megami Tensei if... (Japan) (Rev 1) | ok | boots | 256x224 colours 17 lively 43/60 pictures 47 LoRom |
 | Shin Megami Tensei II (Japan) (Rev 2) | ok | boots | 256x224 colours 29 lively 48/60 pictures 42 LoRom |
-| Shin Momotarou Densetsu (Japan) (Rev 1) | flagged | boots (blank at the end) | 256x224 colours 1 lively 20/60 pictures 25 HiRom |
+| Shin Momotarou Densetsu (Japan) (Rev 1) | flagged | boots (blank at the end) | 256x224 colours 3 lively 20/60 pictures 26 HiRom |
 | Shin Nihon Pro Wrestling - Chou Senshi in Tokyo Dome - Fantastic Story (Japan) | ok | boots | 256x224 colours 64 lively 33/60 pictures 32 LoRom |
 | Shin Nihon Pro Wrestling Kounin - '94 Battlefield in Tokyo Dome (Japan) | ok | boots | 256x224 colours 18 lively 43/60 pictures 22 LoRom |
 | Shin Nihon Pro Wrestling Kounin - '95 Tokyo Dome Battle 7 (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 36/60 pictures 18 LoRom |
-| Shin SD Sengokuden - Daishougun Retsuden (Japan) | ok | boots | 256x224 colours 55 lively 43/60 pictures 36 LoRom |
+| Shin SD Sengokuden - Daishougun Retsuden (Japan) | ok | boots | 256x224 colours 49 lively 45/60 pictures 37 LoRom |
 | Shin Shougi Club (Japan) | ok | boots | 256x224 colours 22 lively 44/60 pictures 18 LoRom |
 | Shinchou Kouki (Japan) (Rev 1) | ok | boots | 256x224 colours 22 lively 57/60 pictures 12 LoRom |
 | Shinri Game 2, The - Magical Trip (Japan) (Rev 1) | ok | boots | 256x224 colours 14 lively 38/60 pictures 44 LoRom |
@@ -1426,12 +1417,12 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Shinseiki Odysselya (Japan) | ok | boots | 256x239 colours 47 lively 34/60 pictures 38 LoRom |
 | Shinseiki Odysselya II (Japan) | ok | boots | 256x224 colours 36 lively 43/60 pictures 41 LoRom |
 | Shinzui Taikyoku Igo - Go Sennin (Japan) | ok | boots | 256x224 colours 64 lively 49/60 pictures 21 LoRom |
-| Shiroi Ring e - Twinkle Little Star (Japan) | ok | boots | 256x224 colours 17 lively 31/60 pictures 26 LoRom |
+| Shiroi Ring e - Twinkle Little Star (Japan) | flagged | layer-missing | 256x224 colours 17 lively 31/60 pictures 26 LoRom layer-missing: BG1; layer-missing: BG3 |
 | Shodai Nekketsu Kouha Kunio-kun (Japan) (Rev 1) | ok | boots | 256x224 colours 4 lively 55/60 pictures 15 LoRom |
 | Shodan Morita Shougi (Japan) | ok | boots | 256x239 colours 32 lively 57/60 pictures 12 LoRom |
 | Shodani Nintei - Shodan Pro Mahjong (Japan) | ok | boots | 256x224 colours 64 lively 48/60 pictures 39 LoRom |
 | Shougi Club (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 27/60 pictures 14 HiRom |
-| Shougi Fuurinkazan (Japan) | ok | boots | 256x239 colours 20 lively 41/60 pictures 20 LoRom |
+| Shougi Fuurinkazan (Japan) | ok | boots | 256x239 colours 20 lively 41/60 pictures 22 LoRom |
 | Shougi Saikyou (Japan) | ok | boots | 512x224 colours 41 lively 50/60 pictures 25 LoRom |
 | Shougi Saikyou II - Jissen Taikyoku Hen (Japan) | ok | boots | 256x224 colours 59 lively 43/60 pictures 39 LoRom |
 | Shougi Zanmai (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 41/60 pictures 27 LoRom |
@@ -1442,12 +1433,12 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Sid Meier's Civilization (USA) | ok | boots | 256x224 colours 13 lively 44/60 pictures 43 HiRom |
 | Side Pocket (USA) | ok | boots | 256x224 colours 25 lively 46/60 pictures 25 LoRom |
 | Silva Saga II - The Legend of Light and Darkness (Japan) | ok | boots | 256x224 colours 20 lively 50/60 pictures 8 LoRom |
-| SimAnt - The Electronic Ant Colony (USA) | ok | boots | 256x224 colours 42 lively 41/60 pictures 25 LoRom |
+| SimAnt - The Electronic Ant Colony (USA) | ok | boots | 256x224 colours 42 lively 41/60 pictures 23 LoRom |
 | SimCity (USA) | ok | boots | 256x224 colours 25 lively 57/60 pictures 11 LoRom |
 | SimCity 2000 - The Ultimate City Simulator (USA) | ok | boots | 256x224 colours 25 lively 29/60 pictures 8 HiRom |
 | SimCity Jr. (Japan) | ok | boots | 256x224 colours 20 lively 49/60 pictures 21 HiRom |
 | SimEarth - The Living Planet (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 18/60 pictures 18 LoRom |
-| Simpsons, The - Bart's Nightmare (USA) | ok | boots | 256x224 colours 33 lively 52/60 pictures 45 LoRom |
+| Simpsons, The - Bart's Nightmare (USA) | ok | boots | 256x224 colours 33 lively 52/60 pictures 46 LoRom |
 | Simulation Pro Yakyuu (Japan) | ok | boots | 256x224 colours 64 lively 55/60 pictures 54 LoRom |
 | Skuljagger - Revolt of the Westicans (USA) | ok | boots | 256x224 colours 50 lively 26/60 pictures 17 LoRom |
 | Skyblazer (USA) | ok | boots | 256x224 colours 26 lively 40/60 pictures 29 LoRom |
@@ -1460,30 +1451,30 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Snow White in Happily Ever After (USA) | ok | boots | 256x224 colours 64 lively 32/60 pictures 26 LoRom |
 | Soldiers of Fortune (USA) | ok | boots | 256x224 colours 64 lively 53/60 pictures 12 HiRom |
 | Solid Runner (Japan) | ok | boots | 256x224 colours 64 lively 48/60 pictures 40 LoRom |
-| Song Master (Japan) | ok | boots | 256x224 colours 15 lively 49/60 pictures 37 LoRom |
+| Song Master (Japan) | ok | boots | 256x224 colours 15 lively 48/60 pictures 37 LoRom |
 | Sonic Blast Man (USA) | ok | boots | 256x224 colours 64 lively 41/60 pictures 28 LoRom |
 | Sonic Blast Man II (USA) | ok | boots | 256x224 colours 64 lively 38/60 pictures 27 HiRom |
-| Soreyuke Ebisumaru Karakuri Meiro - Kieta Goemon no Nazo!! (Japan) | ok | boots | 256x224 colours 64 lively 50/60 pictures 13 LoRom |
-| SOS (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 12/60 pictures 14 LoRom |
+| Soreyuke Ebisumaru Karakuri Meiro - Kieta Goemon no Nazo!! (Japan) | ok | boots | 256x224 colours 64 lively 49/60 pictures 13 LoRom |
+| SOS (USA) | ok | boots | 256x224 colours 49 lively 10/60 pictures 13 LoRom |
 | Sotsugyou Bangai Hen - Nee Mahjong Shiyo! (Japan) | ok | boots | 256x224 colours 24 lively 32/60 pictures 19 LoRom |
 | Sougou Kakutougi - Astral Bout (Japan) | ok | boots | 256x224 colours 41 lively 45/60 pictures 41 LoRom |
 | Sougou Kakutougi - Astral Bout 2 - The Total Fighters (Japan) | ok | boots | 256x224 colours 21 lively 50/60 pictures 32 LoRom |
 | Sougou Kakutougi Rings - Astral Bout 3 (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 30/60 pictures 27 LoRom |
-| Soukou Kihei Votoms - The Battling Road (Japan) | ok | boots | 256x224 colours 52 lively 30/60 pictures 21 HiRom |
+| Soukou Kihei Votoms - The Battling Road (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 30/60 pictures 17 HiRom |
 | Soul & Sword (Japan) | ok | boots | 256x224 colours 34 lively 51/60 pictures 43 HiRom |
 | Soul Blazer (USA) | ok | boots | 256x224 colours 10 lively 45/60 pictures 33 LoRom |
-| Sound Novel Tsukuru (Japan) | fails | black screen | 256x224 colours 1 lively 0/60 pictures 1 LoRom; known issue: Games that stay on a black screen |
+| Sound Novel Tsukuru (Japan) | ok | boots | 256x224 colours 41 lively 33/60 pictures 30 LoRom |
 | Space Ace (USA) | ok | boots | 256x224 colours 15 lively 33/60 pictures 29 LoRom |
 | Space Football - One on One (USA) | ok | boots | 256x224 colours 64 lively 52/60 pictures 39 LoRom |
 | Space Invaders (USA) | ok | boots | 256x224 colours 27 lively 52/60 pictures 44 LoRom |
-| Space Megaforce (USA) | ok | boots | 256x224 colours 63 lively 41/60 pictures 41 LoRom |
-| Spanky's Quest (USA) | ok | boots | 256x224 colours 18 lively 56/60 pictures 30 LoRom |
-| Spark World (Japan) | ok | boots | 256x224 colours 64 lively 38/60 pictures 27 LoRom |
+| Space Megaforce (USA) | ok | boots | 256x224 colours 63 lively 41/60 pictures 40 LoRom |
+| Spanky's Quest (USA) | flagged | layer-missing | 256x224 colours 18 lively 56/60 pictures 30 LoRom layer-missing: BG3 |
+| Spark World (Japan) | ok | boots | 256x224 colours 64 lively 38/60 pictures 26 LoRom |
 | Sparkster (USA) | ok | boots | 256x224 colours 64 lively 49/60 pictures 30 LoRom |
 | Spectre (USA) | ok | boots | 256x224 colours 38 lively 48/60 pictures 34 LoRom |
 | Speed Racer (USA) | ok | boots | 256x224 colours 15 lively 48/60 pictures 28 LoRom |
 | Speedy Gonzales - Los Gatos Bandidos (USA) (Rev 1) | ok | boots | 256x224 colours 64 lively 30/60 pictures 19 LoRom |
-| Spider-Man (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 49/60 pictures 15 LoRom |
+| Spider-Man (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 49/60 pictures 16 LoRom |
 | Spider-Man - Venom - Maximum Carnage (USA) | ok | boots | 256x224 colours 17 lively 30/60 pictures 18 LoRom |
 | Spider-Man - X-Men - Arcade's Revenge (USA) | ok | boots | 256x224 colours 38 lively 52/60 pictures 14 LoRom |
 | Spindizzy Worlds (USA) | ok | boots | 256x224 colours 15 lively 41/60 pictures 16 LoRom |
@@ -1493,27 +1484,27 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Spriggan Powered (Japan) | ok | boots | 256x224 colours 64 lively 40/60 pictures 29 LoRom |
 | Sprinter Monogatari - Mezase!! Ikkakusenkin (Japan) | ok | boots | 256x224 colours 24 lively 47/60 pictures 23 LoRom |
 | St. Andrews - Eikou to Rekishi no Old Course (Japan) | ok | boots | 256x224 colours 32 lively 35/60 pictures 34 LoRom |
-| Stable Star - Kyuusha Monogatari (Japan) | ok | boots | 256x224 colours 30 lively 55/60 pictures 54 LoRom |
+| Stable Star - Kyuusha Monogatari (Japan) | ok | boots | 256x224 colours 30 lively 56/60 pictures 55 LoRom |
 | Star Fox (USA) (Rev 2) | ok | boots | 256x224 colours 61 lively 38/60 pictures 39 LoRom |
 | Star Fox 2 (USA, Europe) (Classic Mini, Switch Online) | ok | boots | 256x224 colours 61 lively 43/60 pictures 42 LoRom |
 | Star Ocean (Japan) | unsupported | unsupported | "Star Ocean" needs the S-DD1 decompression chip, which this Super NES core does not emulate yet; known issue: Unsupported chips |
 | Star Trek - Deep Space Nine - Crossroads of Time (USA) | ok | boots | 256x224 colours 64 lively 36/60 pictures 18 LoRom |
 | Star Trek - Starfleet Academy - Starship Bridge Simulator (USA) | ok | boots | 256x224 colours 54 lively 52/60 pictures 28 LoRom |
 | Star Trek - The Next Generation - Future's Past (USA) | ok | boots | 256x224 colours 35 lively 42/60 pictures 33 LoRom |
-| Stardust Suplex (Japan) | ok | boots | 256x224 colours 9 lively 42/60 pictures 36 LoRom |
-| Stargate (USA) | ok | boots | 256x224 colours 64 lively 46/60 pictures 20 LoRom |
+| Stardust Suplex (Japan) | ok | boots | 256x224 colours 9 lively 41/60 pictures 35 LoRom |
+| Stargate (USA) | ok | boots | 256x224 colours 64 lively 46/60 pictures 23 LoRom |
 | Stealth (Japan) | ok | boots | 256x224 colours 35 lively 51/60 pictures 51 LoRom |
 | Steel Talons (USA) | ok | boots | 256x224 colours 58 lively 46/60 pictures 23 LoRom |
 | Sterling Sharpe - End 2 End (USA) | ok | boots | 256x239 colours 28 lively 46/60 pictures 26 LoRom |
 | Stone Protectors (USA) | ok | boots | 256x224 colours 10 lively 36/60 pictures 29 LoRom |
-| Street Combat (USA) | ok | boots | 256x448 colours 64 lively 35/60 pictures 22 LoRom |
+| Street Combat (USA) | ok | boots | 256x448 colours 64 lively 35/60 pictures 24 LoRom |
 | Street Fighter Alpha 2 (USA) | unsupported | unsupported | "STREET FIGHTER ALPHA2" needs the S-DD1 decompression chip, which this Super NES core does not emulate yet; known issue: Unsupported chips |
 | Street Fighter II (USA) | ok | boots | 256x224 colours 64 lively 55/60 pictures 38 LoRom |
 | Street Fighter II Turbo (USA) (Rev 1) | ok | boots | 256x224 colours 35 lively 57/60 pictures 13 HiRom |
 | Street Racer (USA) | ok | boots | 256x224 colours 64 lively 49/60 pictures 38 LoRom |
-| Street Sports - Jammit (USA) | ok | boots | 256x224 colours 26 lively 56/60 pictures 4 LoRom |
-| Street Sports - Street Hockey '95 (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 8/60 pictures 6 HiRom; known issue: Games black at the end of every sweep length |
-| Strike Gunner S.T.G (USA) | ok | boots | 256x224 colours 13 lively 51/60 pictures 26 LoRom |
+| Street Sports - Jammit (USA) | ok | boots | 256x224 colours 48 lively 44/60 pictures 27 LoRom |
+| Street Sports - Street Hockey '95 (USA) | ok | boots | 256x224 colours 64 lively 33/60 pictures 26 HiRom |
+| Strike Gunner S.T.G (USA) | ok | boots | 256x224 colours 13 lively 51/60 pictures 25 LoRom |
 | Stunt Race FX (USA) (Rev 1) | ok | boots | 256x224 colours 64 lively 48/60 pictures 42 LoRom |
 | Sufami Turbo (Japan) | fails | not loaded | This is the Sufami Turbo BIOS itself: open a Sufami Turbo game (.st) instead |
 | Sugoi Hebereke (Japan) | ok | boots | 256x224 colours 47 lively 39/60 pictures 39 LoRom |
@@ -1527,8 +1518,8 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Super Air Diver 2 (Japan) (En) | ok | boots | 256x224 colours 57 lively 45/60 pictures 43 HiRom |
 | Super Alfred Chicken (USA) | ok | boots | 256x224 colours 37 lively 33/60 pictures 26 LoRom |
 | Super Aquatic Games Starring the Aquabats, The (USA) | ok | boots | 256x224 colours 59 lively 50/60 pictures 39 LoRom |
-| Super Back to the Future Part II (Japan) | ok | boots | 256x224 colours 15 lively 36/60 pictures 28 LoRom |
-| Super Baken Ou '95 (Japan) | ok | boots | 256x224 colours 27 lively 49/60 pictures 13 LoRom |
+| Super Back to the Future Part II (Japan) | flagged | layer-missing | 256x224 colours 15 lively 35/60 pictures 29 LoRom layer-missing: BG2 |
+| Super Baken Ou '95 (Japan) | ok | boots | 256x224 colours 27 lively 49/60 pictures 12 LoRom |
 | Super Baseball 2020 (USA) | ok | boots | 256x224 colours 48 lively 53/60 pictures 54 HiRom |
 | Super Baseball Simulator 1.000 (USA) | ok | boots | 256x239 colours 37 lively 46/60 pictures 37 LoRom |
 | Super Bases Loaded (USA) | ok | boots | 512x239 colours 64 lively 46/60 pictures 50 LoRom |
@@ -1539,38 +1530,38 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Super Battletank 2 (USA) | ok | boots | 256x224 colours 43 lively 54/60 pictures 40 LoRom |
 | Super Bikkuriman (Japan) | ok | boots | 256x224 colours 42 lively 40/60 pictures 30 LoRom |
 | Super Birdie Rush (Japan) | ok | boots | 256x224 colours 45 lively 54/60 pictures 39 LoRom |
-| Super Black Bass (USA) | ok | boots | 256x224 colours 19 lively 35/60 pictures 36 LoRom |
-| Super Black Bass 3 (Japan) (Rev 1) | ok | boots | 256x224 colours 23 lively 49/60 pictures 45 LoRom |
+| Super Black Bass (USA) | ok | boots | 256x224 colours 19 lively 34/60 pictures 34 LoRom |
+| Super Black Bass 3 (Japan) (Rev 1) | ok | boots | 256x224 colours 23 lively 49/60 pictures 44 LoRom |
 | Super Bomberman (USA) | ok | boots | 256x224 colours 52 lively 51/60 pictures 44 HiRom |
 | Super Bomberman - Panic Bomber W (Japan) | ok | boots | 256x224 colours 38 lively 44/60 pictures 39 LoRom |
 | Super Bomberman 2 (USA) | ok | boots | 256x224 colours 64 lively 43/60 pictures 27 HiRom |
 | Super Bomberman 3 (Europe) | flagged | boots (blank at the end) | 256x224 colours 1 lively 34/60 pictures 34 HiRom |
-| Super Bomberman 4 (Japan) | ok | boots | 256x224 colours 59 lively 42/60 pictures 32 HiRom |
-| Super Bomberman 5 (Japan) | ok | boots | 256x224 colours 46 lively 32/60 pictures 31 HiRom |
-| Super Bombliss (Japan) (En) | ok | boots | 256x224 colours 64 lively 47/60 pictures 37 LoRom |
+| Super Bomberman 4 (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 39/60 pictures 31 HiRom |
+| Super Bomberman 5 (Japan) | ok | boots | 256x224 colours 52 lively 31/60 pictures 30 HiRom |
+| Super Bombliss (Japan) (En) | ok | boots | 256x224 colours 64 lively 47/60 pictures 36 LoRom |
 | Super Bonk (USA) | ok | boots | 256x224 colours 64 lively 36/60 pictures 40 HiRom |
-| Super Bowling (USA) | ok | boots | 256x224 colours 64 lively 53/60 pictures 41 LoRom |
+| Super Bowling (USA) | ok | boots | 256x224 colours 64 lively 54/60 pictures 42 LoRom |
 | Super Buster Bros. (USA) (Rev 1) | ok | boots | 512x224 colours 64 lively 50/60 pictures 22 LoRom |
 | Super Caesars Palace (USA) | ok | boots | 256x224 colours 15 lively 42/60 pictures 27 LoRom |
 | Super Casino 2 (Japan) | ok | boots | 256x224 colours 37 lively 47/60 pictures 41 LoRom |
 | Super Castles (Japan) | ok | boots | 256x224 colours 52 lively 47/60 pictures 14 HiRom |
 | Super Castlevania IV (USA) | ok | boots | 256x224 colours 64 lively 42/60 pictures 27 LoRom |
-| Super Chase H.Q. (USA) | ok | boots | 256x224 colours 64 lively 45/60 pictures 44 LoRom |
+| Super Chase H.Q. (USA) | ok | boots | 256x224 colours 64 lively 45/60 pictures 42 LoRom |
 | Super Chinese Fighter (Japan) | ok | boots | 256x239 colours 57 lively 55/60 pictures 53 LoRom |
 | Super Chinese World 2 - Uchuuichi Butou Taikai (Japan) | ok | boots | 256x239 colours 40 lively 48/60 pictures 34 LoRom |
 | Super Chinese World 3 - Chou Jigen Daisakusen (Japan) | ok | boots | 256x239 colours 24 lively 51/60 pictures 45 LoRom |
-| Super Conflict (USA) | ok | boots | 256x224 colours 43 lively 34/60 pictures 25 LoRom |
+| Super Conflict (USA) | ok | boots | 256x224 colours 43 lively 34/60 pictures 28 LoRom |
 | Super Dany (France) | ok | boots | 256x224 colours 64 lively 56/60 pictures 21 LoRom |
-| Super Double Dragon (USA) | ok | boots | 256x224 colours 64 lively 47/60 pictures 27 LoRom |
+| Super Double Dragon (USA) | ok | boots | 256x224 colours 64 lively 46/60 pictures 25 LoRom |
 | Super Double Yakuman (Japan) | ok | boots | 256x224 colours 16 lively 37/60 pictures 44 LoRom |
 | Super Double Yakuman II (Japan) | ok | boots | 256x224 colours 20 lively 42/60 pictures 45 LoRom |
 | Super Drift Out - World Rally Championships (Japan) (En) | flagged | boots (blank at the end) | 256x224 colours 1 lively 33/60 pictures 23 LoRom |
 | Super Dunk Star (Japan) (En) | ok | boots | 256x224 colours 14 lively 50/60 pictures 13 LoRom |
 | Super F1 Circus (Japan) | ok | boots | 256x239 colours 12 lively 39/60 pictures 29 LoRom |
-| Super F1 Circus 2 (Japan) | ok | boots | 256x239 colours 9 lively 50/60 pictures 36 LoRom |
+| Super F1 Circus 2 (Japan) | ok | boots | 256x239 colours 9 lively 50/60 pictures 37 LoRom |
 | Super F1 Circus 3 (Japan) | ok | boots | 256x224 colours 64 lively 38/60 pictures 26 LoRom |
-| Super F1 Circus Gaiden (Japan) | ok | boots | 256x224 colours 45 lively 50/60 pictures 45 HiRom |
-| Super Famicom Box 4S Attraction (Japan) | fails | black screen | 256x224 colours 1 lively 0/60 pictures 1 LoRom; known issue: Sweep false alarms: few-colour menus and special hardware |
+| Super F1 Circus Gaiden (Japan) | ok | boots | 256x224 colours 45 lively 50/60 pictures 44 HiRom |
+| Super Famicom Box 4S Attraction (Japan) | unsupported | unsupported | made for the Super Famicom Box (unverified); 256x224 colours 1 lively 0/60 pictures 1 LoRom; known issue: Sweep false alarms: few-colour menus and special hardware |
 | Super Famicom Wars (Japan) (NP) | ok | boots | 256x224 colours 26 lively 50/60 pictures 37 LoRom |
 | Super Family Circuit (Japan) | ok | boots | 256x224 colours 52 lively 47/60 pictures 33 LoRom |
 | Super Family Gelaende (Japan) (NP) | flagged | boots (blank at the end) | 256x224 colours 1 lively 46/60 pictures 38 LoRom |
@@ -1578,7 +1569,7 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Super Famista 3 (Japan) | ok | boots | 256x224 colours 20 lively 50/60 pictures 39 LoRom |
 | Super Famista 4 (Japan) (Rev 1) | ok | boots | 256x224 colours 55 lively 48/60 pictures 46 LoRom |
 | Super Famista 5 (Japan) | ok | boots | 256x224 colours 64 lively 51/60 pictures 41 LoRom |
-| Super Final Match Tennis (Japan) | ok | boots | 256x224 colours 49 lively 42/60 pictures 43 LoRom |
+| Super Final Match Tennis (Japan) | ok | boots | 256x224 colours 49 lively 41/60 pictures 43 LoRom |
 | Super Fire Pro Wrestling (Japan) | ok | boots | 256x224 colours 64 lively 38/60 pictures 31 LoRom |
 | Super Fire Pro Wrestling - Queen's Special (Japan) | ok | boots | 256x224 colours 64 lively 43/60 pictures 6 HiRom |
 | Super Fire Pro Wrestling 2 (Japan) | ok | boots | 256x224 colours 36 lively 54/60 pictures 6 LoRom |
@@ -1588,39 +1579,39 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Super Fire Pro Wrestling X Premium (Japan) | ok | boots | 256x224 colours 63 lively 37/60 pictures 34 HiRom |
 | Super Fishing Big Fight (Japan) | ok | boots | 256x224 colours 64 lively 26/60 pictures 32 LoRom |
 | Super Formation Soccer 94 - World Cup Final Data (Japan) | ok | boots | 256x224 colours 23 lively 46/60 pictures 37 LoRom |
-| Super Formation Soccer 95 - della Serie A (Japan) | ok | boots | 512x224 colours 64 lively 45/60 pictures 28 HiRom |
-| Super Formation Soccer 96 - World Club Edition (Japan) | ok | boots | 512x224 colours 56 lively 42/60 pictures 34 HiRom |
+| Super Formation Soccer 95 - della Serie A (Japan) | ok | boots | 512x224 colours 64 lively 45/60 pictures 27 HiRom |
+| Super Formation Soccer 96 - World Club Edition (Japan) | ok | boots | 512x224 colours 56 lively 42/60 pictures 33 HiRom |
 | Super Formation Soccer II (Japan) | ok | boots | 256x224 colours 64 lively 45/60 pictures 26 LoRom |
 | Super Gachapon World - SD Gundam X (Japan) | ok | boots | 256x224 colours 14 lively 53/60 pictures 9 LoRom |
 | Super Genjin 2 (Japan) | ok | boots | 256x224 colours 8 lively 38/60 pictures 36 HiRom |
 | Super Ghouls 'N Ghosts (USA) | ok | boots | 256x224 colours 64 lively 42/60 pictures 34 LoRom |
 | Super Goal! 2 (USA) | ok | boots | 256x239 colours 63 lively 57/60 pictures 52 LoRom |
-| Super Godzilla (USA) | ok | boots | 256x239 colours 26 lively 41/60 pictures 37 LoRom |
+| Super Godzilla (USA) | ok | boots | 256x239 colours 26 lively 41/60 pictures 41 LoRom |
 | Super Gomoku Narabe - Renju (Japan) | ok | boots | 256x224 colours 25 lively 52/60 pictures 16 LoRom |
 | Super Gomoku Shougi - Jouseki Kenkyuu Hen (Japan) | ok | boots | 256x224 colours 20 lively 29/60 pictures 30 LoRom |
 | Super Gussun Oyoyo (Japan) | ok | boots | 256x224 colours 64 lively 44/60 pictures 33 LoRom |
 | Super Gussun Oyoyo 2 (Japan) | ok | boots | 256x224 colours 64 lively 43/60 pictures 38 LoRom |
-| Super Hanafuda (Japan) | ok | boots | 256x224 colours 25 lively 47/60 pictures 39 LoRom |
-| Super Hanafuda 2 (Japan) | ok | boots | 256x224 colours 18 lively 40/60 pictures 38 LoRom |
+| Super Hanafuda (Japan) | ok | boots | 256x224 colours 25 lively 48/60 pictures 39 LoRom |
+| Super Hanafuda 2 (Japan) | ok | boots | 256x224 colours 16 lively 40/60 pictures 38 LoRom |
 | Super High Impact (USA) | ok | boots | 256x224 colours 41 lively 37/60 pictures 30 LoRom |
-| Super Honmei - GI Seiha (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 36/60 pictures 25 LoRom |
+| Super Honmei - GI Seiha (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 36/60 pictures 24 LoRom |
 | Super Ice Hockey (Europe) | ok | boots | 256x224 colours 64 lively 49/60 pictures 40 HiRom |
 | Super Igo - Go Ou (Japan) | ok | boots | 256x224 colours 48 lively 46/60 pictures 44 LoRom |
 | Super Indy Champ (Japan) | ok | boots | 256x224 colours 21 lively 42/60 pictures 21 LoRom |
-| Super International Cricket (Europe) | ok | boots | 256x224 colours 51 lively 44/60 pictures 28 LoRom |
+| Super International Cricket (Europe) | ok | boots | 256x224 colours 53 lively 44/60 pictures 28 LoRom |
 | Super James Pond (USA) | ok | boots | 256x224 colours 28 lively 43/60 pictures 30 LoRom |
 | Super Jangou (Japan) | ok | boots | 256x224 colours 11 lively 44/60 pictures 27 LoRom |
 | Super Jinsei Game (Japan) (Rev 1) | ok | boots | 256x224 colours 33 lively 59/60 pictures 34 LoRom |
 | Super Jinsei Game 2 (Japan) (Rev 2) | ok | boots | 256x224 colours 61 lively 51/60 pictures 32 LoRom |
 | Super Jinsei Game 3 (Japan) (Rev 1) | ok | boots | 256x224 colours 64 lively 54/60 pictures 48 LoRom |
-| Super Keiba (Japan) | ok | boots | 256x224 colours 35 lively 34/60 pictures 16 LoRom |
-| Super Keiba 2 (Japan) | ok | boots | 256x224 colours 20 lively 35/60 pictures 27 LoRom |
-| Super Keirin (Japan) | ok | boots | 256x224 colours 37 lively 51/60 pictures 36 LoRom |
-| Super Koukou Yakyuu - Ikkyuu Nyuukon (Japan) | ok | boots | 256x224 colours 21 lively 34/60 pictures 31 LoRom |
-| Super Kyousouba - Kaze no Sylphid (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 32/60 pictures 29 LoRom |
+| Super Keiba (Japan) | ok | boots | 256x224 colours 35 lively 32/60 pictures 16 LoRom |
+| Super Keiba 2 (Japan) | ok | boots | 256x224 colours 20 lively 34/60 pictures 25 LoRom |
+| Super Keirin (Japan) | ok | boots | 256x224 colours 32 lively 51/60 pictures 36 LoRom |
+| Super Koukou Yakyuu - Ikkyuu Nyuukon (Japan) | ok | boots | 256x224 colours 22 lively 34/60 pictures 31 LoRom |
+| Super Kyousouba - Kaze no Sylphid (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 32/60 pictures 28 LoRom |
 | Super Kyoutei (Japan) (Rev 1) | flagged | boots (blank at the end) | 256x224 colours 1 lively 29/60 pictures 20 LoRom |
 | Super Kyoutei 2 (Japan) | ok | boots | 256x224 colours 31 lively 53/60 pictures 43 LoRom |
-| Super Kyuukyoku Harikiri Stadium (Japan) | ok | boots | 256x224 colours 64 lively 51/60 pictures 49 HiRom |
+| Super Kyuukyoku Harikiri Stadium (Japan) | ok | boots | 256x224 colours 64 lively 51/60 pictures 50 HiRom |
 | Super Kyuukyoku Harikiri Stadium 2 (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 28/60 pictures 36 HiRom |
 | Super Loopz (Japan) | ok | boots | 256x224 colours 58 lively 45/60 pictures 39 LoRom |
 | Super Mad Champ (Japan) | ok | boots | 256x224 colours 20 lively 46/60 pictures 21 LoRom |
@@ -1637,45 +1628,45 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Super Momotarou Dentetsu II (Japan) | ok | boots | 256x224 colours 45 lively 48/60 pictures 41 LoRom |
 | Super Momotarou Dentetsu III (Japan) (Rev 2) | ok | boots | 256x224 colours 39 lively 44/60 pictures 33 HiRom |
 | Super Morph (Europe) | ok | boots | 256x224 colours 64 lively 53/60 pictures 32 LoRom |
-| Super Naxat Open - Golf de Shoubu da Dorabocchan (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 27/60 pictures 23 LoRom |
+| Super Naxat Open - Golf de Shoubu da Dorabocchan (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 25/60 pictures 21 LoRom |
 | Super Nazo Puyo - Rulue no Roux (Japan) | ok | boots | 256x224 colours 45 lively 41/60 pictures 28 LoRom |
 | Super Nazo Puyo Tsuu - Rulue no Tetsuwan Hanjouki (Japan) | ok | boots | 256x224 colours 45 lively 41/60 pictures 31 LoRom |
 | Super Nichibutsu Mahjong (Japan) | ok | boots | 256x224 colours 18 lively 30/60 pictures 31 LoRom |
 | Super Nichibutsu Mahjong 2 - Zenkoku Seiha Hen (Japan) | ok | boots | 256x224 colours 50 lively 51/60 pictures 37 LoRom |
-| Super Nichibutsu Mahjong 3 - Yoshimoto Gekijou Hen (Japan) | ok | boots | 256x224 colours 8 lively 47/60 pictures 44 LoRom |
+| Super Nichibutsu Mahjong 3 - Yoshimoto Gekijou Hen (Japan) | ok | boots | 256x224 colours 52 lively 47/60 pictures 43 LoRom |
 | Super Nichibutsu Mahjong 4 - Kisokenkyuu Hen (Japan) | ok | boots | 256x224 colours 17 lively 53/60 pictures 18 LoRom |
 | Super Ninja Boy (USA) | ok | boots | 256x239 colours 17 lively 43/60 pictures 32 LoRom |
 | Super Ninja-kun (Japan) | ok | boots | 256x224 colours 64 lively 53/60 pictures 39 LoRom |
-| Super Nintendo Campus Challenge 1992 (Japan) (En) (Competition Cart) | fails | black screen | 256x224 colours 1 lively 0/60 pictures 1 LoRom; known issue: Sweep false alarms: few-colour menus and special hardware |
+| Super Nintendo Campus Challenge 1992 (Japan) (En) (Competition Cart) | unsupported | unsupported | competition cartridge for event hardware or settings (unverified); 256x224 colours 1 lively 0/60 pictures 1 LoRom; known issue: Sweep false alarms: few-colour menus and special hardware |
 | Super Nova (USA) | ok | boots | 256x224 colours 12 lively 37/60 pictures 34 HiRom |
 | Super Off Road (USA) | ok | boots | 256x224 colours 59 lively 55/60 pictures 23 LoRom |
-| Super Off Road - The Baja (USA) | ok | boots | 256x224 colours 64 lively 45/60 pictures 28 LoRom |
+| Super Off Road - The Baja (USA) | ok | boots | 256x224 colours 64 lively 46/60 pictures 26 LoRom |
 | Super Okumanchouja Game (Japan) (Rev 1) | ok | boots | 256x224 colours 21 lively 51/60 pictures 22 LoRom |
-| Super Oozumou - Nessen Ooichiban (Japan) | ok | boots | 256x224 colours 64 lively 47/60 pictures 40 LoRom |
+| Super Oozumou - Nessen Ooichiban (Japan) | ok | boots | 256x224 colours 64 lively 47/60 pictures 42 LoRom |
 | Super Pachi-Slot Mahjong (Japan) | ok | boots | 256x224 colours 22 lively 44/60 pictures 38 LoRom |
-| Super Pachinko Taisen (Japan) | ok | boots | 256x224 colours 64 lively 53/60 pictures 44 LoRom |
+| Super Pachinko Taisen (Japan) | ok | boots | 256x224 colours 64 lively 52/60 pictures 44 LoRom |
 | Super Pinball - Behind the Mask (USA) (Rev 1) | ok | boots | 256x224 colours 64 lively 39/60 pictures 33 LoRom |
 | Super Pinball II - The Amazing Odyssey (Japan) | ok | boots | 256x224 colours 64 lively 43/60 pictures 35 LoRom |
 | Super Play Action Football (USA) | ok | boots | 256x224 colours 54 lively 47/60 pictures 43 LoRom |
 | Super Power League (Japan) | ok | boots | 256x224 colours 64 lively 50/60 pictures 19 HiRom |
 | Super Power League 2 (Japan) (Rev 1) | ok | boots | 256x224 colours 63 lively 51/60 pictures 20 HiRom |
-| Super Power League 3 (Japan) | ok | boots | 256x224 colours 64 lively 51/60 pictures 49 HiRom |
+| Super Power League 3 (Japan) | ok | boots | 256x224 colours 64 lively 51/60 pictures 50 HiRom |
 | Super Power League 4 (Japan) | unsupported | unsupported | "SUPER POWER LEAG 4" needs the SPC7110 decompression chip, which this Super NES core does not emulate yet; known issue: Unsupported chips |
 | Super Professional Baseball II (Japan) | ok | boots | 256x224 colours 16 lively 30/60 pictures 34 LoRom |
 | Super Punch-Out!! (USA) | ok | boots | 256x224 colours 64 lively 48/60 pictures 39 LoRom |
 | Super Putty (USA) | ok | boots | 256x224 colours 52 lively 46/60 pictures 30 LoRom |
-| Super Puyo Puyo Tsuu Remix (Japan) | ok | boots | 256x224 colours 50 lively 42/60 pictures 38 LoRom |
-| Super R-Type (USA) | ok | boots | 256x224 colours 48 lively 46/60 pictures 34 LoRom |
-| Super R.B.I. Baseball (USA) | ok | boots | 256x224 colours 25 lively 54/60 pictures 13 LoRom |
-| Super Real Mahjong PIV (Japan) | ok | boots | 256x224 colours 55 lively 52/60 pictures 38 LoRom |
-| Super Real Mahjong PV Paradise - All-Star 4-nin Uchi (Japan) | ok | boots | 256x224 colours 64 lively 41/60 pictures 32 LoRom |
+| Super Puyo Puyo Tsuu Remix (Japan) | ok | boots | 256x224 colours 44 lively 42/60 pictures 37 LoRom |
+| Super R-Type (USA) | ok | boots | 256x224 colours 41 lively 46/60 pictures 34 LoRom |
+| Super R.B.I. Baseball (USA) | ok | boots | 256x224 colours 25 lively 53/60 pictures 12 LoRom |
+| Super Real Mahjong PIV (Japan) | ok | boots | 256x224 colours 55 lively 52/60 pictures 41 LoRom |
+| Super Real Mahjong PV Paradise - All-Star 4-nin Uchi (Japan) | ok | boots | 256x224 colours 64 lively 41/60 pictures 33 LoRom |
 | Super Robot Taisen EX (Japan) | ok | boots | 256x224 colours 45 lively 35/60 pictures 30 LoRom |
 | Super Robot Taisen Gaiden - Masoukishin - The Lord of Elemental (Japan) | ok | boots | 256x224 colours 64 lively 36/60 pictures 39 LoRom |
 | Super Rugby (Japan) | ok | boots | 256x224 colours 29 lively 48/60 pictures 47 LoRom |
 | Super Sangokushi (Japan) | ok | boots | 256x224 colours 14 lively 40/60 pictures 30 HiRom |
 | Super Scope 6 (USA) | ok | boots | 256x239 colours 48 lively 49/60 pictures 53 LoRom |
 | Super Shougi (Japan) (Rev 1) | ok | boots | 256x224 colours 23 lively 49/60 pictures 33 LoRom |
-| Super Shougi 2 (Japan) | ok | boots | 256x224 colours 30 lively 44/60 pictures 31 LoRom |
+| Super Shougi 2 (Japan) | ok | boots | 256x224 colours 30 lively 44/60 pictures 30 LoRom |
 | Super Shougi 3 - Kitaihei (Japan) | ok | boots | 256x224 colours 30 lively 49/60 pictures 30 LoRom |
 | Super Slam Dunk (USA) | ok | boots | 256x224 colours 64 lively 57/60 pictures 51 LoRom |
 | Super Slap Shot (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 33/60 pictures 31 LoRom |
@@ -1685,11 +1676,11 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Super Solitaire (USA) (En,Fr,De,Es,It) | ok | boots | 256x224 colours 64 lively 53/60 pictures 7 LoRom |
 | Super Soukoban (Japan) | ok | boots | 256x224 colours 32 lively 43/60 pictures 14 LoRom |
 | Super Star Wars (USA) (Rev 1) | ok | boots | 256x224 colours 62 lively 41/60 pictures 35 LoRom |
-| Super Star Wars - Return of the Jedi (USA) (Rev 1) | ok | boots | 256x224 colours 64 lively 45/60 pictures 39 LoRom |
-| Super Star Wars - The Empire Strikes Back (USA) (Rev 1) | ok | boots | 256x224 colours 32 lively 38/60 pictures 34 LoRom |
-| Super Street Fighter II (USA) (Rev 1) | ok | boots | 256x224 colours 38 lively 55/60 pictures 23 HiRom |
+| Super Star Wars - Return of the Jedi (USA) (Rev 1) | ok | boots | 256x224 colours 64 lively 45/60 pictures 40 LoRom |
+| Super Star Wars - The Empire Strikes Back (USA) (Rev 1) | ok | boots | 256x224 colours 33 lively 38/60 pictures 32 LoRom |
+| Super Street Fighter II (USA) (Rev 1) | ok | boots | 256x224 colours 38 lively 54/60 pictures 21 HiRom |
 | Super Strike Eagle (USA) | ok | boots | 256x224 colours 51 lively 48/60 pictures 38 LoRom |
-| Super Tekkyuu Fight! (Japan) | ok | boots | 256x224 colours 64 lively 40/60 pictures 28 LoRom |
+| Super Tekkyuu Fight! (Japan) | ok | boots | 256x224 colours 64 lively 42/60 pictures 28 LoRom |
 | Super Tennis (USA) | ok | boots | 256x224 colours 57 lively 57/60 pictures 52 LoRom |
 | Super Tetris 2 + Bombliss (Japan) (En) (Rev 1) | ok | boots | 256x239 colours 64 lively 33/60 pictures 37 LoRom |
 | Super Tetris 2 + Bombliss Genteiban (Japan) (En) | ok | boots | 256x239 colours 64 lively 36/60 pictures 36 LoRom |
@@ -1698,12 +1689,12 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Super Trump Collection (Japan) | ok | boots | 256x224 colours 50 lively 44/60 pictures 42 LoRom |
 | Super Trump Collection 2 (Japan) | ok | boots | 256x224 colours 59 lively 50/60 pictures 51 LoRom |
 | Super Tsumeshougi 1000 (Japan) | ok | boots | 256x224 colours 40 lively 42/60 pictures 36 LoRom |
-| Super Turrican (USA) | ok | boots | 256x224 colours 64 lively 44/60 pictures 36 LoRom |
+| Super Turrican (USA) | ok | boots | 256x224 colours 64 lively 44/60 pictures 33 LoRom |
 | Super Turrican 2 (USA) | ok | boots | 256x224 colours 64 lively 43/60 pictures 36 LoRom |
 | Super Ultra Baseball 2 (Japan) | ok | boots | 256x239 colours 64 lively 56/60 pictures 43 LoRom |
 | Super Uno (Japan) (Rev 1) | ok | boots | 256x224 colours 37 lively 35/60 pictures 28 LoRom |
 | Super Valis IV (USA) | ok | boots | 256x224 colours 52 lively 45/60 pictures 5 LoRom |
-| Super Variable Geo (Japan) | ok | boots | 256x224 colours 64 lively 48/60 pictures 37 LoRom |
+| Super Variable Geo (Japan) | ok | boots | 256x224 colours 64 lively 48/60 pictures 38 LoRom |
 | Super Wagyan Land (Japan) | ok | boots | 256x224 colours 26 lively 48/60 pictures 41 LoRom |
 | Super Wagyan Land 2 (Japan) | ok | boots | 256x224 colours 59 lively 34/60 pictures 29 LoRom |
 | Super Widget (USA) | ok | boots | 256x239 colours 51 lively 38/60 pictures 31 LoRom |
@@ -1711,24 +1702,24 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Super Yakyuudou (Japan) | ok | boots | 512x224 colours 28 lively 47/60 pictures 24 LoRom |
 | Super Zugan - Hakotenjou kara no Shoutaijou (Japan) | ok | boots | 256x224 colours 45 lively 48/60 pictures 43 HiRom |
 | Super Zugan 2 - Tsukanpo Fighter (Japan) | ok | boots | 256x224 colours 64 lively 41/60 pictures 23 HiRom |
-| Super!! Pachinko (Japan) | ok | boots | 256x224 colours 50 lively 42/60 pictures 23 LoRom |
+| Super!! Pachinko (Japan) | ok | boots | 256x224 colours 50 lively 42/60 pictures 22 LoRom |
 | Sutobasu Yarou Show (Japan) | ok | boots | 256x224 colours 64 lively 43/60 pictures 47 LoRom |
 | Sutte Hakkun (Japan) | ok | boots | 256x224 colours 23 lively 52/60 pictures 17 HiRom |
 | Suzuka 8 Hours (USA) | ok | boots | 256x224 colours 64 lively 25/60 pictures 21 HiRom |
 | SWAT Kats - The Radical Squadron (USA) | ok | boots | 256x224 colours 48 lively 47/60 pictures 40 HiRom |
-| Sword World SFC (Japan) | ok | boots | 256x224 colours 8 lively 51/60 pictures 20 LoRom |
-| Sword World SFC 2 - Inishie no Kyojin Densetsu (Japan) (Rev 1) | ok | boots | 256x224 colours 8 lively 53/60 pictures 21 LoRom |
+| Sword World SFC (Japan) | ok | boots | 256x224 colours 8 lively 51/60 pictures 19 LoRom |
+| Sword World SFC 2 - Inishie no Kyojin Densetsu (Japan) (Rev 1) | ok | boots | 256x224 colours 8 lively 52/60 pictures 20 LoRom |
 | Syndicate (USA) | ok | boots | 256x224 colours 8 lively 42/60 pictures 9 LoRom |
 | Syvalion (Europe) | ok | boots | 256x224 colours 32 lively 37/60 pictures 34 LoRom |
-| T2 - The Arcade Game (USA) | ok | boots | 256x224 colours 58 lively 46/60 pictures 28 LoRom |
+| T2 - The Arcade Game (USA) | ok | boots | 256x224 colours 59 lively 46/60 pictures 28 LoRom |
 | Table Game Daishuugou!! (Japan) | ok | boots | 256x224 colours 44 lively 43/60 pictures 33 HiRom |
 | Tactical Soccer (Japan) | ok | boots | 256x224 colours 61 lively 39/60 pictures 41 HiRom |
 | Tactics Ogre - Let Us Cling Together (Japan) (Rev 2) (NP) | ok | boots | 256x224 colours 52 lively 50/60 pictures 37 LoRom |
-| Tadaima Yuusha Boshuuchuu Okawari (Japan) | ok | boots | 256x224 colours 64 lively 37/60 pictures 36 HiRom |
-| Taekwon-Do (Japan) (Ja,Ko) | ok | boots | 256x224 colours 40 lively 52/60 pictures 49 LoRom |
+| Tadaima Yuusha Boshuuchuu Okawari (Japan) | ok | boots | 256x224 colours 64 lively 37/60 pictures 37 HiRom |
+| Taekwon-Do (Japan) (Ja,Ko) | ok | boots | 256x224 colours 21 lively 47/60 pictures 21 LoRom |
 | Taikou Risshiden (Japan) | ok | boots | 256x224 colours 22 lively 40/60 pictures 28 HiRom |
 | Taikyoku Igo - Goliath (Japan) | ok | boots | 256x224 colours 20 lively 32/60 pictures 31 LoRom |
-| Taikyoku Igo - Idaten (Japan) | ok | boots | 256x224 colours 29 lively 36/60 pictures 35 LoRom |
+| Taikyoku Igo - Idaten (Japan) | ok | boots | 256x224 colours 29 lively 36/60 pictures 34 LoRom |
 | Take Yutaka GI Memory (Japan) | ok | boots | 256x224 colours 64 lively 37/60 pictures 20 HiRom |
 | Takeda Nobuhiro no Super League Soccer (Japan) | ok | boots | 256x239 colours 30 lively 48/60 pictures 31 LoRom |
 | Takemiya Masaki Kudan no Igo Taishou (Japan) | ok | boots | 256x224 colours 58 lively 45/60 pictures 33 LoRom |
@@ -1742,17 +1733,17 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Tecmo Super Bowl II - Special Edition (USA) | ok | boots | 256x224 colours 47 lively 40/60 pictures 43 LoRom |
 | Tecmo Super Bowl III - Final Edition (USA) | ok | boots | 256x224 colours 13 lively 44/60 pictures 35 LoRom |
 | Tecmo Super NBA Basketball (USA) (SNS-NA) | flagged | boots (blank at the end) | 256x239 colours 2 lively 52/60 pictures 32 LoRom |
-| Teenage Mutant Ninja Turtles - Tournament Fighters (USA) | ok | boots | 256x224 colours 64 lively 41/60 pictures 37 LoRom |
+| Teenage Mutant Ninja Turtles - Tournament Fighters (USA) | ok | boots | 256x224 colours 64 lively 41/60 pictures 34 LoRom |
 | Teenage Mutant Ninja Turtles IV - Turtles in Time (USA) | ok | boots | 256x224 colours 64 lively 42/60 pictures 41 LoRom |
 | Tekichuu Keiba Juku (Japan) | ok | boots | 256x224 colours 26 lively 49/60 pictures 47 LoRom |
-| Tenchi Muyou! - Game Hen (Japan) | ok | boots | 256x224 colours 64 lively 39/60 pictures 25 HiRom |
-| Tenchi o Kurau - Sangokushi Gunyuuden (Japan) | ok | boots | 256x224 colours 64 lively 58/60 pictures 39 LoRom |
+| Tenchi Muyou! - Game Hen (Japan) | ok | boots | 256x224 colours 64 lively 40/60 pictures 26 HiRom |
+| Tenchi o Kurau - Sangokushi Gunyuuden (Japan) | ok | boots | 256x224 colours 64 lively 57/60 pictures 38 LoRom |
 | Tengai Makyou Zero (Japan) | unsupported | unsupported | "HU TENGAI MAKYO ZERO" needs the SPC7110 decompression chip, which this Super NES core does not emulate yet; known issue: Unsupported chips |
 | Tenshi no Uta - Shiroki Tsubasa no Inori (Japan) | ok | boots | 256x224 colours 38 lively 39/60 pictures 36 HiRom |
 | Terminator 2 - Judgment Day (USA) | ok | boots | 256x224 colours 29 lively 41/60 pictures 22 LoRom |
 | Terminator, The (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 46/60 pictures 40 LoRom |
-| Terranigma (Europe) | ok | boots | 256x224 colours 5 lively 39/60 pictures 28 HiRom |
-| Tetris & Dr. Mario (USA) | ok | boots | 256x239 colours 64 lively 58/60 pictures 27 LoRom |
+| Terranigma (Europe) | ok | boots | 256x224 colours 5 lively 39/60 pictures 27 HiRom |
+| Tetris & Dr. Mario (USA) | ok | boots | 256x239 colours 64 lively 58/60 pictures 25 LoRom |
 | Tetris 2 (USA) (Rev 1) | ok | boots | 256x224 colours 64 lively 44/60 pictures 38 LoRom |
 | Tetris Attack (USA) (En,Ja) | ok | boots | 256x224 colours 64 lively 47/60 pictures 47 LoRom |
 | Tetris Battle Gaiden (Japan) | ok | boots | 256x224 colours 37 lively 36/60 pictures 27 LoRom |
@@ -1765,14 +1756,14 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Thunder Spirits (USA) | ok | boots | 256x224 colours 36 lively 43/60 pictures 32 LoRom |
 | Tick, The (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 44/60 pictures 7 LoRom |
 | Time Trax (USA) | ok | boots | 256x224 colours 64 lively 38/60 pictures 26 LoRom |
-| Timecop (USA) | ok | boots | 256x224 colours 64 lively 46/60 pictures 27 LoRom |
+| Timecop (USA) | ok | boots | 256x224 colours 64 lively 46/60 pictures 31 LoRom |
 | Timeslip (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 19/60 pictures 16 LoRom |
 | Timon & Pumbaa's Jungle Games (USA) | ok | boots | 256x224 colours 64 lively 45/60 pictures 30 HiRom |
 | Tin Star (USA) | ok | boots | 256x224 colours 38 lively 37/60 pictures 27 LoRom |
 | Tinhead (World) (QUByte Classics) | ok | boots | 256x224 colours 41 lively 47/60 pictures 33 LoRom |
-| Tintin - Prisoners of the Sun (Europe) (En,Fr,De,Es) | ok | boots | 256x224 colours 17 lively 57/60 pictures 36 LoRom |
+| Tintin - Prisoners of the Sun (Europe) (En,Fr,De,Es) | flagged | layer-missing | 256x224 colours 17 lively 57/60 pictures 36 LoRom layer-missing: BG1 |
 | Tintin in Tibet (Europe) (En,Es,Sv) | ok | boots | 256x224 colours 49 lively 43/60 pictures 31 LoRom |
-| Tiny Toon Adventures - Buster Busts Loose! (USA) | ok | boots | 256x224 colours 64 lively 36/60 pictures 23 LoRom |
+| Tiny Toon Adventures - Buster Busts Loose! (USA) | ok | boots | 256x224 colours 64 lively 36/60 pictures 22 LoRom |
 | Tiny Toon Adventures - Wacky Sports Challenge (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 40/60 pictures 32 LoRom |
 | TKO Super Championship Boxing (USA) | ok | boots | 256x224 colours 20 lively 37/60 pictures 38 LoRom |
 | TNN Bass Tournament of Champions (USA) | ok | boots | 256x224 colours 32 lively 34/60 pictures 27 HiRom |
@@ -1794,26 +1785,26 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Tower Dream (Japan) | ok | boots | 256x224 colours 41 lively 46/60 pictures 46 LoRom |
 | Toy Story (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 23/60 pictures 8 HiRom |
 | Toys - Let the Toy Wars begin! (USA) | ok | boots | 256x224 colours 30 lively 38/60 pictures 21 LoRom |
-| Traverse - Starlight & Prairie (Japan) | ok | boots | 256x224 colours 64 lively 49/60 pictures 45 HiRom |
-| Treasure Hunter G (Japan) | ok | boots | 256x224 colours 64 lively 45/60 pictures 38 LoRom |
+| Traverse - Starlight & Prairie (Japan) | ok | boots | 256x224 colours 64 lively 49/60 pictures 46 HiRom |
+| Treasure Hunter G (Japan) | ok | boots | 256x224 colours 64 lively 43/60 pictures 36 LoRom |
 | Trials of Mana (World) (Rev 1) (Collection of Mana) | ok | boots | 512x224 colours 64 lively 47/60 pictures 37 ExHiRom |
 | Trinea (Japan) | ok | boots | 256x224 colours 15 lively 35/60 pictures 28 HiRom |
-| Troddlers (USA) | ok | boots | 256x224 colours 49 lively 40/60 pictures 28 LoRom |
+| Troddlers (USA) | ok | boots | 256x224 colours 49 lively 39/60 pictures 29 LoRom |
 | Troy Aikman NFL Football (USA) | ok | boots | 256x224 colours 64 lively 42/60 pictures 29 LoRom |
-| True Golf Classics - Pebble Beach Golf Links (USA) | ok | boots | 256x224 colours 8 lively 49/60 pictures 17 LoRom |
-| True Golf Classics - Waialae Country Club (USA) | ok | boots | 256x224 colours 10 lively 35/60 pictures 16 LoRom |
+| True Golf Classics - Pebble Beach Golf Links (USA) | ok | boots | 256x224 colours 12 lively 49/60 pictures 17 LoRom |
+| True Golf Classics - Waialae Country Club (USA) | ok | boots | 256x224 colours 10 lively 35/60 pictures 17 LoRom |
 | True Golf Classics - Wicked 18 (USA) | ok | boots | 256x224 colours 15 lively 36/60 pictures 22 LoRom |
-| True Lies (USA) | ok | boots | 256x224 colours 64 lively 38/60 pictures 34 LoRom |
-| Tsukikomori (Japan) (Rev 1) (NP) | ok | boots | 256x224 colours 64 lively 49/60 pictures 30 HiRom |
+| True Lies (USA) | ok | boots | 256x224 colours 64 lively 38/60 pictures 33 LoRom |
+| Tsukikomori (Japan) (Rev 1) (NP) | ok | boots | 256x224 colours 64 lively 49/60 pictures 31 HiRom |
 | Tsuppari Oozumou - Risshinshusse Hen (Japan) | ok | boots | 256x224 colours 34 lively 46/60 pictures 12 LoRom |
 | Tsuri Tarou (Japan) | ok | boots | 256x224 colours 39 lively 55/60 pictures 41 LoRom |
 | Tsuyoshi Shikkari Shinasai - Taisen Puzzle Dama (Japan) | ok | boots | 256x224 colours 63 lively 49/60 pictures 45 LoRom |
-| Tuff E Nuff (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 21/60 pictures 17 LoRom |
+| Tuff E Nuff (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 20/60 pictures 17 LoRom |
 | Turbo Toons (Europe) | ok | boots | 256x224 colours 64 lively 49/60 pictures 35 LoRom |
 | Turf Hero (Japan) | ok | boots | 256x224 colours 17 lively 46/60 pictures 46 LoRom |
 | Turf Memories (Japan) | ok | boots | 256x224 colours 39 lively 47/60 pictures 10 LoRom |
 | Turn and Burn - No-Fly Zone (USA) | ok | boots | 256x224 colours 63 lively 35/60 pictures 23 LoRom |
-| Twisted Tales of Spike McFang, The (USA) | ok | boots | 256x224 colours 30 lively 39/60 pictures 22 LoRom |
+| Twisted Tales of Spike McFang, The (USA) | ok | boots | 256x224 colours 30 lively 38/60 pictures 17 LoRom |
 | U.F.O. Kamen Yakisoban - Kettler no Kuroi Inbou (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 20/60 pictures 24 LoRom |
 | U.N. Squadron (USA) | ok | boots | 256x224 colours 64 lively 53/60 pictures 31 LoRom |
 | Uchuu no Kishi - Tekkaman Blade (Japan) | ok | boots | 256x224 colours 22 lively 47/60 pictures 30 LoRom |
@@ -1823,7 +1814,7 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Ultima - The Black Gate (USA) | ok | boots | 256x224 colours 53 lively 44/60 pictures 39 LoRom |
 | Ultima - The False Prophet (USA) | ok | boots | 256x224 colours 21 lively 41/60 pictures 36 LoRom |
 | Ultimate Fighter (USA) | ok | boots | 256x224 colours 14 lively 52/60 pictures 18 LoRom |
-| Ultimate Mortal Kombat 3 (USA) | ok | boots | 256x224 colours 64 lively 39/60 pictures 27 HiRom |
+| Ultimate Mortal Kombat 3 (USA) | ok | boots | 256x224 colours 64 lively 39/60 pictures 29 HiRom |
 | Ultra Baseball Jitsumei Ban (Japan) | ok | boots | 256x239 colours 32 lively 48/60 pictures 43 LoRom |
 | Ultra Baseball Jitsumei Ban 2 (Japan) | ok | boots | 256x239 colours 22 lively 54/60 pictures 32 LoRom |
 | Ultra Baseball Jitsumei Ban 3 (Japan) | ok | boots | 256x239 colours 64 lively 47/60 pictures 42 LoRom |
@@ -1832,43 +1823,43 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Ultraman (USA) | ok | boots | 256x224 colours 64 lively 38/60 pictures 45 LoRom |
 | Umi no Nushi Tsuri (Japan) (Rev 1) | ok | boots | 256x224 colours 31 lively 51/60 pictures 29 LoRom |
 | Umihara Kawase (Japan) | ok | boots | 256x224 colours 64 lively 50/60 pictures 33 LoRom |
-| Umizuri Meijin - Suzuki Hen (Japan) | ok | boots | 256x224 colours 42 lively 47/60 pictures 46 LoRom |
+| Umizuri Meijin - Suzuki Hen (Japan) | ok | boots | 256x224 colours 43 lively 47/60 pictures 45 LoRom |
 | Uncharted Waters (USA) | ok | boots | 256x239 colours 28 lively 51/60 pictures 29 LoRom |
-| Undake 30 - Same Game Daisakusen - Mario Version (Japan) | ok | boots | 256x224 colours 64 lively 48/60 pictures 15 HiRom |
-| Undercover Cops (Japan) | ok | boots | 256x224 colours 64 lively 38/60 pictures 24 HiRom |
+| Undake 30 - Same Game Daisakusen - Mario Version (Japan) | ok | boots | 256x224 colours 64 lively 47/60 pictures 10 HiRom |
+| Undercover Cops (Japan) | ok | boots | 256x224 colours 64 lively 37/60 pictures 22 HiRom |
 | Uniracers (USA) | ok | boots | 256x224 colours 33 lively 49/60 pictures 44 LoRom |
 | Untouchables, The (USA) | ok | boots | 256x224 colours 46 lively 50/60 pictures 21 LoRom |
 | Urban Strike (USA) | ok | boots | 256x224 colours 21 lively 31/60 pictures 21 LoRom |
 | Ushio to Tora (Japan) | ok | boots | 256x224 colours 64 lively 46/60 pictures 41 LoRom |
-| Utopia - The Creation of a Nation (USA) | ok | boots | 256x224 colours 33 lively 54/60 pictures 9 LoRom |
+| Utopia - The Creation of a Nation (USA) | ok | boots | 256x224 colours 33 lively 53/60 pictures 10 LoRom |
 | Vegas Stakes (USA) | ok | boots | 256x239 colours 42 lively 48/60 pictures 48 LoRom |
 | Venom - Spider-Man - Separation Anxiety (USA) | ok | boots | 256x224 colours 21 lively 27/60 pictures 13 LoRom |
-| Verne World (Japan) | ok | boots | 256x224 colours 64 lively 53/60 pictures 52 LoRom |
+| Verne World (Japan) | ok | boots | 256x224 colours 64 lively 53/60 pictures 51 LoRom |
 | Virtual Bart (USA) | ok | boots | 256x224 colours 29 lively 48/60 pictures 42 LoRom |
 | Virtual Soccer (Europe) | ok | boots | 256x224 colours 8 lively 37/60 pictures 41 LoRom |
 | Vortex (USA) (En,Es) | ok | boots | 256x224 colours 43 lively 42/60 pictures 36 LoRom |
 | Vs. Collection (Japan) | ok | boots | 256x224 colours 64 lively 45/60 pictures 38 LoRom |
 | Wagyan Paradise (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 34/60 pictures 31 LoRom |
 | Wakataka Oozumou - Yume no Kyoudai Taiketsu (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 27/60 pictures 22 LoRom |
-| Wakuwaku Ski Wonder Spur (Japan) | ok | boots | 256x224 colours 64 lively 40/60 pictures 41 LoRom |
+| Wakuwaku Ski Wonder Spur (Japan) | ok | boots | 256x224 colours 64 lively 39/60 pictures 40 LoRom |
 | Wally o Sagase! - Ehon no Kuni no Daibouken (Japan) | ok | boots | 256x224 colours 18 lively 52/60 pictures 25 LoRom |
-| War 2410 (USA) | ok | boots | 256x224 colours 55 lively 52/60 pictures 14 LoRom |
-| War 3010 - The Revolution (USA) | ok | boots | 256x224 colours 33 lively 55/60 pictures 3 LoRom |
-| Waratte Iitomo! Tamolympic (Japan) | ok | boots | 256x224 colours 37 lively 36/60 pictures 21 LoRom |
+| War 2410 (USA) | ok | boots | 256x224 colours 55 lively 51/60 pictures 11 LoRom |
+| War 3010 - The Revolution (USA) | ok | boots | 256x224 colours 33 lively 54/60 pictures 3 LoRom |
+| Waratte Iitomo! Tamolympic (Japan) | ok | boots | 256x224 colours 37 lively 35/60 pictures 21 LoRom |
 | Wario's Woods (USA) | ok | boots | 256x224 colours 48 lively 50/60 pictures 38 LoRom |
 | Warlock (USA) | ok | boots | 256x224 colours 64 lively 43/60 pictures 24 LoRom |
 | WarpSpeed (USA) | ok | boots | 256x224 colours 50 lively 49/60 pictures 48 LoRom |
-| Waterworld (Europe) | ok | boots | 256x224 colours 50 lively 34/60 pictures 21 LoRom |
-| Wayne Gretzky and the NHLPA All-Stars (USA) | ok | boots | 256x224 colours 64 lively 37/60 pictures 26 LoRom |
+| Waterworld (Europe) | ok | boots | 256x224 colours 50 lively 33/60 pictures 19 LoRom |
+| Wayne Gretzky and the NHLPA All-Stars (USA) | ok | boots | 256x224 colours 64 lively 35/60 pictures 26 LoRom |
 | Wayne's World (USA) | ok | boots | 256x224 colours 39 lively 32/60 pictures 15 LoRom |
 | WCW Super Brawl Wrestling (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 39/60 pictures 20 LoRom |
 | We're Back! - A Dinosaur's Story (USA) | ok | boots | 256x224 colours 64 lively 28/60 pictures 19 LoRom |
-| WeaponLord (USA) | ok | boots | 256x224 colours 64 lively 44/60 pictures 27 HiRom |
+| WeaponLord (USA) | ok | boots | 256x224 colours 64 lively 43/60 pictures 25 HiRom |
 | Wedding Peach (Japan) | ok | boots | 256x224 colours 20 lively 53/60 pictures 51 LoRom |
 | Wheel of Fortune (USA) | ok | boots | 256x224 colours 55 lively 47/60 pictures 40 LoRom |
 | Wheel of Fortune - Deluxe Edition (USA) | ok | boots | 256x239 colours 44 lively 48/60 pictures 43 LoRom |
 | Where in the World Is Carmen Sandiego (USA) (En,Fr,De,Es,It) | ok | boots | 256x224 colours 64 lively 53/60 pictures 20 LoRom |
-| Where in Time Is Carmen Sandiego (USA) (En,Fr,De,Es,It) | ok | boots | 256x224 colours 19 lively 36/60 pictures 34 LoRom |
+| Where in Time Is Carmen Sandiego (USA) (En,Fr,De,Es,It) | ok | boots | 256x224 colours 19 lively 37/60 pictures 34 LoRom |
 | Whirlo (Europe) | ok | boots | 256x224 colours 56 lively 48/60 pictures 39 LoRom |
 | Whizz (USA) | ok | boots | 256x224 colours 64 lively 46/60 pictures 39 LoRom |
 | Wild Guns (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 44/60 pictures 31 LoRom |
@@ -1879,44 +1870,44 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Wings 2 - Aces High (USA) | ok | boots | 256x224 colours 55 lively 40/60 pictures 24 LoRom |
 | Winning Post (Japan) (Rev 1) | ok | boots | 256x224 colours 25 lively 41/60 pictures 25 HiRom |
 | Winning Post 2 (Japan) | ok | boots | 256x224 colours 61 lively 45/60 pictures 44 HiRom |
-| Winning Post 2 - Program '96 (Japan) (Rev 1) | ok | boots | 256x224 colours 61 lively 37/60 pictures 35 HiRom |
+| Winning Post 2 - Program '96 (Japan) (Rev 1) | ok | boots | 256x224 colours 61 lively 37/60 pictures 36 HiRom |
 | Winter Gold (Europe) | ok | boots | 256x224 colours 34 lively 47/60 pictures 48 LoRom; known issue: Winter Gold events not seen |
 | Winter Olympic Games - Lillehammer '94 (USA) (En,Fr,De,Es,It,Pt,Sv,No) | ok | boots | 256x224 colours 33 lively 48/60 pictures 37 HiRom |
 | Wizap! - Ankoku no Ou (Japan) | ok | boots | 256x224 colours 64 lively 43/60 pictures 35 HiRom |
 | Wizard of Oz, The (USA) | ok | boots | 256x224 colours 64 lively 43/60 pictures 35 LoRom |
 | Wizardry Gaiden IV - Taima no Kodou (Japan) (Rev 1) | ok | boots | 256x224 colours 64 lively 38/60 pictures 27 LoRom |
-| Wizardry I-II-III - Story of Llylgamyn (Japan) (En,Ja) (NP) | ok | boots | 256x224 colours 17 lively 29/60 pictures 25 LoRom |
-| Wizardry V - Heart of the Maelstrom (USA) | ok | boots | 256x224 colours 17 lively 15/60 pictures 18 LoRom |
+| Wizardry I-II-III - Story of Llylgamyn (Japan) (En,Ja) (NP) | ok | boots | 256x224 colours 18 lively 30/60 pictures 25 LoRom |
+| Wizardry V - Heart of the Maelstrom (USA) | flagged | hidden-layer | 256x224 colours 17 lively 15/60 pictures 18 LoRom hidden-layer: OBJ (priority 3) |
 | Wizardry VI - Kindan no Mahitsu (Japan) | ok | boots | 256x224 colours 64 lively 37/60 pictures 25 LoRom |
-| Wolfchild (USA) | ok | boots | 256x224 colours 35 lively 26/60 pictures 11 LoRom |
+| Wolfchild (USA) | ok | boots | 256x224 colours 35 lively 26/60 pictures 12 LoRom |
 | Wolfenstein 3-D (USA) | ok | boots | 256x224 colours 64 lively 53/60 pictures 19 HiRom |
-| Wolverine - Adamantium Rage (USA) | ok | boots | 256x224 colours 64 lively 29/60 pictures 17 LoRom |
+| Wolverine - Adamantium Rage (USA) | ok | boots | 256x224 colours 64 lively 28/60 pictures 16 LoRom |
 | Wonder Project J - Kikai no Shounen Pino (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 33/60 pictures 30 HiRom |
 | Wondrous Magic (Japan) | ok | boots | 256x224 colours 17 lively 37/60 pictures 25 LoRom |
 | Wordtris (USA) | ok | boots | 256x224 colours 64 lively 53/60 pictures 32 LoRom |
 | World Class Rugby (Europe) | ok | boots | 256x224 colours 41 lively 25/60 pictures 26 LoRom |
-| World Class Rugby 2 - Kokunai Gekitou Hen '93 (Japan) | ok | boots | 256x224 colours 56 lively 52/60 pictures 49 LoRom |
+| World Class Rugby 2 - Kokunai Gekitou Hen '93 (Japan) | ok | boots | 256x224 colours 55 lively 52/60 pictures 50 LoRom |
 | World Cup USA 94 (USA) (En,Fr,De,Es,It,Nl,Pt,Sv) | ok | boots | 256x224 colours 23 lively 33/60 pictures 29 HiRom |
 | World Heroes (USA) | ok | boots | 256x224 colours 64 lively 48/60 pictures 38 HiRom |
-| World Heroes 2 (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 43/60 pictures 41 LoRom |
-| World League Soccer (USA) | ok | boots | 256x224 colours 6 lively 39/60 pictures 20 LoRom |
+| World Heroes 2 (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 42/60 pictures 41 LoRom |
+| World League Soccer (USA) | ok | boots | 256x224 colours 6 lively 38/60 pictures 20 LoRom |
 | World Masters Golf (Europe) | ok | boots | 256x224 colours 64 lively 54/60 pictures 26 LoRom |
 | World Soccer 94 - Road to Glory (USA) | ok | boots | 256x224 colours 42 lively 49/60 pictures 28 LoRom |
 | Worms (Europe) | ok | boots | 256x224 colours 18 lively 55/60 pictures 13 LoRom |
-| Wrecking Crew '98 (Japan) | ok | boots | 256x224 colours 25 lively 44/60 pictures 37 HiRom |
+| Wrecking Crew '98 (Japan) | ok | boots | 256x224 colours 25 lively 44/60 pictures 36 HiRom |
 | WWF Raw (USA) | flagged | boots (blank at the end) | 256x224 colours 1 lively 45/60 pictures 38 HiRom |
 | WWF Royal Rumble (USA) | ok | boots | 256x224 colours 64 lively 46/60 pictures 37 LoRom |
 | WWF Super WrestleMania (USA) | ok | boots | 256x224 colours 64 lively 41/60 pictures 39 LoRom |
 | WWF WrestleMania - The Arcade Game (USA) | ok | boots | 256x224 colours 64 lively 46/60 pictures 31 HiRom |
 | X Zone (Japan, USA) (En) | ok | boots | 256x224 colours 64 lively 34/60 pictures 32 LoRom |
-| X-Kaliber 2097 (USA) | ok | boots | 256x224 colours 64 lively 39/60 pictures 28 LoRom |
-| X-Men - Mutant Apocalypse (USA) | ok | boots | 256x224 colours 5 lively 50/60 pictures 32 HiRom |
+| X-Kaliber 2097 (USA) | ok | boots | 256x224 colours 64 lively 39/60 pictures 30 LoRom |
+| X-Men - Mutant Apocalypse (USA) | ok | boots | 256x224 colours 5 lively 50/60 pictures 31 HiRom |
 | Xak - The Art of Visual Stage (Japan) | ok | boots | 256x224 colours 64 lively 50/60 pictures 36 LoRom |
 | Xardion (USA) | ok | boots | 256x224 colours 26 lively 50/60 pictures 51 LoRom |
-| Yadamon - Wonderland Dreams (Japan) | ok | boots | 256x224 colours 62 lively 52/60 pictures 7 LoRom |
+| Yadamon - Wonderland Dreams (Japan) | flagged | layer-missing | 256x224 colours 62 lively 52/60 pictures 7 LoRom layer-missing: BG3 |
 | Yakouchuu (Japan) | ok | boots | 256x224 colours 17 lively 45/60 pictures 36 LoRom |
-| Yam Yam (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 52/60 pictures 44 HiRom |
-| Yokoyama Mitsuteru Sangokushi (Japan) (Rev 1) | ok | boots | 256x239 colours 38 lively 28/60 pictures 21 LoRom |
+| Yam Yam (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 51/60 pictures 43 HiRom |
+| Yokoyama Mitsuteru Sangokushi (Japan) (Rev 1) | ok | boots | 256x239 colours 41 lively 28/60 pictures 22 LoRom |
 | Yokoyama Mitsuteru Sangokushi 2 (Japan) | flagged | boots (blank at the end) | 256x239 colours 1 lively 41/60 pictures 29 LoRom |
 | Yokoyama Mitsuteru Sangokushi Bangi - Sugoroku Eiyuu-ki (Japan) | ok | boots | 256x224 colours 50 lively 49/60 pictures 33 HiRom |
 | Yokozuna Monogatari (Japan) (Rev 1) | ok | boots | 256x224 colours 17 lively 46/60 pictures 31 LoRom |
@@ -1924,11 +1915,11 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Yoshi's Cookie (USA) | ok | boots | 256x239 colours 64 lively 43/60 pictures 38 LoRom |
 | Yoshi's Safari (USA) | ok | boots | 256x224 colours 64 lively 41/60 pictures 12 LoRom |
 | Youchien Senki Madara (Japan) | ok | boots | 256x224 colours 60 lively 56/60 pictures 55 LoRom |
-| Young Merlin (USA) | fails | black screen | 256x224 colours 1 lively 0/60 pictures 1 LoRom; known issue: Games that stay on a black screen |
+| Young Merlin (USA) | ok | boots | 256x224 colours 64 lively 43/60 pictures 29 LoRom |
 | Ys III - Wanderers from Ys (USA) | ok | boots | 256x239 colours 49 lively 39/60 pictures 42 LoRom |
 | Ys IV - Mask of the Sun (Japan) | ok | boots | 256x239 colours 64 lively 29/60 pictures 37 LoRom |
 | Ys V - Ushinawareta Suna no Miyako Kefin (Japan) | ok | boots | 256x224 colours 64 lively 52/60 pictures 47 LoRom |
-| Yu Yu Hakusho (Japan) | ok | boots | 256x224 colours 60 lively 40/60 pictures 41 LoRom |
+| Yu Yu Hakusho (Japan) | ok | boots | 256x224 colours 57 lively 40/60 pictures 41 LoRom |
 | Yu Yu Hakusho - Tokubetsu Hen (Japan) | ok | boots | 256x224 colours 64 lively 55/60 pictures 56 LoRom |
 | Yu Yu Hakusho 2 - Kakutou no Shou (Japan) | ok | boots | 256x224 colours 64 lively 32/60 pictures 28 LoRom |
 | Yu Yu Hakusho Final - Makai Saikyou Retsuden (Japan) | ok | boots | 256x224 colours 64 lively 35/60 pictures 33 HiRom |
@@ -1947,15 +1938,15 @@ Swept 2026-12-27 with NesTest snessweep, 30 s per game, scripted input. Source: 
 | Zen-Nihon Pro Wres 2 - 3-4 Budoukan (Japan) | ok | boots | 256x224 colours 64 lively 47/60 pictures 20 HiRom |
 | Zen-Nihon Pro Wres' - Sekai Saikyou Tag (Japan) | flagged | boots (blank at the end) | 256x224 colours 1 lively 45/60 pictures 33 HiRom |
 | Zenkoku Juudan Ultra Shinri Game (Japan) | ok | boots | 256x224 colours 47 lively 52/60 pictures 42 HiRom |
-| Zenkoku Koukou Soccer (Japan) | ok | boots | 256x224 colours 44 lively 58/60 pictures 41 LoRom |
+| Zenkoku Koukou Soccer (Japan) | ok | boots | 256x224 colours 50 lively 59/60 pictures 41 LoRom |
 | Zenkoku Koukou Soccer 2 (Japan) | ok | boots | 256x224 colours 38 lively 46/60 pictures 47 HiRom |
 | Zero 4 Champ RR (Japan) (Rev 1) | ok | boots | 256x224 colours 64 lively 36/60 pictures 28 LoRom |
 | Zero 4 Champ RR-Z (Japan) | ok | boots | 256x224 colours 64 lively 50/60 pictures 31 HiRom |
 | Zero the Kamikaze Squirrel (USA) | ok | boots | 256x224 colours 64 lively 34/60 pictures 25 LoRom |
-| Zico Soccer (Japan) | ok | boots | 256x224 colours 37 lively 45/60 pictures 41 LoRom |
+| Zico Soccer (Japan) | ok | boots | 256x224 colours 37 lively 45/60 pictures 42 LoRom |
 | Zig Zag Cat - Dachou Club mo Oosawagi da (Japan) | ok | boots | 256x224 colours 17 lively 38/60 pictures 36 HiRom |
 | Zombies Ate My Neighbors (USA) | ok | boots | 256x224 colours 8 lively 41/60 pictures 31 LoRom |
-| Zool - Ninja of the 'Nth' Dimension (USA) | fails | black screen | 256x239 colours 1 lively 0/60 pictures 2 LoRom; known issue: Games that stay on a black screen |
+| Zool - Ninja of the 'Nth' Dimension (USA) | ok | boots | 256x224 colours 64 lively 43/60 pictures 29 LoRom |
 | Zoop (USA) | ok | boots | 256x224 colours 8 lively 45/60 pictures 29 HiRom |
 | Zootto Mahjong! (Japan) (Rev 1) (NP) | ok | boots | 256x224 colours 60 lively 32/60 pictures 31 HiRom |
 

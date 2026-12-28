@@ -28,8 +28,8 @@ The Android app has one slide-out menu panel, headed "Pit stop". It is built by 
 At the top: **Pause while menu is open** (a toggle; during netplay the game keeps running: "pausing one side would stall
 the other player").
 
-Each system's section (Game Boy, Super NES, ..., Commodore, NES console revision, NES debugger) and the NES rows of the shared
-sections (NES ports, NES picture and palette, FDS BIOS, Cheats and Lua, Reduce slowdown, .fm2 export, Reset lag count) are
+Each system's section (Game Boy, Super NES, ..., Commodore, NES console revision, Debugger and viewers) and the NES rows of the shared
+sections (NES ports, NES picture and palette, FDS BIOS, NES cheats, Reduce slowdown, .fm2 export, Reset lag count) are
 left out while a game of another system runs, and captions speak of the running system only (for example **Sound** says
 whether the running system's sound is stereo); a family counts as one (the Mega Drive / Genesis section shows for Mega Drive, 32X and Sega CD games, Game Boy
 for Game Boy and Game Boy Color, Master System / Game Gear for the SG-1000 too, PC Engine for the SuperGrafx and PC Engine
@@ -42,7 +42,7 @@ CD, MSX / MSX2 for both MSX models). With no game loaded, everything is shown, s
   than one system ([Close game](saves-and-states.md#close-game))
 - **Quit BeamRacer…** (on a TV only, below Close game: asks "Quit BeamRacer?"; holding Back asks the same)
 - **Reset**, **Pause** / **Resume ▶**, **Screenshot** (saved to Pictures/BeamRacer)
-- **Cheats…** (NES only), **RAM search…**, **Lua script…** (NES only; other systems show RAM search alone). Cheats, RAM search and Lua are refused in
+- **Cheats…** (NES only), **RAM search…**, **Lua script…** (all systems). Cheats, RAM search and Lua are refused in
   hardcore.
 - **Patch (IPS / UPS / BPS)**: **Play as** (None (unpatched) and each remembered patch, shown when the ROM has some),
   **Apply patch…**, **Remove patch**. A caption names the patch in use: "Patched with ...: its own saves, states and
@@ -88,13 +88,21 @@ default), **Resume when a game opens** (Ask, Always, Never) and **Autosave every
 - **Keep clear of camera cutout & rounded corners**
 - **Show FPS**
 - **Flash a red mark when the emulation slows down or drops time**
-- **NES picture and palette** (NES only): **Remove sprite limit (less flicker)**, **Emulate OAM corruption (accurate sprite glitches)**, **Use HD pack**,
+- **NES picture and palette** (NES only): **Emulate OAM corruption (accurate sprite glitches)**, **Use HD pack**,
   **Load HD pack (zip)…** (with a status caption), **Palette** (a list), **Load .pal file…**, **NTSC adjust…**
 
 The sections of the Game Boy, Super NES, Game Boy Advance, Master System / Game Gear, Mega Drive / Genesis, PC Engine /
 TurboGrafx-16 and MSX / MSX2 end with their enhancements (off by default; the sprite limit and overclock are greyed out during netplay and movies): **Remove sprite limit (less flicker)**, **Overclock
 CPU (reduce slowdown)** (Off, +25%, +50%, +100%; greyed out in hardcore mode) and, for the Game Boy and the Game Boy
 Advance, **Colour correction (LCD colours)**, with a caption. See [Enhancements](enhancements.md).
+
+## Layers
+
+With a game of a system that has layer switches (see [Display > Layers](display.md#layers)): a caption ("Only the picture
+changes; the game runs as on the console. Not saved.", or why the switches are off), one switch per layer (on: shown),
+**In front** (Console's order, or one layer), the system's priority options, **Reset all** and **Remove sprite limit (less flicker)**
+(the NES's own setting, or the system's enhancement). In netplay, while a movie records or plays and in hardcore mode the
+switches are greyed out, the caption says why ("Layer switches off in netplay.") and the picture is the console's.
 
 ## Cardboard & 3-D
 
@@ -221,6 +229,9 @@ change restarts the game.
 | Sound | Stereo, Mono (the caption says whether the running system's sound is stereo) |
 | Run 50 Hz games at 60 Hz | toggle (a netplay guest follows the host) |
 | Rewind enabled | toggle |
+| Rewind speed | 1×, 2×, 4×, 8× |
+| Rewind length | 30 s, 1 min, 2 min, 5 min, 10 min; the caption says what the length takes for the running game |
+| Save states keep rewind history | toggle (off by default); the caption says what it adds to each state |
 
 See [Speed](speed.md) and [Sound](sound.md).
 
@@ -252,9 +263,11 @@ is running), **Read-only playback**, **Export last movie as .fm2 (NES)…** (NES
 A caption names the sync folder and the last result. **Choose sync folder…**, **Sync now**, **Stop syncing**, **Box art
 in the library (downloads covers)**. See [Saves and states](saves-and-states.md#save-sync-folder).
 
-## NES debugger
+## Debugger and viewers
 
-**Debugger / viewers…**: the debugger and the memory, pattern, nametable and status viewers. Refused in hardcore.
+Shown on the NES, Game Boy, Super NES, GBA, Mega Drive family, Master System family and PC Engine family. **Debugger / viewers…**:
+on the NES the debugger and the memory, pattern, nametable and status viewers; on the other systems the shared tile, layer,
+sprite, palette, sound and memory viewers ([Viewers](../tools/viewers.md#android)). Refused in hardcore.
 
 ## Help & about
 

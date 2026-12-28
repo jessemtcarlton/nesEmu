@@ -31,6 +31,9 @@ public sealed class Settings
     public int TasAutosaveMinutes { get; set; } = 2;
     /// <summary>Game view renderer: "D3D11" (GPU shaders, vsync-locked pacing; falls back to GDI if unavailable) or "GDI".</summary>
     public string Renderer { get; set; } = "D3D11";
+    /// <summary>Cross-platform app (View &gt; Renderer): draw the picture with the shared filter shaders through Skia (only where Skia
+    /// draws on a GPU; otherwise, and when off, the CPU filters). Off by default while it is a preview.</summary>
+    public bool SkiaShaders { get; set; }
     /// <summary>HDR monitors (Direct3D): 0 = automatic (FP16 scRGB output that looks exactly like SDR, so Windows Auto HDR is
     /// not applied), 1 = always 8-bit SDR output (the old path).</summary>
     public int HdrOutput { get; set; }
@@ -82,6 +85,12 @@ public sealed class Settings
     public InputMapSettings? InputMap { get; set; }
     /// <summary>Rewind (hold the rewind hotkey, Backspace by default) enabled.</summary>
     public bool RewindEnabled { get; set; } = true;
+    /// <summary>Rewind speed: snapshots stepped back per shown frame (1, 2, 4 or 8; NesCore.RewindBuffer.Speeds).</summary>
+    public int RewindSpeed { get; set; } = 1;
+    /// <summary>Rewind history length in seconds (30 to 600; NesCore.RewindBuffer.Lengths).</summary>
+    public int RewindSeconds { get; set; } = 30;
+    /// <summary>Save states also store the rewind history (NesCore.StateHistoryChunk), so a loaded state can rewind past its save point.</summary>
+    public bool RewindInStates { get; set; }
     /// <summary>Write an auto state ("Auto (on close)") when a game is closed, replaced or BeamRacer quits (NesCore.AutoStates).</summary>
     public bool AutoStateOnClose { get; set; } = true;
     /// <summary>Opening a game with an "on close" auto state: "ask", "always" (load it) or "never".</summary>
@@ -90,6 +99,16 @@ public sealed class Settings
     public int AutoSaveMinutes { get; set; } = NesCore.AutoStates.DefaultIntervalMinutes;
     /// <summary>Draw more than 8 sprites per scanline (reduces flicker; flags/timing unchanged).</summary>
     public bool RemoveSpriteLimit { get; set; }
+    /// <summary>The IDE debug server (Debug Adapter Protocol, 127.0.0.1 only) starts with the app. Off by default.</summary>
+    public bool DebugServer { get; set; }
+    /// <summary>Its port.</summary>
+    public int DebugServerPort { get; set; } = 4711;
+    /// <summary>The GDB remote serial protocol server (127.0.0.1 only) starts with the app. Off by default.</summary>
+    public bool GdbServer { get; set; }
+    /// <summary>Its port.</summary>
+    public int GdbServerPort { get; set; } = 2345;
+    /// <summary>Strict-hardware mode: warnings for what real hardware punishes and emulators forgive. Off by default.</summary>
+    public bool StrictHardware { get; set; }
     /// <summary>Use Mesen-format HD packs (HdPacks/&lt;rom name&gt;/hires.txt or .zip next to the exe, in the settings folder or next to the ROM).</summary>
     public bool UseHdPacks { get; set; } = true;
     /// <summary>HD packs chosen by hand (View > Load HD pack...), by game identity (rom name, or "rom + patch").</summary>

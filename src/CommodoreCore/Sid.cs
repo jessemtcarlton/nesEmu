@@ -81,10 +81,14 @@ public sealed partial class Sid
     /// for this time, then reads return 0.</summary>
     int BusHold => _model == SidModel.Mos6581 ? 7000 : 600000;
 
+    /// <summary>The chip debugger's listener (NesCore.ChipStudio): told every register write while attached. Not state.</summary>
+    [NesCore.NonState] public NesCore.ChipStudio.IChipWriteSink? WriteSink;
+
     /// <summary>A CPU write ($D400 + reg, the machine passes the address and 31).</summary>
     public void Write(int reg, byte value)
     {
         reg &= 31;
+        WriteSink?.ChipWrite(reg, value);
         _bus = value;
         _busTtl = BusHold;
         Regs[reg] = value;

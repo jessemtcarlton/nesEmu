@@ -41,9 +41,9 @@ static partial class PceCdTest
 
     /// <summary>The files of the test disc: an audio track, the data track (sector 0 empty, sector 1 the IPL header, the program
     /// from sector 2, a pattern in the sectors after it) and another audio track.</summary>
-    static Dictionary<string, byte[]> DiscFiles(byte[] program, Action<byte[]>? header = null)
+    static Dictionary<string, byte[]> DiscFiles(byte[] program, Action<byte[]>? header = null, int dataSectors = DataSectors)
     {
-        var data = new byte[DataSectors * 2048];
+        var data = new byte[dataSectors * 2048];
         var h = data.AsSpan(2048, 2048);
         int programSectors = (program.Length + 2047) / 2048;
         h[0] = 0; h[1] = 0; h[2] = 2;                       // IPLBLK: the program from record 2
@@ -55,7 +55,7 @@ static partial class PceCdTest
         Encoding.ASCII.GetBytes("BeamRacer test disc").CopyTo(h[0x40..]);
         header?.Invoke(data);
         program.CopyTo(data, 2 * 2048);
-        for (int s = 2 + programSectors; s < DataSectors; s++)
+        for (int s = 2 + programSectors; s < dataSectors; s++)
             for (int i = 0; i < 2048; i++) data[s * 2048 + i] = (byte)(s * 7 + i * 13 + (i >> 8));
         return new(StringComparer.OrdinalIgnoreCase)
         {

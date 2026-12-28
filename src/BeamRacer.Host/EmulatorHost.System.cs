@@ -156,6 +156,7 @@ public sealed partial class EmulatorHost
     void CopyShownFrame()
     {
         HdShownNarrow = (0, 0); // set again below while a narrow artwork's HD picture is shown
+        FrontFrameNumber = Interlocked.Read(ref FramesRun); // the signal stage's frame (EmulatorHost.Display.cs)
         if (CopyGlassesFrame()) return; // a 3-D glasses game in a 3-D view (EmulatorHost.Stereo.cs)
         if (NesActive)
         {
@@ -490,13 +491,14 @@ public sealed partial class EmulatorHost
         {
             StopMovieLocked();
             Tas?.Stop(Nes); Tas = null;
-            Lua.Stop();
+            Lua.GameLoading(core.System); // a running script carries on with another game of its system
             SaveBattery();
             core.SampleRate = Nes.Apu.SampleRate;
             load();
             ReleaseCamera();
             if (ReferenceEquals(core, Gb)) AttachSensors(); // camera picture source and tilt (EmulatorHost.Sensors.cs)
             if (NesActive) LeaveNes();
+            ReleaseCpuDebugLocked(); // EmulatorHost.CpuDebug.cs: its hooks are on the game going away
             _core = core;
             AttachKeyboard();
             _gameImage = image;
@@ -530,6 +532,7 @@ public sealed partial class EmulatorHost
     void LeaveCartCore()
     {
         ReleaseCamera();
+        ReleaseCpuDebugLocked(); // EmulatorHost.CpuDebug.cs
         _core = Nes;
         AttachKeyboard();
         _gameImage = null; _cartSaved = null; _gbaBios = null; _pmBios = null;

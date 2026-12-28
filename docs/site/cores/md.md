@@ -16,6 +16,14 @@ attached when a disc is loaded (`Md.LoadDiscs` in `src/MdCore/Md.Mcd.cs`); the c
 described in "The Sega CD" below and in [SEGACD.md](../../cleanroom/SEGACD.md). Without a disc, the 68000 range it uses
 (000000h-7FFFFFh outside the cartridge) is the cartridge's, as before.
 
+![Mega Drive core: the shared 68000 on its 24-bit bus with the VDP, SN76489, I/O chip, cartridge, work RAM, the 32X and Sega CD add-ons and the Z80 sound subsystem with the YM2612](../img/diagrams/core-md.png)
+
+Diagram source: [`diagrams/core-md.txt`](../diagrams/core-md.txt); the code it was drawn from is listed under the picture.
+
+![32X: two SH-2 cores (src/Sh2Core) on the SH-2 bus with the boot ROMs, system registers, 32X VDP frame buffers, SDRAM and the cartridge window; PWM sound and the Mega Drive side](../img/diagrams/core-32x.png)
+
+Diagram source: [`diagrams/core-32x.txt`](../diagrams/core-32x.txt). The Sega CD's diagram is in [The Sega CD](#the-sega-cd).
+
 ## At a glance
 
 | | Mega Drive / Genesis | 32X add-on |
@@ -391,6 +399,15 @@ single region always gets that region. The header's Asia bit counts as the PAL c
 - **Hash:** `Md.StateHash` is an FNV-1a over the emulated state, for determinism checks.
 - **After load:** `AfterStateLoad` rebuilds derived tables (the VDP palette) and re-attaches the CPUs to their buses.
 
+## Viewers and debugger
+
+The shared viewer interfaces of `src/NesCore/Inspect` ([Viewers](../tools/viewers.md)) are implemented in `Md.Inspect.cs`, `MdVdp.Inspect.cs` and `Ym2612.Inspect.cs`: they read
+the console without side effects (no register reads, no open bus or latch changes), and a debug mute changes only what is mixed,
+never the chip's state. The processor debugger ([Debugger](../tools/debugger.md#the-processor-debugger-systems-other-than-the-nes))
+sees the main 68000 and the Z80 through `Md.Debug.cs`, `M68k.Debug.cs` and `Z80.Debug.cs`: each processor calls its hook (`CpuDebugHook`) before an instruction and, while a read or write
+breakpoint is set, on each data access; with no debugger open the hook is null and costs one test an instruction. None of this is in
+the save state. `NesTest inspecttest`, `cpudebugtest` and `disasmtest` check it.
+
 ## Testing
 
 All tests are in `tools/NesTest`. The list below gives commands and their scope. Results are given only where the repository
@@ -442,6 +459,10 @@ The test data is fetched, never committed: `scripts/fetch-md-testroms.sh` (68000
 - **m68ktest exceptions:** three SingleStepTests cases are allowed to differ (MDCORE.md).
 
 ## The Sega CD
+
+![Sega CD: the main 68000 and the shared sub 68000 with the BIOS on the shared bus, program and Word RAM, graphics ASIC, PCM and backup RAM; the CD controller and drive reading discs through the shared CD layer](../img/diagrams/core-segacd.png)
+
+Diagram source: [`diagrams/core-segacd.txt`](../diagrams/core-segacd.txt); the code it was drawn from is listed under the picture.
 
 **Structure.** `MegaCd` holds the sub 68000 (a second `M68k` at 12.5 MHz, `MegaCd.SubClock`), 512 KB of program RAM, 256 KB
 of Word RAM, the 8 KB backup RAM, the PCM chip (`Rf5c164`, 64 KB of wave RAM), the CD controller (`MegaCd.Cdc.cs`, an LC8951
@@ -506,8 +527,8 @@ Thunderstrike call BRMFORMAT (`scdprobe --calls`, 2026-12-23), so under the buil
 RAM. What Sega's BIOS does with the same call was not watched (open).
 
 **Save, states, front end.** The battery save is the 8 KB backup RAM followed by the RAM cartridge's. A state holds both CPUs,
-every memory and the drive position (about 1 MB raw, a few KB compressed; a Sega CD state is version 2, and a version 1 state made by an earlier build is refused with a message; the desktop and Android rewind keep every second frame in twice the
-memory, as for the 32X); a disc is named by its identity (`CdImage.Id`, the core's content CRC). The Media menu swaps discs
+every memory and the drive position (about 1 MB raw, a few KB compressed; a Sega CD state is version 2, and a version 1 state made by an earlier build is refused with a message; rewind keeps every second frame on the desktop and every third on
+Android, as for the 32X, in the shared rewind budget: `NesCore.RewindPlan`); a disc is named by its identity (`CdImage.Id`, the core's content CRC). The Media menu swaps discs
 through the input frame. RAM search has "prgram", "wordram" and "bram"; the RetroAchievements map is 68000 RAM, program RAM
 and the first 128 KB of Word RAM (rcheevos' regions; the byte order of the last two is assumed).
 
@@ -539,3 +560,4 @@ puts the drive's command and status nibbles next to the reference core's.
   masking follow the chip; a line whose budget is at least half spent on sprites wholly off the picture keeps the limit,
   as games use that to hide sprites (Sonic the Hedgehog's title screen) (`MdVdp.DrawSprites`, `MdVdp.LimitMeant`).
   "Overclock CPU" gives the 68000 held extra time before the vertical interrupt in cartridge games (`Md.Enhance.cs`).
+- **Layer switches.** `MdVdp.View.cs` edits the line buffers of plane A, plane B and the sprites after `DrawSprites`, before the mix (the sprite collision and overflow flags are set while drawing, before it); `Mars.Video.cs` puts the 32X layer behind, in front or away (`ViewOrder`).

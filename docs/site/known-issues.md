@@ -16,7 +16,7 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **Power-on alignment.** The CPU/PPU alignment at power-on is fixed; it is random on hardware. (`docs/cleanroom/SPEC.md`)
 - **Differences from MesenCE.** 123 of 642 games differ from MesenCE over 3000 frames, a few unexplained. (`docs/accuracy/mesen-diff.md`)
 - **2C05-05 ID.** The $2002 ID of the RC2C05-05 is undocumented and left as open bus. (`src/NesCore/ConsoleRevision.cs`)
-- **Sweep, NES / Famicom (No-Intro, headered).** 0 fail, 7 unsupported, 123 flagged of 1392 (2026-12-19): [list](compat/nes.md).
+- **Sweep, NES / Famicom (No-Intro, headered).** 0 fail, 7 unsupported, 6 flagged of 1392 (2026-12-22): [list](compat/nes.md).
 
 ## Game Boy / Game Boy Color
 
@@ -37,12 +37,11 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **Scanline renderer.** Register changes in the middle of a line are not shown. (`src/SnesCore/SnesPpu.Render.cs`)
 - **Interlace fields.** BG/OBJ interlace is not drawn per field (reading of the code, unverified on a game). (`src/SnesCore/SnesPpu.Render.cs`)
 - **OAM/CGRAM writes during display.** Accepted; only VRAM is limited to blanking. (`src/SnesCore/SnesPpu.cs`)
-- **Timing margins.** Aero the Acro-Bat leaves its Iguana logo only because a 109-frame decompression ends 12 lines before a vblank; with the auto-joypad read at a fixed H=74.5 it ended after it and the logo stayed. Other small timing errors in the core could move it back (unverified on hardware). Parlor! Mini 6 and Sankyo Fever! Fever! stream sound data in a race decided by a few SPC700 cycles; it is right since the port writes are seen from their cycle, both ways; Dream Basketball - Dunk & Hoop's uploader and the Lost Vikings games' sound requests have margins of a few cycles too. (`docs/cleanroom/SNESCORE.md`)
-- **Marko's Magic Football crashes.** With the baseline's input the CPU runs into data (bank B4, then garbage) about frame 1130, on main e96937b and with the port and joypad timing fixes alike; after the crash the two builds show different pictures. The cause was not found (unverified). (`docs/cleanroom/SNESCORE.md (snesrun --trace)`)
+- **Timing margins.** Aero the Acro-Bat leaves its Iguana logo only because a 109-frame decompression ends 12 lines before a vblank; with the auto-joypad read at a fixed H=74.5 it ended after it and the logo stayed. Other small timing errors in the core could move it back (unverified on hardware); the overclock at +50% does (+25% and +100% get past), so the manual lists it among the games to play without the overclock. Parlor! Mini 6 and Sankyo Fever! Fever! stream sound data in a race decided by a few SPC700 cycles; it is right since the port writes are seen from their cycle, both ways; Dream Basketball - Dunk & Hoop's uploader and the Lost Vikings games' sound requests have margins of a few cycles too. (`docs/cleanroom/SNESCORE.md`)
 - **Instant multiply/divide.** Results are ready at once instead of after 8/16 cycles. (`src/SnesCore/Snes.cs`)
 - **DMA start.** General-purpose DMA starts after the instruction that wrote $420B, not on the write cycle. (`src/SnesCore/Snes.cs`)
 - **S-DSP per sample.** Emulated per sample, not per DSP cycle; the APU TEST register is ignored. (`src/SnesCore/SnesDsp.cs`)
-- **IPL entry.** Only entry at $FFC0 is supported. (`docs/cleanroom/SNESCORE.md`)
+- **IPL entry.** Entry at $FFC0 and $FFC9 (the $BBAA signature) is supported; other addresses are not. (`docs/cleanroom/SNESCORE.md`)
 - **DSP-1 details.** Last-bit rounding may differ; Pilotwings' plane banks and circles without input; Ace o Nerae! is on a black screen at 60 s. (`docs/cleanroom/SNESCHIPS.md`)
 - **DSP-2 command 0D.** No public description; done as nearest-pixel scaling. (`docs/cleanroom/SNESCHIPS.md`)
 - **ST010 computer cars.** Command 05 does nothing, so the computer cars do not race. (`src/SnesCore/SnesSt010.cs`)
@@ -59,17 +58,17 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **MSU-1 netplay.** A host whose game has MSU-1 files is refused; a joiner plays the host's game without its own files (the netplay offer can't check the files yet). (`src/BeamRacer.Host/EmulatorHost.NetplayGame.cs`)
 - **MSU-1 deflated zips.** A deflated MSU-1 file over 8 MB in a zip is refused (its track reads as missing); a deflated file under that is inflated once, when it opens, into memory; stored entries are read in place. (`src/NesCore/Media/ZipEntryStream.cs`)
 - **MSU-1 timing and volume.** The busy times (3 ms seek, 10 ms track open), the data read while busy, the 32-bit wrap and the 5 ms volume ramp are estimates, not stated by the page. (`src/SnesCore/SnesMsu1.cs`)
-- **Games that stay on a black screen.** Black (one colour, never lively) at 30, 40 and 60 s with the sweep's Start / A presses. Cause not known (unverified). (`docs/site/data/compat/snes.json`)
-- **Games black at the end of every sweep length.** They show pictures, then are black at 30, 40 and 60 s; some may be waiting on a black screen for input the script does not give, some may hang (unverified). (`docs/site/data/compat/snes.json`)
-- **Ryuukiheidan Dunzarv frozen.** Its map is drawn but the picture changed only once in 60 s although the script kept pressing Start and A (unverified: it may be waiting for other input). (`docs/site/data/compat/snes.json`)
-- **Sweep false alarms: few-colour menus and special hardware.** Looked at by eye: Brain Lord, Paladin's Quest and Hokuto no Ken 5 show their menus in 3 colours, below the sweep's 4-colour line; Ganso Pachinko Ou asks for its pachinko controller and Get in the Hole for its sensor mat (not emulated); Super Famicom Box 4S Attraction and the PowerFest 94 and Campus Challenge 1992 competition cartridges stay black (they were made for other hardware or settings, unverified). (`docs/site/data/compat/snes.json`)
-- **Sweep, Super NES / Super Famicom (No-Intro).** 13 fail, 12 unsupported, 160 flagged of 1746 (2026-12-27): [list](compat/snes.md).
+- **Games black at the end of every sweep length.** They show pictures, then are black at 30, 40 and 60 s. Looked at with snesrun on branch snes-fixes-2: Bill Walsh College Football's attract mode loops through black phases, FIFA Soccer 97 and Touge Densetsu cycle through their screens with black fades between, HardBall III reaches play but shows long black stretches while it streams sound data, and Famicom Tantei Club Part II is a dim text adventure (2 colours). None was seen to hang; whether each picture is right was not checked by eye on every screen (unverified). (`docs/site/data/compat/snes.json`)
+- **Sweep false alarms: few-colour menus and special hardware.** Looked at by eye: Ryuukiheidan Dunzarv waits on its map for the D-pad, which the script never presses (any direction changes the picture); Mouryou Senki Madara 2 is black after its name entry until A is held, then shows its town and dialogue; Brain Lord, Paladin's Quest and Hokuto no Ken 5 show their menus in 3 colours, below the sweep's 4-colour line; Ganso Pachinko Ou asks for its pachinko controller and Get in the Hole for its sensor mat (not emulated); Super Famicom Box 4S Attraction and the PowerFest 94 and Campus Challenge 1992 competition cartridges stay black (they were made for other hardware or settings, unverified). (`docs/site/data/compat/snes.json`)
+- **Port clear inside an SPC700 cycle.** An SPC700 read takes a port at the start of its cycle and a port clear ($F1 bits 4-5) acts at its end, one cycle apart; inferred from Kishin Douji Zenki - Tenchi Meidou and Rendering Ranger R2, which hang with the two at the same point (unverified on a console; errata). (`docs/cleanroom/SNESCORE.md`)
+- **Sweep, Super NES / Super Famicom (No-Intro).** 1 fail, 17 unsupported, 158 flagged of 1746 (2026-12-28): [list](compat/snes.md).
 - **Sweep, Satellaview (branch nintendo-odd, not merged).** 30 fail, 0 unsupported, 5 flagged of 212 (2026-12-20): [list](compat/snes.md).
 - **Sweep, Super NES / Super Famicom, SA-1 games.** 0 fail, 0 unsupported, 1 flagged of 34 (2026-12-27): [list](compat/snes.md).
 
 ## Game Boy Advance
 
 - **Line renderer.** Register changes in the middle of a line show from the next line. (`src/GbaCore/GbaPpu.cs`)
+- **Interrupt latency.** An IRQ is taken from 3 cycles after its request, standing for the CPU's interrupt synchronizer: the minimum the ARM7TDMI Technical Reference Manual gives (Tsyncmin; Tsyncmax is 4). Not measured on a console (unverified); the games that need a delay accept 1 to 12 cycles. (`src/GbaCore/Gba.cs`)
 - **Approximate prefetch buffer.** The cartridge prefetch is approximate; CPU/PPU VRAM contention is not modelled. (`src/GbaCore/Gba.Bus.cs`)
 - **DMA not interleaved.** A DMA runs to completion between instructions. (`docs/cleanroom/GBACORE.md`)
 - **PPU corners.** Vertical mosaic on affine backgrounds, green swap and tiles past background VRAM are not modelled. (`src/GbaCore/GbaPpu.Render.cs`)
@@ -78,14 +77,11 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **Link port.** Transfers complete at once with no partner. (`src/GbaCore/Gba.Io.cs`)
 - **Multiply carry flag.** Multiplies with S leave C unchanged. (`docs/cleanroom/GBACORE.md`)
 - **Built-in BIOS gaps.** Sound-driver calls do nothing, MultiBoot fails, division by zero returns, ArcTan / ArcTan2 / MidiKey2Freq are exact where the console's BIOS is slightly off, function timings are fixed. (`src/GbaCore/Gba.Bios.cs`)
-- **Cartridge sensors.** Solar, tilt, gyro and rumble are missing; e-Reader is refused; Game Boy Player detection and Play-Yan are not emulated. (`src/GbaCore/GbaCartridge.cs`)
+- **Cartridge sensors.** Solar, tilt, gyro and rumble are missing; e-Reader and the Daigassou! Band-Brothers DS expansion cartridge are refused; Game Boy Player detection and Play-Yan are not emulated. (`src/GbaCore/GbaCartridge.cs`)
 - **Save writes are instant.** Flash and EEPROM writes finish at once. (`src/GbaCore/GbaSave.cs`)
-- **Games that hang at a black screen.** Bubble Bobble - Old & New and Elevator Action - Old & New wait in the BIOS's interrupt wait with the screen black (2 pictures in 60 s); Hello Kitty Collection - Miracle Fashion Maker, James Pond - Codename Robocod and Winter Sports stop at a black screen too. Cause not known (unverified). (`docs/site/data/compat/gba.json`)
-- **Games that jump to unmapped memory.** Riviera - The Promised Land (program counter near FFFFFFF0) and Samurai Evolution - Oukoku Geist (FFF2BF33) end on a black or flat screen after the intro. Cause not known (unverified). (`docs/site/data/compat/gba.json`)
-- **Games that never show a picture.** Both Tennis no Ouji-sama 2004 games loop in internal work RAM with one flat colour from the start; Majokko Cream-chan no Gokko Series 2 - Kisekae Angel stops on a white screen. Cause not known (unverified). (`docs/site/data/compat/gba.json`)
-- **Madden NFL 06 and 07 show vertical stripes.** Their menus come up as vertical bars with only the cursor arrow drawn properly, at 30, 40 and 60 s; the sweep counts them as booting because the picture is not flat. Cause not known (unverified). (`docs/site/data/compat/gba.json`)
-- **DS expansion cartridge.** Daigassou! Band-Brothers - Request Selection is a Nintendo DS expansion cartridge, not a GBA game; it shows a flat screen. (`docs/site/data/compat/gba.json`)
-- **Sweep, Game Boy Advance.** 34 fail, 0 unsupported, 0 flagged of 1543 (2026-12-27): [list](compat/gba.md).
+- **Hello Kitty Collection - Miracle Fashion Maker stays black.** Its heap allocator merges free blocks without checking for the end of the list, so it reads block 0 from the BIOS region (the BIOS latch, E55EC002h) and follows that pointer; the loop ends only when a read from E55EC01Eh (or further on) returns 0, which open bus never does. Decoding only address bits 24-27 runs the game (palette RAM, still 0) but breaks Duel Masters (Japan) and The Powerpuff Girls - Mojo Jojo A-Go-Go, and reading 0 resets The Powerpuff Girls, so addresses from 10000000h up still read open bus. Which the console does is not known (unverified; see the errata). (`docs/site/cores/gba.md`)
+- **Madden NFL 06 and 07 show vertical stripes.** The coin-toss screen after the field scene comes up as vertical bars with only the cursor drawn properly; the sweep counts them as booting because the picture is not flat. The game writes the identity rotation for the mode 3 picture at line 111 of a frame in which its H-blank DMA (restarted at the V-blank before) is still running, so the table rows and then the zero bytes past the table's end (read at line 159) overwrite it, leaving BG2PD = 0. With BG2PD = 100h and BG2Y = 0 the picture is right. Why the console keeps the identity (the DMA stopped earlier, or that stretch running at least 60000 cycles longer) is not known (unverified). (`docs/site/cores/gba.md`)
+- **Sweep, Game Boy Advance.** 24 fail, 1 unsupported, 0 flagged of 1543 (2026-12-27): [list](compat/gba.md).
 
 ## SG-1000 / Master System / Game Gear
 
@@ -99,8 +95,8 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **No open bus.** Unmapped reads return FFh. (`src/SmsCore/Sms.Memory.cs`)
 - **Interrupt mode 0.** A non-RST byte on the bus is treated as RST 38h. (`src/Z80Core`)
 - **Nemesis mapper.** Coded but never selected by detection. (`src/SmsCore/SmsCartridge.cs`)
-- **Sweep, Master System / Mark III (No-Intro).** 1 fail, 0 unsupported, 0 flagged of 348 (2026-12-20): [list](compat/sega8.md).
-- **Sweep, Game Gear (No-Intro).** 1 fail, 0 unsupported, 0 flagged of 354 (2026-12-20): [list](compat/sega8.md).
+- **Sweep, Master System / Mark III (No-Intro).** 1 fail, 0 unsupported, 0 flagged of 348 (2026-12-22): [list](compat/sega8.md).
+- **Sweep, Game Gear (No-Intro).** 1 fail, 0 unsupported, 0 flagged of 354 (2026-12-22): [list](compat/sega8.md).
 
 ## Mega Drive / Genesis / 32X / Sega CD
 
@@ -118,7 +114,7 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **Sega CD states from earlier builds do not load.** Sega CD save states, auto states included, made by builds from before the drive and decoder change (state version 1) are refused with "This Sega CD save state was made by an earlier build". The game's battery save is kept. (`src/MdCore/Md.Core.cs, docs/site/manual/troubleshooting.md`)
 - **Sega CD not emulated parts.** Mode 1, CD+G subcode (R-W), the CD 32X combination, zipped discs, parent CHDs; Android: a Sega CD game can be hosted in netplay but not joined. (`docs/cleanroom/SEGACD.md`)
 - **PWM sampling.** Read once per YM2612 sample (about 53 kHz), sample-and-hold. (`src/MdCore/Mars.Pwm.cs`)
-- **Sweep, Mega Drive / Genesis (No-Intro).** 2 fail, 1 unsupported, 6 flagged of 932 (2026-12-20): [list](compat/md.md).
+- **Sweep, Mega Drive / Genesis (No-Intro).** 2 fail, 1 unsupported, 8 flagged of 932 (2026-12-22): [list](compat/md.md).
 - **Sweep, Sega CD / Mega-CD.** 0 fail, 0 unsupported, 48 flagged of 62 (2026-12-23): [list](compat/md.md).
 - **Sweep, Sega CD / Mega-CD (the user's BIOS files: bios_CD_U/E/J.bin).** 0 fail, 0 unsupported, 11 flagged of 62 (2026-12-23): [list](compat/md.md).
 
@@ -139,12 +135,12 @@ Every known gap, per platform, with where it is documented in the code or the cl
 
 ## PC Engine / TurboGrafx-16
 
-- **CD-ROM²: three discs stop; System Card gaps.** With BeamRacer's own System Card, R-Type Complete CD stays black (its music plays), Snatcher stops after its first picture, and the Super CD-ROM² Taiken Soft Shuu maps one of its banks at E000h and runs into it. CD_SUBRD, CD_PCMRD, AD_CPLAY, EX_JOYREP, PSG_BIOS, GRP_BIOS, PSG_DRIVER and the ADPCM streaming calls only return (logged; PSG_BIOS is called by most discs, so their PSG music and effects driven by it are missing); EX_GETFNT has no kanji font; code a game calls in a real card's other banks is absent (Mugen Senshi Valis calls C950h in bank 1). CD discs have no RetroAchievements hash, are not offered over netplay, and the libretro core does not open them. (`docs/site/data/compat/pcecd.json, docs/cleanroom/PCECD.md`)
+- **CD-ROM²: one disc stops; System Card gaps.** With BeamRacer's own System Card, the Super CD-ROM² Taiken Soft Shuu maps its own bank at E000h, then copies 8 KB from E964h onward over its own interrupt vectors, and the next interrupt runs into nothing (why a real system does not is not yet known). CD_CONTNTS, EX_JOYREP, GRP_BIOS and the ADPCM streaming calls only return (logged: no document found gives their registers, and no disc of the set calls them); CD_SUBRD reports no subcode. The PSG driver's waves, envelopes, tuning and rates are BeamRacer's (NEC's manual gives no data), and the kanji font is the public-domain Shinonome font, so music and text differ from a real card's. Code a game calls in a real card's other banks is absent (Mugen Senshi Valis calls C950h in bank 1 and carries on). CD discs have no RetroAchievements hash, are not offered over netplay, and the libretro core does not open them. (`docs/site/data/compat/pcecd.json, docs/cleanroom/PCECD.md`)
 - **Line-based VDC.** Register changes made mid-line show from the next line; VRAM access timing is not modelled. (`src/PceCore/Vdc.cs`)
 - **Inferred timing and layouts.** The raster compare's timing past the display and the 384 KB card layout were inferred from games, not documents. (`docs/cleanroom/PCENGINE.md`)
 - **Games that stop.** After Burner II runs into data and executes BRK; Dungeon Explorer freezes with the current 384 KB layout (an older one ran it but broke others); the rest stop on a blank or still screen for reasons not yet found. (`NesTest compat sweep on branch pcengine`)
-- **Sweep, PC Engine / TurboGrafx-16.** 1 fail, 0 unsupported, 6 flagged of 297 (2026-12-21): [list](compat/pce.md).
-- **Sweep, PC Engine CD-ROM² / TurboGrafx-CD (built-in System Card).** 1 fail, 0 unsupported, 2 flagged of 24 (2026-12-27): [list](compat/pce.md).
+- **Sweep, PC Engine / TurboGrafx-16.** 1 fail, 0 unsupported, 6 flagged of 297 (2026-12-22): [list](compat/pce.md).
+- **Sweep, PC Engine CD-ROM² / TurboGrafx-CD (built-in System Card).** 0 fail, 0 unsupported, 1 flagged of 24 (2026-12-27): [list](compat/pce.md).
 
 ## Commodore 64
 

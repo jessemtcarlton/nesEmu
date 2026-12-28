@@ -11,35 +11,40 @@
       "crc": "4660c404",
       "600": "c1a23a0e:7dd16684",
       "1800": "a11dfb65:16debcda",
-      "3000": "1145417a:2721365a"
+      "3000": "1145417a:2721365a",
+      "layers": ""
     },
     "set:Atari - 8-bit Family/A.E. (USA) (Side A).zip": {
       "system": "A8",
       "crc": "8b22deaf",
       "600": "274c19c9:415e24ef",
       "1800": "274c19c9:415e24ef",
-      "3000": "274c19c9:415e24ef"
+      "3000": "274c19c9:415e24ef",
+      "layers": ""
     },
     "set:Atari - 8-bit Family/Acey-Deucey (USA).zip": {
       "system": "A8",
       "crc": "5a2c7194",
       "600": "152fe1a5:115de305",
       "1800": "8a073d30:de25b69c",
-      "3000": "a746a515:37c98188"
+      "3000": "a746a515:37c98188",
+      "layers": ""
     },
     "set:Atari - 8-bit Family/Air Rescue I (USA).zip": {
       "system": "A8",
       "crc": "a219e8ee",
       "600": "d93cf32b:a96e8dc5",
       "1800": "83721c4b:a96e8dc5",
-      "3000": "83721c4b:a96e8dc5"
+      "3000": "83721c4b:a96e8dc5",
+      "layers": ""
     },
     "set:Atari - 8-bit Family/Centipede (Europe).zip": {
       "system": "A8",
       "crc": "44bb1842",
       "600": "ebfe09a8:333d9d6d",
       "1800": "ed630df8:66974ab3",
-      "3000": "e47097c3:c6e1210d"
+      "3000": "e47097c3:c6e1210d",
+      "layers": ""
     }
   }
 }

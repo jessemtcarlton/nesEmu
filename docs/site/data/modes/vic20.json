@@ -1,0 +1,1708 @@
+{
+  "set": "vic20",
+  "name": "VIC20",
+  "date": "2026-12-22",
+  "tool": "NesTest compat, 60 s per game, scripted input",
+  "games": 173,
+  "sampleEvery": 4,
+  "modes": [
+    {
+      "mode": "8x16 characters",
+      "games": [
+        {
+          "title": "A.E. (World)",
+          "frames": 905,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Alien Sidestep (Japan, USA) (En)",
+          "frames": 693,
+          "share": 76.6,
+          "first": 32,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Artillery Duel (Japan, USA) (En)",
+          "frames": 905,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Atlantis (Japan, USA) (En)",
+          "frames": 898,
+          "share": 99.3,
+          "first": 28,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Battlezone (Japan, USA) (En)",
+          "frames": 903,
+          "share": 99.8,
+          "first": 8,
+          "status": "flagged",
+          "check": "blank-end",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Black Hole (Japan, USA) (En)",
+          "frames": 905,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Buck Rogers - Planet of Zoom (World)",
+          "frames": 749,
+          "share": 82.8,
+          "first": 624,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Cannonball Blitz (Japan, USA) (En)",
+          "frames": 903,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Capture the Flag (Japan, USA) (En)",
+          "frames": 904,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Centipede (Japan, USA) (En)",
+          "frames": 905,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Choplifter (Japan, USA) (En)",
+          "frames": 905,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Creepy Corridors (Japan, USA) (En)",
+          "frames": 904,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Crossfire (Japan, USA) (En)",
+          "frames": 905,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Deadly Duck (Europe)",
+          "frames": 751,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Demon Attack (Japan, USA) (En)",
+          "frames": 898,
+          "share": 99.3,
+          "first": 28,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Dig Dug (Japan, USA) (En)",
+          "frames": 905,
+          "share": 100,
+          "first": 0,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Donkey Kong (Japan, USA) (En)",
+          "frames": 903,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Dragonfire (World)",
+          "frames": 898,
+          "share": 99.3,
+          "first": 28,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Droids (World)",
+          "frames": 903,
+          "share": 100,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Fast Eddie (Japan, USA) (En)",
+          "frames": 905,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Final Orbit + Bumper Bash (Japan, USA) (En)",
+          "frames": 903,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Galaxian (World)",
+          "frames": 904,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Ghost Manor (Japan, USA) (En)",
+          "frames": 905,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Gorf (Japan, USA) (En)",
+          "frames": 905,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Jawbreaker II (Japan, USA) (En)",
+          "frames": 865,
+          "share": 95.6,
+          "first": 160,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Jungle Hunt (Japan, USA) (En)",
+          "frames": 742,
+          "share": 82.2,
+          "first": 612,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Lunar Leeper (Japan, USA) (En)",
+          "frames": 904,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Moon Patrol (Japan, USA) (En)",
+          "frames": 903,
+          "share": 99.8,
+          "first": 8,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Mosquito Infestation (Europe)",
+          "frames": 751,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Motocross Racer (Japan, USA) (En)",
+          "frames": 905,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Ms. Pac-Man (Japan, USA) (En)",
+          "frames": 903,
+          "share": 99.8,
+          "first": 8,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Omega Race (Japan, USA) (En)",
+          "frames": 905,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Outworld (Japan, USA) (En)",
+          "frames": 904,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Polaris (Japan, USA) (En)",
+          "frames": 905,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Pole Position (Japan, USA) (En)",
+          "frames": 903,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Predator (Japan, USA) (En)",
+          "frames": 4,
+          "share": 100,
+          "first": 0,
+          "status": "fails",
+          "check": "jam",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "River Rescue (World)",
+          "frames": 902,
+          "share": 100,
+          "first": 12,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Robin Hood (Japan, USA) (En)",
+          "frames": 905,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Satellite Patrol (Japan, USA) (En)",
+          "frames": 905,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Seafox (Japan, USA) (En)",
+          "frames": 904,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Serpentine (Japan, USA) (En)",
+          "frames": 534,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Shamus (Japan, USA) (En)",
+          "frames": 905,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Skibbereen (Japan, USA) (En)",
+          "frames": 905,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Skyblazer (Japan, USA) (En)",
+          "frames": 905,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Snake Byte (Japan, USA) (En)",
+          "frames": 905,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Spider City (Japan, USA) (En)",
+          "frames": 901,
+          "share": 99.8,
+          "first": 16,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Spiders of Mars (Europe)",
+          "frames": 750,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Spike's Peak (Japan, USA) (En)",
+          "frames": 905,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Spills & Fills (Japan, USA) (En)",
+          "frames": 560,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Springer (Japan, USA) (En)",
+          "frames": 904,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Squish'Em (Japan, USA) (En)",
+          "frames": 903,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Star Post (Japan, USA) (En)",
+          "frames": 901,
+          "share": 100,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Star Trek - Strategic Operations Simulator (World)",
+          "frames": 844,
+          "share": 93.3,
+          "first": 244,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Terraguard (Japan, USA) (En)",
+          "frames": 858,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Threshold (Japan, USA) (En)",
+          "frames": 905,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Turmoil (Japan, USA) (En)",
+          "frames": 905,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Type Attack (Japan, USA) (En)",
+          "frames": 905,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Videomania (Japan, USA) (En)",
+          "frames": 905,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        }
+      ]
+    },
+    {
+      "mode": "inverted colours",
+      "games": [
+        {
+          "title": "A.E. (World)",
+          "frames": 133,
+          "share": 14.7,
+          "first": 92,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Atlantis (Japan, USA) (En)",
+          "frames": 898,
+          "share": 99.3,
+          "first": 28,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Buck Rogers - Planet of Zoom (World)",
+          "frames": 153,
+          "share": 16.9,
+          "first": 12,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Capture the Flag (Japan, USA) (En)",
+          "frames": 904,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Congo Bongo (Japan, USA) (En)",
+          "frames": 905,
+          "share": 100,
+          "first": 0,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Deadly Duck (Europe)",
+          "frames": 66,
+          "share": 8.8,
+          "first": 328,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Demon Attack (Japan, USA) (En)",
+          "frames": 897,
+          "share": 99.2,
+          "first": 32,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Dragonfire (World)",
+          "frames": 892,
+          "share": 98.7,
+          "first": 52,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Final Orbit + Bumper Bash (Japan, USA) (En)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Motocross Racer (Japan, USA) (En)",
+          "frames": 4,
+          "share": 0.4,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Snake Byte (Japan, USA) (En)",
+          "frames": 905,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Spike's Peak (Japan, USA) (En)",
+          "frames": 1,
+          "share": 0.1,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Star Trek - Strategic Operations Simulator (World)",
+          "frames": 93,
+          "share": 10.3,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Turmoil (Japan, USA) (En)",
+          "frames": 904,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "World at War, A (World)",
+          "frames": 904,
+          "share": 100,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        }
+      ]
+    },
+    {
+      "mode": "multicolour characters",
+      "games": [
+        {
+          "title": "Aggressor (Japan, USA) (En)",
+          "frames": 160,
+          "share": 17.7,
+          "first": 20,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Alphabet Zoo (Japan, USA) (En)",
+          "frames": 904,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Ape Escape (World)",
+          "frames": 904,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Arachnoid (World)",
+          "frames": 687,
+          "share": 75.9,
+          "first": 872,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Arcadia (Europe)",
+          "frames": 712,
+          "share": 94.8,
+          "first": 124,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Artillery Duel (Japan, USA) (En)",
+          "frames": 905,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Atlantis (Japan, USA) (En)",
+          "frames": 897,
+          "share": 99.2,
+          "first": 32,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Bandits (Japan, USA) (En)",
+          "frames": 903,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Buck Rogers - Planet of Zoom (World)",
+          "frames": 722,
+          "share": 79.8,
+          "first": 732,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Cannonball Blitz (Japan, USA) (En)",
+          "frames": 728,
+          "share": 80.4,
+          "first": 652,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Capture the Flag (Japan, USA) (En)",
+          "frames": 904,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Cloudburst (Europe)",
+          "frames": 575,
+          "share": 76.6,
+          "first": 628,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Crossfire (Japan, USA) (En)",
+          "frames": 781,
+          "share": 86.3,
+          "first": 484,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Cyclon (World)",
+          "frames": 904,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Dancing Bear, The (Japan, USA) (En)",
+          "frames": 897,
+          "share": 99.1,
+          "first": 12,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Deadly Duck (Europe)",
+          "frames": 750,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Defender (World) (v1.1)",
+          "frames": 902,
+          "share": 99.7,
+          "first": 12,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Demon Attack (Japan, USA) (En)",
+          "frames": 898,
+          "share": 99.3,
+          "first": 28,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Dig Dug (Japan, USA) (En)",
+          "frames": 903,
+          "share": 99.8,
+          "first": 8,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Donkey Kong (Japan, USA) (En)",
+          "frames": 903,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Dragonfire (World)",
+          "frames": 892,
+          "share": 98.7,
+          "first": 52,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Droids (World)",
+          "frames": 903,
+          "share": 100,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Fast Eddie (Japan, USA) (En)",
+          "frames": 904,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Final Orbit + Bumper Bash (Japan, USA) (En)",
+          "frames": 903,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Galaxian (World)",
+          "frames": 903,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Garden Wars (Japan, USA) (En)",
+          "frames": 833,
+          "share": 92,
+          "first": 200,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Ghost Manor (Japan, USA) (En)",
+          "frames": 902,
+          "share": 99.7,
+          "first": 12,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Gorf (Japan, USA) (En)",
+          "frames": 878,
+          "share": 97,
+          "first": 108,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "In the Chips (Japan, USA) (En)",
+          "frames": 878,
+          "share": 97,
+          "first": 36,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Jawbreaker II (Japan, USA) (En)",
+          "frames": 865,
+          "share": 95.6,
+          "first": 160,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Jungle Hunt (Japan, USA) (En)",
+          "frames": 902,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "K-Star Patrol (Europe)",
+          "frames": 660,
+          "share": 87.9,
+          "first": 364,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Lazer Zone (World)",
+          "frames": 442,
+          "share": 48.8,
+          "first": 1300,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Lunar Leeper (Japan, USA) (En)",
+          "frames": 598,
+          "share": 66.1,
+          "first": 416,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Mastertype (World)",
+          "frames": 77,
+          "share": 8.5,
+          "first": 188,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Meteor Run (Europe)",
+          "frames": 594,
+          "share": 79.1,
+          "first": 628,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Moon Patrol (Japan, USA) (En)",
+          "frames": 903,
+          "share": 99.8,
+          "first": 8,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Motocross Racer (Japan, USA) (En)",
+          "frames": 692,
+          "share": 76.5,
+          "first": 852,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Mountain King (Japan, USA) (En)",
+          "frames": 825,
+          "share": 92.5,
+          "first": 288,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Ms. Pac-Man (Japan, USA) (En)",
+          "frames": 903,
+          "share": 99.8,
+          "first": 8,
+          "status": "flagged",
+          "check": "frozen",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Number Crunch (Japan, USA) (En)",
+          "frames": 30,
+          "share": 3.3,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Outworld (Japan, USA) (En)",
+          "frames": 904,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Pharaoh's Curse (World)",
+          "frames": 597,
+          "share": 66,
+          "first": 812,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Pinball (Europe)",
+          "frames": 256,
+          "share": 34.1,
+          "first": 1980,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Pinball Spectacular (Japan, USA) (En)",
+          "frames": 285,
+          "share": 31.5,
+          "first": 2480,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Pole Position (Japan, USA) (En)",
+          "frames": 903,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Predator (Japan, USA) (En)",
+          "frames": 4,
+          "share": 100,
+          "first": 0,
+          "status": "fails",
+          "check": "jam",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Princess and Frog (Japan, USA) (En)",
+          "frames": 902,
+          "share": 100,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Q-bert (Japan, USA) (En)",
+          "frames": 748,
+          "share": 82.7,
+          "first": 628,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Quackers (Europe)",
+          "frames": 16,
+          "share": 2.1,
+          "first": 1884,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Rat Hotel (Japan, USA) (En)",
+          "frames": 904,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "River Rescue (World)",
+          "frames": 902,
+          "share": 100,
+          "first": 12,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Robin Hood (Japan, USA) (En)",
+          "frames": 902,
+          "share": 99.7,
+          "first": 12,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Satellite Patrol (Japan, USA) (En)",
+          "frames": 905,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Scorpion (Europe)",
+          "frames": 552,
+          "share": 73.5,
+          "first": 628,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Serpentine (Japan, USA) (En)",
+          "frames": 534,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Sir Lancelot (World)",
+          "frames": 738,
+          "share": 81.5,
+          "first": 648,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Skibbereen (Japan, USA) (En)",
+          "frames": 905,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Skyblazer (Japan, USA) (En)",
+          "frames": 904,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Snake Byte (Japan, USA) (En)",
+          "frames": 905,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Spider City (Japan, USA) (En)",
+          "frames": 901,
+          "share": 99.8,
+          "first": 16,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Spiders of Mars (Europe)",
+          "frames": 587,
+          "share": 78.2,
+          "first": 596,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Spike's Peak (Japan, USA) (En)",
+          "frames": 903,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Spills & Fills (Japan, USA) (En)",
+          "frames": 558,
+          "share": 99.6,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Squish'Em (Japan, USA) (En)",
+          "frames": 903,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Star Battle (Japan, USA) (En)",
+          "frames": 136,
+          "share": 15,
+          "first": 1564,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Star Post (Japan, USA) (En)",
+          "frames": 901,
+          "share": 100,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Star Trek - Strategic Operations Simulator (World)",
+          "frames": 810,
+          "share": 89.5,
+          "first": 248,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Story Machine (World)",
+          "frames": 43,
+          "share": 4.8,
+          "first": 96,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Sub Chase (Europe)",
+          "frames": 750,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Terraguard (Japan, USA) (En)",
+          "frames": 858,
+          "share": 100,
+          "first": 0,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Threshold (Japan, USA) (En)",
+          "frames": 874,
+          "share": 96.6,
+          "first": 124,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Tooth Invaders (Japan, USA) (En)",
+          "frames": 789,
+          "share": 87.2,
+          "first": 464,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Topper (Japan, USA) (En)",
+          "frames": 903,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Turmoil (Japan, USA) (En)",
+          "frames": 904,
+          "share": 99.9,
+          "first": 4,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Type Attack (Japan, USA) (En)",
+          "frames": 903,
+          "share": 99.8,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Typo (Japan, USA) (En)",
+          "frames": 748,
+          "share": 82.7,
+          "first": 628,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "VIC Radar Rat Race (Japan, USA) (En)",
+          "frames": 902,
+          "share": 99.7,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "Wacky Waiters (Europe) (SYS 48896)",
+          "frames": 749,
+          "share": 99.7,
+          "first": 8,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        },
+        {
+          "title": "World at War, A (World)",
+          "frames": 886,
+          "share": 98,
+          "first": 76,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "characters": 100
+          }
+        }
+      ]
+    }
+  ]
+}

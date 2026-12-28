@@ -1,7 +1,9 @@
-// Shared filter shader body. It is compiled both as HLSL (Direct3D 11, desktop: prelude.hlsl) and as GLSL ES 3.00
-// (Android: prelude.glsl); the preludes map types, intrinsics and resources. Keep to the common subset:
+// Shared filter shader body. It is compiled as HLSL (Direct3D 11, the Windows app: prelude.hlsl), as GLSL ES 3.00
+// (Android: prelude.glsl) and as Skia SkSL (the cross-platform app: prelude.sksl, expanded by ShaderPreprocessor, as SkSL
+// has no preprocessor); the preludes map types, intrinsics and resources. Keep to the common subset:
 //   HLSL type names (float2.., int2), lerp / frac / saturate, explicit float literals (1.0, never 1), no implicit
-//   int -> float conversions, no 'static const' (use #define), no single-scalar vector constructors (float3(x)).
+//   int -> float conversions, no 'static const' (use #define), no single-scalar vector constructors (float3(x)),
+//   no function returning a struct and no int2 parameter (SkSL; out parameters are fine), only object-like #define here.
 //
 // Inputs provided by the prelude:
 //   uSrcRect  picture rectangle in the source texture, texels (x, y, w, h) - the overscan crop
@@ -10,10 +12,12 @@
 //   uParams   x = scanline strength 0..1, y = CRT curvature 0..1; CRT: z = phosphor mask type (whole part, CrtMask) plus
 //             its strength 0..1 (fraction, scaled by 0.999), w = bloom 0..1 (0.5 = the original amount)
 //   uOrient   x = quarter turns (clockwise) of the picture inside the tube, y = 1 when the tube is on its side (the screen is
-//             the tube turned a quarter clockwise: vertical scanlines)
+//             the tube turned a quarter clockwise: vertical scanlines); z, w = texels per console pixel across and down the
+//             source (1, 1 for the console's own pixels; the decoded TV signal has about 2.7 columns per pixel)
 //   FETCH(int2 texel) unfiltered texel, TEX_LINEAR(float2 uv) bilinear sample (normalized coordinates)
-// FILTER selects the program: 0 nearest, 1 smooth (bilinear), 2 scanlines, 3 CRT, 4 NTSC (the CPU-decoded composite image,
-// scaled with sharp bilinear), 5 sharp bilinear, 9 overlay (premultiplied RGBA at output resolution).
+// FILTER selects the program: 0 nearest, 1 smooth (bilinear), 2 scanlines, 3 CRT, 4 the old composite choice (sharp
+// bilinear), 5 sharp bilinear, 9 overlay (premultiplied RGBA at output resolution). Programs 0-5 draw the console's pixels or
+// the signal stage's decoded picture (made on the CPU, NesCore FrameFilter.RenderSignal).
 
 // Orientation. Every filter works in the tube's own frame: its rows are the scanlines, its phosphor mask and curvature
 // belong to it. A tube on its side is the screen turned a quarter clockwise. The picture in the tube is the cropped source
@@ -39,6 +43,15 @@ float2 Unturn(float2 p)
 
 // position inside the picture in texels (0..w, 0..h) for a uv over the tube
 float2 SrcPos(float2 t) { return t * PicSize(); }
+
+// texels per console pixel of the picture in the tube, across and down the tube (uOrient.zw turned with the picture)
+float2 PixTexels()
+{
+    bool side = (uOrient.x > 0.5 && uOrient.x < 1.5) || uOrient.x > 2.5;
+    return max(side ? uOrient.wz : uOrient.zw, float2(0.001, 0.001));
+}
+// console lines down the tube: one scanline each, however many texels a decoded signal gives them
+float Lines() { return PicSize().y / PixTexels().y; }
 
 // texel at a picture position, clamped to the picture (the crop)
 float4 FetchCropped(float2 p)
@@ -79,9 +92,11 @@ float3 Scanlines(float2 t)
 {
     float2 p = SrcPos(t);
     float2 sc = SharpCoord(p, Prescale());
-    float3 c = Bilinear(float2(sc.x, floor(p.y) + 0.5));
-    float k = TubeOut().y / PicSize().y;
-    float f = frac(p.y);
+    float ty = PixTexels().y;
+    float ly = p.y / ty; // in console lines
+    float3 c = Bilinear(float2(sc.x, (floor(ly) + 0.5) * ty));
+    float k = TubeOut().y / Lines();
+    float f = frac(ly);
     float w;
     if (k < 2.5)
     {
@@ -119,55 +134,58 @@ float3 ToSrgb(float3 c) { return float3(ToSrgb1(c.r), ToSrgb1(c.g), ToSrgb1(c.b)
 
 // nearest texel at pos (0..1 over the picture) offset by whole texels, in linear light. With SRGB_TEXTURE the texture
 // is an sRGB one, which the GPU decodes to linear on fetch (exactly, and for free), so no pow() is needed here.
+// Across, offsets are in texels; down, in console lines (a decoded signal's texel rows are its lines unless the picture is
+// turned in the tube, when its wide columns run down it: each line is then read at its centre).
+float2 CrtTexel(float2 pos, float2 off)
+{
+    float2 p = pos * PicSize();
+    float ty = PixTexels().y;
+    return float2(p.x + off.x, (floor(p.y / ty) + off.y + 0.5) * ty);
+}
 #ifdef SRGB_TEXTURE
-float3 CrtFetch(float2 pos, float2 off) { return FetchCropped(pos * PicSize() + off).rgb; }
+float3 CrtFetch(float2 pos, float2 off) { return FetchCropped(CrtTexel(pos, off)).rgb; }
 #else
-float3 CrtFetch(float2 pos, float2 off) { return ToLinear(FetchCropped(pos * PicSize() + off).rgb); }
+float3 CrtFetch(float2 pos, float2 off) { return ToLinear(FetchCropped(CrtTexel(pos, off)).rgb); }
 #endif
-// distance to the nearest texel centre, in texels
-float2 CrtDist(float2 pos) { float2 p = pos * PicSize(); return -((p - floor(p)) - float2(0.5, 0.5)); }
+// distance to the nearest texel centre across, to the nearest line centre down
+float2 CrtDist(float2 pos) { float2 p = pos * PicSize() / float2(1.0, PixTexels().y); return -((p - floor(p)) - float2(0.5, 0.5)); }
 // exp2(scale * |pos|^2) (Lottes' 'shape' = 2)
 float Gaus(float pos, float scale) { return exp2(scale * pos * pos); }
 
 // One source row around pos: the texels at -3..+3 (a..g) in linear light. The beam (Tri) and the bloom read the same
 // rows, so each texel is fetched and converted once, and each gaussian weight is computed once per pixel (the result is
 // the same as Lottes' separate Horz3 / Horz5 / Horz7 passes, which fetched and weighted them again for every call).
-struct CrtRow { float3 a; float3 b; float3 c; float3 d; float3 e; float3 f; float3 g; };
-
-CrtRow CrtRow7(float2 pos, float off)
+// Rows and weights come back through out parameters, never as a struct: Skia's SkSL (the cross-platform app) cannot
+// return one.
+void CrtRow7(float2 pos, float off, out float3 a, out float3 b, out float3 c, out float3 d, out float3 e, out float3 f, out float3 g)
 {
-    CrtRow r;
-    r.a = CrtFetch(pos, float2(-3.0, off)); r.b = CrtFetch(pos, float2(-2.0, off)); r.c = CrtFetch(pos, float2(-1.0, off));
-    r.d = CrtFetch(pos, float2(0.0, off));
-    r.e = CrtFetch(pos, float2(1.0, off)); r.f = CrtFetch(pos, float2(2.0, off)); r.g = CrtFetch(pos, float2(3.0, off));
-    return r;
+    a = CrtFetch(pos, float2(-3.0, off)); b = CrtFetch(pos, float2(-2.0, off)); c = CrtFetch(pos, float2(-1.0, off));
+    d = CrtFetch(pos, float2(0.0, off));
+    e = CrtFetch(pos, float2(1.0, off)); f = CrtFetch(pos, float2(2.0, off)); g = CrtFetch(pos, float2(3.0, off));
 }
 
-CrtRow CrtRow5(float2 pos, float off)
+void CrtRow5(float2 pos, float off, out float3 b, out float3 c, out float3 d, out float3 e, out float3 f)
 {
-    CrtRow r;
-    r.a = float3(0.0, 0.0, 0.0); r.g = float3(0.0, 0.0, 0.0);
-    r.b = CrtFetch(pos, float2(-2.0, off)); r.c = CrtFetch(pos, float2(-1.0, off)); r.d = CrtFetch(pos, float2(0.0, off));
-    r.e = CrtFetch(pos, float2(1.0, off)); r.f = CrtFetch(pos, float2(2.0, off));
-    return r;
+    b = CrtFetch(pos, float2(-2.0, off)); c = CrtFetch(pos, float2(-1.0, off)); d = CrtFetch(pos, float2(0.0, off));
+    e = CrtFetch(pos, float2(1.0, off)); f = CrtFetch(pos, float2(2.0, off));
 }
 
-// gaussian weights of the texels at -3..+3 for the pixel's distance dst to the nearest texel centre
-struct CrtWeights { float a; float b; float c; float d; float e; float f; float g; };
-
-CrtWeights CrtWeigh(float dst, float hard)
+// gaussian weights of the texels at -3..+3 for the pixel's distance dst to the nearest texel centre: w0 = (a, b, c, d),
+// w1 = (e, f, g)
+void CrtWeigh(float dst, float hard, out float4 w0, out float3 w1)
 {
-    CrtWeights w;
-    w.a = Gaus(dst - 3.0, hard); w.b = Gaus(dst - 2.0, hard); w.c = Gaus(dst - 1.0, hard); w.d = Gaus(dst + 0.0, hard);
-    w.e = Gaus(dst + 1.0, hard); w.f = Gaus(dst + 2.0, hard); w.g = Gaus(dst + 3.0, hard);
-    return w;
+    w0 = float4(Gaus(dst - 3.0, hard), Gaus(dst - 2.0, hard), Gaus(dst - 1.0, hard), Gaus(dst + 0.0, hard));
+    w1 = float3(Gaus(dst + 1.0, hard), Gaus(dst + 2.0, hard), Gaus(dst + 3.0, hard));
 }
 
-float3 Horz3(CrtRow r, CrtWeights w) { return (r.c * w.c + r.d * w.d + r.e * w.e) / (w.c + w.d + w.e); }
-float3 Horz5(CrtRow r, CrtWeights w) { return (r.b * w.b + r.c * w.c + r.d * w.d + r.e * w.e + r.f * w.f) / (w.b + w.c + w.d + w.e + w.f); }
-float3 Horz7(CrtRow r, CrtWeights w)
+float3 Horz3(float3 c, float3 d, float3 e, float4 w0, float3 w1) { return (c * w0.z + d * w0.w + e * w1.x) / (w0.z + w0.w + w1.x); }
+float3 Horz5(float3 b, float3 c, float3 d, float3 e, float3 f, float4 w0, float3 w1)
 {
-    return (r.a * w.a + r.b * w.b + r.c * w.c + r.d * w.d + r.e * w.e + r.f * w.f + r.g * w.g) / (w.a + w.b + w.c + w.d + w.e + w.f + w.g);
+    return (b * w0.y + c * w0.z + d * w0.w + e * w1.x + f * w1.y) / (w0.y + w0.z + w0.w + w1.x + w1.y);
+}
+float3 Horz7(float3 a, float3 b, float3 c, float3 d, float3 e, float3 f, float3 g, float4 w0, float3 w1)
+{
+    return (a * w0.x + b * w0.y + c * w0.z + d * w0.w + e * w1.x + f * w1.y + g * w1.z) / (w0.x + w0.y + w0.z + w0.w + w1.x + w1.y + w1.z);
 }
 
 float HardScan() { return -2.0 - 10.0 * uParams.x; } // strength 40% -> -6; Lottes' default -8 is ~60%
@@ -178,14 +196,30 @@ float BloomScan(float2 pos, float off) { return Gaus(CrtDist(pos).y + off, HARD_
 float3 TriBloom(float2 pos)
 {
     float dst = CrtDist(pos).x;
-    CrtWeights wp = CrtWeigh(dst, HARD_PIX), wb = CrtWeigh(dst, HARD_BLOOM_PIX);
-    CrtRow m2 = CrtRow5(pos, -2.0), m1 = CrtRow7(pos, -1.0), z = CrtRow7(pos, 0.0), p1 = CrtRow7(pos, 1.0), p2 = CrtRow5(pos, 2.0);
-    float3 tri = Horz3(m1, wp) * Scan(pos, -1.0) + Horz5(z, wp) * Scan(pos, 0.0) + Horz3(p1, wp) * Scan(pos, 1.0);
+    float4 pw0; float3 pw1; float4 bw0; float3 bw1;
+    CrtWeigh(dst, HARD_PIX, pw0, pw1);
+    CrtWeigh(dst, HARD_BLOOM_PIX, bw0, bw1);
+    // rows -2 (m2), -1 (m1), 0 (z), +1 (p1), +2 (p2)
+    float3 m2b; float3 m2c; float3 m2d; float3 m2e; float3 m2f;
+    float3 m1a; float3 m1b; float3 m1c; float3 m1d; float3 m1e; float3 m1f; float3 m1g;
+    float3 za; float3 zb; float3 zc; float3 zd; float3 ze; float3 zf; float3 zg;
+    float3 p1a; float3 p1b; float3 p1c; float3 p1d; float3 p1e; float3 p1f; float3 p1g;
+    float3 p2b; float3 p2c; float3 p2d; float3 p2e; float3 p2f;
+    CrtRow5(pos, -2.0, m2b, m2c, m2d, m2e, m2f);
+    CrtRow7(pos, -1.0, m1a, m1b, m1c, m1d, m1e, m1f, m1g);
+    CrtRow7(pos, 0.0, za, zb, zc, zd, ze, zf, zg);
+    CrtRow7(pos, 1.0, p1a, p1b, p1c, p1d, p1e, p1f, p1g);
+    CrtRow5(pos, 2.0, p2b, p2c, p2d, p2e, p2f);
+    float3 z5 = Horz5(zb, zc, zd, ze, zf, pw0, pw1);
+    float3 tri = Horz3(m1c, m1d, m1e, pw0, pw1) * Scan(pos, -1.0) + z5 * Scan(pos, 0.0) + Horz3(p1c, p1d, p1e, pw0, pw1) * Scan(pos, 1.0);
     // scanline strength 0 fades the beam's rows out into the plain nearest row (no scanlines); from 25 % up it is Lottes'
     // beam alone, its hardness following the strength
-    tri = lerp(Horz5(z, wp), tri, saturate(uParams.x * 4.0));
-    float3 bloom = Horz5(m2, wp) * BloomScan(pos, -2.0) + Horz7(m1, wb) * BloomScan(pos, -1.0) + Horz7(z, wb) * BloomScan(pos, 0.0)
-                 + Horz7(p1, wb) * BloomScan(pos, 1.0) + Horz5(p2, wp) * BloomScan(pos, 2.0);
+    tri = lerp(z5, tri, saturate(uParams.x * 4.0));
+    float3 bloom = Horz5(m2b, m2c, m2d, m2e, m2f, pw0, pw1) * BloomScan(pos, -2.0)
+                 + Horz7(m1a, m1b, m1c, m1d, m1e, m1f, m1g, bw0, bw1) * BloomScan(pos, -1.0)
+                 + Horz7(za, zb, zc, zd, ze, zf, zg, bw0, bw1) * BloomScan(pos, 0.0)
+                 + Horz7(p1a, p1b, p1c, p1d, p1e, p1f, p1g, bw0, bw1) * BloomScan(pos, 1.0)
+                 + Horz5(p2b, p2c, p2d, p2e, p2f, pw0, pw1) * BloomScan(pos, 2.0);
     return tri + bloom * (BLOOM_AMOUNT * uParams.w);
 }
 
@@ -230,7 +264,7 @@ float3 Crt(float2 t)
     float2 pos = Warp(t, uParams.y);
     if (pos.x < 0.0 || pos.y < 0.0 || pos.x > 1.0 || pos.y > 1.0) return float3(0.0, 0.0, 0.0);
     float3 c = TriBloom(pos);
-    float k = TubeOut().y / PicSize().y;
+    float k = TubeOut().y / Lines();
     float3 mask = lerp(float3(1.0, 1.0, 1.0), Mask(t * TubeOut()), saturate(k - 2.0) * frac(uParams.z) / 0.999);
     return ToSrgb(saturate(c * mask));
 }

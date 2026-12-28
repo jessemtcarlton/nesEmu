@@ -120,6 +120,13 @@ error in a core call stops that game with a message ("*Name* (plugin) stopped: .
 | Menu commands with shortcuts | `IPlatform.Commands` (`PlatformCommand`; those that change emulation are refused in netplay, movies and hardcore) |
 | Translations | `IPlatform.Translate` |
 
+![How a core plugs in: plugin platforms implement IPlatformCore from BeamRacer.Sdk and run behind PluginConsoleCore, which the host sees as an ICartridgeCore](img/diagrams/core-plugin.png)
+
+Which shared parts and host features the platforms already in BeamRacer use (the Atari plugin's 2600, 5200, 7800, Lynx and
+Jaguar among them) is drawn in [How we build cores](how-we-build-cores.md#where-the-cores-hook-together):
+
+![Host features by platform: netplay, achievements, enhancements, 3-D eyes, firmware choice, graphics and sound viewers, Lua and the libretro cores](img/diagrams/hooks-features.png)
+
 ## Where it is stored and sent
 
 Plugin platforms get internal `ConsoleSystem` values 128-250 at registration, but those values are never stored or sent.

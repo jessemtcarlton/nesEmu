@@ -5,6 +5,10 @@
 SG-1000 mode) and the FM unit the Sega core's YM2413. Everything was written from public documents only; the sources are listed in
 [`docs/cleanroom/MSX.md`](../../cleanroom/MSX.md). Compatibility (both sets): [`../compat/msx.md`](../compat/msx.md). General method: [`../how-we-build-cores.md`](../how-we-build-cores.md).
 
+![MSX core: the shared Z80 and firmware on the slots and I/O ports, with RAM, cartridges, disk interface and SCC in the slots and the VDP, PSG, YM2413 and PPI on the ports](../img/diagrams/core-msx.png)
+
+Diagram source: [`diagrams/core-msx.txt`](../diagrams/core-msx.txt); the code it was drawn from is listed under the picture.
+
 ## At a glance
 
 | Part | Class | Notes |
@@ -104,3 +108,4 @@ a game and saves its picture. The desktop selftest runs the test cartridge throu
 Optional, off by default ([manual](../manual/enhancements.md)): "Remove sprite limit" draws the sprites past the 4 a line
 (sprite mode 2: 8) while the fifth-sprite and collision flags follow the chip (`V9938.Sprites.cs`, `TmsVdp`); "Overclock CPU"
 gives the Z80 extra time after the last display line (`Msx.Enhance.cs`).
+- **Layer switches.** BG and sprites on the TMS9918A (`SmsVdp.View.cs`) and the V9938 (`V9938.View.cs`); the collision and fifth-sprite flags are set as on the console.

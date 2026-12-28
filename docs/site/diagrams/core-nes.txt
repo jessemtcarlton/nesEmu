@@ -1,0 +1,50 @@
+# The NES / Famicom core: chips, buses, the cartridge, the FDS, and where it meets the app.
+title: NES / Famicom core
+subtitle: src/NesCore: the Nes class owns the 2A03, the PPU, the cartridge board and the clock (one bus access is one CPU cycle)
+source: src/NesCore/Nes.cs, Nes.Core.cs, Nes.Dma.cs, Nes.Glasses.cs, Nes.Inspect.cs, Cpu.cs, Apu.cs, Ppu.cs, Mapper.cs, Mappers/, Audio/
+source: Cartridge.cs, Unif.cs, FdsDisk.cs, FdsBios.cs, Fds/Bios/, Nsf/, Controller.cs, InputDevices.cs, Zapper.cs, VsSystem.cs
+legend bios: firmware (built-in FDS BIOS)
+legend iface: where the app plugs in
+
+row
+group a03: Ricoh 2A03 {cpu}
+row
+cpu: CPU | `Cpu.cs` | NMOS 6502 without decimal mode; its own core {cpu w=150}
+apu: APU | `Apu.cs` | 2 pulse, triangle, noise, DMC; mono {sound w=150}
+dma: DMA unit | `Nes.Dma.cs` | OAM and DMC DMA on CPU read cycles {io w=150}
+end
+pads: Controller ports | $4016 / $4017: pads, Zapper, Arkanoid, Power Pad, Family BASIC keyboard {io w=170}
+
+row
+bus cpubus: CPU bus: Nes.ReadBus / WriteBus {memory}
+ppu: PPU | `Ppu.cs` | 2C02 / 2C07 / UA6538, RGB PPUs; registers at $2000-$3FFF; palette RAM and OAM inside {video w=190}
+
+row
+wram: Work RAM | 2 KB at $0000, mirrored {memory w=130}
+group cart: Cartridge board ($4020-$FFFF) {cart}
+row
+exp: Expansion sound | `Audio/` | VRC6, VRC7, FDS, MMC5, N163, 5B: added to the APU's mix {sound w=170}
+mapper: Mapper | `Mapper.cs`, `Mappers/` | PRG / CHR banks, mirroring, IRQ counters {cart w=170}
+row
+fbios: FDS BIOS | `Fds/Bios/*.s` built in, or disksys.rom {bios w=170}
+fds: Disk System | `Mappers/Fds.cs`, `FdsDisk.cs` | RAM adapter, disk sides {media w=170}
+end
+ciram: CIRAM | 2 KB of name tables (4 KB for four-screen boards); the mapper sets the mirroring {memory w=150}
+
+row fill
+icore: IConsoleCore, IBiosCore | `Nes.Core.cs` | frame, input, states, memory spaces; FDS BIOS identity {iface}
+istereo: IStereoCore | `Nes.Glasses.cs` | Famicom 3D System eyes {iface}
+inspect: Debug viewers | `Nes.Inspect.cs` | sprite, tile, layer, palette and sound inspectors {iface}
+
+cpu -- cpubus
+dma -- cpubus
+apu -- cpubus: $4000-$4017
+pads -- cpubus
+ppu -- cpubus
+wram -- cpubus
+mapper -- cpubus: PRG
+ppu -- mapper: PPU bus: CHR, A12
+ppu -- ciram: name tables
+mapper -- ciram
+fds -- mapper
+fbios -- fds

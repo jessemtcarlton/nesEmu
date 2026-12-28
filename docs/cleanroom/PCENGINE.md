@@ -52,7 +52,10 @@ instruction at the stop:
   "push, CLI, read the VDC status" otherwise re-enter forever.
 - The raster compare matches the lines of the display and the first line after it, that one a moment after the vertical
   blank interrupt rather than with it; it does not match further down the blank. Games set RCR past the display to keep it
-  quiet, and their handlers treat a status with RR set as a raster line.
+  quiet, and their handlers treat a status with RR set as a raster line. When the display runs past the VCE's sync (a large
+  VDS with 240 lines), the sync ends it with the vertical blank and the count the next line would have does not match:
+  Snatcher's opening wipe moves RCR down to 12Ah, one past the frame's last line, and its handler, given RR and VD together,
+  takes only the raster and never sees a vertical blank, so it waited for ever (`pcetest --part units` checks both sides).
 - A 384 KB card answers as three 128 KB parts: the first 256 KB at banks 00h-1Fh, the last 128 KB at 20h-3Fh, 40h-4Fh and
   60h-6Fh, the middle 128 KB again at 50h-5Fh and 70h-7Fh (games bank 00h-1Fh and 40h-4Fh, a few one bank past either).
 - The SuperGrafx VPC's priority settings 01b and 10b are the other way round from sgxtech.txt's text: 01b puts VDC 2's
@@ -65,3 +68,8 @@ instruction at the stop:
 No HuCard or CD game was disassembled to learn hardware behaviour; games were run as black boxes in the compatibility sweep
 (tools/NesTest compat), whose pictures were looked at. No NEC or Hudson logo or wordmark appears in BeamRacer's art; the
 controller drawing is an original simplified shape.
+
+## Errata
+
+Where games showed a public document wrong or incomplete, the finding, its evidence and the proposed correction are in
+`docs/site/errata.md` ("SuperGrafx: VPC priority settings 01b and 10b are swapped", "PC Engine: details the documents leave open"). Nothing was sent to the documents' maintainers.

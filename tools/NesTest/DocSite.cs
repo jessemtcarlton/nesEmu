@@ -7,6 +7,8 @@ using System.Text.RegularExpressions;
 /// docsite [--root &lt;repo&gt;] [--html &lt;outdir&gt;]: regenerates the generated pages of the documentation site (docs/site) from its
 /// data files: index.md (platforms, variants, coverage, tests, code size), compat/&lt;platform&gt;.md, known-issues.md and
 /// improvements.md. Hand-written pages (how-we-build-cores.md, app.md, sdk.md, cores/, manual/, lua/, tools/) are left alone.
+/// It then checks that every block diagram in img/diagrams matches its source in diagrams/ (DocDiagrams.DiagramsCommand.Check)
+/// and fails when one is stale or missing.
 /// --html also writes a static HTML copy of the site (and every Markdown page it links to) with one stylesheet in the
 /// Night Drive palette, for GitHub Pages or any static host. docsite import: see CompatJson.Import.
 /// Data: docs/site/data/site.json, data/platforms/&lt;id&gt;.json (hand-maintained), data/compat/&lt;set&gt;.json (written by sweeps).
@@ -48,6 +50,15 @@ static partial class DocSite
             WriteFile(Path.Combine(site, "compat", Str(p, "id") + ".md"), CompatPage(p, compat));
         WriteFile(Path.Combine(site, "known-issues.md"), KnownIssues(platforms, compat));
         WriteFile(Path.Combine(site, "improvements.md"), Improvements(siteInfo, platforms));
+        ModePages(site, data);
+        // the block diagrams are committed pictures: fail when one is older than its source (NesTest diagrams redraws them)
+        var stale = DocDiagrams.DiagramsCommand.Check(root);
+        foreach (var s in stale) Console.WriteLine("  STALE diagram " + s);
+        if (stale.Count > 0)
+        {
+            Console.WriteLine($"docsite: {stale.Count} diagram problem(s): run NesTest diagrams --root {root} and commit the pictures");
+            return 1;
+        }
         if (html != null) return Html(root, html);
         return 0;
     }
@@ -155,6 +166,7 @@ static partial class DocSite
         sb.Append("| [Tool tutorials](tools/index.md) | RAM search, cheat codes and the cheat finder, TAS editor, debugger, achievements, netplay, library, patches, writing a plugin |\n");
         sb.Append("| [Lua manual](lua/index.md) | Scripting: getting started, the editor and canvas, the full API reference, tested example scripts |\n");
         sb.Append("| [How we build cores](how-we-build-cores.md) | Clean room, CPU validation, timing and scheduling, buses, registers, save states, determinism, testing, performance |\n");
+        sb.Append("| [The hidden-layer check](layercheck.md) | How the sweeps catch layers and sprites that a priority or mixing bug hides, and the rare modes games use ([mode log](modes/index.md)) |\n");
         sb.Append("| [Feasibility of heavier systems](feasibility.md) | Which later consoles (PS1 to PS2, the CD systems) fit the 60 fps target: measured CPU kernels, IL recompilers, scheduler, render and MPEG-1 costs, desktop and Android |\n");
         sb.Append("| [Errata in the public documentation](errata.md) | Where games show a widely used hardware document is wrong or incomplete: evidence and proposed corrections |\n");
         sb.Append("| [What the app does](app.md) | Everything around the cores: rewind, run-ahead, netplay, movies, cheats, achievements, Lua, recording, frames, filters, library, BIOS, pacing, Android |\n");
@@ -237,7 +249,7 @@ static partial class DocSite
         "## Compatibility statuses\n\n" +
         "| Status | Meaning |\n|---|---|\n" +
         "| ok | Ran the whole sweep with a changing picture and sane audio. Not a guarantee that the game can be finished. |\n" +
-        "| flagged | The automatic check saw something worth a look: one colour or an unchanged picture for the last 10 s, or clipped audio. Often harmless (a game waiting on a black screen); not yet looked at by a person. |\n" +
+        "| flagged | The automatic check saw something worth a look: one colour or an unchanged picture for the last 10 s, clipped audio, or a layer the picture hides or cuts sprite-shaped holes into (`hidden-layer`, `cutout`, `layer-missing`: see [the hidden-layer check](layercheck.md)). Often harmless (a game waiting on a black screen); not yet looked at by a person. |\n" +
         "| fails | Did not load, threw an error, jammed or hung the CPU, or never showed more than one colour. |\n" +
         "| unsupported | Needs a mapper, chip or cartridge type that is not emulated; the app names it instead of showing a black screen. |\n\n" +
         "The `check` column on the compatibility pages is the sweep runner's own word (`tools/NesTest/CompatTest.cs` explains each).\n";

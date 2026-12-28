@@ -12,18 +12,46 @@ raises; every error stops the script (unless caught with `pcall`).
 
 ## Which systems
 
-| part of the API | works on |
-|---|---|
-| everything on this page except the two rows below, and all of the compatibility pages | **NES only** (also Famicom Disk System and NSF, which run on the NES core). The host is created with the NES core and reads its memory, PPU, OAM, controllers, save states and debugger |
-| `inputdisplay.*`, `gui.inputdisplay`, canvas `inputdisplay` | written for **every system**: they use the running console's input layout (buttons in the system's own order, its devices) |
-| `input.layout()` | written for **every system**: returns the running console's ports, buttons and devices |
+Scripts run on every system. The NES (with the Famicom Disk System and NSF files, which run on the NES core) has the
+whole API; on the other systems a script gets the parts that do not depend on the NES's chips:
 
-In the shipping apps, scripts can only be started while an NES game runs: the Lua menu entries are NES-only and loading a
-game for another system stops the script. The system-independent functions are therefore tested by the test suite rather
-than reachable from the apps for other systems today: `NesTest luatest` runs `input.layout()`, `inputdisplay.draw` and
-`inputdisplay.text` against the NES, Game Boy, Super NES and Game Boy Advance cores. (Unverified: the desktop command line
-`--lua` does not check the system; what the NES-bound functions return when it is used with another system's game has not
-been tested.)
+| part of the API | NES | other systems |
+|---|---|---|
+| `memory.read*` / `write*`, `memory.getmemorydomainlist`, `memory.usememorydomain`, `mainmemory.*` and the other BizHawk memory functions | yes | yes: the system's memory domains (below); an optional last argument names the domain |
+| `joypad.read` / `set` / `get` | yes | yes, with the system's own button names (`input.layout()` lists them; any case, optional `"P1 "` prefix) |
+| `savestate.*`, `memorysavestate.*`, `emu.framecount`, `emu.frameadvance`, `emu.pause`, `emu.reset`, `emu.getsystemid`, `emu.lagged` | yes | yes (the core's own state and frame counter) |
+| `gui.*`, canvases, `inputdisplay.*`, `input.layout()`, `emu.register*` (before / after frame, exit) | yes | yes; `gui.*` draws in the system's picture pixels (`gui.screenwidth()` / `screenheight()` give its size) |
+| `memory.registerwrite` / `registerread` / `registerexec`, `event.onmemory*`, Mesen memory callbacks | yes | the Game Boy and Game Boy Color only; elsewhere they raise `<name>: memory and execution hooks are not on <system> (read memory each frame instead)` |
+| `layers.*` | yes | yes, on every system with layer switches (empty lists elsewhere) |
+| `ppu.*`, `oam.*`, `debugger.*`, `zapper.*`, `sound.*`, `rom.*`, the 6502 registers (`emu.getregisters`, `memory.getregister` / `setregister`), `emu.lagcount`, the NES parts of the Mesen API | yes | raise `<name> is only on the NES (this script runs on <system>)` |
+
+The Lua menus open for every system's game (desktop, cross-platform app and Android). Loading another game of the same
+system keeps the script running (its memory domains are found again); loading a game for another system stops it with
+`A <system> game was loaded: the script was written for <system>.`
+
+### Memory domains per system
+
+The default domain is the CPU's bus ("System Bus"). Names are case-insensitive; the core's own space name (as the memory
+viewer shows it, for example `aram`) works too. `mainmemory` is the work RAM.
+
+| system | domains |
+|---|---|
+| NES | RAM, System Bus, WRAM, PPU Bus, CIRAM (nametables), PALRAM, OAM, PRG ROM and the rest listed on the [BizHawk page](reference-compat.md) |
+| Super NES | System Bus (the 65816's 24-bit bus), WRAM (128 KiB), SRAM (the cartridge's save RAM; the SA-1's BW-RAM), VRAM, CGRAM, OAM, APURAM, and on SA-1 cartridges IRAM (the SA-1's 2 KiB at $3000) |
+| Game Boy / Color | System Bus, WRAM, HRAM, SRAM (cartridge RAM), VRAM, OAM |
+| Game Boy Advance | System Bus, EWRAM, IWRAM, SRAM (save memory), VRAM, PALETTE, OAM |
+| Mega Drive (and 32X, Mega-CD) | System Bus (68000), RAM, Z80RAM, SRAM, VRAM, CRAM, VSRAM, and PRGRAM on the Mega-CD |
+| Master System, Game Gear, SG-1000 | System Bus (Z80), RAM, SRAM (cartridge RAM), VRAM, CRAM |
+| PC Engine, SuperGrafx, PC Engine CD | System Bus (HuC6280 logical addresses), RAM, BRAM, VRAM, PALETTE, VRAM2 (SuperGrafx), CDRAM |
+| Virtual Boy | System Bus, WRAM, SRAM, VRAM |
+| Pokémon Mini | System Bus, RAM, EEPROM |
+| Game & Watch | System Bus, RAM, ROM |
+| plugin cores (Atari, computers, …) | the spaces the plugin offers (`memory.getmemorydomainlist()` lists them) |
+
+`NesTest luatest` checks the domains, reads and writes, the hardcore block, savestates, the frame count, the picture size,
+`joypad.set` / `read` with the system's names, the NES-only error, the hooks (Game Boy) or their error, and the stop on a
+change of system, on the Super NES, Game Boy Advance, Game Boy, Mega Drive, Master System, Game Gear and PC Engine.
+(Unverified: the Virtual Boy, Pokémon Mini, Game & Watch and plugin cores are not in that test.)
 
 ## Arguments and errors
 
@@ -68,6 +96,7 @@ been tested.)
 | `emu.getscreenpixel(x, y)` -> r, g, b | The colour of a pixel of the last emulated frame (0-255 each). Raises `getscreenpixel: coordinates out of range` outside 0-255 x 0-239. |
 | `emu.reset()` | Presses the reset button; runs Mesen `reset` callbacks. Refused during netplay / hardcore. |
 | `emu.isnetplay()` -> boolean | Whether netplay is active. |
+| `emu.inputblocked()` -> string or nil | Why a script may not drive the game now (`"netplay is active"`, RetroAchievements hardcore), or nil. For practice tools that feed input: check it before starting, instead of waiting for `joypad.set` to raise. |
 | `emu.lagged()` -> boolean | Whether the last frame was a lag frame (the game did not read the controllers). Alias `emu.islagged()`. |
 | `emu.lagcount()` -> number | Lag frames since power-on. The same counter as the on-screen display; part of save states. |
 | `emu.setlagflag(bool)` | Overrides the lag flag of the current frame. Alias `emu.setislagged`. |
@@ -192,10 +221,12 @@ Colour arguments accept every [colour format](#colours). The BizHawk and FCEUX d
 | function | description |
 |---|---|
 | `gui.text(x, y, text, [color], [outline], [size])` | Text at `x, y` (top left). Default white with a black outline; `outline` `"clear"` = none. `size`: font pixels per NES pixel (default 1; in screen space screen pixels, default 2). `\n` starts a line. Called with a fifth argument that is a string but not a colour, it is BizHawk's `gui.text(x, y, text, color, anchor)` (see the [compatibility page](reference-compat.md#gui-bizhawk-and-fceux-names)). Alias `gui.drawtext`. |
+| `gui.text(x, y, text, options)` | Smooth text with an options table (`font`, `size`, `bold`, `color`, `back`, `outline`, `shadow`, `align`); see [Smooth text](canvas.md#smooth-text). Also for `gui.textbox`. |
+| `gui.font([font or options])` | Sets the face and style `gui.text`, `textbox`, `hud`, `hudbox` and `measure` use from now on: `"sans"`, `"bold"`, `"mono"` or an options table; `"pixel"` or no argument gives the 5x7 font back. Raises `font: unknown font '...' (sans, bold, mono, pixel)`. |
 | `gui.textbox(x, y, text, [color], [back], [size])` | Text on a box; `back` defaults to black at 69% opacity (`0xB0000000`). |
 | `gui.hud(anchor, text, [color], [outline], [size], [dx], [dy])` | Text anchored inside the picture. `anchor`: `tl` / `topleft`, `tr` / `topright`, `bl` / `bottomleft`, `br` / `bottomright`, `top`, `bottom`, `center` (also `t`, `b`, `c`, `middle`, `centre`; `-`, `_` and spaces are ignored). Consecutive calls to one anchor stack. `dx, dy`: offset in NES pixels. Raises `unknown hud anchor '...' (tl, tr, bl, br, top, bottom, center)`. |
-| `gui.hudbox(anchor, text, [color], [back], [size], [dx], [dy])` | Anchored text on a box. |
-| `gui.measure(text, [size])` -> w, h | The size `gui.text` would cover, in NES pixels: `(columns x 6 - 1) x size`, `(lines x 8 - 1) x size`. |
+| `gui.hudbox(anchor, text, [color], [back], [size], [dx], [dy])` | Anchored text on a box. `gui.hud` and `gui.hudbox` also take an options table as the third argument: `(anchor, text, options, [dx], [dy])`. |
+| `gui.measure(text, [size or options])` -> w, h | The size `gui.text` would cover, in NES pixels: `(columns x 6 - 1) x size`, `(lines x 8 - 1) x size` for the pixel font; with `gui.font` set or an options table, the smooth text's exact width and height (lines' tops to the last line's descender). |
 | `gui.box(x1, y1, x2, y2, [fill], [outline], [thickness])` | A rectangle with inclusive corners. No colours: a white outline. Only `fill`: a solid box (the outline is the fill colour, opaque). `nil` fill and an outline: outline only. `thickness` in NES pixels (default 1). Aliases `gui.rect`, `gui.drawbox`. |
 | `gui.drawrect(x, y, w, h, [line], [fill])` | BizHawk argument order: top left, width, height, outline (default white), fill. Alias `gui.drawRectangle`. |
 | `gui.line(x1, y1, x2, y2, [color], [thickness])` | Anti-aliased line, default white, thickness in NES pixels. Alias `gui.drawline`. |
@@ -205,6 +236,10 @@ Colour arguments accept every [colour format](#colours). The BizHawk and FCEUX d
 | `gui.graphreset([id])` | Forgets the values of one series, or of all. |
 | `gui.opacity(a)` | Multiplies the alpha of everything drawn afterwards by `a` (0-1, clamped). |
 | `gui.space([space])` -> string | `"nes"` (or `"game"`) / `"screen"` (or `"view"`, `"window"`); returns the current space. Raises `gui.space: use "nes" or "screen"`. |
+| `gui.mouse()` -> table | `{x, y, picturex, picturey, inside, left, right, middle}`: the pointer in the view's output pixels (bars included; -1 outside the view) and in picture pixels (-1 when not over the picture). |
+| `gui.margin(side)` -> surface | A surface for the bar beside the picture: `"left"`, `"right"`, `"top"`, `"bottom"`. Methods `size()` -> w, h (output pixels, as last drawn), `width()`, `height()`, and the drawing functions `text`, `textbox`, `box` / `rect`, `drawrect`, `line`, `pixel`, `circle`, `graph`, `measure`, `inputdisplay` in the bar's own output pixels, clipped to it, and `mouse()` -> `{x, y, inside, left, right, middle}`: the pointer in the bar's pixels (x = y = -1 when it is not over the bar; a touch on Android counts as the left button). See [Drawing beside the picture](canvas.md#drawing-beside-the-picture-margins). Raises `gui.margin: use "left", "right", "top" or "bottom"`. |
+| `gui.reserve([side], [px])` | Shrinks the picture so the bar on `side` is at least `px` output pixels; `px` 0 gives it back, no arguments clears all. Ignored under a TV or handheld frame. Cleared when the script stops. |
+| `gui.view()` -> table | The view as last drawn: `width`, `height`, and the picture's `x`, `y`, `picturewidth`, `pictureheight` (output pixels; zeros before the first draw). |
 | `gui.persist([on])` | `true` (or no argument): the drawing list is no longer cleared every frame. `false`: back to normal. |
 | `gui.clear()` | Removes everything drawn so far. Aliases `gui.cleartext`, `gui.clearscreen`, `gui.clearGraphics`. |
 | `gui.parsecolor(color)` -> number | The colour as `0xAARRGGBB`. Raises `unknown color`. |
@@ -344,6 +379,31 @@ What the script sees of the movie or TAS editor project (FCEUX and BizHawk names
 
 On Android the host does not report movies to scripts, so `movie.active()` is always false there (unverified in a running
 app; the Android host does not provide the movie information the desktop host does).
+
+## layers
+
+The running game's layer switches, the same ones as **View > Layers** ([Display > Layers](../manual/display.md#layers) lists
+each system's): only the picture changes, never the game. Names are the menu's (`"BG"`, `"sprites"`, `"plane A"`, `"OBJ
+(priority 2)"`...), case ignored. A change is refused, not raised: the call returns `false` and the reason, for an unknown
+name, on a system without switches, and in netplay, while a movie records or plays and in hardcore mode (then the picture is
+the console's whatever the script set). A change made by a script stays when the script stops, as one made in the menu.
+
+| function | description |
+|---|---|
+| `layers.list()` -> table | One entry per layer, in the console's order: `{name=, shown=, top=, cantop=}` (`top`: drawn in front now; `cantop`: may be put in front). |
+| `layers.options()` -> table | The system's priority options: `{name=, on=}`. |
+| `layers.set(name, shown)` -> true, or false and the reason | Shows (`true`, or no second argument) or hides a layer. |
+| `layers.priority(option, on)` -> true, or false and the reason | Turns a priority option on (`true`, or no second argument) or off. `layers.priority("top", layer)` is `layers.top(layer)`. |
+| `layers.top(layer)` -> true, or false and the reason | Draws that layer in front of all others; `layers.top(nil)` goes back to the console's order. |
+| `layers.reset()` -> true, or false and the reason | Every layer shown, the console's order, every option off. |
+| `layers.locked()` -> string or nil | Why the switches are off now (`"off in netplay"`, `"off while a movie records or plays"`, `"off in hardcore mode"`), or `nil`. |
+
+```lua
+layers.set("sprites", false)      -- the background alone
+local ok, why = layers.set("BG4", false)
+if not ok then print(why) end     -- on the NES: no layer named "BG4" (layers.list() names them)
+layers.reset()
+```
 
 ## Lag counter
 

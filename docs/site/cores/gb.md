@@ -10,6 +10,10 @@ clean-room from public documentation and test-ROM sources: see [GBCORE.md](../..
 [GBBOOT.md](../../cleanroom/GBBOOT.md) and [GBSENSORS.md](../../cleanroom/GBSENSORS.md). Per-game results are on the
 [compatibility page](../compat/gb.md); the shared design is described in [How we build cores](../how-we-build-cores.md).
 
+![Game Boy core: the SM83, boot program and DMA on the bus with the PPU, APU, timer, serial port, RAM and the cartridge mappers, camera and tilt sensor](../img/diagrams/core-gb.png)
+
+Diagram source: [`diagrams/core-gb.txt`](../diagrams/core-gb.txt); the code it was drawn from is listed under the picture.
+
 ## At a glance
 
 | Item | Value | Source |
@@ -302,3 +306,4 @@ locations (desktop Emulation > Game Boy, Android Menu > Game Boy).
   Memory viewers show them ([Viewers](../tools/viewers.md)).
 - **Safer battery RAM default.** Fresh cartridge RAM holds 0xFF so games format their save instead of trusting an all-zero
   one (`Mbcs/Mbc.cs`).
+- **Layer switches.** `GbPpu.View.cs`: BG, window and OBJ hidden or in front, the OBJ behind-BG bit and the Color BG priority ignored, at the mix of each dot (`ViewMix`, taken only when a switch is set).

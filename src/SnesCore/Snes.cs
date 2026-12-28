@@ -188,6 +188,16 @@ public sealed partial class Snes : ICpuBus
     /// <summary>Diagnostics: called before every CPU instruction when set.</summary>
     [NonState] public Action? StepHook;
 
+    /// <summary>Diagnostics: called for every CPU write (address, value, false) and every DMA write to the B bus ($21xx, value,
+    /// true) when set.</summary>
+    [NonState] public Action<uint, byte, bool>? WriteHook;
+
+    /// <summary>Diagnostics: the line and the master clocks into it.</summary>
+    public (int Line, int Clock) Beam => (_v, _h);
+
+    /// <summary>Diagnostics: master clocks since reset.</summary>
+    public long MasterClock => _clock;
+
     /// <summary>The last frame never read a joypad (lag frame).</summary>
     public bool LagFrame => !_joyPolled;
 
@@ -429,6 +439,7 @@ public sealed partial class Snes : ICpuBus
     public void Write(uint addr, byte v)
     {
         Tick(Speed(addr));
+        WriteHook?.Invoke(addr, v, false);
         _mdr = v;
         WriteBus(addr, v);
     }

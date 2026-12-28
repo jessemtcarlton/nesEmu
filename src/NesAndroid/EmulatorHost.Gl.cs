@@ -302,12 +302,14 @@ public sealed unsafe partial class EmulatorHost
         {
             bool curved = o.Filter == FilterMode.Crt && o.CrtCurvature;
             if (GlDrawHd(o, d, sh)) { } // HD pack picture (EmulatorHost.HdPack.cs)
-            else if (o.Filter == FilterMode.Ntsc && _ntscValid && _ntscBuf != null)
+            else if (o.SignalActive && _ntscValid && _ntscBuf != null)
             {
+                // the signal stage's picture (decoded on the CPU) through the screen stage: one scanline per console line
                 GlUpload(_texNtsc, ref _ntscTexW, ref _ntscTexH, _ntscW, _ntscH, _ntscBuf);
                 GlMarkAlert(o, _ntscW, _ntscH, o.CropLeft, o.CropTop, _ntscW / (double)o.CroppedWidth, _ntscH / (double)o.CroppedHeight); // EmulatorHost.Slowdown.cs
-                ShaderSources.FilterParams(_glParams, o, _ntscW, _ntscH, 0, 0, _ntscW, _ntscH, d.W, d.H, false);
-                GlDraw((int)FilterMode.Ntsc, _texNtsc, d.X, d.Y, d.W, d.H, sh);
+                ShaderSources.FilterParams(_glParams, o, _ntscW, _ntscH, 0, 0, _ntscW, _ntscH, d.W, d.H, curved);
+                ShaderSources.SignalTexels(_glParams, _ntscW / (float)Math.Max(1, o.CroppedWidth), _ntscH / (float)Math.Max(1, o.CroppedHeight));
+                GlDraw(ShaderSources.ScreenProgram(o), _texNtsc, d.X, d.Y, d.W, d.H, sh);
             }
             else
             {
@@ -330,6 +332,7 @@ public sealed unsafe partial class EmulatorHost
     {
         var frame = Lua.Overlay;
         var input = InputDisplay.Frame(_core, o); // the input display, drawn like a script's overlay (cached per input state)
+        if (sw > 0 && sh > 0) ScriptMargins.Report(OverlayView.From(o, sw, sh)); // gui.margin sizes
         if (frame.IsEmpty && input.IsEmpty) return;
         int key = HashCode.Combine(o.Aspect, o.IntegerScaling, o.CropLeft, o.CropTop, o.CropRight, o.CropBottom, o.ActiveTvFrame, o.Rotation);
         if (!ReferenceEquals(frame, _glOvFrame) || !ReferenceEquals(input, _glOvInput) || sw != _luaW || sh != _luaH || key != _glOvKey || _luaBuf == null)

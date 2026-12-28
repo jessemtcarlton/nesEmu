@@ -98,7 +98,7 @@ Swept 2026-12-27 with NesTest compat, 60 s per game, scripted input. Source: Nes
 
 ## Master System / Mark III (No-Intro)
 
-Swept 2026-12-20 with NesTest compat, 60 s per game, scripted input. Source: earlier NesTest compat --csv run over the three Sega 8-bit sets, imported.
+Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
 
 | Status | Titles | Share |
 |---|---|---|
@@ -469,7 +469,7 @@ Swept 2026-12-20 with NesTest compat, 60 s per game, scripted input. Source: ear
 
 ## Game Gear (No-Intro)
 
-Swept 2026-12-20 with NesTest compat, 60 s per game, scripted input. Source: earlier NesTest compat --csv run over the three Sega 8-bit sets, imported.
+Swept 2026-12-22 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
 
 | Status | Titles | Share |
 |---|---|---|

@@ -47,8 +47,15 @@ The console's 64-byte IPL ROM is Nintendo's program and is not included, and no 
 documented ports and addresses: it clears $01-$EF, sets SP = $EF, writes $AA / $BB to ports 0 / 1, waits for $CC, then runs
 transfer commands (address from ports 2 / 3, acknowledgement through port 0, index counting with the same "next command when the
 port-0 value moves ahead" rule) and jumps to the entry point with A = X = Y = 0 when port 1 is zero. It starts at $FFC0 (games
-jump there to restart the uploader). Entering the original ROM at another address (one homebrew demo uses $FFC9) is not
-supported.
+jump there to restart the uploader). Its signature code starts at $FFC9, the address fullsnes' "Boot ROM" listing gives
+for the "notify Main CPU that APU is ready" step: sound drivers that hand control back without clearing RAM call $FFC9 and
+wait for $BBAA on ports 0/1 (Young Merlin, Champions World Class Soccer). Only that address was taken from the listing, as a
+fact about where code must start; the program around it is still original (its RAM clear was rearranged to end at $FFC8,
+and a NOP after the signature code keeps the rest at the addresses of earlier builds, so their save states made while the
+SPC700 waits in it still run: `statecompat`'s 4ca41bb state changed without it).
+Before, $FFC9 fell inside the clear loop's branch, the program wrote $0000 to the ports, and both games waited for good on
+a black screen. Entering the original ROM at other addresses is not supported. `snestest --part boards` sends the SPC700
+to $FFC9 and checks for $AA/$BB.
 
 ## Gaussian interpolation table
 
@@ -105,6 +112,10 @@ hardware's constants (facts, not code); fullsnes is credited as the source.
   every frame (no grid) the game still hangs here, and the decompression now ends only 12 lines before the vblank (other
   timing in the core could still move it; unverified on hardware). Checked by `snestest --part joypad` (the read's edges,
   latched with $2137) and `snestest --roms <Super NES folder>` (Aero the Acro-Bat 1 and 2 go on past frame 1500).
+  The overclock enhancement moves the decompression's end too: with +50% the game stays on the logo (+25% and +100% get
+  past it; `snesrun --overclock 50`, branch `snes-fixes-2`), so it is in the manual's list of games to play without it.
+  Aero the Acro-Bat 2 gets past at every step. Without the overclock both go on at every input tried (none, `--start`,
+  `--sweep-input`, `--baseline-input`).
 - An NMI raised by enabling it ($4200 bit 7) while the vblank flag is set is taken after the instruction that follows the
   write: fullsnes ("4210h - RDNMI") says the CPU's internal NMI flag "gets set when [4200h].7 AND [4210h].7 changes from
   0-to-1, and gets cleared when the NMI gets executed (which should happen around after the next opcode)". **What was
@@ -178,19 +189,69 @@ hardware's constants (facts, not code); fullsnes is credited as the source.
   2, Harvest Moon, The Lion King, The Death and Return of Superman, Justice League Task Force, Street Hockey '95, Madden
   NFL 96, Earthworm Jim), all still running, with the music's level within 1.2% of the old build's; in the other 2
   (Trinea, Mecarobot Golf) the reads changed nothing further.
-- A clear of the ports by the SPC700 ($F1 bits 4 and 5) clears the console writes due before its cycle with the port; a
-  write stamped with the clear's cycle or later stays queued and is seen after it (`SnesApu.ClearPortIn`; not stated by
-  fullsnes, which gives no order inside a cycle: it follows the rule above). Checked by `snestest --part ports`.
+- Inside a cycle, an SPC700 read takes the port's value at the start of the cycle, a cycle before its access point, and a
+  clear of the ports ($F1 bits 4 and 5) acts at the end: a read in cycle N sees the console writes stamped before N-1
+  (`SnesApu.ReadLead`), and the clear removes every write stamped before N, also the one stamped N-1 that no read has seen
+  yet; a write stamped N or later stays queued and is seen after it (`SnesApu.ClearPortIn`, `ApplyDue`; fullsnes gives no
+  order inside a cycle, so this is inferred from two games, unverified on a console, [errata](../site/errata.md)).
+  **What was wrong** (branch `snes-fixes-2`): Kishin Douji Zenki - Tenchi Meidou (Japan) clears the ports and reads port 1
+  eight SPC700 cycles later, waiting for all four ports to read 0, while the console writes 10h to port 1 every 126 master
+  clocks (6 cycles; 166 clocks, 7.9 cycles, across the DRAM refresh), waiting for $AA on port 0 (FastROM, $420D = 01h,
+  NMI off). With the read and the clear at the same point of their cycles, a write always fell between them and both sides
+  waited for good: black from the start. With the clear 1 cycle later than the read, the write made in the cycle before the
+  clear is cleared and the read 8 cycles later can see 0. Rendering Ranger R2 (Japan) went from black after frame 900 (a
+  port-3 handshake, SPC700 $0961 `CMP A,$F7` against the console's `CMP $2143` at 36:8537, each side waiting for the
+  other's next value) to running through 3600 frames with the same change. Found with `snesrun --ports --port-cycles`
+  (the SPC700 cycle and the console's line and clock at each access) and `--trace`. The Lost Vikings 1 and 2, which need a
+  write seen no earlier than the rule above, still run. Checked by `snestest --part ports` (a write in the cycle before a
+  clear is cleared, one in the clear's cycle or 3 after is seen; a write stamped N+1 is seen by the read two cycles after;
+  with `ReadLead` 0 four checks fail, with the clear removing only writes a read has seen one fails and Zenki is black
+  again) and `snestest --part games` (Zenki and Rendering Ranger R2 added).
 - The queue holds 64 writes: a DMA to the ports, the fastest writer, makes about 2.6 a cycle, so at most 34 wait in the
   13 or so cycles the SPC700 is behind; the due ones are dropped after each run of the SPC700, so `PortIn` is what it
   sees. A loaded state's queue is checked (`SnesApu.StateIsConsistent`: its count, a port 0-3 for each write).
   `snestest --part ports` runs a DMA of 256 bytes to $2140 again and again: at most 33 writes wait (with 16 entries the
   queue overflowed and 3439 SPC700 reads saw a write early).
 
+## Causes found by the whole-set sweep (branch `snes-fixes`)
+
+The sweep of the whole set (1746 titles) left 7 games black, about a dozen black at the end of 40 and 60 s, one frozen and
+one crashed. Grouped by cause (each found with `snesrun --trace`, `--ports` and `--spctrace`, never by reading another
+emulator's code):
+
+- **The boot program's $FFC9 entry** (see "The IPL boot ROM"): Young Merlin (USA) and Champions - World Class Soccer (USA);
+  the whole-set sweep afterwards found Bebe's Kids (USA) and Street Sports - Street Hockey '95 (USA) fixed by it too (black
+  at the end of 30 s before, booting after; each reverted fix built on its own showed which).
+- **SpecialLoROM** (fullsnes "SNES Cart Data Pack Slots", "LoROM/SpecialLoROM Mapping Notes"): Derby Stallion 96 and Sound
+  Novel Tsukuru are 3 MiB boards with a Data Pack slot whose ROM sits in banks 00-1F (1st MiB), 20-3F and A0-BF (2nd), 80-9F
+  (3rd), with the RAM in 70-71 and the pack's FLASH in C0-DF. Read as a plain 3 MiB LoROM, bank 80 held the 2nd MiB and both
+  games ran into zeros at their first long jump (BRK, then a stack walking down from $01FF). `SnesCartridge.SpecialLoRom`
+  picks the map by the header's "Z" game code ($FFB2) and extended header ($FFDA = 33h) on a 3 MiB LoROM; the Data Pack
+  slot is left empty (open bus). `snestest --part boards` reads every part of the map.
+- **An NMI raised during a DMA** is taken after the instruction that follows the DMA (fullsnes "4210h - RDNMI": "around
+  after the next opcode", "somewhere after the DMA"; the exact place is inferred, [errata](../site/errata.md)). Popful
+  Mail fills 48 KiB of VRAM from its NMI handler, a DMA longer than a frame, and clears the request with the next
+  instruction; taken before it, the NMI started the fill again, nesting until the stack ran through the direct page. Zool
+  went from black to running with the same change, and Chibi Maruko-chan - Harikiri 365-nichi no Maki (Japan) from black
+  at the end to booting (seen in the sweep afterwards). `snestest --part nmi` runs a 64 KiB DMA across the vblank.
+- **An IRQ waiting at a CLI** is taken after the next instruction, as on the 6502 family (neither fullsnes nor the
+  Development Manual says; unverified on the 65C816, [errata](../site/errata.md)). Marko's Magic Football (Europe) ends its
+  NMI handler with PLP, CLI, RTI; an H-IRQ that came during the handler was taken before the RTI with the main program's
+  data bank (7Fh), so its handler read 7F:4211 (work RAM) instead of TIMEUP, never acknowledged, and was taken again at its
+  own CLI, four stack bytes lower each time, until the CPU ran into data about frame 1130 (the "crash" the earlier baseline
+  noted with its cause not found). `snestest --part irq` holds an IRQ waiting through three frames and then clears I.
+
+Checked against the games with `snestest --part games --roms` (all seven run to frame 2400 with the sweep's input).
+
 ## Problems found in the SNES set baseline, causes not found
 
-- Marko's Magic Football (Europe): with the baseline's input the CPU runs into data (bank B4, then garbage) about frame
-  1130, on main e96937b and on this build alike; after the crash the two builds show different pictures (unverified).
+- Ryuukiheidan Dunzarv (Japan): not a fault. It waits on its map scene for the D-pad, which the sweep's Start and A presses
+  never give: holding Up, Down, Left or Right changes the picture and Up opens a dialogue (`snesrun --hold 0800@1100`,
+  branch `snes-fixes-2`). Listed in the sweep's notes.
+- Kishin Douji Zenki - Tenchi Meidou (Japan) and Rendering Ranger R2 (Japan): found (the port clear, above).
+- Bill Walsh College Football, FIFA Soccer 97, Touge Densetsu, Famicom Tantei Club Part II, HardBall III, Mouryou Senki
+  Madara 2: in `snesrun --start` runs their attract modes and menus cycle through black fades, and the sweep's last picture
+  can fall in one; unchanged on every build since commit 00e44c4 (probably not faults, unverified).
 
 ## Save states
 
@@ -326,3 +387,8 @@ the MSU-1 game's state of main e96937b (fixtures/States/snes/chips), whose raw c
 
 **Open questions for the next reader:** the busy times, the data read value while busy, the reset effect, the end-of-track rule, the
 32-bit wrap, the sample signedness and the volume curve are the points to check against the page text (and the byuu page it cites).
+
+## Errata
+
+Where games showed a public document wrong or incomplete, the finding, its evidence and the proposed correction are in
+`docs/site/errata.md` ("Super NES and add-ons: details the documents leave open"). Nothing was sent to the documents' maintainers.

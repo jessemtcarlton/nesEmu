@@ -10,6 +10,12 @@ namespace BeamRacer.CrossPlatform;
 sealed class MenuNode
 {
     public string Text { get; init; } = "";
+    /// <summary>The text as it is now, read when the menu opens (null = <see cref="Text"/>): items whose label follows the game.</summary>
+    public Func<string>? Label { get; init; }
+    /// <summary>Shown now (null = always, within <see cref="Systems"/>): the slots of a list that follows the game.</summary>
+    public Func<bool>? Visible { get; init; }
+    /// <summary>Text worked out when the menu opens instead of <see cref="Text"/> (a measurement such as the rewind memory), or null.</summary>
+    public Func<string>? LiveText { get; init; }
     /// <summary>The key shown beside the item (the hotkey bound to the same action), or null.</summary>
     public Func<string?>? Shortcut { get; init; }
     public Action? Click { get; init; }
@@ -17,9 +23,15 @@ sealed class MenuNode
     public Func<bool>? Checked { get; init; }
     /// <summary>Enabled now (null = always).</summary>
     public Func<bool>? Enabled { get; init; }
+    /// <summary>Why the item is disabled, added to its text after " - " while it is (STYLE.md), or null.</summary>
+    public Func<string>? DisabledReason { get; init; }
     /// <summary>The systems this item belongs to; null = every system.</summary>
     public ConsoleSystem[]? Systems { get; init; }
     public bool IsSeparator { get; init; }
+    /// <summary>What the item does, shown in the status line while the pointer is on it (at most 90 characters, one sentence).</summary>
+    public string? Description { get; init; }
+    /// <summary>Items made again each time the parent menu opens (the recent games), instead of <see cref="Items"/>.</summary>
+    public Func<IEnumerable<MenuNode>>? Dynamic { get; init; }
     public List<MenuNode> Items { get; } = [];
 
     /// <summary>A line between groups of items.</summary>

@@ -44,9 +44,24 @@ the clock. The console class implements `NesCore.Systems.IConsoleCore`, the inte
 | PC Engine / TurboGrafx-16 / SuperGrafx | `PceCore.Pce` | HuC6280 (its own class in `src/PceCore`) | `src/PceCore` |
 
 CPU cores that more than one console needs are projects of their own with a small bus interface and no other dependencies:
-`Z80Core` (`IZ80Bus`) serves the Sega 8-bit consoles and the Mega Drive, `M68kCore` (`IM68kBus`) the Mega Drive, `Sh2Core`
-(`ISh2Bus`) the 32X. A shared cycle-by-cycle 6502-family core (`Mos6502Core`) for the Atari and Commodore systems is on a
-branch.
+`Mos6502Core` (`IMos6502Bus`) serves the Atari consoles and computers and the Commodore machines, `Z80Core` (`IZ80Bus`) the Sega
+8-bit consoles, the Mega Drive and the MSX, `M68kCore` (`IM68kBus`) the Mega Drive, the Sega CD's sub CPU and the Jaguar,
+`Sh2Core` (`ISh2Bus`) the 32X and `X86Core` (`IX86Bus`) the FM Towns. Chips are shared by project reference: the Mega Drive
+uses the Sega 8-bit core's SN76489, the MSX its TMS9918A and YM2413, the FM Towns the Mega Drive's YM2612.
+
+### Where the cores hook together
+
+Drawn by `NesTest diagrams` from [`diagrams/hooks-cpus.txt`](diagrams/hooks-cpus.txt),
+[`hooks-chips.txt`](diagrams/hooks-chips.txt) and [`hooks-features.txt`](diagrams/hooks-features.txt); the code each was
+read from is listed under it. Each core's own diagram is at the top of its page.
+
+![Shared CPU cores and media readers: which platform runs the 6502, Z80, 68000, SH-2 and 80386 cores, the CD image layer, MediaBay and the KryoFlux reader](img/diagrams/hooks-cpus.png)
+
+![Shared sound and video chips: the SN76489, TMS9918A and YM2413 of the Sega 8-bit core, the YM2612 of the Mega Drive core, POKEY and the TIA of the Atari core, and the platforms that use them](img/diagrams/hooks-chips.png)
+
+![Host features by platform: netplay, achievements, enhancements, 3-D eyes, firmware choice, graphics and sound viewers, Lua and the libretro cores](img/diagrams/hooks-features.png)
+
+How the app and a core meet, for one frame and for the time-travel features, is drawn on [the app page](app.md#how-it-fits-together).
 
 ## 3. Validating a CPU
 
@@ -174,6 +189,7 @@ services on a small test console and then on each real core.
 | Services on every core | Rewind, run-ahead, rollback, movies, RAM search, achievements, pacing | `coretest`, `plugintest` |
 | Regression | RAM and picture hashes at frames 600 / 1800 / 3000 for whole sets | `baseline check tools/NesTest/baselines/<set>.json` |
 | Compatibility | 60 s of every game with scripted input; load errors, crashes, hangs, blank or frozen pictures, bad audio | `compat`, `snessweep`, `gbatest --part library` (all with `--json` for this site) |
+| Hidden layers | Per-frame layer reports in the cores: sprites cut out by a layer behind them, sprite layers that never reach the screen, background layers switched on that never draw; a log of the rarely used priority modes games set ([the hidden-layer check](layercheck.md)) | `layertest` (about 80 s: the rules, the SuperGrafx regression and one game of every covered set), and the sweeps above (on by default) |
 | Differential | Frame-by-frame comparison with another emulator (NES, MesenCE) | `diff` ([mesen-diff.md](../accuracy/mesen-diff.md)) |
 | Robustness | Mutation fuzzing of every file and packet parser; leak checks | `fuzz`, `leaktest` |
 

@@ -1,0 +1,2191 @@
+{
+  "set": "lynx",
+  "name": "Atari Lynx",
+  "date": "2026-12-27",
+  "tool": "NesTest compat, 60 s per game, scripted input",
+  "games": 74,
+  "sampleEvery": 4,
+  "modes": [
+    {
+      "mode": "stretched / tilted sprites",
+      "games": [
+        {
+          "title": "Awesome Golf (USA, Europe)",
+          "frames": 18,
+          "share": 4.1,
+          "first": 87,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 76.4,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Blue Lightning (World)",
+          "frames": 269,
+          "share": 61.3,
+          "first": 911,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 52.4,
+            "sprites": 78.4
+          }
+        },
+        {
+          "title": "Crystal Mines II (USA, Europe)",
+          "frames": 28,
+          "share": 5.9,
+          "first": 19,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 8.5,
+            "sprites": 92.4
+          }
+        },
+        {
+          "title": "Electrocop (World)",
+          "frames": 59,
+          "share": 44.7,
+          "first": 1719,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "sprites": 91.7
+          }
+        },
+        {
+          "title": "European Soccer Challenge (USA, Europe)",
+          "frames": 37,
+          "share": 5.7,
+          "first": 3375,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 51.3,
+            "sprites": 60.3
+          }
+        },
+        {
+          "title": "Hard Drivin' (USA, Europe)",
+          "frames": 23,
+          "share": 9.8,
+          "first": 1683,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 42,
+            "sprites": 74.2
+          }
+        },
+        {
+          "title": "Hockey (USA, Europe)",
+          "frames": 42,
+          "share": 5.3,
+          "first": 3331,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 57.9,
+            "sprites": 98.2
+          }
+        },
+        {
+          "title": "Jimmy Connors' Tennis (USA, Europe)",
+          "frames": 23,
+          "share": 7.7,
+          "first": 2739,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 27.9,
+            "sprites": 89.3
+          }
+        },
+        {
+          "title": "Krazy Ace - Miniature Golf (USA, Europe)",
+          "frames": 128,
+          "share": 14.7,
+          "first": 391,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 0.8,
+            "sprites": 56.6
+          }
+        },
+        {
+          "title": "Malibu Bikini Volleyball (USA, Europe)",
+          "frames": 24,
+          "share": 8,
+          "first": 2727,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 46.3,
+            "sprites": 94.2
+          }
+        },
+        {
+          "title": "Ninja Gaiden (USA, Europe)",
+          "frames": 64,
+          "share": 37.6,
+          "first": 303,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 97.7
+          }
+        },
+        {
+          "title": "Pinball Jam (USA, Europe)",
+          "frames": 1,
+          "share": 0.6,
+          "first": 1279,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "sprites": 84.9
+          }
+        },
+        {
+          "title": "QIX (USA, Europe)",
+          "frames": 38,
+          "share": 10.6,
+          "first": 2743,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 49.3,
+            "sprites": 98.8
+          }
+        },
+        {
+          "title": "Robo-Squash (World)",
+          "frames": 478,
+          "share": 57.6,
+          "first": 1683,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 86.1,
+            "sprites": 92
+          }
+        },
+        {
+          "title": "Steel Talons (USA, Europe)",
+          "frames": 12,
+          "share": 85.7,
+          "first": 1647,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 52.7,
+            "sprites": 99.2
+          }
+        },
+        {
+          "title": "Super Asteroids, Missile Command (USA, Europe)",
+          "frames": 813,
+          "share": 99.4,
+          "first": 343,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 80.4,
+            "sprites": 94.8
+          }
+        },
+        {
+          "title": "Switchblade II (USA, Europe)",
+          "frames": 6,
+          "share": 0.7,
+          "first": 327,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "sprites": 50.8
+          }
+        },
+        {
+          "title": "Tournament Cyberball (USA, Europe)",
+          "frames": 188,
+          "share": 22,
+          "first": 2719,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 9,
+            "sprites": 89.6
+          }
+        },
+        {
+          "title": "Warbirds (USA, Europe)",
+          "frames": 458,
+          "share": 51.4,
+          "first": 907,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 53.2,
+            "sprites": 44.5
+          }
+        }
+      ]
+    },
+    {
+      "mode": "type 0 background shadow sprites",
+      "games": [
+        {
+          "title": "Battle Wheels (USA, Europe)",
+          "frames": 216,
+          "share": 88.5,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 52.1,
+            "sprites": 70.8
+          }
+        },
+        {
+          "title": "Battlezone 2000 (USA, Europe)",
+          "frames": 1,
+          "share": 0.5,
+          "first": 307,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 89.2,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Checkered Flag (USA, Europe)",
+          "frames": 5,
+          "share": 1.6,
+          "first": 1507,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 48.6,
+            "sprites": 43.6
+          }
+        },
+        {
+          "title": "Desert Strike - Return to the Gulf (USA, Europe)",
+          "frames": 510,
+          "share": 68.5,
+          "first": 27,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 58.2,
+            "sprites": 98.5
+          }
+        },
+        {
+          "title": "Dirty Larry - Renegade Cop (USA, Europe)",
+          "frames": 304,
+          "share": 68.2,
+          "first": 339,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 65.1,
+            "sprites": 93.9
+          }
+        },
+        {
+          "title": "Double Dragon (USA, Europe)",
+          "frames": 281,
+          "share": 44.3,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 62.6,
+            "sprites": 92.9
+          }
+        },
+        {
+          "title": "Dracula - The Undead (USA, Europe)",
+          "frames": 324,
+          "share": 100,
+          "first": 23,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 55.4,
+            "sprites": 97.8
+          }
+        },
+        {
+          "title": "European Soccer Challenge (USA, Europe)",
+          "frames": 422,
+          "share": 65.2,
+          "first": 931,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 72.9,
+            "sprites": 52
+          }
+        },
+        {
+          "title": "Fidelity Ultimate Chess Challenge, The (USA, Europe)",
+          "frames": 891,
+          "share": 100,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 69.5,
+            "sprites": 97
+          }
+        },
+        {
+          "title": "Gordo 106 (USA, Europe)",
+          "frames": 165,
+          "share": 46.5,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 8.5,
+            "sprites": 95.6
+          }
+        },
+        {
+          "title": "Hard Drivin' (USA, Europe)",
+          "frames": 234,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 49,
+            "sprites": 91.9
+          }
+        },
+        {
+          "title": "Hydra (USA, Europe)",
+          "frames": 674,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 43.8,
+            "sprites": 86.8
+          }
+        },
+        {
+          "title": "Ishido - The Way of Stones (USA, Europe)",
+          "frames": 374,
+          "share": 91,
+          "first": 307,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 85.7,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Jimmy Connors' Tennis (USA, Europe)",
+          "frames": 143,
+          "share": 48,
+          "first": 175,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 58.1,
+            "sprites": 99
+          }
+        },
+        {
+          "title": "Klax (World)",
+          "frames": 192,
+          "share": 99.5,
+          "first": 23,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 65.7,
+            "sprites": 87.6
+          }
+        },
+        {
+          "title": "Malibu Bikini Volleyball (USA, Europe)",
+          "frames": 23,
+          "share": 7.7,
+          "first": 2735,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 46.3,
+            "sprites": 94.2
+          }
+        },
+        {
+          "title": "Ninja Gaiden III - The Ancient Ship of Doom (USA, Europe)",
+          "frames": 323,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 46.4,
+            "sprites": 89.4
+          }
+        },
+        {
+          "title": "Pac-Land (USA, Europe)",
+          "frames": 496,
+          "share": 82,
+          "first": 311,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 77.5,
+            "sprites": 63
+          }
+        },
+        {
+          "title": "Pinball Jam (USA, Europe)",
+          "frames": 89,
+          "share": 49.2,
+          "first": 79,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 66.2,
+            "sprites": 81.7
+          }
+        },
+        {
+          "title": "Power Factor (USA, Europe)",
+          "frames": 215,
+          "share": 63,
+          "first": 27,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 96.5,
+            "sprites": 87.6
+          }
+        },
+        {
+          "title": "QIX (USA, Europe)",
+          "frames": 319,
+          "share": 88.6,
+          "first": 11,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 80.2,
+            "sprites": 99.2
+          }
+        },
+        {
+          "title": "Rampage (World)",
+          "frames": 203,
+          "share": 87.5,
+          "first": 11,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 23.4,
+            "sprites": 67.5
+          }
+        },
+        {
+          "title": "RoadBlasters (World)",
+          "frames": 170,
+          "share": 69.1,
+          "first": 1207,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 71.6,
+            "sprites": 46.6
+          }
+        },
+        {
+          "title": "Robo-Squash (World)",
+          "frames": 85,
+          "share": 10.2,
+          "first": 323,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 7.9,
+            "sprites": 98.8
+          }
+        },
+        {
+          "title": "Robotron 2084 (USA, Europe)",
+          "frames": 272,
+          "share": 53.9,
+          "first": 19,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 56.6,
+            "sprites": 88.6
+          }
+        },
+        {
+          "title": "Rygar (World)",
+          "frames": 118,
+          "share": 92.9,
+          "first": 11,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 28.7,
+            "sprites": 86.7
+          }
+        },
+        {
+          "title": "S.T.U.N. Runner (USA, Europe)",
+          "frames": 411,
+          "share": 52,
+          "first": 19,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 63.9,
+            "sprites": 38.4
+          }
+        },
+        {
+          "title": "Scrapyard Dog (USA, Europe)",
+          "frames": 37,
+          "share": 36.3,
+          "first": 7,
+          "status": "flagged",
+          "check": "blank-end",
+          "shown": {
+            "background (background-type sprites)": 75.5,
+            "sprites": 86.7
+          }
+        },
+        {
+          "title": "Steel Talons (USA, Europe)",
+          "frames": 13,
+          "share": 92.9,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 54.8,
+            "sprites": 99.2
+          }
+        },
+        {
+          "title": "Super Asteroids, Missile Command (USA, Europe)",
+          "frames": 818,
+          "share": 100,
+          "first": 323,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 80.4,
+            "sprites": 94.8
+          }
+        },
+        {
+          "title": "Super Off-Road (USA, Europe)",
+          "frames": 213,
+          "share": 25,
+          "first": 939,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 60.9,
+            "sprites": 98.5
+          }
+        },
+        {
+          "title": "Switchblade II (USA, Europe)",
+          "frames": 296,
+          "share": 33.3,
+          "first": 11,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 72.7,
+            "sprites": 77.6
+          }
+        },
+        {
+          "title": "Warbirds (USA, Europe)",
+          "frames": 535,
+          "share": 60,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 27.2,
+            "sprites": 92.2
+          }
+        },
+        {
+          "title": "Xenophobe (World)",
+          "frames": 408,
+          "share": 100,
+          "first": 19,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 46.3,
+            "sprites": 73.9,
+            "sprites (XOR)": 90.4
+          }
+        },
+        {
+          "title": "Xybots (USA, Europe)",
+          "frames": 519,
+          "share": 100,
+          "first": 11,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 33.5,
+            "sprites": 81.4
+          }
+        },
+        {
+          "title": "Zarlor Mercenary (World)",
+          "frames": 2,
+          "share": 3,
+          "first": 1703,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 60.5,
+            "sprites": 34
+          }
+        }
+      ]
+    },
+    {
+      "mode": "type 1 background non-collide sprites",
+      "games": [
+        {
+          "title": "A.P.B. (USA, Europe)",
+          "frames": 306,
+          "share": 98.7,
+          "first": 31,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 84,
+            "sprites": 90.3
+          }
+        },
+        {
+          "title": "Awesome Golf (USA, Europe)",
+          "frames": 73,
+          "share": 16.5,
+          "first": 15,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 70.3,
+            "sprites": 99.6
+          }
+        },
+        {
+          "title": "Baseball Heroes (USA, Europe)",
+          "frames": 536,
+          "share": 72.6,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 39.9,
+            "sprites": 87.5
+          }
+        },
+        {
+          "title": "Basketbrawl (USA, Europe)",
+          "frames": 298,
+          "share": 53.6,
+          "first": 23,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 63,
+            "sprites": 60
+          }
+        },
+        {
+          "title": "Batman Returns (USA, Europe)",
+          "frames": 275,
+          "share": 91.4,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 31.6,
+            "sprites": 78
+          }
+        },
+        {
+          "title": "Battlezone 2000 (USA, Europe)",
+          "frames": 180,
+          "share": 98.4,
+          "first": 319,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 93.1,
+            "sprites": 99.9
+          }
+        },
+        {
+          "title": "Bill & Ted's Excellent Adventure (USA, Europe)",
+          "frames": 890,
+          "share": 100,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 81.9,
+            "sprites": 97.9
+          }
+        },
+        {
+          "title": "Block Out (USA, Europe)",
+          "frames": 321,
+          "share": 100,
+          "first": 1303,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 83.2,
+            "sprites": 96.8
+          }
+        },
+        {
+          "title": "Blue Lightning (World)",
+          "frames": 279,
+          "share": 63.6,
+          "first": 15,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 54.5,
+            "sprites": 81.6
+          }
+        },
+        {
+          "title": "Bubble Trouble (USA, Europe)",
+          "frames": 156,
+          "share": 48.9,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 81.4,
+            "sprites": 61.1
+          }
+        },
+        {
+          "title": "Checkered Flag (USA, Europe)",
+          "frames": 304,
+          "share": 99.3,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 23.1,
+            "sprites": 82.9
+          }
+        },
+        {
+          "title": "Chip's Challenge (World)",
+          "frames": 293,
+          "share": 69.3,
+          "first": 51,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 91.3,
+            "sprites": 48.9
+          }
+        },
+        {
+          "title": "Crystal Mines II (USA, Europe)",
+          "frames": 472,
+          "share": 100,
+          "first": 15,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 44.5,
+            "sprites": 95.7
+          }
+        },
+        {
+          "title": "Dinolympics (USA, Europe)",
+          "frames": 110,
+          "share": 70.5,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 64.7,
+            "sprites": 97.7
+          }
+        },
+        {
+          "title": "Dirty Larry - Renegade Cop (USA, Europe)",
+          "frames": 133,
+          "share": 29.8,
+          "first": 23,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 57.6,
+            "sprites": 91.8
+          }
+        },
+        {
+          "title": "Double Dragon (USA, Europe)",
+          "frames": 139,
+          "share": 21.9,
+          "first": 11,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 82.1,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Dracula - The Undead (USA, Europe)",
+          "frames": 324,
+          "share": 100,
+          "first": 23,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 55.4,
+            "sprites": 97.8
+          }
+        },
+        {
+          "title": "Electrocop (World)",
+          "frames": 61,
+          "share": 46.2,
+          "first": 27,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 86.8,
+            "sprites": 95.4
+          }
+        },
+        {
+          "title": "European Soccer Challenge (USA, Europe)",
+          "frames": 487,
+          "share": 75.3,
+          "first": 31,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 71.4,
+            "sprites": 92.7
+          }
+        },
+        {
+          "title": "Fat Bobby (USA, Europe)",
+          "frames": 648,
+          "share": 90,
+          "first": 19,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 91.5,
+            "sprites": 68
+          }
+        },
+        {
+          "title": "Fidelity Ultimate Chess Challenge, The (USA, Europe)",
+          "frames": 90,
+          "share": 10.1,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 82.1,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Gates of Zendocon (World)",
+          "frames": 188,
+          "share": 100,
+          "first": 15,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 49.9,
+            "sprites": 68.8
+          }
+        },
+        {
+          "title": "Gauntlet - The Third Encounter (World)",
+          "frames": 669,
+          "share": 83,
+          "first": 919,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 79.1,
+            "sprites": 58.5
+          }
+        },
+        {
+          "title": "Gordo 106 (USA, Europe)",
+          "frames": 55,
+          "share": 15.5,
+          "first": 951,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 34.6,
+            "sprites": 88.7
+          }
+        },
+        {
+          "title": "Hard Drivin' (USA, Europe)",
+          "frames": 137,
+          "share": 58.5,
+          "first": 355,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 66.8,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Hockey (USA, Europe)",
+          "frames": 788,
+          "share": 99.9,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 75.4,
+            "sprites": 99.9
+          }
+        },
+        {
+          "title": "Hydra (USA, Europe)",
+          "frames": 599,
+          "share": 88.9,
+          "first": 311,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 44,
+            "sprites": 97.4
+          }
+        },
+        {
+          "title": "Jimmy Connors' Tennis (USA, Europe)",
+          "frames": 189,
+          "share": 63.4,
+          "first": 355,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 30.9,
+            "sprites": 89.8
+          }
+        },
+        {
+          "title": "Joust (USA, Europe)",
+          "frames": 2,
+          "share": 6.5,
+          "first": 19,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 100
+          }
+        },
+        {
+          "title": "Krazy Ace - Miniature Golf (USA, Europe)",
+          "frames": 203,
+          "share": 23.4,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 35.2,
+            "sprites": 56.8
+          }
+        },
+        {
+          "title": "Kung Food (USA, Europe)",
+          "frames": 179,
+          "share": 100,
+          "first": 11,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 64.6,
+            "sprites": 74.4
+          }
+        },
+        {
+          "title": "Lemmings (USA, Europe)",
+          "frames": 715,
+          "share": 100,
+          "first": 319,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 23.4,
+            "sprites": 99.3
+          }
+        },
+        {
+          "title": "Lynx Casino (USA, Europe)",
+          "frames": 23,
+          "share": 2.7,
+          "first": 35,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 100
+          }
+        },
+        {
+          "title": "Malibu Bikini Volleyball (USA, Europe)",
+          "frames": 91,
+          "share": 30.3,
+          "first": 19,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 38.1,
+            "sprites": 84.2
+          }
+        },
+        {
+          "title": "Ms. Pac-Man (World)",
+          "frames": 559,
+          "share": 99.6,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 48.9,
+            "sprites": 97.2
+          }
+        },
+        {
+          "title": "NFL Football (USA, Europe)",
+          "frames": 86,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 64.4
+          }
+        },
+        {
+          "title": "Ninja Gaiden (USA, Europe)",
+          "frames": 170,
+          "share": 100,
+          "first": 15,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 91.1,
+            "sprites": 86.3
+          }
+        },
+        {
+          "title": "Paperboy (World)",
+          "frames": 494,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 99.1,
+            "sprites": 83.8
+          }
+        },
+        {
+          "title": "Pinball Jam (USA, Europe)",
+          "frames": 160,
+          "share": 88.4,
+          "first": 79,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 67.9,
+            "sprites": 84.1
+          }
+        },
+        {
+          "title": "Power Factor (USA, Europe)",
+          "frames": 121,
+          "share": 35.5,
+          "first": 331,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 92.1,
+            "sprites": 96.6
+          }
+        },
+        {
+          "title": "QIX (USA, Europe)",
+          "frames": 73,
+          "share": 20.3,
+          "first": 11,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 82.1,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Rampart (USA, Europe)",
+          "frames": 15,
+          "share": 83.3,
+          "first": 35,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 10.6,
+            "sprites": 65.8
+          }
+        },
+        {
+          "title": "RoadBlasters (World)",
+          "frames": 188,
+          "share": 76.4,
+          "first": 1215,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 68.7,
+            "sprites": 52
+          }
+        },
+        {
+          "title": "Robo-Squash (World)",
+          "frames": 744,
+          "share": 89.6,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 87.4,
+            "sprites": 94.5
+          }
+        },
+        {
+          "title": "Robotron 2084 (USA, Europe)",
+          "frames": 164,
+          "share": 32.5,
+          "first": 1211,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 92,
+            "sprites": 97.2
+          }
+        },
+        {
+          "title": "Rygar (World)",
+          "frames": 115,
+          "share": 90.6,
+          "first": 1027,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 26.8,
+            "sprites": 86.7
+          }
+        },
+        {
+          "title": "S.T.U.N. Runner (USA, Europe)",
+          "frames": 462,
+          "share": 58.5,
+          "first": 19,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 65.6,
+            "sprites": 45.5
+          }
+        },
+        {
+          "title": "Scrapyard Dog (USA, Europe)",
+          "frames": 65,
+          "share": 63.7,
+          "first": 859,
+          "status": "flagged",
+          "check": "blank-end",
+          "shown": {
+            "background (background-type sprites)": 53.2,
+            "sprites": 80.4
+          }
+        },
+        {
+          "title": "Shadow of the Beast (USA, Europe)",
+          "frames": 1,
+          "share": 100,
+          "first": 903,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 100
+          }
+        },
+        {
+          "title": "Shanghai (World)",
+          "frames": 273,
+          "share": 78.4,
+          "first": 311,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 26.1,
+            "sprites": 58.9
+          }
+        },
+        {
+          "title": "Steel Talons (USA, Europe)",
+          "frames": 1,
+          "share": 7.1,
+          "first": 319,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 100
+          }
+        },
+        {
+          "title": "Super Off-Road (USA, Europe)",
+          "frames": 729,
+          "share": 85.6,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 59.1,
+            "sprites": 97.3
+          }
+        },
+        {
+          "title": "Super Skweek (USA, Europe)",
+          "frames": 293,
+          "share": 100,
+          "first": 35,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 65.4,
+            "sprites": 92.5
+          }
+        },
+        {
+          "title": "Switchblade II (USA, Europe)",
+          "frames": 547,
+          "share": 61.5,
+          "first": 323,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 71.3,
+            "sprites": 56.6
+          }
+        },
+        {
+          "title": "Todd's Adventures in Slime World (World)",
+          "frames": 74,
+          "share": 60.7,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 82,
+            "sprites": 78.5,
+            "sprites (XOR)": 74.6
+          }
+        },
+        {
+          "title": "Toki (USA, Europe)",
+          "frames": 279,
+          "share": 90.6,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 70,
+            "sprites": 92
+          }
+        },
+        {
+          "title": "Tournament Cyberball (USA, Europe)",
+          "frames": 853,
+          "share": 100,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 12.5,
+            "sprites": 93.8
+          }
+        },
+        {
+          "title": "Turbo Sub (USA, Europe)",
+          "frames": 896,
+          "share": 100,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 32.1,
+            "sprites": 73.1
+          }
+        },
+        {
+          "title": "Viking Child (USA, Europe)",
+          "frames": 327,
+          "share": 84.1,
+          "first": 59,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 76.3,
+            "sprites": 87.7
+          }
+        },
+        {
+          "title": "Warbirds (USA, Europe)",
+          "frames": 499,
+          "share": 56,
+          "first": 1527,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 56.2,
+            "sprites": 47.8
+          }
+        },
+        {
+          "title": "World Class Soccer (USA, Europe)",
+          "frames": 263,
+          "share": 77.1,
+          "first": 19,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 78.5,
+            "sprites": 89.2,
+            "sprites (XOR)": 100
+          }
+        },
+        {
+          "title": "Xybots (USA, Europe)",
+          "frames": 74,
+          "share": 14.3,
+          "first": 11,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 31.7,
+            "sprites": 98.1
+          }
+        }
+      ]
+    },
+    {
+      "mode": "type 2 boundary shadow sprites",
+      "games": [
+        {
+          "title": "Pinball Jam (USA, Europe)",
+          "frames": 1,
+          "share": 0.6,
+          "first": 1279,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "sprites": 84.9
+          }
+        }
+      ]
+    },
+    {
+      "mode": "type 3 boundary sprites",
+      "games": [
+        {
+          "title": "Dirty Larry - Renegade Cop (USA, Europe)",
+          "frames": 49,
+          "share": 11,
+          "first": 2423,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 36.5,
+            "sprites": 89.2
+          }
+        },
+        {
+          "title": "Gates of Zendocon (World)",
+          "frames": 188,
+          "share": 100,
+          "first": 15,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 49.9,
+            "sprites": 68.8
+          }
+        },
+        {
+          "title": "Gordo 106 (USA, Europe)",
+          "frames": 101,
+          "share": 28.5,
+          "first": 2403,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 51.9,
+            "sprites": 68.8
+          }
+        },
+        {
+          "title": "Pinball Jam (USA, Europe)",
+          "frames": 14,
+          "share": 7.7,
+          "first": 475,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 77,
+            "sprites": 97.9
+          }
+        },
+        {
+          "title": "Super Asteroids, Missile Command (USA, Europe)",
+          "frames": 813,
+          "share": 99.4,
+          "first": 343,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 80.4,
+            "sprites": 94.8
+          }
+        }
+      ]
+    },
+    {
+      "mode": "type 5 non-collide sprites",
+      "games": [
+        {
+          "title": "A.P.B. (USA, Europe)",
+          "frames": 278,
+          "share": 89.7,
+          "first": 43,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 83.3,
+            "sprites": 90.3
+          }
+        },
+        {
+          "title": "Baseball Heroes (USA, Europe)",
+          "frames": 586,
+          "share": 79.4,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 35.8,
+            "sprites": 85.9
+          }
+        },
+        {
+          "title": "Basketbrawl (USA, Europe)",
+          "frames": 556,
+          "share": 100,
+          "first": 23,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 63,
+            "sprites": 58.3
+          }
+        },
+        {
+          "title": "Battle Wheels (USA, Europe)",
+          "frames": 243,
+          "share": 99.6,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 51.9,
+            "sprites": 71.3
+          }
+        },
+        {
+          "title": "Block Out (USA, Europe)",
+          "frames": 318,
+          "share": 99.1,
+          "first": 1303,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 83,
+            "sprites": 96.8
+          }
+        },
+        {
+          "title": "Blue Lightning (World)",
+          "frames": 439,
+          "share": 100,
+          "first": 15,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 54.5,
+            "sprites": 79.5
+          }
+        },
+        {
+          "title": "Bubble Trouble (USA, Europe)",
+          "frames": 311,
+          "share": 97.5,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 83.3,
+            "sprites": 75
+          }
+        },
+        {
+          "title": "California Games (World)",
+          "frames": 656,
+          "share": 100,
+          "first": 971,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "sprites": 89
+          }
+        },
+        {
+          "title": "Chip's Challenge (World)",
+          "frames": 422,
+          "share": 99.8,
+          "first": 55,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 91.3,
+            "sprites": 46.1
+          }
+        },
+        {
+          "title": "Crystal Mines II (USA, Europe)",
+          "frames": 458,
+          "share": 97,
+          "first": 19,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 43.7,
+            "sprites": 95.7
+          }
+        },
+        {
+          "title": "Dinolympics (USA, Europe)",
+          "frames": 155,
+          "share": 99.4,
+          "first": 575,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 64.4,
+            "sprites": 97.4
+          }
+        },
+        {
+          "title": "Dirty Larry - Renegade Cop (USA, Europe)",
+          "frames": 391,
+          "share": 87.7,
+          "first": 23,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 69,
+            "sprites": 94
+          }
+        },
+        {
+          "title": "Double Dragon (USA, Europe)",
+          "frames": 253,
+          "share": 39.9,
+          "first": 2163,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 68.6,
+            "sprites": 99.3
+          }
+        },
+        {
+          "title": "Electrocop (World)",
+          "frames": 83,
+          "share": 62.9,
+          "first": 27,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 83.4,
+            "sprites": 93.7
+          }
+        },
+        {
+          "title": "European Soccer Challenge (USA, Europe)",
+          "frames": 435,
+          "share": 67.2,
+          "first": 427,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 76.7,
+            "sprites": 71.3
+          }
+        },
+        {
+          "title": "Fat Bobby (USA, Europe)",
+          "frames": 674,
+          "share": 93.6,
+          "first": 19,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 91,
+            "sprites": 67.3
+          }
+        },
+        {
+          "title": "Fidelity Ultimate Chess Challenge, The (USA, Europe)",
+          "frames": 667,
+          "share": 74.9,
+          "first": 927,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 69.6,
+            "sprites": 96.2
+          }
+        },
+        {
+          "title": "Gates of Zendocon (World)",
+          "frames": 188,
+          "share": 100,
+          "first": 15,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 49.9,
+            "sprites": 68.8
+          }
+        },
+        {
+          "title": "Gauntlet - The Third Encounter (World)",
+          "frames": 806,
+          "share": 100,
+          "first": 355,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 79.1,
+            "sprites": 55.2
+          }
+        },
+        {
+          "title": "Gordo 106 (USA, Europe)",
+          "frames": 189,
+          "share": 53.2,
+          "first": 947,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 33.8,
+            "sprites": 75.6
+          }
+        },
+        {
+          "title": "Hockey (USA, Europe)",
+          "frames": 789,
+          "share": 100,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 75.4,
+            "sprites": 99.9
+          }
+        },
+        {
+          "title": "Hydra (USA, Europe)",
+          "frames": 674,
+          "share": 100,
+          "first": 3,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 43.8,
+            "sprites": 86.8
+          }
+        },
+        {
+          "title": "Joust (USA, Europe)",
+          "frames": 29,
+          "share": 93.5,
+          "first": 59,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "sprites": 89.4
+          }
+        },
+        {
+          "title": "Klax (World)",
+          "frames": 72,
+          "share": 37.3,
+          "first": 1535,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 74.7,
+            "sprites": 98.9
+          }
+        },
+        {
+          "title": "Krazy Ace - Miniature Golf (USA, Europe)",
+          "frames": 794,
+          "share": 91.4,
+          "first": 391,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 0.8,
+            "sprites": 72.3
+          }
+        },
+        {
+          "title": "Kung Food (USA, Europe)",
+          "frames": 173,
+          "share": 96.6,
+          "first": 11,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 63.6,
+            "sprites": 74.4
+          }
+        },
+        {
+          "title": "Ninja Gaiden (USA, Europe)",
+          "frames": 101,
+          "share": 59.4,
+          "first": 599,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 86.8,
+            "sprites": 86
+          }
+        },
+        {
+          "title": "Ninja Gaiden III - The Ancient Ship of Doom (USA, Europe)",
+          "frames": 185,
+          "share": 57.3,
+          "first": 379,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 62.4,
+            "sprites": 100
+          }
+        },
+        {
+          "title": "Paperboy (World)",
+          "frames": 259,
+          "share": 52.4,
+          "first": 355,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 98.2,
+            "sprites": 83.4
+          }
+        },
+        {
+          "title": "Pinball Jam (USA, Europe)",
+          "frames": 124,
+          "share": 68.5,
+          "first": 79,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 58.1,
+            "sprites": 85.5
+          }
+        },
+        {
+          "title": "Pit-Fighter (USA, Europe)",
+          "frames": 493,
+          "share": 79.1,
+          "first": 51,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "sprites": 81.4
+          }
+        },
+        {
+          "title": "QIX (USA, Europe)",
+          "frames": 240,
+          "share": 66.7,
+          "first": 371,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 75.2,
+            "sprites": 97.1
+          }
+        },
+        {
+          "title": "RoadBlasters (World)",
+          "frames": 171,
+          "share": 69.5,
+          "first": 603,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 68.3,
+            "sprites": 52
+          }
+        },
+        {
+          "title": "Robo-Squash (World)",
+          "frames": 669,
+          "share": 80.6,
+          "first": 919,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 89.6,
+            "sprites": 92.9
+          }
+        },
+        {
+          "title": "Robotron 2084 (USA, Europe)",
+          "frames": 270,
+          "share": 53.5,
+          "first": 19,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 72.2,
+            "sprites": 89.4
+          }
+        },
+        {
+          "title": "Rygar (World)",
+          "frames": 99,
+          "share": 78,
+          "first": 1027,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 26.8,
+            "sprites": 85.5
+          }
+        },
+        {
+          "title": "S.T.U.N. Runner (USA, Europe)",
+          "frames": 43,
+          "share": 5.4,
+          "first": 2795,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 74.6,
+            "sprites": 20.1
+          }
+        },
+        {
+          "title": "Scrapyard Dog (USA, Europe)",
+          "frames": 101,
+          "share": 99,
+          "first": 331,
+          "status": "flagged",
+          "check": "blank-end",
+          "shown": {
+            "background (background-type sprites)": 60.5,
+            "sprites": 82
+          }
+        },
+        {
+          "title": "Super Skweek (USA, Europe)",
+          "frames": 292,
+          "share": 99.7,
+          "first": 43,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 65.3,
+            "sprites": 92.5
+          }
+        },
+        {
+          "title": "Switchblade II (USA, Europe)",
+          "frames": 884,
+          "share": 99.3,
+          "first": 11,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 71.7,
+            "sprites": 63.9
+          }
+        },
+        {
+          "title": "Todd's Adventures in Slime World (World)",
+          "frames": 122,
+          "share": 100,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 82,
+            "sprites": 76.7,
+            "sprites (XOR)": 74.6
+          }
+        },
+        {
+          "title": "Toki (USA, Europe)",
+          "frames": 298,
+          "share": 96.8,
+          "first": 39,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 69.4,
+            "sprites": 87.8
+          }
+        },
+        {
+          "title": "Tournament Cyberball (USA, Europe)",
+          "frames": 739,
+          "share": 86.6,
+          "first": 491,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 2.5,
+            "sprites": 93.7
+          }
+        },
+        {
+          "title": "Turbo Sub (USA, Europe)",
+          "frames": 896,
+          "share": 100,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 32.1,
+            "sprites": 73.1
+          }
+        },
+        {
+          "title": "Viking Child (USA, Europe)",
+          "frames": 388,
+          "share": 99.7,
+          "first": 91,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 76.2,
+            "sprites": 87.7
+          }
+        },
+        {
+          "title": "Warbirds (USA, Europe)",
+          "frames": 301,
+          "share": 33.8,
+          "first": 307,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 12.6,
+            "sprites": 95.1
+          }
+        },
+        {
+          "title": "World Class Soccer (USA, Europe)",
+          "frames": 340,
+          "share": 99.7,
+          "first": 19,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 78.4,
+            "sprites": 86.2,
+            "sprites (XOR)": 100
+          }
+        },
+        {
+          "title": "Xybots (USA, Europe)",
+          "frames": 512,
+          "share": 98.7,
+          "first": 11,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 33.1,
+            "sprites": 81.4
+          }
+        },
+        {
+          "title": "Zarlor Mercenary (World)",
+          "frames": 66,
+          "share": 100,
+          "first": 55,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 60.5,
+            "sprites": 80.8
+          }
+        }
+      ]
+    },
+    {
+      "mode": "type 6 XOR sprites",
+      "games": [
+        {
+          "title": "Ishido - The Way of Stones (USA, Europe)",
+          "frames": 6,
+          "share": 1.5,
+          "first": 251,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "sprites": 74.9,
+            "sprites (XOR)": 100
+          }
+        },
+        {
+          "title": "Pinball Jam (USA, Europe)",
+          "frames": 1,
+          "share": 0.6,
+          "first": 1279,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "sprites": 84.9
+          }
+        },
+        {
+          "title": "Todd's Adventures in Slime World (World)",
+          "frames": 1,
+          "share": 0.8,
+          "first": 7,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 94.9,
+            "sprites": 74,
+            "sprites (XOR)": 74.6
+          }
+        },
+        {
+          "title": "World Class Soccer (USA, Europe)",
+          "frames": 71,
+          "share": 20.8,
+          "first": 1535,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 58,
+            "sprites": 69.9,
+            "sprites (XOR)": 100
+          }
+        },
+        {
+          "title": "Xenophobe (World)",
+          "frames": 147,
+          "share": 36,
+          "first": 287,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 53.7,
+            "sprites": 63.9,
+            "sprites (XOR)": 90.4
+          }
+        }
+      ]
+    },
+    {
+      "mode": "type 7 shadow sprites",
+      "games": [
+        {
+          "title": "Pinball Jam (USA, Europe)",
+          "frames": 1,
+          "share": 0.6,
+          "first": 1279,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "sprites": 84.9
+          }
+        },
+        {
+          "title": "Warbirds (USA, Europe)",
+          "frames": 534,
+          "share": 59.9,
+          "first": 135,
+          "status": "ok",
+          "check": "ok",
+          "shown": {
+            "background (background-type sprites)": 53.6,
+            "sprites": 53.1
+          }
+        }
+      ]
+    }
+  ]
+}

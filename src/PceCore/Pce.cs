@@ -271,8 +271,9 @@ public sealed partial class Pce : IHuC6280Bus
         RenderLine(line);
         RunCpu(irqAt);
         RunExtraTime(); // overclock, before the vertical blank interrupt (Pce.Enhance.cs)
-        Vdc1.LineEvents();
-        if (SuperGrafx) Vdc2.LineEvents();
+        bool syncNext = line + 1 == Vce.LinesPerFrame; // the VCE's sync comes before the next line
+        Vdc1.LineEvents(syncNext);
+        if (SuperGrafx) Vdc2.LineEvents(syncNext);
         UpdateIrq();
         RunCpu(LineClocks);
         _lineClock -= LineClocks;
@@ -287,6 +288,7 @@ public sealed partial class Pce : IHuC6280Bus
             _lineClock += m;
             _timerClock += m;
             _audioPending += m;
+            ChipClock += m; // the chip debugger's time stamps (Pce.ChipTap.cs)
             if (_timerClock >= 3072) TimerTick();
             if (Cd != null) Cd.Advance(m);
         }
