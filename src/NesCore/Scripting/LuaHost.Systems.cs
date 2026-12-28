@@ -120,6 +120,7 @@ public sealed partial class LuaHost
             if (c.Kind == OverlayKind.Circle) c.X2 *= Math.Min(_picSx, _picSy);
             else if (c.Kind is OverlayKind.Rect or OverlayKind.Line) { c.X2 *= _picSx; c.Y2 *= _picSy; }
             else if (c.Kind == OverlayKind.Image) { c.X2 *= _picSx; c.Y2 *= _picSy; }
+            else if (c.Kind == OverlayKind.Text && c.Font == 2) c.Size *= _picSy; // smooth text's em is in picture pixels
         }
     }
 

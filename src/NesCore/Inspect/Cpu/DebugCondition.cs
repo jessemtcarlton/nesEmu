@@ -12,7 +12,7 @@ public sealed class DebugCondition
 {
     abstract class Node { public abstract long Eval(DebugCpu cpu); }
     sealed class Num(long v) : Node { public override long Eval(DebugCpu cpu) => v; }
-    sealed class Reg(string name) : Node
+    sealed class Reg(string name, Func<string, long?>? symbols) : Node
     {
         int _index = -1;
         DebugCpu? _for;
@@ -25,10 +25,11 @@ public sealed class DebugCondition
                 var names = cpu.RegisterNames;
                 for (int i = 0; i < names.Count; i++)
                     if (string.Equals(names[i], name, StringComparison.OrdinalIgnoreCase)) { _index = i; break; }
-                if (_index < 0 && !string.Equals(name, "PC", StringComparison.OrdinalIgnoreCase))
-                    throw new FormatException($"{cpu.Name} has no register {name}");
+                if (_index < 0 && !string.Equals(name, "PC", StringComparison.OrdinalIgnoreCase) && symbols?.Invoke(name) == null)
+                    throw new FormatException($"{cpu.Name} has no register or symbol {name}");
             }
-            return _index < 0 ? cpu.Pc : cpu.GetRegister(_index);
+            if (_index >= 0) return cpu.GetRegister(_index);
+            return string.Equals(name, "PC", StringComparison.OrdinalIgnoreCase) ? cpu.Pc : symbols?.Invoke(name) ?? 0;
         }
     }
     sealed class Mem(Node address) : Node { public override long Eval(DebugCpu cpu) => cpu.Peek(address.Eval(cpu)); }
@@ -73,11 +74,15 @@ public sealed class DebugCondition
     ];
 
     /// <summary>Reads <paramref name="text"/>; throws <see cref="FormatException"/> when it is not an expression.</summary>
-    public static DebugCondition Parse(string text)
+    public static DebugCondition Parse(string text) => Parse(text, null);
+
+    /// <summary>Reads <paramref name="text"/>, where a name that is not a register is looked up in <paramref name="symbols"/> (a
+    /// label's address; null: unknown).</summary>
+    public static DebugCondition Parse(string text, Func<string, long?>? symbols)
     {
         ArgumentNullException.ThrowIfNull(text);
         int pos = 0;
-        var node = ParseLevel(text, ref pos, 0);
+        var node = ParseLevel(text, ref pos, 0, symbols);
         Skip(text, ref pos);
         if (pos != text.Length) throw new FormatException($"unexpected '{text[pos]}' at {pos + 1}");
         return new DebugCondition(node);
@@ -85,10 +90,10 @@ public sealed class DebugCondition
 
     static void Skip(string s, ref int p) { while (p < s.Length && char.IsWhiteSpace(s[p])) p++; }
 
-    static Node ParseLevel(string s, ref int p, int level)
+    static Node ParseLevel(string s, ref int p, int level, Func<string, long?>? sym)
     {
-        if (level == Levels.Length) return ParseUnary(s, ref p);
-        var left = ParseLevel(s, ref p, level + 1);
+        if (level == Levels.Length) return ParseUnary(s, ref p, sym);
+        var left = ParseLevel(s, ref p, level + 1, sym);
         while (true)
         {
             Skip(s, ref p);
@@ -100,20 +105,20 @@ public sealed class DebugCondition
                 { op = o; break; }
             if (op == null) return left;
             p += op.Length;
-            left = new Binary(op, left, ParseLevel(s, ref p, level + 1));
+            left = new Binary(op, left, ParseLevel(s, ref p, level + 1, sym));
         }
     }
 
-    static Node ParseUnary(string s, ref int p)
+    static Node ParseUnary(string s, ref int p, Func<string, long?>? sym)
     {
         Skip(s, ref p);
         if (p >= s.Length) throw new FormatException("the expression ends too soon");
         char c = s[p];
-        if (c is '!' or '~' or '-') { p++; return new Unary(c, ParseUnary(s, ref p)); }
+        if (c is '!' or '~' or '-') { p++; return new Unary(c, ParseUnary(s, ref p, sym)); }
         if (c == '(')
         {
             p++;
-            var n = ParseLevel(s, ref p, 0);
+            var n = ParseLevel(s, ref p, 0, sym);
             Skip(s, ref p);
             if (p >= s.Length || s[p] != ')') throw new FormatException("a ')' is missing");
             p++;
@@ -122,7 +127,7 @@ public sealed class DebugCondition
         if (c == '[')
         {
             p++;
-            var n = ParseLevel(s, ref p, 0);
+            var n = ParseLevel(s, ref p, 0, sym);
             Skip(s, ref p);
             if (p >= s.Length || s[p] != ']') throw new FormatException("a ']' is missing");
             p++;
@@ -145,7 +150,7 @@ public sealed class DebugCondition
         {
             int start = p;
             while (p < s.Length && (char.IsLetterOrDigit(s[p]) || s[p] is '_' or '\'')) p++;
-            return new Reg(s[start..p]);
+            return new Reg(s[start..p], sym);
         }
         throw new FormatException($"unexpected '{c}' at {p + 1}");
     }

@@ -866,6 +866,8 @@ public sealed partial class Apu
     public int TriangleVolume => _tri.Out;
     public int NoiseVolume => _noise.Out;
     public int DmcLevel => _dmcLevel;
+    /// <summary>Sample bytes the DMC still has to fetch (strict mode: a fetch can clash with a controller or $2007 read).</summary>
+    public int DmcBytesLeft => _dmcBytesLeft;
     public int Pulse1Period => _p1.RealPeriod;
     public int Pulse2Period => _p2.RealPeriod;
     public int TrianglePeriod => _tri.Period;

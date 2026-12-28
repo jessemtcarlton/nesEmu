@@ -138,6 +138,7 @@ public static class OverlayRenderer
         string s = c.Text ?? "";
         if (s.Length == 0) return;
         if (c.Font == 1 && c.Space == OverlaySpace.Nes) { DrawMesenText(r, c, v, unit); return; }
+        if (c.Font == 2) { DrawSmoothText(r, c, v, unit, cursor); return; }
         float size = Math.Max(0.05f, c.Size <= 0 ? 1 : c.Size);
         float f; // output pixels per font pixel
         float ox, oy;
@@ -187,6 +188,94 @@ public static class OverlayRenderer
                     if (dx != 0 || dy != 0) Glyphs(r, s, ox + dx * o, oy + dy * o, f, c.Outline);
         }
         Glyphs(r, s, ox, oy, f, c.Color);
+    }
+
+    /// <summary>Smooth text (<see cref="SmoothFont"/>): the em is <see cref="OverlayCmd.Size"/> picture pixels (or output pixels in
+    /// the screen and the bars), drawn at the output resolution; X1 is the left edge, centre or right edge by
+    /// <see cref="OverlayCmd.Align"/>, Y1 the top of the first line. The box (<see cref="OverlayCmd.Back"/>) has a margin of a
+    /// fifth of the em; the outline is a ring of a twelfth of the em (at least one output pixel), the shadow is offset by as much.</summary>
+    static void DrawSmoothText(Raster r, in OverlayCmd c, in OverlayView v, float unit, float[] cursor)
+    {
+        string s = c.Text!;
+        float size = c.Size <= 0 ? 10 : Math.Min(c.Size, 2048);
+        bool output = c.Space == OverlaySpace.Screen || ScriptMargins.IsMargin(c.Space);
+        float k = output ? 1 : unit;           // output pixels per unit
+        float px = size * k;                   // pixels per em
+        if (px < 1) return;
+        var face = c.Face;
+        var (twU, thU) = SmoothFont.Measure(face, s, size);
+        float tw = twU * k, th = thU * k;
+        float ox, oy;
+        if (c.Space == OverlaySpace.Hud)
+        {
+            float m = 3 * unit, gap = 0.2f * px;
+            float left = v.DestX + m, right = v.DestX + v.DestW - m - tw, top = v.DestY + m, bottom = v.DestY + v.DestH - m - th;
+            int ai = (int)c.Anchor;
+            switch (c.Anchor)
+            {
+                case HudAnchor.TopLeft: ox = left; oy = top + cursor[ai]; break;
+                case HudAnchor.TopRight: ox = right; oy = top + cursor[ai]; break;
+                case HudAnchor.Top: ox = v.DestX + (v.DestW - tw) / 2; oy = top + cursor[ai]; break;
+                case HudAnchor.BottomLeft: ox = left; oy = bottom - cursor[ai]; break;
+                case HudAnchor.BottomRight: ox = right; oy = bottom - cursor[ai]; break;
+                case HudAnchor.Bottom: ox = v.DestX + (v.DestW - tw) / 2; oy = bottom - cursor[ai]; break;
+                default: ox = v.DestX + (v.DestW - tw) / 2; oy = v.DestY + (v.DestH - th) / 2 + cursor[ai]; break;
+            }
+            ox += c.X1 * unit; oy += c.Y1 * unit;
+            cursor[ai] += th + gap;
+        }
+        else
+        {
+            ox = MapX(c, c.X1, v); oy = MapY(c, c.Y1, v);
+            if (output && c.X1 < 0 && c.Align == 0) ox -= tw; // anchored to the right edge
+            if (output && c.Y1 < 0) oy -= th;
+            if (c.Align == 1) ox -= tw / 2; else if (c.Align == 2) ox -= tw;
+        }
+        float ring = Math.Max(1, MathF.Round(px / 12));
+        if (A(c.Back) != 0)
+        {
+            float pad = 0.2f * px;
+            r.Fill(Snap(ox - pad), Snap(oy - pad * 0.5f), Snap(ox + tw + pad), Snap(oy + th + pad * 0.5f), c.Back);
+        }
+        if (A(c.Shadow) != 0) SmoothRun(r, face, s, ox + ring, oy + ring, px, c.Align, tw, c.Shadow, 0);
+        if (A(c.Outline) != 0) SmoothRun(r, face, s, ox, oy, px, c.Align, tw, c.Outline, (int)ring);
+        SmoothRun(r, face, s, ox, oy, px, c.Align, tw, c.Color, 0);
+    }
+
+    /// <summary>Draws the lines of smooth text (each aligned inside the block's width), or with <paramref name="ring"/> &gt; 0 the
+    /// ring around them.</summary>
+    static void SmoothRun(Raster r, SmoothFace face, string s, float ox, float oy, float px, byte align, float blockW, uint color, int ring)
+    {
+        float ascent = SmoothFont.Ascent(face, px), step = SmoothFont.LineStep(face, px);
+        int li = 0;
+        foreach (var line in s.Split('\n'))
+        {
+            float lx = ox;
+            if (align != 0)
+            {
+                float lw = SmoothFont.LineWidth(face, line, px);
+                lx += align == 1 ? (blockW - lw) / 2 : blockW - lw;
+            }
+            float baseline = MathF.Round(oy + li * step + ascent);
+            float pen = lx;
+            foreach (var rune in line.EnumerateRunes())
+            {
+                int cp = rune.Value;
+                if (cp == '\r') continue;
+                int ix = (int)MathF.Floor(pen);
+                int phase = (int)((pen - ix) * 4);
+                if (SmoothFont.Glyph(face, cp, px, phase) is { } g)
+                {
+                    if (ring == 0) r.Mask(ix + g.Left, (int)baseline + g.Top, g, color);
+                    else
+                        for (int dy = -ring; dy <= ring; dy += ring)
+                            for (int dx = -ring; dx <= ring; dx += ring)
+                                if (dx != 0 || dy != 0) r.Mask(ix + g.Left + dx, (int)baseline + g.Top + dy, g, color);
+                }
+                pen += SmoothFont.Advance(face, cp, px);
+            }
+            li++;
+        }
     }
 
     /// <summary>emu.drawString: Mesen's proportional layout (<see cref="MesenText"/>) with our glyph shapes.</summary>
@@ -296,6 +385,24 @@ public static class OverlayRenderer
                 int row = y * _w;
                 if (a == 255) { uint o = 0xFF000000 | (c & 0xFFFFFF); for (int x = x1; x < x2; x++) _b[row + x] = o; }
                 else for (int x = x1; x < x2; x++) Blend(row + x, c, a);
+            }
+        }
+
+        /// <summary>A glyph's coverage in <paramref name="color"/>, its top-left corner at (x, y).</summary>
+        public void Mask(int x, int y, SmoothFont.Mask m, uint color)
+        {
+            int a0 = (int)(color >> 24);
+            if (a0 == 0) return;
+            int y1 = Math.Max(y, _cy1), y2 = Math.Min(y + m.Height, _cy2), x1 = Math.Max(x, _cx1), x2 = Math.Min(x + m.Width, _cx2);
+            for (int py = y1; py < y2; py++)
+            {
+                int row = py * _w, src = (py - y) * m.Width - x;
+                for (int px = x1; px < x2; px++)
+                {
+                    int cov = m.Alpha[src + px];
+                    if (cov == 0) continue;
+                    Blend(row + px, color, cov == 255 ? a0 : (a0 * cov + 127) / 255);
+                }
             }
         }
 

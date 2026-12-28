@@ -55,7 +55,11 @@ public sealed partial class EmulatorHost
         public override bool IsKeyDown(int vk) => _h.Input.AppActive() && _h.Input.KeyState.Down(vk);
         public override LuaMouse Mouse
         {
-            get { long m = Interlocked.Read(ref _h._luaMouse); return new((short)m, (short)(m >> 16), (m & (1L << 32)) != 0, (m & (1L << 33)) != 0, (m & (1L << 34)) != 0); }
+            get
+            {
+                long m = Interlocked.Read(ref _h._luaMouse), v = Interlocked.Read(ref _h._luaMouseView);
+                return new((short)m, (short)(m >> 16), (m & (1L << 32)) != 0, (m & (1L << 33)) != 0, (m & (1L << 34)) != 0, (int)v, (int)(v >> 32));
+            }
         }
         public override string? DataFolder => Settings.DataDir;
     }
@@ -64,12 +68,16 @@ public sealed partial class EmulatorHost
     public event Action? LuaBreak;
     /// <summary>Mouse over the game picture for scripts: x (16 bits) | y (16 bits) | buttons (bit 32 left, 33 right, 34 middle); x = y = -1 outside.</summary>
     long _luaMouse = 0xFFFF_FFFF;
+    /// <summary>The pointer in the view's output pixels for gui.mouse and the bars: x (low 32 bits) | y (high 32 bits); -1, -1 outside.</summary>
+    long _luaMouseView = -1;
 
-    /// <summary>The display reports the pointer (UI thread): position in NES pixels (-1 when outside the picture) and buttons.</summary>
-    public void SetLuaMouse(int x, int y, bool left, bool right, bool middle)
+    /// <summary>The display reports the pointer (UI thread): position in NES pixels (-1 when outside the picture), buttons, and
+    /// the position in the view's output pixels, the overlay's own (-1 when outside the view).</summary>
+    public void SetLuaMouse(int x, int y, bool left, bool right, bool middle, int viewX = -1, int viewY = -1)
     {
         long m = (ushort)(short)x | ((long)(ushort)(short)y << 16) | (left ? 1L << 32 : 0) | (right ? 1L << 33 : 0) | (middle ? 1L << 34 : 0);
         Interlocked.Exchange(ref _luaMouse, m);
+        Interlocked.Exchange(ref _luaMouseView, (uint)viewX | ((long)viewY << 32));
     }
 
     /// <summary>Loads and runs a Lua script file (restarting it if already running). Returns false when it failed to start (see console).</summary>

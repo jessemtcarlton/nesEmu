@@ -28,7 +28,7 @@ public sealed class CpuDebugSession : IDisposable
         _hooks = new CpuDebugHook[cpus.Count];
         for (int i = 0; i < cpus.Count; i++)
         {
-            _hooks[i] = new CpuDebugHook(this, cpus[i]);
+            _hooks[i] = new CpuDebugHook(this, cpus[i], i);
             cpus[i].SetHook(_hooks[i]);
         }
     }
@@ -39,6 +39,9 @@ public sealed class CpuDebugSession : IDisposable
     /// <summary>One hook per processor, in the core's order.</summary>
     public IReadOnlyList<CpuDebugHook> Hooks => _hooks;
 
+    /// <summary>True once <see cref="Release"/> has run: the session no longer stops anything.</summary>
+    public bool Released => _released;
+
     /// <summary>True while the console is stopped.</summary>
     public bool Broken => _broken;
 
@@ -47,8 +50,25 @@ public sealed class CpuDebugSession : IDisposable
     public long StoppedPc { get; private set; }
     public string Reason { get; private set; } = "";
 
+    /// <summary>The breakpoint that made the last stop, or null (a step, a break request).</summary>
+    public CpuBreakpoint? StoppedBreakpoint { get; private set; }
+
     /// <summary>Incremented on every stop (a window sees a new stop).</summary>
     public int StopCount { get; private set; }
+
+    ICpuObserver? _observer;
+
+    /// <summary>Sees every instruction (and, when it wants them, every access) of every processor: the strict-hardware checks and the
+    /// profiler. Null: none (the processors then pay nothing for it). Set under <see cref="Lock"/>.</summary>
+    public ICpuObserver? Observer
+    {
+        get => _observer;
+        set
+        {
+            _observer = value;
+            foreach (var h in _hooks) h.Rebuild();
+        }
+    }
 
     /// <summary>Raised on the emulation thread, under <see cref="Lock"/>, when the console stops (before it waits).</summary>
     public event Action<CpuDebugSession>? Stopped;
@@ -58,7 +78,7 @@ public sealed class CpuDebugSession : IDisposable
     /// <summary>Stops the console at the next instruction of any processor (any thread).</summary>
     public void RequestBreak() => _breakRequest = true;
 
-    internal void Stop(CpuDebugHook hook, long pc, string reason)
+    internal void Stop(CpuDebugHook hook, long pc, string reason, CpuBreakpoint? breakpoint = null)
     {
         if (_released) return;
         _breakRequest = false;
@@ -66,6 +86,7 @@ public sealed class CpuDebugSession : IDisposable
         StoppedOn = hook;
         StoppedPc = pc;
         Reason = reason;
+        StoppedBreakpoint = breakpoint;
         StopCount++;
         _broken = true;
         bool held = Monitor.IsEntered(Lock);
@@ -120,6 +141,16 @@ public sealed class CpuDebugSession : IDisposable
     /// <summary>Step out on <paramref name="hook"/>'s processor.</summary>
     public void StepOut(CpuDebugHook hook) { ArgumentNullException.ThrowIfNull(hook); hook.StepOut(); Resume(); }
 
+    /// <summary>Runs while <paramref name="keepGoing"/> holds (asked before each of <paramref name="hook"/>'s instructions from the next
+    /// one on, on the emulation thread).</summary>
+    public void StepUntil(CpuDebugHook hook, Func<bool> keepGoing)
+    {
+        ArgumentNullException.ThrowIfNull(hook);
+        ArgumentNullException.ThrowIfNull(keepGoing);
+        hook.StepUntil(keepGoing);
+        Resume();
+    }
+
     /// <summary>Runs until <paramref name="hook"/>'s processor reaches <paramref name="address"/>.</summary>
     public void RunTo(CpuDebugHook hook, long address) { ArgumentNullException.ThrowIfNull(hook); hook.RunTo(address); Resume(); }
 
@@ -131,6 +162,7 @@ public sealed class CpuDebugSession : IDisposable
     public void Release()
     {
         foreach (var h in _hooks) h.Cpu.SetHook(null);
+        _observer = null;
         _released = true;
         StopTrace();
         Resume();

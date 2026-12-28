@@ -195,6 +195,7 @@ public sealed partial class EmulatorHost : IDisposable
                     uint? bios = (_core as IBiosCore)?.BiosId;
                     ResumeCpuDebugLocked(); // EmulatorHost.CpuDebug.cs: a stopped instruction starts again from the loaded state
                     _core.LoadState(data);
+                    StrictAfterStateLoad(); // EmulatorHost.Strict.cs: what the state's RAM held before is not known
                     if (BiosIds.SwitchNote(_core, bios) is { } note) Notice?.Invoke(note); // made with the other GBA / FDS BIOS
                     Movies.CommitLoad(marker);
                     LoadStateHistory(history, historyVersion); // the history the file brought, or none (EmulatorHost.Rewind.cs)
@@ -282,7 +283,7 @@ public sealed partial class EmulatorHost : IDisposable
 
     public void SetInputConfig(InputConfig cfg) { lock (EmuLock) Nes.InputConfig = cfg; }
     public void Reset() { lock (EmuLock) if (_core.IsLoaded && ResetAllowed(false)) { ResumeCpuDebugLocked(); _core.Reset(); Achievements?.Reset(); Lua.NotifyReset(); } }
-    public void PowerCycle() { lock (EmuLock) if (_core.IsLoaded && ResetAllowed(true)) { _core.PowerOn(); Achievements?.Reset(); Lua.NotifyReset(); } }
+    public void PowerCycle() { lock (EmuLock) if (_core.IsLoaded && ResetAllowed(true)) { _core.PowerOn(); _strict?.PowerOn(); Achievements?.Reset(); Lua.NotifyReset(); } }
     /// <summary>Debugger / memory-editor write (refused in RetroAchievements hardcore mode).</summary>
     public void Poke(ushort addr, byte value) { if (HardcoreBlocks("Memory editing")) return; lock (EmuLock) if (_core.IsLoaded) _core.FindMemory(MemoryKind.Bus)?.Poke(addr, value); }
     public void StepFrame() { if (HardcoreBlocks("Frame advance")) return; Interlocked.Exchange(ref _stepReq, 1); }
@@ -360,6 +361,7 @@ public sealed partial class EmulatorHost : IDisposable
                             AchievementsFrame(tas != null || Movies.Mode == MovieMode.Playing);
                             EnforceDebugMutes(); // EmulatorHost.DebugMutes.cs: hardcore or netplay clears the viewers' mutes
                             EnforceCpuDebug(); // EmulatorHost.CpuDebug.cs: and closes the processor debugger
+                            DebugServerFrame(); // EmulatorHost.DebugServer.cs: strict mode's frame checks; hardcore or netplay stops the IDE servers
                             if (Nsf != null) { Nsf.Update(); if (Nsf.Stopped) Paused = true; } // NSF player: fade, end of track, auto-advance
                             else if (MusicActive && Music.Player.Stopped) Paused = true; // the music player: the end of the list
                         }
@@ -467,6 +469,8 @@ public sealed partial class EmulatorHost : IDisposable
     public void Dispose()
     {
         _quit = true;
+        StopDebugServer(); // EmulatorHost.DebugServer.cs: a connected IDE is told the session ended
+        StopGdbServer();
         _cpuDebug?.Release(); // a console stopped at a breakpoint runs on, so the emulation thread can end
         // The loop finishes its frame and leaves; a frame stuck in a script or a debugger stop can take longer. Audio is only
         // released once the loop has stopped using it: if it is still running (process exit is near), the buffers are left

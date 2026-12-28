@@ -25,6 +25,9 @@ The app is then `src\NesEmu\bin\Release\net11.0-windows\BeamRacer.exe`. You can 
 
     BeamRacer.exe path\to\game.nes
 
+`--debug-server <port>` and `--gdb-server <port>` start the IDE debug servers on 127.0.0.1 (see
+[Debugging from an IDE](../tools/ide-debugging.md)).
+
 ### The zip and portable mode
 
 BeamRacer keeps its settings, saves, states, screenshots and other data in one folder:

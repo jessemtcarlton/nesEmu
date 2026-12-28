@@ -1,3 +1,4 @@
+using NesCore.Text;
 using NesCore.Branding;
 
 namespace DocDiagrams;

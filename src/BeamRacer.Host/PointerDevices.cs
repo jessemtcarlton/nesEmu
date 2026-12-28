@@ -47,7 +47,9 @@ public sealed class PointerDevices(EmulatorHost host)
             var d = DisplayGeometry.ComputeDestRect(view, w, h);
             if (d.W > 0) host.Sampler.Paddle = Math.Clamp((int)((x - d.X) * 255 / d.W), 0, 255);
         }
-        host.SetLuaMouse(inside ? nx : -1, inside ? ny : -1, _left, _right, _middle);
+        // scripts (emu.getMouseState, input.get, gui.mouse): picture pixels over the picture, and the view's (overlay) pixels
+        bool inView = x >= 0 && y >= 0 && x < w && y < h;
+        host.SetLuaMouse(inside ? nx : -1, inside ? ny : -1, _left, _right, _middle, inView ? (int)x : -1, inView ? (int)y : -1);
     }
 
     /// <summary>A button went down at the pointer (call <see cref="Move"/> first).</summary>

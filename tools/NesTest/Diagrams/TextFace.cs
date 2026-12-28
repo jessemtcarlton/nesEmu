@@ -1,3 +1,5 @@
+using NesCore.Text;
+
 namespace DocDiagrams;
 
 /// <summary>One font at one pixel size: measures a line of text and turns it into contours for <see cref="Canvas.Fill"/>
@@ -31,7 +33,7 @@ sealed class TextFace(TtfFont font, float size, string fileName)
             int g = Font.Glyph(r.Value);
             foreach (var c in Font.Outline(g))
             {
-                var pts = Flatten(c);
+                var pts = TtfFont.Flatten(c, Math.Clamp((int)(Size / 3), 3, 10));
                 var outC = new List<(float, float)>(pts.Count);
                 foreach (var (px, py) in pts) outC.Add((x + px * s, baseline - py * s));
                 if (outC.Count >= 3) all.Add(outC);
@@ -39,57 +41,6 @@ sealed class TextFace(TtfFont font, float size, string fileName)
             x += Font.Advance(g) * s;
         }
         return all;
-    }
-
-    /// <summary>A contour's quadratic curves as short lines (design units). Two off-curve points in a row imply an on-curve
-    /// point half way between them.</summary>
-    List<(float X, float Y)> Flatten(List<(float X, float Y, bool On)> c)
-    {
-        var res = new List<(float, float)>();
-        int n = c.Count;
-        if (n == 0) return res;
-        int first = c.FindIndex(p => p.On);
-        (float X, float Y) start;
-        if (first < 0) { start = Mid(c[0], c[1 % n]); first = 0; }
-        else start = (c[first].X, c[first].Y);
-        res.Add(start);
-        var prev = start;
-        (float X, float Y)? ctrl = null;
-        int steps = Math.Clamp((int)(Size / 3), 3, 10);
-        for (int k = 1; k <= n; k++)
-        {
-            var p = c[(first + k) % n];
-            if (p.On)
-            {
-                var pt = (p.X, p.Y);
-                if (ctrl is { } q) { Quad(res, prev, q, pt, steps); ctrl = null; }
-                else res.Add(pt);
-                prev = pt;
-            }
-            else
-            {
-                if (ctrl is { } q)
-                {
-                    var mid = Mid((q.X, q.Y, false), p);
-                    Quad(res, prev, q, mid, steps);
-                    prev = mid;
-                }
-                ctrl = (p.X, p.Y);
-            }
-        }
-        if (ctrl is { } last) Quad(res, prev, last, start, steps);
-        return res;
-    }
-
-    static (float X, float Y) Mid((float X, float Y, bool On) a, (float X, float Y, bool On) b) => ((a.X + b.X) / 2, (a.Y + b.Y) / 2);
-
-    static void Quad(List<(float, float)> res, (float X, float Y) p0, (float X, float Y) p1, (float X, float Y) p2, int steps)
-    {
-        for (int i = 1; i <= steps; i++)
-        {
-            float t = (float)i / steps, u = 1 - t;
-            res.Add((u * u * p0.X + 2 * u * t * p1.X + t * t * p2.X, u * u * p0.Y + 2 * u * t * p1.Y + t * t * p2.Y));
-        }
     }
 
     /// <summary>Word-wraps text to a width; a word wider than the width stays on its own line.</summary>

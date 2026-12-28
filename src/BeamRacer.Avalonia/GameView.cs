@@ -39,6 +39,9 @@ sealed partial class GameView : Control
         GpuPicture.GpuUnavailable += OnFrameReady; // the CPU path draws the picture again
     }
 
+    // Scripts' mouse (emu.getMouseState, input.get, gui.mouse, the bars' m:mouse()) is reported by the shared PointerDevices
+    // with the light guns and the paddle (GameView.Pointer.cs: the pointer in device pixels).
+
     /// <summary>The text shown while no game is loaded.</summary>
     public string Message { get; set; } = "No game loaded.\nFile > Open game… or File > Library…";
 

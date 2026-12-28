@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using NesCore.Inspect.Cpu;
+using NesCore.Inspect.Source;
 
 namespace NesEmu.Viewers;
 
@@ -9,7 +10,8 @@ namespace NesEmu.Viewers;
 /// console ("Main 68000", "Z80", "SPC700"...), see its disassembly and registers, set execute, read and write breakpoints with
 /// conditions, step into, over and out, run to a line, and log a trace. It works through NesCore.Inspect.Cpu (the host's
 /// <see cref="EmulatorHost.CpuDebug"/> session). Keys: F6 continue, F11 step into, F10 step over, Shift+F11 step out, F9 toggle a
-/// breakpoint on the selected line, F4 run to the selected line.
+/// breakpoint on the selected line, F4 run to the selected line. With a symbol file beside the game (game.dbg, game.elf, game.sym...,
+/// <see cref="SourceMapLoader"/>) the disassembly names the labels and a source pane shows the line the processor is on.
 /// </summary>
 public sealed class CpuDebuggerForm : ViewerForm
 {
@@ -27,6 +29,11 @@ public sealed class CpuDebuggerForm : ViewerForm
     readonly ToolStripButton _traceBtn = new("Trace…") { ToolTipText = "Log every instruction of every processor to a file." };
     readonly ToolTip _tips = Tips.Track(new ToolTip());
     readonly List<long> _lineAddr = new();
+    readonly ListBox _source = new() { Dock = DockStyle.Bottom, Height = 200, Font = new Font("Consolas", 10f), IntegralHeight = false, BorderStyle = BorderStyle.FixedSingle };
+    readonly Label _sourceTitle = new() { Dock = DockStyle.Bottom, Height = 20, Font = new Font("Consolas", 9.5f), Padding = new Padding(4, 2, 0, 0) };
+    readonly SourceMap _symbols = new();
+    readonly Dictionary<string, string[]?> _sourceFiles = new(StringComparer.OrdinalIgnoreCase);
+    string _sourceKey = "";
     long? _viewAt; // the disassembly's first address when the user moved it; null: follow the PC
     int _lastStop = -1;
     string _listKey = "";
@@ -97,6 +104,16 @@ public sealed class CpuDebuggerForm : ViewerForm
         var left = new Panel { Dock = DockStyle.Fill };
         left.Controls.Add(_disasm);
         left.Controls.Add(gotoRow);
+        if (_session is { Hooks.Count: > 0 })
+        {
+            _symbols = SourceMapLoader.LoadForRom(host.RomPath, SourceMapLoader.SystemFor(_session.Hooks[0].Cpu.Disassembler.Name));
+            if (_symbols.LineCount > 0)
+            {
+                left.Controls.Add(_sourceTitle);
+                left.Controls.Add(_source);
+                _tips.SetToolTip(_source, "The source line the processor is on, from the game's symbol file.");
+            }
+        }
         Controls.Add(left);
         Controls.Add(right);
         Controls.Add(tb);
@@ -109,7 +126,7 @@ public sealed class CpuDebuggerForm : ViewerForm
             _cpu.SelectedIndex = 0;
         }
         else _status.Text = refusal ?? "No processor debugger";
-        FormClosed += (_, _) => { if (_session != null && ReferenceEquals(Host.CpuDebug, _session)) Host.CloseCpuDebug(); };
+        FormClosed += (_, _) => { if (_session != null) Host.CloseCpuDebug(_session); };
         Theme.Apply(this, keepFont: true);
     }
 
@@ -272,7 +289,8 @@ public sealed class CpuDebuggerForm : ViewerForm
         {
             var line = cpu.Disassemble(at);
             bool bp = exec.Any(b => at >= b.Start && at <= b.End);
-            lines[i] = (bp ? "● " : "  ") + (at == pc ? "▶ " : "  ") + at.ToString("X" + digits, CultureInfo.InvariantCulture) + "  " + line.Text;
+            string label = _symbols.Symbols.Count > 0 && _symbols.SymbolAt(at) is { } sym ? "   ; " + sym.Name : "";
+            lines[i] = (bp ? "● " : "  ") + (at == pc ? "▶ " : "  ") + at.ToString("X" + digits, CultureInfo.InvariantCulture) + "  " + line.Text + label;
             _lineAddr.Add(at);
             at = (at + Math.Max(1, line.Length)) & mask;
         }
@@ -285,6 +303,7 @@ public sealed class CpuDebuggerForm : ViewerForm
             if (sel >= 0 && sel < Lines) _disasm.SelectedIndex = sel;
             _disasm.EndUpdate();
         }
+        if (_symbols.LineCount > 0) ShowSource(_symbols.LineAt(pc, (Core as IRomMapping)?.RomOffsetOf(_cpu.SelectedIndex, pc) ?? -1));
         // breakpoints
         string key = string.Join("|", hook.Breakpoints.Select(b => b + ":" + b.Hits));
         if (key != _listKey)
@@ -309,5 +328,38 @@ public sealed class CpuDebuggerForm : ViewerForm
         _status.Text = broken
             ? $"Stopped: {_session.Reason} ({_session.StoppedOn?.Cpu.Name} at ${_session.StoppedPc.ToString("X", CultureInfo.InvariantCulture)})"
             : _session.Tracing ? "Running (tracing)" : "Running";
+    }
+
+    /// <summary>The source pane: the lines around <paramref name="at"/> (the processor's line), marked.</summary>
+    void ShowSource(SourceLocation? at)
+    {
+        string key = at is { } l ? l.File + ":" + l.Line : "";
+        if (key == _sourceKey) return;
+        _sourceKey = key;
+        _source.BeginUpdate();
+        _source.Items.Clear();
+        if (at is not { } loc)
+        {
+            _sourceTitle.Text = "Source: no source line here";
+        }
+        else
+        {
+            _sourceTitle.Text = $"Source: {Path.GetFileName(loc.File)}:{loc.Line}";
+            if (!_sourceFiles.TryGetValue(loc.File, out var text))
+            {
+                try { text = File.Exists(loc.File) && new FileInfo(loc.File).Length < 16 << 20 ? File.ReadAllLines(loc.File) : null; }
+                catch (IOException) { text = null; }
+                catch (UnauthorizedAccessException) { text = null; }
+                _sourceFiles[loc.File] = text;
+            }
+            if (text == null) _source.Items.Add($"({loc.File} is not on this computer)");
+            else
+            {
+                int first = Math.Max(1, loc.Line - 6), last = Math.Min(text.Length, loc.Line + 12);
+                for (int n = first; n <= last; n++) _source.Items.Add((n == loc.Line ? "▶ " : "  ") + n.ToString(CultureInfo.InvariantCulture).PadLeft(5) + "  " + text[n - 1].Replace("\t", "    ", StringComparison.Ordinal));
+                _source.SelectedIndex = loc.Line - first;
+            }
+        }
+        _source.EndUpdate();
     }
 }
