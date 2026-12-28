@@ -105,6 +105,7 @@ finished its frame's work), so games that do not slow down are not changed much.
   | Game Boy Color | NBA Hoopz (USA) | stops reading the controller |
   | Game Boy Color | The Powerpuff Girls - Paint the Townsville Green (USA) (Rev 2) | shows its "Game Boy Color only" screen |
   | SG-1000 | Elevator Action (Japan) | freezes in play |
+  | Super NES | Aero the Acro-Bat (USA) | stays on the Iguana logo with +50% (found later, December 2026; +25% and +100% get past it) |
 
   '96 Zenkoku Koukou Soccer Senshuken (Super NES), Champion Ice Hockey (SG-1000) and Genghis Khan (MSX) ended on a
   different picture but kept reading the controller (whether they misbehave is unverified). The 39 other games of the first

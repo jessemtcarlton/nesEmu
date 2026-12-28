@@ -225,7 +225,7 @@ static partial class SnesTest
         {
             s.RunFrame();
             int n = (int)queueCount.GetValue(s.Apu)!;
-            for (int i = 0; i < n; i++) if (queueAt[i] < s.Apu.Cycles) stale++;
+            for (int i = 0; i < n; i++) if (queueAt[i] + SnesApu.ReadLead < s.Apu.Cycles) stale++;
         }
         s.Apu.Smp.StepHook = null;
         s.ApuPortLog = null;
@@ -235,11 +235,12 @@ static partial class SnesTest
         for (int r = 0; r < readAt.Count; r++)
         {
             long at = readAt[r];
-            while (k + 1 < writeAt.Count && writeAt[k + 1] < at) k++; // a write in the read's cycle comes after it (SnesApu.ReadPortIn)
+            // a read takes the port at the start of its cycle: it sees the writes made before then (SnesApu.ReadPortIn)
+            while (k + 1 < writeAt.Count && writeAt[k + 1] < at - SnesApu.ReadLead) k++;
             if (k < 0) continue; // before the first write
             reads++;
             if (progressAt[k] >= at) ahead++; // made before the console made the write
-            if (at - writeAt[k] < 3) inside++; // the write fell inside the reading instruction
+            if (at - SnesApu.ReadLead - writeAt[k] < 3) inside++; // the write fell inside the reading instruction
             if (read[r] == written[k]) continue;
             wrong++;
             if (first.Length == 0) first = $"read at cycle {at} saw {read[r]:X2}, the write of {written[k]:X2} was at {writeAt[k]}";
@@ -257,9 +258,12 @@ static partial class SnesTest
     }
 
     /// <summary>
-    /// A clear of ports 0 and 1 by the SPC700 ($F1 bit 4) while a console write to port 0 is queued: a write due before the
-    /// clear's cycle is cleared with the port, one in the clear's cycle or later (a write in an access's cycle comes after it,
-    /// SnesApu.ReadPortIn) survives and is seen by the next read.
+    /// A clear of ports 0 and 1 by the SPC700 ($F1 bit 4) while a console write to port 0 is queued: a write made before the
+    /// clear's cycle ends is cleared with the port, also one too late in the cycle before it for a read to have seen it; one
+    /// made after the clear survives and is seen by a later read. And a read takes the port at the start of its cycle: a write
+    /// is seen from the first cycle that starts after it (SnesApu.ReadPortIn). Kishin Douji Zenki - Tenchi Meidou clears the
+    /// ports and reads port 1 eight cycles later while the CPU writes it about every 6, and waited for good with the read and
+    /// the clear at the same point of their cycles.
     /// </summary>
     static int RunPortClear()
     {
@@ -271,13 +275,25 @@ static partial class SnesTest
             s.Load(TimingRom(PortPollProgram));
             var apu = s.Apu;
             long now = apu.Cycles;
-            // queued at cycle now + late; the clear's access is in cycle now + 1 (an access ticks first), the read in now + 2 or later
+            // queued at cycle now + late; the clear's access is in cycle now + 1 (an access ticks first), the reads in now + 2 on
             apu.WritePortIn(0, 0x55, now + late);
             apu.Write(0xF1, 0x10);
             byte got = 0;
-            for (int k = 0; k < late + 1; k++) got = apu.Read(0xF4);
+            for (int k = 0; k < late + 2; k++) got = apu.Read(0xF4);
             bool ok = got == want;
-            Console.WriteLine($"  {(ok ? "PASS" : "FAIL")} a console write {(late == 0 ? "due before" : late == 1 ? "in the cycle of" : "after")} the SPC700's port clear is {(want == 0 ? "cleared" : "kept")} (port 0 reads {got:X2})");
+            Console.WriteLine($"  {(ok ? "PASS" : "FAIL")} a console write {(late == 0 ? "made in the cycle before" : late == 1 ? "made in the cycle of" : "after")} the SPC700's port clear is {(want == 0 ? "cleared" : "kept")} (port 0 reads {got:X2})");
+            if (!ok) failed++;
+        }
+        {
+            var s = new Snes();
+            s.Apu.DiscardOutput = true;
+            s.Load(TimingRom(PortPollProgram));
+            var apu = s.Apu;
+            long now = apu.Cycles;
+            apu.WritePortIn(0, 0x55, now + 1); // made in the time from now + 1 to now + 2: inside cycle now + 2
+            byte r1 = apu.Read(0xF4), r2 = apu.Read(0xF4), r3 = apu.Read(0xF4); // cycles now + 1, now + 2, now + 3
+            bool ok = r1 == 0 && r2 == 0 && r3 == 0x55;
+            Console.WriteLine($"  {(ok ? "PASS" : "FAIL")} an SPC700 read takes the port at the start of its cycle: a console write is seen from the cycle after the one it is made in (reads {r1:X2} {r2:X2} {r3:X2})");
             if (!ok) failed++;
         }
         return failed;
