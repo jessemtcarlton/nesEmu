@@ -27,9 +27,9 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 6 partial, 2 in progress, 1 queued |
 | Core and CPU projects | 19 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 343,898 in 1,907 files |
-| Test commands | 168 `NesTest` commands (`tools/NesTest/Program.cs`) |
-| Games checked by sweeps | 11,677 titles in 36 sets, 10,942 ok (93.7%) |
+| Source lines (non-blank C# and assembly) | 345,293 in 1,910 files |
+| Test commands | 170 `NesTest` commands (`tools/NesTest/Program.cs`) |
+| Games checked by sweeps | 11,677 titles in 36 sets, 10,986 ok (94.1%) |
 
 ## Platforms
 
@@ -42,17 +42,17 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 | [Super NES / Super Famicom](#super-nes--super-famicom) | done | Super NES / Super Famicom (No-Intro): 1570 of 1746 ok, 158 flagged, 2026-12-28<br>Satellaview (BS-X) (built-in BIOS): 178 of 212 ok, 5 flagged, 2026-12-27<br>Sufami Turbo (built-in BIOS): 12 of 13 ok, 2026-12-27<br>Super NES / Super Famicom, Super FX games: 9 of 9 ok, 2026-12-27<br>Super NES / Super Famicom, SA-1 games: 33 of 34 ok, 1 flagged, 2026-12-27 | 7 match, 10 close of 20 | Built-in; none needed | 9,945 | 32 | [core](cores/snes.md), [compat](compat/snes.md) |
 | [Game Boy Advance](#game-boy-advance) | done | Game Boy Advance: 1518 of 1543 ok, 2026-12-27 | 10 match, 8 close of 20 | Built-in; original optional | 5,615 | 14 | [core](cores/gba.md), [compat](compat/gba.md) |
 | [SG-1000 / Master System / Game Gear](#sg-1000--master-system--game-gear) | done | SG-1000: 73 of 73 ok, 2026-12-27<br>Master System / Mark III: 347 of 348 ok, 2026-12-28<br>Game Gear: 353 of 354 ok, 2026-12-28 | sg1000: 3 match, 17 close of 20; sms: 18 match, 2 close of 20; gg: 20 match, 0 close of 20 | None needed | 3,755 | 10 | [core](cores/sega8.md), [compat](compat/sega8.md) |
-| [Mega Drive / Genesis / 32X / Sega CD](#mega-drive--genesis--32x--sega-cd) | done | Mega Drive / Genesis: 924 of 932 ok, 5 flagged, 2026-12-28<br>32X: 34 of 34 ok, 2026-12-27<br>Sega CD / Mega-CD (built-in BIOS): 35 of 62 ok, 27 flagged, 2026-12-28<br>Sega CD / Mega-CD (the user's BIOS files: bios_CD_U/E/J.bin): 50 of 62 ok, 12 flagged, 2026-12-28 | md: 14 match, 6 close of 20; 32x: 0 match, 9 close of 20; segacd: 0 match, 0 close of 6 | None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional | 13,192 | 16 | [core](cores/md.md), [compat](compat/md.md) |
+| [Mega Drive / Genesis / 32X / Sega CD](#mega-drive--genesis--32x--sega-cd) | done | Mega Drive / Genesis: 925 of 932 ok, 4 flagged, 2026-12-28<br>32X: 34 of 34 ok, 2026-12-27<br>Sega CD / Mega-CD (built-in BIOS): 44 of 62 ok, 18 flagged, 2026-12-28<br>Sega CD / Mega-CD (the user's BIOS files: bios_CD_U/E/J.bin): 50 of 62 ok, 12 flagged, 2026-12-28 | md: 14 match, 6 close of 20; 32x: 0 match, 9 close of 20; segacd: 0 match, 0 close of 6 | None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional | 13,523 | 16 | [core](cores/md.md), [compat](compat/md.md) |
 | [Virtual Boy](#virtual-boy) | done | Virtual Boy (No-Intro): 22 of 22 ok, 2026-12-27 | 4 match, 16 close of 20 | - | - | 0 | [core](cores/vb.md), [compat](compat/vb.md) |
 | [Pokémon Mini](#pokémon-mini) | done | Pokémon Mini (No-Intro): 16 of 16 ok, 2026-12-27 | 0 match, 9 close of 16 | - | - | 0 | [core](cores/pokemini.md), [compat](compat/pokemini.md) |
 | [Game & Watch](#game--watch) | partial | Game & Watch (No-Intro program ROM dumps): 12 of 12 ok, 2026-12-27 | - | - | 2,241 | 6 | [core](cores/gameandwatch.md), [compat](compat/gameandwatch.md) |
 | [PC Engine / TurboGrafx-16](#pc-engine--turbografx-16) | partial | PC Engine / TurboGrafx-16: 295 of 297 ok, 2 flagged, 2026-12-28<br>SuperGrafx: 5 of 5 ok, 2026-12-28<br>PC Engine CD-ROM² / TurboGrafx-CD (built-in System Card): 23 of 24 ok, 1 flagged, 2026-12-28 | pce: 16 match, 1 close of 20; sgx: 3 match, 2 close of 5 | None for HuCards; CD games use the built-in System Card | 10,187 | 4 | [core](cores/pce.md), [compat](compat/pce.md) |
 | [Commodore 64](#commodore-64) | partial | Commodore 64 (cartridges): 206 of 304 ok, 68 flagged, 2026-12-27<br>Commodore 64 (Tapes): 94 of 153 ok, 33 flagged (sample 153 of the 154 tapes sampled on 2026-12-21 (every 11th, firmware zips left out); Storm Warrior is now named (Budget) in the set of 1654), 2026-12-27<br>Commodore 64 (PP, Preservation Project .nib disks): 58 of 121 ok, 50 flagged (sample 121 of the 152 disks sampled on 2026-12-21 (every 11th, firmware zips left out) that keep their names in the current set of 1310), 2026-12-27 | 0 match, 5 close of 20 | Built-in, original optional | 10,478 | 16 | [core](cores/c64.md), [compat](compat/c64.md) |
 | [Commodore VIC-20](#commodore-vic-20) | partial | Commodore VIC-20: 209 of 287 ok, 58 flagged, 2026-12-24 | 0 match, 0 close of 20 | Built-in, original optional | 10,478 | 13 | [core](cores/vic20.md), [compat](compat/vic20.md) |
-| [MSX / MSX2](#msx--msx2) | partial | MSX: 474 of 545 ok, 71 flagged, 2026-12-27<br>MSX2: 122 of 149 ok, 27 flagged, 2026-12-27 | msx: 0 match, 4 close of 20; msx2: 0 match, 5 close of 20 | Built-in, original optional | 12,871 | 4 | [core](cores/msx.md), [compat](compat/msx.md) |
+| [MSX / MSX2](#msx--msx2) | partial | MSX: 498 of 545 ok, 46 flagged, 2026-12-28<br>MSX2: 132 of 149 ok, 17 flagged, 2026-12-28 | msx: 0 match, 4 close of 20; msx2: 0 match, 5 close of 20 | Built-in, original optional | 12,965 | 4 | [core](cores/msx.md), [compat](compat/msx.md) |
 | [Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx](#atari-2600--5200--7800--8-bit-computers--lynx) | in progress | Atari 2600: 470 of 482 ok, 8 flagged, 2026-12-27<br>Atari 5200: 67 of 71 ok, 3 flagged, 2026-12-27<br>Atari 7800: 55 of 59 ok, 3 flagged, 2026-12-27<br>Atari Lynx: 73 of 74 ok, 1 flagged, 2026-12-27<br>Atari 400/800/XL/XE: 3 of 8 ok, 2 flagged, 2026-12-27 | a2600: 0 match, 6 close of 20; a5200: 0 match, 5 close of 20; a7800: 0 match, 2 close of 20; lynx: 0 match, 9 close of 20 | None for the 2600; built-in firmware for the 5200, 7800, the Lynx and the 400/800/XL/XE (OS only, no BASIC), originals optional | 12,581 | 14 | [core](cores/atari8.md), [compat](compat/atari8.md) |
 | [FM Towns](#fm-towns) | partial | FM Towns: 7 of 9 ok, 2 flagged, 2026-12-27 | - | Original only (for now) | 7,382 | 6 | [core](cores/fmtowns.md), [compat](compat/fmtowns.md) |
-| [Atari Jaguar](#atari-jaguar) | in progress | Atari Jaguar: 46 of 46 ok, 2026-12-27 | - | Built-in boot; the original boot ROM optional | 4,447 | 3 | [core](cores/jaguar.md), [compat](compat/jaguar.md) |
+| [Atari Jaguar](#atari-jaguar) | in progress | Atari Jaguar: 46 of 46 ok, 2026-12-27 | - | Built-in boot; the original boot ROM optional | 4,455 | 3 | [core](cores/jaguar.md), [compat](compat/jaguar.md) |
 | [Atari ST](#atari-st) | queued | - | - | - | - | 0 | - |
 
 ## Platforms and variants
@@ -183,14 +183,14 @@ Sega. Status: **done**. 68000 stepped an instruction at a time against master-cl
 | Virtua Racing (SVP chip) | not supported | refused with a message |
 | Codemasters J-Cart, other mappers, mouse, multitap, light guns | not supported |  |
 | Master System mode (VDP mode 4) | not supported |  |
-| Sega CD / Mega-CD (mode 2: discs as .cue / .iso / .chd) | in progress | BeamRacer's test disc passes. Sweep of the user's 62 discs (60 s each, 2026-12-28): with the built-in BIOS 35 pass the automatic check (14 on 2026-12-23), 10 end frozen and 17 blank; with Sega's BIOS (the user's own files) 50 pass and 12 end blank (Eternal Champions, accepted on 2026-12-23, ends blank with the build this branch started from too). See the known issues and the segacd / segacd-bios compat sets |
+| Sega CD / Mega-CD (mode 2: discs as .cue / .iso / .chd) | in progress | BeamRacer's test disc passes. Sweep of the user's 62 discs (60 s each, 2026-12-28, branch md-fixes-2): with the built-in BIOS 44 pass the automatic check (35 before this branch, 14 on 2026-12-23), 5 end frozen and 13 blank; with Sega's BIOS (the user's own files) 50 pass and 12 end blank (Eternal Champions, accepted on 2026-12-23, ends blank since d63f0cae). See the known issues and the segacd / segacd-bios compat sets |
 | Sega CD RAM cartridge (8-512 KB) | done |  |
 | Sega CD mode 1 (cartridge using the CD hardware) | not supported |  |
 | Sega CD + 32X (CD 32X games) | not supported |  |
 | CHD disc images (v5; cdlz, cdzl, cdfl, zlib, lzma) | done | clean-room reader learned from chdman's output (docs/cleanroom/CHD.md); parent CHDs and zstd are refused with a message |
 | Debug viewers (80 sprites with the link order, VRAM tiles, plane A, plane B and the window, palettes, YM2612 and PSG channels with history and a debug mute, memory) and the processor debugger (main 68000, Z80) | done | desktop: the shared viewers and Debug > Debugger; Android: the shared viewers and the processor debugger (the Debugger tab) on the Debug screen; the 32X's SH-2s and frame buffer and the Sega CD's 68000 and graphics are not in the viewers or the debugger |
 
-Firmware: The Mega Drive reports version 0 (no TMSS), so no licence screen and no BIOS. The 32X runs BeamRacer's own three boot ROMs (src/MdCore/MarsBoot/*.s), with no security check. The Sega CD runs BeamRacer's high-level BIOS (src/MdCore/MegaCd.Hle.cs): its own boot screen, the IP / SP boot of the disc, the sub CPU's BIOS calls (CD drive, CD-DA, decoder, subcode, backup RAM in its own layout); no CD player or backup RAM manager. 32X: Sega's 32X_G/M/S_BIOS.BIN optional (Auto / Built-in / Original / From library, the three only as a complete set); their identity travels with states and netplay. Sega CD: bios_CD_U/E/J.bin (one per region) optional, likewise; from the library the disc's region is picked first.
+Firmware: The Mega Drive reports version 0 (no TMSS), so no licence screen and no BIOS. The 32X runs BeamRacer's own three boot ROMs (src/MdCore/MarsBoot/*.s), with no security check. The Sega CD runs BeamRacer's high-level BIOS (src/MdCore/MegaCd.Hle.cs): its own boot screen, the IP / SP boot of the disc, the sub CPU's BIOS calls (CD drive, CD-DA, decoder, subcode, backup RAM in its own layout, kept in the console's internal backup RAM file); no CD player or backup RAM manager. 32X: Sega's 32X_G/M/S_BIOS.BIN optional (Auto / Built-in / Original / From library, the three only as a complete set); their identity travels with states and netplay. Sega CD: bios_CD_U/E/J.bin (one per region) optional, likewise; from the library the disc's region is picked first.
 
 [how the core is built](cores/md.md) · [compatibility](compat/md.md) · [MDCORE clean-room notes](../cleanroom/MDCORE.md) · [32X clean-room notes](../cleanroom/32X.md) · [SEGACD clean-room notes](../cleanroom/SEGACD.md) · [known issues](known-issues.md#mega-drive--genesis--32x--sega-cd) · [improvements](improvements.md#mega-drive--genesis--32x--sega-cd)
 
@@ -290,7 +290,7 @@ ASCII / Microsoft standard. Status: **partial** (branch `msx`). The MSX1 and MSX
 |---|---|---|
 | MSX (MSX1: TMS9918A, 64 KB) | done |  |
 | MSX2 (V9938, 256 KB memory mapper, SUB-ROM, clock chip) | done | the V9938's command timing is derived from published measurements; LINE / SRCH / PSET / POINT costs are estimates (unverified) |
-| Cartridges: plain, ASCII 8 / 16 (with battery RAM), Konami, Konami SCC, R-Type | done | SCC+ and other boards are not emulated |
+| Cartridges: plain, ASCII 8 / 16 (with battery RAM), Konami, Konami SCC, R-Type, Harry Fox | done | SCC+, Halnote, Super Lode Runner's and other boards are not emulated; 16 cartridges whose board the detector cannot settle are named by CRC-32 (MsxCartridge.Boards.cs) |
 | Tapes (.cas) and disks (.dsk, WD2793 interface) | partial | machine-code and BASIC tapes (CSAVE and ASCII files), disk boot sectors, .COM programs and AUTOEXEC.BAS start with the built-in BIOS; BASIC on tape and disk is tested on synthetic tapes and disks only (no MSX tape or disk sets were available); WAV tapes not supported |
 | Built-in MSX-BASIC | partial | runs BASIC cartridges, tape and disk programs (RUN / LOAD / CLOAD / BLOAD of further files); no direct mode (no Ok prompt to type at); CALL extensions that use the original BASIC ROM's interior do not run; statement costs are estimates (unverified) |
 | FM unit (MSX-MUSIC) | done |  |
@@ -419,7 +419,7 @@ As stated in the repository (the source column says where); `docsite` does not r
 | Mega Drive / Genesis / 32X / Sega CD | SingleStepTests 68000 | `NesTest m68ktest` | 1,000,057 / 1,000,060 (3 allowed exceptions) | commit b4af4b7, docs/cleanroom/MDCORE.md |
 | Mega Drive / Genesis / 32X / Sega CD | SH-2: SH-4 single-step data and hand-written cases | `NesTest sh2test` | no totals recorded | tools/NesTest/Sh2Test.cs |
 | Mega Drive / Genesis / 32X / Sega CD | YM2612 alone: pitch, scale, DAC, timers, busy, release, state | `NesTest ym2612test` | no totals recorded | tools/NesTest/Ym2612Test.cs |
-| Mega Drive / Genesis / 32X / Sega CD | Sega CD test disc and units: boot, CDC reads and DMA, graphics ASIC, PCM, backup RAM (both layouts: a save's BRMFORMAT refused, the .bak copy on a layout change), CD-DA, Word RAM and 1M DMNA, the drive protocol Sega's BIOS uses (RES0, D/M, status 9 after a stop, pause after a stop, seek time), the decoder's PT / WA, states, disc swap; the built-in BIOS's boot ROM routines (298h, 2ACh, 2B0h, 2D8h, 2DCh, 308h, 340h, 344h, 350h, 358h, 35Ch, 360h, 368h) and FFFDAEh, CDCREAD without CDCACK, level 5 on for a read, DRVINIT and CDBCHK, the 2M hand-over, the security-block region | `NesTest segacdtest` | 169 / 169 checks | tools/NesTest/SegaCdTest.cs, tools/NesTest/SegaCdTestDisc.cs |
+| Mega Drive / Genesis / 32X / Sega CD | Sega CD test disc and units: boot, CDC reads and DMA, graphics ASIC, PCM, backup RAM (both layouts: a save's BRMFORMAT refused, the .bak copy on a layout change), CD-DA, Word RAM and 1M DMNA, the drive protocol Sega's BIOS uses (RES0, D/M, status 9 after a stop, pause after a stop, seek time), the decoder's PT / WA, states, disc swap; the built-in BIOS's boot ROM routines (298h, 2A0h, 2A8h, 2ACh, 2B0h, 2B8h, 2BCh, 2C4h, 2CCh, 2D0h, 2D4h, 2D8h, 2DCh, 2E4h, 2E8h, 308h, 340h, 344h, 350h, 358h, 35Ch, 360h, 368h, 378h) and FFFDAEh, its backup RAM answers (BRMINIT, BRMSTAT, BRMSERCH, the directory growing and shrinking, the first layout converted), CDBSTAT's lead-out and time, CDBTOCREAD past the last track, CDCREAD without CDCACK, level 5 on for a read, DRVINIT and CDBCHK, the 2M hand-over, the security-block region | `NesTest segacdtest` | 194 / 194 checks | tools/NesTest/SegaCdTest.cs, tools/NesTest/SegaCdTestDisc.cs, run on branch md-fixes-2, 2026-12-28 |
 | Mega Drive / Genesis / 32X / Sega CD | CD images: cue / bin / iso / chd, gaps, subchannel Q, identity | `NesTest mediatest` | all passed (the CD layer's checks in MediaTest.Cd.cs, the CHD reader's in MediaTest.Chd.cs) | tools/NesTest/MediaTest.Cd.cs, tools/NesTest/MediaTest.Chd.cs |
 | Mega Drive / Genesis / 32X / Sega CD | CHD files: every hunk's CRC-16, the data and overall SHA-1 | `NesTest chdverify <dir>` | 18 / 18 discs of the user's collection (14 Sega CD, 4 FM Towns), 35 MB/s | docs/cleanroom/CHD.md |
 | Mega Drive / Genesis / 32X / Sega CD | Regression baselines | `NesTest baseline check tools/NesTest/baselines/md-set.json (32x-set.json, segacd-set.json)` | 933 + 34 + 11 entries | tools/NesTest/baselines |
@@ -485,10 +485,10 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/GbCore` | 48 | 5,382 |
 | `src/GbaCore` | 32 | 5,615 |
 | `src/GwCore` | 12 | 1,304 |
-| `src/M68kCore` | 8 | 1,718 |
-| `src/MdCore` | 43 | 8,143 |
+| `src/M68kCore` | 8 | 1,726 |
+| `src/MdCore` | 43 | 8,466 |
 | `src/Mos6502Core` | 6 | 763 |
-| `src/MsxCore` | 41 | 9,116 |
+| `src/MsxCore` | 42 | 9,210 |
 | `src/MusicCore` | 51 | 6,380 |
 | `src/NesAndroid` | 139 | 25,275 |
 | `src/NesCore` | 423 | 67,491 |
@@ -505,8 +505,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `tools/Feasibility` | 3 | 470 |
 | `tools/FeasibilityAndroid` | 1 | 61 |
 | `tools/FeasibilityKernels` | 30 | 5,005 |
-| `tools/NesTest` | 299 | 85,838 |
-| total | 1,907 | 343,898 |
+| `tools/NesTest` | 301 | 86,808 |
+| total | 1,910 | 345,293 |
 
 ## Compatibility statuses
 
