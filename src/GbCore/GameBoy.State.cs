@@ -39,6 +39,7 @@ public sealed partial class GameBoy
             throw e as InvalidDataException ?? new InvalidDataException("Bad save state", e);
         }
         Ppu.FrameReady = false;
+        Ppu.FillHistory();
     }
 
     bool StateIsConsistent() =>
