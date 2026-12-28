@@ -44,7 +44,8 @@ public sealed partial class Md
         var head = boot.AsSpan(0, 0x200).ToArray();
         head.AsSpan(0x1B0, 16).Clear(); // a disc has no cartridge save RAM
         var cart = MdCartridge.Parse(head);
-        var region = RegionOverride ?? MdRegions.Pick(cart.RegionBits, fileName);
+        // the security block at the IP's start tells a disc's region better than its header (Snatcher's names only Japan)
+        var region = RegionOverride ?? MegaCd.SecurityRegion(disc) ?? MdRegions.Pick(cart.RegionBits, fileName);
         var bios = McdBiosOverride ?? McdBiosFile.ForGame(fileName, region);
         Cart = cart;
         SetupMars(false, null);

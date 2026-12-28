@@ -42,6 +42,9 @@ public sealed partial class MegaCd : IM68kBus
     bool _mode1M, _dmna, _ret = true;
     /// <summary>The sub CPU's clock when a 1M-mode swap ends (DMNA back to 0).</summary>
     long _dmnaUntil;
+    /// <summary>The sub CPU's clock when 2M Word RAM, given away by the main CPU's DMNA, reaches the sub CPU (0: no hand-over under
+    /// way). Until then RET reads 1 and DMNA 0.</summary>
+    long _wramToSubAt;
     int _pm;
     ushort _hintVector;
     byte _flagsMain, _flagsSub;
@@ -114,7 +117,7 @@ public sealed partial class MegaCd : IM68kBus
         Sub.Cycles = 0;
         _subRunning = _subBusReq = false;
         _wp = 0; _prgBank = 0;
-        _mode1M = false; _dmna = false; _ret = true; _pm = 0; _dmnaUntil = 0;
+        _mode1M = false; _dmna = false; _ret = true; _pm = 0; _dmnaUntil = 0; _wramToSubAt = 0;
         _bramPrepared = false;
         _flagsMain = _flagsSub = 0;
         Array.Clear(_cmd); Array.Clear(_status);
@@ -186,10 +189,12 @@ public sealed partial class MegaCd : IM68kBus
         }
         if (now >= _cddNext) CddTick();
         if (now >= _gfxDone) GfxFinished();
+        if (_wramToSubAt != 0 && now >= _wramToSubAt) WordRamReachesSub();
         UpdateNextEvent();
     }
 
-    void UpdateNextEvent() => _nextEvent = Math.Min(_timer == 0 ? long.MaxValue : _timerNext, Math.Min(_cddNext, _gfxDone));
+    void UpdateNextEvent() => _nextEvent = Math.Min(Math.Min(_timer == 0 ? long.MaxValue : _timerNext, _wramToSubAt == 0 ? long.MaxValue : _wramToSubAt),
+        Math.Min(_cddNext, _gfxDone));
 
     // ---------------------------------------------------------------- interrupts
 
@@ -522,12 +527,16 @@ public sealed partial class MegaCd : IM68kBus
                         // docs/cleanroom/SEGACD.md)
                         if ((v & 2) == 0) { _dmna = true; _dmnaUntil = long.MaxValue; }
                     }
-                    else if ((v & 2) != 0)
+                    else if ((v & 2) != 0 && _ret && _wramToSubAt == 0)
                     {
-                        // DMNA: 2M mode hands Word RAM to the sub CPU
-                        _dmna = true;
-                        _ret = false;
+                        // DMNA: 2M mode hands Word RAM to the sub CPU, which has it after a short switch: until then RET reads 1
+                        // and DMNA 0 ("not yet returned to the SUB-CPU", Hardware Manual). Silpheed's sub CPU writes RET and reads
+                        // the register again a few clocks after its main CPU wrote DMNA, and waits for RET 1 DMNA 0: with an
+                        // instant hand-over both waited for ever (the switch's length is an assumption, unverified)
+                        _wramToSubAt = Sub.Cycles + HandOverClocks;
+                        UpdateNextEvent();
                     }
+                    else if ((v & 2) != 0 && !_ret) _dmna = true;
                 }
                 break;
             case 0x06:
@@ -677,6 +686,20 @@ public sealed partial class MegaCd : IM68kBus
     /// 1M mode the swap ends by itself.</summary>
     const long SwapClocks = 100;
 
+    /// <summary>Sub-CPU clocks a 2M hand-over to the sub CPU takes (an assumption, unverified): Silpheed's sub CPU reads the
+    /// register 4 clocks after the main CPU's DMNA and needs to see the switch under way; Lunar: Eternal Blue under Sega's BIOS
+    /// stopped with 100 and runs with 8 to 40 (NesTest compat).</summary>
+    const long HandOverClocks = 20;
+
+    /// <summary>The end of the 2M hand-over the main CPU's DMNA started: Word RAM is the sub CPU's.</summary>
+    void WordRamReachesSub()
+    {
+        _wramToSubAt = 0;
+        if (_mode1M) return;
+        _dmna = true;
+        _ret = false;
+    }
+
     /// <summary>DMNA as read: a 1M-mode swap ends by itself.</summary>
     bool Dmna()
     {
@@ -691,7 +714,7 @@ public sealed partial class MegaCd : IM68kBus
         _pm = (v >> 3) & 3;
         bool mode1M = (v & 4) != 0;
         bool ret = (v & 1) != 0;
-        if (mode1M != _mode1M) { _mode1M = mode1M; _dmna = false; }
+        if (mode1M != _mode1M) { _mode1M = mode1M; _dmna = false; _wramToSubAt = 0; }
         if (!_mode1M)
         {
             if (ret) { _ret = true; _dmna = false; }

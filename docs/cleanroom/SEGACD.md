@@ -186,8 +186,44 @@ watched, and what is written here is what they showed (unverified on hardware).
   1234h and 5678h there), registers unchanged, returns at once.
 - **368h** (A1): observed: A1 (00ABCDEFh) stored as a long word at FFFD08h (the bytes FFFD09h-FFFD0Bh changed to ABh CDh EFh; FFFD08h
   was already 00h), the vertical interrupt's vector that games set (see "Main-CPU jump table"). Registers unchanged.
-- **Other entries (340h-3FFh)**: the built-in BIOS answers them with a line-A opcode and returns at once, as if empty; Sega's
-  BIOS entries there were not characterised.
+- **2026-12-28, more entries** (method: `NesTest scdprobe <disc> --bios <dir> --romdiff <addr>`, which records the work RAM,
+  the VDP registers and the IO registers (A12000h-A1203Fh) at a game's own call of the routine and prints what changed at its
+  return; the discs named, run under Sega's US BIOS 1.10; effects only, unverified on hardware):
+  - **344h** (Final Fight CD, Lords of Thunder, Formula One, Panic!): sets bit 0 of the main flag (A1200Eh); when the sub
+    CPU's flag (A1200Fh) has bit 0, both flags go to FFFDDEh as a word, the eight command words FFFDE0h-FFFDEFh go to
+    A12010h-A1201Eh (each cleared after) and the eight status words A12020h-A1202Eh to FFFDF0h-FFFDFFh; then the sub CPU's
+    level 2 (A12000h bit 0) and bit 1 of the main flag. A4-A6 and D0 are left as seen (A6 = FFFDDEh .., A5 = A12001h).
+  - **360h** (Eye of the Beholder, Championship Soccer '94, Vay, Mickey Mania): raises the sub CPU's level 2 (bit 0 of
+    A12000h set), nothing else.
+  - **350h** (Final Fight CD) and **358h** (Panic!): D0's and D1's low words to FFFDE0h / FFFDE2h and FFFDECh / FFFDEEh, as
+    35Ch does at FFFDE4h.
+  - **308h** (Panic!): returns a frame after the call (called at frame 753, returned at 754, the game's own vertical interrupt
+    having run in between). The built-in routine waits for the VDP's VB flag to rise; Sega's D0 came back changed (a value
+    that matches a counter at FFFE28h-FFFE2Bh) and is not copied.
+  - **298h** (Lords of Thunder, from its vertical interrupt): with C and Up held (the probe's pad bits 41h) FFFE20h became 21h
+    and FFFE21h 21h, and a frame later FFFE21h 00h: the pad read into FFFE20h (held) and FFFE21h (newly pressed), Start A C B
+    Right Left Down Up, 1 = pressed; FFFE22h-FFFE23h the same for pad 2 (A5 ends at FFFE24h, A6 at A10005h, D6 and D7 0).
+  - **2D8h / 2DCh** (Panic!): bit 6 of VDP register 1 set / cleared, in the register and in FFFDB7h (the low byte of the
+    word 81xxh in a copy of the register words at FFFDB4h).
+  - **2B0h** (Dune): the 19 words at A1 (8000h-92xxh) written to the copy at FFFDB4h and to the VDP; A1 ends after them,
+    D0 = 0, D1 the last word. **2ACh** (Panic!, Formula One): the same from a table of the BIOS's own (A1 ends at 0AB6h).
+    The built-in table is the register copy Sega's BIOS left at FFFDB4h at the IP's start (8004h 8124h 8230h 8334h 8407h
+    855Ch, 0, 8700h, 0, 0, 8A00h 8B00h 8C81h 8D2Fh, 0, 8F02h 9011h 9100h 9200h; the zero words are kept in the copy and not
+    written to the VDP, an assumption).
+  - **FFFDAEh** (the jump table slot; Snatcher, Shining Force CD, Eye of the Beholder, Wing Commander, Rise of the Dragon
+    call it with JSR): with D0 = 0 (BRMINIT's number), A0 a work area and A1 a 12-byte buffer, Sega's BIOS ran for about 30
+    frames, wrote tables into the work area and the buffer, and returned with carry set and D0 = D1 = 0; D0 = 2 returned the
+    same. That matches the BIOS manual's BRMINIT answer "cs: no RAM" (_BURAM's function numbers, called from the main CPU),
+    and the routine traded command words with the sub CPU while it ran. Which RAM it reaches (the internal one through the sub
+    CPU, or a RAM cartridge; none was in) is open. The built-in BIOS answers every call that way (carry set, D0 = D1 = 0, the
+    other flags clear) and writes nothing, so these games cannot save through it under the built-in BIOS (Eye of the Beholder
+    then reports its internal backup RAM unformatted and offers to go on without saves). Before, the slot held an RTE and the
+    games crashed.
+- **Other entries (280h-3FFh)**: the built-in BIOS answers them with a line-A opcode and returns at once, as if empty
+  (`scdprobe` lists the ones called: 2A0h, 2A8h, 2B8h, 2BCh, 2C4h, 2CCh, 2D0h, 2D4h, 2E4h, 2E8h seen on the discs above). 300h-
+  33Fh hold the built-in BIOS's own RTE, 308h and default vertical interrupt. Seen under Sega's BIOS but not built: 2A0h (Dune:
+  six frames, a DMA command 40000080h in D0 and VDP register 17 written), 2CCh and 2D4h (VDP writes with DMA register values
+  in D3), 2E8h (Panic! calls it every frame; no change seen).
 
 The built-in BIOS checks these in `segacdtest` (`BootRoutines`): each routine's words after a call, and an unknown entry returning.
 
@@ -218,6 +254,34 @@ The discs of the user's collection (read-only, never copied) were looked at as d
   reference core plays its intro). Now a main-CPU write of DMNA 0 in 1M mode reads 1 until the sub CPU writes RET, a write
   of 1 asks for nothing, and RET still shows 1 for 100 clocks. With it The Terminator plays its intro under Sega's BIOS
   and Time Gal still plays.
+
+- **CDCREAD without CDCACK** (fixed 2026-12-28): Demolition Man's sub CPU calls CDCREAD again, without CDCACK, after a
+  sector it does not want (the drive starts reading a few sectors before the one asked for) and waits for the next header.
+  The built-in BIOS answered the same sector again for ever. Now a CDCREAD passes over a sector read before and not
+  acknowledged.
+- **Level 5 on when a read starts** (fixed 2026-12-28): under Sega's BIOS a ROMREAD leaves IFCTRL with DECIEN and DOUTEN set
+  (FF8005h/FF8007h writes 01h, 3Ah) and the interrupt mask FF8033h from 14h to 34h (`scdprobe --trace` on Mortal Kombat).
+  Mortal Kombat puts its own level 5 handler in the jump table at 5F8Eh and waits for it; the built-in BIOS had left level 5
+  off. ROMREAD, ROMREADN, ROMREADE, CDCSTART and CDCSTARTP now turn both on.
+- **DRVINIT with the disc in** (fixed 2026-12-28): the BIOS manual: DRVINIT "closes the tray and reads the TOC". Flink calls
+  it with the disc in, waits for CDBCHK to clear, then for CDBSTAT's bios_status to show 2xxxh (reading TOC, the manual's
+  table) and then for it to end; under Sega's BIOS CDBCHK cleared at once and 2000h showed for about ten frames. The built-in
+  BIOS read no table of contents for a closed tray, and its CDBCHK stayed busy during a read. Now DRVINIT always reads it
+  (13 drive ticks), CDBCHK reports the request taken during the read (the manual: "check to see request command has been
+  received"), and a play, seek or read asked for during the read ends the read first.
+- **2M Word RAM hand-over takes time** (2026-12-28, an assumption fitted to Silpheed and Lunar: The Silver Star under the
+  built-in BIOS; unverified on hardware): the Hardware Manual's 2M figure ends "both the DMNA and RET bits have changed to the
+  desired" state, so the switch is not instant. Silpheed's sub CPU writes RET 1 and reads the register four sub-CPU clocks
+  after its main CPU writes DMNA, and waits until it reads RET 1 DMNA 0. With the hand-over at once it waited for ever. Now
+  the main CPU's DMNA shows RET 1 DMNA 0 for 20 sub-CPU clocks and then gives Word RAM to the sub CPU (DMNA 1 RET 0); with
+  100 Lunar: Eternal Blue stopped under Sega's BIOS (blank from frame 1391); with 8 to 40 it, Silpheed and Lunar: The Silver
+  Star pass the sweep's check.
+- **The security block's region** (fixed 2026-12-28): Snatcher's header lists region J only, but its IP holds the US
+  security block (584h bytes from disc byte 200h). The built-in BIOS took the Japanese size (156h) and entered the IP in the
+  middle of the US block (a line-F exception). The CRC32 of the 584h bytes from 200h is the same on 61 of the user's 62 discs
+  (F361AB57h; WWF Rage in the Cage differs and is not changed); a disc with that block now boots as a US console when no
+  region is forced. Only the checksum is kept in the code, not the bytes. Snatcher now reaches the Konami logo under the
+  built-in BIOS.
 
 ## BeamRacer's own designs
 
