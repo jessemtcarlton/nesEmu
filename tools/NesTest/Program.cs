@@ -5,7 +5,7 @@ using NesCore;
 // Headless test runner.
 //   NesTest nestest <nestest.nes> <nestest.log> [maxLines]
 //   NesTest blargg <rom-or-dir>... [--frames N] [--shots <dir>]   (blargg $6000 protocol; dirs searched recursively)
-//   NesTest shot <rom> <frames> <out.png> [--hold <buttons>@<frame>]
+//   NesTest shot <rom> <frames> <out.png> [--hold <buttons>@<frame>] [--reset <frame>]
 //   NesTest frames <rom> <frames>                                   (speed benchmark)
 //   NesTest fuzz [--seed N] [--iters N] [--secs N] [--jobs N] [--only a,b] [--out dir]   (mutation fuzzer for every file/packet parser, see FuzzTest.cs)
 //   NesTest leaktest [dir] [--rounds N] [--max N]                   (load/run/state/movie/rewind every ROM repeatedly; heap and handles must not grow)
@@ -417,8 +417,12 @@ static int Shot(string[] a)
     var sideSwitches = new List<(int side, int frame)>();
     for (int i = 4; i < a.Length; i++)
         if (a[i] == "--side") { var p = a[++i].Split('@'); sideSwitches.Add((int.Parse(p[0]), int.Parse(p[1]))); }
+    // --reset <frame>: press the console's reset button before that frame
+    var resets = new List<int>();
+    for (int i = 4; i < a.Length - 1; i++) if (a[i] == "--reset") resets.Add(int.Parse(a[i + 1]));
     for (int f = 0; f < frames; f++)
     {
+        if (resets.Contains(f)) nes.Reset();
         foreach (var sw in sideSwitches)
             if (sw.frame == f && nes.Mapper is NesCore.Mappers.FdsMapper fm) { if (sw.side < 0) fm.Eject(); else fm.SwitchSide(sw.side); }
         nes.ApplyInput(script.At(f));

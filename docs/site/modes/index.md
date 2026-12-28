@@ -15,9 +15,9 @@ The sweeps log the rarely used priority, mixing, blending and window modes each 
 | [Atari Lynx](lynx.md) | 2026-12-27 | 74 | 8 |
 | [C64](c64.md) | 2026-12-22 | 229 | 9 |
 | [Famicom Disk System](fds.md) | 2026-12-28 | 200 | 4 |
-| [Game Boy](gb.md) | 2026-12-22 | 1049 | 5 |
+| [Game Boy](gb.md) | 2026-12-28 | 1049 | 4 |
 | [Game Boy Advance](gba.md) | 2026-12-22 | 300 | 14 |
-| [Game Boy Color](gbc.md) | 2026-12-22 | 922 | 5 |
+| [Game Boy Color](gbc.md) | 2026-12-28 | 922 | 5 |
 | [Game Gear](gg.md) | 2026-12-28 | 354 | 9 |
 | [MSX](msx.md) | 2026-12-22 | 545 | 4 |
 | [MSX2](msx2.md) | 2026-12-22 | 149 | 11 |
@@ -27,6 +27,6 @@ The sweeps log the rarely used priority, mixing, blending and window modes each 
 | [PC Engine / TurboGrafx-16](pce.md) | 2026-12-28 | 297 | 0 |
 | [SG-1000](sg1000.md) | 2026-12-27 | 73 | 2 |
 | [Super NES / Super Famicom](snes.md) | 2026-12-28 | 1733 | 30 |
-| [SuperGrafx](sgx.md) | 2026-12-27 | 5 | 2 |
+| [SuperGrafx](sgx.md) | 2026-12-28 | 5 | 2 |
 | [VIC20](vic20.md) | 2026-12-22 | 173 | 3 |
 | [Virtual Boy](vb.md) | 2026-12-22 | 22 | 3 |

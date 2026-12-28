@@ -118,37 +118,37 @@
     },
     {
       "title": "After Burner II (Japan)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 100 pad not read for 3504 frames, interrupts masked, PC=$EE7B 256x240",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240",
       "layers": {
         "sampled": 900,
         "layers": {
           "VDC1 BG": {
-            "on": 99.6,
-            "shown": 94.8,
-            "drawn": 48920912,
-            "big": 896,
+            "on": 98.1,
+            "shown": 90.8,
+            "drawn": 44731145,
+            "big": 883,
             "hidden": 0
           },
           "VDC1 sprites": {
-            "on": 99.6,
+            "on": 98.1,
             "shown": 100,
-            "drawn": 2606319,
-            "big": 896,
+            "drawn": 4120643,
+            "big": 777,
             "hidden": 0
           },
           "VDC1 sprites (behind BG)": {
-            "on": 99.6,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
-            "hidden": 0
+            "on": 98.1,
+            "shown": 65,
+            "drawn": 815440,
+            "big": 132,
+            "hidden": 27
           }
         },
-        "pictured": 896,
-        "bare": 892,
-        "frontFrames": 896,
+        "pictured": 883,
+        "bare": 246,
+        "frontFrames": 812,
         "holedFrames": 0,
         "holes": 0
       }
@@ -673,14 +673,39 @@
     },
     {
       "title": "Battle Royale (USA)",
-      "status": "fails",
-      "check": "blank",
-      "reason": "never more than one colour 342x240",
+      "status": "ok",
+      "check": "ok",
+      "reason": "342x240",
       "layers": {
         "sampled": 900,
-        "layers": {},
-        "pictured": 0,
-        "bare": 900
+        "layers": {
+          "VDC1 BG": {
+            "on": 99.3,
+            "shown": 98,
+            "drawn": 46511750,
+            "big": 894,
+            "hidden": 0
+          },
+          "VDC1 sprites": {
+            "on": 99.3,
+            "shown": 100,
+            "drawn": 935863,
+            "big": 206,
+            "hidden": 0
+          },
+          "VDC1 sprites (behind BG)": {
+            "on": 99.3,
+            "shown": 51.5,
+            "drawn": 7719795,
+            "big": 598,
+            "hidden": 0
+          }
+        },
+        "pictured": 894,
+        "bare": 900,
+        "frontFrames": 294,
+        "holedFrames": 0,
+        "holes": 0
       }
     },
     {
@@ -1388,36 +1413,39 @@
     },
     {
       "title": "Busou Keiji - Cyber Cross (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 302 256x240",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240",
       "layers": {
         "sampled": 900,
         "layers": {
           "VDC1 BG": {
-            "on": 99.9,
+            "on": 98.8,
             "shown": 100,
-            "drawn": 1507767,
-            "big": 899,
+            "drawn": 5872557,
+            "big": 889,
             "hidden": 0
           },
           "VDC1 sprites": {
-            "on": 99.9,
-            "shown": 0,
-            "drawn": 0,
+            "on": 98.8,
+            "shown": 100,
+            "drawn": 34608,
             "big": 0,
             "hidden": 0
           },
           "VDC1 sprites (behind BG)": {
-            "on": 99.9,
+            "on": 98.8,
             "shown": 0,
             "drawn": 0,
             "big": 0,
             "hidden": 0
           }
         },
-        "pictured": 899,
-        "bare": 900
+        "pictured": 889,
+        "bare": 900,
+        "frontFrames": 103,
+        "holedFrames": 0,
+        "holes": 0
       }
     },
     {
@@ -2819,37 +2847,37 @@
     },
     {
       "title": "Dungeon Explorer (USA)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 322 256x240",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240",
       "layers": {
         "sampled": 900,
         "layers": {
           "VDC1 BG": {
-            "on": 99.4,
-            "shown": 99.5,
-            "drawn": 37535200,
-            "big": 895,
+            "on": 98.4,
+            "shown": 92.9,
+            "drawn": 28358706,
+            "big": 886,
             "hidden": 0
           },
           "VDC1 sprites": {
-            "on": 99.4,
+            "on": 98.4,
             "shown": 100,
-            "drawn": 470680,
-            "big": 0,
+            "drawn": 2763407,
+            "big": 367,
             "hidden": 0
           },
           "VDC1 sprites (behind BG)": {
-            "on": 99.4,
-            "shown": 96.4,
-            "drawn": 4894,
+            "on": 98.4,
+            "shown": 41.3,
+            "drawn": 57250,
             "big": 0,
             "hidden": 0
           }
         },
-        "pictured": 895,
+        "pictured": 886,
         "bare": 898,
-        "frontFrames": 820,
+        "frontFrames": 810,
         "holedFrames": 0,
         "holes": 0
       }
@@ -4151,7 +4179,7 @@
           "VDC1 BG": {
             "on": 99.2,
             "shown": 87.8,
-            "drawn": 31351690,
+            "drawn": 31351530,
             "big": 566,
             "hidden": 0
           },
@@ -5326,24 +5354,24 @@
     },
     {
       "title": "Lode Runner - Lost Labyrinth (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 1811 256x240",
+      "status": "ok",
+      "check": "ok",
+      "reason": "256x240",
       "layers": {
         "sampled": 900,
         "layers": {
           "VDC1 BG": {
             "on": 99.9,
-            "shown": 100,
-            "drawn": 33253648,
+            "shown": 99.6,
+            "drawn": 33110486,
             "big": 898,
             "hidden": 0
           },
           "VDC1 sprites": {
             "on": 99.9,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "shown": 100,
+            "drawn": 189380,
+            "big": 2,
             "hidden": 0
           },
           "VDC1 sprites (behind BG)": {
@@ -5355,7 +5383,10 @@
           }
         },
         "pictured": 898,
-        "bare": 900
+        "bare": 900,
+        "frontFrames": 418,
+        "holedFrames": 0,
+        "holes": 0
       }
     },
     {
@@ -6054,7 +6085,7 @@
         "layers": {
           "VDC1 BG": {
             "on": 99.2,
-            "shown": 89.4,
+            "shown": 89.8,
             "drawn": 59569961,
             "big": 893,
             "hidden": 0
@@ -6062,7 +6093,7 @@
           "VDC1 sprites": {
             "on": 99.2,
             "shown": 100,
-            "drawn": 6929502,
+            "drawn": 6697216,
             "big": 818,
             "hidden": 0
           },
@@ -8008,30 +8039,30 @@
         "sampled": 900,
         "layers": {
           "VDC1 BG": {
-            "on": 97.3,
+            "on": 97.4,
             "shown": 89.7,
             "drawn": 14684920,
             "big": 762,
             "hidden": 0
           },
           "VDC1 sprites": {
-            "on": 97.3,
+            "on": 97.4,
             "shown": 100,
-            "drawn": 2358984,
-            "big": 625,
+            "drawn": 2361085,
+            "big": 626,
             "hidden": 0
           },
           "VDC1 sprites (behind BG)": {
-            "on": 97.3,
+            "on": 97.4,
             "shown": 0,
             "drawn": 0,
             "big": 0,
             "hidden": 0
           }
         },
-        "pictured": 850,
+        "pictured": 851,
         "bare": 860,
-        "frontFrames": 836,
+        "frontFrames": 837,
         "holedFrames": 0,
         "holes": 0
       }
@@ -8711,7 +8742,7 @@
           "VDC1 BG": {
             "on": 97,
             "shown": 96.1,
-            "drawn": 41966902,
+            "drawn": 41966894,
             "big": 873,
             "hidden": 0
           },

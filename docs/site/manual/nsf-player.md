@@ -28,8 +28,7 @@ picture area becomes the player.
   anywhere." **Clear A–B**.
 - **CLIP** light: "lights when the output goes past full scale".
 - **Export WAV…** saves the whole track as a WAV file; **Export clip…** saves the A–B part. **Cancel export** stops it.
-- **Audio viewer…** opens the NES audio viewer on the music (the Windows app; the cross-platform app has no audio viewer
-  yet, so its player leaves the button out).
+- **Audio viewer…** opens the NES audio viewer on the music (both desktop apps).
 
 ## Android
 

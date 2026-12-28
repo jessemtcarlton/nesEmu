@@ -82,6 +82,16 @@ static class InputTest
         Latch(nes);
         Check("hori: P4 on $4017 D1", Bits(nes, 0x4017, 1, 8) == 0xE7);
 
+        // Bandai Hyper Shot (NESdev wiki): the built-in controller on $4016 D1 with player 1's buttons, its A never registers;
+        // the gun is the Zapper in port 2 ($4017 D3 / D4)
+        nes.InputConfig = InputConfig.FromHeader(0x0A) ?? default;
+        Check("header 0x0A = Hyper Shot with the Zapper in port 2", nes.InputConfig is { Expansion: ExpansionDevice.HyperShot, Port2: PortDevice.Zapper });
+        nes.ApplyInput(new PortInput { Pad1 = 0x83 });
+        Latch(nes);
+        Check("hyper shot: the built-in controller on $4016 D1 (B, Right; A never)", Bits(nes, 0x4016, 1, 8) == 0x82);
+        Latch(nes);
+        Check("hyper shot: player 1 still on $4016 D0", Bits(nes, 0x4016, 0, 8) == 0x83);
+
         // Arkanoid (NES, port 2)
         nes.InputConfig = new InputConfig { Port2 = PortDevice.Arkanoid };
         var pi = new PortInput { Paddle = 0 };

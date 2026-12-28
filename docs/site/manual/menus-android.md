@@ -76,7 +76,7 @@ default), **Resume when a game opens** (Ask, Always, Never) and **Autosave every
 - **Controllers / remap…**: the controller setup screen (see [Controls](controls.md#android-controller-setup)).
 - **NES ports** (NES only): **Port 1**, **Port 2**: Controller, Zapper (tap to shoot), Arkanoid paddle (drag, tap), Power Pad side A,
   Power Pad side B.
-- **Expansion port** (NES only): None, Famicom 4-player, Arkanoid (FC).
+- **Expansion port** (NES only): None, Famicom 4-player, Arkanoid (FC), Family BASIC, Hyper Shot (with Port 2 > Zapper).
 - **Four Score (4 players)** (NES only), **Choose devices by the game** (NES only).
 - **Turbo rate** (a − / + stepper, "N / s").
 - **Touch d-pad**: 8-way (diagonals), 4-way.

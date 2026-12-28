@@ -31,6 +31,7 @@ static partial class SelfTest
         MemoryChecks(h);
         PictureViewerChecks(h);
         TasChecks(session, ui);
+        DebugChecks(session, ui, menus, tag, _outDir); // SelfTest.Debug.cs
     }
 
     /// <summary>The TAS editor: a project opens with the window; a button painted down five rows in the piano roll is one undo

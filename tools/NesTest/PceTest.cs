@@ -15,6 +15,9 @@ using PceCore;
 ///   roms: a handful of HuCards from the sets boot to a moving picture with sound.
 /// pcetest --film &lt;game&gt; [--every N] [--frames N] [--shots dir] [--until-pc XXXX]: pictures of a game every N frames, the ROM
 ///   banks it mapped and where its CPU is at the end (or the instructions before PC first reaches XXXX), for a game that stops.
+///   --trace-frame N [--trace-max M]: instead, the first M instructions (400) of frame N with registers and interrupt lines
+///   (M is also the length of --until-pc's log).
+/// pcetest --timer-census &lt;folder&gt;: how every game of a folder uses the timer (reload, interrupts and PSG D/A writes a second).
 /// pcetest --sheet &lt;dir&gt; &lt;out prefix&gt;: contact sheets of a folder of compat --shots PNGs.
 /// pcetest --write-testcard &lt;file.pce&gt;: writes BeamRacer's own test card (free to share) for checks in the apps.
 /// </summary>
@@ -24,7 +27,7 @@ static class PceTest
     {
         string root = "testroms", sets = @"X:\Emulators\Roms";
         string? part = null, shots = null, film = null;
-        int max = 2000, every = 60, frames = 1800, untilPc = -1;
+        int max = 2000, every = 60, frames = 1800, untilPc = -1, traceFrame = -1, traceMax = 400;
         bool verbose = false;
         for (int i = 1; i < a.Length; i++)
         {
@@ -37,14 +40,18 @@ static class PceTest
                 case "--max": max = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture); break;
                 case "--verbose": verbose = true; break;
                 case "--sheet": return Sheet(a[i + 1], a[i + 2]); // contact sheets of a folder of shots: <dir> <out prefix>
+                case "--timer-census": return TimerCensus(a[i + 1]); // the timer's use by every game of a folder (reload, interrupts, D/A writes)
                 case "--write-testcard": File.WriteAllBytes(a[i + 1], PceCore.PceTestCard.Build()); return 0; // BeamRacer's own card, for app checks
                 case "--film": film = a[++i]; break; // a game: a picture every --every frames up to --frames into --shots
                 case "--until-pc": untilPc = Convert.ToInt32(a[++i], 16); break; // film: the instructions before PC first gets there
+                case "--trace-frame": traceFrame = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture); break; // film: trace from this frame
+                case "--trace-max": traceMax = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture); break; // film: instructions traced
                 case "--every": every = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture); break;
                 case "--frames": frames = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture); break;
             }
         }
-        if (film != null) return Film(film, shots ?? Path.Combine(Path.GetTempPath(), "pcetest-film"), every, frames, untilPc);
+        if (film != null && traceFrame >= 0) return Trace(film, traceFrame, traceMax);
+        if (film != null) return Film(film, shots ?? Path.Combine(Path.GetTempPath(), "pcetest-film"), every, frames, untilPc, traceMax);
         int failed = 0;
         _shots = shots;
         var sw = Stopwatch.StartNew();
@@ -377,6 +384,58 @@ static class PceTest
             Check(last.rr == 260 && !last.together, $"RCR on the frame's last line: a match there (line {last.rr})");
         }
         {
+            // a VDC status read in the instruction that runs across the vertical blank sees VD (and acknowledges it before the
+            // interrupt can be taken): "LDA #20h / loop: BIT 0000h / BEQ loop" with the vertical blank interrupt on leaves the
+            // loop on some frames (Dungeon Explorer, Busou Keiji - Cyber Cross, Lode Runner - Lost Labyrinth wait like this);
+            // the interrupt handler (read the status, count in 2001h) takes the other frames. Without it the loop never ends.
+            var card = TinyCard(
+                0x03, 0x05, 0x13, 0x08, 0x23, 0x00, // ST0 #5, ST1 #08h, ST2 #0: CR = the vertical blank interrupt on
+                0x9C, 0x02, 0x14, // STZ 1402h: all interrupts on
+                0x58, 0xA9, 0x20, // CLI, LDA #20h
+                0x2C, 0x00, 0x00, 0xF0, 0xFB, // loop: BIT 0000h, BEQ loop
+                0xE6, 0x00, 0x80, 0xF7); // INC 00h (the loop saw VD), BRA loop
+            new byte[] { 0x48, 0xAD, 0x00, 0x00, 0xE6, 0x01, 0x68, 0x40 }.CopyTo(card, 0x80); // PHA, LDA 0000h, INC 01h, PLA, RTI
+            card[0x1FF8] = 0x80; card[0x1FF9] = 0xE0; // IRQ1 (VDC) at E080h
+            var pce = new Pce { DiscardOutput = true };
+            pce.Load(card, false, "Poll (Japan).pce");
+            pce.Write(0x1F0000, 0); pce.Write(0x1F0001, 0);
+            for (int f = 0; f < 120; f++) pce.RunFrame();
+            int polled = pce.Read(0x1F0000), handled = pce.Read(0x1F0001);
+            Check(polled > 0 && handled > 0 && polled + handled >= 118,
+                $"VD polled with its interrupt on: the poll sees it on some frames, the handler on the rest ({polled} + {handled} of 120)");
+        }
+        {
+            // a write to 1402h that unmasks a pending request: the next instruction runs first (the interrupt was polled before the
+            // write), so "STZ 1402h / STZ 1403h" acknowledges the timer before it can be taken (After Burner II's timer handler)
+            var card = TinyCard(
+                0xA9, 0x00, 0x8D, 0x00, 0x0C, 0xA9, 0x01, 0x8D, 0x01, 0x0C, // the timer: reload 0 (a count every 1024 cycles), on
+                0xA9, 0x04, 0x8D, 0x02, 0x14, 0x58, // its interrupt masked, CLI
+                0xA2, 0x00, 0xCA, 0xD0, 0xFD, // LDX #0, DEX, BNE: the timer's request now pending
+                0x9C, 0x02, 0x14, 0x9C, 0x03, 0x14, 0x78); // STZ 1402h (unmask), STZ 1403h (acknowledge), SEI
+            new byte[] { 0xE6, 0x01, 0x9C, 0x03, 0x14, 0x40 }.CopyTo(card, 0x90); // timer: INC 01h, STZ 1403h, RTI
+            card[0x1FFA] = 0x90; card[0x1FFB] = 0xE0;
+            var pce = new Pce { DiscardOutput = true };
+            pce.Load(card, false, "Unmask (Japan).pce");
+            pce.Write(0x1F0001, 0);
+            pce.RunFrame();
+            Check(pce.Read(0x1F0001) == 0, $"unmasking write to 1402h: the next instruction acknowledges first (timer taken {pce.Read(0x1F0001)} times)");
+        }
+        {
+            // the timer: an interrupt every reload + 1 counts (1024 cycles each); passing zero it shows 7Fh before the reload, so a
+            // loop polling the count with reload 0 ("LDA 0C00h / BEQ") ends (Battle Royale), with 7Fh in A (stored in 00h)
+            var pce = new Pce { DiscardOutput = true };
+            pce.Load(TinyCard(0xA9, 0x04, 0x8D, 0x00, 0x0C, 0xA9, 0x01, 0x8D, 0x01, 0x0C), false, "Timer (Japan).pce");
+            for (int f = 0; f < 10; f++) pce.RunFrame();
+            Check(pce.TimerInterrupts is >= 228 and <= 238, $"timer, reload 4: an interrupt every 5 counts ({pce.TimerInterrupts} in 10 frames)");
+            pce = new Pce { DiscardOutput = true };
+            pce.Load(TinyCard(0xA9, 0x00, 0x8D, 0x00, 0x0C, 0xA9, 0x01, 0x8D, 0x01, 0x0C, // reload 0, on
+                0xAD, 0x00, 0x0C, 0xF0, 0xFB, 0x85, 0x00), false, "Timer (Japan).pce"); // loop: LDA 0C00h, BEQ loop; STA 00h
+            pce.Write(0x1F0000, 0);
+            pce.RunFrame();
+            int ticks = (int)pce.TimerInterrupts;
+            Check(pce.Read(0x1F0000) == 0x7F && ticks > 1000 / 10, $"timer, reload 0: a poll for a count that is not 0 ends with 7Fh ({pce.Read(0x1F0000):X2}; {ticks} interrupts a frame)");
+        }
+        {
             var card = TinyCard();
             var head = new byte[512 + card.Length];
             card.CopyTo(head, 512);
@@ -498,9 +557,56 @@ static class PceTest
         @"NEC - PC Engine SuperGrafx\Battle Ace (Japan).zip",
     ];
 
+    /// <summary>How the games of a folder use the timer: for each second (of 30, the compat script's input) with the timer running
+    /// and its interrupt unmasked, the reload value, the timer interrupts and the PSG data writes (0806h, the direct D/A's samples)
+    /// that second; one line per game and reload value.</summary>
+    static int TimerCensus(string dir)
+    {
+        foreach (var f in Directory.GetFiles(dir, "*.zip").Order(StringComparer.OrdinalIgnoreCase))
+        {
+            Pce pce;
+            try { pce = Boot(f); } catch (InvalidDataException) { continue; }
+            var seen = new SortedDictionary<int, (int Seconds, long Irqs, long Dda)>();
+            long irq0 = 0, dda0 = 0;
+            for (int fr = 0; fr < 1800; fr++)
+            {
+                pce.SetButtons(0, ScriptedInput(fr));
+                pce.RunFrame();
+                if (fr % 60 != 59) continue;
+                long irqs = pce.TimerInterrupts - irq0, dda = pce.PsgDataWrites - dda0;
+                irq0 = pce.TimerInterrupts; dda0 = pce.PsgDataWrites;
+                if (!pce.TimerOn || (pce.Cpu.IrqDisable & HuC6280.IrqTimer) != 0) continue;
+                seen.TryGetValue(pce.TimerReload, out var e);
+                seen[pce.TimerReload] = (e.Seconds + 1, e.Irqs + irqs, e.Dda + dda);
+            }
+            foreach (var (r, e) in seen)
+                Console.WriteLine($"{Path.GetFileNameWithoutExtension(f)}\treload {r}\t{e.Seconds} s\t{e.Irqs / e.Seconds} irq/s\t{e.Dda / e.Seconds} dda/s");
+        }
+        return 0;
+    }
+
+    /// <summary>The first <paramref name="max"/> instructions from the start of frame <paramref name="frame"/> (with the script's
+    /// input before it), with the registers, the interrupt lines and the CPU's cycle count, for following a game's loop and its
+    /// interrupts.</summary>
+    static int Trace(string path, int frame, int max)
+    {
+        var pce = Boot(path);
+        for (int f = 0; f < frame; f++) { pce.SetButtons(0, ScriptedInput(f)); pce.RunFrame(); }
+        int n = 0;
+        pce.Cpu.Tracer = cpu =>
+        {
+            if (n++ >= max) return;
+            Console.WriteLine($"  {cpu.PC:X4} {pce.Peek(cpu.Physical(cpu.PC)):X2} {pce.Peek(cpu.Physical((cpu.PC + 1) & 0xFFFF)):X2} {pce.Peek(cpu.Physical((cpu.PC + 2) & 0xFFFF)):X2} A={cpu.A:X2} X={cpu.X:X2} Y={cpu.Y:X2} P={cpu.P:X2} S={cpu.S:X2} lines={cpu.IrqLines} cyc={cpu.Cycles}{(cpu.InBlockTransfer ? " block" : "")}");
+        };
+        pce.SetButtons(0, ScriptedInput(frame));
+        pce.RunFrame();
+        pce.Cpu.Tracer = null;
+        return 0;
+    }
+
     /// <summary>Pictures of a game every <paramref name="every"/> frames with the compat script's input (for looking at a
     /// problem), named "film-&lt;frame&gt;.png".</summary>
-    static int Film(string path, string shots, int every, int frames, int untilPc = -1)
+    static int Film(string path, string shots, int every, int frames, int untilPc = -1, int logSize = 64)
     {
         Directory.CreateDirectory(shots);
         var pce = Boot(path);
@@ -508,7 +614,7 @@ static class PceTest
         pce.Cpu.Tracer = cpu => { for (int m = 2; m < 7; m++) used[cpu.Mpr[m]] = true; };
         if (untilPc >= 0)
         {
-            var log = new string[64];
+            var log = new string[Math.Max(16, logSize)];
             int logged = 0, hitFrame = -1;
             pce.Cpu.Tracer = cpu =>
             {

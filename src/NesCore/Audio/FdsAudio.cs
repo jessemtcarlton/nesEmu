@@ -119,6 +119,17 @@ public sealed class FdsAudio
         _effFreq = _freq + temp;
     }
 
+    /// <summary>A CPU cycle with $4023 bit 1 clear (NESdev wiki "FDS audio"): the volume envelope's gain is zeroed, the wave
+    /// accumulator and the mod counter are held at 0 (a $4085 write changes the counter only until the next cycle), and the wave
+    /// output is halted, so the output decays to silence. Register writes are still taken.</summary>
+    public void ClockHeld()
+    {
+        _volGain = 0; _phase = 0;
+        if (_modCounter != 0) { _modCounter = 0; UpdateFreq(); }
+        _lp -= _lp * LpfK;
+        Output = _lp;
+    }
+
     public void Clock()
     {
         // envelopes

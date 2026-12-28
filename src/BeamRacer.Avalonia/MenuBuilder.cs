@@ -22,6 +22,7 @@ static class MenuBuilder
         foreach (var child in node.Items) item.Items.Add(Make(child, running));
         if (node.Dynamic != null) Fill(item, node, running);
         if (node.Items.Count > 0) item.SubmenuOpened += (_, _) => { foreach (var c in item.Items.OfType<MenuItem>()) Refresh(c, running()); };
+        if (node.FillOnOpen) item.SubmenuOpened += (_, e) => { if (e.Source == item) Fill(item, node, running); };
         Refresh(item, running());
         return item;
     }

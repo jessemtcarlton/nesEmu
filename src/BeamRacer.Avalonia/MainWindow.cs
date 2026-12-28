@@ -115,10 +115,18 @@ sealed class MainWindow : Window, IAppUi
             _view.Focus();
             if (_startupGame != null) _commands.OpenGame(_startupGame);
             else if (session.Settings.Library.ShowOnStartup && session.Settings.Library.EffectiveFolder != null) ShowLibrary(); // as the Windows app at start
+            // the IDE servers and strict mode the settings ask for (IdeToolsModel, as the Windows app); an IDE's launch opens the game here
+            session.Host.DebugLaunch = path => Dispatcher.UIThread.Invoke(() => _commands.OpenGame(path)) ? null : "BeamRacer could not open " + path;
+            session.Host.DebugServerChanged += DebugServerChanged;
+            session.Host.LuaBreak += LuaBreak; // a script's emu.breakexecution
+            if (IdeToolsModel.StartFromSettings(session.Host, session.Settings) is { } ideError) Status(ideError);
         };
         Closing += (_, _) =>
         {
             _timer.Stop();
+            session.Host.DebugServerChanged -= DebugServerChanged;
+            session.Host.LuaBreak -= LuaBreak;
+            session.Host.DebugLaunch = null;
             if (session.Host.Presenter == _vblank) session.Host.Presenter = null;
             _vblank?.Dispose();
             session.Host.SaveExitState(); // the "on close" auto state, as the Windows app writes it at exit
@@ -127,9 +135,40 @@ sealed class MainWindow : Window, IAppUi
 
     ConsoleSystem? Running() => _session.Host.IsLoaded ? _session.Host.RunningSystem : null;
 
+    readonly Dictionary<NesCore.Scripting.LuaCanvas, LuaCanvasWindow> _canvases = [];
+
+    void DebugServerChanged() => Status(_session.Host.DebugServerStatus ?? "Debug server off");
+    void LuaBreak() => Dispatcher.UIThread.Post(() => ShowTool(ToolWindow.Debugger));
+
+    /// <summary>Open canvas windows of the running script (the selftest).</summary>
+    internal IEnumerable<LuaCanvasWindow> CanvasWindows => _canvases.Values;
+
+    /// <summary>Canvas windows follow the script's canvases (gui.createcanvas): opened when created, drawn when the script publishes
+    /// a new picture, closed when the script closes them or stops (as the Windows app's MainForm.Lua.cs).</summary>
+    internal void SyncLuaCanvases()
+    {
+        var list = _session.Host.Lua.Canvases;
+        if (list.Length == 0 && _canvases.Count == 0) return;
+        foreach (var c in list)
+        {
+            if (c.Closed || _canvases.ContainsKey(c)) continue;
+            var w = new LuaCanvasWindow(c);
+            if (c.LocationX != int.MinValue) w.Position = new Avalonia.PixelPoint(c.LocationX, c.LocationY);
+            else w.Position = new Avalonia.PixelPoint(Position.X + (int)Bounds.Width + 8, Position.Y + 30 * _canvases.Count);
+            _canvases[c] = w;
+            w.Show(this);
+        }
+        foreach (var (c, w) in _canvases.ToList())
+        {
+            if (c.Closed || Array.IndexOf(list, c) < 0) { _canvases.Remove(c); w.CloseFromScript(); continue; }
+            w.Pump();
+        }
+    }
+
     void Tick()
     {
         var host = _session.Host;
+        SyncLuaCanvases();
         bool nsf = host.Nsf != null, music = host.MusicActive && !nsf;
         if (_music.IsVisible != music || _nsf.IsVisible != nsf) { _music.IsVisible = music; _nsf.IsVisible = nsf; _view.IsVisible = !music && !nsf; }
         // controller hotkeys (polled: they have no key events)
@@ -200,6 +239,8 @@ sealed class MainWindow : Window, IAppUi
         // the menu shortcuts that are not hotkeys (the Windows app's ShortcutKeys)
         if (!repeat && e.Key == Key.O && e.KeyModifiers == KeyModifiers.Control) { OpenGameDialog(); e.Handled = true; return; }
         if (!repeat && e.Key == Key.O && e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift)) { ShowLibrary(); e.Handled = true; return; }
+        if (!repeat && e.Key == Key.D && e.KeyModifiers == KeyModifiers.Control && _session.Host.IsLoaded) { ShowTool(ToolWindow.Debugger); e.Handled = true; return; }
+        if (!repeat && e.Key == Key.L && e.KeyModifiers == KeyModifiers.Control) { ShowTool(ToolWindow.Lua); e.Handled = true; return; }
         // a game's keys must not move the focus or open the menu (Alt, F10, arrows, Tab)
         if (_session.Host.IsLoaded) e.Handled = true;
     }
@@ -375,7 +416,7 @@ sealed class MainWindow : Window, IAppUi
         if (ToolWindows.HardcoreName(tool) is { } feature && h.HardcoreBlocks(feature)) return;
         if (!ToolWindows.Offered(tool, h)) { Status(tool is ToolWindow.Cheats or ToolWindow.Tas ? (tool == ToolWindow.Cheats ? "Cheats are" : "The TAS editor is") + " for NES games." : "Load a game the window can show first."); return; }
         if (_tools.TryGetValue(tool, out var open)) { open.Activate(); return; }
-        if (tool == ToolWindow.Tas && h.Netplay != null) { Status("The TAS editor is off during netplay."); return; }
+        if (tool is ToolWindow.Tas or ToolWindow.Debugger or ToolWindow.Cdl or ToolWindow.Strict && h.Netplay != null) { Status((ToolWindows.HardcoreName(tool) ?? "The tool") + " is off during netplay."); return; }
         var w = ToolWindows.Create(tool, _session, this);
         if (tool == ToolWindow.Cheats) { await w.ShowDialog(this).ConfigureAwait(true); return; }
         _tools[tool] = w;

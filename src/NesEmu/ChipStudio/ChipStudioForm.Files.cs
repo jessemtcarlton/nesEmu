@@ -22,12 +22,12 @@ sealed partial class ChipStudioForm
         file.DropDownItems.Add(new ToolStripMenuItem("&Save", null, (_, _) => SaveSong(false)) { ShortcutKeys = Keys.Control | Keys.S });
         file.DropDownItems.Add(new ToolStripMenuItem("Save &as…", null, (_, _) => SaveSong(true)));
         file.DropDownItems.Add(new ToolStripSeparator());
-        file.DropDownItems.Add(new ToolStripMenuItem("&Import MIDI…", null, (_, _) => ImportMidi()) { ToolTipText = "A MIDI file made into a song for the chips of this song." });
+        file.DropDownItems.Add(new ToolStripMenuItem("&Import MIDI…", null, (_, _) => ImportMidi()) { ToolTipText = ChipToolsModel.ImportMidiTip });
         var export = new ToolStripMenuItem("&Export");
-        export.DropDownItems.Add(new ToolStripMenuItem("&WAV…", null, (_, _) => Export("WAV files (*.wav)|*.wav", ".wav", SongExport.Wav)) { ToolTipText = "The song once through, as 16-bit stereo." });
-        export.DropDownItems.Add(new ToolStripMenuItem("&VGM…", null, (_, _) => ExportVgm()) { ToolTipText = "The chips VGM has commands for, with the song's loop." });
-        export.DropDownItems.Add(new ToolStripMenuItem("&NSF…", null, (_, _) => Export("NSF files (*.nsf)|*.nsf", ".nsf", SongExport.Nsf)) { ToolTipText = "The song's 2A03 (and its expansion chip) as an NSF." });
-        export.DropDownItems.Add(new ToolStripMenuItem("&Chip logs…", null, (_, _) => ExportLogs()) { ToolTipText = "Each chip's register writes, for the chip debugger's loop." });
+        export.DropDownItems.Add(new ToolStripMenuItem(ChipToolsModel.Exports[0].Text, null, (_, _) => Export("WAV files (*.wav)|*.wav", ".wav", SongExport.Wav)) { ToolTipText = ChipToolsModel.Exports[0].Tip });
+        export.DropDownItems.Add(new ToolStripMenuItem(ChipToolsModel.Exports[1].Text, null, (_, _) => ExportVgm()) { ToolTipText = ChipToolsModel.Exports[1].Tip });
+        export.DropDownItems.Add(new ToolStripMenuItem(ChipToolsModel.Exports[2].Text, null, (_, _) => Export("NSF files (*.nsf)|*.nsf", ".nsf", SongExport.Nsf)) { ToolTipText = ChipToolsModel.Exports[2].Tip });
+        export.DropDownItems.Add(new ToolStripMenuItem(ChipToolsModel.Exports[3].Text, null, (_, _) => ExportLogs()) { ToolTipText = ChipToolsModel.Exports[3].Tip });
         file.DropDownItems.Add(export);
         file.DropDownItems.Add(new ToolStripSeparator());
         file.DropDownItems.Add(new ToolStripMenuItem("&Close", null, (_, _) => Close()));
@@ -77,7 +77,7 @@ sealed partial class ChipStudioForm
     bool AskSave()
     {
         if (!_dirty || Program.SelfTestMode) return true;
-        var r = MessageBox.Show(this, "Save the changes to the song?", "Chip Studio", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+        var r = MessageBox.Show(this, ChipToolsModel.SaveChanges, ChipToolsModel.Title, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
         return r == DialogResult.No || r == DialogResult.Yes && SaveSong(false);
     }
 
@@ -88,8 +88,7 @@ sealed partial class ChipStudioForm
         if (d.ShowDialog(this) != DialogResult.OK) return;
         try
         {
-            if (new FileInfo(d.FileName).Length > SongFile.MaxBytes) throw new InvalidDataException("The file is larger than a song can be.");
-            LoadSong(SongFile.Read(File.ReadAllText(d.FileName)), d.FileName);
+            LoadSong(ChipToolsModel.ReadSong(d.FileName), d.FileName);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException)
         {
@@ -150,10 +149,7 @@ sealed partial class ChipStudioForm
         if (d.ShowDialog(this) != DialogResult.OK) return;
         try
         {
-            var logs = SongExport.Logs(_song, out _);
-            for (int i = 0; i < logs.Count; i++)
-                File.WriteAllBytes(Path.Combine(d.SelectedPath, $"{Safe(_song.Title, "song")}-{i + 1}-{SoundChips.Code(logs[i].Chip)}.chiplog"), logs[i].ToBytes());
-            _status.Text = $"Saved {logs.Count} chip logs";
+            _status.Text = $"Saved {ChipToolsModel.ExportLogs(_song, d.SelectedPath)} chip logs";
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

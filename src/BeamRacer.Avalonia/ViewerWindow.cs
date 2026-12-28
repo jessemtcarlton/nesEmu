@@ -10,7 +10,7 @@ using Brand = NesCore.Branding.Theme;
 namespace BeamRacer.CrossPlatform;
 
 /// <summary>The tool and debug windows (Tools and Debug menus), one of each open at a time.</summary>
-enum ToolWindow { Cheats, RamSearch, Memory, Tiles, Layers, Tas }
+enum ToolWindow { Cheats, RamSearch, Memory, Tiles, Layers, Tas, Debugger, Cdl, Status, Audio, ChipDebugger, ChipStudio, Strict, Lua }
 
 /// <summary>
 /// Base of the tool windows that show the running console live, as the Windows app's ViewerForm: a refresh after every

@@ -10,6 +10,12 @@ access-key markers. Shortcuts shown in the menus follow your bindings; the defau
 
 The menu bar: **File, Emulation, Disk** (NES only), **View, Input, Tools, Netplay, Debug**, **Help**.
 
+The cross-platform (Avalonia) app's menu bar is **File, Emulation, Media, View, Input, Tools, Debug, Netplay, Help**. Its
+**Media** menu holds the Famicom Disk System's sides (Eject disk, Insert disk n side A/B, Switch side / next disk) above the
+drives that the Windows app's Media menu lists; the FDS BIOS choice is not in its menus yet. Its Tools and Debug menus have
+the same tools as below (Lua Script Window… with a plain editor: no syntax colours or line-number gutter; Chip Studio…;
+Debugger…, Code/Data Logger…, CPU / PPU Status, Audio viewer, Chip Debugger, the IDE and GDB servers and strict hardware mode).
+
 In the windows and dialogs the menus open, every button, check box, slider and drop-down, and every list's column
 heading, shows a tooltip saying what it does when you rest the pointer on it (the selftest lists any that has none). Menu
 items show their description in the status line instead.
@@ -424,7 +430,7 @@ status line ("No HD pack active" or "Active: <name> (<n>x, last frame <ms> ms)")
 |---|---|
 | Controllers, buttons & hotkeys… | the Controllers dialog ([Controls](controls.md)) |
 | Port 1, Port 2 | NES only: Controller, Zapper (mouse: left = shoot, right = shoot off-screen), Arkanoid paddle (mouse X, left click = button), Power Pad side A (keys 1-4 / Q-R / A-F), Power Pad side B (keys 1-4 / Q-R / A-F) |
-| Expansion port (Famicom) | NES only: None, Famicom 4-player adapter (players 3/4), Arkanoid paddle (Famicom) |
+| Expansion port (Famicom) | NES only: None, Famicom 4-player adapter (players 3/4), Arkanoid paddle (Famicom), Family BASIC keyboard and Data Recorder, Bandai Hyper Shot (with the Zapper in port 2) |
 | Four Score (4 players, NES) | NES only |
 | Choose devices by the game | NES only; on by default |
 | Turbo rate (player 1: turbo A = S; turbo B = A) | 30, 20, 15, 10 presses / second (default 15). The caption names player 1's turbo bindings |

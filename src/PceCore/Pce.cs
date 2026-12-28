@@ -269,14 +269,42 @@ public sealed partial class Pce : IHuC6280Bus
         int irqAt = Math.Clamp((Vdc1.DisplayStartDot + Vdc1.DisplayWidth) * cpd, renderAt + 1, LineClocks - 16);
         RunCpu(renderAt);
         RenderLine(line);
+        _eventsAt = irqAt;
+        _eventsSync = line + 1 == Vce.LinesPerFrame; // the VCE's sync comes before the next line
         RunCpu(irqAt);
+        bool due = _eventsAt != int.MaxValue; // not yet raised by a status read during the last instruction
+        _eventsAt = int.MaxValue;
         RunExtraTime(); // overclock, before the vertical blank interrupt (Pce.Enhance.cs)
-        bool syncNext = line + 1 == Vce.LinesPerFrame; // the VCE's sync comes before the next line
-        Vdc1.LineEvents(syncNext);
-        if (SuperGrafx) Vdc2.LineEvents(syncNext);
-        UpdateIrq();
+        if (due) RaiseLineEvents();
         RunCpu(LineClocks);
         _lineClock -= LineClocks;
+    }
+
+    /// <summary>Where in the line (master clocks) the display ends and the VDCs' line events (<see cref="Vdc.LineEvents"/>: the next
+    /// line's raster match, the vertical blank) are due; <see cref="int.MaxValue"/> once they have been raised. Only meaningful
+    /// inside a line, so not saved (states are taken between frames).</summary>
+    [NonState] int _eventsAt = int.MaxValue;
+    [NonState] bool _eventsSync;
+
+    void RaiseLineEvents()
+    {
+        _eventsAt = int.MaxValue;
+        Vdc1.LineEvents(_eventsSync);
+        if (SuperGrafx) Vdc2.LineEvents(_eventsSync);
+        UpdateIrq();
+    }
+
+    /// <summary>A VDC status read in the instruction that runs across the line events: the CPU steps an instruction at a time and
+    /// the events come between instructions, but the read itself falls late in the instruction (after its opcode and operand
+    /// fetches). When that moment is at or past the events, they are raised first, so the read sees the new flags (and, as any
+    /// status read does, acknowledges them before the instruction ends and the interrupt could be taken). A game polling the
+    /// vertical blank flag with the VDC's interrupt on relies on this: Dungeon Explorer waits on "BIT 0000h / BEQ" with its
+    /// vertical blank interrupt enabled.</summary>
+    void CatchUpLineEvents()
+    {
+        if (_eventsAt == int.MaxValue) return;
+        int at = _lineClock + Cpu.BusAccesses * (Cpu.HighSpeed ? 3 : 12);
+        if (at >= _eventsAt) RaiseLineEvents();
     }
 
     void RunCpu(int until)
@@ -294,8 +322,14 @@ public sealed partial class Pce : IHuC6280Bus
         }
     }
 
+    /// <summary>Probes for the tests (not saved): timer interrupts raised and PSG wave / direct D/A data writes (0806h) since power
+    /// on, the timer's reload value and whether it runs.</summary>
+    [NonState] public long TimerInterrupts, PsgDataWrites;
+    public int TimerReload => _timerReload;
+    public bool TimerOn => _timerOn;
+
     /// <summary>The timer counts once per 1024 high-speed cycles (3072 master clocks) whatever the CPU's speed; it interrupts when it
-    /// passes zero and reloads (pcetech.txt).</summary>
+    /// passes zero and reloads (pcetech.txt), so every reload + 1 counts: games play D/A samples at reload 0, one per count.</summary>
     void TimerTick()
     {
         while (_timerClock >= 3072)
@@ -306,9 +340,21 @@ public sealed partial class Pce : IHuC6280Bus
             {
                 _timerCounter = _timerReload;
                 Cpu.IrqLines |= HuC6280.IrqTimer;
+                TimerInterrupts++;
             }
             else _timerCounter--;
         }
+    }
+
+    /// <summary>The count a read of 0C00h sees at its own cycle. The timer is brought up to time after each instruction; a read late in
+    /// an instruction that runs across a count sees that count's result. Passing zero, the counter shows the wrap (7Fh) for a moment
+    /// before the reload: with reload 0 the count otherwise reads 0 for ever, and Battle Royale starts the timer with reload 0 and
+    /// waits for a count that is not 0 (inferred from the game; how long the wrap shows is not known, here the rest of the
+    /// instruction that sees it).</summary>
+    byte TimerCountAtRead()
+    {
+        if (!_timerOn || _timerClock + Cpu.BusAccesses * (Cpu.HighSpeed ? 3 : 12) < 3072) return _timerCounter;
+        return _timerCounter == 0 ? (byte)0x7F : (byte)(_timerCounter - 1);
     }
 
     /// <summary>The VDCs' interrupt line (and the CD's) as the CPU sees them now.</summary>

@@ -24,5 +24,18 @@ Not used: the CGB boot ROM's title-checksum palette table (Pan Docs points to a 
 ROM reimplementation; the third suggested source, TCRF, could not be read). DMG games on a CGB therefore all get palette ID 0,
 whose colours were read off dmg-acid2's CGB reference picture (`GbCompatPalettes.cs`).
 
+Added on 2026-12-28 (branch gb-fixes), for the mode 3 register-write timing and the post-boot VRAM:
+
+- **Mealybug Tearoom Tests** at commit `70e88fb`: the `.asm` sources of the PPU tests, the README and Matt Currie's
+  "The Comprehensive Game Boy PPU Documentation" (his notes from his tests: SCY read in all three fetch steps on DMG and CGB
+  up to revision C, CGB writes taking effect later). The expected pictures were used as black-box results: each delay in
+  `GbPpu.History.cs` and the ® tile in `GameBoy.Boot.cs` (`UnpackLogo`) was set from which pixels of a picture change.
+- **Kevin Horton, "Nitty Gritty Gameboy Cycle Timing"** (v0.01): the fetch pattern and the LCD clock, as background.
+- **Pan Docs** "Power Up Sequence" (the logo is unpacked into VRAM), "The Cartridge Header" (the logo's encoding) and
+  "Pixel FIFO" (the object fetch pauses the background fetcher).
+- **Mooneye `hblank_ly_scx_timing-GS.s`**: the M-cycle steps of the HBlank interrupt for each SCX (sets the interrupt 3 dots
+  before mode 0).
+- Errata: [the VRAM the boot ROMs leave, and SCY in the tile data fetch](../site/errata.md).
+
 The optional built-in boot programs (`src/GbCore/Boot`, `GbBootRoms`) have their own provenance note:
 [GBBOOT.md](GBBOOT.md).

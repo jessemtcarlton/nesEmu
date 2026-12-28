@@ -44,6 +44,29 @@ Each entry gives:
 
 ---
 
+## NES: VRC5 kanji translation counts from $20
+
+- **Document**: NESdev wiki, "NES 2.0 Mapper 547", Character Translation Operation, the code comment on `row` and `col`.
+- **Says**: "row" and "col" are the first and second 7-bit JIS X 0208 code byte, "each minus the $21 offset", before they are
+  packed into 32-column thirds and 16-row sixths. The page table's own comments count from $20 ("JIS X 0208 rows $20-$4F.
+  $20 is not a valid row number.").
+- **Shown**: with $20 subtracted, the student-number screen of all four QTa games reads right ("受講者番号を入力して下さい。"
+  with the digits 0-9 below it); with $21 subtracted the same screens show unrelated kanji, kana
+  and symbols (seen on Sansu 5 Nen (Jou) and 6 Nen (Jou)). The games write the JIS row to $DD00 and the column to $DC00, as
+  the register list says (seen by logging the games' writes: "RAM" is written as $2352, $2341, $234D).
+- **Evidence**:
+  - The four mapper 547 games of the No-Intro NES set (NHK Gakuen - Space School - Sansu 5 Nen (Jou), 6 Nen (Ge), 6 Nen (Jou),
+    Idemitsu - Space College), black-box: `NesTest shot "<game>.zip" 600 out.png`; change the offset in
+    `Mapper547.KanjiTile` to $21 and rebuild to see the other picture.
+  - `NesTest mappertest` (case "547 QTa kanji translation and IRQ" holds the $20 rule; with $21 five of its checks fail).
+- **Proposed correction**: "`row` and `col` are the first and second 7-bit JIS X 0208 code byte, respectively, each minus
+  $20 (so that the 32-column and 16-row groups start at $20, as the page table's comments count them)."
+- **In BeamRacer**: `src/NesCore/Mappers/Mapper547.cs` (`KanjiTile`); clean-room note in `docs/cleanroom/SPEC.md` section 7b.
+- **Confidence**: confirmed (four games' screens read right with $20; two checked with $21 do not).
+- **Status**: drafted (2026-12-28).
+
+---
+
 ## FDS BIOS: which loads below $2000 are kept
 
 - **Document**: NESdev wiki, "FDS BIOS", the file load ("dummy" loads).
@@ -109,6 +132,34 @@ These are gaps rather than errors; the original BIOS was run as a black box (`Ne
 - **In BeamRacer**: `src/GbCore/Mbcs/PocketCamera.cs` (`PictureOffset`); clean-room note in `docs/cleanroom/GBSENSORS.md`.
 - **Confidence**: likely (one program, the Pocket Camera itself; no contradiction).
 - **Status**: drafted (2026-12-22).
+
+---
+
+## Game Boy: the VRAM the boot ROMs leave, and SCY in the tile data fetch
+
+- **Document**: Pan Docs, "Power Up Sequence" ("The monochrome boot ROMs read the logo from the header, unpack it into VRAM")
+  and "Pixel FIFO", "Get Tile" ("(currentScanline + SCY) & 255").
+- **Says**: that the logo is unpacked into VRAM, but not where, in which bitplane, or that the ® mark is left there too; and
+  SCY is only named in the "Get Tile" step, so a reader takes the tile row once per tile.
+- **Shown**: (1) test programs that use the boot ROM's leftovers: Mealybug Tearoom's objects all use tile 0x19 and show the ®
+  mark; its pictures show the mark's pattern in tile 0x19 in colour 1 (bitplane 0 only): `m3_scx_low_3_bits` shows it
+  through BGP = 0xFC and `m3_obp0_change` shows it light grey through OBP0 = 0x04 (colour 1 = shade 1). The logo itself
+  goes in tiles 1-24 (24 tiles = the 48-byte logo doubled both ways). (2) SCY is read again for each bitplane: a write
+  between the two reads mixes rows of the tile (`m3_scy_change`, `m3_scy_change2`; Mealybug's own notes say the same for
+  DMG and CGB up to CPU CGB C).
+- **Evidence**: `NesTest gbtest --only mealybug` with the Mealybug ROMs pinned in `scripts/fetch-gb-testroms.sh`: without
+  the ® tile 7 more of its pictures differ; with the row taken only at "Get Tile", `m3_scy_change2` (CGB) fails and
+  `m3_scy_change` differs in 6221 pixels instead of 495 (CGB) and 7472 instead of 855 (DMG). `NesTest gbtest --only boot`
+  checks the unpacked tiles.
+- **Proposed correction**: (1) add to "Power Up Sequence": "The logo is left in VRAM at 8010h-818Fh (tiles 1-24, each
+  nibble doubled to a byte and each row written twice, in bitplane 0 only), followed by the ® mark in tile 19h (8190h-819Fh,
+  bitplane 0: 3C 42 B9 A5 B9 A5 42 3C)." (2) add to "Get Tile Data Low" and "Get Tile Data High": "On DMG and CGB up to
+  revision C the tile row is computed again from SCY in this step."
+- **In BeamRacer**: `src/GbCore/GameBoy.Boot.cs` (`UnpackLogo`), `src/GbCore/GbPpu.Render.cs` (`TileDataAddress`); clean-room
+  note in `docs/cleanroom/GBCORE.md`.
+- **Confidence**: likely (test pictures from one author, made with his emulator and checked against photos of hardware; the
+  order of the doubled rows within a tile and the logo's tile map are not shown by them: unverified).
+- **Status**: drafted, not offered (2026-12-28).
 
 ---
 
@@ -315,9 +366,35 @@ These are gaps rather than errors; they are settled by what games need (details 
   Confidence: confirmed (several games). Status: drafted (2026-12-22).
 - **HuC6270 raster compare**: matches the display's lines and the first line after it (that one a moment after the vertical
   blank interrupt), not further down the blank. Confidence: likely. Status: drafted (2026-12-22).
+- **HuC6270 status read in the instruction that runs across the vertical blank**: the read sees VD (and acknowledges it, so
+  the interrupt is not taken) when it falls after the display's end. Games that poll VD with "BIT 0000h / BEQ" (or "LDA,
+  AND #20h, BEQ") while the vertical blank interrupt is on depend on it: Dungeon Explorer, Busou Keiji - Cyber Cross and Lode
+  Runner - Lost Labyrinth wait so; with the interrupt always first they never leave the loop. Evidence anyone can repeat: run
+  one of these games in an emulator that raises the VDC's events only between instructions and it stops on its first
+  screen with the CPU in that loop (`NesTest pcetest --film <game>` prints the loop). Proposed addition to the VDC status
+  description: "The flags are set at the moment of the event; a status read in the same instruction, after the event, sees
+  them and clears them before the CPU can take the interrupt." Code: `Pce.CatchUpLineEvents`. Confidence: likely (the exact
+  cycle of the read within an instruction is BeamRacer's count of bus accesses). Status: drafted (2026-12-28).
+- **HuC6280 interrupt disable register (1402h)**: a write that unmasks a pending request is followed by one more instruction
+  before the interrupt is taken, as after CLI. After Burner II's timer handler unmasks its still-pending timer request and
+  acknowledges it in the next instruction (STZ 1403h); taken at once, the handler nests until the stack runs into data.
+  Proposed addition: "As with CLI, interrupts are polled before the write's last cycle: an interrupt unmasked by a write to
+  1402h is taken after the next instruction." Code: `HuC6280.PollBeforeWrite`, `Pce.WriteIo`. Confidence: likely. Status:
+  drafted (2026-12-28).
+- **HuC6280 timer, reload 0**: "PC-Engine Documentation", page "Joypad, Timer and IRQ" (pce_doc), says the timer "generates
+  the TIQ IRQ as soon as it reaches 0, and reloads the register immediately". Read literally a reload of 0 would mean 128
+  counts between interrupts (the counter starts at 0 and wraps to 7Fh first). Games show reload 0 as the fastest rate (one
+  interrupt per count, every 1024 cycles): 72 of the 297 HuCards of the set play D/A samples one per timer interrupt at
+  reload 0 (`NesTest pcetest --timer-census <folder>`). The counter is not always 0 at reload 0 though: Battle Royale starts
+  the timer with reload 0 and waits for a count that is not 0, which needs the wrap (7Fh) to show for a moment before the
+  reload. Proposed wording: "The counter counts down once per 1024 CPU cycles; passing 0 it raises TIQ and reloads, so the
+  interrupt comes every reload + 1 counts (reload 0: every count). The wrapped value (7Fh) can be read for a moment before
+  the reload." Code: `Pce.TimerTick`, `Pce.TimerCountAtRead`. Confidence: likely for the rate, open for how long 7Fh shows
+  (unverified). Status: drafted (2026-12-28).
 - **384 KB HuCards**: answer as three 128 KB parts (first 256 KB at banks 00h-1Fh, last 128 KB at 20h-3Fh, 40h-4Fh and
-  60h-6Fh, middle 128 KB again at 50h-5Fh and 70h-7Fh). Confidence: open (one layout breaks Dungeon Explorer). Status: drafted
-  (2026-12-22).
+  60h-6Fh, middle 128 KB again at 50h-5Fh and 70h-7Fh). Confidence: open. Dungeon Explorer's freeze, once blamed on the
+  layout, was its vertical blank poll (above); with that fixed, the documented two-chip layout gives the same pictures for
+  all 67 384 KB cards of the set over 60 s (2026-12-28), so no game seen tells the two apart. Status: drafted (2026-12-22).
 
 ---
 

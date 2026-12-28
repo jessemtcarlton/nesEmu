@@ -325,7 +325,7 @@ public sealed partial class MainForm : Form
         var ram = new ToolStripMenuItem("&RAM Search…", null, (_, _) => { if (!HardcoreBlocked("RAM search")) ShowRamSearch(); }) { ShortcutKeys = Keys.Control | Keys.F };
         ram.ToolTipText = "Find the memory address of a value (lives, time).";
         var lua = new ToolStripMenuItem("&Lua Script Window…", null, (_, _) => { if (!HardcoreBlocked("Lua scripting")) ShowLua(); }) { ShortcutKeys = Keys.Control | Keys.L };
-        lua.ToolTipText = "Write and run Lua scripts.";
+        lua.ToolTipText = LuaScriptModel.MenuTip;
         _tasItem = new ToolStripMenuItem("&TAS Editor…", null, (_, _) => { if (!HardcoreBlocked("The TAS editor")) ShowTasEditor(); });
         _tasItem.ToolTipText = "Edit a movie frame by frame.";
         MarkHardcoreOff(cheats, ram, lua, _tasItem);
@@ -337,9 +337,9 @@ public sealed partial class MainForm : Form
 
         var dbg = new ToolStripMenuItem("&Debug");
         var debugger = new ToolStripMenuItem("&Debugger…", null, (_, _) => { if (!HardcoreBlocked("The debugger")) { if (Host.NesActive || !Host.IsLoaded) ShowDebugger(); else ShowCpuDebugger(); } }) { ShortcutKeys = Keys.Control | Keys.D };
-        debugger.ToolTipText = "Step through the game's code; breakpoints and watches.";
+        debugger.ToolTipText = DebugToolsModel.DebuggerTip;
         var cdl = new ToolStripMenuItem("&Code/Data Logger…", null, (_, _) => { if (!HardcoreBlocked("The code/data logger")) ShowCdl(); });
-        cdl.ToolTipText = "Log which ROM bytes run as code and which are read as data.";
+        cdl.ToolTipText = DebugToolsModel.CdlTip;
         var memory = new ToolStripMenuItem("&Memory Viewer", null, (_, _) => { if (!HardcoreBlocked("The memory viewer")) ShowMemory(); });
         memory.ToolTipText = "View and edit the console's memory.";
         MarkHardcoreOff(debugger, cdl, memory);
@@ -350,8 +350,8 @@ public sealed partial class MainForm : Form
         dbg.DropDownItems.Add(ForSystemsWhere(memory, r => r == null || Host.Core != null));
         dbg.DropDownItems.Add(ForSystemsWhere(new ToolStripMenuItem("&Pattern Tables && Sprites", null, (_, _) => ShowPatterns()) { ToolTipText = "Tiles, palettes and sprites." }, r => r == null || Host.Core is NesCore.Inspect.ISpriteInspector and NesCore.Inspect.ITileInspector and NesCore.Inspect.IPaletteInspector));
         dbg.DropDownItems.Add(ForSystemsWhere(new ToolStripMenuItem("&Nametable (Background) Viewer", null, (_, _) => ShowNametables()) { ToolTipText = "The background maps and the scroll position." }, r => r == null || Host.Core is NesCore.Inspect.ILayerInspector));
-        dbg.DropDownItems.Add(NesOnly(new ToolStripMenuItem("CPU / PPU &Status", null, (_, _) => ShowStatus()) { ToolTipText = "CPU registers and PPU state, updated live." }));
-        dbg.DropDownItems.Add(ForSystemsWhere(new ToolStripMenuItem("&Audio Viewer", null, (_, _) => ShowAudio()) { ToolTipText = "Each sound channel's wave; mute or solo channels." }, r => r == null || Host.Core is NesCore.Inspect.ISoundInspector));
+        dbg.DropDownItems.Add(NesOnly(new ToolStripMenuItem("CPU / PPU &Status", null, (_, _) => ShowStatus()) { ToolTipText = DebugToolsModel.StatusTip }));
+        dbg.DropDownItems.Add(ForSystemsWhere(new ToolStripMenuItem("&Audio Viewer", null, (_, _) => ShowAudio()) { ToolTipText = DebugToolsModel.AudioTip }, r => r == null || Host.Core is NesCore.Inspect.ISoundInspector));
         dbg.DropDownItems.Add(BuildChipDebuggerItem()); // MainForm.ChipStudio.cs
         dbg.DropDownItems.AddRange(BuildIdeDebugItems()); // MainForm.IdeDebug.cs: the IDE and GDB servers, strict hardware mode
 
@@ -372,7 +372,7 @@ public sealed partial class MainForm : Form
             input.DropDownItems.Add(NesOnly(sub));
         }
         var exp = new ToolStripMenuItem("Expansion port (Famicom)");
-        foreach (var (e, name) in new[] { (0, "None"), (1, "Famicom 4-player adapter (players 3/4)"), (2, "Arkanoid paddle (Famicom)"), (3, "Family BASIC keyboard and Data Recorder") })
+        foreach (var (e, name) in new[] { (0, "None"), (1, "Famicom 4-player adapter (players 3/4)"), (2, "Arkanoid paddle (Famicom)"), (3, "Family BASIC keyboard and Data Recorder"), (4, "Bandai Hyper Shot (with the Zapper in port 2)") })
         {
             int ev = e;
             var it = new ToolStripMenuItem(name, null, (_, _) => { var c = Host.Nes.InputConfig; c.Expansion = (ExpansionDevice)ev; SetInputConfig(c, true); });
@@ -767,14 +767,8 @@ public sealed partial class MainForm : Form
     void BuildDiskMenu(ToolStripMenuItem disk)
     {
         disk.DropDownItems.Clear();
-        int sides = Host.DiskSides, cur = Host.DiskSide;
-        disk.DropDownItems.Add(new ToolStripMenuItem("&Eject disk", null, (_, _) => Host.EjectDisk()) { Enabled = sides > 0, Checked = sides > 0 && cur == -1 });
-        for (int i = 0; i < sides; i++)
-        {
-            int s = i;
-            disk.DropDownItems.Add(new ToolStripMenuItem($"Insert disk {(s / 2) + 1} side {(char)('A' + (s & 1))}", null, (_, _) => Host.InsertDisk(s)) { Checked = cur == s });
-        }
-        disk.DropDownItems.Add(new ToolStripMenuItem("&Switch side / next disk", null, (_, _) => Host.NextDiskSide()) { ShortcutKeyDisplayString = _inputMap.HotkeyText(Hotkey.SwitchDiskSide), Enabled = sides > 0 });
+        foreach (var it in MediaMenuModel.Fds(Host)) disk.DropDownItems.Add(MenuItemOf(it));
+        ((ToolStripMenuItem)disk.DropDownItems[^1]).ShortcutKeyDisplayString = _inputMap.HotkeyText(Hotkey.SwitchDiskSide);
         disk.DropDownItems.Add(new ToolStripSeparator());
         var bios = new ToolStripMenuItem("FDS &BIOS");
         foreach (var (text, choice) in new[] {

@@ -10,7 +10,9 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **PlayChoice-10 partial.** INST-ROM and PROM parsed but unused; no Z80 side. (`src/NesCore/Cartridge.Console.cs`)
 - **VRC7 approximations.** Not die-accurate; no rhythm mode; register-write delays and the $E000 reset ignored. (`src/NesCore/Audio/Vrc7Audio.cs`)
 - **Expansion sound details.** 5B noise/envelope rates unchecked on hardware; MMC5 PCM IRQ basic; no N163 multiplexing whine. (`README`)
-- **FDS $4023 sound gate.** Bit 1 does not gate sound-register writes. (`src/NesCore/Mappers/Fds.cs`)
+- **Sweep false alarms: special controllers and competition carts.** Ide Yousuke Meijin no Jissen Mahjong I and II need the Jissen Mahjong controller, which is not emulated; Space Shadow reads Start from the Bandai Hyper Shot's built-in controller, which the apps plug in from its header (Choose devices by the game, then Start begins play), while the sweep runs with plain controllers; Nintendo World Championships 1990 starts with Start on controller 2 (its manual), which the sweep never presses (with it, Super Mario Bros. starts); Vegas Connection waits on its name screen, which Down then A leaves. (`docs/site/data/compat/nes.json`)
+- **FDS sweep false alarms: disk swaps.** The sweep never turns a disk over: Konamic Ice Hockey asks for side B and plays once it is in; Tantei Jinguuji Saburou - Kiken na Futari - Kouhen stops with the BIOS's ERR.08 (another disk number) and the Shougi Shinan II data disk Tsugi no Itte with ERR.07 (it is not a boot disk), both with the original BIOS (what each wants inserted is unverified). (`docs/site/data/compat/fds.json`)
+- **Karaoke Studio microphone.** The microphone unit's 1-bit level is the Famicom microphone key (1 while held); its polarity on the unit is not documented (unverified). (`src/NesCore/Mappers/Mapper188.cs`)
 - **Datach and Battle Rush.** The Datach barcode reader and Battle Rush's second EEPROM are not emulated. (`src/NesCore/Mappers/Misc.cs`)
 - **Unimplemented mappers.** 101, 129, 169, 245, 249 (a few dumps remapped by CRC) and others; such games stop with a message. (`src/NesCore/Cartridge.cs`)
 - **Power-on alignment.** The CPU/PPU alignment at power-on is fixed; it is random on hardware. (`docs/cleanroom/SPEC.md`)
@@ -18,7 +20,7 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **2C05-05 ID.** The $2002 ID of the RC2C05-05 is undocumented and left as open bus. (`src/NesCore/ConsoleRevision.cs`)
 - **FDS sweep: a disk-swap prompt.** Konamic Ice Hockey asks for side B (PLEASE SET DISK B) and the sweep's script never turns the disk, so it is flagged frozen; a sweep limitation, not a fault seen in the core (last picture looked at, 2026-12-27). (`docs/site/data/compat/fds.json`)
 - **FDS sweep: BIOS disk errors.** With the user's disksys.rom, Tanigawa Kouji no Shougi Shinan II - Tsugi no Itte (Disk Writer) stops at the BIOS's ERR.07 (A,B SIDE) and Tantei Jinguuji Saburou - Kiken na Futari - Kouhen at ERR.08 (DISK NO.). Both may need another disk or side first (the Kouhen is the second part of a two-part game); unverified. (`docs/site/data/compat/fds.json`)
-- **Sweep, NES / Famicom.** 0 fail, 7 unsupported, 6 flagged of 1392 (2026-12-28): [list](compat/nes.md).
+- **Sweep, NES / Famicom (No-Intro, headered).** 0 fail, 0 unsupported, 6 flagged of 1392 (2026-12-28): [list](compat/nes.md).
 - **Sweep, Famicom Disk System.** 0 fail, 0 unsupported, 3 flagged of 200 (2026-12-28): [list](compat/nes.md).
 
 ## Game Boy / Game Boy Color
@@ -31,10 +33,10 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **Rumble not felt.** MBC5 rumble is exposed by the core but the apps do not use it. (`src/GbCore/GameBoy.cs`)
 - **DMG wave RAM starts at zero.** The power-on pattern of wave RAM is not modelled. (`src/GbCore/GbApu.cs`)
 - **Camera sensor registers simplified.** Gain, offset and Vref have no effect; the picture is written at the end of the capture. (`docs/cleanroom/GBSENSORS.md`)
-- **55 test ROM failures.** gbtest reports 55 failures that are not listed in the repository. (`commit 3ec274f`)
+- **33 test ROM failures.** gbtest fails blargg oam_bug 7-timing_effect and 32 Mealybug Tearoom pictures (18 DMG, 14 CGB), mostly a few pixels at the edge of a mid-line write's effect; the window cases (WX 0-6, WX or LCDC bit 5 changed mid-line) are not modelled. The list is in the core page. (`NesTest gbtest, branch gb-fixes, 2026-12-28`)
 - **Hidden-layer check false alarms (looked at).** Mikeneko Holmes no Kishidou (Game Boy) and Bakukyuu Renpatsu!! Super B-Daman: Gekitan! Rising Valkyrie!! (Game Boy Color) draw their pictures in the window and sprites and leave the BG at colour 0 for the first 30 s, so the check says layer-missing: BG; seen again on 2026-12-28 and put in the check's explained list (tools/NesTest/LayerCheck.cs, layercheck.md). (`docs/site/layercheck.md`)
-- **Sweep, Game Boy.** 0 fail, 2 unsupported, 1 flagged of 1051 (2026-12-27): [list](compat/gb.md).
-- **Sweep, Game Boy Color.** 0 fail, 6 unsupported, 4 flagged of 928 (2026-12-27): [list](compat/gb.md).
+- **Sweep, Game Boy.** 0 fail, 2 unsupported, 1 flagged of 1051 (2026-12-28): [list](compat/gb.md).
+- **Sweep, Game Boy Color.** 0 fail, 6 unsupported, 4 flagged of 928 (2026-12-28): [list](compat/gb.md).
 
 ## Super NES / Super Famicom
 
@@ -149,10 +151,10 @@ Every known gap, per platform, with where it is documented in the code or the cl
 
 - **CD-ROM²: one disc stops; System Card gaps.** With BeamRacer's own System Card, the Super CD-ROM² Taiken Soft Shuu maps its own bank at E000h, then copies 8 KB from E964h onward over its own interrupt vectors, and the next interrupt runs into nothing (why a real system does not is not yet known). CD_CONTNTS, EX_JOYREP, GRP_BIOS and the ADPCM streaming calls only return (logged: no document found gives their registers, and no disc of the set calls them); CD_SUBRD reports no subcode. The PSG driver's waves, envelopes, tuning and rates are BeamRacer's (NEC's manual gives no data), and the kanji font is the public-domain Shinonome font, so music and text differ from a real card's. Code a game calls in a real card's other banks is absent (Mugen Senshi Valis calls C950h in bank 1 and carries on). CD discs have no RetroAchievements hash, are not offered over netplay, and the libretro core does not open them. (`docs/site/data/compat/pcecd.json, docs/cleanroom/PCECD.md`)
 - **Line-based VDC.** Register changes made mid-line show from the next line; VRAM access timing is not modelled. (`src/PceCore/Vdc.cs`)
-- **Inferred timing and layouts.** The raster compare's timing past the display and the 384 KB card layout were inferred from games, not documents. (`docs/cleanroom/PCENGINE.md`)
-- **Games that stop.** After Burner II runs into data and executes BRK; Dungeon Explorer freezes with the current 384 KB layout (an older one ran it but broke others); the rest stop on a blank or still screen for reasons not yet found. (`NesTest compat sweep on branch pcengine`)
-- **Sweep, PC Engine / TurboGrafx-16.** 1 fail, 0 unsupported, 6 flagged of 297 (2026-12-28): [list](compat/pce.md).
-- **Sweep, PC Engine CD-ROM² / TurboGrafx-CD (built-in System Card).** 0 fail, 0 unsupported, 1 flagged of 24 (2026-12-27): [list](compat/pce.md).
+- **Inferred timing and layouts.** The raster compare's timing past the display, a VDC status read in the instruction that runs across the display's end, the one-instruction wait after an unmasking write to 1402h, the timer's wrap (7Fh) showing before its reload, and the 384 KB card layout were inferred from games, not documents (the layout is not settled: the documented two-chip layout gives the same pictures in all 67 384 KB cards over 60 s). (`docs/cleanroom/PCENGINE.md`)
+- **Games that stop.** Champions Forever Boxing's vertical blank handler (which lets interrupts in again) copies palettes from a list read through a pointer at 206Fh that is still 0, so the list comes from the VDC's ports and has no end; the handler then nests every frame and the screen stays black (how a console gets past it is not known). Energy reads Run on its title and comes back to the same title. Dungeon Explorer, Busou Keiji - Cyber Cross and Lode Runner - Lost Labyrinth (a vertical blank poll), After Burner II (an unmasking write) and Battle Royale (the timer at reload 0) run since 2026-12-28. (`NesTest compat sweep, branch pce-fixes (2026-12-28); NesTest pcetest --film --trace-frame`)
+- **Sweep, PC Engine / TurboGrafx-16.** 0 fail, 0 unsupported, 2 flagged of 297 (2026-12-28): [list](compat/pce.md).
+- **Sweep, PC Engine CD-ROM² / TurboGrafx-CD (built-in System Card).** 0 fail, 0 unsupported, 1 flagged of 24 (2026-12-28): [list](compat/pce.md).
 
 ## Commodore 64
 

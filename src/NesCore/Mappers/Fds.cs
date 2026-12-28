@@ -31,9 +31,8 @@ public sealed class FdsMapper : Mapper
     int _irqReload, _irqCounter;
     bool _irqRepeat, _irqEnabled, _timerIrq;
     bool _diskRegEnabled = true;
-    /// <summary>$4023 bit 1. Real hardware (and Mesen) ignore $4040-$4092 writes while it is clear; this emulator does not gate
-    /// them yet (an accuracy change to make with a real-BIOS test, not in passing). Kept so save states carry the register.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0052", Justification = "register state, see summary")]
+    /// <summary>$4023 bit 1, the sound I/O enable. While it is clear the wavetable unit is held in reset (NESdev wiki "FDS audio":
+    /// "0: reset audio"; the registers stay mapped), see <see cref="FdsAudio.ClockHeld"/>.</summary>
     bool _soundRegEnabled = true;
 
     // drive
@@ -188,7 +187,7 @@ public sealed class FdsMapper : Mapper
         }
         if (_insertCountdown > 0 && --_insertCountdown == 0 && _pendingSide >= 0) { _side = _pendingSide; _pendingSide = -1; ResetDrive(); }
         ClockDrive();
-        _audio.Clock();
+        if (_soundRegEnabled) _audio.Clock(); else _audio.ClockHeld();
     }
 
     void UpdateCrc(byte b) => _crc = FdsDisk.Crc(_crc, b);
