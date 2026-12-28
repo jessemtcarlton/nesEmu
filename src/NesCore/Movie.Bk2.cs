@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using System.Text;
+using NesCore.Systems;
 
 namespace NesCore;
 
@@ -14,9 +15,13 @@ public sealed partial class Movie
     static readonly byte[] Bk2PadBits = { Controller.Up, Controller.Down, Controller.Left, Controller.Right, Controller.Start, Controller.Select, Controller.B, Controller.A };
     const string Bk2PadMnemonics = "UDLRSsBA";
 
-    public static Movie FromBk2(string path, List<string>? warnings = null) => FromBk2(File.ReadAllBytes(path), warnings);
+    /// <summary>Reads a .bk2 file; see <see cref="FromBk2(byte[], List{string}?, IConsoleCore?)"/>.</summary>
+    public static Movie FromBk2(string path, List<string>? warnings = null, IConsoleCore? core = null) => FromBk2(File.ReadAllBytes(path), warnings, core);
 
-    public static Movie FromBk2(byte[] zipData, List<string>? warnings = null)
+    /// <summary>Reads a BizHawk movie. A NES movie needs no <paramref name="core"/>; one of another system (<see cref="Bk2Platform"/>)
+    /// is read into the frames of <paramref name="core"/>'s layout, which must be that system (else <see cref="InvalidDataException"/>).
+    /// <paramref name="warnings"/> gets what the movie has that BeamRacer does not carry.</summary>
+    public static Movie FromBk2(byte[] zipData, List<string>? warnings = null, IConsoleCore? core = null)
     {
         using var zip = new ZipArchive(new MemoryStream(zipData), ZipArchiveMode.Read);
         string? Text(string name)
@@ -26,6 +31,16 @@ public sealed partial class Movie
         }
         var input = Text("Input Log.txt") ?? throw new InvalidDataException("Not a BizHawk movie (no \"Input Log.txt\" in the zip)");
         var header = Text("Header.txt") ?? "";
+        var fields = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var raw in header.Split('\n'))
+        {
+            var line = raw.Trim();
+            int sp = line.IndexOf(' ');
+            if (sp > 0) fields.TryAdd(line[..sp].ToLowerInvariant(), line[(sp + 1)..].Trim());
+        }
+        string platform = fields.TryGetValue("platform", out var pf) ? pf : "NES";
+        if (!platform.Equals("NES", StringComparison.OrdinalIgnoreCase)) return FromBk2Other(platform, fields, input, Text("Comments.txt"), warnings, core);
+        if (core != null && core is not Nes) throw new InvalidDataException("This BizHawk movie is for the NES, not the " + core.SystemName());
         var m = new Movie();
         var ignored = new HashSet<string>();
         bool pal = false;
@@ -37,7 +52,6 @@ public sealed partial class Movie
             string key = line[..sp].ToLowerInvariant(), val = line[(sp + 1)..].Trim();
             switch (key)
             {
-                case "platform": if (!val.Equals("NES", StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("This BizHawk movie is for " + val + ", not the NES"); break;
                 case "rerecordcount": if (uint.TryParse(val, out var rr)) m.Rerecords = rr; break;
                 case "author": m.Author = val; break;
                 case "pal": pal = val == "1" || val.Equals("true", StringComparison.OrdinalIgnoreCase); break;

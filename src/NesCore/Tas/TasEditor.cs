@@ -1,4 +1,5 @@
 using System.Text;
+using NesCore.Systems;
 
 namespace NesCore.Tas;
 
@@ -9,6 +10,9 @@ namespace NesCore.Tas;
 /// <see cref="Frame"/> is the playback cursor = frames emulated since the movie start (the next frame to run).
 /// Editing frame e drops the greenzone after e; if the emulation is already past e it is re-synchronised by a seek back to the
 /// cursor (from the nearest greenzone state, emulation only: no audio, no pictures in between).
+/// Works for every system: the frames are the core's own <see cref="InputFrame"/> bytes (kept as <see cref="PortInput"/>, which
+/// carries all 32), the columns come from the core's layout (<see cref="Layout"/>), the greenzone holds the core's raw states.
+/// The NES keeps its own paths (its input devices, turbo, the Lua bus hooks).
 /// Not thread-safe: call every member under the host's emulation lock.
 /// </summary>
 public sealed class TasEditor
@@ -37,10 +41,23 @@ public sealed class TasEditor
     bool _started;
     int _pendingFlags;
 
-    public TasEditor(Movie movie) { Movie = movie; }
+    TasLayout? _layout;
+
+    /// <summary>An editor of <paramref name="movie"/>. A movie of another system than the NES gets its columns when it is started on
+    /// its game (<see cref="Start"/>), or from <paramref name="layout"/>.</summary>
+    public TasEditor(Movie movie, TasLayout? layout = null)
+    {
+        ArgumentNullException.ThrowIfNull(movie);
+        Movie = movie;
+        _layout = layout ?? (movie.System == ConsoleSystem.Nes ? TasLayout.ForNes(TasLayout.PadsOf(movie)) : null);
+    }
+
+    /// <summary>The piano roll's columns, the clipboard rows and the cell access for the movie's system.</summary>
+    public TasLayout Layout => _layout ?? throw new InvalidOperationException("The TAS editor has not been started on the game yet");
 
     public int Length => Movie.Frames.Count;
-    public int Pads => Movie.InputConfig.FourScore || Movie.InputConfig.Expansion == ExpansionDevice.Famicom4Player ? 4 : 2;
+    /// <summary>Controllers shown (and recordable).</summary>
+    public int Pads => Layout.Groups.Count;
     public bool Seeking => _seekTarget >= 0;
     public int SeekTarget => _seekTarget;
     public bool IsLag(int frame) => frame < ValidEnd && Movie.IsLag(frame);
@@ -48,49 +65,79 @@ public sealed class TasEditor
     /// <summary>The next frame would not run (end of the log, not recording, pause at end): the host pauses.</summary>
     public bool WillStop => !Seeking && Frame >= Movie.Frames.Count && !Recording && PauseAtEnd && _pendingFlags == 0;
 
+    /// <summary>An empty project for the game loaded in <paramref name="core"/> (from power on): its CRC, system and BIOS, the NES's
+    /// region, revisions and input devices, the other cores' enhancements as a recording would keep them.</summary>
+    public static Movie NewMovie(IConsoleCore core)
+    {
+        ArgumentNullException.ThrowIfNull(core);
+        if (!core.IsLoaded) throw new InvalidOperationException("Load a ROM first");
+        if (core is Nes nes)
+            return new Movie { RomCrc = nes.Cart!.Crc, Region = nes.Region, CpuRevision = nes.CpuRevision, PpuRevision = nes.PpuRevision, InputConfig = nes.InputConfig };
+        var m = new Movie { RomCrc = core.ContentCrc, System = core.System, Bios = (core as IBiosCore)?.BiosId };
+        if (core is IEnhancedCore ec) m.Enhancements = Enhancements.Applied(ec);
+        return m;
+    }
+
     // ------------------------------------------------------------------ lifecycle
     /// <summary>Starts the movie on the console (power on or embedded state) and captures greenzone frame 0. Seeks to <paramref name="frame"/>
     /// right away when it is above 0 (call <see cref="SeekStep"/> or <see cref="SeekTo"/>).</summary>
-    public void Start(Nes nes, int frame = 0)
+    public void Start(IConsoleCore core, int frame = 0)
     {
-        if (!nes.IsLoaded) throw new InvalidOperationException("No ROM loaded");
-        if (Movie.RomCrc != 0 && Movie.RomCrc != nes.Cart!.Crc)
-            throw new InvalidDataException($"This movie was recorded with a different ROM (movie CRC {Movie.RomCrc:X8}, loaded ROM {nes.Cart.Crc:X8})");
-        if (!_started) _savedCfg = nes.InputConfig;
-        nes.InputConfig = Movie.InputConfig;
-        try
+        ArgumentNullException.ThrowIfNull(core);
+        if (!core.IsLoaded) throw new InvalidOperationException("No ROM loaded");
+        if (Movie.System != core.System)
+            throw new InvalidDataException($"This movie was recorded on the {Platforms.NameOf(Movie.System, Movie.PlatformId)}, not the {core.SystemName()}");
+        if (Movie.RomCrc != 0 && Movie.RomCrc != core.ContentCrc)
+            throw new InvalidDataException($"This movie was recorded with a different ROM (movie CRC {Movie.RomCrc:X8}, loaded ROM {core.ContentCrc:X8})");
+        if (core is Nes nes)
         {
-            if (Movie.StartState != null) nes.LoadState(Movie.StartState);
-            else { MovieSession.UseMovieBios(nes, Movie); if (Movie.Region != nes.Region) nes.Region = Movie.Region; nes.PowerOn(); Array.Clear(nes.Ppu.FrameBuffer); }
+            if (!_started) _savedCfg = nes.InputConfig;
+            nes.InputConfig = Movie.InputConfig;
+            try
+            {
+                if (Movie.StartState != null) nes.LoadState(Movie.StartState);
+                else { MovieSession.UseMovieBios(nes, Movie); if (Movie.Region != nes.Region) nes.Region = Movie.Region; nes.PowerOn(); Array.Clear(nes.Ppu.FrameBuffer); }
+            }
+            catch { nes.InputConfig = _savedCfg; throw; }
         }
-        catch { nes.InputConfig = _savedCfg; throw; }
-        if (Movie.RomCrc == 0) Movie.RomCrc = nes.Cart!.Crc;
+        else
+        {
+            if (Movie.StartState != null) core.LoadState(Movie.StartState);
+            else { MovieSession.UseMovieBios(core, Movie); core.PowerOn(); Array.Clear(core.FrameBuffer); }
+            // the movie's enhancements, as a playback runs them (the user's colour choice stays); the host's gate puts its own back after
+            if (core is IEnhancedCore ec) ec.Enhancements = Movie.Enhancements.Shared with { ColourCorrection = ec.Enhancements.ColourCorrection };
+        }
+        if (Movie.RomCrc == 0) Movie.RomCrc = core.ContentCrc;
+        _layout = TasLayout.For(core, Movie);
         _started = true;
         Greenzone.Clear();
-        Greenzone.Capture(0, nes);
+        Greenzone.Capture(0, core);
         Frame = 0; ValidEnd = 0; _stale = false; _seekTarget = -1;
         if (frame > 0) RequestSeek(frame);
     }
 
     /// <summary>Gives the console its own input devices back.</summary>
-    public void Stop(Nes nes)
+    public void Stop(IConsoleCore core)
     {
-        if (_started) nes.InputConfig = _savedCfg;
+        if (_started && core is Nes nes) nes.InputConfig = _savedCfg;
         _started = false;
         _seekTarget = -1;
     }
 
     // ------------------------------------------------------------------ running
     /// <summary>A reset / power cycle requested while the editor runs: goes into the input of the next frame.</summary>
-    public void QueueReset(bool power) => _pendingFlags |= power ? PortInput.FlagPower : PortInput.FlagReset;
+    public void QueueReset(bool power) => _pendingFlags |= _layout is { IsNes: false } l ? (power ? l.Input.PowerFlag : l.Input.ResetFlag)
+        : power ? PortInput.FlagPower : PortInput.FlagReset;
 
     /// <summary>
     /// Input for the next frame (<see cref="Frame"/>). While recording, the live input of the recorded pads replaces the logged one
     /// (held turbo buttons are baked into plain presses). Returns false when the frame must not run: end of the input log with
     /// <see cref="PauseAtEnd"/> (not recording) or a seek is pending.
     /// </summary>
-    public bool NextInput(Nes nes, in PortInput live, out PortInput input)
+    public bool NextInput(IConsoleCore core, in PortInput live, out PortInput input)
     {
+        ArgumentNullException.ThrowIfNull(core);
+        var layout = Layout;
         input = default;
         if (Seeking) return false;
         int f = Frame;
@@ -100,30 +147,52 @@ public sealed class TasEditor
         if (Recording || atEnd)
         {
             var l = live;
-            l.BakeTurbo(nes.Ppu.FrameCount);
+            if (core is Nes nes) l.BakeTurbo(nes.Ppu.FrameCount); // the other cores' hosts bake turbo before (ForCore)
             var rec = atEnd ? l : p;
-            if (!atEnd)
-            {
-                for (int i = 0; i < 4; i++) if ((RecordPads >> i & 1) != 0) rec[i] = l[i];
-                // the other devices (Zapper, paddle, mic...) follow the live input while recording
-                rec.ZapperX = l.ZapperX; rec.ZapperY = l.ZapperY; rec.Paddle = l.Paddle; rec.PowerPad = l.PowerPad;
-                rec.Flags = (byte)((p.Flags & (PortInput.FlagReset | PortInput.FlagPower)) | (l.Flags & ~(PortInput.FlagReset | PortInput.FlagPower)));
-            }
+            if (!atEnd) rec = MergeRecorded(layout, p, l);
             p = rec;
         }
-        if (_pendingFlags != 0) { p.Flags |= (byte)_pendingFlags; _pendingFlags = 0; }
+        if (_pendingFlags != 0)
+        {
+            if (layout.IsNes) p.Flags |= (byte)_pendingFlags;
+            else { var fr = p.ToFrame(); fr[layout.Input.FlagsOffset] |= (byte)_pendingFlags; p = PortInput.FromFrame(fr); }
+            _pendingFlags = 0;
+        }
         if (atEnd || !p.Equals(Movie.Frames[f])) RecordFrame(f, p, atEnd);
         input = p;
         return true;
     }
 
-    /// <summary>After the frame ran: advance the cursor, store the lag flag and the greenzone state.</summary>
-    public void AfterFrame(Nes nes)
+    /// <summary>Recording over a logged frame: the recorded pads' buttons from the live input, the other pads from the log; the
+    /// inputs that are not pads (light gun, paddle, mat, tilt, keys, media changes) follow the live input; the log's reset / power stay.</summary>
+    PortInput MergeRecorded(TasLayout layout, in PortInput logged, in PortInput live)
     {
+        if (layout.IsNes)
+        {
+            var rec = logged;
+            for (int i = 0; i < 4; i++) if ((RecordPads >> i & 1) != 0) rec[i] = live[i];
+            rec.ZapperX = live.ZapperX; rec.ZapperY = live.ZapperY; rec.Paddle = live.Paddle; rec.PowerPad = live.PowerPad;
+            rec.Flags = (byte)((logged.Flags & (PortInput.FlagReset | PortInput.FlagPower)) | (live.Flags & ~(PortInput.FlagReset | PortInput.FlagPower)));
+            return rec;
+        }
+        var input = layout.Input;
+        var lg = logged.ToFrame();
+        var r = live.ToFrame();
+        for (int i = 0; i < input.Ports.Count; i++)
+            if ((RecordPads >> i & 1) == 0) input.SetButtons(ref r, i, input.GetButtons(lg, i));
+        byte cmd = layout.CommandFlags;
+        r[input.FlagsOffset] = (byte)((lg[input.FlagsOffset] & cmd) | (r[input.FlagsOffset] & ~cmd));
+        return PortInput.FromFrame(r);
+    }
+
+    /// <summary>After the frame ran: advance the cursor, store the lag flag and the greenzone state.</summary>
+    public void AfterFrame(IConsoleCore core)
+    {
+        ArgumentNullException.ThrowIfNull(core);
         Frame++;
-        Movie.SetLag(Frame - 1, nes.LagFrame);
+        Movie.SetLag(Frame - 1, core.LagFrame);
         if (Frame - 1 == ValidEnd) ValidEnd = Frame;
-        Greenzone.Capture(Frame, nes);
+        Greenzone.Capture(Frame, core);
         if (Greenzone.MemoryUsed > Greenzone.MemoryBudget) Greenzone.Prune(Frame);
     }
 
@@ -142,47 +211,53 @@ public sealed class TasEditor
     /// Emulates towards the seek target for at most <paramref name="budgetMs"/> (emulation only: audio dropped, Lua bus hooks
     /// detached). Returns true when the target is reached (the frame buffer then holds frame target-1's picture) or no seek is pending.
     /// </summary>
-    public bool SeekStep(Nes nes, double budgetMs = 20)
+    public bool SeekStep(IConsoleCore core, double budgetMs = 20)
     {
+        ArgumentNullException.ThrowIfNull(core);
         int target = _seekTarget;
         if (target < 0) return true;
         if (_stale || target < Frame)
         {
             // restart from the greenzone: the state before the target's last frame, so that frame renders the picture
             int from = Greenzone.NearestAtOrBefore(Math.Max(0, target - 1));
-            if (from < 0) { Greenzone.Clear(); Start(nes); from = 0; _seekTarget = target; }
-            else Greenzone.Load(from, nes);
+            if (from < 0) { Greenzone.Clear(); Start(core); from = 0; _seekTarget = target; }
+            else Greenzone.Load(from, core);
             Frame = from; _stale = false;
-            if (target == 0) Array.Clear(nes.Ppu.FrameBuffer);
+            if (target == 0) Array.Clear(core.FrameBuffer);
         }
         long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
         long limit = (long)(budgetMs * System.Diagnostics.Stopwatch.Frequency / 1000);
-        var hooks = nes.Hooks;
-        nes.Hooks = null;
-        nes.Apu.DiscardOutput = true;
+        var nes = core as Nes;
+        var hooks = nes?.Hooks;
+        if (nes != null) { nes.Hooks = null; nes.Apu.DiscardOutput = true; }
+        else core.BeginSpeculation(); // emulation only: no sound, no script hooks
         try
         {
             while (Frame < target)
             {
                 var p = Frame < Movie.Frames.Count ? Movie.Frames[Frame] : default;
-                nes.ApplyInput(p);
-                if (!nes.RunFrame()) { _seekTarget = -1; _stale = true; return true; } // stopped by the debugger
-                AfterFrame(nes);
+                if (nes != null) nes.ApplyInput(p); else core.ApplyInput(p.ToFrame());
+                if (!core.RunFrame()) { _seekTarget = -1; _stale = true; return true; } // stopped by the debugger
+                AfterFrame(core);
                 if (System.Diagnostics.Stopwatch.GetTimestamp() - t0 > limit) break;
             }
         }
-        finally { nes.Apu.DiscardOutput = false; nes.Hooks = hooks; }
-        nes.Apu.ClearAudioBuffer();
+        finally
+        {
+            if (nes != null) { nes.Apu.DiscardOutput = false; nes.Hooks = hooks; }
+            else core.EndSpeculation();
+        }
+        core.ClearAudio();
         if (Frame < target) return false;
         _seekTarget = -1;
         return true;
     }
 
     /// <summary>Synchronous seek (tests, branch loads).</summary>
-    public void SeekTo(Nes nes, int frame)
+    public void SeekTo(IConsoleCore core, int frame)
     {
         RequestSeek(frame);
-        while (!SeekStep(nes, 1000)) { }
+        while (!SeekStep(core, 1000)) { }
     }
 
     // ------------------------------------------------------------------ editing
@@ -318,31 +393,39 @@ public sealed class TasEditor
 
     void EnsureLength(int n) { while (Movie.Frames.Count < n) Movie.Frames.Add(default); }
 
-    /// <summary>Sets (or clears) buttons of one pad on one frame (the log grows to reach it).</summary>
-    public void SetButtons(int frame, int pad, byte mask, bool on)
+    /// <summary>Sets (or clears) buttons <paramref name="mask"/> (the port's bits in the core's layout; NES: <see cref="Controller"/>
+    /// bits) of one port on one frame (the log grows to reach it).</summary>
+    public void SetButtons(int frame, int pad, uint mask, bool on)
     {
-        if (frame < 0 || pad < 0 || pad > 3) return;
+        var layout = Layout;
+        if (frame < 0 || pad < 0 || pad >= (layout.IsNes ? 4 : layout.Input.Ports.Count)) return;
         Mutate("Edit input", () =>
         {
             EnsureLength(frame + 1);
-            var p = Movie.Frames[frame];
-            p[pad] = on ? (byte)(p[pad] | mask) : (byte)(p[pad] & ~mask);
-            Movie.Frames[frame] = p;
+            Movie.Frames[frame] = layout.With(Movie.Frames[frame], pad, mask, on);
         });
     }
 
-    public bool GetButton(int frame, int pad, byte mask) => frame < Movie.Frames.Count && (Movie.Frames[frame][pad] & mask) != 0;
+    /// <summary>Whether any of <paramref name="mask"/> of a port is pressed on a frame.</summary>
+    public bool GetButton(int frame, int pad, uint mask) => frame >= 0 && frame < Movie.Frames.Count && (Layout.Buttons(Movie.Frames[frame], pad) & mask) != 0;
 
-    /// <summary>Sets a console command flag (<see cref="PortInput.FlagReset"/> / <see cref="PortInput.FlagPower"/>) on a frame.</summary>
-    public void SetFlag(int frame, byte flag, bool on)
+    /// <summary>Sets the soft reset (or, with <paramref name="power"/>, the power cycle) request on a frame.</summary>
+    public void SetCommand(int frame, bool power, bool on)
     {
         if (frame < 0) return;
+        var layout = Layout;
         Mutate(on ? "Set reset" : "Clear reset", () =>
         {
             EnsureLength(frame + 1);
-            var p = Movie.Frames[frame]; p.Set(flag, on); Movie.Frames[frame] = p;
+            Movie.Frames[frame] = layout.WithCommand(Movie.Frames[frame], power, on);
         });
     }
+
+    /// <summary>The frame requests a soft reset.</summary>
+    public bool HasReset(int frame) => frame >= 0 && frame < Movie.Frames.Count && Layout.HasReset(Movie.Frames[frame]);
+
+    /// <summary>NES: sets a console command flag (<see cref="PortInput.FlagReset"/> / <see cref="PortInput.FlagPower"/>) on a frame.</summary>
+    public void SetFlag(int frame, byte flag, bool on) => SetCommand(frame, flag == PortInput.FlagPower, on);
 
     public void SetFrame(int frame, in PortInput p)
     {
@@ -413,18 +496,27 @@ public sealed class TasEditor
     }
 
     // ------------------------------------------------------------------ clipboard (fm2-style text)
-    /// <summary>Frames [at, at+count) as fm2 input rows ("|0|RLDUTSBA|RLDUTSBA||"), one per line.</summary>
+    /// <summary>Frames [at, at+count) as clipboard rows, one per line (<see cref="TasLayout.Row"/>: fm2 rows "|0|RLDUTSBA|RLDUTSBA||" on
+    /// the NES, .bk2 Input Log rows on the systems BizHawk's names are known for).</summary>
     public string Copy(int at, int count)
     {
         var sb = new StringBuilder();
+        var layout = Layout;
         int end = Math.Min(Movie.Frames.Count, at + count);
-        for (int f = Math.Max(0, at); f < end; f++) sb.Append(Movie.Fm2Row(Movie.Frames[f], Pads)).Append("|\n");
+        for (int f = Math.Max(0, at); f < end; f++) sb.Append(layout.Row(Movie.Frames[f])).Append('\n');
         return sb.ToString();
     }
 
-    /// <summary>Parses fm2 rows ("|0|RLDUTSBA|...") or bk2 rows ("|..|UDLRSsBA|...") from text; other lines are skipped.</summary>
-    public static List<PortInput> ParseRows(string text)
+    /// <summary>Parses clipboard rows of the editor's system (<see cref="TasLayout.ParseRows"/>); other lines are skipped.</summary>
+    public List<PortInput> ParseRowsFor(string text) => Layout.ParseRows(text);
+
+    /// <summary>NES: parses fm2 rows ("|0|RLDUTSBA|...") or bk2 rows ("|..|UDLRSsBA|...") from text; other lines are skipped.</summary>
+    public static List<PortInput> ParseRows(string text) => ParseNesRows(text);
+
+    /// <summary>NES rows: fm2 ("|0|RLDUTSBA|...") or bk2 ("|..|UDLRSsBA|...").</summary>
+    public static List<PortInput> ParseNesRows(string text)
     {
+        ArgumentNullException.ThrowIfNull(text);
         var list = new List<PortInput>();
         foreach (var raw in text.Split('\n'))
         {
@@ -441,7 +533,7 @@ public sealed class TasEditor
     /// <summary>Pastes rows at <paramref name="at"/>: overwriting (the log grows if needed) or inserted. Returns the number of frames pasted.</summary>
     public int Paste(int at, string text, bool insert)
     {
-        var rows = ParseRows(text);
+        var rows = ParseRowsFor(text);
         if (rows.Count == 0) return 0;
         at = Math.Max(0, at);
         Mutate((insert ? "Paste insert " : "Paste ") + rows.Count + " frame" + (rows.Count > 1 ? "s" : ""), () =>
@@ -469,13 +561,14 @@ public sealed class TasEditor
 
     // ------------------------------------------------------------------ branches
     /// <summary>Saves the input log + markers and the current emulation state (at the cursor) as a named branch.</summary>
-    public MovieBranch SaveBranch(Nes nes, string name)
+    public MovieBranch SaveBranch(IConsoleCore core, string name)
     {
-        if (Seeking || _stale) SeekTo(nes, Seeking ? _seekTarget : Frame);
-        var input = new Movie { RomCrc = Movie.RomCrc, Region = Movie.Region, CpuRevision = Movie.CpuRevision, PpuRevision = Movie.PpuRevision, InputConfig = Movie.InputConfig };
+        ArgumentNullException.ThrowIfNull(core);
+        if (Seeking || _stale) SeekTo(core, Seeking ? _seekTarget : Frame);
+        var input = new Movie { RomCrc = Movie.RomCrc, System = Movie.System, Bios = Movie.Bios, Region = Movie.Region, CpuRevision = Movie.CpuRevision, PpuRevision = Movie.PpuRevision, InputConfig = Movie.InputConfig };
         input.Frames.AddRange(Movie.Frames);
         foreach (var (k, v) in Movie.Markers) input.Markers[k] = v;
-        var b = new MovieBranch { Name = name, Frame = Frame, Input = input, State = nes.SaveState(), Time = DateTimeOffset.UtcNow };
+        var b = new MovieBranch { Name = name, Frame = Frame, Input = input, State = core.SaveState(), Time = DateTimeOffset.UtcNow };
         Movie.Branches.Add(b);
         Dirty = true;
         Changed?.Invoke();
@@ -484,8 +577,10 @@ public sealed class TasEditor
 
     /// <summary>Replaces the input log and markers with the branch's (one undo step) and puts the emulation at the branch's frame
     /// with its state (or by seeking when it has none / the state does not load).</summary>
-    public void LoadBranch(Nes nes, MovieBranch b)
+    public void LoadBranch(IConsoleCore core, MovieBranch b)
     {
+        ArgumentNullException.ThrowIfNull(core);
+        ArgumentNullException.ThrowIfNull(b);
         _seekTarget = -1;
         Mutate("Load branch " + b.Name, () =>
         {
@@ -498,15 +593,15 @@ public sealed class TasEditor
         {
             try
             {
-                nes.LoadState(b.State);
+                core.LoadState(b.State);
                 Frame = f; _stale = false;
-                Greenzone.Capture(f, nes);
+                Greenzone.Capture(f, core);
                 return;
             }
             catch (InvalidDataException) { }
         }
         _stale = true;
-        SeekTo(nes, f);
+        SeekTo(core, f);
     }
 
     public void DeleteBranch(MovieBranch b) { if (Movie.Branches.Remove(b)) { Dirty = true; Changed?.Invoke(); } }
