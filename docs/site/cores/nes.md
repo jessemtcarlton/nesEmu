@@ -205,9 +205,9 @@ bad headers and pick the MMC3 chip for test ROMs. The region also comes from the
 | NROM and discrete latches | 0, 2 (UxROM), 3 (CNROM), 7 (AxROM), 11, 13, 34, 66, 71, 77, 79, 87, 96, 113, 140, 144, 146, 180, 184, 232, 240; discrete boards 70, 72, 78, 86, 89, 92, 93, 94, 97, 152, 185 (`Discrete.cs`) |
 | Nintendo MMC | 1 and 155 (MMC1), 105 (NES-EVENT), 4 (MMC3; sub 1 = MMC6, sub 3 = MC-ACC), 5 (MMC5 incl. vertical split and audio), 9/10 (MMC2/MMC4), 28 (Action 53) |
 | MMC3 boards, clones and multicarts | 37, 45, 47, 118 (TxSROM), 119 (TQROM), 189, 191, 192, 194 (CHR-RAM variants), 205, 250 |
-| Konami VRC | 21, 22, 23, 25 (VRC2/4), 24, 26 (VRC6), 73 (VRC3), 75, 151 (VRC1), 85 (VRC7) |
+| Konami VRC | 21, 22, 23, 25 (VRC2/4), 24, 26 (VRC6), 73 (VRC3), 75, 151 (VRC1), 85 (VRC7), 547 (QTa adapter with the VRC5: QTRAM background banking, the kanji ROM and its JIS translation, `Mapper547.cs`) |
 | Namco | 19 (163), 76, 88, 95, 154, 206 (108 family), 210 (175/340) |
-| Bandai | 16, 153, 157 (Datach), 159 (FCG / LZ93D50, EEPROM) |
+| Bandai | 16, 153, 157 (Datach), 159 (FCG / LZ93D50, EEPROM), 188 (Karaoke Studio, with or without a song cartridge; the microphone unit at `$6000`) |
 | Sunsoft | 67 (Sunsoft-3), 68 (Sunsoft-4 with option ROM), 69 (FME-7 / 5B); the discrete Sunsoft boards 89 and 93 are in the first row |
 | Taito | 33, 48 (TC0190/0690), 80, 82, 207 (X1-005 / X1-017) |
 | Irem, Jaleco, Tengen and others | 18 (Jaleco SS88006), 32 (Irem G-101), 65 (Irem H3001), 64 and 158 (Tengen RAMBO-1), 91, 133, 148, 193, 243, 246 |
@@ -228,7 +228,8 @@ use the old MMC3A/NEC behaviour (README; `Submappers.cs`).
 
 **Input devices** (`InputDevices.cs`, `Zapper.cs`, `Controller.cs`, `Nes.Input.cs`): standard pads (4021 shift register),
 NES Four Score and Famicom 4-player adapter, Zapper (light sensed from pixels the beam drew in the last 20 lines), Arkanoid
-paddle (NES and Famicom), Power Pad / Family Trainer (sides A/B), and the Famicom microphone bit (`$4016` bit 2). NES 2.0
+paddle (NES and Famicom), Power Pad / Family Trainer (sides A/B), the Bandai Hyper Shot (the Zapper in port 2 plus its
+built-in controller on `$4016` D1, fed from player 1; NES 2.0 device 0x0A), and the Famicom microphone bit (`$4016` bit 2). NES 2.0
 byte 15 suggests a configuration.
 
 **Famicom 3D System** (`Nes.Glasses.cs`, `Systems/ShutterGlasses.cs`): the shutter glasses follow `$4016` bit 1 (0: the next
@@ -286,9 +287,9 @@ not in the repository). The results below are the ones stated in the repository:
 | `accuracycoin testroms/accuracycoin/AccuracyCoin.nes --quiet` | AccuracyCoin (`tools/NesTest/AccuracyCoinTest.cs`) | `AccuracyCoin: 147/147 passed` (BASELINE.md; scoreboard.md) |
 | `scoreboard` | All suites, with MesenCE 2.2.1 and TASVideos columns | 386 pass, 0 fail, 0 known fail, 130 manual (scoreboard.md) |
 | `nestest` | CPU log compare | All 8991 lines incl. cycle counts (README) |
-| `mappertest` | Mapper unit checks | `1312 checks passed, 0 failed` (BASELINE.md) |
+| `mappertest` | Mapper unit checks | `1454 checks passed, 0 failed` (BASELINE.md) |
 | `revisiontest` | Every chip revision's distinguishing behaviour | `262 passed, 0 failed` (BASELINE.md) |
-| `statetest`, `statecompat` | State round trip; old states load | PASS; `21 passed, 0 failed` (BASELINE.md) |
+| `statetest`, `statecompat` | State round trip; old states load | PASS; `104 passed, 0 failed` (BASELINE.md) |
 | `debugtest` | Debugger vs nestest log | `45 checks passed, 0 failed` (BASELINE.md) |
 | `fdstest`, `fdsbiostest` | FDS adapter / built-in BIOS vs original (original only with `NES_FDS_BIOS`) | `fdstest`: `ALL PASS` (BASELINE.md) |
 | `nsftest` | NSF/NSFe/NSF2 player | `all passed` (BASELINE.md) |
@@ -312,7 +313,6 @@ Re-runs are not recorded in the repository (unverified for the current build).
   `$E000` reset bit are ignored (`Audio/Vrc7Audio.cs`, README).
 - **Some expansion-audio details are unverified.** Sunsoft 5B noise and envelope rates come from the YM2149 datasheet and
   are not checked against hardware. The MMC5 PCM IRQ is basic. The N163 multiplexing whine is not reproduced (README).
-- **FDS sound register gate missing.** `$4023` bit 1 does not gate `$4040-$4092` writes yet (`Mappers/Fds.cs`, `_soundRegEnabled` comment).
 - **Datach.** The barcode reader and Battle Rush's second EEPROM are not emulated (`Mappers/Misc.cs`, `Mapper016`).
 - **NSF VT02.** The VT02 expansion flag is parsed (`NsfChips.Vt02`) but no VT02 sound is created (`Nsf/NsfMapper.cs`).
 - **Some mapper numbers are not implemented,** for example 101, 129, 169, 245 and 249. A few known dumps with those headers

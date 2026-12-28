@@ -940,6 +940,10 @@ public sealed partial class Ppu
     }
 
     bool RenderingActive => _rend1 && (Scanline < 240 || Scanline == _preLine);
+
+    /// <summary>True while rendering fetches background tiles (not the sprite fetches of dots 257-320): for boards that bank the
+    /// background apart from sprites (the VRC5's QTRAM).</summary>
+    public bool BackgroundFetchPhase => RenderingActive && (Dot < 257 || Dot > 320);
     /// <summary>The sprite logic owns OAM ($2004 reads the OAM buffer, writes only bump OAMADDR): rendering, or the 2C07's vblank OAM refresh.</summary>
     bool OamBusy => _rend1 && (Scanline < 240 || Scanline == _preLine || _oamRefresh && Scanline >= _refreshLine);
 

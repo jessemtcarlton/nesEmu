@@ -10,14 +10,14 @@ one run at a time. The clean-room implementation is done when every line below i
 |---|---|
 | `NesTest testsuite` | `total 375 pass, 0 fail, 0 known` / `testsuite: OK` (39 s) |
 | `NesTest accuracycoin testroms\accuracycoin\AccuracyCoin.nes --quiet` | `AccuracyCoin: 147/147 passed` |
-| `NesTest mappertest` | `mappertest: 1312 checks passed, 0 failed` |
+| `NesTest mappertest` | `mappertest: 1454 checks passed, 0 failed` |
 | `NesTest revisiontest` | `revisiontest: 262 passed, 0 failed` |
 | `NesTest statetest testroms\other\nestest.nes` | `PASS testroms\other\nestest.nes (state 8473 bytes, 4 lag frames)` / `1 passed, 0 failed` |
 | `NesTest debugtest testroms\other\nestest.nes testroms\other\nestest.log` | `debugtest: 45 checks passed, 0 failed`; `400 stops; plain hash C7DA4834, debugger hash C7DA4834` |
 | `NesTest runaheadtest` | `runaheadtest: 18 passed, 0 failed` |
 | `NesTest baseline check <worktree>\tools\NesTest\baselines\testroms.json --jobs 8` | `290 same, 0 changed, 0 missing` |
 | `NesTest baseline check <worktree>\tools\NesTest\baselines\library.json --jobs 8` | `300 same, 0 changed, 0 missing` |
-| `NesTest statecompat` | `statecompat: 21 passed, 0 failed` |
+| `NesTest statecompat` | `statecompat: 104 passed, 0 failed` |
 | `NesTest netplaytest` | `netplaytest: all passed` |
 | `NesTest rollbacktest` | `rollbacktest: all passed` (its INFO timing lines are machine-dependent) |
 | `NesTest nsftest` | `nsftest: all passed` |

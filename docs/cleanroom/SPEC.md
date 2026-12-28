@@ -568,6 +568,42 @@ Stubs: `void WriteIrqReg(ushort reg, byte value)`, `public override void CpuCycl
 
 ---
 
+## 7a. Bandai Karaoke Studio (`src/NesCore/Mappers/Mapper188.cs`, mapper 188)
+
+Source: NESdev wiki "INES Mapper 188". One register at $8000-$FFFF (`.LXR BBBB`): B = the 16 KB bank at $8000-$BFFF, R = 1
+the console unit's own 128 KB ROM, 0 the song cartridge; X = CIRAM A10 from PPU A10 (0, vertical) or A11 (1, horizontal);
+$C000-$FFFF is the unit's last bank; 8 KB CHR RAM. 256 KB dumps are the unit's ROM followed by a song cartridge; with a
+128 KB dump the cartridge slot reads open bus (the wiki prefers open bus to the "last bank" fallback, so the game's own
+check sees no cartridge). $6000-$7FFF reads the microphone unit: D0 = A, D1 = B (0 = pressed), D2 = the microphone's 1-bit
+level, D3-D7 open bus. In BeamRacer the unit's A / B are player 2's A / B and the microphone is the Famicom microphone key
+(the polarity of D2 is not given by the wiki: 1 while the key is held, unverified). Tests: mappertest ("188 Karaoke Studio ...").
+
+## 7b. Konami QTa adapter, VRC5 (`src/NesCore/Mappers/Mapper547.cs`, NES 2.0 mapper 547)
+
+Source: NESdev wiki "NES 2.0 Mapper 547". PRG ROM = the adapter's 128 KB then the cartridge's 512 KB; CHR ROM = the 128 KB
+kanji ROM (1 bpp); 8 KB CHR RAM; PRG RAM = the cartridge's 8 KB (battery) then the adapter's 8 KB. Registers $D000-$DD00
+(mask $FF00): 4 KB RAM banks at $6000 / $7000 (D0 = A12, D4 = 1 the adapter's RAM); 8 KB ROM banks at $8000 / $A000 / $C000
+(D0-D5, D6 = 1 the cartridge's ROM), $E000 the cartridge's last bank; $D500 D0 = CHR RAM A12 for PPU $0000-$0FFF; a 16-bit
+M2 IRQ counter (latch $D600 / $D700, $D800 ack with E = A, $D900 ack with A / E and a reload when E); $DA00 D0 = nametable
+writes to the QTRAM, D1 = mirroring; the kanji translation: $DB00 glyph quarter (D0-D1) and attribute (D2), $DC00 the JIS
+column, $DD00 the JIS row, read back at $DC00 (tile number for CIRAM) and $DD00 (QTRAM byte: tile >> 8, D6 set, D7 = the
+attribute). Each background nametable fetch also reads the QTRAM byte at the same offset; the two pattern fetches after it
+read CHR RAM bank D0 (D6 = 0, PPU A12 ignored) or the kanji ROM, banks D0-D5 (D6 = 1), the second plane being $00 or (D7) $FF.
+The PPU-view address maps to the ROM as `((a & 7) << 1) | ((a & 0x10) >> 4) | ((a & 0x3FFE0) >> 1)`. Sprites and $2007 use the
+normal banks (`Ppu.BackgroundFetchPhase`: rendering, outside dots 257-320).
+
+The translation packs row and column into a 96 x 96 grid of 32-column thirds and 16-row sixths counted from **$20**, then maps
+its 256-glyph pages through the wiki's 36-entry table. The wiki's code comment says "minus the $21 offset"; the games show
+$20 (errata.md, "NES: VRC5 kanji translation counts from $20"). Tests: mappertest ("547 QTa ..."), the four games' screens
+(compat sweep).
+
+## 7c. FDS sound enable (`$4023` bit 1, `src/NesCore/Mappers/Fds.cs`, `Audio/FdsAudio.cs`)
+
+Source: NESdev wiki "FDS audio" and "Family Computer Disk System". Bit 1 = 0 resets the wavetable unit: the volume envelope's
+gain is zeroed, the wave accumulator and the mod counter are held at 0 and the output halts; the registers stay mapped, so
+writes are taken (a gain or counter written meanwhile is zeroed again on the next cycle). Both BIOSes write $00 then $83 at
+reset. Tests: fdstest ("$4023 bit 1 = 0 ...").
+
 ## 8. Cross-cutting test commands
 
 All run from `C:\repos\nes` with at most 8 threads at below-normal priority (NesTest sets this itself; set

@@ -1,6 +1,6 @@
 {
   "set": "nes",
-  "name": "NES / Famicom",
+  "name": "NES / Famicom (No-Intro, headered)",
   "date": "2026-12-28",
   "tool": "NesTest compat, 60 s per game, scripted input",
   "source": "NesTest compat --json",
@@ -21326,9 +21326,39 @@
     },
     {
       "title": "Idemitsu - Space College - Kikenbutsu no Yasashii Butsuri to Kagaku (Japan)",
-      "status": "unsupported",
-      "check": "unsupported",
-      "reason": "Mapper 547 not supported"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 99.4,
+            "shown": 99.4,
+            "drawn": 3534136,
+            "big": 888,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.4,
+            "shown": 100,
+            "drawn": 145800,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 99.4,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 888,
+        "bare": 901,
+        "frontFrames": 810,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Idol Hakkenden (Japan)",
@@ -24323,21 +24353,111 @@
     },
     {
       "title": "Karaoke Studio (Japan)",
-      "status": "unsupported",
-      "check": "unsupported",
-      "reason": "Mapper 188 not supported"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 99.6,
+            "shown": 100,
+            "drawn": 15135141,
+            "big": 897,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.6,
+            "shown": 100,
+            "drawn": 42625,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 99.6,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 897,
+        "bare": 901,
+        "frontFrames": 148,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Karaoke Studio Senyou Cassette - Top Hit 20 Vol. 1 (Japan)",
-      "status": "unsupported",
-      "check": "unsupported",
-      "reason": "Mapper 188 not supported"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 99.6,
+            "shown": 100,
+            "drawn": 15300141,
+            "big": 897,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.6,
+            "shown": 100,
+            "drawn": 42625,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 99.6,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 897,
+        "bare": 901,
+        "frontFrames": 148,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Karaoke Studio Senyou Cassette - Top Hit 20 Vol. 2 (Japan)",
-      "status": "unsupported",
-      "check": "unsupported",
-      "reason": "Mapper 188 not supported"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 99.6,
+            "shown": 100,
+            "drawn": 15411141,
+            "big": 897,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.6,
+            "shown": 100,
+            "drawn": 42625,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 99.6,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 897,
+        "bare": 901,
+        "frontFrames": 148,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Karate Champ (USA) (Rev 1)",
@@ -32659,21 +32779,111 @@
     },
     {
       "title": "NHK Gakuen - Space School - Sansu 5 Nen (Jou) (Japan)",
-      "status": "unsupported",
-      "check": "unsupported",
-      "reason": "Mapper 547 not supported"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 99.3,
+            "shown": 99.4,
+            "drawn": 3545602,
+            "big": 889,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.3,
+            "shown": 100,
+            "drawn": 146160,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 99.3,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 889,
+        "bare": 901,
+        "frontFrames": 812,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "NHK Gakuen - Space School - Sansu 6 Nen (Ge) (Japan)",
-      "status": "unsupported",
-      "check": "unsupported",
-      "reason": "Mapper 547 not supported"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 99.4,
+            "shown": 99.4,
+            "drawn": 3541094,
+            "big": 888,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.4,
+            "shown": 100,
+            "drawn": 146160,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 99.4,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 888,
+        "bare": 901,
+        "frontFrames": 812,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "NHK Gakuen - Space School - Sansu 6 Nen (Jou) (Japan)",
-      "status": "unsupported",
-      "check": "unsupported",
-      "reason": "Mapper 547 not supported"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 901,
+        "layers": {
+          "BG": {
+            "on": 99.3,
+            "shown": 99.4,
+            "drawn": 3545602,
+            "big": 889,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99.3,
+            "shown": 100,
+            "drawn": 146160,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind BG)": {
+            "on": 99.3,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 889,
+        "bare": 901,
+        "frontFrames": 812,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Nichibutsu Mahjong III - Mahjong G Men (Japan)",

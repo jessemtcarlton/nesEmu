@@ -386,6 +386,21 @@ static class FdsTest
             Check("volume envelope falls to 0 ($4090 = 0x40)", m.CpuRead(0x4090) == 0x40, $"got {m.CpuRead(0x4090):X2}");
             Check("wave RAM write-protected unless $4089 bit7", WaveProtected(m));
         }
+        {   // $4023 bit 1 = 0 holds the wavetable unit in reset (NESdev wiki "FDS audio": "0: reset audio")
+            var nes = MakeFdsNes(IdleBios(), new[] { MakeSide(0) });
+            Setup(nes, 1024);
+            var m = nes.Mapper;
+            float Peak(int cycles) { float p = 0; for (int i = 0; i < cycles; i++) { m.CpuCycle(); p = Math.Max(p, Math.Abs(m.ExpansionAudio)); } return p; }
+            Check("$4023 = $83: the wave sounds", Peak(20000) > 0.05f);
+            m.CpuWrite(0x4023, 0x01);
+            Peak(20000);
+            Check("$4023 bit 1 = 0: silent, volume gain 0 ($4090 = 0x40)", Peak(1000) < 1e-4f && m.CpuRead(0x4090) == 0x40, $"gain {m.CpuRead(0x4090):X2}");
+            m.CpuWrite(0x4080, 0x80 | 32); m.CpuCycle();
+            Check("  a gain written while held is zeroed again", m.CpuRead(0x4090) == 0x40);
+            Check("  wave RAM stays mapped", (m.CpuRead(0x4045) & 0x3F) != 0);
+            m.CpuWrite(0x4023, 0x83); m.CpuWrite(0x4080, 0x80 | 32);
+            Check("$4023 = $83 again: the wave sounds", Peak(20000) > 0.05f);
+        }
     }
 
     static bool WaveProtected(Mapper m)
