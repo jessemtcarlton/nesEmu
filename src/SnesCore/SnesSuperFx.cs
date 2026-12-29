@@ -77,6 +77,9 @@ public sealed partial class SnesSuperFx
     /// <summary>The status register (SFR).</summary>
     public ushort Sfr => _sfr;
 
+    /// <summary>The program bank (PBR).</summary>
+    public byte ProgramBank => _pbr;
+
     /// <summary>The cartridge's ROM (read-only; banks 00-5Fh, LoROM mapping below 40h, HiROM above). Null or empty reads as open bus.</summary>
     public void Attach(byte[]? rom, byte[]? ram)
     {
@@ -144,9 +147,13 @@ public sealed partial class SnesSuperFx
     /// <summary>Diagnostics: called before every opcode byte is fetched when set (PBR, R15).</summary>
     [NesCore.NonState] public Action<int, int>? StepHook;
 
+    /// <summary>The Lua hook (NesCore.Scripting): opcodes at PBR:R15 and the data loads and stores in RAM (70:0000-71:FFFF).</summary>
+    [NesCore.NonState] internal NesCore.Scripting.ScriptCpuHook? Script;
+
     void Step()
     {
         StepHook?.Invoke(_pbr, _r[15]);
+        Script?.Exec((long)_pbr << 16 | _r[15]);
         int op = NextByte();
         if (op >= 0x05 && op <= 0x0F)
         {
@@ -254,6 +261,9 @@ public sealed partial class SnesSuperFx
 
     void InvalidateCache() => Array.Clear(_cacheValid);
 
+    /// <summary>A byte of the chip's address space (ROM in banks 00-5F, RAM in 70-71) without side effects.</summary>
+    public byte PeekCode(long address) => CodeMemory((byte)(address >> 16), (ushort)address);
+
     byte CodeMemory(byte bank, ushort addr)
     {
         if (bank < 0x60) return RomByte(bank, addr);
@@ -293,13 +303,16 @@ public sealed partial class SnesSuperFx
         ushort e = (ushort)(a & ~1);
         byte b0 = RamByte(bank, e), b1 = RamByte(bank, (ushort)(e + 1));
         _lastRamAddr = (uint)(bank << 16 | a);
-        return (a & 1) == 0 ? (ushort)(b0 | b1 << 8) : (ushort)(b1 | b0 << 8);
+        ushort v = (a & 1) == 0 ? (ushort)(b0 | b1 << 8) : (ushort)(b1 | b0 << 8);
+        if (Script is { Access: true } s) v = (ushort)s.Read(0x700000 | bank << 16 | a, v, 2);
+        return v;
     }
 
     void StoreWord(int bank, ushort a, ushort value)
     {
         ushort e = (ushort)(a & ~1);
         _lastRamAddr = (uint)(bank << 16 | a);
+        if (Script is { Access: true } s) s.Write(0x700000 | bank << 16 | a, value, 2);
         if ((a & 1) == 0)
         {
             RamWrite(bank, e, (byte)value);
@@ -315,12 +328,14 @@ public sealed partial class SnesSuperFx
     byte LoadByte(int bank, ushort a)
     {
         _lastRamAddr = (uint)(bank << 16 | a);
-        return RamByte(bank, a);
+        byte v = RamByte(bank, a);
+        return Script is { Access: true } s ? (byte)s.Read(0x700000 | bank << 16 | a, v) : v;
     }
 
     void StoreByte(int bank, ushort a, byte value)
     {
         _lastRamAddr = (uint)(bank << 16 | a);
+        if (Script is { Access: true } s) s.Write(0x700000 | bank << 16 | a, value);
         RamWrite(bank, a, value);
     }
 

@@ -85,10 +85,30 @@ public sealed partial class LuaHost
         // load / loadstring from strings (no file access)
         g["loadstring"] = DynValue.NewCallback((c, a) =>
         {
-            try { return _script!.LoadString(Str(a, 0, "loadstring"), null, a[1].IsNil() ? "loadstring" : Str(a, 1, "loadstring")); }
+            try { return _script!.LoadString(Lua53.Translate(Str(a, 0, "loadstring")), null, a[1].IsNil() ? "loadstring" : Str(a, 1, "loadstring")); }
             catch (SyntaxErrorException ex) { return DynValue.NewTuple(DynValue.Nil, DynValue.NewString(ex.DecoratedMessage ?? ex.Message)); }
         });
-        if (g.Get("load").IsNil() || g.Get("load").Type != DataType.ClrFunction) g["load"] = g["loadstring"];
+        // load(chunk, [name], [mode], [env]): a string or a function that returns the pieces; Lua 5.3 operators translated
+        g["load"] = DynValue.NewCallback((c, a) =>
+        {
+            string code;
+            if (a[0].Type == DataType.String) code = a[0].String;
+            else if (a[0].Type is DataType.Function or DataType.ClrFunction)
+            {
+                var sb = new System.Text.StringBuilder();
+                for (int i = 0; i < 1 << 20; i++)
+                {
+                    var piece = c.GetScript().Call(a[0]);
+                    if (piece.Type != DataType.String || piece.String.Length == 0) break;
+                    sb.Append(piece.String);
+                }
+                code = sb.ToString();
+            }
+            else throw BadArg(0, "load", "string", a[0]);
+            string name = a[1].Type == DataType.String ? a[1].String : "load";
+            try { return _script!.LoadString(Lua53.Translate(code), a[3].Type == DataType.Table ? a[3].Table : null, name); }
+            catch (SyntaxErrorException ex) { return DynValue.NewTuple(DynValue.Nil, DynValue.NewString(ex.DecoratedMessage ?? ex.Message)); }
+        });
         // require / dofile: only modules next to the script (frontend decides; e.g. FCEUX's x_functions.lua)
         var loaded = NewTable();
         var package = g.Get("package").Type == DataType.Table ? g.Get("package").Table : NewTable();
@@ -100,7 +120,7 @@ public sealed partial class LuaHost
             var have = loaded.Get(name);
             if (!have.IsNil()) return have;
             string code = _env.ReadModule(name) ?? throw new ScriptRuntimeException($"module '{name}' not found (only .lua files in the script's folder can be required)");
-            var r = _script!.DoString(code, null, name);
+            var r = _script!.DoString(Lua53.Translate(code), null, name);
             var val = r.IsNil() || r.IsVoid() ? DynValue.True : r;
             loaded[name] = val;
             return val;
@@ -109,7 +129,7 @@ public sealed partial class LuaHost
         {
             string name = Str(a, 0, "dofile");
             string code = _env.ReadModule(name) ?? throw new ScriptRuntimeException($"cannot open '{name}' (only files in the script's folder)");
-            return _script!.DoString(code, null, name);
+            return _script!.DoString(Lua53.Translate(code), null, name);
         });
 
         // ---------------------------------------------------------------- emu (FCEUX / BizHawk extras)
@@ -595,13 +615,17 @@ public sealed partial class LuaHost
         return NewEvent(name, () => { int i = list.FindIndex(x => ReferenceEquals(x, wrapper)); if (i >= 0) list.RemoveAt(i); });
     }
 
-    /// <summary>event.onmemorywrite/read/execute(fn, [address], [name], [domain]); a nil address = every address.</summary>
+    /// <summary>event.onmemorywrite/read/execute(fn, [address], [name], [scope]); a nil address = every address. The scope is
+    /// BizHawk's: the bus (processor) to watch; here a cpuType name ("spc", "z80"), or on the NES a memory domain.</summary>
     string AddBusEvent(CallbackArguments a, string fnName, int bit)
     {
         RequireBusHooks("event." + fnName);
         var fn = Callable(a, 0, fnName);
-        int lo = 0, hi = 0xFFFF;
-        if (!a[1].IsNil()) { lo = hi = Int(a, 1, fnName) & 0xFFFF; }
+        int cpu = 0;
+        if (a[3].Type == DataType.String && !OnNes) cpu = CpuArg(a[3], "event." + fnName);
+        long max = CpuMaxAddress(cpu);
+        long lo = 0, hi = max;
+        if (!a[1].IsNil()) { lo = hi = Math.Clamp((long)Math.Floor(Num(a, 1, fnName)), 0, max); }
         string? name = OptName(a, 2);
         if (a[3].Type == DataType.String && OnNes)
         {
@@ -609,7 +633,7 @@ public sealed partial class LuaHost
             if (d?.Name == "WRAM") { lo += 0x6000; hi = Math.Min(hi + 0x6000, 0x7FFF); }
             else if (d != null && d.Name != "System Bus" && d.Name != "RAM") throw new ScriptRuntimeException($"{fnName}: only the System Bus / RAM / WRAM domains can be hooked");
         }
-        var h = new Hook { Lo = (ushort)lo, Hi = (ushort)hi, Fn = fn, Style = HookStyle.Biz };
+        var h = new Hook { Lo = lo, Hi = hi, Cpu = cpu, Fn = fn, Style = HookStyle.Biz };
         if (bit == 0) { _ex = _ex.Append(h).ToArray(); RebuildExec(); }
         else if (bit == 1) { _rd = _rd.Append(h).ToArray(); RebuildRw(1); }
         else { _wr = _wr.Append(h).ToArray(); RebuildRw(2); }
@@ -620,7 +644,8 @@ public sealed partial class LuaHost
     {
         RequireBusHooks("event.onmemoryexecuteany");
         var fn = Callable(a, 0, "onmemoryexecuteany");
-        var h = new Hook { Lo = 0, Hi = 0xFFFF, Fn = fn };
+        int cpu = a[2].Type == DataType.String && !OnNes ? CpuArg(a[2], "event.onmemoryexecuteany") : 0;
+        var h = new Hook { Lo = 0, Hi = CpuMaxAddress(cpu), Cpu = cpu, Fn = fn };
         _ex = _ex.Append(h).ToArray(); RebuildExec();
         return NewEvent(OptName(a, 1), () => RemoveHook(h));
     }

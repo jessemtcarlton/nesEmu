@@ -118,7 +118,7 @@ public sealed partial class Z80
                 Fetch();
                 PC--;
             }
-            else { Debug?.Exec(PC); Execute(Fetch()); }
+            else { Debug?.Exec(PC); Script?.Exec(PC); Execute(Fetch()); }
             Q = _flagsWritten ? _f : (byte)0;
         }
         return (int)(Cycles - start);
@@ -184,12 +184,14 @@ public sealed partial class Z80
         Cycles += 3;
         byte v = _bus.Read(a);
         if (Debug is { WatchesAccess: true } d) d.Access(a, v, false);
+        if (Script is { Access: true } s) v = (byte)s.Read(a, v);
         return v;
     }
     void Wr(ushort a, byte v)
     {
         Cycles += 3;
         if (Debug is { WatchesAccess: true } d) d.Access(a, v, true);
+        if (Script is { Access: true } s) s.Write(a, v);
         _bus.Write(a, v);
     }
     byte Imm() { Cycles += 3; return _bus.Read(PC++); }

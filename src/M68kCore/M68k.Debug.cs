@@ -7,6 +7,8 @@ public sealed partial class M68k
 {
     /// <summary>The debugger's hook (NesCore.Inspect.Cpu); null when no debugger is open.</summary>
     [NonState] public CpuDebugHook? Debug;
+    /// <summary>The Lua hook (NesCore.Scripting); null when no script hooks this processor.</summary>
+    [NonState] public NesCore.Scripting.ScriptCpuHook? Script;
 }
 
 /// <summary>A 68000 as the debugger sees it, for every core that has one.</summary>

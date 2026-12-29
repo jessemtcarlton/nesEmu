@@ -11,6 +11,8 @@ using NesCore.Systems;
 /// savestate.saveslot / loadslot use DIR/slotN.state. Prints every console line with the frame number. With --view the
 /// pictures are a W x H window: the picture fitted in it as the apps fit it (gui.reserve included), the bars beside it black,
 /// and what scripts draw in the bars (gui.margin) saved too; the view is reported to scripts every frame like a front end does.
+/// Scripts may open files (io.open). Without --frames the run is 600 frames, or, when every script's main body has ended and
+/// they run on callbacks (Mesen scripts, which end with emu.stop), up to 216000 frames (an hour of play) until they stop.
 /// </summary>
 static class LuaRun
 {
@@ -29,6 +31,7 @@ static class LuaRun
             return null;
         }
         public string? ScriptDir;
+        public override bool AllowFileAccess => true;
         public override string? ReadModule(string name) => ReadModuleFrom(ScriptDir, name);
     }
 
@@ -36,12 +39,13 @@ static class LuaRun
     {
         if (a.Length < 3) { Console.WriteLine("usage: luarun <rom> <script.lua>... [--frames N] [--out DIR] [--scale K] [--state FILE] [--view WxH]"); return 2; }
         int frames = 600, scale = 2, viewW = 0, viewH = 0;
+        bool framesGiven = false;
         string outDir = Path.Combine(Path.GetTempPath(), "luarun");
         string? state = null;
         var scripts = new List<string>();
         for (int i = 2; i < a.Length; i++)
         {
-            if (a[i] == "--frames") frames = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
+            if (a[i] == "--frames") { frames = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture); framesGiven = true; }
             else if (a[i] == "--out") outDir = a[++i];
             else if (a[i] == "--scale") scale = Math.Clamp(int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture), 1, 8);
             else if (a[i] == "--state") state = a[++i];
@@ -82,6 +86,11 @@ static class LuaRun
             if (!host.Start(File.ReadAllText(path), name)) { Console.WriteLine("script failed to start: " + name); return 1; }
         }
         ScriptMargins.ResetView();
+        if (!framesGiven && hosts.All(h => h.MainFinished))
+        {
+            frames = 216000; // Mesen scripts run on callbacks until emu.stop
+            Console.WriteLine($"the scripts run on callbacks: up to {frames} frames, until they stop");
+        }
         for (; frame < frames && !quit; frame++)
         {
             if (viewW > 0) ScriptMargins.Report(OverlayView.From(Options(core), viewW, viewH)); // as a front end does when it draws

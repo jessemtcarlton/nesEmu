@@ -6,8 +6,9 @@ namespace NesCore.Scripting;
 // Lua on every system. The running console comes from LuaEnvironment.Core (the NES when the host gives none). On another system:
 // memory.* and the BizHawk domains are the core's memory spaces (IConsoleCore.Memory), joypad.* uses the system's own button names
 // (input.layout()), savestates are the core's own, gui.* draws in the core's picture pixels, and the NES-only functions (ppu.*,
-// oam.*, the 6502 registers, the Mesen API's NES parts) raise "only on the NES". Bus hooks (registerwrite / read / exec) need a
-// core that offers them (IScriptHookCore); elsewhere they raise "not on this system". A script stops when the system changes.
+// the NES's PPU and APU tables) raise "only on the NES"; the registers, the lag counter, rom.*, the video state and the Mesen API
+// have each system's own (LuaHost.SystemApi.cs). Bus hooks (registerwrite / read / exec) go to the core's processors
+// (IScriptCore, LuaHost.Hooks.cs); a core without them raises "not on this system". A script stops when the system changes.
 public sealed partial class LuaHost
 {
     ConsoleSystem _system = ConsoleSystem.Nes;
@@ -59,7 +60,7 @@ public sealed partial class LuaHost
         _ownFrames = 0;
         ClearCorePads();
         UpdatePictureScale();
-        if (!OnNes) RestrictToSystem(g);
+        if (!OnNes) { RestrictToSystem(g); RegisterSystemApi(g); } // LuaHost.SystemApi.cs: the system's registers, rom, video, Mesen
     }
 
     void ClearCorePads()
@@ -162,7 +163,7 @@ public sealed partial class LuaHost
         var emu = g.Get("emu").Table;
         foreach (var k in emu.Keys.ToArray())
         {
-            if (k.Type != DataType.String) continue;
+            if (k.Type != DataType.String || emu.Get(k).Type != DataType.ClrFunction) continue; // enum tables (eventType, ...) stay
             string n = k.String;
             // Mesen's names are camelCase with a capital inside; FCEUX / BizHawk names are lower case
             bool mesen = n.Any(char.IsUpper) || n is "read" or "write" or "reset" or "step" or "execute" or "resume" or "stop" or "rewind" or "log";
@@ -180,37 +181,26 @@ public sealed partial class LuaHost
         });
     }
 
-    /// <summary>Hooks on the bus (registerwrite / read / exec, event.onmemory*, Mesen memory callbacks) need the core's support.</summary>
+    /// <summary>Hooks on the bus (registerwrite / read / exec, event.onmemory*, Mesen memory callbacks) need the core's processors
+    /// (IScriptCore, LuaHost.Hooks.cs).</summary>
     void RequireBusHooks(string fn)
     {
-        if (OnNes || Core is IScriptHookCore) return;
+        if (OnNes || CoreCpus.Count > 0) return;
         throw new ScriptRuntimeException($"{fn}: memory and execution hooks are not on {ConsoleSystems.Name(Core.System)} (read memory each frame instead)");
     }
 
-    /// <summary>The core other than the NES that this host's hooks are attached to, or null.</summary>
-    IScriptHookCore? _hookCore;
-
-    /// <summary>Where bus hooks go: the NES's hook slot or the core's (IScriptHookCore).</summary>
+    /// <summary>Where bus hooks go: the NES's hook slot, or (another system) the processors' own hooks.</summary>
     void AttachHooks(bool any)
     {
-        var want = any && !OnNes ? Core as IScriptHookCore : null;
-        if (_hookCore != null && !ReferenceEquals(_hookCore, want))
+        if (!OnNes)
         {
-            if (ReferenceEquals(_hookCore.ScriptHooks, this)) { _hookCore.ScriptHooks = null; _hookCore.ScriptHooksChanged(); }
-            _hookCore = null;
-        }
-        if (want != null)
-        {
-            _hookCore = want;
-            want.ScriptHooks = this; want.ScriptHooksChanged();
+            if (ReferenceEquals(_nes.Hooks, this)) _nes.Hooks = null;
+            if ((_rd.Length == 0 && _wr.Length == 0 && _ex.Length == 0) || !Running) DetachCoreHooks();
             return;
         }
-        if (any && OnNes) { if (!ReferenceEquals(_nes.Hooks, this)) _nes.Hooks = this; _nes.HooksChanged(); }
+        if (any) { if (!ReferenceEquals(_nes.Hooks, this)) _nes.Hooks = this; _nes.HooksChanged(); }
         else if (ReferenceEquals(_nes.Hooks, this)) _nes.Hooks = null;
     }
-
-    /// <summary>Peek / poke of an address on the bus the hooks watch (Mesen write callbacks returning a value).</summary>
-    byte HookPeek(int addr) => OnNes ? Rd(addr) : (Core.FindMemory(MemoryKind.Bus)?.Peek(addr & 0xFFFF) ?? 0);
 
     // ------------------------------------------------------------------ memory domains of another system
 

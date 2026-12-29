@@ -173,6 +173,7 @@ public sealed partial class M68k
         }
         if (Stopped) { Cycles += 4; return 4; }
         Debug?.Exec(PC & 0xFFFFFF);
+        Script?.Exec(PC & 0xFFFFFF);
         bool trace = (SR & FlagT) != 0;
         _noTrace = false;
         _fp = PC + 4;
@@ -203,6 +204,7 @@ public sealed partial class M68k
         Cycles += 4;
         byte v = _bus.Read8(a & 0xFFFFFF);
         if (Debug is { WatchesAccess: true } d) d.Access(a & 0xFFFFFF, v, false, 1);
+        if (Script is { Access: true } s) v = (byte)s.Read(a & 0xFFFFFF, v, 1);
         return v;
     }
 
@@ -212,6 +214,7 @@ public sealed partial class M68k
         Cycles += 4;
         ushort v = _bus.Read16(a & 0xFFFFFF);
         if (Debug is { WatchesAccess: true } d) d.Access(a & 0xFFFFFF, v, false, 2);
+        if (Script is { Access: true } s) v = (ushort)s.Read(a & 0xFFFFFF, v, 2);
         return v;
     }
 
@@ -223,12 +226,14 @@ public sealed partial class M68k
         Cycles += 4;
         uint v = hi << 16 | _bus.Read16((a + 2) & 0xFFFFFF);
         if (Debug is { WatchesAccess: true } d) d.Access(a & 0xFFFFFF, (int)v, false, 4);
+        if (Script is { Access: true } s) v = (uint)s.Read(a & 0xFFFFFF, (int)v, 4);
         return v;
     }
 
     void WriteB(uint a, uint v)
     {
         if (Debug is { WatchesAccess: true } d) d.Access(a & 0xFFFFFF, (int)v, true, 1);
+        if (Script is { Access: true } s) s.Write(a & 0xFFFFFF, (int)v, 1);
         Cycles += 4;
         _bus.Write8(a & 0xFFFFFF, (byte)v);
     }
@@ -236,6 +241,7 @@ public sealed partial class M68k
     void WriteW(uint a, uint v)
     {
         if (Debug is { WatchesAccess: true } d) d.Access(a & 0xFFFFFF, (int)v, true, 2);
+        if (Script is { Access: true } s) s.Write(a & 0xFFFFFF, (int)v, 2);
         if ((a & 1) != 0) Odd(a, false, false);
         Cycles += 4;
         _bus.Write16(a & 0xFFFFFF, (ushort)v);
@@ -245,6 +251,7 @@ public sealed partial class M68k
     void WriteL(uint a, uint v)
     {
         if (Debug is { WatchesAccess: true } d) d.Access(a & 0xFFFFFF, (int)v, true, 4);
+        if (Script is { Access: true } s) s.Write(a & 0xFFFFFF, (int)v, 4);
         if ((a & 1) != 0) Odd(a, false, false);
         Cycles += 4;
         _bus.Write16(a & 0xFFFFFF, (ushort)(v >> 16));
@@ -256,6 +263,7 @@ public sealed partial class M68k
     void WriteLDown(uint a, uint v)
     {
         if (Debug is { WatchesAccess: true } d) d.Access(a & 0xFFFFFF, (int)v, true, 4);
+        if (Script is { Access: true } s) s.Write(a & 0xFFFFFF, (int)v, 4);
         if ((a & 1) != 0) Odd(a + 2, false, false);
         Cycles += 4;
         _bus.Write16((a + 2) & 0xFFFFFF, (ushort)v);
