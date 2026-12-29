@@ -62,7 +62,7 @@ public static partial class SettingsPages
             new("osd-input", "Input display", "on-screen display osd tas", "Shown over the game, for movies and speedruns.", false),
             new("osd-rerecords", "Rerecord count", "on-screen display osd tas", "Shown over the game, for movies and speedruns.", false),
             new("osd-movie", "Movie mode", "on-screen display osd tas", "Shown over the game, for movies and speedruns.", false),
-            new("idmode", "Input display", "", "Shown when View > On-screen display > Input display is on.", false),
+            new("idmode", "Input display look", "", "Shown when View > On-screen display > Input display is on.", false),
             new("idcorner", "Input display corner", "", "Shown when View > On-screen display > Input display is on.", false),
             new("idsize", "Input display size", "", "Shown when View > On-screen display > Input display is on.", false),
             new("idopacity", "Input display opacity", "", "Shown when View > On-screen display > Input display is on.", false),

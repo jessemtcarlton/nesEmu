@@ -26,8 +26,9 @@ public partial class MainActivity
         });
         Bind("sync-now", () =>
         {
-            var now = PanelButton(RL, SyncNow, () => AndroidSync.Tree(this) != null && !_syncBusy);
-            OnRefresh(() => now.Text = _syncBusy ? "Syncing…" : RL);
+            string label = RL; // RL is the row being built: read it now, not when the panel refreshes
+            var now = PanelButton(label, SyncNow, () => AndroidSync.Tree(this) != null && !_syncBusy);
+            OnRefresh(() => now.Text = _syncBusy ? "Syncing…" : label);
             Row(now);
         });
         Bind("sync-stop", () => Row(PanelButton(RL, () => { AndroidSync.SetTree(this, null, null); _syncStatus = ""; }, () => AndroidSync.Tree(this) != null)));

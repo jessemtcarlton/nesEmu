@@ -101,7 +101,7 @@ Gives NES games extra processing time so they slow down less than on a real NES.
 
 - Desktop: **Emulation > Speed > Overclock CPU (reduce slowdown)**: Off (real NES), Adaptive (only while the game slows down), Fixed:
   +25% CPU time, Fixed: +50% CPU time, Fixed: +100% CPU time.
-- Android: ☰ > **Settings…** > **Enhancements** (or **NES**) > **Overclock CPU (NES, reduce slowdown)**: Off, Adaptive, +25%,
+- Android: ☰ > **Settings…** > **Enhancements** (or **NES**) > **Overclock CPU (reduce slowdown)**: Off, Adaptive, +25%,
   +50%, +100%.
 
 How it works: once per frame, after the picture is drawn, the CPU runs alone for a while; the picture, the music and the

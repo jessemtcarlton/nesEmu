@@ -186,32 +186,14 @@ a bug report; **View commit** opens the commit on GitHub. The app's version code
 
 ## The Settings screen
 
-☰ > **Settings…** opens it over the game (the game pauses while it is open if **Pause while menu is open** is on). It has the
-same pages, in the same order, as the desktop apps' Settings window, with the rows the Android app offers: they come from the
-shared model (`src/BeamRacer.Host/SettingsModel.Rows.cs`), written into `src/NesAndroid/SettingsPages.cs` by `NesTest
-settingspages --write`. Every system's page is there whatever runs; the running system's page comes first and its title says
-"(running)", and a system's page that is not running says "Takes effect when a game of this system runs."
+☰ > **Settings…** opens it over the game (the game pauses while it is open if **Pause while menu is open** is on). It has
+the pages of the desktop's Settings window, in the same order, with the rows the Android app offers: every system's page
+whatever runs, the running system's first and marked "(running)", a search, **Reset this page**, **Cancel** and **Done**.
+How it works, and where its pages differ from the desktop's, is in [The Settings window: On Android](settings-window.md#on-android);
+its **Help** button opens the shown page there. A row that opens a file picker or another screen (a BIOS, the controller
+setup, the library) comes back to the screen, which shows what changed ("(set)").
 
-- **Search settings** (at the top): the rows whose name, other words, description or page hold every word typed, case and accents ignored
-  ("pokemon" finds Pokémon), under the title of their page. The rows found work there as on their page. Back clears the
-  search first.
-- **The page list**: on a screen at least 600 dp wide (a tablet, a phone held sideways, a TV) a column on the left; narrower, a
-  strip of page names over the page. On a TV, or with a controller, it is the first column the focus is in: the D-pad moves
-  through the pages and into the rows, A presses.
-- **Help** (beside the title) opens this section.
-- A row that is off now is greyed and says why under it: "Off in hardcore mode.", "Off in netplay.", "Set by the host.", "Off in
-  netplay and movies.", "Turn rewind on first.", "CRT filter only.", "Vs. System games only: ...", and so on.
-- A row that needs a new console says "Restarts the game." The change is kept at once, but the game restarts only when you
-  press **Done**, once for all the changes; **Done** then reads "Done (restarts the game)". These rows are off in netplay.
-- **Reset this page**: the page's own rows back to their defaults (greyed rows keep their value; the rows a page shows from
-  other pages are left alone). Off while searching.
-- **Cancel**: every setting back as it was when the screen opened (strict mode, hardcore mode and the Vs. System DIP switches
-  too), and nothing restarts. What a row did rather than set stays done: a login, a file imported or forgotten, a sync folder
-  chosen, saves exported or imported.
-- **Done** (or Back, or B / Start on a controller): closes the screen, restarting the game if a change needs it.
-
-A row that opens a file picker or another screen (a BIOS, the controller setup, the library) comes back to the screen, which
-shows what changed ("(set)").
+The rows, page by page, as the screen shows them:
 
 ### Video
 
@@ -237,7 +219,7 @@ System 3-D glasses games show while they drive the glasses), **Keep clear of cam
 
 **Show FPS**, **Slowdown indicator (a red mark when the emulation slows down)** (with "So far: ..."), **Frame counter**, **Lag
 counter (red on a lag frame)**, **Input display**, **Rerecord count**, **Movie mode (REC / PLAY)**, the input display's look:
-**Input display** (Text, Diagram), **Input display players** (Player 1, Players 1-2, All), **Input display corner**, **Input
+**Input display look** (Text, Diagram), **Input display players** (Player 1, Players 1-2, All), **Input display corner**, **Input
 display size**, **Input display opacity** (100%, 75%, 50%, 25%); **Pause / frame-advance bar on screen**.
 
 ### Sound
@@ -261,7 +243,7 @@ steps of 10%), **Mute**, **Pitch-corrected audio at other speeds**; also the Meg
 
 ### Enhancements
 
-The NES's **Overclock CPU (NES, reduce slowdown)** (Off, Adaptive, +25%, +50%, +100%; off in hardcore mode) and **Remove sprite
+The NES's **Overclock CPU (reduce slowdown)** (Off, Adaptive, +25%, +50%, +100%; off in hardcore mode) and **Remove sprite
 limit (NES, less flicker)**, then each family's **Remove sprite limit (...)** (Master System / Game Gear, Mega Drive, PC Engine,
 Game Boy, Super NES, Game Boy Advance, MSX), **Overclock CPU (...)** (Off, +25%, +50%, +100%; the same families and the Atari
 computers; off in hardcore mode, and for 32X and Sega CD games) and **Colour correction (...)** (Game Boy, Game Boy Advance). The

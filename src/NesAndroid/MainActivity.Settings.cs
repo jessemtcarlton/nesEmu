@@ -193,7 +193,10 @@ public partial class MainActivity
 
         // the title (SETTINGS + the beam, as the panel's PIT STOP) with the help button; the search under it
         var title = UiUtil.TitleText(this, "Settings", 22);
-        col.AddView(HelpActivity.TitleRow(this, title, NesCore.Help.HelpTopics.AndroidSettings));
+        // Help opens the shown page's heading of the Settings window's manual page (the same page as the desktop's)
+        col.AddView(HelpActivity.TitleRow(this, title, () => _settingsPageId.Length > 0 && !(_settingsSearch.Text?.Trim().Length > 0)
+            ? NesCore.Help.HelpTopics.SettingsPage(SettingsPages.All.First(p => p.Id == _settingsPageId).Title)
+            : NesCore.Help.HelpTopics.AndroidSettings));
         _settingsSearch = UiUtil.StyleInput(this, new EditText(this) { Hint = "Search settings", ImeOptions = ImeAction.Search });
         _settingsSearch.SetSingleLine(true);
         _settingsSearch.ContentDescription = "Search settings";
@@ -232,7 +235,8 @@ public partial class MainActivity
         col.AddView(split, new LinearLayout.LayoutParams(-1, 0, 1f) { TopMargin = _mp4 });
 
         // Reset this page / Cancel / Done
-        var bar = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
+        // not baseline-aligned: a label that wraps would push its button down and cut it off at the bottom
+        var bar = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal, BaselineAligned = false };
         _settingsReset = UiUtil.Btn(this, "Reset this page");
         _settingsReset.Click += (_, _) => ResetPage();
         var cancel = UiUtil.Btn(this, "Cancel");
@@ -240,9 +244,9 @@ public partial class MainActivity
         cancel.Click += (_, _) => SettingsCancel();
         _settingsDone = UiUtil.PrimaryBtn(this, "Done");
         _settingsDone.Click += (_, _) => SettingsDone();
-        bar.AddView(_settingsReset, new LinearLayout.LayoutParams(0, -2, 1f) { RightMargin = _mp4 });
-        bar.AddView(cancel, new LinearLayout.LayoutParams(0, -2, 1f) { RightMargin = _mp4 });
-        bar.AddView(_settingsDone, new LinearLayout.LayoutParams(0, -2, 1.3f));
+        bar.AddView(_settingsReset, new LinearLayout.LayoutParams(0, -1, 1.4f) { RightMargin = _mp4 });
+        bar.AddView(cancel, new LinearLayout.LayoutParams(0, -1, 1f) { RightMargin = _mp4 });
+        bar.AddView(_settingsDone, new LinearLayout.LayoutParams(0, -1, 1.2f));
         col.AddView(bar, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _mp8 });
 
         _settingsView = frame;
@@ -346,7 +350,14 @@ public partial class MainActivity
             bool on = _pageTabs[i].id == id;
             _pageTabs[i].tab.Selected = on;
             _pageTabs[i].tab.SetTextColor(on ? UiUtil.Fg : UiUtil.Dim);
-            if (on && !_settingsWide) { var t = _pageTabs[i].tab; _pageStripScroll.Post(() => _pageStripScroll.SmoothScrollTo(Math.Max(0, t.Left - _mp8 * 4), 0)); }
+            if (!on) continue;
+            var t = _pageTabs[i].tab; // keep the shown page's name in sight: the strip scrolls sideways, the column up and down
+            if (!_settingsWide) _pageStripScroll.Post(() => _pageStripScroll.SmoothScrollTo(Math.Max(0, t.Left - _mp8 * 4), 0));
+            else _pageColumnScroll.Post(() =>
+            {
+                int top = _pageColumnScroll.ScrollY, h = _pageColumnScroll.Height;
+                if (t.Top < top || t.Bottom > top + h) _pageColumnScroll.SmoothScrollTo(0, Math.Max(0, t.Top - h / 3));
+            });
         }
     }
 

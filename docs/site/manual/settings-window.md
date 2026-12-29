@@ -4,8 +4,8 @@
 
 The cross-platform desktop app (preview) keeps its settings in one window, **Settings**, drawn from the settings model the
 three apps share (`src/BeamRacer.Host/SettingsModel.cs`; the window is `src/BeamRacer.Avalonia/SettingsWindow.cs`). The
-Windows and Android apps keep their menus and dialogs for now ([Settings](settings.md)); they get the same window in the
-next steps of the menu plan.
+Android app has the same pages as its **Settings** screen ([On Android](#on-android)). The Windows app keeps its menus and
+dialogs for now ([Settings](settings.md)); it gets the same window in the next step of the menu plan.
 
 ![The Settings window at the NES page: the page list with its search box on the left, the NES's rows on the right with "Restarts the game." beside the revisions and the region, and Reset this page, OK and Cancel at the bottom](../img/manual/settings-window.png)
 
@@ -50,6 +50,40 @@ The window has no **Window scale**, **HDR**, **Achievement notifications**, **VR
 or **Plugin platform settings** rows: those are the Windows app's. It has no **Unlock sound** row either (this app plays
 no unlock sound), and no **Display settings window** row: this window took that window's place.
 
+## On Android
+
+☰ > **Settings…** opens the Settings screen over the game (`src/NesAndroid/MainActivity.Settings.cs`): the pages below, in
+the same order and with the same names, with the rows the Android app has (from `src/NesAndroid/SettingsPages.cs`, written
+from the model by `NesTest settingspages --write`). The panel's **Vs. System DIP switches…** opens it at the NES page. It
+works as the window, with these differences:
+
+- **The page list** is a column on the left on a screen at least 600 dp wide (a tablet, a phone held sideways, a TV) and a
+  strip of page names over the page on a narrower one. On a TV or with a controller it is the first focus column: the
+  d-pad moves through the pages and into the rows, A presses. A system's page that is not running says "Takes effect when
+  a game of this system runs."
+- **Search settings** lists the rows found under their page's name, and they work there as on their page. Back clears the
+  search first.
+- **Done** takes OK's place, under the page with **Reset this page** and **Cancel**; Back, B and Start on a controller are
+  Done too. A change that restarts the game says "Restarts the game." under its row and waits for Done, which then reads
+  "Done (restarts the game)". These rows are off in netplay.
+- **Cancel** puts every setting back as it was when the screen opened (strict mode, hardcore mode and the Vs. System DIP
+  switches too). What a row did rather than set stays done: a login, a file imported or forgotten, a sync folder chosen,
+  saves exported or imported.
+- **Greyed rows** say why under them.
+- **Also here** heads the rows a page shows from other pages, under the name of their page where they come from several
+  (the Firmware page).
+- **Help** beside the title opens this page at the heading of the page shown (at this section while searching).
+
+Where the pages differ: Android has no Game & Watch, Netplay or Plugins page, and its Video output **Sync** is one switch,
+**Lock to display refresh (smooth, audio rate control)**. Its own rows are **Keep clear of camera cutout & rounded corners**
+(Video), **Pause / frame-advance bar on screen** (On-screen display), **Touch d-pad**, **Show turbo buttons** and
+**On-screen keyboard opacity** (Input), **Shake the phone to shake the game** (Pokémon Mini), **Cardboard viewer…** and
+**Red / blue 3-D pictures in Cardboard** (VR) and **Pause while the menu is open** (Interface); the NES's **Overclock CPU
+(reduce slowdown)** is on its Enhancements and NES pages. It has no Light Phaser row (Master System), no Show the library at
+start or DAT folder rows (Library and folders: **Library…** opens the library, whose folders are chosen there), and no
+debug servers (Debugging: strict hardware mode only). Every row as the screen shows it is in
+[Android menu](menus-android.md#the-settings-screen).
+
 ## The pages
 
 ### Video
@@ -68,7 +102,7 @@ where this system has no display clock yet).
 ### On-screen display
 
 Show FPS, the slowdown indicator, the frame and lag counters, the input display, the rerecord count and the movie mode, and
-the input display's look (a second "Input display" row: text or diagram; its corner, size and opacity). View > On-screen
+the input display's look (**Input display look**: text or diagram; its corner, size and opacity). View > On-screen
 display keeps the switches.
 
 ### Sound

@@ -97,13 +97,14 @@ public sealed partial class SettingsModel
         Key = key, Label = label, Kind = kind, Tip = tip, Entry = entry, Apps = SettingApps.Android, Saved = false, FixedChoices = choices,
     };
 
-    /// <summary>A row of the Display settings window (<see cref="DisplaySettingsModel.Rows"/>): the picture options or the input display's look.</summary>
-    static SettingRow FromDisplay(string key, string? entry, string? partOf, ConsoleSystem[]? systems = null, string words = "")
+    /// <summary>A row of the Display settings window (<see cref="DisplaySettingsModel.Rows"/>): the picture options or the input display's look.
+    /// <paramref name="label"/> replaces the window's label where it would repeat another row's on the same page.</summary>
+    static SettingRow FromDisplay(string key, string? entry, string? partOf, ConsoleSystem[]? systems = null, string words = "", string? label = null)
     {
         var d = DisplaySettingsModel.Find(key);
         return new SettingRow
         {
-            Key = key, Label = d.Label.Length > 0 ? d.Label : d.Text ?? key, Kind = d.Kind switch
+            Key = key, Label = label ?? (d.Label.Length > 0 ? d.Label : d.Text ?? key), Kind = d.Kind switch
             {
                 DisplaySettingsModel.Kind.Choice => SettingRowKind.Choice,
                 DisplaySettingsModel.Kind.Check => SettingRowKind.Switch,
@@ -278,7 +279,7 @@ public sealed partial class SettingsModel
             Osd("osd-input", "Input display", OsdItems.InputDisplay, null, "osd-toggles"),
             Osd("osd-rerecords", "Rerecord count", OsdItems.Rerecords, null, "osd-toggles"),
             Osd("osd-movie", "Movie mode", OsdItems.MovieMode, null, "osd-toggles"),
-            FromDisplay("idmode", "input-display-look", null),
+            FromDisplay("idmode", "input-display-look", null, label: "Input display look"), // "Input display" is the switch above it
             FromDisplay("idcorner", null, "input-display-look"),
             FromDisplay("idsize", null, "input-display-look"),
             FromDisplay("idopacity", null, "input-display-look"),

@@ -6,8 +6,8 @@ Written on 2026-12-28 after this report: "some of the menus are clunky to naviga
 since they close immediately. Who decided that display settings should be a separate page, and the others should be menus?
 Has anyone audited those decisions?"
 
-The findings below describe the apps before any change; steps 1 to 3 of the plan are done ([Step 1 done](#step-1-done),
-[Step 2 done](#step-2-done), [Step 3 done](#step-3-done)). The data behind it is
+The findings below describe the apps before any change; steps 1, 2, 3 and 5 of the plan are done ([Step 1 done](#step-1-done),
+[Step 2 done](#step-2-done), [Step 3 done](#step-3-done), [Step 5 done](#step-5-done)). The data behind it is
 [`data/ux/inventory.json`](data/ux/inventory.json): one entry per setting or action in the three apps (the Windows app
 `src/NesEmu`, the cross-platform Avalonia app `src/BeamRacer.Avalonia`, the Android app `src/NesAndroid`).
 
@@ -810,8 +810,53 @@ opens it at the running system's page; shots and the tooltip rules. Its menu pas
 system and no game, and the help pass opens every page's topic at its heading; `NesTest helptest` checks every page of
 the model has its heading.
 
+## Step 5 done
+
+Done 2026-12-29 (branch `settings-android`): the Android Settings screen.
+
+- **The panel** keeps what is used while playing (Game, RetroAchievements, Save / load state, Input, Keyboard & media,
+  Display, Layers, Cardboard & 3-D, the plugin platform's commands, Speed, Movie & netplay, Video recording, TAS tools,
+  Debugger and viewers, Help & about) and gains **Settings…** at the top. The system sections (Game Boy ... Atari, NES
+  console revision) left it for the system pages; Speed & audio became the panel's **Speed** (game speed, the netplay
+  session's speed, rewind on / off) and the Speed and rewind and Sound pages; Sync & box art went to Saves and states and
+  Library and folders; the Display screen (`DisplayActivity`, gone) is the Video and Video output pages, with the NTSC
+  palette's knobs (no longer a dialog). The Vs. System DIP switches are rows of the NES page (the panel's **Vs. System DIP
+  switches…** opens the screen there). `MenuScope.cs` scopes what is left (15 sections, 7 rows).
+- **The screen** (`MainActivity.Settings.cs`, `MainActivity.SettingsRows.cs`) draws the model's pages for Android: 30 of its 33 pages,
+  the desktop's order and names (the other three have no Android rows), from `SettingsPages.cs`, which `NesTest
+  settingspages --write` generates from `SettingsModel` (Android does not reference `BeamRacer.Host`, whose model reads the
+  desktop settings). Each key has one `Bind` in the app drawn with the panel's own `Choice`, `Toggle`, `Dropdown` and
+  `Stepper` helpers, so the screen looks like the panel. Every system's page is there; the running system's comes first,
+  marked "(running)". A page list (a column 200 dp wide on a screen at least 600 dp wide, a strip above the page on a phone
+  held upright), the page, and **Reset this page**, **Cancel**, **Done** under it; a search field over all pages (the
+  model's words, accents and case ignored). Rows that restart say "Restarts the game." and the console is rebuilt once, on
+  Done, which then reads "Done (restarts the game)". Cancel puts every preference back and reloads them (the logins, the
+  sync folder and imported files stay), strict mode, hardcore mode and the Vs. System DIP switches included. Greyed rows
+  say why under them, in the house wording. On a TV the page list is the first focus column; B, Back and Start close it
+  as Done. Help opens the shown page's heading of the Settings window's manual page (`HelpTopics.SettingsPage`), which
+  has an "On Android" section with the differences.
+- **Model changes** (`SettingsModel.Rows.cs`): `pm-shake` (Shake the phone to shake the game) added as an Android row of
+  the Pokémon Mini page; `display-dialog` and `sms-phaser` are desktop only now (Android has no Display screen and no light
+  gun); `idmode` is labelled "Input display look", as it repeated "Input display" (the switch above it) on the On-screen
+  display page (`FromDisplay` takes a label).
+- **A fix found on the way**: the Game Boy Advance's sprite-limit caption read "past the console's the sprite drawing
+  time of a line".
+- **Separators**: the panel still hides a section whose rows are all hidden; the screen has no separators, and its "Also
+  here" heading shows only when a page has rows from other pages, with the name of each row's page where they come from
+  several (the Firmware page's BIOS rows).
+
+Tests: `NesTest settingspages` (new; also run by `androidinputtest`) checks that `SettingsPages.cs` is the model's output,
+that every model row for Android is on a page and has exactly one binding, that every binding names such a row, that the
+panel's first row is **Settings…**, that no console restart bypasses the screen's deferral, and that the search finds every
+row by its label, any case and without accents. On the Android emulator (AVD, Android 15
+image), the `settings_dump` hook opened all 30 pages with no game and with an NES game (the NES page first, "(running)"),
+the search and Cancel, in portrait and landscape, with no crash; `menuaudit` on the panel's dump: 146 rows, Settings… first,
+no leaks or blank sections. Not tried: a TV or a controller (the D-pad focus order is unverified), netplay and movies (the
+greyed reasons there are read as on the panel, unverified), and Done's restart with a real change pending (the code path
+runs `RestartConsole` once; unverified on a device).
+
 ## Status
 
-Audit 2026-12-28; step 1 done the same day, step 2 on 2026-12-29, step 3 (the cross-platform app's Settings window) the
-same day (above). The user approved steps 2 to 6; steps 4 and 5 (the Windows and Android windows) build on the same
-model.
+Audit 2026-12-28; step 1 done the same day, step 2 on 2026-12-29, step 3 (the cross-platform app's Settings window) and
+step 5 (the Android Settings screen) the same day (above). The user approved steps 2 to 6; step 4 (the Windows window)
+builds on the same model. The inventory's Android column describes the app before step 5.
