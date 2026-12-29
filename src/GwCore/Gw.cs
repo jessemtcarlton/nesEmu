@@ -118,7 +118,7 @@ public sealed partial class Gw
                 nextSample += CyclesPerFrame / LcdSamples;
             }
             int n = Cpu.Step();
-            _buzzer.Add(BuzzerLevel(), n);
+            _buzzer.Add(SoundMuted ? 0 : BuzzerLevel(), n); // SoundMuted: the audio viewer's debug mute (Gw.Inspect.cs)
             cycle += n;
         }
         while (nextSample < CyclesPerFrame)

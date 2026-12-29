@@ -9,7 +9,7 @@ namespace VbCore;
 /// (5 MHz, noise 500 kHz), the levels are mixed as documented (Output Procedure), and the DC-blocking RC filter (7.2 Hz) is
 /// applied; the result is averaged down to the host's rate as interleaved stereo floats.
 /// </summary>
-public sealed class Vsu
+public sealed partial class Vsu
 {
     /// <summary>CPU cycles of one output step.</summary>
     public const int StepCycles = 480;
@@ -177,6 +177,7 @@ public sealed class Vsu
         int sumL = 0, sumR = 0;
         for (int ch = 0; ch < 6; ch++)
         {
+            _channelOut[ch] = 0;
             if (!_active[ch]) continue;
             // the frequency counter: one sample every (2048 - frequency) base clocks
             int period = 2048 - _freqCur[ch];
@@ -213,6 +214,8 @@ public sealed class Vsu
             int al = (lv * e) >> 3, ar = (rv * e) >> 3;
             if (lv != 0 && e != 0) al++;
             if (rv != 0 && e != 0) ar++;
+            _channelOut[ch] = (sample - 32) * (al + ar) / (2f * 32 * 16); // the audio viewer's scope (Vsu.Inspect.cs)
+            if ((MuteMask >> ch & 1) != 0) continue; // a debug mute: the channel runs, its output is left out
             sumL += sample * al;
             sumR += sample * ar;
         }
@@ -222,6 +225,7 @@ public sealed class Vsu
         _outL = Alpha * (_outL + l - _inL); _inL = l;
         _outR = Alpha * (_outR + r - _inR); _inR = r;
         Output((float)(_outL / 700), (float)(_outR / 700));
+        if (History is { On: true } h) RecordHistory(h, (float)((_outL + _outR) / 1400));
     }
 
     void ModulationFrame()

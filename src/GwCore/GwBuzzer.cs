@@ -14,6 +14,9 @@ sealed class GwBuzzer
     public int SampleRate = 48000;
     /// <summary>Drop all output (run-ahead, rollback, headless tests).</summary>
     public bool DiscardOutput;
+    /// <summary>The audio viewer's waveform history (the buzzer, then the output); null until a viewer asks.</summary>
+    public NesCore.Inspect.SoundHistory? History;
+    float _level;
 
     long _resample;
     double _acc;
@@ -27,6 +30,7 @@ sealed class GwBuzzer
     public void Add(float level, int cycles)
     {
         if (DiscardOutput) return;
+        _level = level;
         int rate = SampleRate <= 0 ? 48000 : SampleRate;
         for (int c = 0; c < cycles; c++)
         {
@@ -45,6 +49,7 @@ sealed class GwBuzzer
                 _lastOut = y;
                 float s = Math.Clamp((float)y * Volume, -1f, 1f);
                 Push(s);
+                if (History is { On: true } h) { h.Put(0, _level * 2 - 1); h.Put(1, s / Volume); h.Next(); }
             }
         }
     }
