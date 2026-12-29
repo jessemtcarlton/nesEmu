@@ -6,7 +6,7 @@ namespace FmTownsCore;
 /// address step (FDH.FDL, 1.0 = 0800h), a loop start address used when a sample byte FFh is reached, and a start address (the
 /// high byte). The address counter is 16.11 fixed point. One <see cref="Clock"/> makes one output sample.
 /// </summary>
-public sealed class Rf5c68
+public sealed partial class Rf5c68
 {
     public readonly byte[] Wave = new byte[0x10000];
     public readonly byte[] Env = new byte[8], Pan = new byte[8], Start = new byte[8];
@@ -66,6 +66,7 @@ public sealed class Rf5c68
     public void Clock()
     {
         int l = 0, r = 0;
+        Array.Clear(_chOut);
         if ((Control & 0x80) != 0)
         {
             for (int c = 0; c < 8; c++)
@@ -82,8 +83,12 @@ public sealed class Rf5c68
                 int mag = s & 0x7F;
                 int v = (s & 0x80) != 0 ? mag : -mag;
                 v *= Env[c];
-                l += v * (Pan[c] & 15);
-                r += v * (Pan[c] >> 4);
+                _chOut[c] = v; // the audio viewer (Rf5c68.Inspect.cs)
+                if ((MuteMask >> c & 1) == 0)
+                {
+                    l += v * (Pan[c] & 15);
+                    r += v * (Pan[c] >> 4);
+                }
                 uint next = (a + Step[c]) & 0x7FFFFFF;
                 if ((next >> 24) != (a >> 24)) RegionFlags |= (byte)(1 << (int)((next >> 24) & 7));
                 Addr[c] = next;

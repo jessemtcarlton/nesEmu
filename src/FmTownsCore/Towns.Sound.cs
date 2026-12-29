@@ -88,6 +88,7 @@ public sealed partial class Towns
                 _cdAcc -= FmRate;
                 CdAudioSample(out _cdL, out _cdR);
             }
+            if (History is { On: true } h) RecordSoundHistory(h); // the audio viewer (Towns.Inspect.cs)
             if (DiscardOutput) continue;
             float l = 0, r = 0;
             if ((SoundMute & 2) != 0) { l += Fm.Left / 65536f; r += Fm.Right / 65536f; }
