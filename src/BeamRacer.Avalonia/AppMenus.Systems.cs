@@ -42,12 +42,12 @@ static partial class AppMenus
 
     /// <summary>A submenu made again from the model each time its parent opens (its label and enabled state too: a reason after the
     /// label, the overclock's percent), shown for <paramref name="systems"/> (null = every system) while <paramref name="visible"/>.</summary>
-    static MenuNode SettingsSubmenu(Func<SettingsMenuItem> build, ConsoleSystem[]? systems, Func<bool>? visible = null)
+    static MenuNode SettingsSubmenu(Func<SettingsMenuItem> build, ConsoleSystem[]? systems, Func<bool>? visible = null, bool staysOpen = false)
     {
         var now = build();
         return new MenuNode
         {
-            Text = AccessKeys(now.Text), Systems = systems, Visible = visible, Description = now.Tip,
+            Text = AccessKeys(now.Text), Systems = systems, Visible = visible, Description = now.Tip, StaysOpen = staysOpen,
             // MenuBuilder fills the items before it reads the label and the enabled state, so both come from the same build
             Dynamic = () => { now = build(); return (now.Items ?? Array.Empty<SettingsMenuItem>()).Select(SettingsNode).ToList(); },
             Label = () => AccessKeys(now.Text),
@@ -59,7 +59,7 @@ static partial class AppMenus
     static MenuNode RunAheadMenu(AppCommands c)
     {
         var m = SystemModel(c);
-        return SettingsSubmenu(m.RunAhead, null);
+        return SettingsSubmenu(m.RunAhead, null, staysOpen: true); // try the frames one after another
     }
 
     /// <summary>Emulation's per-system settings menus, in the Windows app's order, each shown for its systems only while a game runs.</summary>
@@ -68,7 +68,7 @@ static partial class AppMenus
         var m = SystemModel(c);
         var h = c.Session.Host;
         yield return SettingsSubmenu(m.ConsoleRevision, SystemScope.Nes);
-        yield return SettingsSubmenu(m.VsDipSwitches, SystemScope.Nes);
+        yield return SettingsSubmenu(m.VsDipSwitches, SystemScope.Nes, staysOpen: true); // eight switches: set several in one go
         yield return SettingsSubmenu(m.GameBoy, SystemScope.GameBoy);
         yield return SettingsSubmenu(m.SuperNes, SystemScope.SuperNes);
         yield return SettingsSubmenu(m.GameBoyAdvance, SystemScope.GameBoyAdvance);

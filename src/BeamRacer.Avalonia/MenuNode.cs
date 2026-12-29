@@ -35,6 +35,14 @@ sealed class MenuNode
     /// <summary>A top-level menu whose <see cref="Dynamic"/> list is made again each time it opens (no parent menu does it).</summary>
     public bool FillOnOpen { get; init; }
     public List<MenuNode> Items { get; } = [];
+    /// <summary>A list you try one choice after another in (View &gt; Filter, Video signal...): a click on one of its choices, or
+    /// on a choice of a list inside it, ticks it and leaves the menu open (Avalonia's MenuItem.StaysOpenOnClick).</summary>
+    public bool StaysOpen { get; init; }
+    /// <summary>An action inside a staying-open list that closes the menu all the same (an item opening a window ends in "…").</summary>
+    public bool ClosesMenu { get; init; }
+
+    /// <summary>A choice or a switch: in a staying-open list, a click on it leaves the menu open.</summary>
+    public bool IsChoice => Click != null && Items.Count == 0 && Dynamic == null && !ClosesMenu && !Text.TrimEnd().EndsWith('…');
 
     /// <summary>A line between groups of items.</summary>
     public static MenuNode Separator() => new() { IsSeparator = true };

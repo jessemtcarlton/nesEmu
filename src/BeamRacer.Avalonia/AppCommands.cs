@@ -387,7 +387,9 @@ sealed partial class AppCommands(AppSession session, IAppUi ui)
                 break;
             case Hotkey.FastForward or Hotkey.Rewind or Hotkey.VsCoin1 or Hotkey.VsCoin2 or Hotkey.VsService or Hotkey.Microphone or Hotkey.PokemonMiniShake:
                 break; // held: the emulation thread reads them
-            default: ui.Status(h + ": not in the cross-platform app yet"); break;
+            default:
+                if (!RunSoundOrCycleHotkey(h)) ui.Status(h + ": not in the cross-platform app yet"); // AppCommands.Sound.cs
+                break;
         }
     }
 }
