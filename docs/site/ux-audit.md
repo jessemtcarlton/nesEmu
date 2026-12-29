@@ -712,6 +712,56 @@ the names, the volume (in Avalonia on the samples the sound device gets: half at
 wrap; `NesTest frontendtest` checks the volume's scaling and the choice lists; `NesTest inputmaptest` checks the new hotkeys
 are unbound, named and free of conflicts on both desktop and Android; `NesTest menunames` checks the names.
 
+## Step 2 done
+
+Done 2026-12-29 (branch `settings-model`): the shared model the three Settings windows will draw, and one copy of the
+per-system menus.
+
+- **One copy of the Emulation submenus**: the Windows app's console revision, Run-ahead, FDS BIOS (Disk menu), Game Boy,
+  Super NES, Game Boy Advance, Master System / Game Gear, Virtual Boy, 3-D glasses, Pokémon Mini, Mega Drive, PC Engine, 32X,
+  Sega CD, Commodore, MSX, FM Towns and Atari computers menus, with every system's enhancements, are now made by
+  `SystemMenusModel` (`src/BeamRacer.Host`), as the cross-platform app's already were (docs/AVALONIA.md, the old milestone
+  5). The texts, ticks, tips and order are the model's, which had the same texts; Run-ahead stays open on a choice as in
+  step 1. The Game Boy's camera and tilt items and the Game & Watch menu stay the Windows app's own. Seven `MainForm` files
+  went (Consoles, Console, Msx, Commodore, SegaCd, Atari8, RunAhead).
+- **The model** (`src/BeamRacer.Host/SettingsModel.cs`, `SettingsModel.Rows.cs`; docs/ARCHITECTURE.md, "The Settings
+  window's model"): 33 pages, the table above in its order (Video, Video output, On-screen display, Sound, Speed and rewind,
+  Enhancements, Input, a page for each system, Firmware, Saves and states, Recording, Library and folders, Achievements,
+  Netplay, VR, Debugging, Plugins, Interface), of rows (choice, switch, slider, number, file, button). Each row has its get
+  and set over `Settings` and the host, the systems it applies to, "Restarts the game.", its limits and the reason when it
+  is off ("Off in hardcore mode.", "Off in netplay.", "Off while a movie plays or records.", "Set by the host.", or the
+  menu's own reason such as "Vs. System games only."), the inventory entry it stands for and the apps that offer it. A
+  system page's rows are the Emulation menu's own items (`SettingsMenuItem.Row`), so a choice in the window is the menu's
+  click; the picture rows are `DisplaySettingsModel.Rows`. `TakeSnapshot` / `Restore` are Cancel, `Commit` is OK (one
+  restart for every change that needs a new console), `ResetPage` is Reset this page, `Search` finds rows by their label,
+  description, choices, page and other names (accents and case ignored). The Controllers window, the VR settings, the
+  RetroAchievements log-in and the plugins are button rows that open them for now; the rows only Android has are listed
+  for its screen to bind by key (Android does not reference `BeamRacer.Host`).
+- **Separators** (asked for during this step): one rule for the three apps (`src/BeamRacer.Host/MenuTidy.cs`): among what
+  shows, no separator at the start or the end of a menu, none next to another separator or a blank, and no blank at the
+  start or the end. It hides, never moves, each time a menu opens and after other systems' items are hidden: the Windows
+  app on each drop-down's opening (`MenuTidyHook.cs`), the cross-platform app in `MenuBuilder`, and the Android panel hides
+  a section whose rows are all hidden (it has no separators inside a section). Before it, the Windows app ended
+  Emulation > Speed and Input with a separator, and doubled one in Input, while a system other than the NES ran (the NES's
+  own items around them hide); File > Movie ended with one for a music file.
+- **Two fixes found by the checks**: a change to the NES's console revision re-inserted the running game even when it was
+  not an NES game (now only an NES game restarts); and a settings.json write that the file system refused for a moment
+  (a scanner holding the file, as far as could be seen: unverified) was dropped silently, so a change could be lost; the
+  save now tries again three times, 20 ms apart.
+- **Left for steps 3 to 5**: the windows themselves; the Android screen must bind the model's keys in its own code (or
+  link the model's files) because Android does not reference `BeamRacer.Host`; the netplay, movie and netplay-guest
+  reasons are read from the host's state as the menus do, but the checks could only put the host in hardcore mode
+  (netplay and movies were not started: unverified there).
+
+Tests: `NesTest settingsmodel` checks the rule, that each of the 112 entries the proposal puts in Settings has exactly one
+row, that every row's value goes through settings.json to a new host and back (in both desktop apps' windows), that
+Cancel puts back every row (one at a time and all at once, and settings.json), that Reset this page gives a new file's
+values, that a row asks for a restart exactly when it says "Restarts the game." (with an NES and a Game Boy game running),
+that a greyed row gives a reason (the house wording in hardcore mode) and that the search finds every row by its label and
+other names. Both desktop selftests open every menu and submenu for each system and for no game and check the separators;
+`NesTest androidinputtest` checks that the panel hides empty sections and `menuaudit` reports a blank section in a dump.
+
 ## Status
 
-Audit 2026-12-28; step 1 done the same day (above). Steps 2 to 6 wait for the user's approval.
+Audit 2026-12-28; step 1 done the same day, step 2 on 2026-12-29 (above). The user approved steps 2 to 6; steps 3 to 5 (the
+Settings windows) build on the model next.

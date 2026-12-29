@@ -348,13 +348,23 @@ public sealed class Settings
 
     /// <summary>Reads a settings file; a missing file gives the defaults. A file that cannot be parsed is renamed to *.bad (so the next
     /// Save does not silently overwrite the user's settings with the defaults) and <see cref="LoadError"/> says why.</summary>
+    /// <summary>Settings from settings.json's text, every part present and in range (as <see cref="Load(string)"/> reads them).</summary>
+    public static Settings FromJson(string json)
+    {
+        var st = JsonSerializer.Deserialize<Settings>(json) ?? new Settings();
+        st.Display ??= new(); st.Display.Normalize(); st.InputDisplay = (st.InputDisplay ?? NesCore.InputDisplayOptions.Default).Normalize(); st.Video ??= new(); st.Video.Normalize();
+        st.Library ??= new(); st.Plugins ??= new(); st.PlatformSettings ??= new(); st.RecentFiles ??= new(); st.RecentBarcodes ??= new(); st.PatchedGames ??= new();
+        st.HdPackPaths ??= new(); st.KeyboardMaps ??= new();
+        return st;
+    }
+
     public static Settings Load(string path)
     {
         LoadError = null;
         try
         {
             if (File.Exists(path))
-                { var st = JsonSerializer.Deserialize<Settings>(File.ReadAllText(path)) ?? new Settings(); st.Display ??= new(); st.Display.Normalize(); st.InputDisplay = (st.InputDisplay ?? NesCore.InputDisplayOptions.Default).Normalize(); st.Video ??= new(); st.Video.Normalize(); st.Library ??= new(); st.Plugins ??= new(); st.PlatformSettings ??= new(); st.RecentFiles ??= new(); st.RecentBarcodes ??= new(); st.PatchedGames ??= new(); st.HdPackPaths ??= new(); st.KeyboardMaps ??= new(); return st; }
+                return FromJson(File.ReadAllText(path));
         }
         catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
         {
@@ -369,13 +379,20 @@ public sealed class Settings
     public void Save()
     {
         if (NoSave) return;
-        try
+        byte[] data = System.Text.Encoding.UTF8.GetBytes(JsonSerializer.Serialize(this, JsonOptions));
+        for (int attempt = 0; ; attempt++)
         {
-            Directory.CreateDirectory(Dir);
-            // write-then-rename: a crash or full disk mid-write must not leave a truncated settings.json behind
-            NesCore.Sync.SaveSync.WriteAtomic(FilePath, System.Text.Encoding.UTF8.GetBytes(JsonSerializer.Serialize(this, JsonOptions)));
+            try
+            {
+                Directory.CreateDirectory(Dir);
+                // write-then-rename: a crash or full disk mid-write must not leave a truncated settings.json behind
+                NesCore.Sync.SaveSync.WriteAtomic(FilePath, data);
+                return;
+            }
+            // a virus scanner or an indexer can hold the file for a moment (a change was lost now and then): try again, briefly
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException && attempt < 3) { Thread.Sleep(20); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return; } // read-only folder etc.: settings just are not kept
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // read-only folder etc.: settings just are not kept
     }
 
     public void AddRecent(string path, string? patch = null)

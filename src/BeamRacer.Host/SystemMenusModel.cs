@@ -3,12 +3,18 @@ using NesCore.Firmware;
 namespace NesEmu;
 
 /// <summary>One item of a system's settings menu: text with an &amp; before its access key (a name's own &amp; doubled), whether it
-/// is ticked or can be chosen, what choosing it does, its submenu and its description (one sentence of at most 90 characters).</summary>
-public sealed record SettingsMenuItem(string Text, bool Checked = false, bool Enabled = true, Action? Click = null, IReadOnlyList<SettingsMenuItem>? Items = null, string? Tip = null)
+/// is ticked or can be chosen, what choosing it does, its submenu and its description (one sentence of at most 90 characters).
+/// <see cref="Row"/> names the Settings window's row the item stands for (<see cref="SettingsModel"/>): every choice of a radio
+/// list carries the list's row key, a switch or a button its own.</summary>
+public sealed record SettingsMenuItem(string Text, bool Checked = false, bool Enabled = true, Action? Click = null, IReadOnlyList<SettingsMenuItem>? Items = null, string? Tip = null, string? Row = null)
 {
     /// <summary>A separator line.</summary>
     public bool IsSeparator => Text.Length == 0;
     public static readonly SettingsMenuItem Separator = new("");
+
+    /// <summary>Where an app puts menu items of its own (the Windows app's Game Boy camera and tilt items): never shown itself;
+    /// a menu has it only when its builder was asked for it. Compared by reference.</summary>
+    public static readonly SettingsMenuItem AppItems = new("\u0001app items", Enabled: false);
 }
 
 /// <summary>
@@ -69,12 +75,40 @@ public sealed partial class SystemMenusModel
     /// <summary>A file type list: the named type, then all files.</summary>
     static (string Name, string[] Patterns)[] Types(string name, params string[] patterns) => [(name, patterns), AllFiles];
 
+    /// <summary>Restarts wait for <see cref="ApplyPendingRestart"/> instead of happening at each change (the Settings window:
+    /// several changes, one restart on OK). Off for the menus.</summary>
+    public bool DeferRestart { get; set; }
+
+    /// <summary>A deferred change wants the running game re-inserted (<see cref="DeferRestart"/>).</summary>
+    public bool RestartPending { get; private set; }
+
+    /// <summary>Re-inserts the running game once for the deferred changes, if any wanted it; true when it was re-inserted.</summary>
+    public bool ApplyPendingRestart()
+    {
+        if (!RestartPending) return false;
+        RestartPending = false;
+        if (!_host.ApplyConsoleSettings()) return false;
+        _ui.SystemChanged();
+        return true;
+    }
+
+    /// <summary>Forgets a deferred restart (the Settings window's Cancel put the settings back).</summary>
+    public void CancelPendingRestart() => RestartPending = false;
+
+    /// <summary>Re-inserts the running game, or notes it for later while <see cref="DeferRestart"/> is on; <paramref name="tell"/>:
+    /// the window follows the new console.</summary>
+    void Reinsert(bool tell = true)
+    {
+        if (DeferRestart) { RestartPending = true; return; }
+        if (_host.ApplyConsoleSettings() && tell) _ui.SystemChanged();
+    }
+
     /// <summary>Saves the settings; re-inserts the running game when <paramref name="reinsert"/> (it runs on a console the change
     /// affects), and the window follows the new console.</summary>
     void Changed(bool reinsert)
     {
         _settings.Save();
-        if (reinsert && _host.ApplyConsoleSettings()) _ui.SystemChanged();
+        if (reinsert) Reinsert();
     }
 
     /// <summary>Runs a menu action that asks or picks a file (the menu item's click cannot wait for it).</summary>
@@ -83,7 +117,7 @@ public sealed partial class SystemMenusModel
     /// <summary>A BIOS menu's "From library" choice: greyed out while the library folders hold no usable copy of the platform's
     /// firmware (for a set, such as the 32X's: not all of it), with the reason after the label; a chosen source stays selectable
     /// so the menu shows what is set.</summary>
-    static SettingsMenuItem LibraryChoice(string text, bool chosen, string platform, Action click)
+    static SettingsMenuItem LibraryChoice(string text, bool chosen, string platform, Action click, string? row = null)
     {
         var idx = FirmwareIndex.Current;
         bool usable = FirmwareReport.HasUsable(platform, idx);
@@ -91,7 +125,7 @@ public sealed partial class SystemMenusModel
             : FirmwareCatalog.Platform(platform) is { } p && idx.Missing(p) is { Count: > 0 } missing && idx.For(platform).Count > 0
                 ? "incomplete set, missing " + string.Join(", ", missing.Select(m => m.Name))
                 : "no copy in the library folders (File > Library scans them)";
-        return new SettingsMenuItem(reason == null ? text : text + " - " + reason, chosen, usable || chosen, click, Tip: LibraryTip);
+        return new SettingsMenuItem(reason == null ? text : text + " - " + reason, chosen, usable || chosen, click, Tip: LibraryTip, Row: row);
     }
 
     /// <summary>Whether a platform's "From library" choice can be chosen now (selftest).</summary>
@@ -146,7 +180,7 @@ public sealed partial class SystemMenusModel
             {
                 _host.RunAhead = _settings.RunAhead = f;
                 _settings.Save();
-            }));
+            }, Row: "run-ahead"));
         }
         return Menu(RunAheadText, items, RunAheadTip);
     }
@@ -172,12 +206,12 @@ public sealed partial class SystemMenusModel
             ("&Original disksys.rom only", NesCore.FdsBiosChoice.Original) })
         {
             var c = choice;
-            items.Add(new SettingsMenuItem(text, NesCore.FdsBios.Choice == c, true, () => Set(c)));
+            items.Add(new SettingsMenuItem(text, NesCore.FdsBios.Choice == c, true, () => Set(c), Row: "fds-bios"));
         }
         items.Add(LibraryChoice("From &library (the copy found in the library folders)", NesCore.FdsBios.Choice == NesCore.FdsBiosChoice.Library, "fds",
-            () => Set(NesCore.FdsBiosChoice.Library)));
+            () => Set(NesCore.FdsBiosChoice.Library), "fds-bios"));
         items.Add(SettingsMenuItem.Separator);
-        items.Add(new SettingsMenuItem("&Set disksys.rom…", Click: () => Run(() => LocateFdsBios(false))));
+        items.Add(new SettingsMenuItem("&Set disksys.rom…", Click: () => Run(() => LocateFdsBios(false)), Row: "fds-bios-set"));
         return Menu(FdsBiosText, items);
     }
 
@@ -207,12 +241,13 @@ public sealed partial class SystemMenusModel
             _settings.Save();
         }
         bool netplay = _host.NetplayActive, hardcore = _host.Hardcore, movie = _host.Movies.Active; // a movie sets the overclock and the sprite limit
+        string fk = NesCore.Systems.EnhancementSet.Key(family);
         var list = new List<SettingsMenuItem> { SettingsMenuItem.Separator };
         if ((offered & NesCore.Systems.EnhancementKinds.NoSpriteLimit) != 0)
         {
             bool on = !netplay && !movie;
             list.Add(new SettingsMenuItem("Remove sprite &limit (less flicker)" + (on ? "" : " - off in netplay and movies"), e.NoSpriteLimit, on,
-                () => Set(e with { NoSpriteLimit = !e.NoSpriteLimit }), Tip: "Draws every sprite past the console's limit: less flicker. Only the picture changes."));
+                () => Set(e with { NoSpriteLimit = !e.NoSpriteLimit }), Tip: "Draws every sprite past the console's limit: less flicker. Only the picture changes.", Row: "sprites." + fk));
         }
         // the running game's core may not take it (the 32X and the Sega CD: their work is not the 68000's)
         bool runs = !(_host.IsLoaded && _host.Core is NesCore.Systems.IEnhancedCore ec && NesCore.Systems.EnhancementSet.FamilyOf(_host.Core.System) == family
@@ -221,7 +256,7 @@ public sealed partial class SystemMenusModel
         foreach (int p in NesCore.Systems.Enhancements.OverclockSteps)
         {
             int percent = p;
-            steps.Add(new SettingsMenuItem(percent == 0 ? "&Off (the real console)" : $"+{percent}% CPU time", e.Overclock == percent, true, () => Set(e with { Overclock = percent })));
+            steps.Add(new SettingsMenuItem(percent == 0 ? "&Off (the real console)" : $"+{percent}% CPU time", e.Overclock == percent, true, () => Set(e with { Overclock = percent }), Row: "overclock." + fk));
         }
         string oc = NesCore.Systems.Enhancements.OverclockMenuText + (movie ? " - not while a movie plays or records" : netplay ? " - not in netplay" : hardcore ? " - off in hardcore mode"
             : !runs ? " - not for this game's system" : e.Overclock > 0 ? $": +{e.Overclock}%" : "");
@@ -231,7 +266,7 @@ public sealed partial class SystemMenusModel
             list.Add(new SettingsMenuItem("&Colour correction (LCD colours)", e.ColourCorrection, true, () => Set(e with { ColourCorrection = !e.ColourCorrection }),
                 Tip: family == NesCore.Systems.EnhancementFamily.GameBoy
                     ? "Game Boy Color games in the colours of its screen: softer, less saturated."
-                    : "Game Boy Advance games in its unlit screen's colours: darker mid tones, softer."));
+                    : "Game Boy Advance games in its unlit screen's colours: darker mid tones, softer.", Row: "colour." + fk));
         return list;
     }
 

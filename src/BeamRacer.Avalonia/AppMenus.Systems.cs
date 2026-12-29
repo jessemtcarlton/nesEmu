@@ -87,6 +87,9 @@ static partial class AppMenus
         yield return SettingsSubmenu(m.PlatformCommands, null, () => h.IsLoaded && Platforms.IsPlugin(h.RunningSystem));
     }
 
+    /// <summary>Emulation &gt; Atari computers: model, video standard, OS and the original ROMs, and the family's enhancements.</summary>
+    static MenuNode Atari8Menu(AppCommands c) => SettingsSubmenu(SystemModel(c).Atari8, SystemScope.Atari8);
+
     /// <summary>Media &gt; FDS BIOS (the Windows app's Disk &gt; FDS BIOS): Automatic, Built-in, Original disksys.rom only, From
     /// library, then Set disksys.rom.</summary>
     static MenuNode FdsBiosMenu(AppCommands c)

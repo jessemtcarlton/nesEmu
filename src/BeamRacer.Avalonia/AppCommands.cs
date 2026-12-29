@@ -309,14 +309,6 @@ sealed partial class AppCommands(AppSession session, IAppUi ui)
         ui.Status(path.Length > 0 ? "Game & Watch artwork from " + path + " (at the next start of a game)" : "Game & Watch artwork: the game's folder and the library only");
     }
 
-    /// <summary>Changes an Atari computer setting; a running Atari computer power-cycles into it, as in the Windows app.</summary>
-    public void SetAtari8(Action<Settings> change)
-    {
-        Set(change);
-        session.ApplyAtari8Settings();
-        if (Host.A8Active) Host.ApplyConsoleSettings();
-    }
-
     /// <summary>Changes a display option (the picture follows at the next frame).</summary>
     /// <summary>View &gt; Renderer: the shader path (true; only where Skia has a GPU) or the CPU filters.</summary>
     public void SetRenderer(bool gpu)

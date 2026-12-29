@@ -200,6 +200,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "anaglyphsweep" => FrontendTest.AnaglyphSweep(args),
     "menuaudit" => MenuScopeTest.Audit(args),
     "menunames" => MenuNamesTest.Run(args),
+    "settingsmodel" => SettingsModelTest.Run(args), // the Settings window's model and the separator rule (SettingsModelTest.cs)
     "nsftest" => NsfTest.Run(args),
     "musictest" => MusicTest.Run(args),
     "chipstudio" => ChipStudioTest.Run(args),

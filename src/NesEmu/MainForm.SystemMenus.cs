@@ -35,8 +35,42 @@ public sealed partial class MainForm
     /// <summary>A NES-only menu item (<see cref="ForSystems"/> with the NES).</summary>
     T NesOnly<T>(T item) where T : ToolStripItem => ForSystems(item, SystemScope.Nes);
 
-    /// <summary>The running system, or null with no game loaded.</summary>
-    ConsoleSystem? ScopeSystem => Host.IsLoaded ? Host.RunningSystem : null;
+    /// <summary>The running system, or null with no game loaded (the selftest's walk of every system's menus may stand in one).</summary>
+    ConsoleSystem? ScopeSystem => _scopeForTest is { } t ? t.System : Host.IsLoaded ? Host.RunningSystem : null;
+
+    /// <summary>The system the selftest's separator walk scopes the menus for (null: the running one).</summary>
+    (ConsoleSystem? System, bool On)? _scopeForTest;
+
+    /// <summary>Whether a separator shows by the system rule (the menus' separator rule, MenuTidyHook, keeps it or not).</summary>
+    bool SeparatorWanted(ToolStripItem it) => SystemRuleShows(it);
+
+    /// <summary>Selftest: every menu and submenu scoped for <paramref name="system"/> (null: no game loaded), each made as when it
+    /// opens (its own handlers, then the separator rule), checked against the rule; the problems found, by menu path.</summary>
+    internal List<string> SeparatorProblems(ConsoleSystem? system)
+    {
+        var found = new List<string>();
+        _scopeForTest = (system, true);
+        try
+        {
+            ApplySystemScope();
+            var raise = typeof(ToolStripDropDownItem).GetMethod("OnDropDownShow", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+            void Walk(ToolStripDropDownItem menu, string path)
+            {
+                raise.Invoke(menu, [EventArgs.Empty]); // its DropDownOpening handlers: lists made again, labels
+                MenuTidyHook.Apply(menu.DropDownItems, SeparatorWanted); // what the drop-down's Opening does
+                foreach (var p in MenuTidyHook.Problems(menu.DropDownItems)) found.Add(path + ": " + p);
+                foreach (var sub in menu.DropDownItems.OfType<ToolStripDropDownItem>().Where(i => i.Available).ToList())
+                    Walk(sub, path + " > " + (sub.Text ?? "").Replace("&", "", StringComparison.Ordinal));
+            }
+            foreach (var top in MainMenuStrip!.Items.OfType<ToolStripDropDownItem>().ToList()) Walk(top, (top.Text ?? "").Replace("&", "", StringComparison.Ordinal));
+        }
+        finally
+        {
+            _scopeForTest = null;
+            ApplySystemScope();
+        }
+        return found;
+    }
 
     /// <summary>Shows the tagged items of the running system (all of them with no game loaded) and hides the rest.</summary>
     void ApplySystemScope()

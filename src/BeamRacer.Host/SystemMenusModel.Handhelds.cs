@@ -20,7 +20,11 @@ public sealed partial class SystemMenusModel
 
     /// <summary>Emulation &gt; Game Boy: which model runs Game Boy games, the boot intro and the optional boot ROMs, and the
     /// family's enhancements. A change re-inserts a running Game Boy game (the camera and tilt items are the app's own).</summary>
-    public SettingsMenuItem GameBoy()
+    public SettingsMenuItem GameBoy() => GameBoy(false);
+
+    /// <summary>Emulation &gt; Game Boy with <see cref="SettingsMenuItem.AppItems"/> after the boot ROMs when <paramref name="appItems"/>
+    /// (where the Windows app puts its camera and tilt items).</summary>
+    public SettingsMenuItem GameBoy(bool appItems)
     {
         var items = new List<SettingsMenuItem>();
         foreach (var (m, name) in new[] { (GbModel.Auto, "&Auto (Game Boy Color for Color games)"), (GbModel.Dmg, "Game &Boy"), (GbModel.Cgb, "Game Boy &Color") })
@@ -29,7 +33,7 @@ public sealed partial class SystemMenusModel
             items.Add(new SettingsMenuItem(name, _host.GbModelSetting == model, true, () =>
             {
                 _host.GbModelSetting = model; _settings.GameBoyModel = GbModelKey(model); Changed(_host.GbActive);
-            }));
+            }, Row: "gb-model"));
         }
         items.Add(SettingsMenuItem.Separator);
         void NoFiles(bool intro)
@@ -40,11 +44,12 @@ public sealed partial class SystemMenusModel
             Changed(_host.GbActive);
         }
         bool noFiles = _settings.GameBoyBootRom.Length == 0 && _settings.GameBoyColorBootRom.Length == 0;
-        items.Add(new SettingsMenuItem("Start games &without a boot ROM", noFiles && !_settings.GameBoyBootIntro, true, () => NoFiles(false)));
+        items.Add(new SettingsMenuItem("Start games &without a boot ROM", noFiles && !_settings.GameBoyBootIntro, true, () => NoFiles(false), Row: "gb-boot"));
         items.Add(new SettingsMenuItem("Start games with BeamRacer's own boot &intro", noFiles && _settings.GameBoyBootIntro, true, () => NoFiles(true),
-            Tip: "A short BeamRacer start-up before each game; a boot ROM chosen below runs instead."));
-        items.Add(new SettingsMenuItem("Original Game Boy boot ROM" + BootName(_settings.GameBoyBootRom) + "…", Click: () => Run(() => PickBootRom(false))));
-        items.Add(new SettingsMenuItem("Original Game Boy Color boot ROM" + BootName(_settings.GameBoyColorBootRom) + "…", Click: () => Run(() => PickBootRom(true))));
+            Tip: "A short BeamRacer start-up before each game; a boot ROM chosen below runs instead.", Row: "gb-boot"));
+        items.Add(new SettingsMenuItem("Original Game Boy boot ROM" + BootName(_settings.GameBoyBootRom) + "…", Click: () => Run(() => PickBootRom(false)), Row: "gb-boot-dmg"));
+        items.Add(new SettingsMenuItem("Original Game Boy Color boot ROM" + BootName(_settings.GameBoyColorBootRom) + "…", Click: () => Run(() => PickBootRom(true)), Row: "gb-boot-cgb"));
+        if (appItems) items.Add(SettingsMenuItem.AppItems);
         items.AddRange(EnhancementItems(EnhancementFamily.GameBoy));
         return Menu(GameBoyText, items, GameBoyTip);
     }
@@ -88,7 +93,7 @@ public sealed partial class SystemMenusModel
                 _settings.SnesRegion = k;
                 _host.SnesRegionSetting = ParseSnesRegion(k);
                 Changed(_host.SnesActive);
-            }));
+            }, Row: "snes-region"));
         }
         items.Add(SettingsMenuItem.Separator);
         items.Add(SuperFxTimingMenu());
@@ -118,7 +123,7 @@ public sealed partial class SystemMenusModel
                 SnesCore.SnesSuperFx.DefaultTiming = t;
                 _settings.SnesSuperFxTiming = (int)t;
                 Changed(_host.SnesActive && _host.Snes.SuperFx != null);
-            }));
+            }, Row: "snes-superfx"));
         }
         return Menu(SuperFxTimingText, items, SuperFxTimingTip);
     }
@@ -139,12 +144,12 @@ public sealed partial class SystemMenusModel
             ("&Original only", SnesAddOnBiosMode.Original) })
         {
             var m = mode;
-            items.Add(new SettingsMenuItem(text, SnesAddOnBios.Mode == m, true, () => Set(m)));
+            items.Add(new SettingsMenuItem(text, SnesAddOnBios.Mode == m, true, () => Set(m), Row: "snes-addon-bios"));
         }
-        items.Add(LibraryChoice("From &library (the copy found in the library folders)", SnesAddOnBios.Mode == SnesAddOnBiosMode.Library, "snes-addon", () => Set(SnesAddOnBiosMode.Library)));
+        items.Add(LibraryChoice("From &library (the copy found in the library folders)", SnesAddOnBios.Mode == SnesAddOnBiosMode.Library, "snes-addon", () => Set(SnesAddOnBiosMode.Library), "snes-addon-bios"));
         items.Add(SettingsMenuItem.Separator);
-        items.Add(new SettingsMenuItem("Set the &Sufami Turbo BIOS…", Click: () => Run(() => LocateAddOnBios(SnesAddOn.SufamiTurbo, false))));
-        items.Add(new SettingsMenuItem("Set the BS-&X BIOS…", Click: () => Run(() => LocateAddOnBios(SnesAddOn.Satellaview, false))));
+        items.Add(new SettingsMenuItem("Set the &Sufami Turbo BIOS…", Click: () => Run(() => LocateAddOnBios(SnesAddOn.SufamiTurbo, false)), Row: "snes-addon-set-st"));
+        items.Add(new SettingsMenuItem("Set the BS-&X BIOS…", Click: () => Run(() => LocateAddOnBios(SnesAddOn.Satellaview, false)), Row: "snes-addon-set-bsx"));
         return Menu("Sufami Turbo / Satellaview &BIOS", items, "Built-in starts at once; the original is needed for the Satellaview town and Sufami font.");
     }
 
@@ -172,8 +177,8 @@ public sealed partial class SystemMenusModel
             new SettingsMenuItem("&Choose a game…", Click: () => Run(async () =>
             {
                 if (await _ui.PickFile("Sufami Turbo game for slot B", Types("Sufami Turbo", "*.st", "*.zip")).ConfigureAwait(true) is { } file) SetSlotB(file);
-            })),
-            new SettingsMenuItem("&Empty slot B", false, path != null, () => SetSlotB(null)),
+            }), Row: "snes-slotb"),
+            new SettingsMenuItem("&Empty slot B", false, path != null, () => SetSlotB(null), Row: "snes-slotb-empty"),
         ], "A second Sufami Turbo game, for games that link (SD Gundam Generation). Off in netplay.");
     }
 
@@ -205,11 +210,11 @@ public sealed partial class SystemMenusModel
             ("&Original gba_bios.bin only", GbaBiosMode.Original) })
         {
             var m = mode;
-            bios.Add(new SettingsMenuItem(text, GbaBiosFile.Mode == m, true, () => Set(m)));
+            bios.Add(new SettingsMenuItem(text, GbaBiosFile.Mode == m, true, () => Set(m), Row: "gba-bios"));
         }
-        bios.Add(LibraryChoice("From &library (the copy found in the library folders)", GbaBiosFile.Mode == GbaBiosMode.Library, "gba", () => Set(GbaBiosMode.Library)));
+        bios.Add(LibraryChoice("From &library (the copy found in the library folders)", GbaBiosFile.Mode == GbaBiosMode.Library, "gba", () => Set(GbaBiosMode.Library), "gba-bios"));
         bios.Add(SettingsMenuItem.Separator);
-        bios.Add(new SettingsMenuItem("&Set gba_bios.bin…", Click: () => Run(() => LocateGbaBios(false))));
+        bios.Add(new SettingsMenuItem("&Set gba_bios.bin…", Click: () => Run(() => LocateGbaBios(false)), Row: "gba-bios-set"));
         var items = new List<SettingsMenuItem> { Menu("&BIOS", bios) };
         items.AddRange(EnhancementItems(EnhancementFamily.GameBoyAdvance));
         return Menu(GbaText, items);
@@ -245,11 +250,11 @@ public sealed partial class SystemMenusModel
             ("&Original bios.min only", PmBiosMode.Original) })
         {
             var m = mode;
-            bios.Add(new SettingsMenuItem(text, PmBios.Mode == m, true, () => Set(m)));
+            bios.Add(new SettingsMenuItem(text, PmBios.Mode == m, true, () => Set(m), Row: "pm-bios"));
         }
-        bios.Add(LibraryChoice("From &library (the copy found in the library folders)", PmBios.Mode == PmBiosMode.Library, "pm", () => Set(PmBiosMode.Library)));
+        bios.Add(LibraryChoice("From &library (the copy found in the library folders)", PmBios.Mode == PmBiosMode.Library, "pm", () => Set(PmBiosMode.Library), "pm-bios"));
         bios.Add(SettingsMenuItem.Separator);
-        bios.Add(new SettingsMenuItem("&Set the BIOS file (bios.min)…", Click: () => Run(() => LocatePmBios(false))));
+        bios.Add(new SettingsMenuItem("&Set the BIOS file (bios.min)…", Click: () => Run(() => LocatePmBios(false)), Row: "pm-bios-set"));
         string key = _ui.HotkeyText(Hotkey.PokemonMiniShake);
         return Menu(PmText,
         [
@@ -259,7 +264,7 @@ public sealed partial class SystemMenusModel
                 _settings.PmRumble = !_settings.PmRumble;
                 _settings.Save();
                 _host.PmRumbleSetting = _settings.PmRumble;
-            }, Tip: "Rumble-motor games shake player 1's controller (Xbox-compatible and PlayStation)."),
+            }, Tip: "Rumble-motor games shake player 1's controller (Xbox-compatible and PlayStation).", Row: "pm-rumble"),
             new SettingsMenuItem((key.Length > 0 ? $"Shake (the shock sensor): hold {key}" : "Shake: not bound (Input > Controllers > Hotkeys)").Replace("&", "&&", StringComparison.Ordinal), Enabled: false),
         ]);
     }

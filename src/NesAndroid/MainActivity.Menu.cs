@@ -257,6 +257,7 @@ public partial class MainActivity
     {
         if (!_menuOpen) return;
         foreach (var r in _panelRefresh) r();
+        TidySections();
         string status = !_host.IsLoaded ? "Open a game from the library" : _host.NetplayActive ? "Netplay (running)" : _host.UserPaused ? "Paused"
             : _host.MenuPaused ? "Paused while the menu is open" : "Running";
         _panelTitle.Text = !_host.IsLoaded ? "No game loaded" : _host.GameTitle ?? _host.RomName ?? "";
@@ -502,6 +503,22 @@ public partial class MainActivity
         _body = null;
         RefreshPanel();
         _panelList.Post(MarkSection);
+    }
+
+    /// <summary>The panel's share of the menus' separator rule (NesEmu.MenuTidy in the desktop apps): a section whose rows are all
+    /// hidden would be a blank band, so it hides with its tab; it shows again when a row does. Run after every refresh.</summary>
+    void TidySections()
+    {
+        foreach (var (header, tab, body, name) in _sections)
+        {
+            bool any = false;
+            for (int i = 0; i < body.ChildCount && !any; i++) any = body.GetChildAt(i)?.Visibility == ViewStates.Visible;
+            var v = any ? ViewStates.Visible : ViewStates.Gone;
+            if (header.Visibility != v) header.Visibility = v;
+            if (tab.Visibility != v) tab.Visibility = v;
+            var b = any && !_collapsed.Contains(name) ? ViewStates.Visible : ViewStates.Gone; // a folded section stays folded
+            if (body.Visibility != b) body.Visibility = b;
+        }
     }
 
     /// <summary>The Sound caption for the running system: whether its sound is stereo (the core's channel count).</summary>

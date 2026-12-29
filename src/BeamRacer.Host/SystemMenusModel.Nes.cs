@@ -19,7 +19,7 @@ public sealed partial class SystemMenusModel
         void ChangedNes()
         {
             _settings.Save();
-            _host.ApplyConsoleSettings();
+            if (_host.NesActive) Reinsert(false); // only an NES game needs the new console; the window follows by itself (no new picture size)
         }
         var cpu = new List<SettingsMenuItem>();
         foreach (var r in ConsoleRevisions.AllCpu)
@@ -28,7 +28,7 @@ public sealed partial class SystemMenusModel
             cpu.Add(new SettingsMenuItem(ConsoleRevisions.Name(rev), _host.CpuRevisionSetting == rev, true, () =>
             {
                 _host.CpuRevisionSetting = rev; _settings.CpuRevision = ConsoleRevisions.Key(rev); ChangedNes();
-            }, Tip: FitTip(ConsoleRevisions.Describe(rev))));
+            }, Tip: FitTip(ConsoleRevisions.Describe(rev)), Row: "nes-cpu"));
             if (rev is CpuRevision.Auto or CpuRevision.Rp2A03H) cpu.Add(SettingsMenuItem.Separator);
         }
         var ppu = new List<SettingsMenuItem>();
@@ -38,7 +38,7 @@ public sealed partial class SystemMenusModel
             ppu.Add(new SettingsMenuItem(ConsoleRevisions.Name(rev), _host.PpuRevisionSetting == rev, true, () =>
             {
                 _host.PpuRevisionSetting = rev; _settings.PpuRevision = ConsoleRevisions.Key(rev); ChangedNes();
-            }, Tip: FitTip(ConsoleRevisions.Describe(rev))));
+            }, Tip: FitTip(ConsoleRevisions.Describe(rev)), Row: "nes-ppu"));
             if (rev is PpuRevision.Auto or PpuRevision.Rp2C02H or PpuRevision.Rc2C05_99) ppu.Add(SettingsMenuItem.Separator);
         }
         var region = new List<SettingsMenuItem>();
@@ -48,7 +48,7 @@ public sealed partial class SystemMenusModel
             region.Add(new SettingsMenuItem(name, _host.RegionSetting == rr, true, () =>
             {
                 _host.RegionSetting = rr; _settings.ConsoleRegion = ConsoleRevisions.RegionKey(rr); ChangedNes();
-            }));
+            }, Row: "nes-region"));
         }
         return Menu(ConsoleText,
         [
@@ -60,7 +60,7 @@ public sealed partial class SystemMenusModel
             new SettingsMenuItem("Use the game's &suggested revisions", _host.UseSuggestedRevisions, true, () =>
             {
                 _host.UseSuggestedRevisions = _settings.UseSuggestedRevisions = !_host.UseSuggestedRevisions; ChangedNes();
-            }, Tip: "With CPU and PPU on Auto: Vs. System and Dendy-only games get the chips they need."),
+            }, Tip: "With CPU and PPU on Auto: Vs. System and Dendy-only games get the chips they need.", Row: "nes-suggested"),
         ], ConsoleTip);
     }
 
@@ -82,7 +82,7 @@ public sealed partial class SystemMenusModel
             items.Add(new SettingsMenuItem("DIP switch &" + (i + 1).ToString(CultureInfo.InvariantCulture), (dip & bit) != 0, true, () =>
             {
                 lock (_host.EmuLock) vs.Dip ^= (byte)bit;
-            }));
+            }, Row: "vs-dip-" + (i + 1).ToString(CultureInfo.InvariantCulture)));
         }
         return Menu(VsDipText, items, VsDipTip);
     }
@@ -123,7 +123,7 @@ public sealed partial class SystemMenusModel
             _settings.Save();
             _host.SetGlassesView(ParseGlassesView(key));
             _ui.SystemChanged(); // the picture's width changes with the two-picture views
-        }));
+        }, Row: "glasses"));
         Add("off", "&Off (frames as the console sends them)");
         foreach (var (_, key, name) in StereoModes) Add(key, name.Replace(" (red on black)", "", StringComparison.Ordinal));
         return Menu(GlassesText, items, GlassesTip);
@@ -145,7 +145,7 @@ public sealed partial class SystemMenusModel
                 _settings.Save();
                 _host.SetVbDisplayMode(m);
                 if (_host.VbActive) _ui.SystemChanged(); // the picture's width changes with the two-picture modes
-            }));
+            }, Row: "vb-display"));
         }
         return Menu(VbText, [Menu("&Display", display, "Anaglyph: red / cyan glasses. Side-by-side: twice-wide pictures for parallel viewing.")]);
     }

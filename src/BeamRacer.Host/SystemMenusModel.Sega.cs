@@ -31,27 +31,27 @@ public sealed partial class SystemMenusModel
         foreach (var (key, name) in new[] { ("auto", "&Auto (by the game)"), ("ntsc", "&NTSC (60 Hz)"), ("pal", "&PAL (50 Hz)") })
         {
             var k = key;
-            video.Add(new SettingsMenuItem(name, _settings.SmsVideo == k, true, () => { _settings.SmsVideo = k; Changed8(); }));
+            video.Add(new SettingsMenuItem(name, _settings.SmsVideo == k, true, () => { _settings.SmsVideo = k; Changed8(); }, Row: "sms-video"));
         }
         var region = new List<SettingsMenuItem>();
         foreach (var (key, name) in new[] { ("auto", "&Auto (by the game)"), ("japan", "&Japan"), ("export", "&Export (USA, Europe)") })
         {
             var k = key;
-            region.Add(new SettingsMenuItem(name, _settings.SmsRegion == k, true, () => { _settings.SmsRegion = k; Changed8(); }));
+            region.Add(new SettingsMenuItem(name, _settings.SmsRegion == k, true, () => { _settings.SmsRegion = k; Changed8(); }, Row: "sms-region"));
         }
         var items = new List<SettingsMenuItem>
         {
             Menu("&Video standard", video, "Auto: PAL (50 Hz) in Europe, else NTSC (60 Hz). Changing it restarts the game."),
             Menu("&Console region", region, "Japanese or export; Auto: by the game's header and file name. Changing it restarts."),
             new("&FM sound unit", _settings.SmsFm, true, () => { _settings.SmsFm = !_settings.SmsFm; Changed8(); },
-                Tip: "FM sound unit for Japanese Master Systems. Changing it restarts the game."),
+                Tip: "FM sound unit for Japanese Master Systems. Changing it restarts the game.", Row: "sms-fm"),
             new("&Light Phaser on port 1 (mouse)", _settings.SmsPhaser, true, () =>
             {
                 _settings.SmsPhaser = !_settings.SmsPhaser;
                 _host.SmsPhaserSetting = _settings.SmsPhaser;
                 _settings.Save();
                 _ui.RefreshPointer();
-            }, Tip: "Light gun games: the mouse aims; left click fires, right click fires off-screen."),
+            }, Tip: "Light gun games: the mouse aims; left click fires, right click fires off-screen.", Row: "sms-phaser"),
         };
         items.AddRange(EnhancementItems(EnhancementFamily.Sega8));
         return Menu(SegaText, items);
@@ -81,24 +81,24 @@ public sealed partial class SystemMenusModel
             _settings.Save();
             if (!_host.MdActive) return;
             if (!reload) _host.ApplyMdSound();
-            else if (_host.ApplyConsoleSettings()) _ui.SystemChanged();
+            else Reinsert();
         }
         var region = new List<SettingsMenuItem>();
         foreach (var (key, name) in new[] { ("auto", "&Auto (by the game)"), ("usa", "&USA (Genesis, 60 Hz)"), ("japan", "&Japan (60 Hz)"), ("europe", "&Europe (50 Hz)") })
         {
             var k = key;
-            region.Add(new SettingsMenuItem(name, _settings.MdRegion == k, true, () => { _settings.MdRegion = k; ChangedMd(true); }));
+            region.Add(new SettingsMenuItem(name, _settings.MdRegion == k, true, () => { _settings.MdRegion = k; ChangedMd(true); }, Row: "md-region"));
         }
         var items = new List<SettingsMenuItem>
         {
             Menu("&Console", region, "Auto: the region the game allows, file name first. Changing it restarts the game."),
             new("&Six-button pads", _settings.MdSixButton, true, () => { _settings.MdSixButton = !_settings.MdSixButton; ChangedMd(true); },
-                Tip: "Off: three-button pads, for games that misread six-button ones. Changing it restarts."),
+                Tip: "Off: three-button pads, for games that misread six-button ones. Changing it restarts.", Row: "md-six"),
             SettingsMenuItem.Separator,
             new("&Low-pass filter (Model 1 sound)", _settings.MdLowPass, true, () => { _settings.MdLowPass = !_settings.MdLowPass; ChangedMd(false); },
-                Tip: "The first model's output filter: softer sound, as the console played it. Off: full range."),
+                Tip: "The first model's output filter: softer sound, as the console played it. Off: full range.", Row: "md-lowpass"),
             new("&Ladder effect (Model 1 FM)", _settings.MdLadder, true, () => { _settings.MdLadder = !_settings.MdLadder; ChangedMd(false); },
-                Tip: "The first model's FM distortion near silence, which some soundtracks' quiet notes rely on."),
+                Tip: "The first model's FM distortion near silence, which some soundtracks' quiet notes rely on.", Row: "md-ladder"),
         };
         items.AddRange(EnhancementItems(EnhancementFamily.MegaDrive));
         return Menu(MegaDriveText, items);
@@ -128,15 +128,15 @@ public sealed partial class SystemMenusModel
         foreach (var (key, name) in new[] { ("auto", "&Auto (by the game)"), ("pce", "&PC Engine (Japan)"), ("tg16", "&TurboGrafx-16 (USA)") })
         {
             var k = key;
-            region.Add(new SettingsMenuItem(name, _settings.PceRegion == k, true, () => { _settings.PceRegion = k; ChangedPce(); }));
+            region.Add(new SettingsMenuItem(name, _settings.PceRegion == k, true, () => { _settings.PceRegion = k; ChangedPce(); }, Row: "pce-region"));
         }
         var items = new List<SettingsMenuItem>
         {
             Menu("&Console", region, "Auto: Japanese games on a PC Engine, others on a TurboGrafx-16. Changing it restarts."),
             new("&Multitap (5 players)", _settings.PceMultitap, true, () => { _settings.PceMultitap = !_settings.PceMultitap; ChangedPce(); },
-                Tip: "TurboTap / MultiTap with five pads; players 2-5 need it. Changing it restarts the game."),
+                Tip: "TurboTap / MultiTap with five pads; players 2-5 need it. Changing it restarts the game.", Row: "pce-multitap"),
             new("&Six-button pads", _settings.PceSixButton, true, () => { _settings.PceSixButton = !_settings.PceSixButton; ChangedPce(); },
-                Tip: "Avenue Pad 6 pads (buttons III-VI) for the games that use them. Off: two-button pads."),
+                Tip: "Avenue Pad 6 pads (buttons III-VI) for the games that use them. Off: two-button pads.", Row: "pce-six"),
         };
         items.AddRange(EnhancementItems(EnhancementFamily.PcEngine));
         return Menu(PcEngineText, items);
@@ -163,11 +163,11 @@ public sealed partial class SystemMenusModel
             ("&Original files only", MarsBiosMode.Original) })
         {
             var m = mode;
-            bios.Add(new SettingsMenuItem(text, MarsBiosFile.Mode == m, true, () => Set(m)));
+            bios.Add(new SettingsMenuItem(text, MarsBiosFile.Mode == m, true, () => Set(m), Row: "32x-bios"));
         }
-        bios.Add(LibraryChoice("From &library (all three files found in the library folders)", MarsBiosFile.Mode == MarsBiosMode.Library, "32x", () => Set(MarsBiosMode.Library)));
+        bios.Add(LibraryChoice("From &library (all three files found in the library folders)", MarsBiosFile.Mode == MarsBiosMode.Library, "32x", () => Set(MarsBiosMode.Library), "32x-bios"));
         bios.Add(SettingsMenuItem.Separator);
-        bios.Add(new SettingsMenuItem("&Set the 32X BIOS files…", Click: () => Run(() => LocateMarsBios(false))));
+        bios.Add(new SettingsMenuItem("&Set the 32X BIOS files…", Click: () => Run(() => LocateMarsBios(false)), Row: "32x-bios-set"));
         return Menu(Mars32XText, [Menu("&BIOS", bios)]);
     }
 
@@ -219,14 +219,14 @@ public sealed partial class SystemMenusModel
             ("&Original files only", McdBiosMode.Original) })
         {
             var m = mode;
-            bios.Add(new SettingsMenuItem(text, McdBiosFile.Mode == m, true, () => Set(m)));
+            bios.Add(new SettingsMenuItem(text, McdBiosFile.Mode == m, true, () => Set(m), Row: "scd-bios"));
         }
-        bios.Add(LibraryChoice("From &library (the disc's region first)", McdBiosFile.Mode == McdBiosMode.Library, "segacd", () => Set(McdBiosMode.Library)));
+        bios.Add(LibraryChoice("From &library (the disc's region first)", McdBiosFile.Mode == McdBiosMode.Library, "segacd", () => Set(McdBiosMode.Library), "scd-bios"));
         bios.Add(SettingsMenuItem.Separator);
         foreach (var (region, index) in McdRegions)
         {
             int r = index;
-            bios.Add(new SettingsMenuItem($"Set the {region} BIOS…", Click: () => Run(() => LocateMcdBios(false, null, r))));
+            bios.Add(new SettingsMenuItem($"Set the {region} BIOS…", Click: () => Run(() => LocateMcdBios(false, null, r)), Row: "scd-bios-set-" + r.ToString(System.Globalization.CultureInfo.InvariantCulture)));
         }
         var cart = new List<SettingsMenuItem>();
         foreach (int kb in McdCartSizes)
@@ -237,7 +237,7 @@ public sealed partial class SystemMenusModel
                 _settings.McdCartRam = k;
                 _host.McdCartRamSetting = k;
                 Changed(running);
-            }));
+            }, Row: "scd-ram"));
         }
         return Menu(SegaCdText, [Menu("&BIOS", bios), Menu("&RAM cartridge", cart)]);
     }

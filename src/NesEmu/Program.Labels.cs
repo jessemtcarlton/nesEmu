@@ -62,7 +62,7 @@ static partial class Program
             "the Menu key and Shift+F10 open the keyboard tab's menu on the hovered key");
         pad.SetHoverForTest(null);
         // the four Commodore descriptions each end with the same sentence, and fit the menu's 90-character rule
-        foreach (var tip in new[] { CommodoreTips.Video, CommodoreTips.Firmware, CommodoreTips.Sid, CommodoreTips.Memory, CommodoreTips.Border })
+        foreach (var tip in new[] { SystemMenusModel.CbmVideoTip, SystemMenusModel.CbmFirmwareTip, SystemMenusModel.CbmSidTip, SystemMenusModel.CbmMemoryTip, SystemMenusModel.CbmBorderTip })
             Check(tip.EndsWith(" Changing it restarts a running game.", StringComparison.Ordinal) && tip.Length <= 90, $"a Commodore description ends with the restart sentence and is at most 90 characters: \"{tip}\"");
         // Play from start's label: its reason with no movie, the hardcore suffix in hardcore mode, nothing else
         Check(MainForm.PlayFromStartSuffix(false, false) == " - no movie recorded yet", "Play from start says why it is off with no movie");

@@ -1,8 +1,6 @@
-using FmTownsCore;
-
 namespace NesEmu;
 
-// Emulation > FM Towns: the firmware (the user's original ROMs), the mouse in the second pad port; and the captured mouse: while
+// The FM Towns' captured mouse (Emulation > FM Towns is the shared SystemMenusModel's, MainForm.SettingsMenus.cs): while
 // the keyboard is captured (Scroll Lock) on an FM Towns game with the mouse on, the pointer is hidden and held in the picture,
 // and its movement goes to the machine.
 public sealed partial class MainForm
@@ -10,82 +8,14 @@ public sealed partial class MainForm
     bool _townsMouseHooked, _townsCaptured;
     Point _townsCentre;
 
-    ToolStripMenuItem BuildTownsMenu()
+    /// <summary>Follows the display's mouse for the FM Towns' captured mouse (once; the setting itself is the shared model's).</summary>
+    void HookTownsMouse()
     {
-        ApplyTownsSettings();
-        var menu = new ToolStripMenuItem("FM &Towns");
-        var checks = new List<(Func<bool> Is, ToolStripMenuItem Item)>();
-        var fw = new ToolStripMenuItem("&Firmware")
-        {
-            ToolTipText = "Fujitsu's ROMs from your files or the library. BeamRacer has no boot ROM of its own yet.",
-        };
-        menu.DropDownItems.Add(fw);
-        foreach (var (key, text) in new[] { ("auto", "&Automatic (your ROMs, else the library's)"), ("original", "&Original ROMs only"), ("library", "From the &library") })
-        {
-            var it = new ToolStripMenuItem(text, null, (_, _) => { _settings.TownsFirmware = key; TownsSettingChanged(true); });
-            checks.Add((() => _settings.TownsFirmware == key || (key == "auto" && _settings.TownsFirmware == "builtin"), it));
-            fw.DropDownItems.Add(it);
-        }
-        fw.DropDownItems.Add(new ToolStripSeparator());
-        fw.DropDownItems.Add(new ToolStripMenuItem("Set the FM Towns &ROMs (folder or zip)…", null, (_, _) => PickTownsRoms()));
-        fw.DropDownItems.Add(new ToolStripMenuItem("&Forget the ROMs", null, (_, _) => { _settings.TownsRoms = ""; TownsSettingChanged(true); }));
-        var mouse = new ToolStripMenuItem("&Mouse in pad port 2", null, (_, _) => { _settings.TownsMouse = !_settings.TownsMouse; TownsSettingChanged(false); })
-        {
-            ToolTipText = "The Towns mouse in pad port 2: it follows your mouse while the keyboard is captured.",
-        };
-        menu.DropDownItems.Add(mouse);
-        menu.DropDownOpening += (_, _) =>
-        {
-            foreach (var (isSet, it) in checks) it.Checked = isSet();
-            mouse.Checked = _settings.TownsMouse;
-        };
-        return menu;
-    }
-
-    void ApplyTownsSettings()
-    {
-        Host.TownsFirmwareSetting = _settings.TownsFirmware is "original" or "library" ? TownsFirmwareChoice.Original : TownsFirmwareChoice.Auto;
-        Host.TownsRomsFor = () => _settings.TownsFirmware switch
-        {
-            "library" => TownsRoms.FromLibrary(), // the ROMs the library scan found (NesCore.Firmware)
-            "original" => TownsRoms.Read(_settings.TownsRoms),
-            _ => TownsRoms.Read(_settings.TownsRoms) ?? TownsRoms.FromLibrary(),
-        };
-        Host.TownsMouseSetting = _settings.TownsMouse;
-        if (!_townsMouseHooked)
-        {
-            _townsMouseHooked = true;
-            _display.MouseMove += TownsMouseMove;
-            _display.MouseDown += (_, e) => TownsMouseButtons(e);
-            _display.MouseUp += (_, e) => TownsMouseButtons(e);
-        }
-    }
-
-    void TownsSettingChanged(bool reload)
-    {
-        ApplyTownsSettings();
-        _settings.Save();
-        if (!Host.TownsActive) return;
-        if (reload && Host.ApplyConsoleSettings()) UpdateSystemUi();
-    }
-
-    void PickTownsRoms()
-    {
-        using var dlg = new OpenFileDialog
-        {
-            Title = "FM Towns ROMs (a zip, or one of the files: fmt_sys.rom, fmt_dos.rom, fmt_fnt.rom)",
-            Filter = "ROM sets (*.zip;*.rom)|*.zip;*.rom|All files|*.*",
-        };
-        if (dlg.ShowDialog(this) != DialogResult.OK) return;
-        string src = Path.GetExtension(dlg.FileName).Equals(".zip", StringComparison.OrdinalIgnoreCase) ? dlg.FileName : Path.GetDirectoryName(dlg.FileName) ?? dlg.FileName;
-        if (TownsRoms.Read(src) == null)
-        {
-            MessageBox.Show(this, "No system ROM (fmt_sys.rom, 256 KB), OS ROM (fmt_dos.rom, 512 KB) and font ROM (fmt_fnt.rom, 256 KB) were found there.",
-                "FM Towns ROMs", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            return;
-        }
-        _settings.TownsRoms = src;
-        TownsSettingChanged(true);
+        if (_townsMouseHooked) return;
+        _townsMouseHooked = true;
+        _display.MouseMove += TownsMouseMove;
+        _display.MouseDown += (_, e) => TownsMouseButtons(e);
+        _display.MouseUp += (_, e) => TownsMouseButtons(e);
     }
 
     /// <summary>The mouse is captured: an FM Towns game with the mouse on, the keyboard captured, the window active.</summary>

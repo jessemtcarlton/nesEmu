@@ -207,6 +207,7 @@ public partial class MainActivity
             var v = _panelList.GetChildAt(k)!;
             int at = _sections.FindIndex(x => x.body == v || x.header == v);
             if (at < 0) { Walk(v, "(top)"); continue; }
+            if (_sections[at].header.Visibility != ViewStates.Visible) continue; // a section with no row showing is hidden (TidySections)
             if (_sections[at].header == v) { Log(_sections[at].name, "(section)"); continue; }
             bool folded = v.Visibility != ViewStates.Visible;
             v.Visibility = ViewStates.Visible; // a folded section's rows count too
