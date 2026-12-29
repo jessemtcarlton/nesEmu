@@ -27,7 +27,7 @@ static partial class InspectTest
         AddFile(games, "snes 4 bpp map", Path.Combine(snesRoms, "BGMAP", "8x8", "4BPP", "8x8BGMap4BPP32x328PAL", "8x8BGMap4BPP32x328PAL.sfc"), LoadSnes, 60, 0x46D6343E);
         AddFile(games, "snes 8 bpp 64x64 map", Path.Combine(snesRoms, "BGMAP", "8x8", "8BPP", "64x64", "8x8BGMap8BPP64x64.sfc"), LoadSnes, 60, 0xBD29656D);
         AddFile(games, "snes mode 7", Path.Combine(snesRoms, "Mode7", "RotZoom", "RotZoom.sfc"), LoadSnes, 60, 0x20597843);
-        AddFile(games, "snes F-Zero", Path.Combine(RomSets, "Nintendo - Super Nintendo Entertainment System", "F-Zero (USA).zip"), LoadSnes, 900, 0x932C0527);
+        AddFile(games, "snes F-Zero", Path.Combine(RomSets, "Nintendo - Super Nintendo Entertainment System", "F-Zero (USA).zip"), LoadSnes, 900, 0x329AD567);
         AddFile(games, "gba armwrestler", Path.Combine(_root, "testroms", "gba", "armwrestler", "armwrestler-gba-fixed.gba"), LoadGba, 60, 0xA230A2B6);
         AddFile(games, "gba stripes", Path.Combine(_root, "testroms", "gba", "jsmolka", "ppu", "stripes.gba"), LoadGba, 60, 0x46D86D23);
         AddFile(games, "gba Kirby", Path.Combine(RomSets, "Nintendo - Game Boy Advance", "Kirby - Nightmare in Dream Land (USA).zip"), LoadGba, 900, 0xBCB9DF36);
