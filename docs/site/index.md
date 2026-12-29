@@ -28,8 +28,8 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 6 partial, 2 in progress, 1 queued |
 | Core and CPU projects | 19 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 353,878 in 1,987 files |
-| Test commands | 173 `NesTest` commands (`tools/NesTest/Program.cs`) |
+| Source lines (non-blank C# and assembly) | 355,061 in 2,000 files |
+| Test commands | 174 `NesTest` commands (`tools/NesTest/Program.cs`) |
 | Games checked by sweeps | 11,677 titles in 36 sets, 11,043 ok (94.6%) |
 
 ## Platforms
@@ -38,7 +38,7 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 
 | Platform | Status | Coverage | vs reference cores | Firmware | Code lines | Known issues | Pages |
 |---|---|---|---|---|---|---|---|
-| [NES / Famicom](#nes--famicom) | done | NES / Famicom (No-Intro, headered): 1392 of 1392 ok, 2026-12-28<br>Famicom Disk System: 198 of 200 ok, 2 flagged, 2026-12-28 | 20 match, 0 close of 20 | None for cartridges; FDS built-in, original optional | 14,179 | 15 | [core](cores/nes.md), [compat](compat/nes.md) |
+| [NES / Famicom](#nes--famicom) | done | NES / Famicom (No-Intro, headered): 1392 of 1392 ok, 2026-12-28<br>Famicom Disk System: 198 of 200 ok, 2 flagged, 2026-12-28 | 20 match, 0 close of 20 | None for cartridges; FDS built-in, original optional | 14,225 | 15 | [core](cores/nes.md), [compat](compat/nes.md) |
 | [Game Boy / Game Boy Color](#game-boy--game-boy-color) | done | Game Boy: 1048 of 1051 ok, 1 flagged, 2026-12-28<br>Game Boy Color: 918 of 928 ok, 4 flagged, 2026-12-28 | gb: 14 match, 5 close of 20; gbc: 0 match, 6 close of 20 | Built-in; original optional | 5,405 | 10 | [core](cores/gb.md), [compat](compat/gb.md) |
 | [Super NES / Super Famicom](#super-nes--super-famicom) | done | Super NES / Super Famicom (No-Intro): 1570 of 1746 ok, 158 flagged, 2026-12-28<br>Satellaview (BS-X) (built-in BIOS): 178 of 212 ok, 5 flagged, 2026-12-27<br>Sufami Turbo (built-in BIOS): 12 of 13 ok, 2026-12-27<br>Super NES / Super Famicom, Super FX games: 9 of 9 ok, 2026-12-27<br>Super NES / Super Famicom, SA-1 games: 33 of 34 ok, 1 flagged, 2026-12-27 | 7 match, 10 close of 20 | Built-in; none needed | 10,067 | 32 | [core](cores/snes.md), [compat](compat/snes.md) |
 | [Game Boy Advance](#game-boy-advance) | done | Game Boy Advance: 1541 of 1543 ok, 2026-12-28 | 10 match, 8 close of 20 | Built-in; original optional | 5,702 | 14 | [core](cores/gba.md), [compat](compat/gba.md) |
@@ -504,8 +504,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | Project | Files | Lines |
 |---|---|---|
 | `src/AtariCore` | 84 | 11,931 |
-| `src/BeamRacer.Avalonia` | 100 | 16,431 |
-| `src/BeamRacer.Host` | 119 | 16,428 |
+| `src/BeamRacer.Avalonia` | 103 | 16,702 |
+| `src/BeamRacer.Host` | 121 | 16,532 |
 | `src/BeamRacer.Libretro` | 23 | 1,469 |
 | `src/BeamRacer.Sdk` | 42 | 788 |
 | `src/CommodoreCore` | 59 | 9,831 |
@@ -518,9 +518,9 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/Mos6502Core` | 8 | 839 |
 | `src/MsxCore` | 44 | 9,264 |
 | `src/MusicCore` | 51 | 6,380 |
-| `src/NesAndroid` | 141 | 25,544 |
-| `src/NesCore` | 447 | 71,490 |
-| `src/NesEmu` | 154 | 27,879 |
+| `src/NesAndroid` | 141 | 25,614 |
+| `src/NesCore` | 450 | 71,633 |
+| `src/NesEmu` | 157 | 28,262 |
 | `src/PceCore` | 41 | 10,245 |
 | `src/PmCore` | 24 | 2,553 |
 | `src/Sh2Core` | 5 | 1,264 |
@@ -533,8 +533,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `tools/Feasibility` | 3 | 470 |
 | `tools/FeasibilityAndroid` | 1 | 61 |
 | `tools/FeasibilityKernels` | 30 | 5,005 |
-| `tools/NesTest` | 310 | 88,992 |
-| total | 1,987 | 353,878 |
+| `tools/NesTest` | 312 | 89,204 |
+| total | 2,000 | 355,061 |
 
 ## Compatibility statuses
 
