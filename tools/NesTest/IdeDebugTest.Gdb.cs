@@ -169,6 +169,7 @@ static partial class IdeDebugTest
             // the Z80's layout (GDB's z80 architecture)
             var z = GdbArch.For(((ICpuDebugger)md).DebugCpus[1]);
             Check(z.Architecture == "z80" && z.Registers.Count == 13 && z.PacketBytes == 26, "GDB: the Z80 layout has 13 16-bit registers (af ... ir)");
+            GdbLayouts();
         }
         finally
         {
@@ -176,5 +177,25 @@ static partial class IdeDebugTest
             session.Release();
             thread.Join(10000);
         }
+    }
+
+    /// <summary>The layouts of the processors added last: the SH-2 and the 386 in GDB's own architectures (sh2, i386), the others
+    /// in the generic one built from the debugger's registers.</summary>
+    static void GdbLayouts()
+    {
+        static DebugCpu Fake(IDisassembler d, string[] names, long pc = 0x1234) =>
+            new DebugCpuOf("test", d, 32, names, i => i + 1, () => pc, () => 0, () => 0, _ => 0, _ => { });
+        var sh = GdbArch.For(Fake(DisasmSh2.Instance,
+            ["R0", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "R12", "R13", "R14", "R15", "PC", "SR", "GBR", "VBR", "MACH", "MACL", "PR"]));
+        Check(sh.Architecture == "sh2" && sh.BigEndian && sh.Registers.Count == 23 && sh.PcIndex == 16 && sh.Registers[17].Name == "pr"
+            && sh.Registers[22].Name == "sr" && sh.Registers[17].Get(Fake(DisasmSh2.Instance, ["PR"])) == 1,
+            "GDB: the SH-2 layout is GDB's sh2 (r0-r15, pc, pr, gbr, vbr, mach, macl, sr, big-endian), read through the debugger's names");
+        var x86 = GdbArch.For(Fake(DisasmX86.Instance, ["EAX", "ECX", "EDX", "EBX", "ESP", "EBP", "ESI", "EDI", "EIP", "EFLAGS", "ES", "CS", "SS", "DS", "FS", "GS", "CR0", "CR3"]));
+        Check(x86.Architecture == "i386" && !x86.BigEndian && x86.PcIndex == 8 && x86.Registers[10].Name == "cs" && x86.Registers.Count == 32
+            && x86.PacketBytes == 16 * 4 + 8 * 10 + 8 * 4,
+            "GDB: the 386 layout is GDB's i386 (eight general registers, eip, eflags, cs ss ds es fs gs, the x87 registers as zero)");
+        var v = GdbArch.For(Fake(DisasmV810.Instance, ["R0", "R1", "PC", "PSW"]));
+        Check(!v.GdbKnows && v.Registers.Count == 4 && v.PcIndex == 2 && v.TargetXml().Contains("org.beamracer.", StringComparison.Ordinal),
+            "GDB: a processor GDB has no architecture for (the V810) gets the generic layout of the debugger's registers, PC as the pc");
     }
 }

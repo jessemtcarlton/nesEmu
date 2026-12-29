@@ -22,7 +22,7 @@ static partial class CpuDebugTest
     /// tells that the condition is still to come at the first stop, for a count that does not wrap within a few hundred passes
     /// (null: the condition does not hold yet).</summary>
     sealed record Probe(string Sys, int Cpu, long LoopStart, long LoopEnd, string Condition, Func<DebugCpu, bool> Holds,
-        long CodeOffset = -1, long DataOffset = -1, long UnusedOffset = -1, Func<DebugCpu, bool>? Ahead = null);
+        long CodeOffset = -1, long DataOffset = -1, long UnusedOffset = -1, Func<DebugCpu, bool>? Ahead = null, int Line = 100);
 
     static void Extras()
     {
@@ -125,6 +125,7 @@ static partial class CpuDebugTest
             m.Cpu.Jump(at);
             Extras(new Probe(kind == CbmKind.C64 ? "C64" : "VIC-20", 0, at + 3, at + 9, "X == 9", c => c.GetRegister(1) == 9), m, () => m.RunFrame());
         }
+        More(); // CpuDebugTest.More.cs: the Super FX, V810, S1C88, SH-2s, 386, SM510 / SM-5A and the Jaguar's processors
     }
 
     static PluginConsoleCore Make2600Plain(byte[] rom)
@@ -212,7 +213,8 @@ static partial class CpuDebugTest
                 st = Stopped();
                 hook.Remove(more);
                 s.StopCdl();
-                byte code = cdl.Flags[p.CodeOffset], data = cdl.Flags[p.DataOffset], none = cdl.Flags[p.UnusedOffset];
+                // a processor with no data in the ROM (the Game & Watch's data memory is inside the chip) gives no table
+                byte code = cdl.Flags[p.CodeOffset], data = p.DataOffset >= 0 ? cdl.Flags[p.DataOffset] : CodeDataLog.Data, none = cdl.Flags[p.UnusedOffset];
                 Check(st && code == (CodeDataLog.Code | CodeDataLog.JumpTarget) && data == CodeDataLog.Data && none == 0,
                     $"{who}: the code/data log marks the loop as code and a jump target, the table as data only, an unused byte not at all (code {code:X2}, data {data:X2}, unused {none:X2})");
                 var rows = CpuDebugView.Disassembly(hook, p.LoopStart, 3, null);
@@ -236,14 +238,20 @@ static partial class CpuDebugTest
                 s.RunToFrame(hook);
                 st = Stopped();
                 Check(st && r.DebugFrame == f0 + 1, $"{who}: Frame runs to the next frame ({f0} -> {r.DebugFrame})");
-                int l0 = r.DebugScanline;
-                s.RunToScanline(hook);
-                st = Stopped();
-                int l1 = r.DebugScanline;
-                Check(st && l1 != l0, $"{who}: Scanline runs to another line ({l0} -> {l1})");
-                s.RunToScanline(hook, 100);
-                st = Stopped();
-                Check(st && r.DebugScanline == 100, $"{who}: Scanline 100 stops on line 100 (now {r.DebugScanline})");
+                if (!r.DebugHasLines)
+                    Check(!s.RunToScanline(hook) && s.Broken, $"{who}: a picture without lines refuses the line step and stays stopped");
+                else
+                {
+                    int l0 = r.DebugScanline;
+                    s.RunToScanline(hook);
+                    st = Stopped();
+                    int l1 = r.DebugScanline;
+                    Check(st && l1 != l0, $"{who}: Scanline runs to another line ({l0} -> {l1})");
+                    int target = p.Line;
+                    s.RunToScanline(hook, target);
+                    st = Stopped();
+                    Check(st && r.DebugScanline == target, $"{who}: Scanline {target} stops on line {target} (now {r.DebugScanline})");
+                }
             }
             else Check(false, $"{who}: the core has frame and line steps");
         }

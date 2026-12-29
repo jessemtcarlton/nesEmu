@@ -3,19 +3,25 @@ using NesCore.Inspect.Cpu;
 
 namespace SnesCore;
 
-// The debugger's view of the Super NES's processors (NesCore.Inspect.Cpu): the main 65816, the SPC700, and the SA-1's 65816 when
-// the cartridge has one. Reading these changes nothing.
+// The debugger's view of the Super NES's processors (NesCore.Inspect.Cpu): the main 65816, the SPC700, and the SA-1's 65816 or the
+// Super FX when the cartridge has one (SnesSuperFx.Debug.cs). Reading these changes nothing.
 public sealed partial class Snes : ICpuDebugger
 {
     [NonState] DebugCpu[]? _debugCpus;
     [NonState] SnesSa1? _debugSa1;
+    [NonState] SnesSuperFx? _debugFx;
 
-    /// <summary>Made again when the cartridge's SA-1 changes (another game loaded into this console).</summary>
+    /// <summary>Made again when the cartridge's SA-1 or Super FX changes (another game loaded into this console).</summary>
     public IReadOnlyList<DebugCpu> DebugCpus
     {
         get
         {
-            if (_debugCpus == null || !ReferenceEquals(_debugSa1, _sa1)) { _debugSa1 = _sa1; _debugCpus = MakeDebugCpus(); }
+            if (_debugCpus == null || !ReferenceEquals(_debugSa1, _sa1) || !ReferenceEquals(_debugFx, _superFx))
+            {
+                _debugSa1 = _sa1;
+                _debugFx = _superFx;
+                _debugCpus = MakeDebugCpus();
+            }
             return _debugCpus;
         }
     }
@@ -36,6 +42,7 @@ public sealed partial class Snes : ICpuDebugger
             var sa1 = _sa1;
             list.Add(Of65816("SA-1", sa1.Cpu, a => sa1.Peek((uint)(a & 0xFFFFFF), 0), () => _clock));
         }
+        if (_superFx != null) list.Add(_superFx.DebugCpu());
         return [.. list];
     }
 

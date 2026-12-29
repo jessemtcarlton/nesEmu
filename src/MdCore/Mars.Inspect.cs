@@ -89,3 +89,32 @@ public sealed partial class Mars
             $"{(PwmOn ? $"{shClock / PwmPeriod:0} Hz" : "timer off")}, cycle {cycle}, {route}, width {(side == 0 ? _pwmLeft : _pwmRight)}, FIFO {(side == 0 ? _pwmCountL : _pwmCountR)}");
     }
 }
+
+// The processor debugger's view of the SH-2s' address space (Md.Debug.cs): what an SH-2 would read, without wait states or side
+// effects. The registers at 4000h-41FFh read as zero (some of them change when read).
+public sealed partial class Mars
+{
+    /// <summary>A byte of SH-2 <paramref name="cpu"/>'s (0 master, 1 slave) address space at <paramref name="a"/>.</summary>
+    internal byte PeekSh2(int cpu, uint a)
+    {
+        var sh = cpu == 0 ? Master : Slave;
+        if (a >= 0x40000000) return (a >> 29) == 6 ? sh.PeekDataArray(a) : (byte)0;
+        uint p = a & 0x1FFFFFFF;
+        switch (p >> 24)
+        {
+            case 0x00:
+                if (p < 0x4000) { var rom = cpu == 0 ? Bios.Master : Bios.Slave; return rom[p & (uint)(rom.Length - 1)]; }
+                if (p is >= 0x4200 and < 0x4400) { ushort w = _palette[(p - 0x4200) >> 1]; return (p & 1) == 0 ? (byte)(w >> 8) : (byte)w; }
+                return 0;
+            case 0x02: case 0x03:
+            {
+                var rom = _md.Rom;
+                uint o = p & 0x3FFFFF;
+                return o < rom.Length ? rom[o] : (byte)0;
+            }
+            case 0x04: return _fb[DrawOffset + (int)(p & 0x1FFFF)];
+            case 0x06: return _sdram[p & 0x3FFFF];
+            default: return 0;
+        }
+    }
+}

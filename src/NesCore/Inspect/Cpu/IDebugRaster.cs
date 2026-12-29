@@ -11,6 +11,10 @@ public interface IDebugRaster
     long DebugFrame { get; }
 
     /// <summary>The line the video chip is on now, 0 at the top of the frame (the console's own numbering; the vertical blank
-    /// lines follow the picture's).</summary>
+    /// lines follow the picture's). Read only when <see cref="DebugHasLines"/>.</summary>
     int DebugScanline { get; }
+
+    /// <summary>False for a picture that is not drawn line by line (the Virtual Boy's mirror scan, an LCD written whole): the core has
+    /// frame steps only.</summary>
+    bool DebugHasLines => true;
 }

@@ -168,11 +168,12 @@ public sealed class CpuDebugSession : IDisposable
     }
 
     /// <summary>Runs to <paramref name="hook"/>'s processor's first instruction on another line: the next one
-    /// (<paramref name="line"/> &lt; 0) or line <paramref name="line"/>; false when the core has no <see cref="Raster"/>.</summary>
+    /// (<paramref name="line"/> &lt; 0) or line <paramref name="line"/>; false (and nothing runs) when the core has no
+    /// <see cref="Raster"/> or its picture has no lines.</summary>
     public bool RunToScanline(CpuDebugHook hook, int line = -1)
     {
         ArgumentNullException.ThrowIfNull(hook);
-        if (Raster == null) return false;
+        if (Raster is not { DebugHasLines: true }) return false;
         hook.RunToScanline(Raster, line);
         Resume();
         return true;

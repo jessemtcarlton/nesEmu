@@ -127,6 +127,7 @@ public sealed partial class Sh2
                 continue;
             }
             uint pc = PC;
+            Debug?.Exec(pc); // the processor debugger (Sh2.Debug.cs)
             Script?.Exec(pc); // Lua exec hooks (NesCore.Scripting)
             try
             {
@@ -219,11 +220,11 @@ public sealed partial class Sh2
     [NonState] public NesCore.Scripting.ScriptCpuHook? Script;
 
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    internal byte Rd8(uint a) { byte v = Rd8Bus(a); return Script is { Access: true } s ? (byte)s.Read(a, v, 1) : v; }
+    internal byte Rd8(uint a) { byte v = Rd8Bus(a); Watch(a, v, false, 1); return Script is { Access: true } s ? (byte)s.Read(a, v, 1) : v; }
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    internal ushort Rd16(uint a) { ushort v = Rd16Bus(a); return Script is { Access: true } s ? (ushort)s.Read(a, v, 2) : v; }
+    internal ushort Rd16(uint a) { ushort v = Rd16Bus(a); Watch(a, v, false, 2); return Script is { Access: true } s ? (ushort)s.Read(a, v, 2) : v; }
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    internal uint Rd32(uint a) { uint v = Rd32Bus(a); return Script is { Access: true } s ? (uint)s.Read(a, (int)v, 4) : v; }
+    internal uint Rd32(uint a) { uint v = Rd32Bus(a); Watch(a, (int)v, false, 4); return Script is { Access: true } s ? (uint)s.Read(a, (int)v, 4) : v; }
 
     byte Rd8Bus(uint a)
     {
@@ -268,6 +269,7 @@ public sealed partial class Sh2
 
     internal void Wr8(uint a, byte v)
     {
+        Watch(a, v, true, 1);
         if (Script is { Access: true } s) s.Write(a, v, 1);
         if (a < 0x40000000 || FlatAddressSpace) { _bus.Write8(a, v); return; }
         switch (a >> 29)
@@ -282,6 +284,7 @@ public sealed partial class Sh2
     internal void Wr16(uint a, ushort v)
     {
         if ((a & 1) != 0 && StrictAlignment) throw Fault;
+        Watch(a, v, true, 2);
         if (Script is { Access: true } s) s.Write(a, v, 2);
         if (a < 0x40000000 || FlatAddressSpace) { _bus.Write16(a, v); return; }
         switch (a >> 29)
@@ -296,6 +299,7 @@ public sealed partial class Sh2
     internal void Wr32(uint a, uint v)
     {
         if ((a & 3) != 0 && StrictAlignment) throw Fault;
+        Watch(a, (int)v, true, 4);
         if (Script is { Access: true } s) s.Write(a, (int)v, 4);
         if (a < 0x40000000 || FlatAddressSpace) { _bus.Write32(a, v); return; }
         switch (a >> 29)

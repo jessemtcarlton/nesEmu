@@ -34,6 +34,8 @@ public sealed partial class Minx
 
     /// <summary>The Lua hook (NesCore.Scripting); null when no script hooks this processor.</summary>
     [NonState] public NesCore.Scripting.ScriptCpuHook? Script;
+    /// <summary>The debugger's hook (NesCore.Inspect.Cpu, Pm.Debug.cs); null when no debugger is open.</summary>
+    [NonState] public NesCore.Inspect.Cpu.CpuDebugHook? Debug;
 
     /// <summary>The highest interrupt priority level requested now (0 = none, 1-3), and its vector number; set by the console.</summary>
     [NonState] public int IrqLevel;
@@ -88,10 +90,12 @@ public sealed partial class Minx
     byte Read8(uint a)
     {
         byte v = _pm.CpuRead(a & 0xFFFFFF);
+        if (Debug is { WatchesAccess: true } d) d.Access(a & 0xFFFFFF, v, false, 1);
         return Script is { Access: true } s ? (byte)s.Read(a & 0xFFFFFF, v) : v;
     }
     void Write8(uint a, byte v)
     {
+        if (Debug is { WatchesAccess: true } d) d.Access(a & 0xFFFFFF, v, true, 1);
         if (Script is { Access: true } s) s.Write(a & 0xFFFFFF, v);
         _pm.CpuWrite(a & 0xFFFFFF, v);
     }
@@ -148,6 +152,7 @@ public sealed partial class Minx
         else
         {
             IrqInhibit = false;
+            if (!Halted) Debug?.Exec(PhysicalPC); // the processor debugger, at the physical address
             if (!Halted) Script?.Exec(PhysicalPC); // Lua exec hooks (NesCore.Scripting), at the physical address
             c = Halted ? 16 : Execute(Fetch8());
         }

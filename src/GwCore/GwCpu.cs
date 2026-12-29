@@ -179,12 +179,20 @@ public sealed partial class GwCpu
             }
             return 1;
         }
+        Debug?.Exec(DebugAddress); // the processor debugger (Gw.Debug.cs), in execution order
         Script?.Exec(ProgramOffset); // Lua exec hooks (NesCore.Scripting)
         return Chip == GwChip.Sm510 ? StepSm510() : StepSm5a();
     }
 
     /// <summary>The ROM offset of the instruction at the program counter (page * 64 + step).</summary>
     public int ProgramOffset => ((Pu << 4) | Pm) * 64 + (Pl & 63);
+
+    /// <summary>The debugger's address of the instruction at the program counter: page * 64 + the step's place in the
+    /// polynomial counter's sequence (NesCore.Inspect.Cpu.DisasmSm510), so the program reads in the order it runs.</summary>
+    public long DebugAddress => NesCore.Inspect.Cpu.DisasmSm510.Address((Pu << 4) | Pm, Pl);
+
+    /// <summary>The debugger's hook (NesCore.Inspect.Cpu, Gw.Debug.cs): instructions only, as for Lua.</summary>
+    [NesCore.NonState] public NesCore.Inspect.Cpu.CpuDebugHook? Debug;
 
     /// <summary>The Lua hook (NesCore.Scripting): instructions only, the data memory is inside the chip.</summary>
     [NesCore.NonState] public NesCore.Scripting.ScriptCpuHook? Script;

@@ -15,7 +15,7 @@ static class MarsBootTest
         throw new DirectoryNotFoundException("run from inside the repository");
     }
 
-    static string BootDir => Path.Combine(RepoRoot(), "src", "MdCore", "MarsBoot");
+    internal static string BootDir => Path.Combine(RepoRoot(), "src", "MdCore", "MarsBoot");
     static string DataFile => Path.Combine(RepoRoot(), "src", "MdCore", "MarsBios.Data.cs");
     static string DemoSource => Path.Combine(RepoRoot(), "tools", "NesTest", "MarsDemo", "demo.s");
     static string DemoFile => Path.Combine(RepoRoot(), "src", "NesEmu", "MarsDemoRom.cs");

@@ -19,10 +19,10 @@ buttons, keys, lists and fields; its selftest checks the NES and the Game Boy.
 | System | Debugger | Processors | Code/data logger | Frame / Scanline steps |
 |---|---|---|---|---|
 | NES (Famicom Disk System included) | the NES debugger below | 6502 | yes (FCEUX `.cdl`), and the CPU / PPU status viewer | yes |
-| Super NES | the processor debugger | Main 65816, SPC700, SA-1 (SA-1 cartridges) | the cartridge ROM, for the 65816 and the SA-1 (not the Satellaview or Sufami Turbo boards; the Super FX's reads are not logged) | yes |
+| Super NES | the processor debugger | Main 65816, SPC700, SA-1 (SA-1 cartridges), Super FX (Super FX cartridges) | the cartridge ROM, for the 65816, the SA-1 and the Super FX (its program, ROM buffer and GETB reads; not the Satellaview or Sufami Turbo boards) | yes |
 | Game Boy, Game Boy Color | the processor debugger | SM83 | the ROM, through the MBC's banks | yes |
 | Game Boy Advance | the processor debugger | ARM7TDMI (ARM and Thumb) | the Game Pak ROM | yes |
-| Mega Drive (with the Sega CD) | the processor debugger | Main 68000, Z80, and the Sega CD's sub 68000 with a disc (unverified) | the cartridge ROM, for the 68000 and the Z80's window (none with a disc) | yes |
+| Mega Drive (with the Sega CD or the 32X) | the processor debugger | Main 68000, Z80, and the Sega CD's sub 68000 with a disc (unverified), or the 32X's master and slave SH-2s with a 32X game | the cartridge ROM, for the 68000, the Z80's window and the SH-2s' cartridge window at 02000000h (none with a disc) | yes |
 | Master System, Game Gear, SG-1000 | the processor debugger | Z80 | the ROM, through the mapper's pages | yes |
 | PC Engine, SuperGrafx (HuCards and CD) | the processor debugger | HuC6280 (logical addresses, through the MPRs; the MPRs are listed with the registers) | the HuCard or system card | yes |
 | MSX | the processor debugger | Z80 (through the selected slots) | the first cartridge, through its mapper's banks | yes |
@@ -30,7 +30,11 @@ buttons, keys, lists and fields; its selftest checks the NES and the Game Boy.
 | Atari 2600 | the processor debugger | 6507 | the cartridge, through the board's 1 KiB slices | yes |
 | Atari 7800, 5200, 400/800/XL/XE | the processor debugger (unverified: built, not tested) | 6502 (SALLY) | no | yes |
 | Atari Lynx | the processor debugger (unverified: built, not tested) | 65SC02 | no | no |
-| Other cores (FM Towns, Virtual Boy, Pokémon mini, Game & Watch, 32X's SH-2s, the Super FX) | not yet | | no | |
+| Virtual Boy | the processor debugger | V810 (27-bit bus addresses) | the cartridge ROM at 07000000h | Frame only (the mirrors scan the picture: no lines) |
+| Pokémon mini | the processor debugger | S1C88 (24-bit physical addresses: the code bank is folded in) | the cartridge from 2100h | Frame only |
+| FM Towns | the processor debugger | i386 (linear addresses; reads and writes at physical ones, page-table walks included; 16- or 32-bit code by the code segment) | no (the software runs from RAM) | yes |
+| Game & Watch | the processor debugger | SM510 or SM-5A (addresses in execution order: see below) | the program ROM (code only: the data memory is inside the chip) | Frame only |
+| Atari Jaguar | the processor debugger | 68000, GPU, DSP (24-bit addresses of the shared bus) | the cartridge, for all three | yes |
 
 The memory, pattern, nametable and audio viewers work on more systems: see [Viewers](viewers.md). On Android the Debug screen
 has the same two debuggers (the 6502 debugger on the NES, the processor debugger on the other systems of the table) as its
@@ -51,10 +55,10 @@ the disassembly names the labels (`; name`) and a source pane under it shows the
 | Break | Stops at the next instruction of any processor. |
 | Step Into (F11) | Runs one instruction of the chosen processor (the others run alongside it, as on the console). A processor the game holds (the Mega Drive's Z80 while the 68000 keeps it in reset or off the bus) runs no instruction, so the console runs on until it does: press **Break** to stop. |
 | Step Over (F10) | On a call (JSR, JSL, BSR, CALL, BL, RST, TRAP, SWI...), runs the whole call and stops after it; else a step. |
-| Step Out (Shift+F11) | Runs until a return leaves the stack above where it was. |
+| Step Out (Shift+F11) | Runs until a return leaves the stack above where it was. On the processors whose calls keep the return address in a register (the V810's JAL, the SH-2's BSR / JSR, the Super FX's LINK), and on the Game & Watch chips whose stack is inside the chip, it counts calls and returns instead, and an interrupt taken on the way is counted as a call. The Jaguar's GPU and DSP have no call instruction: there Step Out runs to the next breakpoint or **Break**. |
 | Run to Cursor (F4) | Runs until the chosen processor reaches the selected line. |
 | Frame | Runs to the start of the next frame and stops at the first instruction there. |
-| Scanline, and the line box | Empty: runs to the next line. A number: runs until that line starts (0 is the first line of the frame). |
+| Scanline, and the line box | Empty: runs to the next line. A number: runs until that line starts (0 is the first line of the frame). On a system whose picture has no lines (Frame only in the table) the status line says so and the console stays stopped. |
 | CDL… | Opens the code/data logger (below) on the debugger's session. |
 | Symbols… | Loads a symbol file (the same kinds as above) for the game, for the disassembly, conditions and the address box. |
 | Trace… | Asks for a filter, then writes the instructions to a file: processor, address, instruction and the registers. The filter keeps one processor (or all), an address range and a condition; empty keeps everything. |
@@ -74,6 +78,22 @@ breakpoint stops after the instruction that made the access. On the SM83 and the
 processor's instruction fetches; on the 65816, the 68000, the ARM, the Z80 and the HuC6280 it sees data reads only. The HuC6280's
 breakpoints take logical addresses (`0000-FFFF`, as the disassembly shows them), so a breakpoint follows whatever bank the MPRs
 map there.
+
+Some processors need a word more:
+
+- **Delay slots.** The SH-2 runs a delayed branch and the instruction in its slot as one step (a breakpoint on the slot is never
+  reached by the branch: put it on the branch). The Jaguar's GPU and DSP likewise run a jump's slot inside the jump. The Super
+  FX stops at every instruction, its slot included; its prefixes (ALT1-3, TO, FROM, WITH) are shown on the instruction they
+  change (`FROM R1; TO R2; ADD R3`), and a stop never falls between a prefix and its instruction.
+- **Game & Watch addresses.** The SM510's and SM-5A's program counter steps through each 64-byte page in the order of a
+  polynomial counter (0, 20h, 30h, 38h, ...), not byte by byte. The debugger's addresses are page x 64 + the step's place in that
+  order, so the disassembly reads in the order the program runs and a two-byte instruction's bytes are side by side; the PL
+  register still shows the counter's own value, and the code/data log is by the ROM image's offset (page x 64 + step). An
+  instruction the one before it skips (TC, TAM, INCB...) still takes its cycle, so a breakpoint on it stops there.
+- **The V810's PC** is shown as the 27-bit bus address, as the breakpoints and the disassembly use it.
+- **The FM Towns's 386** takes execute breakpoints at linear addresses (the CS base plus EIP, as the disassembly shows them) and
+  read and write breakpoints at physical ones (the same while paging is off).
+- **Read breakpoints** see data reads only on the V810, the S1C88, the SH-2s, the 386, the Super FX and the Jaguar's processors.
 
 ### Code/data logger (systems other than the NES)
 
@@ -130,11 +150,16 @@ with the instruction stopped at. `NesTest disasmtest` checks the shared disassem
 sheets' tables and round-trips the 6502, HuC6280 and SM83 sets through the repository's assemblers.
 
 `cpudebugtest` then runs a small loop that reads a table on each processor that has a debugger (the Mega Drive's 68000, the
-Master System's and the MSX's Z80, the Game Boy's SM83, the Super NES's 65816 and SPC700, the GBA's ARM7, the PC Engine's
-HuC6280, the Atari 2600's 6507, the C64's 6510 and the VIC-20's 6502) and checks on each: a breakpoint on a range, a
+Master System's and the MSX's Z80, the Game Boy's SM83, the Super NES's 65816, SPC700 and Super FX, the GBA's ARM7, the PC
+Engine's HuC6280, the Atari 2600's 6507, the C64's 6510, the VIC-20's 6502, the Virtual Boy's V810, the Pokémon mini's S1C88,
+the 32X's master SH-2, the FM Towns's 386 (on a stand-in boot ROM written by the test), the Game & Watch's SM510 and the
+Jaguar's 68000, GPU and DSP; each program is the test's own, never a game) and checks on each: a breakpoint on a range, a
 condition, a hit count of 5 with a logpoint beside it (five lines, no stop), the trace filter (only that processor's
 instructions at one address), the code/data log (the loop's bytes code and a jump target, the table data only, an unused byte
-untouched, the file saved, loaded back and refused for another CRC) where the core has one, and the Frame and Scanline steps.
+untouched, the file saved, loaded back and refused for another CRC) where the core has one, and the Frame and Scanline steps
+(the refused line step where the picture has no lines). On the processors added last it also checks step over, into and out
+of a call, and that a console run for some frames with breakpoints set that never stop ends in exactly the state of one run
+without the debugger (`cpudebugtest --more` runs these alone).
 
 ## Opening the tools (desktop)
 

@@ -6,7 +6,7 @@ using NesCore.Inspect.Cpu;
 /// documented encodings, and a round trip through this tool's assemblers where there is one (6502 and HuC6280 through
 /// <see cref="Asm6502"/>, SM83 through <see cref="AsmSm83"/>, 68000 through <see cref="Asm68k"/>).
 /// </summary>
-static class DisasmTest
+static partial class DisasmTest
 {
     static int _fail;
 
@@ -27,6 +27,13 @@ static class DisasmTest
         M6502();
         M68000();
         Arm();
+        SuperFx(); // DisasmTest.SuperFx.cs
+        V810(); // DisasmTest.V810.cs
+        S1c88(); // DisasmTest.S1c88.cs
+        Sh2(); // DisasmTest.Sh2.cs
+        X86(); // DisasmTest.X86.cs
+        Sm510(); // DisasmTest.Sm510.cs
+        JaguarRisc(); // DisasmTest.Jaguar.cs
         Console.WriteLine(_fail == 0 ? "disasmtest: all passed" : $"disasmtest: {_fail} check(s) FAILED");
         return _fail == 0 ? 0 : 1;
     }

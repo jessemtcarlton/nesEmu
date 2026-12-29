@@ -5,9 +5,9 @@ namespace NesEmu.DebugServer;
 
 /// <summary>
 /// How a processor's registers go into GDB's 'g' packet and its target description (GDB manual, "Target Descriptions" and the
-/// standard features org.gnu.gdb.arm.core and org.gnu.gdb.m68k.core). The ARM7TDMI, the 68000 and the Z80 have GDB architectures
-/// (the Z80's since GDB 11); the 6502 family, the 65816, the SM83 and the SPC700 do not, so their descriptions name no architecture
-/// and are only for tools that read the description themselves.
+/// standard features org.gnu.gdb.arm.core, org.gnu.gdb.m68k.core and org.gnu.gdb.i386.core). The ARM7TDMI, the 68000, the Z80, the
+/// SH-2 and the 386 have GDB architectures (the Z80's since GDB 11); the 6502 family, the 65816, the SM83, the SPC700 and the other
+/// processors do not, so their descriptions name no architecture and are only for tools that read the description themselves.
 /// </summary>
 public sealed class GdbArch
 {
@@ -144,7 +144,38 @@ public sealed class GdbArch
             case "SPC700":
                 return new GdbArch(null, "org.beamracer.spc700", false, 5,
                     [Of("a", 8, "A"), Of("x", 8, "X"), Of("y", 8, "Y"), Of("sp", 8, "SP"), Of("psw", 8, "PSW"), Of("pc", 16, "PC", "code_ptr")]);
-            default:
+            case "SH-2":
+            {
+                // GDB's sh register numbering: r0-r15, pc, pr, gbr, vbr, mach, macl, sr (sh-tdep.c's SH-1 / SH-2 set; no standard
+                // feature, so GDB takes the architecture's own layout)
+                var regs = new List<Reg>();
+                for (int i = 0; i < 16; i++) regs.Add(Of("r" + i, 32, "R" + i, i == 15 ? "data_ptr" : "int"));
+                regs.Add(Of("pc", 32, "PC", "code_ptr"));
+                regs.Add(Of("pr", 32, "PR"));
+                regs.Add(Of("gbr", 32, "GBR"));
+                regs.Add(Of("vbr", 32, "VBR"));
+                regs.Add(Of("mach", 32, "MACH"));
+                regs.Add(Of("macl", 32, "MACL"));
+                regs.Add(Of("sr", 32, "SR"));
+                return new GdbArch("sh2", "org.gnu.gdb.sh.core", true, 16, [.. regs]);
+            }
+            case "i386":
+            {
+                // org.gnu.gdb.i386.core: the eight general registers, eip, eflags, the six segment registers, then the x87 state
+                // (st0-st7 as 80-bit values and the control words; the FPU's registers are not shown by the debugger, so GDB
+                // reads them as zero)
+                var regs = new List<Reg>();
+                foreach (var r in new[] { "EAX", "ECX", "EDX", "EBX", "ESP", "EBP", "ESI", "EDI" })
+                    regs.Add(Of(r.ToLowerInvariant(), 32, r, r is "ESP" or "EBP" ? "data_ptr" : "int32"));
+                regs.Add(Of("eip", 32, "EIP", "code_ptr"));
+                regs.Add(Of("eflags", 32, "EFLAGS", "int32"));
+                foreach (var r in new[] { "CS", "SS", "DS", "ES", "FS", "GS" }) regs.Add(Of(r.ToLowerInvariant(), 32, r, "int32"));
+                for (int i = 0; i < 8; i++) regs.Add(new("st" + i, 80, _ => 0, (_, _) => false, "i387_ext"));
+                foreach (var f in new[] { "fctrl", "fstat", "ftag", "fiseg", "fioff", "foseg", "fooff", "fop" })
+                    regs.Add(new(f, 32, _ => 0, (_, _) => false, "int"));
+                return new GdbArch("i386", "org.gnu.gdb.i386.core", false, 8, [.. regs]);
+            }
+            case "6502" or "65C02" or "HuC6280":
             {
                 // the 6502 family (the NES's 6502, the HuC6280 with its MPRs)
                 bool huc = cpu.Disassembler.Name == "HuC6280";
@@ -157,6 +188,24 @@ public sealed class GdbArch
                 };
                 if (huc) for (int i = 0; i < 8; i++) regs.Add(Of("mpr" + i, 8, "MPR" + i));
                 return new GdbArch(null, "org.beamracer.6502", false, 5, [.. regs]);
+            }
+            default:
+            {
+                // a processor GDB has no architecture for (the V810, the S1C88, the SM510, the Super FX, the Jaguar's RISCs): every
+                // register the debugger shows, in its order and width, for tools that read the description themselves
+                var regs = new List<Reg>();
+                int pcIndex = 0;
+                for (int i = 0; i < cpu.RegisterNames.Count; i++)
+                {
+                    string name = cpu.RegisterNames[i];
+                    int bits = Math.Max(8, (cpu.RegisterDigits(i) + 1) / 2 * 8);
+                    if (name == "PC") pcIndex = i;
+                    regs.Add(Of(name.ToLowerInvariant(), bits, name, name == "PC" ? "code_ptr" : "int"));
+                }
+                string feature = "org.beamracer." + new string([.. cpu.Disassembler.Name.ToLowerInvariant().Where(char.IsLetterOrDigit)]);
+                // the Jaguar's RISCs are big-endian like the bus they share with the 68000; the rest of these are little-endian
+                bool big = cpu.Disassembler.Name.StartsWith("Jaguar", StringComparison.Ordinal);
+                return new GdbArch(null, feature, big, pcIndex, [.. regs]);
             }
         }
     }

@@ -16,7 +16,7 @@ namespace AtariCore;
 /// manual's correct code sees). A taken jump runs the next instruction before the transfer, as the manual says. Time: one clock
 /// per instruction, plus <see cref="ExternalCost"/> for an access outside the processor's own local bus.
 /// </remarks>
-public sealed class JaguarRisc
+public sealed partial class JaguarRisc
 {
     [NonState] readonly Jaguar _bus;
     [NonState] readonly bool _dsp;
@@ -286,6 +286,7 @@ public sealed class JaguarRisc
         {
             if (!Running) { Clock = until; return; }
             if ((IrqLatch & IrqEnable) != 0 && !Imask) TakeInterrupt();
+            Debug?.Exec(Pc); // the processor debugger (JaguarRisc.Debug.cs)
             uint op = Fetch(Pc);
             Trace?.Invoke(Pc, op);
             Pc += 2;
@@ -430,24 +431,24 @@ public sealed class JaguarRisc
                 Clock += 2;
                 break;
             }
-            case 39: r[b + d] = LoadByte(r[b + s]); break; // LOADB
-            case 40: r[b + d] = LoadWord(r[b + s]); break; // LOADW
-            case 41: r[b + d] = Load32(r[b + s]); break; // LOAD
+            case 39: r[b + d] = ReadB(r[b + s]); break; // LOADB
+            case 40: r[b + d] = ReadW(r[b + s]); break; // LOADW
+            case 41: r[b + d] = ReadL(r[b + s]); break; // LOAD
             case 42:
                 if (_dsp) Sat32(b + d); // SAT32S
-                else r[b + d] = LoadPhrase(r[b + s]); // LOADP
+                else r[b + d] = ReadP(r[b + s]); // LOADP
                 break;
-            case 43: r[b + d] = Load32(r[b + 14] + Quick(s) * 4); Clock += 2; break; // LOAD (R14+n)
-            case 44: r[b + d] = Load32(r[b + 15] + Quick(s) * 4); Clock += 2; break; // LOAD (R15+n)
-            case 45: StoreByte(r[b + s], r[b + d]); break; // STOREB
-            case 46: StoreWord(r[b + s], r[b + d]); break; // STOREW
-            case 47: Store32(r[b + s], r[b + d]); break; // STORE
+            case 43: r[b + d] = ReadL(r[b + 14] + Quick(s) * 4); Clock += 2; break; // LOAD (R14+n)
+            case 44: r[b + d] = ReadL(r[b + 15] + Quick(s) * 4); Clock += 2; break; // LOAD (R15+n)
+            case 45: WriteB(r[b + s], r[b + d]); break; // STOREB
+            case 46: WriteW(r[b + s], r[b + d]); break; // STOREW
+            case 47: WriteL(r[b + s], r[b + d]); break; // STORE
             case 48:
                 if (_dsp) { uint v = Mirror(r[b + d]); r[b + d] = v; Nz(v); } // MIRROR
-                else StorePhrase(r[b + s], r[b + d]); // STOREP
+                else WriteP(r[b + s], r[b + d]); // STOREP
                 break;
-            case 49: Store32(r[b + 14] + Quick(s) * 4, r[b + d]); Clock += 2; break; // STORE (R14+n)
-            case 50: Store32(r[b + 15] + Quick(s) * 4, r[b + d]); Clock += 2; break; // STORE (R15+n)
+            case 49: WriteL(r[b + 14] + Quick(s) * 4, r[b + d]); Clock += 2; break; // STORE (R14+n)
+            case 50: WriteL(r[b + 15] + Quick(s) * 4, r[b + d]); Clock += 2; break; // STORE (R15+n)
             case 51: r[b + d] = Pc - 2; break; // MOVE PC: the address of this instruction
             case 52: if (Condition(d)) Branch(r[b + s]); break; // JUMP
             case 53: if (Condition(d)) Branch(Pc + (uint)(s << 27 >> 26)); break; // JR: next instruction + words
@@ -466,10 +467,10 @@ public sealed class JaguarRisc
                 r[b + d] = v; Nz(v); break;
             }
             case 57: break; // NOP
-            case 58: r[b + d] = Load32(r[b + 14] + r[b + s]); Clock += 2; break; // LOAD (R14+Rn)
-            case 59: r[b + d] = Load32(r[b + 15] + r[b + s]); Clock += 2; break; // LOAD (R15+Rn)
-            case 60: Store32(r[b + 14] + r[b + s], r[b + d]); Clock += 2; break; // STORE (R14+Rn)
-            case 61: Store32(r[b + 15] + r[b + s], r[b + d]); Clock += 2; break; // STORE (R15+Rn)
+            case 58: r[b + d] = ReadL(r[b + 14] + r[b + s]); Clock += 2; break; // LOAD (R14+Rn)
+            case 59: r[b + d] = ReadL(r[b + 15] + r[b + s]); Clock += 2; break; // LOAD (R15+Rn)
+            case 60: WriteL(r[b + 14] + r[b + s], r[b + d]); Clock += 2; break; // STORE (R14+Rn)
+            case 61: WriteL(r[b + 15] + r[b + s], r[b + d]); Clock += 2; break; // STORE (R15+Rn)
             case 62:
                 if (!_dsp) { uint v = (uint)Math.Clamp((int)r[b + d], 0, 0xFFFFFF); r[b + d] = v; Z = v == 0 ? 1u : 0; N = 0; } // SAT24
                 break;

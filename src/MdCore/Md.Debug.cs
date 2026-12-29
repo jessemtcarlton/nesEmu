@@ -5,26 +5,34 @@ using Z80Core;
 
 namespace MdCore;
 
-// The debugger's view of the Mega Drive's processors (NesCore.Inspect.Cpu): the main 68000 and the Z80. Reading these changes
-// nothing.
+// The debugger's view of the Mega Drive's processors (NesCore.Inspect.Cpu): the main 68000 and the Z80, and the Sega CD's sub 68000
+// or the 32X's two SH-2s. Reading these changes nothing.
 public sealed partial class Md : ICpuDebugger
 {
     [NonState] DebugCpu[]? _debugCpus;
     [NonState] MegaCd? _debugMcd;
+    [NonState] Mars? _debugMars;
 
-    /// <summary>The main 68000 and the Z80, and the Sega CD's sub 68000 when a disc is loaded (made again when that changes).</summary>
+    /// <summary>The main 68000 and the Z80, and the Sega CD's sub 68000 when a disc is loaded or the 32X's master and slave SH-2s
+    /// with a 32X game (made again when that changes).</summary>
     public IReadOnlyList<DebugCpu> DebugCpus
     {
         get
         {
-            if (_debugCpus != null && ReferenceEquals(_debugMcd, Mcd)) return _debugCpus;
+            if (_debugCpus != null && ReferenceEquals(_debugMcd, Mcd) && ReferenceEquals(_debugMars, Mars)) return _debugCpus;
             _debugMcd = Mcd;
+            _debugMars = Mars;
             var list = new List<DebugCpu>
             {
                 DebugCpus68k.Of("Main 68000", Cpu, a => PeekBus((uint)a)),
                 DebugCpusZ80.Of("Z80", Z80, a => PeekZ80((ushort)a), 16),
             };
             if (Mcd is { } mcd) list.Add(DebugCpus68k.Of("Sub 68000", mcd.Sub, a => mcd.SubPeek((uint)a)));
+            if (Mars is { } mars)
+            {
+                list.Add(Sh2Core.DebugCpusSh2.Of("Master SH-2", mars.Master, a => mars.PeekSh2(0, (uint)a)));
+                list.Add(Sh2Core.DebugCpusSh2.Of("Slave SH-2", mars.Slave, a => mars.PeekSh2(1, (uint)a)));
+            }
             return _debugCpus = [.. list];
         }
     }

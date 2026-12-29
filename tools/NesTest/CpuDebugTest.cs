@@ -49,6 +49,14 @@ static partial class CpuDebugTest
     public static int Run(string[] args)
     {
         _fail = 0;
+        if (args.Contains("--more"))
+        {
+            // the processors added last alone (CpuDebugTest.More.cs), or the ones named after --more ("--more gw,jaguar")
+            int at = Array.IndexOf(args, "--more");
+            More(at + 1 < args.Length && !args[at + 1].StartsWith('-') ? args[at + 1] : null);
+            Console.WriteLine(_fail == 0 ? "cpudebugtest: all passed" : $"cpudebugtest: {_fail} check(s) FAILED");
+            return _fail == 0 ? 0 : 1;
+        }
         if (args.Contains("--extras"))
         {
             // the per-processor checks alone (a mutation that stops everything hangs the older checks before them)

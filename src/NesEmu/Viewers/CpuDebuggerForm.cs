@@ -193,8 +193,8 @@ public sealed class CpuDebuggerForm : ViewerForm
     {
         if (_session is not { Broken: true } || Hook is not { } h) { _status.Text = DebugToolsModel.StopFirst; return; }
         if (_session.Raster == null) { _status.Text = DebugToolsModel.CpuNoRaster; return; }
+        if (!run(h)) { _status.Text = CpuDebugView.NoLines; return; }
         _viewAt = null;
-        run(h);
     }
 
     void RunToLine()

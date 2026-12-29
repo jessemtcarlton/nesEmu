@@ -28,6 +28,13 @@ public sealed class CpuDebugHook
     // the one before (a jump or call that landed somewhere else marks a jump target or a subroutine entry)
     long _insnPc = -1, _insnNext = -1;
     DisasmFlow _insnFlow;
+    int _insnSlots;
+    // step out on a processor whose calls keep the return address in a register: the calls entered and not yet returned from, the
+    // instructions still to run before a return lands (its delay slots; -1: no return seen yet), the address the last instruction
+    // falls through to, and the instructions since the last one that changed the flow (an interrupt shows as a landing elsewhere
+    // after an instruction that did not jump)
+    int _outDepth, _outPending = -1, _outSinceFlow;
+    long _outNext = -1;
 
     internal CpuDebugHook(CpuDebugSession session, DebugCpu cpu, int index)
     {
@@ -87,7 +94,7 @@ public sealed class CpuDebugHook
         var line = Cpu.Disassemble(Cpu.Pc);
         if ((line.Flow & DisasmFlow.Call) == 0) { _step = StepMode.Into; return; }
         _step = StepMode.Over;
-        _stepTarget = Cpu.Pc + line.Length;
+        _stepTarget = Cpu.ReturnAddress(Cpu.Pc, line) & CpuDebugView.AddressMask(Cpu);
         _stepSp = Cpu.StackPointer;
     }
 
@@ -97,6 +104,12 @@ public sealed class CpuDebugHook
         _step = StepMode.Out;
         _stepSp = Cpu.StackPointer;
         _returned = false;
+        _outDepth = 0;
+        _outPending = -1;
+        _outSinceFlow = 0;
+        _outNext = -1;
+        // the instruction stopped at runs first (it may be the return itself)
+        if (Cpu.LinkRegisterCalls) OutDoneByCalls(Cpu.Pc);
     }
 
     /// <summary>Runs to <paramref name="address"/> (run to cursor).</summary>
@@ -135,7 +148,7 @@ public sealed class CpuDebugHook
     internal void ClearStep() { _step = StepMode.None; _until = null; }
 
     /// <summary>Forgets the instruction the logger saw last (a state load or a new log: the next one starts afresh).</summary>
-    internal void ForgetFlow() { _insnPc = _insnNext = -1; _insnFlow = DisasmFlow.None; }
+    internal void ForgetFlow() { _insnPc = _insnNext = -1; _insnFlow = DisasmFlow.None; _insnSlots = 0; }
 
     /// <summary>The processor is about to run the instruction at <paramref name="pc"/>. May stop the console here (the call then
     /// returns when the debugger resumes it). The trace logs the instruction after any stop, as it is about to run, so a trace
@@ -183,7 +196,13 @@ public sealed class CpuDebugHook
         }
         _insnPc = pc;
         _insnNext = (pc + len) & mask;
-        _insnFlow = line.Flow;
+        // a jump's delay slots run before it lands: the landing is still the jump's
+        if (_insnSlots > 0) _insnSlots--;
+        else
+        {
+            _insnFlow = line.Flow;
+            if ((line.Flow & (DisasmFlow.Jump | DisasmFlow.Call | DisasmFlow.Return)) != 0) _insnSlots = Cpu.DelaySlots;
+        }
     }
 
     CpuBreakpoint? ExecHit(long pc)
@@ -218,11 +237,36 @@ public sealed class CpuDebugHook
                 if (now != _stepLine || ra.DebugFrame != _stepFrame) _stepLineLeft = true;
                 return _stepLineLeft && now == _stepLineTarget;
             default:
+                if (Cpu.LinkRegisterCalls) return OutDoneByCalls(pc);
                 // out: the previous instruction was a return that left the stack above the starting point
                 if (_returned && Cpu.StackPointer > _stepSp) return true;
                 _returned = (Cpu.Disassemble(pc).Flow & DisasmFlow.Return) != 0;
                 return false;
         }
+    }
+
+    /// <summary>Step out where calls do not use the stack: counts the calls (and the interrupts, seen as a landing away from the next
+    /// instruction after one that did not jump) and their returns, and stops once a return at depth 0 has landed, after its delay
+    /// slots.</summary>
+    bool OutDoneByCalls(long pc)
+    {
+        if (_outPending >= 0)
+        {
+            if (_outPending == 0) return true;
+            _outPending--;
+            return false;
+        }
+        if (_outNext >= 0 && pc != _outNext && _outSinceFlow > Cpu.DelaySlots) _outDepth++;
+        var line = Cpu.Disassemble(pc);
+        _outNext = (pc + Math.Max(1, line.Length)) & CpuDebugView.AddressMask(Cpu);
+        _outSinceFlow = line.Flow != DisasmFlow.None ? 0 : _outSinceFlow + 1;
+        if ((line.Flow & DisasmFlow.Call) != 0) _outDepth++;
+        else if ((line.Flow & DisasmFlow.Return) != 0 && (line.Flow & DisasmFlow.Conditional) == 0)
+        {
+            if (_outDepth == 0) _outPending = Cpu.DelaySlots;
+            else _outDepth--;
+        }
+        return false;
     }
 
     /// <summary>The processor reads (<paramref name="write"/> false) or writes <paramref name="address"/>; called only while

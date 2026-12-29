@@ -11,6 +11,7 @@ public sealed class DebugCpuOf : DebugCpu
     readonly Func<string>? _flags;
     readonly int[]? _digits;
     readonly Func<int, long, bool>? _setRegister;
+    readonly Func<long, DisasmLine, long>? _returnAddress;
 
     /// <param name="name">The processor's name in the console.</param>
     /// <param name="disassembler">Its instruction set.</param>
@@ -26,11 +27,18 @@ public sealed class DebugCpuOf : DebugCpu
     /// <param name="flags">The flags as text (null: none).</param>
     /// <param name="digits">Hex digits per register (null: by the address width).</param>
     /// <param name="setRegister">Sets a register by index; false when that register cannot be set (null: none can).</param>
+    /// <param name="linkRegister">Calls keep the return address in a register (<see cref="DebugCpu.LinkRegisterCalls"/>).</param>
+    /// <param name="delaySlots">Instructions run after a jump before it lands (<see cref="DebugCpu.DelaySlots"/>).</param>
+    /// <param name="returnAddress">Where a call comes back to (null: the next instruction; <see cref="DebugCpu.ReturnAddress"/>).</param>
     public DebugCpuOf(string name, IDisassembler disassembler, int addressBits, string[] registers, Func<int, long> register,
         Func<long> pc, Func<long> sp, Func<long> cycles, Func<long, byte> peek, Action<CpuDebugHook?> setHook,
-        Func<int>? mode = null, Func<string>? flags = null, int[]? digits = null, Func<int, long, bool>? setRegister = null)
+        Func<int>? mode = null, Func<string>? flags = null, int[]? digits = null, Func<int, long, bool>? setRegister = null,
+        bool linkRegister = false, int delaySlots = 0, Func<long, DisasmLine, long>? returnAddress = null)
     {
         _setRegister = setRegister;
+        LinkRegisterCalls = linkRegister;
+        DelaySlots = delaySlots;
+        _returnAddress = returnAddress;
         Name = name;
         Disassembler = disassembler;
         AddressBits = addressBits;
@@ -59,6 +67,9 @@ public sealed class DebugCpuOf : DebugCpu
     public override byte Peek(long address) => _peek(address);
     public override int DisasmMode => _mode?.Invoke() ?? 0;
     public override string FlagsText => _flags?.Invoke() ?? "";
+    public override bool LinkRegisterCalls { get; }
+    public override int DelaySlots { get; }
+    public override long ReturnAddress(long pc, DisasmLine line) => _returnAddress?.Invoke(pc, line) ?? base.ReturnAddress(pc, line);
     protected internal override void SetHook(CpuDebugHook? hook) => _setHook(hook);
 
     /// <summary>"nvmxdizc" style text: each letter in capitals where its bit (from the highest letter down) is set.</summary>

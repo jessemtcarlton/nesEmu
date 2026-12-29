@@ -181,8 +181,8 @@ public sealed class CpuDebugPanel : DebugPanel
     {
         if (_session is not { Broken: true } || Hook is not { } h) { Toast("Stop the console first (Break or a breakpoint)"); return; }
         if (_session.Raster == null) { Toast(CpuDebugView.NoRaster); return; }
+        if (!run(h)) { Toast(CpuDebugView.NoLines); return; }
         _viewAt = null;
-        run(h);
         _host.UserPaused = false;
         Refresh();
     }

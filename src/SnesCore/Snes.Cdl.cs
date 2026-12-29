@@ -3,8 +3,8 @@ using NesCore.Inspect.Cpu;
 namespace SnesCore;
 
 // The code/data logger's and the raster steps' view of the Super NES (NesCore.Inspect.Cpu): the cartridge ROM through the
-// LoROM / HiROM / ExHiROM pages or the SA-1's Super MMC, for the main 65816 (0) and the SA-1 (2); the SPC700 (1) has no
-// cartridge ROM. Reading these changes nothing.
+// LoROM / HiROM / ExHiROM pages or the SA-1's Super MMC, for the main 65816 (0) and the SA-1 or the Super FX (2, the chip's own
+// LoROM / HiROM view of banks 00-5Fh); the SPC700 (1) has no cartridge ROM. Reading these changes nothing.
 public sealed partial class Snes : ICodeDataMap, IDebugRaster
 {
     long ICodeDataMap.CdlRomLength => Cart?.Rom.Length ?? 0;
@@ -12,6 +12,7 @@ public sealed partial class Snes : ICodeDataMap, IDebugRaster
     long ICodeDataMap.CdlOffsetOf(int cpu, long address)
     {
         if (Cart == null || cpu == 1) return -1;
+        if (cpu == 2 && _superFx != null) return _superFx.RomOffsetOf(address);
         uint addr = (uint)address & 0xFFFFFF;
         uint bank = addr >> 16;
         int a = (int)(addr & 0xFFFF);
