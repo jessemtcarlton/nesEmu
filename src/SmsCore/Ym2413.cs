@@ -15,7 +15,7 @@ namespace SmsCore;
 /// principles, not copies of the chip's ROM, so built-in instruments sound like their names but not exactly like the original
 /// chip (docs/cleanroom/SMSCORE.md). The user instrument (instrument 0, registers 00h-07h) is exact to the manual.
 /// </remarks>
-public sealed class Ym2413
+public sealed partial class Ym2413
 {
     const double SampleRate = 3579545.0 / 72;
 
@@ -176,13 +176,17 @@ public sealed class Ym2413
         {
             byte[] patch = PatchOf(_regs[0x30 + c] >> 4);
             bool key = (_regs[0x20 + c] & 0x10) != 0;
-            sum += TwoOperator(c, patch, key, key, _regs[0x30 + c] & 0x0F, amDb, vib);
+            float v = TwoOperator(c, patch, key, key, _regs[0x30 + c] & 0x0F, amDb, vib);
+            _channelOut[c] = v;
+            if ((MuteMask >> c & 1) == 0) sum += v;
         }
         if (rhythm)
         {
             byte r = _regs[0x0E];
             // bass drum: channel 7 as a normal two-operator voice, volume in register 36h
-            sum += 2 * TwoOperator(6, Presets[16], (r & 0x10) != 0, (r & 0x10) != 0, _regs[0x36] & 0x0F, amDb, vib);
+            float bd = 2 * TwoOperator(6, Presets[16], (r & 0x10) != 0, (r & 0x10) != 0, _regs[0x36] & 0x0F, amDb, vib);
+            _channelOut[6] = bd;
+            if ((MuteMask >> 6 & 1) == 0) sum += bd;
             // hi-hat (slot 14) and snare (slot 15) on channel 8, tom (slot 16) and cymbal (slot 17) on channel 9
             sum += 2 * RhythmSlots(amDb, vib);
         }
@@ -248,7 +252,10 @@ public sealed class Ym2413
         float tom = Level(_env[16] + (_regs[0x38] >> 4) * 3f) * Sine[_phase[16] >> (32 - SineBits)];
         float cym = Level(_env[17] + (_regs[0x38] & 0x0F) * 3f) * metal;
         _ = amDb;
-        return hh + sd + tom + cym;
+        // the viewer's channels 8 and 9 (Ym2413.Inspect.cs): hi-hat with snare, tom with cymbal
+        _channelOut[7] = 2 * (hh + sd);
+        _channelOut[8] = 2 * (tom + cym);
+        return ((MuteMask >> 7 & 1) == 0 ? hh + sd : 0) + ((MuteMask >> 8 & 1) == 0 ? tom + cym : 0);
     }
 
     static float Level(float db) => db >= 96 ? 0 : DbToLinear[(int)(db * 8)];

@@ -7,7 +7,7 @@ namespace MsxCore;
 /// 9880h-9889h, volumes at 988Ah-988Eh, the channel mask at 988Fh, mirrored through 9800h-98FFh with the waveform area readable;
 /// the cartridge maps the chip at 9800h-9FFFh while its 9000h bank register holds 3Fh.
 /// </summary>
-public sealed class Scc
+public sealed partial class Scc
 {
     public readonly sbyte[] Wave = new sbyte[5 * 32];
     public readonly int[] Period = new int[5];
@@ -75,7 +75,7 @@ public sealed class Scc
                 _count[c] += 32;
                 while (_count[c] >= p) { _count[c] -= p; _index[c] = (_index[c] + 1) & 31; }
             }
-            if ((Enable & (1 << c)) == 0) continue;
+            if ((Enable & (1 << c)) == 0 || (MuteMask >> c & 1) != 0) continue;
             sum += Wave[c * 32 + _index[c]] * Volume[c];
         }
         // 5 channels x 128 x 15 at most

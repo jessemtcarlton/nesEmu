@@ -54,6 +54,7 @@ public sealed partial class Msx
                 // DC blocker (the output capacitor), about 10 Hz
                 double o = v - _hp; _hp = v - o * 0.9987;
                 if (!DiscardOutput) Push((float)o);
+                if (_soundHistory.On) RecordSoundHistory((float)o); // the audio viewer (Msx.Inspect.cs)
             }
         }
     }

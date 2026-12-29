@@ -13,7 +13,7 @@ namespace MsxCore;
 /// The machine clocks the chip at 1.789772 MHz (the CPU clock / 2); <see cref="Tick"/> is called every 16 of the chip's clocks
 /// (32 CPU cycles), the rate at which the tone and noise counters count, and the envelope counts every 16 ticks.
 /// </remarks>
-public sealed class Ay8910
+public sealed partial class Ay8910
 {
     /// <summary>The sixteen registers as written (R0-R15).</summary>
     public readonly byte[] Regs = new byte[16];
@@ -175,7 +175,7 @@ public sealed class Ay8910
         {
             bool tone = (mix & (1 << c)) != 0 || _toneOut[c];
             bool noise = (mix & (8 << c)) != 0 || _noiseOut;
-            if (!(tone && noise)) continue;
+            if (!(tone && noise) || (MuteMask >> c & 1) != 0) continue;
             int lv = Regs[8 + c];
             int level = (lv & 0x10) != 0 ? env : lv & 0x0F;
             sum += Levels[level];
