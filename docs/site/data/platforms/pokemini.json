@@ -26,6 +26,7 @@
       "passed": 16,
       "total": 16,
       "source": "pmtest run on branch real-rom-sweeps, 2026-12-27"
-    }
+    },
+    {"suite": "tasall: the TAS editor round trip (record from power on with two controllers, lag frames, greenzone seeks and play-on, re-record of P1 only, an edit in the past with auto-restore, branch, native movie reopened, BizHawk .bk2 export / import / replay) on Pokémon Party Mini", "command": "NesTest tasall", "result": "17 checks passed (no BizHawk .bk2 names: the export is refused with the reason); 18 KB states", "source": "tools/NesTest/TasAllTest.cs, run on branch tas-all, 2026-12-28"}
   ]
 }

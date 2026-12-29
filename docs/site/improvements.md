@@ -10,7 +10,7 @@ What BeamRacer adds to the consoles it emulates. The emulation itself aims to ma
 - **Run-ahead.** Runs frames ahead and shows the future one, removing the game's own input lag (Systems.RunAhead). Every system.
 - **Rollback netplay.** 2-5 players (5 on the PC Engine) over UDP with GGPO-style rollback, game matching by content and a session speed for everyone (NetplaySession).
 - **Save states that survive updates.** States carry their field layout and load in later builds; a damaged or mismatched state is refused and the running game is left untouched.
-- **Movies and TAS tools.** Record and play back input movies; the NES has a full TAS editor with greenzone, branches and markers.
+- **Movies and TAS tools.** Record and play back input movies on every system; a TAS editor (piano roll of each system's own buttons, greenzone sized from the core's state, branches, markers, lag frames) on every system with a game in both desktop apps; BizHawk .bk2 import and export with BizHawk's input names for the NES, Super NES, Mega Drive / 32X / Sega CD, Game Boy / Color / Advance, Master System / Game Gear / SG-1000, PC Engine family, Virtual Boy and the Atari consoles (docs/site/tools/tas-editor.md).
 - **RetroAchievements.** Achievements, leaderboards, hardcore and softcore on every built-in system.
 - **Run 50 Hz games at 60 Hz.** PAL games at the NTSC frame rate with pitch-kept music (Pacing/HostRate.cs).
 - **Video recording from the emulator's own output.** MP4 at the console's exact frame rate, independent of fast-forward, slow motion and pauses.

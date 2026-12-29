@@ -332,7 +332,7 @@ public sealed partial class MainForm : Form
         tools.DropDownItems.Add(NesOnly(cheats));
         tools.DropDownItems.Add(ram);
         tools.DropDownItems.Add(lua); // every system (LuaHost.Systems.cs)
-        tools.DropDownItems.Add(NesOnly(_tasItem));
+        tools.DropDownItems.Add(TasOffered(_tasItem));
         tools.DropDownItems.Add(BuildChipStudioItem()); // MainForm.ChipStudio.cs
 
         var dbg = new ToolStripMenuItem("&Debug");

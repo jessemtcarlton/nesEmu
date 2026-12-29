@@ -31,7 +31,7 @@ public sealed partial class EmulatorHost
         {
             if (!_core.IsLoaded) throw new InvalidOperationException("No ROM loaded");
             StopMovieLocked();
-            Tas?.Stop(Nes); Tas = null;
+            Tas?.Stop(_core); Tas = null;
             Movies.StartRecording(_core, fromPowerOn, author);
             if (Movies.Movie is { } recording) recording.MsuChip = SnesActive && Snes.Msu != null;
             MoviePath = path;
@@ -49,7 +49,7 @@ public sealed partial class EmulatorHost
         {
             if (!_core.IsLoaded) throw new InvalidOperationException("No ROM loaded");
             StopMovieLocked();
-            Tas?.Stop(Nes); Tas = null;
+            Tas?.Stop(_core); Tas = null;
             Movies.StartPlayback(_core, movie, readOnly);
             if (SnesActive && movie.MsuChip != (Snes.Msu != null))
                 Notice?.Invoke(movie.MsuChip ? "This movie was recorded with the game's MSU-1 files, which are not beside the game: the music will differ."

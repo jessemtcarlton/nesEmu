@@ -7,14 +7,16 @@ column per button. The game follows the input you draw; clicking any frame jumps
 store of save states for every frame emulated with the current input.
 
 Code: `src/NesEmu/Viewers/TasEditorForm.cs` (window), `src/NesEmu/Viewers/PianoRoll.cs` (grid), `src/NesCore/Tas/TasEditor.cs`
-(model), `src/NesCore/Tas/Greenzone.cs`, `src/NesCore/Movie*.cs` (movie files).
+(model), `src/NesCore/Tas/TasLayout.cs` (the columns of each system), `src/NesCore/Tas/Greenzone.cs`, `src/NesCore/Movie*.cs`
+(movie files), `src/NesCore/Bk2Platforms.cs` (BizHawk's input names per system).
 
 ## Where and which systems
 
-- **Desktop only, NES only.** Tools > TAS Editor…, File > Movie > TAS Editor…, or the hotkey **Ctrl+Shift+T** ("TAS
-  Editor" in Input > Controllers, buttons & hotkeys…). With another system loaded the hotkey says "The TAS editor is for NES
-  games" and the menu entries are hidden. Window title: "TAS Editor - <file>" ("(new project)" before the first save, `*` when
-  there are unsaved changes).
+- **Desktop, every system with a game.** Tools > TAS Editor…, File > Movie > TAS Editor…, or the hotkey **Ctrl+Shift+T**
+  ("TAS Editor" in Input > Controllers, buttons & hotkeys…). The music player (NSF and other music files) has none: the
+  hotkey says "The TAS editor is for games, not the music player". Window title: "TAS Editor - <file>" ("(new project)" before
+  the first save, `*` when there are unsaved changes). The columns, the console commands and the copy / paste rows follow the
+  running system (see [Systems](#systems)).
 - Not available in RetroAchievements hardcore mode ("The TAS editor is disabled in RetroAchievements hardcore mode"), and not
   during netplay ("Not available during netplay").
 - The cross-platform desktop app (preview) has the same editor under Tools > TAS editor… and the same hotkey: the same
@@ -46,21 +48,27 @@ menu.
 ### Toolbar
 
 `|◀ Start` (pause and seek to frame 0) - `◀ Frame` (frame rewind) - **Play** / **Pause** - `Frame ▶` (pause and advance one
-frame) - **Frame** box and **Seek** (or Enter) - **Record** - **P1**..**P4** (which pads recording overwrites; P3/P4 only with
-a Four Score) - **Follow cursor** (keep the playback cursor in view).
+frame) - **Frame** box and **Seek** (or Enter) - **Record** - **P1**..**P5** (which controllers recording overwrites: one box
+per controller shown in the piano roll, so P3/P4 on the NES only with a Four Score, P2-P5 on the PC Engine only with the
+multitap) - **Follow cursor** (keep the playback cursor in view).
 
 The main window's hotkeys keep working while the editor has the focus (except while typing in a text box): Pause **P**, Frame
 advance **F6** (repeats while held), Frame rewind **Shift+F6**, and the OSD keys.
 
 ### The piano roll
 
-- Columns: **Frame**, **C** (console command), then per pad **P1**.. with the buttons `U D L R S s B A` (Up, Down, Left, Right,
-  Start, Select, B, A).
+- Columns: **Frame**, **C** (console command: `r` reset, `P` power), then per controller **P1**.. one column per button of
+  that system's controller (the NES: `U D L R S s B A`, Up, Down, Left, Right, Start, Select, B, A; the other systems in
+  [Systems](#systems)). Pointing at a column header or cell names the button in a tip (Windows app).
+- **Other** (only when the game has inputs that are not buttons): light guns, paddles, mats, tilt, keyboard keys and disc
+  changes, as read-only text (the device's name and values, "Keys" and the keys held, "media change"). They are recorded from the live input like the buttons (the
+  status line says which), but drawn, not edited.
 - Row colours: **green** = greenzone (emulated with the current input), **red** = lag frame (the game did not read the
   controller), **blue** = the playback cursor (the next frame to run), white = not emulated yet. Markers show a yellow frame cell
   and their note (`◆ note`) on the right.
 - **Click a button cell** to toggle it; **drag up or down** to paint the same state over many frames (one undo step).
-- **Click the C column** to toggle a reset on that frame.
+- **Click the C column** to toggle a reset on that frame (the console's reset: the Game Boy, Lynx and others without a reset
+  button take a power cycle there; see [Systems](#systems)).
 - **Click the frame column** to select and seek there; **Shift+click** extends the selection without seeking. Up / Down /
   PageUp / PageDown / Home / End move the selection (Shift extends).
 - **Right-click** for the editing menu.
@@ -75,8 +83,28 @@ drops every state after *e*; if the emulation is already past *e* and **auto-res
 back to the cursor.
 
 When the memory budget (**Options > Greenzone memory**) is exceeded, states far from the cursor are thinned out in tiers (every
-60th frame, then every 600th, ...) while the 600 frames before the cursor stay every-frame. Frame 0 is always kept. Raise the
+60th frame, then every 600th, ...) while the frames just before the cursor stay every-frame. Frame 0 is always kept. Raise the
 budget for long movies if seeks feel slow.
+
+The every-frame window is sized from the system's state size: up to 600 frames, but no more than half the budget (at least
+30 frames). The status line shows the size of one state and how many fit, for example "Greenzone: 240 states, 61.5 MB (262 KB a
+state, about 2001 fit)". State sizes measured by `NesTest tasall` with the default 512 MB budget:
+
+| System | One state | Frames kept every frame | States that fit |
+|---|---|---|---|
+| NES (Super Mario Bros.) | 15.4 KB | 600 | about 34,000 |
+| Super NES (Gradius III) | 259 KB | 600 | about 2,000 |
+| Mega Drive (Sonic 2) | 138 KB | 600 | about 3,800 |
+| 32X (Space Harrier) | 663 KB | 395 | about 790 |
+| Master System, Game Gear, SG-1000 | 57 KB | 600 | about 9,200 |
+| PC Engine (R-Type) | 141 KB | 600 | about 3,700 |
+| Game Boy (Tetris) / Color (Pokémon Gold) | 49 KB / 81 KB | 600 | about 10,700 / 6,500 |
+| Game Boy Advance (Metroid Fusion) | 420 KB | 600 | about 1,250 |
+| Virtual Boy (Wario Land) | 329 KB | 600 | about 1,600 |
+| Pokémon Mini (Pokémon Party Mini) | 18 KB | 600 | about 29,000 |
+| Atari 2600 / 7800 / Lynx | 0.7 KB / 5 KB / 65 KB | 600 | 790,000 / 104,000 / 8,100 |
+
+Other systems (computers, Jaguar, CD systems) work the same way; their state sizes were not measured here (unverified).
 
 ## Worked example: a frame-perfect input on a homebrew ROM
 
@@ -101,19 +129,82 @@ Autosave writes `<rom>.autosave.nesmov` in the saves folder every 2 minutes by d
 
 | Format | Open in the editor | Save / export | Movie menu (File > Movie) |
 |---|---|---|---|
-| `.nesmov` (BeamRacer) | yes | Save / Save as | Record from power on… / Record from now… / Play |
-| `.fm2` (FCEUX) | yes | Export FCEUX .fm2… | Play; Export last movie as FCEUX .fm2… |
-| `.bk2` (BizHawk) | yes | Export BizHawk .bk2… | Play; Export last movie as BizHawk .bk2… |
+| `.nesmov` (BeamRacer) | yes, every system | Save / Save as | Record from power on… / Record from now… / Play |
+| `.fm2` (FCEUX) | yes, NES | Export FCEUX .fm2… (NES; "- NES games only" elsewhere) | Play; Export last movie as FCEUX .fm2… |
+| `.bk2` (BizHawk) | yes, the NES and the systems in [the .bk2 table](#bizhawk-bk2-per-system) | Export BizHawk .bk2… | Play; Export last movie as BizHawk .bk2… |
 
 `.nesmov` version 2 stores markers, lag flags and branches (version 1 files still load). Opening an fm2 or bk2 lists any
 warnings in the status bar. A project opened from fm2 / bk2 is saved as `.nesmov` (Save asks for a name).
 
-Copy and paste use text rows: fm2 rows `|0|RLDUTSBA|...` or bk2 rows `|..|UDLRSsBA|...`, so you can paste input from other
-tools. If the clipboard has none: "Clipboard has no input rows (fm2 "|0|RLDUTSBA|..." or bk2 "|..|UDLRSsBA|...")".
+Copy and paste use text rows: on the NES fm2 rows `|0|RLDUTSBA|...` or bk2 rows `|..|UDLRSsBA|...`; on the systems in the
+.bk2 table that system's bk2 rows (a Super NES row is `|..|UDLRsSYBXAlr|............|`, BizHawk's order and letters), so you
+can paste input from BizHawk; on the other systems rows of the piano roll's own letters (`|r.|A......P.|` on the Pokémon Mini: reset
+and power, then one character per column, the label's first letter when pressed, `.` released). If the clipboard has none: "Clipboard has no input rows (...)" with an
+example row of the running system.
 
-Movie menu extras: **Play from start** (Ctrl+Shift+P), **Read-only** (Ctrl+Shift+R toggles), **Stop**. Movies on systems other
-than the NES use `.nesmov` (the README lists ".nesmov only" for the Game Boy); fm2 and bk2 are NES formats *(behaviour of fm2 /
-bk2 on other systems unverified)*.
+Movie menu extras: **Play from start** (Ctrl+Shift+P), **Read-only** (Ctrl+Shift+R toggles), **Stop**. The native `.nesmov`
+works on every system: it keeps the system, the content's CRC, the BIOS, the enhancements, every byte of each frame's input
+(devices and keys too), markers, lag flags and branches. fm2 is the NES's only.
+
+## Systems
+
+The piano roll's columns come from the running core's own controllers (its input layout): one group per controller that is
+connected, in the order BizHawk logs them where BizHawk's names are known (see below), with short labels. Lag frames are the
+core's own (a frame in which the game did not read its controls) on every system. Reset (`r` in the C column) is the console's
+reset button; power (`P`) a power cycle. Measured with `NesTest tasall` (the labels as the piano roll shows them):
+
+| System | Columns per controller |
+|---|---|
+| NES | P1, P2 (P3, P4 with a Four Score): `U D L R S s B A` |
+| Super NES | P1, P2: `U D L R s S Y B X A l r` (Up, Down, Left, Right, Select, Start, Y, B, X, A, L, R) |
+| Mega Drive, 32X | P1, P2: `U D L R A B C S X Y Z M` (S Start, M Mode) |
+| Master System, SG-1000 | P1 `p U D L R 1 2` (p is the console's Pause button), P2 `U D L R 1 2` |
+| Game Gear | `U D L R 1 2 S` |
+| PC Engine | P1 (P2-P5 with the multitap): `U D L R s Ru 4 5 6 3 2 1 T1 T2` (Select, Run, buttons IV-I, Turbo I / II) |
+| Game Boy, Game Boy Color | `U D L R S s B A` |
+| Game Boy Advance | `U D L R S s B A l r` |
+| Virtual Boy | `U D L R s S B A u d l r LT RT` (the left pad in capitals, the right pad in small letters, LT / RT the shoulders) |
+| Pokémon Mini | `A B C U D L R P Sh` (P the power button, Sh the shake sensor) |
+| Atari 2600 | P1 `r s U D L R B T` (r s the console's Reset and Select), P2 `U D L R B T s Rs` |
+| Atari 7800 | P1 `r s p U D L R 1 2` (Reset, Select, Pause, the two buttons), P2 `U D L R 1 2 s Rs p` |
+| Atari Lynx | `U D L R A B 1 2 P` (Option 1, Option 2, Pause) |
+| Others (computers, Jaguar, Game & Watch, CD systems) | the core's buttons the same way, labels from their names (unverified: not run by `tasall`) |
+
+Keyboards, light guns, mice, paddles, tilt and disc changes are not columns: they show in the **Other** column and are
+recorded from the live input. Analog values cannot be drawn in the piano roll.
+
+## BizHawk .bk2 per system
+
+The .bk2 export and import use BizHawk's own names for each system's inputs (the LogKey line of the input log) and its header
+lines. They come from BizHawk movies published on TASVideos (their `Header.txt` and `Input Log.txt`) and the format's public
+description (tasvideos.org/Bizhawk/BK2Format), not from BizHawk's code. `NesTest tasall` checks each export's LogKey against
+the published one, imports it again and replays it frame for frame. Whether BizHawk itself plays an exported file back in sync
+is unverified (BizHawk is not run here; no SyncSettings are written, so BizHawk uses its defaults).
+
+| System | Platform / Core written | Header marks | Not carried (the export names what is lost) |
+|---|---|---|---|
+| Super NES | SNES / BSNESv115+ | | |
+| Mega Drive | GEN / Genplus-gx | | |
+| 32X | GEN / PicoDrive | Is32X 1 | |
+| Sega CD | GEN / Genplus-gx | IsSegaCDMode 1 | disc changes (unverified: not run by `tasall`) |
+| Game Boy, Color | GB / Gambatte | IsCGBMode 1 (Color) | no reset column (BizHawk logs power only) |
+| Game Boy Advance | GBA / mGBA | | tilt and light sensor (written as 0) |
+| Master System | SMS / SMSHawk | | the Light Phaser; no power column |
+| Game Gear | GG / SMSHawk | IsGGMode 1 | no power column |
+| SG-1000 | SG / SMSHawk | IsSGMode 1 | no power column |
+| PC Engine | PCE / TurboNyma | | Turbo I / II; pads 2-5 only with the multitap |
+| SuperGrafx | SGX / TurboNyma | | the platform and core names are unverified (no published SuperGrafx movie of this core was found) |
+| PC Engine CD | PCECD / TurboNyma | | disc changes (unverified: not run by `tasall`) |
+| Virtual Boy | VB / Virtual Boyee | | the battery switches (written released) |
+| Atari 2600 | A26 / Atari2600Hawk | | the difficulty switches; the second button (Trigger) and P2's Reset / Select |
+| Atari 7800 | A78 / A7800Hawk | | BW and difficulty switches; P2's Reset / Select / Pause |
+| Atari Lynx | Lynx / Handy | | no reset column |
+| Atari Jaguar | Jaguar / Virtual Jaguar | | no reset column (unverified: not run by `tasall`) |
+
+Import needs the game loaded (the .bk2 names its system, and the input is mapped onto the running core); a .bk2 of another
+system is refused ("This BizHawk movie is for the ..."), and so is one that starts from a savestate. Columns that BeamRacer
+does not have are listed in the status line ("Ignored: ..."). On the systems without a row (the computers, Pokémon Mini, Game &
+Watch, ...) the export says "BizHawk .bk2 is not available for the ... (its input names are not known here)".
 
 ## On-screen display
 

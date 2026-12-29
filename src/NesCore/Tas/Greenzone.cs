@@ -1,12 +1,17 @@
+using NesCore.Systems;
+
 namespace NesCore.Tas;
 
 /// <summary>
-/// TAS editor "greenzone": raw snapshots (<see cref="Nes.SaveStateRaw"/>, no frame buffer) of the emulation state at frame
+/// TAS editor "greenzone": raw snapshots (<see cref="IConsoleCore.SaveStateRaw"/>, no frame buffer) of the emulation state at frame
 /// boundaries, indexed by frame: state f = the state after f frames of the movie (before frame f is emulated). A state stays valid
 /// as long as the input of frames &lt; f is unchanged, so an edit of frame e drops every state after e (<see cref="InvalidateAfter"/>).
 /// Every frame is captured; when <see cref="MemoryBudget"/> is exceeded the states far from the cursor are thinned out in tiers
 /// (keep every <see cref="SparseInterval"/>th, then every 10x that, ...) while the <see cref="DenseWindow"/> frames before the
-/// cursor stay every-frame, like the rewind buffer's budget. Frame 0 is always kept.
+/// cursor stay every-frame, like the rewind buffer's budget. Frame 0 is always kept. A core's state size decides how many frames
+/// the budget holds (a few KB for the NES, about a megabyte for the Sega CD): the dense window shrinks so that it takes at most
+/// half the budget (<see cref="FitWindow"/>), so big states keep a sparse greenzone over the whole movie instead of a dense one
+/// over a few seconds.
 /// Not thread-safe: use under the host's emulation lock.
 /// </summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "owns only a MemoryStream, which holds no OS resource")]
@@ -35,10 +40,12 @@ public sealed class Greenzone
     public bool Has(int frame) => frame >= 0 && frame < _states.Length && _states[frame] != null;
 
     /// <summary>Snapshot of the current emulation state as the state of <paramref name="frame"/>.</summary>
-    public void Capture(int frame, Nes nes)
+    public void Capture(int frame, IConsoleCore core)
     {
+        ArgumentNullException.ThrowIfNull(core);
         if (frame < 0) return;
-        nes.SaveStateRaw(_tmp);
+        _tmp.SetLength(0);
+        core.SaveStateRaw(_tmp);
         if (frame >= _states.Length) Array.Resize(ref _states, Math.Max(frame + 1, _states.Length * 2));
         var old = _states[frame];
         int len = (int)_tmp.Length;
@@ -48,10 +55,32 @@ public sealed class Greenzone
         _bytes += len;
         _states[frame] = b;
         if (frame > _top) _top = frame;
+        if (len != StateBytes) { StateBytes = len; FitWindow(); }
+    }
+
+    /// <summary>Size of the last state captured (the core's raw state), 0 before the first.</summary>
+    public int StateBytes { get; private set; }
+
+    /// <summary>Frames the budget holds at <see cref="StateBytes"/> a state.</summary>
+    public long FramesThatFit => StateBytes > 0 ? MemoryBudget / StateBytes : 0;
+
+    /// <summary>The most dense-window frames, and the fewest.</summary>
+    public const int MaxDenseWindow = 600, MinDenseWindow = 30;
+
+    /// <summary>Sizes the dense window for the core's state size: every-frame states for up to <see cref="MaxDenseWindow"/> frames
+    /// before the cursor, but no more than half the budget (and at least <see cref="MinDenseWindow"/> frames).</summary>
+    public void FitWindow()
+    {
+        if (StateBytes <= 0) return;
+        DenseWindow = (int)Math.Clamp(MemoryBudget / 2 / StateBytes, MinDenseWindow, MaxDenseWindow);
     }
 
     /// <summary>Restores the state of <paramref name="frame"/> (must exist). The frame buffer is not restored.</summary>
-    public void Load(int frame, Nes nes) => nes.LoadStateRaw(_states[frame]!);
+    public void Load(int frame, IConsoleCore core)
+    {
+        ArgumentNullException.ThrowIfNull(core);
+        core.LoadStateRaw(_states[frame]!);
+    }
 
     /// <summary>The highest frame &lt;= <paramref name="frame"/> that has a state, or -1.</summary>
     public int NearestAtOrBefore(int frame)

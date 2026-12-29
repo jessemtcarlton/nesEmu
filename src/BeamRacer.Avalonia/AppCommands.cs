@@ -364,7 +364,7 @@ sealed partial class AppCommands(AppSession session, IAppUi ui)
             case Hotkey.Screenshot or Hotkey.ScreenshotFiltered: Screenshot(); break;
             case Hotkey.CloseGame: CloseGame(); break;
             case Hotkey.RecordVideo: ToggleVideoHotkey(); break;
-            case Hotkey.TasEditor: if (!Host.NesActive) ui.Status("The TAS editor is for NES games"); else ui.ShowTool(ToolWindow.Tas); break;
+            case Hotkey.TasEditor: if (Host.MusicMode) ui.Status(TasProject.NotForMusic); else ui.ShowTool(ToolWindow.Tas); break;
             case Hotkey.LoadAutoState: LoadAutoState(); break;
             case Hotkey.PlayMovieFromStart: PlayMovieFromStart(); break;
             case Hotkey.ToggleReadOnly: ui.Status(Host.ToggleReadOnly()); break;

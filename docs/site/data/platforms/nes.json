@@ -40,7 +40,8 @@
     { "suite": "nestest log incl. cycle counts", "command": "NesTest nestest", "result": "8991 / 8991 lines", "passed": 8991, "total": 8991, "source": "README" },
     { "suite": "Mapper unit checks", "command": "NesTest mappertest", "result": "1454 passed", "source": "docs/cleanroom/BASELINE.md" },
     { "suite": "Differential run against MesenCE 2.2.1 (3000 frames)", "command": "NesTest diff", "result": "519 of 642 games identical", "source": "docs/accuracy/mesen-diff.md" },
-    { "suite": "Regression baselines", "command": "NesTest baseline check tools/NesTest/baselines/nes-set.json (testroms.json, library.json)", "result": "1392 + 290 + 300 entries", "source": "tools/NesTest/baselines" }
+    { "suite": "Regression baselines", "command": "NesTest baseline check tools/NesTest/baselines/nes-set.json (testroms.json, library.json)", "result": "1392 + 290 + 300 entries", "source": "tools/NesTest/baselines" },
+    {"suite": "tasall: the TAS editor round trip (record from power on with two controllers, lag frames, greenzone seeks and play-on, re-record of P1 only, an edit in the past with auto-restore, branch, native movie reopened, BizHawk .bk2 export / import / replay) on Super Mario Bros.", "command": "NesTest tasall", "result": "17 checks passed (15 KB states, 600 frames every-frame)", "source": "tools/NesTest/TasAllTest.cs, run on branch tas-all, 2026-12-28"}
   ],
   "compat": ["nes", "fds"],
   "improvements": [

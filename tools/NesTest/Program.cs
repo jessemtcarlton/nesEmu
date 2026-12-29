@@ -161,6 +161,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "inputmaptest" => InputMapTest.Run(),
     "playstationtest" => PlayStationTest.Run(),
     "movietest" => MovieTest.Run(args),
+    "tasall" => TasAllTest.Run(args),
     "netplaytest" => NetplayTest.Run(args),
     "rollbacktest" => RollbackTest.Run(args),
     "fuzz" => FuzzTest.Run(args),

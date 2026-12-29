@@ -59,7 +59,7 @@ public sealed partial class MainForm
         m.DropDownItems.Add(new ToolStripSeparator());
         var tasFromMovie = new ToolStripMenuItem("&TAS Editor…", null, (_, _) => { if (!HardcoreBlocked("The TAS editor")) ShowTasEditor(); });
         MarkHardcoreOff(tasFromMovie);
-        m.DropDownItems.Add(NesOnly(tasFromMovie));
+        m.DropDownItems.Add(TasOffered(tasFromMovie));
         m.DropDownOpening += (_, _) =>
         {
             _movieStop.Enabled = Host.Movies.Active;
@@ -100,7 +100,7 @@ public sealed partial class MainForm
         {
             var warnings = new List<string>();
             bool native = path.EndsWith(Movie.Extension, StringComparison.OrdinalIgnoreCase);
-            var movie = NesEmu.Viewers.TasEditorForm.LoadMovieFile(path, warnings);
+            var movie = NesEmu.Viewers.TasEditorForm.LoadMovieFile(path, warnings, Host);
             if (_tas != null && !_tas.IsDisposed) _tas.Close(); // the movie session and the TAS editor do not run together
             Host.StartMoviePlayback(movie, native ? path : null, _movieReadOnly.Checked);
             _statusLabel.Text = $"Playing {Path.GetFileName(path)}: {movie.Length} frames" + (warnings.Count > 0 ? " - " + string.Join("; ", warnings) : "");

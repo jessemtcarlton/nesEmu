@@ -28,9 +28,9 @@ static partial class AppMenus
         };
         yield return new MenuNode
         {
-            Text = "_TAS editor…", Systems = SystemScope.Nes, Click = () => c.Ui.ShowTool(ToolWindow.Tas), Shortcut = () => MenuKey(c, Hotkey.TasEditor),
-            Enabled = () => !host.Hardcore && host.NesActive && host.Netplay == null,
-            DisabledReason = () => host.Hardcore ? HardcoreOff : host.Netplay != null ? " - not during netplay" : NoGame,
+            Text = "_TAS editor…", Click = () => c.Ui.ShowTool(ToolWindow.Tas), Shortcut = () => MenuKey(c, Hotkey.TasEditor),
+            Enabled = () => !host.Hardcore && host.IsLoaded && !host.MusicMode && host.Netplay == null,
+            DisabledReason = () => host.Hardcore ? HardcoreOff : host.Netplay != null ? " - not during netplay" : host.MusicMode ? " - games only, not the music player" : NoGame,
             Description = "Edit a movie's input frame by frame, with markers, branches and undo.",
         };
         yield return new MenuNode { Text = "Chip _Studio…", Click = () => c.Ui.ShowTool(ToolWindow.ChipStudio), Description = ChipToolsModel.StudioMenuTip };
@@ -121,7 +121,8 @@ static class ToolWindows
     /// <summary>The running core has what the window reads.</summary>
     public static bool Offered(ToolWindow tool, EmulatorHost host) => tool switch
     {
-        ToolWindow.Cheats or ToolWindow.Tas => host.NesActive,
+        ToolWindow.Cheats => host.NesActive,
+        ToolWindow.Tas => host.IsLoaded && !host.MusicMode,
         ToolWindow.Tiles => host.Core is ISpriteInspector and ITileInspector and IPaletteInspector,
         ToolWindow.Layers => host.Core is ILayerInspector,
         ToolWindow.Debugger => host.NesActive || host.Core is NesCore.Inspect.Cpu.ICpuDebugger,

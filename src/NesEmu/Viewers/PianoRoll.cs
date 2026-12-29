@@ -1,4 +1,3 @@
-using NesCore;
 using NesCore.Tas;
 using System.Globalization;
 
@@ -6,7 +5,9 @@ namespace NesEmu.Viewers;
 
 /// <summary>
 /// The TAS editor's input grid: one row per frame (virtualized: only visible rows are painted, so 100k+ frame movies scroll freely),
-/// a frame-number column, a console-command column (r = reset, P = power) and 8 button columns per pad (U D L R S s B A).
+/// a frame-number column, a console-command column (r = reset, P = power) and a column per button of each controller, from the
+/// editor's <see cref="TasLayout"/> (NES: U D L R S s B A per pad; other systems: their own buttons in BizHawk's order), and a
+/// read-only text column for light guns, keys and other inputs that are not buttons.
 /// Row colours: greenzone (emulated with the current input) green, lag frames red, the playback cursor (next frame to run) blue,
 /// selection highlighted in the frame column, markers in the frame column with their note on the right.
 /// Mouse: click a button cell to toggle it and drag up/down to paint the same state (one undo step); click the frame column to
@@ -28,8 +29,6 @@ public sealed class PianoRoll : Control
     /// <summary>The user clicked a row in the frame column (seek request).</summary>
     public event Action<int>? RowClicked;
 
-    const string Letters = "UDLRSsBA";
-    static readonly byte[] Bits = { Controller.Up, Controller.Down, Controller.Left, Controller.Right, Controller.Start, Controller.Select, Controller.B, Controller.A };
     static readonly Color CGreen = Color.FromArgb(214, 245, 214), CGreenAlt = Color.FromArgb(200, 238, 200), CLag = Color.FromArgb(255, 205, 205), CLagAlt = Color.FromArgb(250, 190, 190),
         CWhite = Color.White, CWhiteAlt = Color.FromArgb(244, 244, 244), CCursor = Color.FromArgb(150, 200, 255), CSel = Color.FromArgb(70, 120, 210),
         CMarker = Color.FromArgb(255, 220, 90), CPress = Color.FromArgb(40, 40, 40), CGrid = Color.FromArgb(200, 200, 200), CHeader = Color.FromArgb(232, 232, 236);
@@ -39,7 +38,7 @@ public sealed class PianoRoll : Control
     int _fontDpi;
     // drag state
     bool _painting, _selecting;
-    int _paintPad = -1, _paintBit = -1;
+    TasColumn? _paintCol;
     bool _paintValue;
     int _lastPaintFrame = -1;
 
@@ -56,7 +55,11 @@ public sealed class PianoRoll : Control
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     public int TopRow { get => _scroll.Value; set => _scroll.Value = Math.Clamp(value, 0, Math.Max(0, _scroll.Maximum - _scroll.LargeChange + 1)); }
     int VisibleRows => Math.Max(1, (ClientSize.Height - _headerH) / Math.Max(1, _rowH));
-    int Pads => Editor?.Pads ?? 2;
+    TasLayout RollLayout => Editor?.Layout ?? DefaultLayout;
+    static readonly TasLayout DefaultLayout = TasLayout.ForNes(2);
+    int ButtonColumns => RollLayout.Columns.Count;
+    int ExtrasW => RollLayout.HasExtras ? this.Px(170) : 0;
+    int ExtrasX => _frameW + _cmdW + ButtonColumns * _btnW;
 
     void Metrics()
     {
@@ -76,7 +79,7 @@ public sealed class PianoRoll : Control
     }
 
     /// <summary>Total width the grid needs (for the window layout).</summary>
-    public int PreferredGridWidth { get { Metrics(); return _frameW + _cmdW + Pads * 8 * _btnW + this.Px(160) + _scroll.Width; } }
+    public int PreferredGridWidth { get { Metrics(); return _frameW + _cmdW + ButtonColumns * _btnW + ExtrasW + this.Px(160) + _scroll.Width; } }
 
     public void UpdateScroll()
     {
@@ -113,14 +116,17 @@ public sealed class PianoRoll : Control
         using var gridPen = new Pen(CGrid);
         DrawCell(g, "Frame", 0, 0, _frameW, _headerH, _bold!, Color.Black);
         DrawCell(g, "C", _frameW, _rowH, _cmdW, _rowH, _bold!, Color.Black);
-        int pads = Pads;
-        for (int p = 0; p < pads; p++)
+        var layout = RollLayout;
+        int gx0 = _frameW + _cmdW;
+        foreach (var grp in layout.Groups)
         {
-            int x0 = _frameW + _cmdW + p * 8 * _btnW;
-            DrawCell(g, "P" + (p + 1), x0, 0, 8 * _btnW, _rowH, _bold!, Color.Black);
-            for (int b = 0; b < 8; b++) DrawCell(g, Letters[b].ToString(), x0 + b * _btnW, _rowH, _btnW, _rowH, _bold!, Color.Black);
-            g.DrawLine(Pens.Gray, x0, 0, x0, ClientSize.Height);
+            int n = grp.Columns.Count;
+            DrawCell(g, grp.Name, gx0, 0, n * _btnW, _rowH, _bold!, Color.Black);
+            for (int b = 0; b < n; b++) DrawCell(g, grp.Columns[b].Label, gx0 + b * _btnW, _rowH, _btnW, _rowH, _bold!, Color.Black);
+            g.DrawLine(Pens.Gray, gx0, 0, gx0, ClientSize.Height);
+            gx0 += n * _btnW;
         }
+        if (layout.HasExtras) DrawCell(g, "Other", ExtrasX, 0, ExtrasW, _headerH, _bold!, Color.Black);
         g.DrawLine(Pens.Gray, 0, _headerH - 1, w, _headerH - 1);
         if (ed == null) return;
 
@@ -146,19 +152,16 @@ public sealed class PianoRoll : Control
                 if (f < len)
                 {
                     var p = m.Frames[f];
-                    string cmd = p.Has(PortInput.FlagPower) ? "P" : p.Has(PortInput.FlagReset) ? "r" : "";
+                    string cmd = layout.Command(p);
                     if (cmd.Length > 0) DrawPressed(g, cmd, _frameW, y);
-                    for (int pad = 0; pad < pads; pad++)
-                    {
-                        byte v = p[pad];
-                        if (v == 0) continue;
-                        int x0 = _frameW + _cmdW + pad * 8 * _btnW;
-                        for (int b = 0; b < 8; b++) if ((v & Bits[b]) != 0) DrawPressed(g, Letters[b].ToString(), x0 + b * _btnW, y);
-                    }
+                    var cols = layout.Columns;
+                    for (int c = 0; c < cols.Count; c++) if (layout.Get(p, cols[c])) DrawPressed(g, cols[c].Label, _frameW + _cmdW + c * _btnW, y);
+                    if (layout.HasExtras && layout.Extras(p) is { Length: > 0 } extra)
+                        TextRenderer.DrawText(g, extra, _font!, new Rectangle(ExtrasX + this.Px(3), y, ExtrasW - this.Px(6), _rowH), Color.FromArgb(60, 60, 90), TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
                 }
                 if (marker)
                 {
-                    int x = _frameW + _cmdW + pads * 8 * _btnW + this.Px(6);
+                    int x = ExtrasX + ExtrasW + this.Px(6);
                     TextRenderer.DrawText(g, "◆ " + note, _font!, new Rectangle(x, y, Math.Max(10, w - x), _rowH), Color.FromArgb(120, 80, 0), TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
                 }
                 g.DrawLine(gridPen, 0, y + _rowH - 1, w, y + _rowH - 1);
@@ -166,12 +169,15 @@ public sealed class PianoRoll : Control
             int gx = _frameW;
             g.DrawLine(Pens.Gray, gx, _headerH, gx, ClientSize.Height);
             g.DrawLine(gridPen, gx + _cmdW, _headerH, gx + _cmdW, ClientSize.Height);
-            for (int pad = 0; pad < pads; pad++)
-                for (int b = 1; b <= 8; b++)
+            int cx = _frameW + _cmdW;
+            foreach (var grp in layout.Groups)
+                for (int b = 1; b <= grp.Columns.Count; b++)
                 {
-                    int x = _frameW + _cmdW + pad * 8 * _btnW + b * _btnW;
-                    g.DrawLine(b == 8 ? Pens.Gray : gridPen, x, _headerH, x, ClientSize.Height);
+                    int x = cx + b * _btnW;
+                    g.DrawLine(b == grp.Columns.Count ? Pens.Gray : gridPen, x, _headerH, x, ClientSize.Height);
+                    if (b == grp.Columns.Count) cx = x;
                 }
+            if (layout.HasExtras) g.DrawLine(Pens.Gray, ExtrasX + ExtrasW, _headerH, ExtrasX + ExtrasW, ClientSize.Height);
         }
     }
 
@@ -190,14 +196,18 @@ public sealed class PianoRoll : Control
     /// <summary>Row of a client y (-1 = header).</summary>
     public int RowAt(int y) => y < _headerH ? -1 : TopRow + (y - _headerH) / Math.Max(1, _rowH);
 
-    /// <summary>Column of a client x: -2 frame column, -1 command column, else pad*8+button (bk2 order), int.MaxValue outside.</summary>
+    /// <summary>Column of a client x: -2 frame column, -1 command column, else the index in <see cref="TasLayout.Columns"/>,
+    /// int.MaxValue outside (the read-only column too).</summary>
     int ColumnAt(int x)
     {
         if (x < _frameW) return -2;
         if (x < _frameW + _cmdW) return -1;
         int c = (x - _frameW - _cmdW) / _btnW;
-        return c < Pads * 8 ? c : int.MaxValue;
+        return c < ButtonColumns ? c : int.MaxValue;
     }
+
+    /// <summary>The button column under a client x (null: none), for the tooltip.</summary>
+    public TasColumn? ColumnUnder(int x) { Metrics(); int c = ColumnAt(x); return c >= 0 && c < ButtonColumns ? RollLayout.Columns[c] : null; }
 
     protected override void OnMouseDown(MouseEventArgs e)
     {
@@ -225,20 +235,17 @@ public sealed class PianoRoll : Control
         }
         if (col == -1)
         {
-            lock (_host.EmuLock)
-            {
-                bool on = !(row < ed.Length && ed.Movie.Frames[row].Has(PortInput.FlagReset));
-                ed.SetFlag(row, PortInput.FlagReset, on);
-            }
+            lock (_host.EmuLock) ed.SetCommand(row, false, !ed.HasReset(row));
             Invalidate();
             return;
         }
-        _paintPad = col / 8; _paintBit = col % 8;
+        var pc = RollLayout.Columns[col];
+        _paintCol = pc;
         lock (_host.EmuLock)
         {
-            _paintValue = !ed.GetButton(row, _paintPad, Bits[_paintBit]);
+            _paintValue = !ed.GetButton(row, pc.Port, pc.Mask);
             ed.BeginBatch("Draw input");
-            ed.SetButtons(row, _paintPad, Bits[_paintBit], _paintValue);
+            ed.SetButtons(row, pc.Port, pc.Mask, _paintValue);
         }
         _painting = true; _lastPaintFrame = row;
         Capture = true;
@@ -255,12 +262,12 @@ public sealed class PianoRoll : Control
         if (e.Y < _headerH && TopRow > 0 && (_painting || _selecting)) { TopRow--; row = TopRow; }
         else if (e.Y > ClientSize.Height && (_painting || _selecting)) { TopRow++; }
         if (_selecting && row != SelEnd) { SelEnd = row; SelectionChanged?.Invoke(); Invalidate(); }
-        if (_painting && row != _lastPaintFrame)
+        if (_painting && row != _lastPaintFrame && _paintCol is { } pc)
         {
             lock (_host.EmuLock)
             {
                 int a = Math.Min(row, _lastPaintFrame), b = Math.Max(row, _lastPaintFrame);
-                for (int f = a; f <= b; f++) ed.SetButtons(f, _paintPad, Bits[_paintBit], _paintValue);
+                for (int f = a; f <= b; f++) ed.SetButtons(f, pc.Port, pc.Mask, _paintValue);
             }
             _lastPaintFrame = row;
             Invalidate();
