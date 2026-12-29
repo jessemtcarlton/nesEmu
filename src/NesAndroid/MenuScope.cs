@@ -50,58 +50,39 @@ public static class MenuScope
     public static readonly Item Display = S("Display");
     /// <summary>The running core's layer switches and its sprite limit (MainActivity.Layers.cs): only when the game's core has them.</summary>
     public static readonly Item Layers = S("Layers", dynamic: true);
-    /// <summary>The Cardboard view (every system) and the 3-D rows (glasses games, red / blue pictures; scoped rows below).</summary>
+    /// <summary>The Cardboard view and its viewer (every system).</summary>
     public static readonly Item Cardboard = S("Cardboard & 3-D");
     /// <summary>A plugin platform's own commands (the Atari consoles' switches): named after the running platform.</summary>
     public static readonly Item PlatformCommands = new() { Name = "(the running platform's name)", Dynamic = true, IsSection = true, When = r => r is { } s && Platforms.IsPlugin(s) };
-    public static readonly Item GameBoy = S("Game Boy", SystemScope.GameBoy);
-    public static readonly Item SuperNes = S("Super NES", SystemScope.SuperNes);
-    public static readonly Item Gba = S("Game Boy Advance", SystemScope.GameBoyAdvance);
-    public static readonly Item Sega8 = S("Master System / Game Gear", SystemScope.Sega8);
-    public static readonly Item VirtualBoy = S("Virtual Boy", SystemScope.VirtualBoy);
-    public static readonly Item PokemonMini = S("Pokémon Mini", SystemScope.PokemonMini);
-    public static readonly Item MegaDrive = S("Mega Drive / Genesis", SystemScope.MegaDrive);
-    public static readonly Item PcEngine = S("PC Engine / TurboGrafx-16", SystemScope.PcEngine);
-    public static readonly Item Mars = S("32X", SystemScope.Sega32X);
-    public static readonly Item SegaCd = S("Sega CD / Mega-CD", SystemScope.SegaCd);
-    public static readonly Item Commodore = S("Commodore VIC-20 / 64", SystemScope.Commodore);
-    public static readonly Item Atari8 = S("Atari 400 / 800 / XL / XE", SystemScope.Atari8);
-    public static readonly Item Msx = S("MSX / MSX2", SystemScope.Msx);
-    public static readonly Item FmTowns = S("FM Towns", [ConsoleSystem.FmTowns]);
-    public static readonly Item ConsoleRevision = S("NES console revision", SystemScope.Nes);
-    public static readonly Item Speed = S("Speed & audio");
+    /// <summary>Game speed, the netplay session's speed and rewind on / off: the rest of the speed and sound settings, and every system's
+    /// own settings, are on the Settings screen's pages (MainActivity.Settings.cs, SettingsPages).</summary>
+    public static readonly Item Speed = S("Speed");
     public static readonly Item Movie = S("Movie & netplay");
     public static readonly Item Video = S("Video recording");
     public static readonly Item Tas = S("TAS tools");
-    public static readonly Item Sync = S("Sync & box art");
     /// <summary>The debug screen: the NES's debugger and viewers, and on every other system the shared viewers its core implements
     /// (src/NesAndroid/Debug/InspectPanels.cs; a tab says so when the core has no such viewer), RAM search, chips and strict mode.</summary>
     public static readonly Item Debug = S("Debugger and viewers");
     public static readonly Item About = S("Help & about");
 
     // ---------------------------------------------------------------- rows of shared sections that belong to some systems
-    public static readonly Item FdsBios = R("FDS BIOS (disksys.rom)", SystemScope.Nes);
     public static readonly Item NesPorts = R("NES ports, Four Score, expansion port, Family BASIC", SystemScope.Nes);
     public static readonly Item Microphone = R("NES microphone button (Famicom pad 2)", SystemScope.Nes);
-    public static readonly Item NesPicture = R("NES picture: OAM corruption, HD pack, palette, NTSC", SystemScope.Nes);
+    public static readonly Item NesPicture = R("NES picture: HD pack, palette", SystemScope.Nes);
     /// <summary>HD packs and Record HD pack on the tile-based systems besides the NES (the NES has its pack rows in NesPicture).</summary>
     public static readonly Item TileHdPack = R("HD pack and Record HD pack on the other tile-based systems", [.. SystemScope.SuperNes, .. SystemScope.GameBoy, .. SystemScope.GameBoyAdvance, ConsoleSystem.MasterSystem, ConsoleSystem.GameGear,
         .. SystemScope.MegaDrive, .. SystemScope.PcEngine]);
-    public static readonly Item ReduceSlowdown = R("NES reduce slowdown", SystemScope.Nes);
     public static readonly Item Fm2Export = R("NES movie export as .fm2", SystemScope.Nes);
     public static readonly Item LagReset = R("NES reset lag count", SystemScope.Nes);
+    /// <summary>The 3-D glasses games (the Cardboard caption names them where they run; their view is on the Settings screen's Video page).</summary>
     public static readonly Item Glasses = R("3-D glasses games (Famicom 3D System, Master System 3-D glasses)", SystemScope.Glasses);
-    /// <summary>Red / blue 3-D pictures split into the two eyes: every system but the Virtual Boy (its own eyes come from the core).</summary>
-    public static readonly Item Anaglyph = new() { Name = "Red / blue 3-D pictures", When = r => r != ConsoleSystem.VirtualBoy };
 
     /// <summary>Every section, in menu order.</summary>
     public static readonly Item[] Sections =
     [
-        Game, Achievements, States, Input, KeyboardMedia, Display, Layers, Cardboard, PlatformCommands, SuperNes, Gba, Sega8, VirtualBoy,
-        PokemonMini, MegaDrive, PcEngine, Mars, SegaCd, GameBoy, Commodore, Atari8, Msx, FmTowns, ConsoleRevision, Speed, Movie, Video,
-        Tas, Sync, Debug, About,
+        Game, Achievements, States, Input, KeyboardMedia, Display, Layers, Cardboard, PlatformCommands, Speed, Movie, Video, Tas, Debug, About,
     ];
 
     /// <summary>Every scoped row of a shared section.</summary>
-    public static readonly Item[] Rows = [FdsBios, NesPorts, Microphone, NesPicture, TileHdPack, ReduceSlowdown, Fm2Export, LagReset, Glasses, Anaglyph];
+    public static readonly Item[] Rows = [NesPorts, Microphone, NesPicture, TileHdPack, Fm2Export, LagReset, Glasses];
 }

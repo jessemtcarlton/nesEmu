@@ -5,7 +5,7 @@
 ## Stereo or mono
 
 - Desktop: **Emulation > Sound > Stereo** (default) or **Mono (one speaker)**.
-- Android: ☰ > **Speed & audio** > **Sound**: Stereo, Mono.
+- Android: ☰ > **Settings…** > **Sound** > **Sound**: Stereo, Mono.
 
 | System | Sound |
 |---|---|
@@ -26,7 +26,7 @@
 
 - Desktop: **Emulation > Sound > Volume** (100% to 0% in steps of 10%; the menu shows the level) and **Mute**. The Sound
   menu stays open on a choice, so levels can be tried while the game plays.
-- Android: ☰ > **Speed & audio** > **Volume** and **Mute**.
+- Android: ☰ > **Settings…** > **Sound** > **Volume** and **Mute**.
 - Hotkeys (unbound by default): **Volume up**, **Volume down** and **Mute / unmute**. The new level shows in the picture
   for two seconds on the desktop and in a short message on Android.
 
@@ -35,7 +35,7 @@ movies are the same at any volume. Mute keeps the volume, so unmuting brings bac
 
 ## Speed and pitch
 
-**Pitch-corrected audio at non-1x speed** (Emulation > Speed; Android: Speed & audio), on by default: "fast-forward / slow
+**Pitch-corrected audio at non-1x speed** (Emulation > Speed; Android: Settings > Sound, **Pitch-corrected audio at other speeds**), on by default: "fast-forward / slow
 motion keep the original pitch (time-stretched). Off: muted."
 
 - With **Run 50 Hz games at 60 Hz**, the music plays faster but keeps its pitch, even with pitch correction off.
@@ -64,7 +64,7 @@ There is no latency setting in either app: it is tuned automatically.
   without a gap it shrinks again. When the default output device changes, the stream reopens on the new one. If WASAPI cannot
   open, BeamRacer falls back to the older waveOut path with a longer queue (about 93 ms).
 - **Android**: a low-latency AudioTrack with the same kind of automatic tuner. **Lock to display refresh (smooth, audio
-  rate control)** on the Display screen keeps the picture locked to the display and adjusts the sound rate slightly.
+  rate control)** (Settings > **Video output**) keeps the picture locked to the display and adjusts the sound rate slightly.
 
 Run-ahead does not add sound latency; it reduces the delay between a button press and the picture and sound reacting to it
 (see [Speed](speed.md#run-ahead)).

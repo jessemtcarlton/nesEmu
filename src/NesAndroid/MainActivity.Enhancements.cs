@@ -23,29 +23,57 @@ public partial class MainActivity
         Store.Edit()!.PutString(PrefEnhancePrefix + EnhancementSet.Key(family), value.ToText())!.Apply();
     }
 
-    /// <summary>The family's enhancement rows, at the end of its section.</summary>
-    void EnhancementRows(EnhancementFamily family)
+    Enhancements EnhancementsOf(EnhancementFamily family) => _host.EnhancementSettings[family];
+
+    /// <summary>Settings > Enhancements: the rows of each family (Remove sprite limit, Overclock CPU, Colour correction), one row a
+    /// family as the model has them; a system's page shows its family's rows too.</summary>
+    void BindEnhancementRows()
     {
-        var offered = EnhancementSet.OfferedBy(family);
-        Enhancements Now() => _host.EnhancementSettings[family];
-        if ((offered & EnhancementKinds.NoSpriteLimit) != 0)
-        {
-            Toggle("Remove sprite limit (less flicker)", () => Now().NoSpriteLimit, v => SetEnhancements(family, Now() with { NoSpriteLimit = v }), () => !_host.NetplayActive && !_host.Movies.Active,
-                help: "Draws every sprite past the console's limit: less flicker. Only the picture changes.");
-            Caption(() => _host.NetplayActive || _host.Movies.Active ? "Off in netplay and movies." : "");
-        }
-        var names = Enhancements.OverclockSteps.Select(p => p == 0 ? "Off" : "+" + p + "%").ToArray();
-        Choice("Overclock CPU (reduce slowdown)", names, () => Array.IndexOf(Enhancements.OverclockSteps, Now().Overclock),
-            i => SetEnhancements(family, Now() with { Overclock = Enhancements.OverclockSteps[Math.Clamp(i, 0, Enhancements.OverclockSteps.Length - 1)] }),
-            () => !_host.NetplayActive && !_host.Movies.Active && !_host.Hardcore && !(_host.IsLoaded && _host.Core is IEnhancedCore ec
-                && EnhancementSet.FamilyOf(_host.Core.System) == family && (ec.Offered & EnhancementKinds.Overclock) == 0),
-            help: "Extra CPU time each frame: games slow down less. A few misbehave. Off in hardcore mode.");
-        if ((offered & EnhancementKinds.ColourCorrection) != 0)
-            Toggle("Colour correction (LCD colours)", () => Now().ColourCorrection, v => SetEnhancements(family, Now() with { ColourCorrection = v }));
-        Caption(() => ((offered & EnhancementKinds.NoSpriteLimit) != 0
-                ? $"Sprite limit: every sprite is drawn, past the console's {EnhancementSet.SpriteLimitText(family)}; games run as on the console. " : "")
-            + "Overclock: extra CPU time each frame so games slow down less; off in hardcore mode"
-            + (family == EnhancementFamily.MegaDrive ? " and for 32X and Sega CD games" : "") + ". In netplay everybody runs the host's choice."
-            + ((offered & EnhancementKinds.ColourCorrection) != 0 ? " Colour correction: the colours of the console's own screen." : ""));
+        Bind("sprites.sega8", () => SpriteLimitRow(EnhancementFamily.Sega8), [EnhancementPref(EnhancementFamily.Sega8)]);
+        Bind("sprites.md", () => SpriteLimitRow(EnhancementFamily.MegaDrive), [EnhancementPref(EnhancementFamily.MegaDrive)]);
+        Bind("sprites.pce", () => SpriteLimitRow(EnhancementFamily.PcEngine), [EnhancementPref(EnhancementFamily.PcEngine)]);
+        Bind("sprites.gb", () => SpriteLimitRow(EnhancementFamily.GameBoy), [EnhancementPref(EnhancementFamily.GameBoy)]);
+        Bind("sprites.snes", () => SpriteLimitRow(EnhancementFamily.SuperNes), [EnhancementPref(EnhancementFamily.SuperNes)]);
+        Bind("sprites.gba", () => SpriteLimitRow(EnhancementFamily.GameBoyAdvance), [EnhancementPref(EnhancementFamily.GameBoyAdvance)]);
+        Bind("sprites.msx", () => SpriteLimitRow(EnhancementFamily.Msx), [EnhancementPref(EnhancementFamily.Msx)]);
+        Bind("overclock.sega8", () => OverclockRow(EnhancementFamily.Sega8), [EnhancementPref(EnhancementFamily.Sega8)]);
+        Bind("overclock.md", () => OverclockRow(EnhancementFamily.MegaDrive), [EnhancementPref(EnhancementFamily.MegaDrive)]);
+        Bind("overclock.pce", () => OverclockRow(EnhancementFamily.PcEngine), [EnhancementPref(EnhancementFamily.PcEngine)]);
+        Bind("overclock.gb", () => OverclockRow(EnhancementFamily.GameBoy), [EnhancementPref(EnhancementFamily.GameBoy)]);
+        Bind("overclock.snes", () => OverclockRow(EnhancementFamily.SuperNes), [EnhancementPref(EnhancementFamily.SuperNes)]);
+        Bind("overclock.gba", () => OverclockRow(EnhancementFamily.GameBoyAdvance), [EnhancementPref(EnhancementFamily.GameBoyAdvance)]);
+        Bind("overclock.msx", () => OverclockRow(EnhancementFamily.Msx), [EnhancementPref(EnhancementFamily.Msx)]);
+        Bind("overclock.atari8", () => OverclockRow(EnhancementFamily.Atari8), [EnhancementPref(EnhancementFamily.Atari8)]);
+        Bind("colour.gb", () => ColourRow(EnhancementFamily.GameBoy), [EnhancementPref(EnhancementFamily.GameBoy)]);
+        Bind("colour.gba", () => ColourRow(EnhancementFamily.GameBoyAdvance), [EnhancementPref(EnhancementFamily.GameBoyAdvance)]);
     }
+
+    static string EnhancementPref(EnhancementFamily family) => PrefEnhancePrefix + EnhancementSet.Key(family);
+
+    /// <summary>Why an enhancement is greyed now: netplay and movies run every player's game the same (the host's choice).</summary>
+    string? EnhancementOff() => _host.NetplayActive || _host.Movies.Active ? "Off in netplay and movies." : null;
+
+    void SpriteLimitRow(EnhancementFamily family)
+    {
+        Toggle(RL, () => EnhancementsOf(family).NoSpriteLimit, v => SetEnhancements(family, EnhancementsOf(family) with { NoSpriteLimit = v }), () => EnhancementOff() == null,
+            help: "Draws every sprite past the console's limit: less flicker. Only the picture changes.");
+        string limit = EnhancementSet.SpriteLimitText(family); // "the sprite drawing time of a line" on the GBA names its own owner
+        Caption(() => EnhancementOff() ?? $"Every sprite is drawn, past {(limit.StartsWith("the ", StringComparison.Ordinal) ? limit : "the console's " + limit)}; games run as on the console.");
+    }
+
+    void OverclockRow(EnhancementFamily family)
+    {
+        var names = Enhancements.OverclockSteps.Select(p => p == 0 ? "Off" : "+" + p + "%").ToArray();
+        bool NotOffered() => _host.IsLoaded && _host.Core is IEnhancedCore ec && EnhancementSet.FamilyOf(_host.Core.System) == family && (ec.Offered & EnhancementKinds.Overclock) == 0;
+        Choice(RL, names, () => Array.IndexOf(Enhancements.OverclockSteps, EnhancementsOf(family).Overclock),
+            i => SetEnhancements(family, EnhancementsOf(family) with { Overclock = Enhancements.OverclockSteps[Math.Clamp(i, 0, Enhancements.OverclockSteps.Length - 1)] }),
+            () => EnhancementOff() == null && !_host.Hardcore && !NotOffered(),
+            help: "Extra CPU time each frame: games slow down less. A few misbehave. Off in hardcore mode.");
+        Caption(() => (EnhancementOff() ?? (_host.Hardcore ? "Off in hardcore mode." : NotOffered() ? "The running game's console has no overclock." : "")
+            + (family == EnhancementFamily.MegaDrive ? " Not for 32X and Sega CD games." : "")).Trim());
+    }
+
+    void ColourRow(EnhancementFamily family) =>
+        Toggle(RL, () => EnhancementsOf(family).ColourCorrection, v => SetEnhancements(family, EnhancementsOf(family) with { ColourCorrection = v }),
+            help: "The colours of the console's own screen.");
 }

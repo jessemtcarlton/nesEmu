@@ -165,8 +165,8 @@ Open it with ☰ > **Game** > **Library…**. **Help**, at the end of the **Libr
 
 ![A game's details: system, category, file, folder and plays, with Play, Play in Cardboard (3-D viewer), Add to favourites and Apply patch](../img/manual/android-library-details.png)
 
-- **Box art** turns cover pictures on or off (the same switch is in ☰ > **Sync & box art** > "Box art in the library
-  (downloads covers)"). Off by default; only game names are sent.
+- **Box art** turns cover pictures on or off (the same switch is in ☰ > **Settings…** > **Library and folders** >
+  "Box art in the library (downloads covers)"). Off by default; only game names are sent.
 - An empty library shows: "Empty garage. Add a folder of your own game backups ("Add folder…") and they line up here,
   or open a single file with "Open game…"."
 

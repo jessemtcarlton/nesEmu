@@ -167,8 +167,8 @@ PlayStation or Nintendo), setup uses that family's button names; with a mix, gen
 - **Tilt with the controller's motion sensor** (on by default): "A PlayStation controller (DualSense, DualShock 4) driving
   player 1 tilts the cartridge as you tilt it." **Set controller level**: "Hold the controller the way you want to play,
   then choose this: that pose becomes level."
-- Android: the phone's motion sensor tilts the cartridge. ☰ > **Game Boy** > **Set current position as level** and **Tilt
-  sensitivity**.
+- Android: the phone's motion sensor tilts the cartridge. ☰ > **Settings…** > **Game Boy** > **Set current position as level** and
+  **Tilt sensitivity**.
 
 **Game Boy Camera**:
 
@@ -176,7 +176,7 @@ PlayStation or Nintendo), setup uses that family's button names; with a mix, gen
   picture; Switch the webcam off while minimised. "The webcam is only switched on while a camera game takes pictures." The
   status bar shows "Camera in use" while it is on. "Pictures stay in the game's save memory; nothing is uploaded or saved
   elsewhere."
-- Android: ☰ > **Game Boy** > **Camera sees** (Phone camera, Picture, Test pattern), **Which camera** (Front, Back),
+- Android: ☰ > **Settings…** > **Game Boy** > **Camera sees** (Phone camera, Picture, Test pattern), **Which camera** (Front, Back),
   **Mirror the front camera**, **Choose picture…**. Android asks for camera permission the first time.
 - The cross-platform desktop app (preview) has the same items under **Emulation > Game Boy: camera and tilt** (Camera,
   Tilt controls…, the motion sensor switch, Set controller level). Its webcam works on Windows only; on Linux and macOS
@@ -243,9 +243,9 @@ Android:
 
 - An on-screen keyboard drawn from the machine's layout covers the bottom of the screen. Drag the bar on its top edge to resize
   it. Shift, Ctrl and the Commodore key stay down until the next key (sticky modifiers). A tap holds a key for at least three frames, so the machine's keyboard scan sees even a quick tap.
-- ☰ > **Keyboard & media**: **On-screen keyboard** (show / hide), **Keyboard opacity** (40%, 70%, 100%), **Paste text** (the
-  clipboard), **Stop typing**.
-- FM Towns: with **Mouse in pad port 2** on (☰ > **FM Towns**), a finger dragged on the picture moves the Towns mouse and a
+- ☰ > **Keyboard & media**: **On-screen keyboard** (show / hide), **Paste text** (the clipboard), **Stop
+  typing**. Its opacity is ☰ > **Settings…** > **Input** > **On-screen keyboard opacity**.
+- FM Towns: with **Mouse in pad port 2** on (☰ > **Settings…** > **FM Towns**), a finger dragged on the picture moves the Towns mouse and a
   short tap clicks its left button; a USB or Bluetooth mouse over the picture moves it with both buttons.
 - A Bluetooth or USB keyboard types by key position. Keys that a gamepad also has stay with the pad when they come from a
   gamepad.
@@ -269,7 +269,7 @@ press the console's SELECT and START.
 
 On-screen controls cover the picture's sides. They change with the system:
 
-- NES and Game Boy: d-pad, A, B, SELECT, START; turbo buttons (☰ > Input > **Show turbo buttons**; not on the Super
+- NES and Game Boy: d-pad, A, B, SELECT, START; turbo buttons (☰ > **Settings…** > **Input** > **Show turbo buttons**; not on the Super
   NES, GBA or Mega Drive layouts); MIC (Famicom, if enabled); the Power Pad grid when a Power Pad is plugged in.
 - Super NES: a diamond of A, B, X, Y, and L / R.
 - Game Boy Advance: A, B, L, R, SELECT, START.

@@ -53,7 +53,7 @@ public static class HelpTopics
 
     // ---------------------------------------------------------------- Android screens
     public const string AndroidMenu = "manual/menus-android.md";
-    public const string AndroidDisplay = "manual/settings.md#android-display-screen";
+    public const string AndroidSettings = "manual/menus-android.md#the-settings-screen";
     public const string AndroidControllers = "manual/controls.md#android-controller-setup";
     public const string AndroidNetplay = "manual/netplay.md#android";
     public const string AndroidCheats = "tools/cheat-codes.md#entering-a-code-android";

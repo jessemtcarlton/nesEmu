@@ -73,8 +73,8 @@ static partial class MenuScopeTest
         }
 
         // every system: the sections and rows it sees name no other system, and it sees the shared sections
-        string[] shared = ["Game", "RetroAchievements", "Save / load state", "Input", "Display", "Cardboard & 3-D", "Speed & audio",
-            "Movie & netplay", "Video recording", "TAS tools", "Sync & box art", "Help & about"];
+        string[] shared = ["Game", "RetroAchievements", "Save / load state", "Input", "Display", "Cardboard & 3-D", "Speed",
+            "Movie & netplay", "Video recording", "TAS tools", "Help & about"];
         foreach (var sys in AllSystems())
         {
             var seen = MenuScope.Sections.Concat(MenuScope.Rows).Where(i => i.Shows(sys) && (!i.Dynamic || i == MenuScope.PlatformCommands)).ToList();
@@ -90,7 +90,6 @@ static partial class MenuScopeTest
         Check("plugin commands only for a plugin platform", !MenuScope.PlatformCommands.Shows(ConsoleSystem.Nes) && !MenuScope.PlatformCommands.Shows(null));
         Check("the 3-D glasses row: the NES and the Master System only",
             AllSystems().Where(s => MenuScope.Glasses.Shows(s)).OrderBy(s => s).SequenceEqual([ConsoleSystem.Nes, ConsoleSystem.MasterSystem]));
-        Check("the red / blue row: not the Virtual Boy", !MenuScope.Anaglyph.Shows(ConsoleSystem.VirtualBoy) && MenuScope.Anaglyph.Shows(ConsoleSystem.Nes));
         Check("the word list: \"Super NES\" is not the NES", Named("Super NES").Single().Word == "Super NES");
         var dump = new List<(string, string)> { ("Game", "(section)"), ("Game", "Reset"), ("Display", "(section)"), ("Input", "(section)"), ("Input", "Turbo rate") };
         Check("menuaudit finds a blank section", EmptySections(dump).SequenceEqual(["Display"]) && EmptySections(dump.Take(2)).Count == 0);

@@ -253,7 +253,7 @@ public sealed partial class SettingsModel
             Ntsc("ntsc-contrast", "NTSC contrast", null, "ntsc-adjust", 50, 150, "%", n => n.NtscContrast, (n, v) => n.NtscContrast = v, 100),
             Ntsc("ntsc-gamma", "NTSC gamma", null, "ntsc-adjust", 50, 250, "%", n => n.NtscGamma, (n, v) => n.NtscGamma = v, 100),
             FromMenu("glasses", "3-D glasses games", SettingRowKind.Choice, m => m.Glasses(), SystemScope.Glasses, entry: "glasses", words: "3d stereo anaglyph"),
-            Opens("display-dialog", "Display settings window", "The picture's options in one window, as before this Settings window.", entry: "display-dialog", apps: SettingApps.All),
+            Opens("display-dialog", "Display settings window", "The picture's options in one window, as before this Settings window.", entry: "display-dialog"), // Android: its Settings screen replaced the Display screen
             AndroidOnly("cutout", "Keep clear of camera cutout & rounded corners", SettingRowKind.Switch, "The picture stays inside the screen's safe area.", "cutout"),
 
             // ---- Video output
@@ -387,13 +387,18 @@ public sealed partial class SettingsModel
             FromMenu("sms-video", "Video standard", SettingRowKind.Choice, m => m.Sega8(), SystemScope.Sega8, true, "sms", words: "ntsc pal"),
             FromMenu("sms-region", "Console region", SettingRowKind.Choice, m => m.Sega8(), SystemScope.Sega8, true, partOf: "sms", words: "japan export"),
             FromMenu("sms-fm", "FM sound unit", SettingRowKind.Switch, m => m.Sega8(), SystemScope.Sega8, true, partOf: "sms", words: "ym2413"),
-            FromMenu("sms-phaser", "Light Phaser", SettingRowKind.Switch, m => m.Sega8(), SystemScope.Sega8, true, partOf: "sms", words: "gun"),
+            FromMenu("sms-phaser", "Light Phaser", SettingRowKind.Switch, m => m.Sega8(), SystemScope.Sega8, true, partOf: "sms", apps: SettingApps.Desktop, words: "gun"), // no light gun on Android
 
             // ---- Virtual Boy, Pokémon Mini, Game & Watch
             FromMenu("vb-display", "Display", SettingRowKind.Choice, m => m.VirtualBoy(), SystemScope.VirtualBoy, entry: "vb-display", words: "3d anaglyph stereo"),
             FromMenu("pm-bios", "BIOS", SettingRowKind.Choice, m => m.PokemonMini(), SystemScope.PokemonMini, true, "pm", words: "bios.min firmware"),
             FromMenu("pm-bios-set", "Set the BIOS file", SettingRowKind.Button, m => m.PokemonMini(), SystemScope.PokemonMini, true, partOf: "pm", words: "firmware"),
             FromMenu("pm-rumble", "Rumble on the controller", SettingRowKind.Switch, m => m.PokemonMini(), SystemScope.PokemonMini, partOf: "pm", words: "vibration shake"),
+            new SettingRow
+            {
+                Key = "pm-shake", Label = "Shake the phone to shake the game", Kind = SettingRowKind.Switch, Tip = "A firm flick of the phone shakes the game's shock sensor.",
+                Systems = SystemScope.PokemonMini, PartOf = "pm", Apps = SettingApps.Android, Saved = false, Words = "accelerometer motion",
+            }, // Android's own preference, as AndroidOnly's rows
             FileRow("gw-artwork", "Artwork folder", "Searched first for a game's .mgw artwork, from the next start of a game. Empty: the game's folder and the library.",
                 m => m.S.GwArtworkFolder, (m, path) => m.H.GwArtworkFolderSetting = m.S.GwArtworkFolder = path, m => m.A.PickFolder("Game & Watch artwork folder"),
                 SystemScope.GameAndWatch, "gw-artwork", words: "mgw"),
@@ -606,7 +611,7 @@ public sealed partial class SettingsModel
         ("gba", "Game Boy Advance", SystemScope.GameBoyAdvance, ["gba-bios", "gba-bios-set"], ["colour.gba", "sprites.gba", "overclock.gba"]),
         ("sega8", "Master System / Game Gear", SystemScope.Sega8, ["sms-video", "sms-region", "sms-fm", "sms-phaser"], ["sprites.sega8", "overclock.sega8", "glasses"]),
         ("virtualboy", "Virtual Boy", SystemScope.VirtualBoy, ["vb-display"], []),
-        ("pokemonmini", "Pokémon Mini", SystemScope.PokemonMini, ["pm-bios", "pm-bios-set", "pm-rumble"], []),
+        ("pokemonmini", "Pokémon Mini", SystemScope.PokemonMini, ["pm-bios", "pm-bios-set", "pm-rumble", "pm-shake"], []),
         ("gameandwatch", "Game & Watch", SystemScope.GameAndWatch, ["gw-artwork"], []),
         ("megadrive", "Mega Drive / Genesis", SystemScope.MegaDrive, ["md-region", "md-six", "md-lowpass", "md-ladder"], ["sprites.md", "overclock.md"]),
         ("pcengine", "PC Engine / TurboGrafx-16", SystemScope.PcEngine, ["pce-region", "pce-multitap", "pce-six"], ["sprites.pce", "overclock.pce"]),

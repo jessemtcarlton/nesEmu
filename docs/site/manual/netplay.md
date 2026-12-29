@@ -124,7 +124,7 @@ How a rollback re-runs frames from a snapshot is drawn in [Speed](speed.md#run-a
 ## Session speed
 
 The host picks one speed for everyone, 50% to 300%: in the Host dialog, **Netplay > Session speed** (50%, 75%, 100%, 125%,
-150%, 200%, 250%, 300%), or on Android in the Netplay screen and ☰ > **Speed & audio** > **Netplay session speed (host)**.
+150%, 200%, 250%, 300%), or on Android in the Netplay screen and ☰ > **Speed** > **Netplay session speed (host)**.
 The host can change it while playing; every player switches on the same frame. Music keeps its pitch. The host's **Run 50
 Hz games at 60 Hz** choice applies to the whole session.
 

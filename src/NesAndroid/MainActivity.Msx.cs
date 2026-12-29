@@ -3,7 +3,7 @@ using MsxCore;
 
 namespace NesAndroid;
 
-/// <summary>Menu > MSX / MSX2: the machine, region (keyboard layout), video standard, BIOS (the user's ROMs imported with the
+/// <summary>Settings > MSX / MSX2: the machine, region (keyboard layout), video standard, BIOS (the user's ROMs imported with the
 /// file picker into the app's files), the FM unit and the MSX2 mouse.</summary>
 public partial class MainActivity
 {
@@ -29,35 +29,48 @@ public partial class MainActivity
         _host.MsxRomsFor = () => fw switch { 3 => MsxContent.LibraryRoms(), 2 => Yours(), _ => Yours() ?? MsxContent.LibraryRoms() };
     }
 
-    void BuildMsxRows()
+    void BindMsxRows()
     {
-        Section(MenuScope.Msx);
-        Choice("Machine", new[] { "Auto", "MSX", "MSX2" }, () => Store.GetInt(PrefMsxMachine, 0),
-            i => { Store.Edit()!.PutInt(PrefMsxMachine, i)!.Apply(); MsxChanged(); }, () => !_host.NetplayActive);
-        Choice("Region (keyboard)", new[] { "Auto", "Japan", "Europe", "USA" }, () => Store.GetInt(PrefMsxRegion, 0),
-            i => { Store.Edit()!.PutInt(PrefMsxRegion, i)!.Apply(); MsxChanged(); }, () => !_host.NetplayActive);
-        Choice("Video", new[] { "Auto", "60 Hz", "50 Hz" }, () => Store.GetInt(PrefMsxVideo, 0),
-            i => { Store.Edit()!.PutInt(PrefMsxVideo, i)!.Apply(); MsxChanged(); }, () => !_host.NetplayActive);
-        Choice("BIOS", new[] { "Auto", "Built-in", "Original ROMs", "Library" }, () => Math.Clamp(Store.GetInt(PrefMsxFirmware, 0), 0, 3),
-            i => { if (!LibraryFirmwareOk(i == 3, "msx")) return; Store.Edit()!.PutInt(PrefMsxFirmware, i)!.Apply(); MsxChanged(); }, () => !_host.NetplayActive);
-        foreach (var (req, text) in new[] { (RequestMsxMain, "Import MSX main ROM (32 KB)"), (RequestMsxSub, "Import MSX2 SUB-ROM (16 KB)"), (RequestMsxDisk, "Import disk ROM (16 KB)") })
+        Bind("msx-machine", () =>
         {
-            int r = req;
-            string t = text;
-            var b = PanelButton(t + "…", Leave(() => PickCbmRoms(r)));
-            _panelRefresh.Add(() => b.Text = t + (File.Exists(MsxRomPath(r)) ? " (set)" : "") + "…");
-            Row(b);
-        }
-        Toggle("FM unit (MSX-MUSIC)", () => _host.MsxFmSetting, v => { Store.Edit()!.PutBoolean(PrefMsxFm, v)!.Apply(); MsxChanged(); });
-        Toggle("Mouse in port 1 (MSX2)", () => _host.MsxMouseSetting, v => { Store.Edit()!.PutBoolean(PrefMsxMouse, v)!.Apply(); MsxChanged(); });
-        Caption(() => "Auto machine: MSX2 for games in an MSX2 folder or named .mx2. The built-in BIOS has no BASIC: cartridges, machine-code tapes and disk programs start; BASIC programs need your original ROMs. Changes restart a running game.");
-        EnhancementRows(NesCore.Systems.EnhancementFamily.Msx); // MainActivity.Enhancements.cs
+            Choice(RL, ["Auto", "MSX", "MSX2"], () => Store.GetInt(PrefMsxMachine, 0), i => { Store.Edit()!.PutInt(PrefMsxMachine, i)!.Apply(); MsxChanged(); });
+            Caption(() => "Auto: MSX2 for games in an MSX2 folder or named .mx2.");
+        }, [PrefMsxMachine]);
+        Bind("msx-region", () => Choice(RL + " (keyboard)", ["Auto", "Japan", "Europe", "USA"], () => Store.GetInt(PrefMsxRegion, 0),
+            i => { Store.Edit()!.PutInt(PrefMsxRegion, i)!.Apply(); MsxChanged(); }), [PrefMsxRegion]);
+        Bind("msx-video", () => Choice(RL, ["Auto", "60 Hz", "50 Hz"], () => Store.GetInt(PrefMsxVideo, 0),
+            i => { Store.Edit()!.PutInt(PrefMsxVideo, i)!.Apply(); MsxChanged(); }), [PrefMsxVideo]);
+        Bind("msx-bios", () =>
+        {
+            Choice(RL, ["Auto", "Built-in", "Original ROMs", "Library"], () => Math.Clamp(Store.GetInt(PrefMsxFirmware, 0), 0, 3),
+                i => { if (!LibraryFirmwareOk(i == 3, "msx")) return; Store.Edit()!.PutInt(PrefMsxFirmware, i)!.Apply(); MsxChanged(); });
+            Caption(() => "The built-in BIOS has no BASIC: cartridges, machine-code tapes and disk programs start; BASIC programs need your original ROMs.");
+        }, [PrefMsxFirmware]);
+        Bind("msx-rom-main", () => MsxRomRow(RequestMsxMain, "Import MSX main ROM (32 KB)"));
+        Bind("msx-rom-sub", () => MsxRomRow(RequestMsxSub, "Import MSX2 SUB-ROM (16 KB)"));
+        Bind("msx-rom-disk", () => MsxRomRow(RequestMsxDisk, "Import disk ROM (16 KB)"));
+        Bind("msx-forget", () => Row(PanelButton(RL, () =>
+        {
+            foreach (int r in MsxRomRequests) DeleteImported(MsxRomPath(r));
+            MsxChanged();
+        }, () => MsxRomRequests.Any(r => File.Exists(MsxRomPath(r))))));
+        Bind("msx-fm", () => Toggle(RL, () => _host.MsxFmSetting, v => { Store.Edit()!.PutBoolean(PrefMsxFm, v)!.Apply(); MsxChanged(); }), [PrefMsxFm]);
+        Bind("msx-mouse", () => Toggle(RL, () => _host.MsxMouseSetting, v => { Store.Edit()!.PutBoolean(PrefMsxMouse, v)!.Apply(); MsxChanged(); }), [PrefMsxMouse]);
+    }
+
+    static readonly int[] MsxRomRequests = [RequestMsxMain, RequestMsxSub, RequestMsxDisk];
+
+    void MsxRomRow(int request, string text)
+    {
+        var b = PanelButton(text + "…", Leave(() => PickCbmRoms(request)));
+        OnRefresh(() => b.Text = text + (File.Exists(MsxRomPath(request)) ? " (set)" : "") + "…");
+        Row(b);
     }
 
     void MsxChanged()
     {
         LoadMsxPrefs();
-        if (_host.Msx != null) _host.ApplyConsoleSettings();
+        if (_host.Msx != null) RestartConsole();
     }
 
     bool HandleMsxRomResult(int requestCode, Result resultCode, Intent? data)

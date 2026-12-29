@@ -218,7 +218,7 @@ public partial class MainActivity
     }
 
     /// <summary>Holds emulation while the panel is open if the user wants that. The host ignores it during netplay.</summary>
-    void ApplyMenuPause() => _host.MenuPaused = _menuOpen && _pauseInMenu;
+    void ApplyMenuPause() => _host.MenuPaused = (_menuOpen || _settingsOpen) && _pauseInMenu;
 
     void SetPauseInMenu(bool on)
     {
@@ -255,6 +255,7 @@ public partial class MainActivity
     // ------------------------------------------------------------ content
     void RefreshPanel()
     {
+        if (_settingsOpen) RefreshSettings(); // a row of the Settings screen changed (MainActivity.Settings.cs)
         if (!_menuOpen) return;
         foreach (var r in _panelRefresh) r();
         TidySections();
@@ -276,6 +277,8 @@ public partial class MainActivity
         _skipRows = false;
         _collapsed = new HashSet<string>(Store.GetStringSet(PrefMenuCollapsed, null) ?? (ICollection<string>)Array.Empty<string>());
 
+        // every setting is in the Settings screen (MainActivity.Settings.cs); the panel keeps what is used while playing
+        Row(PanelButton("Settings…", () => OpenSettings(), primary: true));
         Toggle("Pause while menu is open", () => _pauseInMenu, SetPauseInMenu, () => !_host.NetplayActive);
         Caption(() => _host.NetplayActive ? "Netplay: the game keeps running while the menu is open (pausing one side would stall the other player)." : "");
 
@@ -285,7 +288,7 @@ public partial class MainActivity
         Row(PanelButton("Close game", CloseGame, () => _host.IsLoaded)); // back to the library (MainActivity.AutoStates.cs)
         if (_tv) Row(PanelButton("Quit BeamRacer…", AskQuit)); // a TV has no recent-apps swipe; holding Back asks the same (MainActivity.Tv.cs)
         var pause = PanelButton("Pause", TogglePause, () => _host.IsLoaded, primary: true);
-        _panelRefresh.Add(() => pause.Text = _host.UserPaused ? "Resume ▶" : "Pause");
+        OnRefresh(() => pause.Text = _host.UserPaused ? "Resume ▶" : "Pause");
         Row(PanelButton("Reset", () => _host.Reset(), () => _host.IsLoaded), pause, PanelButton("Screenshot", TakeScreenshot, () => _host.IsLoaded));
         var ramSearch = PanelButton("RAM search…", () => { if (!HardcoreBlocked("RAM search")) Leave(OpenRamSearch)(); }, () => _host.IsLoaded && !_host.Hardcore);
         var lua = PanelButton("Lua script…", () => { if (!HardcoreBlocked("Lua scripting")) Leave(ShowLuaDialog)(); }, () => !_host.Hardcore); // every system
@@ -300,23 +303,10 @@ public partial class MainActivity
             Choice("FDS disk", names.ToArray(), () => _host.DiskSide < 0 ? (_host.DiskSide == -1 ? 0 : -1) : _host.DiskSide + 1,
                 i => { if (i == 0) _host.EjectDisk(); else _host.InsertDisk(i - 1); }, perRow: 3);
         }
-        if (Shows(MenuScope.FdsBios))
-        {
-            // Auto: the user's disksys.rom when one was chosen, else BeamRacer's own BIOS; applies from the next disk loaded
-            Choice("FDS BIOS", new[] { "Auto", "Built-in", "Original only", "Library" }, () => (int)NesCore.FdsBios.Choice, i =>
-            {
-                if (!LibraryFirmwareOk(i == 3, "fds")) return;
-                NesCore.FdsBios.Choice = (NesCore.FdsBiosChoice)i;
-                Store.Edit()!.PutInt(PrefFdsBios, i)!.Apply();
-            });
-            var bios = PanelButton("Set disksys.rom…", Leave(OpenBiosPicker));
-            _panelRefresh.Add(() => bios.Text = _host.HasBios ? "Set disksys.rom… (set)" : "Set disksys.rom…");
-            Row(bios);
-        }
         if (_host.NesActive)
         {
-            if (_host.Nes.Vs != null)
-                Row(PanelButton("Insert coin (Vs.)", InsertVsCoin), PanelButton("Vs. System DIP switches…", Leave(ShowDipDialog)));
+            if (_host.Nes.Vs != null) // the DIP switches are on the NES page of Settings
+                Row(PanelButton("Insert coin (Vs.)", InsertVsCoin), PanelButton("Vs. System DIP switches…", () => OpenSettings("nes")));
         }
         Label("Battery saves");
         Row(PanelButton("Export battery save…", Leave(() => BatteryTransfer.Start(this, _host, BatteryTransfer.ReqExportOne)), () => _host.HasBattery),
@@ -328,7 +318,7 @@ public partial class MainActivity
         Section(MenuScope.Achievements);
         Caption(RaStatus);
         var raLogin = PanelButton("Log in…", RaLoginOrOut);
-        _panelRefresh.Add(() => raLogin.Text = _host.Achievements?.IsLoggedIn == true ? "Log out" : "Log in…");
+        OnRefresh(() => raLogin.Text = _host.Achievements?.IsLoggedIn == true ? "Log out" : "Log in…");
         Row(raLogin, PanelButton("Switch user…", RaSwitchUser, () => _host.Achievements?.IsLoggedIn == true),
             PanelButton("Achievements…", Leave(OpenAchievements)));
         Row(PanelButton("Profile (web)", () => RaAccount.Open(this, _host.Achievements?.ProfileUrl), () => _host.Achievements?.IsLoggedIn == true),
@@ -355,35 +345,28 @@ public partial class MainActivity
             Caption(() => _host.Nes.InputConfig.FourScore ? "Four Score is plugged into both ports (4 controllers)." : "");
             Choice("Expansion port", new[] { "None", "Famicom 4-player", "Arkanoid (FC)", "Family BASIC", "Hyper Shot", "Jissen Mahjong" }, () => (int)_host.Nes.InputConfig.Expansion, i => SetExpansion((ExpansionDevice)i), perRow: 2);
             Toggle("Four Score (4 players)", () => _host.Nes.InputConfig.FourScore, SetFourScore);
-            Toggle("Choose devices by the game", () => _autoDev, SetAutoDevices, help: "On: the game's header or name picks the devices (Zapper, paddle, Four Score). Off: your own choice.");
             BuildFamilyBasicRows(); // MainActivity.FamilyBasic.cs
             BuildBarcodeRows(); // MainActivity.Barcode.cs
-            Label("Touch controls");
         }
-        Stepper("Turbo rate", () => _turboRate + " / s", () => StepTurboRate(-1), () => StepTurboRate(1));
-        Choice("Touch d-pad", new[] { "8-way (diagonals)", "4-way" }, () => _controls.FourWay ? 1 : 0, i => SetFourWay(i == 1));
-        Toggle("Show turbo buttons", () => _showTurbo, SetShowTurbo);
+        // the turbo rate, the touch d-pad and turbo buttons, choosing devices by the game: Settings > Input
         if (Shows(MenuScope.Microphone)) Toggle("Microphone button (Famicom)", () => _micBtn, SetMicButton);
 
         BuildKeyboardRows(); // computers and drives: MainActivity.Keyboard.cs
 
         // ---- Display
         Section(MenuScope.Display);
-        Row(PanelButton("Display settings…", Leave(OpenDisplaySettings)));
-        Toggle("Keep clear of camera cutout & rounded corners", () => GameLayout.SafeZone, SetSafeZone);
+        // the picture's settings are on the Video pages of Settings; here what is changed while watching the game
         Toggle("Show FPS", () => _showFps, SetShowFps);
         Toggle(NesCore.Display.SlowdownMark.MenuText, () => _host.Slowdown.Enabled, SetSlowdownMark, help: NesCore.Display.SlowdownMark.MenuTip);
         Caption(() => "So far: " + _host.Slowdown.Summary);
         if (Shows(MenuScope.NesPicture))
         {
             Label("NES picture and palette");
-            Toggle("Emulate OAM corruption (accurate sprite glitches)", () => _host.EmulateOamCorruption, SetOamCorruption);
             Toggle("Use HD pack", () => _host.UseHdPacks, SetHdPacks);
             Row(PanelButton("Load HD pack (zip)…", Leave(PickHdPack), () => _host.IsLoaded && _host.NesActive));
             Caption(() => _host.HdPack is { } hd ? $"HD pack active: {hd.Scale}x, {hd.Pack.Tiles.Count} tiles, {hd.LastRenderMs:0.0} ms/frame" : _host.HdPackStatus ?? "");
             var palNames = Palettes.Names.Take(Palettes.HasCustom ? Palettes.Custom + 1 : Palettes.Custom).ToArray();
             Dropdown("Palette", palNames, () => Palettes.ActiveId, SelectPalette);
-            Row(PanelButton("Load .pal file…", Leave(PickPalFile)), PanelButton("NTSC adjust…", Leave(ShowNtscDialog)));
         }
         if (Shows(MenuScope.TileHdPack)) BuildTileHdRows(); // MainActivity.HdPack.cs
 
@@ -393,75 +376,23 @@ public partial class MainActivity
         // ---- Cardboard and 3-D (MainActivity.Cardboard.cs): every system can use the Cardboard view
         BuildStereoRows();
 
-        // ---- each system's own settings: only the running system's while a game is loaded (MenuScope)
-        BuildConsoleRows(); // plugin platforms' commands, Super NES ... Sega CD (MainActivity.Consoles.cs)
-        BuildGameBoyRows(); // MainActivity.GameBoy.cs
-        BuildCommodoreRows(); // VIC-20 and C64 (MainActivity.Commodore.cs)
-        BuildAtari8Rows(); // MainActivity.Atari8.cs
-        BuildMsxRows(); // MSX and MSX2 (MainActivity.Msx.cs)
-        BuildTownsRows(); // MainActivity.FmTowns.cs
+        // ---- the running plugin platform's commands (MainActivity.Consoles.cs); each system's settings are its page of Settings
+        BuildConsoleRows();
 
-        // ---- NES console revision (chips of the emulated console; a change restarts the game)
-        Section(MenuScope.ConsoleRevision);
-        Caption(() => _host.ConsoleSummary());
-        var cpuRevs = ConsoleRevisions.AllCpu;
-        var ppuRevs = ConsoleRevisions.AllPpu;
-        Dropdown("CPU", cpuRevs.Select(ConsoleRevisions.Name).ToArray(), () => Array.IndexOf(cpuRevs, _host.CpuRevisionSetting),
-            i => { _host.CpuRevisionSetting = cpuRevs[i]; SaveConsolePrefs(); }, () => !_host.NetplayActive);
-        Dropdown("PPU", ppuRevs.Select(ConsoleRevisions.Name).ToArray(), () => Array.IndexOf(ppuRevs, _host.PpuRevisionSetting),
-            i => { _host.PpuRevisionSetting = ppuRevs[i]; SaveConsolePrefs(); }, () => !_host.NetplayActive);
-        Caption(() => (_host.CpuRevisionSetting == CpuRevision.Auto ? "" : "CPU: " + ConsoleRevisions.Describe(_host.CpuRevisionSetting) + "\n")
-            + "PPU: " + ConsoleRevisions.Describe(_host.PpuRevisionSetting));
-        NesCore.Region?[] regions = { null, NesCore.Region.Ntsc, NesCore.Region.Pal, NesCore.Region.Dendy };
-        Choice("Region (with Auto revisions)", new[] { "Auto", "NTSC", "PAL", "Dendy" }, () => Array.IndexOf(regions, _host.RegionSetting),
-            i => { _host.RegionSetting = regions[i]; SaveConsolePrefs(); }, () => !_host.NetplayActive);
-        Toggle("Use the game's suggested revisions (Vs. System, Dendy)", () => _host.UseSuggestedRevisions,
-            on => { _host.UseSuggestedRevisions = on; SaveConsolePrefs(); }, () => !_host.NetplayActive);
-
-        // ---- Speed & audio
+        // ---- Speed: what is changed while playing (the rest is on the Speed and rewind and Sound pages of Settings)
         Section(MenuScope.Speed);
         // the same lists in the three apps (NesCore/Pacing/SpeedChoices.cs)
         int[] speeds = NesCore.Pacing.SpeedChoices.Speeds;
         Choice("Game speed", Array.ConvertAll(speeds, NesCore.Pacing.SpeedChoices.SpeedShortName), () => Array.IndexOf(speeds, _host.SpeedPercent),
             i => { if (speeds[i] is > 0 and < 100 && HardcoreBlocked("Slow motion")) return; SetGameSpeed(speeds[i]); }, () => !_host.NetplayActive, perRow: 4,
             help: "Below 100% is off in hardcore mode.");
-        int[] ffs = NesCore.Pacing.SpeedChoices.FastForward;
-        Choice("Fast-forward speed (hold)", Array.ConvertAll(ffs, NesCore.Pacing.SpeedChoices.FastForwardName), () => Array.IndexOf(ffs, _host.FastForwardPercent), i => SetFastForward(ffs[i]), () => !_host.NetplayActive, perRow: 5);
         // netplay: one speed for every player, chosen by the host (NetplaySession.RequestSpeed: the same frame everywhere)
         int[] sessionSpeeds = { 50, 75, 100, 125, 150, 200, 250, 300 };
         Choice("Netplay session speed (host)", Array.ConvertAll(sessionSpeeds, v => v + "%"), () => Array.IndexOf(sessionSpeeds, _host.Netplay?.SpeedPercent ?? -1),
             i => { if (_host.Netplay is { } np && _host.SetSessionSpeed(sessionSpeeds[i], np.Pal60) is { } err) Toast.MakeText(this, err, ToastLength.Long)!.Show(); },
             () => _host.Netplay is { Role: NetplayRole.Host }, perRow: 4);
         Caption(() => _host.Netplay is { } snp ? "Every player runs at " + snp.SpeedPercent + "%" + (snp.Role == NetplayRole.Host ? "." : ", set by the host.") : "");
-        int[] skips = NesCore.Pacing.SpeedChoices.Frameskip;
-        Choice("Frameskip", Array.ConvertAll(skips, NesCore.Pacing.SpeedChoices.FrameskipName), () => Array.IndexOf(skips, _host.FrameSkip), i => SetFrameSkip(skips[i]), perRow: 6);
-        Choice("Run-ahead (frames)", new[] { "Off", "1", "2", "3", "4" }, () => _host.RunAhead, SetRunAhead);
-        Caption(() => RunAheadHint);
-        if (Shows(MenuScope.ReduceSlowdown))
-        {
-            Choice(NesCore.Systems.Enhancements.OverclockMenuText.Replace("&", "", StringComparison.Ordinal), new[] { "Off", "Adaptive", "+25%", "+50%", "+100%" }, () => (int)_host.ReduceSlowdown, SetReduceSlowdown, perRow: 5);
-            Caption(() => ReduceSlowdownHint);
-        }
-        Toggle("Pitch-corrected audio at non-1x speed", () => _host.PitchCorrectAudio, SetPitchAudio);
-        Choice("Sound", new[] { "Stereo", "Mono" }, () => _host.StereoAudio ? 0 : 1, i => SetStereoAudio(i == 0));
-        var volumes = NesCore.Audio.MasterVolume.Choices;
-        Dropdown("Volume", Array.ConvertAll(volumes, NesCore.Audio.MasterVolume.ChoiceName), () => Array.IndexOf(volumes, _host.Volume), i => SetVolume(volumes[i], _host.Muted, false),
-            help: NesCore.Audio.MasterVolume.MenuTip);
-        Toggle(NesCore.Audio.MasterVolume.MuteText, () => _host.Muted, on => SetVolume(_host.Volume, on, false), help: NesCore.Audio.MasterVolume.MuteTip);
-        Caption(SoundHint);
-        Toggle("Run 50 Hz games at 60 Hz", () => _host.Netplay is { Role: NetplayRole.Client } g ? g.Pal60 : _host.Pal60, SetPal60,
-            () => _host.Netplay is not { Role: NetplayRole.Client }); // NesCore/Pacing/HostRate.cs
-        Caption(() => _host.Netplay is { Role: NetplayRole.Client } ? "In netplay the host's choice counts."
-            : (Shows(MenuScope.ReduceSlowdown) ? "PAL and Dendy games" : "PAL (50 Hz) games") + " run 20% faster, as smooth as 60 Hz ones; the music keeps its pitch.");
         Toggle("Rewind (hold the rewind button)", () => _host.RewindEnabled, SetRewind);
-        Choice("Rewind speed", RewindBuffer.Speeds.Select(RewindPlan.SpeedName).ToArray(), () => Array.IndexOf(RewindBuffer.Speeds, _host.RewindSpeed), SetRewindSpeed,
-            () => _host.RewindEnabled, help: "Frames stepped back per frame shown. Holding fast-forward while rewinding goes 4 times faster.");
-        Choice("Rewind length", RewindBuffer.Lengths.Select(RewindPlan.LengthName).ToArray(), () => Array.IndexOf(RewindBuffer.Lengths, _host.RewindSeconds), SetRewindSeconds,
-            () => _host.RewindEnabled, help: "How far back rewind can go. Longer takes more memory; the line below says how much for this game.");
-        Caption(() => _host.RewindEnabled ? _host.RewindMemoryText(_host.RewindSeconds) : "");
-        Toggle("Save states keep rewind history", () => _host.RewindInStates, SetRewindInStates, () => _host.RewindEnabled,
-            help: "A save state also stores the rewind history, so after loading it you can rewind past the save point.");
-        Caption(() => _host.RewindEnabled && _host.RewindInStates ? _host.RewindStateText() : "");
 
         // ---- Movie & netplay
         Section(MenuScope.Movie);
@@ -469,21 +400,20 @@ public partial class MainActivity
         Row(PanelButton("Record from power on…", Leave(() => PickMovieSave(true)), CanMovie),
             PanelButton("Record from now…", Leave(() => PickMovieSave(false)), CanMovie));
         var stop = PanelButton("Stop", () => _host.StopMovie(), () => _host.Movies.Active);
-        _panelRefresh.Add(() => stop.Text = _host.Movies.Active ? "Stop (" + _host.Movies.Describe() + ")" : "Stop");
+        OnRefresh(() => stop.Text = _host.Movies.Active ? "Stop (" + _host.Movies.Describe() + ")" : "Stop");
         Row(PanelButton(Shows(MenuScope.Fm2Export) ? "Play (.nesmov / .fm2)…" : "Play movie…", Leave(PickMovieOpen), () => CanMovie() && !_host.Hardcore), stop);
         Caption(() => _host.Hardcore ? "Off in hardcore mode." : "");
         Toggle("Read-only playback", () => _movieReadOnly, SetMovieReadOnly);
         if (Shows(MenuScope.Fm2Export)) Row(PanelButton("Export last movie as .fm2 (NES)…", Leave(PickFm2Save), () => _host.Movies.Movie != null && !_host.Movies.Active));
         var net = PanelButton("Netplay…", Leave(OpenNetplay));
-        _panelRefresh.Add(() => net.Text = _host.NetplayActive ? "Netplay… (connected)" : "Netplay…");
+        OnRefresh(() => net.Text = _host.NetplayActive ? "Netplay… (connected)" : "Netplay…");
         Row(net);
 
         // ---- Video recording (MainActivity.Video.cs)
         BuildVideoRows();
 
-        // ---- TAS tools, save sync & box art (MainActivity.Tas.cs, MainActivity.Sync.cs)
+        // ---- TAS tools (MainActivity.Tas.cs)
         BuildTasRows();
-        BuildSyncRows();
 
         // ---- debugger and viewers (the NES's, and the shared viewers of the other systems: Debug/InspectPanels.cs)
         Section(MenuScope.Debug);
@@ -619,12 +549,16 @@ public partial class MainActivity
 
     /// <summary>Whether a scoped row of a shared section shows for the running system (MenuScope; with no game loaded every
     /// system's rows show, to set them up in advance).</summary>
-    bool Shows(MenuScope.Item item) => item.Shows(_host.IsLoaded ? _host.RunningSystem : null);
+    bool Shows(MenuScope.Item item) => _buildingSettings || item.Shows(_host.IsLoaded ? _host.RunningSystem : null); // the Settings screen shows every system
+
+    /// <summary>Runs after every change of the surface being built: the panel's rows, or the Settings screen's page.</summary>
+    void OnRefresh(Action a) => (_buildingSettings ? _settingsRefresh : _panelRefresh).Add(a);
 
     void BindEnabled(View v, Func<bool>? enabled)
     {
-        if (enabled == null) return;
-        _panelRefresh.Add(() => { bool e = enabled(); v.Enabled = e; v.Alpha = e ? 1f : NesCore.Branding.Theme.DisabledAlpha; });
+        var off = _rowOff; // the Settings row being built is greyed while it gives a reason (MainActivity.Settings.cs)
+        if (enabled == null && off == null) return;
+        OnRefresh(() => { bool e = (enabled?.Invoke() ?? true) && off?.Invoke() == null; v.Enabled = e; v.Alpha = e ? 1f : NesCore.Branding.Theme.DisabledAlpha; });
     }
 
     Button PanelButton(string text, Action onClick, Func<bool>? enabled = null, bool primary = false)
@@ -650,6 +584,7 @@ public partial class MainActivity
     /// (<see cref="Section"/>).</summary>
     void AddPanelView(View v, ViewGroup.LayoutParams? lp = null)
     {
+        if (_buildingSettings) { if (lp == null) _settingsBody.AddView(v); else _settingsBody.AddView(v, lp); return; }
         if (_skipRows) return;
         var to = (ViewGroup?)_body ?? _panelList;
         if (lp == null) to.AddView(v); else to.AddView(v, lp);
@@ -769,7 +704,7 @@ public partial class MainActivity
         var t = UiUtil.Label(this, 12);
         t.SetTextColor(UiUtil.Dim);
         t.SetPadding(0, _mp4, 0, 0);
-        _panelRefresh.Add(() => { var s = text(); t.Text = s; t.Visibility = s.Length == 0 ? ViewStates.Gone : ViewStates.Visible; });
+        OnRefresh(() => { var s = text(); t.Text = s; t.Visibility = s.Length == 0 ? ViewStates.Gone : ViewStates.Visible; });
         AddPanelView(t);
     }
 
@@ -797,7 +732,7 @@ public partial class MainActivity
             btns[i] = b;
         }
         int shown = int.MinValue;
-        _panelRefresh.Add(() =>
+        OnRefresh(() =>
         {
             int cur = get();
             if (cur == shown) return;
@@ -819,7 +754,7 @@ public partial class MainActivity
         sw.SwitchPadding = _mp8 * 2;
         sw.SetMinHeight(UiUtil.Target(this)); sw.SetMinimumHeight(UiUtil.Target(this)); // a 48 dp touch target
         sw.Click += (_, _) => { set(sw.Checked); RefreshPanel(); };
-        _panelRefresh.Add(() => { bool v = get(); if (sw.Checked != v) sw.Checked = v; });
+        OnRefresh(() => { bool v = get(); if (sw.Checked != v) sw.Checked = v; });
         BindEnabled(sw, enabled);
         AddPanelView(sw, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _mp4 });
     }
@@ -838,7 +773,7 @@ public partial class MainActivity
         sp.SetPopupBackgroundDrawable(UiUtil.Card(this));
         sp.SetPadding(_mp8, _mp4, _mp8, _mp4);
         sp.ItemSelected += (_, e) => { if (e.Position != get()) { set(e.Position); RefreshPanel(); } };
-        _panelRefresh.Add(() => { int v = get(); if (v >= 0 && v < names.Length && sp.SelectedItemPosition != v) sp.SetSelection(v, false); });
+        OnRefresh(() => { int v = get(); if (v >= 0 && v < names.Length && sp.SelectedItemPosition != v) sp.SetSelection(v, false); });
         BindEnabled(sp, enabled);
         row.AddView(l, new LinearLayout.LayoutParams(0, -2, 1f) { Gravity = GravityFlags.CenterVertical, RightMargin = UiUtil.Px(this, NesCore.Branding.ControlTokens.AndroidGap) });
         row.AddView(sp, new LinearLayout.LayoutParams(0, -2, 2f) { Gravity = GravityFlags.CenterVertical });
@@ -854,7 +789,7 @@ public partial class MainActivity
         SetHelp(l, help, label);
         var v = UiUtil.Mono(this, 14);
         v.Gravity = GravityFlags.Center;
-        _panelRefresh.Add(() => v.Text = value());
+        OnRefresh(() => v.Text = value());
         row.AddView(l, new LinearLayout.LayoutParams(0, -2, 1f));
         row.AddView(PanelButton("  −  ", minus), new LinearLayout.LayoutParams(-2, -2));
         row.AddView(v, new LinearLayout.LayoutParams((int)(80 * _md), -2));

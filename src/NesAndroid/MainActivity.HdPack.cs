@@ -17,7 +17,7 @@ public partial class MainActivity
         Toggle("Use HD pack", () => _host.UseHdPacks, SetHdPacks);
         Row(PanelButton("Load HD pack (zip)…", Leave(PickHdPack), () => _host.IsLoaded && _host.TileHdSupported));
         var record = PanelButton("Record HD pack", ToggleHdRecording, () => _host.TileHdSupported);
-        _panelRefresh.Add(() => record.Text = _host.HdTiles?.Recorder is { } r ? $"Stop recording HD pack ({r.Count} tiles)" : "Record HD pack");
+        OnRefresh(() => record.Text = _host.HdTiles?.Recorder is { } r ? $"Stop recording HD pack ({r.Count} tiles)" : "Record HD pack");
         Row(record);
         Choice("Recording scale", HdScaleNames, () => Math.Clamp(Store.GetInt(PrefHdRecordScale, 2), 1, 4) - 1,
             i => Store.Edit()!.PutInt(PrefHdRecordScale, i + 1)!.Apply(), help: "Size of each recorded tile in the pack's pictures: 8 pixels times the scale.");

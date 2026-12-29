@@ -53,12 +53,6 @@ public sealed partial class MainActivity
         if (kb)
         {
             Toggle("On-screen keyboard", () => _kbView.Expanded, on => { _kbView.Expanded = on; _kbView.Invalidate(); Store.Edit()!.PutBoolean(PrefKbShown, on)!.Apply(); });
-            Choice("Keyboard opacity", new[] { "40%", "70%", "100%" }, () => _kbView.Opacity < 0.55f ? 0 : _kbView.Opacity < 0.85f ? 1 : 2, i =>
-            {
-                _kbView.Opacity = i switch { 0 => 0.4f, 1 => 0.7f, _ => 1f };
-                _kbView.Invalidate();
-                Store.Edit()!.PutFloat(PrefKbOpacity, _kbView.Opacity)!.Apply();
-            });
             Row(PanelButton("Paste text", PasteToMachine), PanelButton("Stop typing", () => _host.Keyboard.Typer.Cancel(), () => _host.Keyboard.Typer.Busy));
             Caption(() => "Drag the bar on the keyboard's top edge to resize it. Shift, Ctrl and the like stay down until the next key. A Bluetooth or USB keyboard types by key position.");
         }

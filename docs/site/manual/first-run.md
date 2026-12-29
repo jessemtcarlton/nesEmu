@@ -70,7 +70,7 @@ Install the APK (see [Installing](installing.md)) and open BeamRacer.
 1. ☰ > **Library…** > **+ Add folder…**, pick the folder holding your games (Android asks for access once). Or ☰ >
    **Open game…** for a single file.
 2. Tap a game to play it.
-3. Hold the ◀◀ touch button to rewind (the **Rewind (hold the rewind button)** switch is in **Speed & audio**); hold the fast-forward
+3. Hold the ◀◀ touch button to rewind (the **Rewind (hold the rewind button)** switch is in the menu's **Speed** section); hold the fast-forward
    touch button to fast-forward. Slide a finger up off either button to lock it on.
 4. Save and load states in ☰ > **Save / load state**: tap a slot, then **Save to slot N** / **Load slot N**.
 

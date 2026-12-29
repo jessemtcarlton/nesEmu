@@ -10,8 +10,8 @@ Rewind, fast-forward, slow motion, frame advance, run-ahead and the two NES-era 
 - Desktop: hold **Backspace** (the "Rewind (hold)" hotkey). **Emulation > Rewind (hold Backspace)** turns rewind on or off
   (on by default). **Shift+F6** steps back exactly one frame ("Frame rewind (step back one frame)"); hold it to keep
   stepping.
-- Android: hold the ◀◀ touch button (slide up off it to lock it on), or the L1 hotkey on a controller. ☰ > **Speed &
-  audio** > **Rewind (hold the rewind button)**.
+- Android: hold the ◀◀ touch button (slide up off it to lock it on), or the L1 hotkey on a controller. ☰ > **Speed** >
+  **Rewind (hold the rewind button)** (also in Settings > **Speed and rewind**).
 - On a controller, the shoulder buttons a console has no use for can rewind too: by default LT / RT (L2 / R2) rewind and
   fast-forward on the NES, Game Boy, Sega 8-bit consoles and the others whose pad has no L / R. See
   [Shoulder buttons](controls.md#shoulder-buttons-on-consoles-without-them).
@@ -27,13 +27,13 @@ Rewind, fast-forward, slow motion, frame advance, run-ahead and the two NES-era 
 - The 32X, Sega CD and FM Towns, whose states are near a megabyte, take a snapshot every second frame (desktop) or third
   frame (Android; every third / fourth on the FM Towns), so their rewind goes faster than the game ran.
 - Desktop: **Emulation > Rewind settings** > **Speed**, **History length**, and the memory line under them. Android: ☰ >
-  **Speed & audio** > **Rewind speed**, **Rewind length**, and the caption under them.
+  **Settings…** > **Speed and rewind** > **Rewind speed**, **Rewind history length**, and the caption under them.
 - Reverse playback shows the original pictures, and the sound plays backwards. The title bar shows "[rewinding]".
 
 ### Save states that keep the rewind history
 
-**Save states keep rewind history** (desktop: **Emulation > Rewind settings**; Android: ☰ > **Speed & audio**; off by
-default) stores the rewind history in every save state you make. After loading such a state, rewind goes back past the
+**Save states keep rewind history** (desktop: **Emulation > Rewind settings**; Android: ☰ > **Settings…** > **Saves and states**;
+off by default) stores the rewind history in every save state you make. After loading such a state, rewind goes back past the
 moment it was saved: if you saved at a bad spot, load the state and rewind a minute or two. The line under the setting says
 what it adds to each state of the running game now ("Each state of this game adds up to 4.2 MB now"; the file is smaller,
 as the history is compressed once more).
@@ -53,8 +53,8 @@ as the history is compressed once more).
 - Hold **Tab** (desktop), hold the fast-forward touch button or **R1** (Android).
 - Toggle: **`** (backtick) or **Shift+Tab** (desktop, the hotkey "Fast-forward on / off", or Emulation > Speed >
   **Fast-forward**); **Fast-forward on / off** on Android (unbound by default).
-- Speed: **Emulation > Speed > Fast-forward speed**: 2x, 3x, 4x, 8x, Unlimited (default Unlimited). Android: ☰ > **Speed &
-  audio** > **Fast-forward speed (hold)**: the same list.
+- Speed: **Emulation > Speed > Fast-forward speed**: 2x, 3x, 4x, 8x, Unlimited (default Unlimited). Android: ☰ > **Settings…** >
+  **Speed and rewind** > **Fast-forward speed (hold)**: the same list.
 - **Emulation > Speed > Frameskip**: Auto, 0 to 9 (the same on Android). Skipping frames draws fewer pictures, so
   fast-forward goes faster on a slow machine.
 - Sound: with **Pitch-corrected audio at non-1x speed** on (the default), fast-forward and slow motion keep the music's
@@ -65,7 +65,7 @@ as the history is compressed once more).
 
 - **Emulation > Speed**: 25% (slow motion), 50% (slow motion), 75% (slow motion), 100%, 150%, 200%, 300%, Unlimited. The list stays open on a choice, so speeds can be tried one after another.
 - **\\** (backslash, the hotkey "Slow motion on / off") switches between 100% and the last slow-motion speed (50% at first).
-- Android: ☰ > **Speed & audio** > **Game speed**: the same list (25% to 300% and Unlimited).
+- Android: ☰ > **Speed** > **Game speed** (also Settings > **Speed and rewind**): the same list (25% to 300% and Unlimited).
 - Speeds below 100% are refused in RetroAchievements hardcore ("Slow motion is disabled in RetroAchievements hardcore
   mode"). Speeds above are allowed.
 - In netplay the host sets the session speed for everyone (see [Netplay](netplay.md#session-speed)).
@@ -74,8 +74,8 @@ as the history is compressed once more).
 
 - **P** pauses and resumes. The title shows "[paused]".
 - **F6** ("Frame advance") pauses if the game is running, then advances one frame per press; hold it to keep advancing.
-  Android: ☰ > **TAS tools** > **Frame advance**, or the on-screen pause / frame-advance bar (**Pause / frame-advance bar
-  on screen**).
+  Android: ☰ > **TAS tools** > **Frame advance**, or the on-screen pause / frame-advance bar (Settings > **On-screen display** >
+  **Pause / frame-advance bar on screen**).
 - Frame advance is refused in RetroAchievements hardcore and not available during netplay.
 - The on-screen frame and lag counters (View > On-screen display) help when stepping. See also the TAS editor in the
   [tool tutorials](../tools/index.md).
@@ -87,7 +87,7 @@ sooner. From the menu's tooltip: "1 suits almost every game; 2+ can show glitche
 frame. Off in netplay, fast-forward and while debugging."
 
 - Desktop: **Emulation > Run-ahead**: Off, 1 frame (default), 2 frames, 3 frames, 4 frames.
-- Android: ☰ > **Speed & audio** > **Run-ahead (frames)**: Off (default), 1, 2, 3, 4.
+- Android: ☰ > **Settings…** > **Speed and rewind** > **Run-ahead (frames)**: Off (default), 1, 2, 3, 4.
 - Each run-ahead frame costs one more emulated frame per displayed frame (N + 1 in all), so it needs a faster CPU. If you
   see the red slowdown mark, lower it.
 
@@ -101,7 +101,8 @@ Gives NES games extra processing time so they slow down less than on a real NES.
 
 - Desktop: **Emulation > Speed > Overclock CPU (reduce slowdown)**: Off (real NES), Adaptive (only while the game slows down), Fixed:
   +25% CPU time, Fixed: +50% CPU time, Fixed: +100% CPU time.
-- Android: ☰ > **Speed & audio** > **Overclock CPU (reduce slowdown)**: Off, Adaptive, +25%, +50%, +100%.
+- Android: ☰ > **Settings…** > **Enhancements** (or **NES**) > **Overclock CPU (NES, reduce slowdown)**: Off, Adaptive, +25%,
+  +50%, +100%.
 
 How it works: once per frame, after the picture is drawn, the CPU runs alone for a while; the picture, the music and the
 frame rate stay as they were. Adaptive adds time only while the game is lagging and removes it after two seconds without.
@@ -118,8 +119,8 @@ Runs 50 Hz games (PAL and Dendy NES games, any game on a PAL or Dendy console re
 games) at the NTSC rate of about 60 frames a
 second instead of 50: about 20% faster, and vsync-locked on a 60 Hz display. Off by default.
 
-- Desktop: **Emulation > Speed > Run 50 Hz games at 60 Hz**. Android: ☰ > **Speed & audio** > **Run 50 Hz games at 60
-  Hz**.
+- Desktop: **Emulation > Speed > Run 50 Hz games at 60 Hz**. Android: ☰ > **Settings…** > **Speed and rewind** > **Run 50 Hz
+  games at 60 Hz**.
 - The console's own timing is kept: every frame is exactly what the PAL console makes, only more of them per second. The
   music plays faster but keeps its pitch.
 - Speed and fast-forward apply on top of it (100% means 60 Hz). The FPS display shows "PAL at 60 Hz".

@@ -81,7 +81,7 @@ Besides the ten slots, BeamRacer keeps automatic states of each game, in files o
 
 - **Auto (on close)** (`<game>.ssauto`): written when the game is closed: **Close game**, opening another game, quitting the
   app, and on Android also when the app leaves the screen (Android may end it in the background). Setting **Save a state
-  when the game closes**, on by default (desktop **File > Auto states**; Android ☰ > **Save / load state**).
+  when the game closes**, on by default (desktop **File > Auto states**; Android ☰ > **Settings…** > **Saves and states**).
 - **Autosave 1 to 3** (`<game>.ssauto1` ... `.ssauto3`): written every few minutes of running time (**Autosave every**:
   Off, 1, 2, 5 (default) or 10 minutes; paused time does not count), the empty or oldest of the three each time.
 - **Resume when a game opens**: Ask (default: "Resume where you left off?"), Always (loads the "on close" state at once) or
@@ -114,7 +114,7 @@ Mirrors battery saves and states with a folder you choose, for example a Google 
 so two PCs, or a PC and a phone, share saves.
 
 - Desktop: **File > Battery Save > Sync folder…**, **Sync now**, **Stop syncing**.
-- Android: ☰ > **Sync & box art** > **Choose sync folder…**, **Sync now**, **Stop syncing** (the folder is granted through
+- Android: ☰ > **Settings…** > **Saves and states** > **Choose sync folder…**, **Sync now**, **Stop syncing** (the folder is granted through
   the Android folder picker).
 
 What it does:
