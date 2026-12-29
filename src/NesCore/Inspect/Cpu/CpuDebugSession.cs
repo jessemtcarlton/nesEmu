@@ -24,6 +24,8 @@ public sealed class CpuDebugSession : IDisposable
     {
         ArgumentNullException.ThrowIfNull(core);
         Lock = emuLock ?? _ownLock;
+        CdlMap = core as ICodeDataMap;
+        Raster = core as IDebugRaster;
         var cpus = core.DebugCpus;
         _hooks = new CpuDebugHook[cpus.Count];
         for (int i = 0; i < cpus.Count; i++)
@@ -151,6 +153,31 @@ public sealed class CpuDebugSession : IDisposable
         Resume();
     }
 
+    /// <summary>The core's picture position, or null when it has none (no frame or line steps).</summary>
+    public IDebugRaster? Raster { get; }
+
+    /// <summary>Runs to <paramref name="hook"/>'s processor's first instruction of the next frame; false (and nothing runs) when
+    /// the core has no <see cref="Raster"/>.</summary>
+    public bool RunToFrame(CpuDebugHook hook)
+    {
+        ArgumentNullException.ThrowIfNull(hook);
+        if (Raster == null) return false;
+        hook.RunToFrame(Raster);
+        Resume();
+        return true;
+    }
+
+    /// <summary>Runs to <paramref name="hook"/>'s processor's first instruction on another line: the next one
+    /// (<paramref name="line"/> &lt; 0) or line <paramref name="line"/>; false when the core has no <see cref="Raster"/>.</summary>
+    public bool RunToScanline(CpuDebugHook hook, int line = -1)
+    {
+        ArgumentNullException.ThrowIfNull(hook);
+        if (Raster == null) return false;
+        hook.RunToScanline(Raster, line);
+        Resume();
+        return true;
+    }
+
     /// <summary>Runs until <paramref name="hook"/>'s processor reaches <paramref name="address"/>.</summary>
     public void RunTo(CpuDebugHook hook, long address) { ArgumentNullException.ThrowIfNull(hook); hook.RunTo(address); Resume(); }
 
@@ -163,6 +190,7 @@ public sealed class CpuDebugSession : IDisposable
     {
         foreach (var h in _hooks) h.Cpu.SetHook(null);
         _observer = null;
+        if (Cdl != null) Cdl.Logging = false;
         _released = true;
         StopTrace();
         Resume();
@@ -178,16 +206,24 @@ public sealed class CpuDebugSession : IDisposable
 
     /// <summary>Starts the trace log: each instruction of every processor as "processor  address  instruction  registers"; to
     /// <paramref name="file"/> when given (every line), and in memory (the newest lines).</summary>
-    public void StartTrace(string? file)
+    public void StartTrace(string? file) => StartTrace(file, null);
+
+    /// <summary>Starts the trace log with only the instructions <paramref name="filter"/> keeps (null: every one).</summary>
+    public void StartTrace(string? file, CpuTraceFilter? filter)
     {
         StopTrace();
         if (file != null) _traceFile = new StreamWriter(file, false, Encoding.UTF8, 1 << 16);
+        TraceFilter = filter is { KeepsAll: true } ? null : filter;
         Tracing = true;
     }
+
+    /// <summary>The running trace's filter, or null when it keeps every instruction.</summary>
+    public CpuTraceFilter? TraceFilter { get; private set; }
 
     public void StopTrace()
     {
         Tracing = false;
+        TraceFilter = null;
         _traceFile?.Dispose();
         _traceFile = null;
     }
@@ -212,5 +248,71 @@ public sealed class CpuDebugSession : IDisposable
             _traceTail.Enqueue(text);
             while (_traceTail.Count > TraceTailSize) _traceTail.Dequeue();
         }
+    }
+
+    // ---------------------------------------------------------------- logpoints
+
+    readonly Queue<string> _log = new();
+
+    /// <summary>Lines kept in the logpoints' log (the newest).</summary>
+    public const int LogSize = 2000;
+
+    /// <summary>Incremented on every logpoint line (a window sees new lines).</summary>
+    public int LogVersion { get; private set; }
+
+    /// <summary>The logpoints' lines, oldest first: "processor  address  message".</summary>
+    public string[] Log() { lock (_log) return [.. _log]; }
+
+    /// <summary>Empties the logpoints' log.</summary>
+    public void ClearLog() { lock (_log) { _log.Clear(); LogVersion++; } }
+
+    internal void AddLog(CpuDebugHook hook, long pc, CpuBreakpoint b)
+    {
+        string text = hook.Cpu.Name + "  " + CpuDebugView.Address(hook.Cpu, pc) + "  " + b.FormatLog(hook.Cpu);
+        lock (_log)
+        {
+            _log.Enqueue(text);
+            while (_log.Count > LogSize) _log.Dequeue();
+            LogVersion++;
+        }
+    }
+
+    // ---------------------------------------------------------------- code/data logger
+
+    /// <summary>The core's ROM mapping for the code/data logger, or null when it has none.</summary>
+    public ICodeDataMap? CdlMap { get; }
+
+    /// <summary>The code/data log, or null until <see cref="StartCdl"/> makes one. It stays (stopped) after <see cref="StopCdl"/>,
+    /// so it can be saved; the session's end stops it.</summary>
+    public CodeDataLog? Cdl { get; private set; }
+
+    /// <summary>True when the core can be logged (it has a ROM mapping and a ROM).</summary>
+    public bool CanLogCodeData => CdlMap is { CdlRomLength: > 0 and <= CodeDataLog.MaxLength };
+
+    /// <summary>Starts (or goes on with) the code/data log: every processor's instructions mark code, its reads mark data. Call
+    /// under <see cref="Lock"/>. Throws <see cref="InvalidOperationException"/> when the core cannot be logged.</summary>
+    public CodeDataLog StartCdl()
+    {
+        if (!CanLogCodeData) throw new InvalidOperationException("This console has no code/data logger");
+        var cdl = EnsureCdl()!;
+        cdl.Logging = true;
+        foreach (var h in _hooks) { h.ForgetFlow(); h.Rebuild(); }
+        return cdl;
+    }
+
+    /// <summary>The log, made empty and not logging when there is none yet (to load a file into); null when the core cannot be
+    /// logged.</summary>
+    public CodeDataLog? EnsureCdl()
+    {
+        if (!CanLogCodeData) return null;
+        if (Cdl == null || Cdl.Flags.Length != CdlMap!.CdlRomLength) Cdl = new CodeDataLog(CdlMap!.CdlRomLength);
+        return Cdl;
+    }
+
+    /// <summary>Stops marking (the log is kept). Call under <see cref="Lock"/>.</summary>
+    public void StopCdl()
+    {
+        if (Cdl != null) Cdl.Logging = false;
+        foreach (var h in _hooks) h.Rebuild();
     }
 }

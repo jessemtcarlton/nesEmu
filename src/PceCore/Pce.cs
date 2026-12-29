@@ -259,6 +259,7 @@ public sealed partial class Pce : IHuC6280Bus
 
     void RunLine(int line)
     {
+        _debugLine = line; // Pce.Cdl.cs: the debugger's line steps
         if (line == 0) { Vdc1.Vsync(); if (SuperGrafx) Vdc2.Vsync(); }
         Vdc1.BeginLine();
         if (SuperGrafx) Vdc2.BeginLine();

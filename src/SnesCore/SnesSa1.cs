@@ -276,6 +276,15 @@ public sealed partial class SnesSa1 : SnesCoprocessor, ICpuBus
         return openBus;
     }
 
+    /// <summary>The ROM offset a console address reads through the Super MMC (the code/data logger), or -1 where it is not ROM.</summary>
+    public long RomOffsetAt(uint address)
+    {
+        uint bank = address >> 16 & 0xFF;
+        int a = (int)(address & 0xFFFF);
+        if ((bank & 0x40) == 0) return a >= 0x8000 ? _cart.RomOffset(LoRomOffset(bank, a)) : -1;
+        return bank >= 0xC0 ? _cart.RomOffset(HiRomOffset(bank, a)) : -1;
+    }
+
     /// <summary>Changes I-RAM or BW-RAM at a console address (cheats, RAM search), past the write protection.</summary>
     public void Poke(uint address, byte value)
     {

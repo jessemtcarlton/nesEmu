@@ -29,6 +29,11 @@ public sealed class CpuDebugOwner
     /// <summary>How many users hold the session.</summary>
     public int Users => _users;
 
+    /// <summary>The processor debugger of <paramref name="core"/>: the core itself, or the platform core inside a plugin's wrapper
+    /// (the Atari machines); null when it has none.</summary>
+    public static ICpuDebugger? DebuggerOf(IConsoleCore? core) =>
+        core as ICpuDebugger ?? (core as PluginConsoleCore)?.Inner as ICpuDebugger;
+
     /// <summary>Why a debugger is refused on a host where <paramref name="hardcore"/> or <paramref name="netplay"/> applies, or null.</summary>
     public static string? Refusal(bool hardcore, bool netplay) =>
         hardcore ? "The debugger is disabled in RetroAchievements hardcore mode" : netplay ? "The debugger is not available during netplay" : null;
@@ -45,7 +50,7 @@ public sealed class CpuDebugOwner
         {
             if (_session != null) { _users++; return _session; }
             if (!core.IsLoaded) { refusal = "No game is running"; return null; }
-            if (core is not ICpuDebugger dbg) { refusal = "This system has no processor debugger yet"; return null; }
+            if (DebuggerOf(core) is not { } dbg) { refusal = "This system has no processor debugger yet"; return null; }
             _session = new CpuDebugSession(dbg, Lock); // under the lock; readers off it use Volatile.Read
             _users = 1;
             opened?.Invoke();
