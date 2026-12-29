@@ -5,7 +5,7 @@ namespace BeamRacer.CrossPlatform;
 
 // View > HD pack (HdPackModel, shared with the Windows app): a small pack written here (scale 2, one image, one tile) chosen
 // for the running NES game through Load HD pack… attaches and draws 512x480 frames, the menu's line names it, Use HD pack off
-// detaches it, and Forget drops the choice. The settings are put back afterwards.
+// detaches it, and Forget drops the choice; Record HD pack is offered. The settings are put back afterwards.
 static partial class SelfTest
 {
     static void HdPackChecks(AppSession session, AppCommands commands, TestUi ui, List<MenuNode> menus, string rom, string outDir)
@@ -19,7 +19,9 @@ static partial class SelfTest
         PngWriter.Save(Path.Combine(dir, "tiles.png"), new uint[16 * 16], 16, 16);
         if (!commands.OpenGame(rom)) { Check(false, "HD pack: the NES test game opens"); return; }
         var hd = menus.First(m => m.Text == "_View").Items.First(n => n.Text == "_HD pack");
-        Check(hd.Visible?.Invoke() != false && hd.Items.Count == 6, $"HD pack: View > HD pack shows for an NES game ({hd.Items.Count} items)");
+        Check(hd.Visible?.Invoke() != false && hd.Items.Count == 9, $"HD pack: View > HD pack shows for an NES game ({hd.Items.Count} items)");
+        var record = hd.Items.FirstOrDefault(n => n.Text == HdPackModel.RecordText.Replace('&', '_'));
+        Check(record != null && record.Enabled?.Invoke() != false, "HD pack: Record HD pack is there and enabled for an NES game");
         ui.Files.Enqueue(Path.Combine(dir, "hires.txt"));
         hd.Items.First(n => n.Text.StartsWith("_Load HD pack", StringComparison.Ordinal)).Click!();
         PumpUntil(() => h.HdPack != null, 4000);
