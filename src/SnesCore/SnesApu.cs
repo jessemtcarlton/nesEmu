@@ -16,20 +16,27 @@ namespace SnesCore;
 /// </summary>
 public sealed partial class SnesApu : ISpcBus
 {
-    /// <summary>The boot program (see the class notes), mapped at $FFC0-$FFFF while CONTROL bit 7 is set.</summary>
+    /// <summary>The boot program (see the class notes), mapped at $FFC0-$FFFF while CONTROL bit 7 is set. A byte of a transfer
+    /// takes 25 SPC700 cycles when the main CPU keeps up (3 + 2 + 3 + 4 + 7 + 2 + 4 from $FFE9 round to it), with 16 from the
+    /// acknowledge's write to the next read of port 0, the rate and slack three other emulators upload with as black boxes
+    /// (gsutest --probe-rom's boot ROM rows: 525 master clocks a byte up to 3 NOPs after the acknowledge); the first version took
+    /// 27, and a game's upload of its sound program, byte by byte, ended 6 frames later (docs/cleanroom/SNESCORE.md "The
+    /// IPL boot ROM").</summary>
     static readonly byte[] BootRom =
     [
         0xE8, 0x00, 0xCD, 0xEF, 0xBD, 0xC6, 0x1D, 0xD0, 0xFC,       // clear $01-$EF, SP = $EF
         0xE8, 0xAA, 0x8D, 0xBB, 0xDA, 0xF4,                         // $FFC9: ports 0/1 = $AA/$BB (games call it, see above)
         0x00,                                                       // NOP: the rest stays where earlier builds had it (their states)
         0xE8, 0xCC, 0x2E, 0xF4, 0xFD,                               // wait for the $CC kick
-        0xBA, 0xF6, 0xDA, 0x00,                                     // cmd: address from ports 2/3 to $00/$01
-        0xFA, 0xF4, 0xF4,                                           // acknowledge the kick
-        0xF8, 0xF5, 0xD0, 0x05,                                     // port 1 = 0: jump; otherwise transfer
-        0x7D, 0xFD, 0x1F, 0x00, 0x00,                               // A = Y = X = 0, jump to [$0000]
-        0x8D, 0x00, 0x7E, 0xF4, 0xD0, 0xFC,                         // wait for index 0
-        0xE4, 0xF5, 0xCB, 0xF4, 0xD7, 0x00, 0xFC, 0xD0, 0x02, 0xAB, 0x01, // store a byte, acknowledge
-        0x7E, 0xF4, 0xF0, 0xF1, 0x10, 0xFA, 0x2F, 0xD7,             // next byte, or a new command
+        0xBA, 0xF6, 0xDA, 0x00,                                     // $FFD5 cmd: address from ports 2/3 to $00/$01
+        0xBA, 0xF4, 0xC4, 0xF4,                                     // kick and command from ports 0/1, acknowledge the kick
+        0xDD, 0xD0, 0x04,                                           // command 0: jump; otherwise transfer
+        0x5D, 0x1F, 0x00, 0x00,                                     // A = Y = X = 0, jump to [$0000]
+        0xE4, 0xF4, 0xD0, 0xFC, 0xFD,                               // wait for index 0, Y = 0
+        0x7E, 0xF4, 0xD0, 0x0D,                                     // $FFE9: index Y on port 0? (else $FFFA)
+        0xE4, 0xF5, 0xCB, 0xF4, 0xD7, 0x00, 0xFC, 0xD0, 0xF3,       // acknowledge, store the byte, Y + 1
+        0xAB, 0x01, 0x2F, 0xEF,                                     // next page
+        0x10, 0xED, 0x2F, 0xD7,                                     // $FFFA: port 0 behind: wait; ahead: a new command
         0xC0, 0xFF,                                                 // reset vector
     ];
 
