@@ -548,7 +548,7 @@ public sealed class InputMap
         H(Hotkey.ToggleFrameCounter, K(0xBE)); H(Hotkey.ToggleInputDisplay, K(0xBC)); H(Hotkey.ToggleLagCounter, K(0xBE, Bind.ModShift));
         H(Hotkey.ToggleRerecordCount, K(0xBC, Bind.ModShift)); H(Hotkey.ToggleMovieMode, K(0xBF));
         H(Hotkey.RecordVideo, K(0x7B, Bind.ModCtrl)); // Ctrl+F12, beside the screenshot keys
-        H(Hotkey.ToggleInputDisplayMode, K(0xBC, Bind.ModCtrl)); // Ctrl+comma, beside the input display's comma
+        H(Hotkey.ToggleInputDisplayMode, K(0xBC, Bind.ModCtrl | Bind.ModShift)); // Ctrl+Shift+comma, beside the input display's comma (Ctrl+comma opens Settings)
         H(Hotkey.PasteText, K('V', Bind.ModCtrl | Bind.ModShift));
         H(Hotkey.PokemonMiniShake, K('V')); // beside the Pokémon Mini's buttons on Z / X (no other key uses V)
         H(Hotkey.ToggleFamilyKeyboard, K(0x91)); // Scroll Lock: no Family BASIC key sits there, and nothing else uses it

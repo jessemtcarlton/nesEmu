@@ -122,6 +122,28 @@ sealed partial class AppCommands
         AchievementsChanged?.Invoke();
     }
 
+    /// <summary>The Settings window's Hardcore mode row changed the setting (or Cancel put it back): the session follows, with what
+    /// turning it on stops, as the menu item does (the window asked first).</summary>
+    public void ApplyHardcoreSetting()
+    {
+        var s = Host.Achievements;
+        if (s == null || s.HardcoreEnabled == Prefs.RaHardcore) return;
+        bool on = Prefs.RaHardcore;
+        if (on)
+        {
+            StopLua();
+            Host.StopMovie();
+            if (Host.SpeedPercent is > 0 and < 100) SetSpeed(100);
+        }
+        s.HardcoreEnabled = on;
+        ui.Status("RetroAchievements: hardcore mode " + (on ? "on" : "off"));
+        AchievementsChanged?.Invoke();
+    }
+
+    /// <summary>Before hardcore mode goes on: the menu's question during a game with achievements (true at once without one).</summary>
+    public Task<bool> ConfirmHardcore() =>
+        Host.Achievements is { GameId: not 0 } && Host.IsLoaded ? ui.Ask("RetroAchievements", HardcoreRules.Caption + " Unsaved progress is lost.\n\nContinue?") : Task.FromResult(true);
+
     /// <summary>Opens a RetroAchievements.org page (only the site's fixed page forms).</summary>
     public void RaOpen(string? url)
     {

@@ -42,6 +42,7 @@ Reference
 - [Desktop menus](menus-desktop.md): every menu and submenu item, with its shortcut, and which items hide per system
 - [Android menu ("Pit stop")](menus-android.md): every section and row of the slide-out menu
 - [Settings](settings.md): every settings dialog and screen
+- [The Settings window](settings-window.md): the cross-platform app's one window for every setting, page by page, and the menu items that moved into it
 - [Controls](controls.md): keyboard defaults, controllers, controller setup, PlayStation pads, touch controls, tilt, camera, light guns
 - [Hotkeys](hotkeys.md): the complete table of keys, desktop and Android
 

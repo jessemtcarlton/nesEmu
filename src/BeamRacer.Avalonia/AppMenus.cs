@@ -46,6 +46,8 @@ static partial class AppMenus
         file.Items.Add(MenuNode.Separator());
         VideoItems(c, file); // AppMenus.Video.cs
         file.Items.Add(MenuNode.Separator());
+        file.Items.Add(SettingsItem(c)); // AppMenus.Settings.cs: the Settings window (Ctrl+,)
+        file.Items.Add(MenuNode.Separator());
         file.Items.Add(new MenuNode { Text = "E_xit", Click = c.Ui.Exit });
 
         var emu = new MenuNode { Text = "_Emulation" };
@@ -66,21 +68,20 @@ static partial class AppMenus
         speed.Items.Add(MenuNode.Separator());
         foreach (var n in SpeedExtras(c)) speed.Items.Add(n);
         emu.Items.Add(speed);
-        emu.Items.Add(RunAheadMenu(c));
         emu.Items.Add(new MenuNode { Text = "Re_wind", Label = () => "Re_wind" + (Key(Hotkey.Rewind) is { } rk ? " (hold " + rk + ")" : " (hotkey not bound)"), Checked = () => s.Settings.RewindEnabled,
             Click = () => c.Set(x => x.RewindEnabled = !x.RewindEnabled, (h, x) => h.RewindEnabled = x.RewindEnabled) });
-        emu.Items.Add(RewindMenu(c));
-        emu.Items.Add(SoundMenu(c)); // stereo or mono, the volume and mute; stays open
-        emu.Items.Add(new MenuNode { Text = "Run 50 Hz games at 60 Hz", Checked = () => s.Settings.Pal60,
-            Click = () => c.Set(x => x.Pal60 = !x.Pal60, (h, x) => h.Pal60 = x.Pal60) });
         emu.Items.Add(MenuNode.Separator());
-        emu.Items.Add(Toggle(c, "NES: emulate OAM corruption", SystemScope.Nes, x => x.EmulateOamCorruption, (x, v) => x.EmulateOamCorruption = v, (h, x) => h.EmulateOamCorruption = x.EmulateOamCorruption));
-        emu.Items.Add(FdsBiosMenu(c)); // the Windows app has it in its Disk menu, which shows without a game too
-        foreach (var n in SystemMenus(c)) emu.Items.Add(n); // AppMenus.Systems.cs: one submenu per system, as the Windows app
-        emu.Items.Add(GameBoySensorsMenu(c));
-        emu.Items.Add(new MenuNode { Text = "Game & Watch: _artwork folder…", Systems = SystemScope.GameAndWatch, Click = () => c.Ui.ChooseGwArtworkFolder() });
-        emu.Items.Add(new MenuNode { Text = "Game & Watch: clear the artwork folder", Systems = SystemScope.GameAndWatch, Enabled = () => c.Session.Settings.GwArtworkFolder.Length > 0, Click = () => c.SetGwArtworkFolder("") });
-        emu.Items.Add(Atari8Menu(c)); // AppMenus.Systems.cs: the shared model's, with the family's enhancements as in the Windows app
+        // the system's settings moved into the Settings window: one item at its page, in place of the submenus
+        emu.Items.Add(SystemSettingsItem(c)); // AppMenus.Settings.cs
+        foreach (var n in SystemMenus(c)) emu.Items.Add(n); // AppMenus.Systems.cs: the plugin platform's commands
+        emu.Items.Add(GameBoySensorsMenu(c)); // the camera's device and mirror, the tilt keys and level: not settings rows
+        emu.Items.Add(MenuNode.Separator());
+        // for one release, where people look for them: the items that moved into the Settings window
+        emu.Items.Add(Moved(c, "Run-ahead", "speed"));
+        emu.Items.Add(Moved(c, "Rewind settings", "speed"));
+        emu.Items.Add(Moved(c, "Sound", "sound"));
+        emu.Items.Add(Moved(c, "Run 50 Hz games at 60 Hz", "speed"));
+        foreach (var n in MovedSystemMenus(c)) emu.Items.Add(n); // AppMenus.Systems.cs
 
         var view = new MenuNode { Text = "_View" };
         view.Items.Add(FullscreenItem(c));
@@ -108,35 +109,19 @@ static partial class AppMenus
         }
         view.Items.Add(aspect);
         view.Items.Add(LayersMenu(c)); // AppMenus.Layers.cs: the layer switches and the sprite limit
-        view.Items.Add(new MenuNode { Text = "_Integer scaling", Checked = () => s.Settings.Display.IntegerScaling, Click = () => c.SetDisplay(d => d.IntegerScaling = !d.IntegerScaling) });
-        var gbPalette = new MenuNode { Text = "Game Boy _colours", Systems = SystemScope.GameBoy, StaysOpen = true };
-        foreach (var (pal, name) in new[] { (GameBoyPalette.Greyscale, "Greyscale"), (GameBoyPalette.ClassicGreen, "Classic green") })
-        {
-            var p = pal;
-            gbPalette.Items.Add(new MenuNode { Text = name, Systems = SystemScope.GameBoy, Checked = () => s.Settings.Display.GameBoyPalette == p,
-                Click = () => { c.SetDisplay(d => d.GameBoyPalette = p); host.SetGbPalette(p == GameBoyPalette.ClassicGreen); } });
-        }
-        view.Items.Add(gbPalette);
         view.Items.Add(TvFrameMenu(c));
-        view.Items.Add(new MenuNode { Text = DisplaySettingsModel.MenuText.Replace('&', '_'), Click = c.Ui.ShowDisplaySettings, Description = DisplaySettingsModel.MenuDescription });
-        var renderer = new MenuNode { Text = "_Renderer" };
-        renderer.Items.Add(new MenuNode { Text = "_GPU shaders (Skia, preview)", Checked = () => s.Settings.SkiaShaders, Click = () => c.SetRenderer(true),
-            Description = "The Windows app's filter shaders, run by Skia on the GPU (the CPU filters without one)." });
-        renderer.Items.Add(new MenuNode { Text = "_CPU filters", Checked = () => !s.Settings.SkiaShaders, Click = () => c.SetRenderer(false),
-            Description = "The CPU filters, scaled by the window." });
-        renderer.Items.Add(MenuNode.Separator());
-        foreach (var (mode, name) in EmulatorHost.SyncChoices)
-        {
-            var m = mode;
-            renderer.Items.Add(new MenuNode { Text = name, Checked = () => host.Sync == m, Click = () => c.SetSync(m),
-                Enabled = () => m != EmulatorHost.SyncMode.Display || VBlankPresenter.Supported, DisabledReason = () => " - no display clock on this system yet" });
-        }
-        view.Items.Add(renderer);
         view.Items.Add(new MenuNode { Text = "Show _FPS", Checked = () => s.Settings.ShowFps, Click = c.ToggleFps, Description = "The frames per second in the picture's top-left corner." });
         view.Items.Add(OsdMenu(c));
         view.Items.Add(HdPackMenu(c));
-        view.Items.Add(new MenuNode { Text = SlowdownMark.MenuText, Description = SlowdownMark.MenuTip, Checked = () => s.Settings.ShowSlowdownIndicator,
-            Click = () => c.Set(x => x.ShowSlowdownIndicator = !x.ShowSlowdownIndicator, (h, x) => h.ShowSlowdownIndicator = x.ShowSlowdownIndicator) });
+        view.Items.Add(MenuNode.Separator());
+        view.Items.Add(PictureSettingsItem(c)); // AppMenus.Settings.cs: Settings > Video
+        view.Items.Add(MenuNode.Separator());
+        // for one release: the items that moved into the Settings window
+        view.Items.Add(Moved(c, "_Integer scaling", "video"));
+        view.Items.Add(Moved(c, "Game Boy _colours", "gameboy", SystemScope.GameBoy));
+        view.Items.Add(Moved(c, MenuNames.Plain(DisplaySettingsModel.MenuText).TrimEnd('…'), "video"));
+        view.Items.Add(Moved(c, "_Renderer", "video-output"));
+        view.Items.Add(Moved(c, MenuNames.Plain(SlowdownMark.MenuText), "osd"));
 
         var input = InputMenu(c);
 
@@ -225,24 +210,18 @@ static partial class AppMenus
             exp.Items.Add(new MenuNode { Text = name, Systems = SystemScope.Nes, Click = () => c.SetExpansion(e), Checked = () => host.Nes.InputConfig.Expansion == e });
         }
         input.Items.Add(exp);
-        input.Items.Add(new MenuNode { Text = "_Four Score (4 players, NES)", Systems = SystemScope.Nes, Checked = () => host.Nes.InputConfig.FourScore, Click = c.ToggleFourScore,
-            Description = "Four controllers on the NES through the Four Score adapter." });
-        input.Items.Add(new MenuNode { Text = "_Choose devices by the game", Systems = SystemScope.Nes, Checked = () => s.AutoDevices,
-            Click = () => c.Set(x => x.AutoDevices = !x.AutoDevices), Description = "Plugs in the Zapper, Power Pad or keyboard a game needs when it opens." });
         input.Items.Add(new MenuNode { Text = "Datach _barcode…", Systems = SystemScope.Nes, Click = c.Ui.ShowBarcode, Enabled = () => host.HasBarcodeReader,
             DisabledReason = () => "Only Datach games have a barcode reader.",
             Description = "Type or pick a barcode number and swipe it through the Datach reader." });
         foreach (var n in FamilyBasicItems(c)) input.Items.Add(n); // AppMenus.Keyboard.cs
         foreach (var n in KeyboardMenuItems(c)) input.Items.Add(n);
         input.Items.Add(MenuNode.Separator());
-        var turbo = new MenuNode { Text = "_Turbo rate" };
-        foreach (int hz in InputSetup.TurboRates)
-        {
-            int r = hz;
-            turbo.Items.Add(new MenuNode { Text = r + " presses / second", Checked = () => s.TurboRate == r, Click = () => c.SetTurbo(r) });
-        }
-        input.Items.Add(turbo);
         input.Items.Add(AutofireMenu(c));
+        input.Items.Add(MenuNode.Separator());
+        // for one release: the items that moved to Settings > Input
+        input.Items.Add(Moved(c, "_Four Score (4 players, NES)", "input", SystemScope.Nes));
+        input.Items.Add(Moved(c, "_Choose devices by the game", "input", SystemScope.Nes));
+        input.Items.Add(Moved(c, "_Turbo rate", "input"));
         return input;
     }
 
@@ -265,42 +244,7 @@ static partial class AppMenus
             var h = key;
             m.Items.Add(new MenuNode { Text = text, Checked = () => (s.Osd & i) != 0, Click = () => c.ToggleOsd(i), Shortcut = () => Key(h), Description = desc });
         }
-        var look = new MenuNode { Text = "Input display _look" };
-        MenuNode Choice(string text, Func<NesCore.InputDisplayOptions, bool> on, Func<NesCore.InputDisplayOptions, NesCore.InputDisplayOptions> change) =>
-            new() { Text = text, Checked = () => on(s.Settings.InputDisplay), Click = () => c.SetInputDisplay(change(s.Settings.InputDisplay)) };
-        look.Items.Add(Choice("_Text (button names)", o => o.Mode == NesCore.InputDisplayMode.Text, o => o with { Mode = NesCore.InputDisplayMode.Text }));
-        var diagram = Choice("_Diagram (controller drawing)", o => o.Mode == NesCore.InputDisplayMode.Diagram, o => o with { Mode = NesCore.InputDisplayMode.Diagram });
-        look.Items.Add(new MenuNode { Text = diagram.Text, Checked = diagram.Checked, Click = diagram.Click, Shortcut = () => Key(Hotkey.ToggleInputDisplayMode) });
-        look.Items.Add(MenuNode.Separator());
-        var corner = new MenuNode { Text = "_Corner" };
-        foreach (var (k, text) in new[] { (NesCore.InputDisplayCorner.TopLeft, "Top _left"), (NesCore.InputDisplayCorner.TopRight, "Top _right"), (NesCore.InputDisplayCorner.BottomLeft, "_Bottom left"), (NesCore.InputDisplayCorner.BottomRight, "Bottom ri_ght") })
-        {
-            var v = k;
-            corner.Items.Add(Choice(text, o => o.Corner == v, o => o with { Corner = v }));
-        }
-        var size = new MenuNode { Text = "_Size" };
-        foreach (var (z, text) in new[] { (NesCore.InputDisplaySize.Small, "_Small"), (NesCore.InputDisplaySize.Medium, "_Medium"), (NesCore.InputDisplaySize.Large, "_Large") })
-        {
-            var v = z;
-            size.Items.Add(Choice(text, o => o.Size == v, o => o with { Size = v }));
-        }
-        var opacity = new MenuNode { Text = "_Opacity" };
-        foreach (int p in new[] { 100, 75, 50, 25 })
-        {
-            int v = p;
-            opacity.Items.Add(Choice(v + "%", o => o.Opacity == v, o => o with { Opacity = v }));
-        }
-        var players = new MenuNode { Text = "_Players" };
-        for (int i = 0; i < 5; i++) // five: the PC Engine's multitap
-        {
-            int bit = 1 << i;
-            players.Items.Add(Choice("Player _" + (i + 1), o => (o.Players & bit) != 0, o => o with { Players = (o.Players ^ bit) == 0 ? o.Players : o.Players ^ bit })); // one stays on
-        }
-        look.Items.Add(corner);
-        look.Items.Add(size);
-        look.Items.Add(opacity);
-        look.Items.Add(players);
-        m.Items.Add(look);
+        m.Items.Add(Moved(c, "Input display _look", "osd")); // for one release: Settings > On-screen display
         return m;
     }
 
@@ -435,7 +379,7 @@ static partial class AppMenus
                 foreach (var it in MediaMenuModel.Fds(h)) list.Add(Node(it));
                 list[^1] = new MenuNode { Text = list[^1].Text, Click = list[^1].Click, Enabled = list[^1].Enabled, Shortcut = () => c.Session.Map.HotkeyText(Hotkey.SwitchDiskSide) is { Length: > 0 } k ? k : null };
                 list.Add(MenuNode.Separator());
-                list.Add(FdsBiosMenu(c));
+                list.Add(Moved(c, "FDS _BIOS", "nes")); // for one release: the BIOS choice is in Settings > NES
             }
             var bay = MediaMenuModel.Bay(h, c.Ui.Status, Revert);
             if (list.Count > 0 && bay.Count > 0) list.Add(MenuNode.Separator());
@@ -470,10 +414,9 @@ static partial class AppMenus
         m.Items.Add(speed);
         m.Items.Add(new MenuNode { Text = "_Statistics…", Click = c.Ui.ShowNetplayStats, Description = "Ping, input delay, rollbacks and sync of the running session." });
         m.Items.Add(MenuNode.Separator());
-        m.Items.Add(new MenuNode { Text = "Allow sending _games to players (host)", Checked = () => c.Session.Settings.NetplayRomSending, Click = c.ToggleNetplayRomSending,
-            Description = "Offer the game to players who lack it; you confirm each time that you may share it." });
-        m.Items.Add(new MenuNode { Text = "Game _names from No-Intro DATs…", Click = c.ChooseNetplayDatFolder,
-            Description = "A folder of No-Intro .dat files: netplay names games by them." });
+        // for one release: the settings that moved into the Settings window
+        m.Items.Add(Moved(c, "Allow sending _games to players (host)", "netplay"));
+        m.Items.Add(Moved(c, "Game _names from No-Intro DATs", "library"));
         return m;
     }
 
@@ -576,7 +519,4 @@ static partial class AppMenus
         if (text.Length == 0) x.Enhancements.Remove(EnhancementSet.Key(family));
         else x.Enhancements[EnhancementSet.Key(family)] = text;
     }, (h, _) => h.EnhancementSettings = h.EnhancementSettings.With(family, e));
-
-    static MenuNode Toggle(AppCommands c, string text, ConsoleSystem[] systems, Func<Settings, bool> get, Action<Settings, bool> set, Action<EmulatorHost, Settings> apply) =>
-        new() { Text = text, Systems = systems, Checked = () => get(c.Session.Settings), Click = () => c.Set(x => set(x, !get(x)), apply) };
 }

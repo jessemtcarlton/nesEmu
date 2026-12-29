@@ -7,7 +7,8 @@ see [Installing](installing.md#what-is-in-the-data-folder); Android: the app's p
 and screens that hold several settings together. For single menu items see [Desktop menus](menus-desktop.md) and
 [Android menu](menus-android.md).
 
-There is no separate "options" window: every setting is reachable from the menus.
+In the Windows and Android apps every setting is reachable from the menus. The cross-platform desktop app (preview) has
+one Settings window for all of them instead: see [The Settings window](settings-window.md).
 
 ## Desktop dialogs
 
@@ -165,4 +166,4 @@ See [Auto states](saves-and-states.md#auto-states).
 **NTSC adjust…**, **Vs. System DIP switches…**, the RetroAchievements login, **Cheats…**, **RAM search…**, **Lua
 script…** and **Debugger / viewers…** open their own screens from the menu.
 
-Next: [Controls](controls.md)
+Next: [The Settings window](settings-window.md)

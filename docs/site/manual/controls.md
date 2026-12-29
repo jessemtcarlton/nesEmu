@@ -315,7 +315,7 @@ RT, the triggers):
   take a button away from a game.
 - Save and load use the current state slot. A trigger that sends both a button and an axis saves or loads once per press.
 - Desktop: **Input > Controllers, buttons & hotkeys > Hotkeys**, the two lists at the top ("LB / RB on consoles without
-  them", "LT / RT on consoles without them"). Cross-platform app: the same Hotkeys tab, or **Emulation > Rewind settings**. Android: ☰ > Input >
+  them", "LT / RT on consoles without them"). Cross-platform app: the same Hotkeys tab. Android: ☰ > Input >
   **Controllers, buttons & hotkeys…** > **Hotkeys**, "L1 / R1 on consoles without L / R buttons" and "L2 / R2 (triggers) on consoles
   without L / R buttons".
 

@@ -160,6 +160,10 @@ static class HelpTest
         if (topics)
             foreach (var (name, target) in HelpTopics.All)
                 if (lib.Topic(target).Kind != HelpTargetKind.Page) found.Add($"context help {name} = {target}: no such page or heading");
+        // each page of the Settings window has its own topic: its heading on the window's manual page
+        if (topics)
+            foreach (var page in NesEmu.SettingsModel.Pages)
+                if (lib.Topic(HelpTopics.SettingsPage(page.Title)).Kind != HelpTargetKind.Page) found.Add($"Settings page {page.Title}: no heading {HelpTopics.SettingsPage(page.Title)}");
         return found;
     }
 

@@ -181,11 +181,11 @@ the console's, and the choice comes back afterwards.
   - **Sync: variable refresh (G-Sync / FreeSync)**.
 - **Slowdown indicator (a red mark when the emulation slows down)**: see [Troubleshooting](troubleshooting.md#the-red-slowdown-mark).
 
-Cross-platform app (preview): **View > Renderer** has **GPU shaders (Skia, preview)** and **CPU filters** (default). The GPU
-shaders are the same filter programs, run by Skia where it draws on a GPU; without a GPU the CPU filters draw. Running the
-shaders on a GPU is not yet tested (unverified). The same four sync choices follow, with either renderer. **Sync: lock to
-display refresh** waits for the vertical blank of the monitor the window is on (Windows only; elsewhere it is greyed out
-with " - no display clock on this system yet"); the picture is still drawn by the window, so this locks the game's speed
+Cross-platform app (preview): **Settings > Video output** has **Renderer**: **GPU** (Skia's shaders, preview) or **CPU**
+(the CPU filters, default). The GPU shaders are the same filter programs, run by Skia where it draws on a GPU; without a
+GPU the CPU filters draw. Running the shaders on a GPU is not yet tested (unverified). Its **Sync** row has the same four
+sync choices, with either renderer. **lock to display refresh** waits for the vertical blank of the monitor the window is on
+(Windows only; elsewhere the choice is greyed out); the picture is still drawn by the window, so this locks the game's speed
 and sound to the display but not each frame to one refresh (unverified: it has not been run on a display yet). The
 variable-refresh choice paces by the timer there, as automatic and timer do.
 

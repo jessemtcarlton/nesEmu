@@ -6,7 +6,8 @@ Written on 2026-12-28 after this report: "some of the menus are clunky to naviga
 since they close immediately. Who decided that display settings should be a separate page, and the others should be menus?
 Has anyone audited those decisions?"
 
-The findings below describe the apps before any change; step 1 of the plan is done ([Step 1 done](#step-1-done)). The data behind it is
+The findings below describe the apps before any change; steps 1 to 3 of the plan are done ([Step 1 done](#step-1-done),
+[Step 2 done](#step-2-done), [Step 3 done](#step-3-done)). The data behind it is
 [`data/ux/inventory.json`](data/ux/inventory.json): one entry per setting or action in the three apps (the Windows app
 `src/NesEmu`, the cross-platform Avalonia app `src/BeamRacer.Avalonia`, the Android app `src/NesAndroid`).
 
@@ -761,7 +762,56 @@ that a greyed row gives a reason (the house wording in hardcore mode) and that t
 other names. Both desktop selftests open every menu and submenu for each system and for no game and check the separators;
 `NesTest androidinputtest` checks that the panel hides empty sections and `menuaudit` reports a blank section in a dump.
 
+## Step 3 done
+
+Done 2026-12-29 (branch `settings-avalonia`): the cross-platform app's Settings window, with step 6's documentation for it.
+
+- **The window** (`src/BeamRacer.Avalonia/SettingsWindow.cs`, in place of `DisplaySettingsWindow.cs`): the page list on the
+  left with a search box over it, the running system's page first and marked "(running)"; the page on the right, each row
+  drawn by its kind (a drop-down, a check box, a slider with its value, a number box, a path with Choose… and Clear, a
+  button), with its description as the tooltip and a callout beside it: "Restarts the game." or the reason it is greyed.
+  Changes apply at once; OK keeps them and restarts the game once for the rows that need it (a note beside OK says one
+  waits); Cancel, Esc or closing the window puts every page back (`Restore`); Reset this page sets the page's defaults
+  (`ResetPage`). It is not modal and there is one: the game and the hotkeys keep running, the rows follow menu and hotkey
+  changes (a refresh every half second), and opening it again brings it to the page asked for. The search shows only the
+  pages with a hit, with their counts, marks the hits and says how many were found. F1 opens the page's own heading of the
+  new manual page [The Settings window](manual/settings-window.md) (`HelpTopics.SettingsPage`, one heading per page). The
+  rows this app applies itself (the on-screen display, the Game Boy camera, hardcore mode, the debug servers, the sync
+  folder, the renderer) are applied by `SettingsApp.cs`, the window's `SettingsModel.IApp`; turning hardcore mode on during
+  a game with achievements asks first, as the menu does. Two rows of the model are not drawn here: the Display settings
+  window (this window replaced it) and the unlock sound (this app has none).
+- **The ways in**: File > Settings… (Ctrl+,), one Emulation item named after the running system's page ("NES settings…";
+  "System settings…" with no game) in place of the per-system submenus, and View > Picture settings… at Video.
+- **The moved items** (Risks: muscle memory): for one release each item that moved stays where it was as "item (moved to
+  Settings > page)…", which closes the menu and opens the page: 43 entries in File (the sync folder, the auto state
+  settings, Video options), Emulation (Run-ahead, Rewind settings, Sound, Run 50 Hz games at 60 Hz, the speed extras, OAM
+  corruption, FDS BIOS and every per-system submenu, each still shown for its systems), Media (FDS BIOS), View (Integer
+  scaling, Game Boy colours, Display settings, Renderer, Slowdown indicator, Input display look), Input (Four Score,
+  Choose devices by the game, Turbo rate, Type characters), Netplay (sending games, the No-Intro DATs) and Help
+  (Plugins). The quick picks stay: State slot, Speed, Filter, Video signal, Aspect ratio, Layers, TV frame, On-screen
+  display, the NES ports, Autofire. The separator rule holds in every menu for every system and for no game.
+- **Ctrl+,** was the default of the input display's text / diagram hotkey: that default is now Ctrl+Shift+, (in the shared
+  `InputMap`, so in all three apps), and Ctrl+, opens Settings. A hotkey list saved before keeps its own binding, and a
+  hotkey bound to Ctrl+, wins in the main window, as with F1.
+- **A fix found by the checks**: Cancel put strict hardware mode back in the settings but not in the host's debug tools,
+  which kept the processor debugger's session open; the app now puts the host back too (`SettingsApp.Changed(null)`; the
+  Windows and Android windows need the same).
+- **Left out**: the information lines of the old submenus (the rewind history's memory and state size, the NES's running
+  revisions, the Super NES's slot B game, the Pokémon Mini's shake key) are not rows of the model, so the window does
+  not show them; the "(moved to …)" entries go in a later release; the Windows and Android windows are steps 4 and 5.
+
+Tests: the Avalonia selftest (`SelfTest.Settings.cs`) opens every page of the window and checks every row is drawn and
+the page's F1 topic, changes one row on each page through its control (28 rows on 32 pages; video output, Game & Watch,
+achievements and plugins have only rows the walk leaves alone: the renderer, sync, a folder, hardcore mode, buttons),
+then Cancel puts every value and settings.json back and the host's strict mode with them; a row that restarts says so
+and waits for OK; a greyed row shows its reason; the search; Reset this page; a crop preset and the tint; Esc; OK keeps a
+change; every moved entry opens its page; the main window opens one window, not modal, at the page asked for, and Ctrl+,
+opens it at the running system's page; shots and the tooltip rules. Its menu pass checks the separator rule for every
+system and no game, and the help pass opens every page's topic at its heading; `NesTest helptest` checks every page of
+the model has its heading.
+
 ## Status
 
-Audit 2026-12-28; step 1 done the same day, step 2 on 2026-12-29 (above). The user approved steps 2 to 6; steps 3 to 5 (the
-Settings windows) build on the model next.
+Audit 2026-12-28; step 1 done the same day, step 2 on 2026-12-29, step 3 (the cross-platform app's Settings window) the
+same day (above). The user approved steps 2 to 6; steps 4 and 5 (the Windows and Android windows) build on the same
+model.
