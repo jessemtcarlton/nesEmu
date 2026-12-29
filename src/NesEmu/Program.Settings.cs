@@ -1,4 +1,3 @@
-using NesCore.Help;
 
 namespace NesEmu;
 
@@ -61,7 +60,7 @@ static partial class Program
                 f.ShowPage(id);
                 Pump(30);
                 Check(f.CurrentPageId == id, "page " + id + " opens");
-                Check(SettingsTopics.Knows(id) && ContextHelp.TopicFor(f) == SettingsTopics.For(id), $"F1 on page {id} opens its own heading ({ContextHelp.TopicFor(f)})");
+                Check(ContextHelp.TopicFor(f) == SettingsForm.HelpTopicFor(id), $"F1 on page {id} opens its own heading ({ContextHelp.TopicFor(f)})");
                 var away = f.LabelsAwayFromTheirRows();
                 Check(away.Count == 0, $"page {id}: every label stands beside its control ({string.Join("; ", away.Take(4))})");
                 var (pw, room, widest) = f.WidthForTest();

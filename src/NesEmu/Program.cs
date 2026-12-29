@@ -962,7 +962,8 @@ static partial class Program
     {
         Directory.CreateDirectory(outDir);
         SelfTestMode = true;
-        new Thread(() => { Thread.Sleep(240000); Console.Error.WriteLine("selftest: FAIL hard timeout"); Environment.Exit(3); }) { IsBackground = true }.Start();
+        // 300 s: the Settings window pass (Program.Settings.cs) opens and shoots 37 pages
+        new Thread(() => { Thread.Sleep(300000); Console.Error.WriteLine("selftest: FAIL hard timeout"); Environment.Exit(3); }) { IsBackground = true }.Start();
         // no auto states in the user's save folder and no "Resume?" question, except in the Close game pass (Program.CloseGame.cs)
         form.AppSettings.AutoStateOnClose = host.AutoStateOnClose = false;
         form.ResumeAnswer = () => false;

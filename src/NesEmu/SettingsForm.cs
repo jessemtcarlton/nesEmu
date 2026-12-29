@@ -16,6 +16,21 @@ namespace NesEmu;
 /// </summary>
 sealed class SettingsForm : Form
 {
+    /// <summary>The id of a plugin platform's page: this prefix and the platform's id.</summary>
+    internal const string PluginPrefix = "plugin:";
+
+    /// <summary>The heading every plugin platform's page opens in the help.</summary>
+    internal const string PluginPlatformsHeading = "Plugin platforms";
+
+    /// <summary>A page's F1 topic: its heading on the window's manual page (a plugin platform's page: "Plugin platforms").</summary>
+    internal static string HelpTopicFor(string pageId) => HelpTopics.SettingsPage(
+        pageId.StartsWith(PluginPrefix, StringComparison.Ordinal) ? PluginPlatformsHeading
+            : SettingsModel.Pages.FirstOrDefault(p => p.Id == pageId)?.Title ?? PluginPlatformsHeading);
+
+    /// <summary>Every page's topic, for the selftest's help pass.</summary>
+    internal static IEnumerable<string> HelpTopicsAll =>
+        SettingsModel.Pages.Select(p => HelpTopics.SettingsPage(p.Title)).Append(HelpTopics.SettingsPage(PluginPlatformsHeading));
+
     /// <summary>A page as the window shows it: the model's page, or a plugin platform's.</summary>
     sealed class PageView
     {
@@ -51,7 +66,7 @@ sealed class SettingsForm : Form
     readonly TextBox _search = new() { PlaceholderText = "Search settings", Dock = DockStyle.Top };
     readonly ListBox _list = new() { Dock = DockStyle.Fill, IntegralHeight = false, BorderStyle = BorderStyle.None };
     readonly Panel _body = new() { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(8, 4, 8, 8) };
-    readonly Label _none = new() { Text = "No setting matches.", AutoSize = true, Location = new Point(12, 12), Visible = false };
+    readonly Label _none = new() { Text = "No setting has these words.", AutoSize = true, Location = new Point(12, 12), Visible = false };
     readonly Button _ok = new() { Text = "OK", AutoSize = true };
     readonly Button _cancel = new() { Text = "Cancel", AutoSize = true, DialogResult = DialogResult.Cancel };
     readonly Button _reset = new() { Text = "&Reset this page", AutoSize = true };
@@ -91,7 +106,7 @@ sealed class SettingsForm : Form
         {
             var panel = new PlatformSettingsPanel(platform, () => _main.AppSettings.PlatformSettings, gameOf(platform), _tips);
             panel.ValueChanged += def => PluginValueChanged(panel.Platform, def);
-            _all.Insert(afterSystems++, new PageView { Id = SettingsTopics.PluginPrefix + platform.Id, Title = platform.Name, Plugin = panel, Panel = NewPagePanel() });
+            _all.Insert(afterSystems++, new PageView { Id = PluginPrefix + platform.Id, Title = platform.Name, Plugin = panel, Panel = NewPagePanel() });
         }
         foreach (var v in _all) Build(v);
 
@@ -322,7 +337,7 @@ sealed class SettingsForm : Form
     void UpdateButtons()
     {
         _reset.Enabled = _current != null && (_current.Plugin != null || _current.Page!.Rows.Any(r => r.Kind != SettingRowKind.Button && r.Saved));
-        _pending.Text = RestartWaits ? "The game restarts when you press OK." : "";
+        _pending.Text = RestartWaits ? "OK restarts the game to apply the changes that need it." : "";
     }
 
     // ------------------------------------------------------------------ OK, Cancel, Reset

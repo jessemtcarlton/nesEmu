@@ -7,9 +7,10 @@ see [Installing](installing.md#what-is-in-the-data-folder); Android: the app's p
 and screens that hold several settings together. For single menu items see [Desktop menus](menus-desktop.md) and
 [Android menu](menus-android.md).
 
-On Windows every setting is also in one window, **File > Settings…** (Ctrl+,): see [The Settings window](settings-window.md).
-Rewind settings, Video options, the auto states' settings, the plugins list and the plugin platforms' settings are only
-there now; their old menu entries open its page for one release.
+The Windows app and the cross-platform desktop app (preview) have one Settings window with every setting, **File >
+Settings…** (Ctrl+,): see [The Settings window](settings-window.md). On Windows, Rewind settings, Video options, the auto
+states' settings, the plugins list and the plugin platforms' settings are only there now; their old menu entries open its
+page for one release. In the Android app every setting is reachable from the menu.
 
 ## Desktop dialogs
 
@@ -171,4 +172,4 @@ See [Auto states](saves-and-states.md#auto-states).
 **NTSC adjust…**, **Vs. System DIP switches…**, the RetroAchievements login, **Cheats…**, **RAM search…**, **Lua
 script…** and **Debugger / viewers…** open their own screens from the menu.
 
-Next: [Controls](controls.md)
+Next: [The Settings window](settings-window.md)

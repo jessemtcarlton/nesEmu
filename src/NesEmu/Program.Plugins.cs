@@ -32,9 +32,9 @@ static partial class Program
             var settingsWindow = form.ShowSettings("plugins");
             Pump(200);
             shot(settingsWindow, "plugins-help");
-            settingsWindow.ShowPage(NesCore.Help.SettingsTopics.PluginPrefix + glimmer.Id);
+            settingsWindow.ShowPage(SettingsForm.PluginPrefix + glimmer.Id);
             Pump(200);
-            Check(settingsWindow.CurrentPageId == NesCore.Help.SettingsTopics.PluginPrefix + glimmer.Id, "the platform has its own Settings page");
+            Check(settingsWindow.CurrentPageId == SettingsForm.PluginPrefix + glimmer.Id, "the platform has its own Settings page");
             shot(settingsWindow, "plugin-settings");
             settingsWindow.Close();
             if (!OpenAndRun(form, host, rom, 300)) { Check(false, "open " + rom); return 71; }

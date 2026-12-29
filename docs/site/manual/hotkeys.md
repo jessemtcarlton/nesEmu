@@ -89,6 +89,7 @@ These are not in the hotkey list and cannot be rebound.
 | Ctrl+F | Tools > RAM Search… |
 | Ctrl+L | Tools > Lua Script Window… (NES) |
 | Ctrl+D | Debug > Debugger… (the NES debugger, or the processor debugger on other systems) |
+| Ctrl+, | File > Settings… (the cross-platform app; a hotkey bound to Ctrl+, wins in the main window, so a hotkey list saved before this release, with the input display text / diagram hotkey on Ctrl+,, keeps it there until it is rebound) |
 | Alt + underlined letter | open a menu (File, Emulation, ...) |
 | 1 ... 9 in File > Recent games | open that recent game |
 

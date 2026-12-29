@@ -62,7 +62,7 @@ static class ContextHelp
         VideoRenderForm => HelpTopics.RenderVideo,
         DisplayDialog => HelpTopics.Display,
         NtscAdjustForm => HelpTopics.NtscAdjust,
-        SettingsForm s => SettingsTopics.For(s.CurrentPageId), // each page its own heading (NesCore/Help/SettingsTopics.cs)
+        SettingsForm s => SettingsForm.HelpTopicFor(s.CurrentPageId), // each page its own heading on manual/settings-window.md
         // the dialogs built in place, by their titles
         _ => f.Text switch
         {
@@ -86,6 +86,6 @@ static class ContextHelp
         HelpTopics.Viewers, HelpTopics.PpuViewers, HelpTopics.LuaEditor, HelpTopics.LuaCanvas, HelpTopics.TasEditor, HelpTopics.Achievements,
         HelpTopics.AchievementsLogin, HelpTopics.RenderVideo, HelpTopics.Display, HelpTopics.NtscAdjust,
         HelpTopics.NetplayHost, HelpTopics.NetplayJoin, HelpTopics.NetplayStatistics, HelpTopics.Tilt, HelpTopics.Vr,
-        HelpTopics.VsDipSwitches, .. SettingsTopics.All.Select(t => t.Target),
+        HelpTopics.VsDipSwitches, .. SettingsForm.HelpTopicsAll,
     ];
 }

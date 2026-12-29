@@ -59,7 +59,7 @@ public sealed partial class MainForm
     {
         if (RunningOrNone is { } r)
         {
-            if (Platforms.IsPlugin(r) && Platforms.Plugins.FirstOrDefault(p => p.System == r) is { } plugin) return NesCore.Help.SettingsTopics.PluginPrefix + plugin.Id;
+            if (Platforms.IsPlugin(r) && Platforms.Plugins.FirstOrDefault(p => p.System == r) is { } plugin) return SettingsForm.PluginPrefix + plugin.Id;
             if (SettingsModel.Pages.FirstOrDefault(p => p.Systems != null && p.Systems.Contains(r)) is { } page) return page.Id;
         }
         return SettingsModel.Pages.First(p => p.Systems != null).Id;
@@ -70,7 +70,7 @@ public sealed partial class MainForm
     {
         if (RunningOrNone is not { } r) return "S&ystem settings…";
         string id = SystemPageId();
-        string title = id.StartsWith(NesCore.Help.SettingsTopics.PluginPrefix, StringComparison.Ordinal)
+        string title = id.StartsWith(SettingsForm.PluginPrefix, StringComparison.Ordinal)
             ? Platforms.Plugins.FirstOrDefault(p => p.System == r)?.Name ?? "System"
             : SettingsModel.Pages.First(p => p.Id == id).Title;
         return title.Replace("&", "&&", StringComparison.Ordinal) + " s&ettings…";
@@ -96,7 +96,7 @@ public sealed partial class MainForm
     /// </summary>
     ToolStripMenuItem MovedItem(string name, string pageId)
     {
-        string title = SettingsModel.Pages.FirstOrDefault(p => p.Id == pageId)?.Title ?? Platforms.Plugins.FirstOrDefault(p => NesCore.Help.SettingsTopics.PluginPrefix + p.Id == pageId)?.Name ?? pageId;
+        string title = SettingsModel.Pages.FirstOrDefault(p => p.Id == pageId)?.Title ?? Platforms.Plugins.FirstOrDefault(p => SettingsForm.PluginPrefix + p.Id == pageId)?.Name ?? pageId;
         return MenuStaysOpen.Closes(new ToolStripMenuItem(name + " (moved to Settings > " + title.Replace("&", "&&", StringComparison.Ordinal) + ")", null, (_, _) => ShowSettings(pageId))
         {
             Tag = MovedTag + pageId,
@@ -210,7 +210,7 @@ public sealed partial class MainForm
             case "sync-stop": _statusLabel.Text = BatterySyncModel.StopSync(_settings); break;
             case "plugins": SettingsWindow?.ShowPage("plugins"); break;
             case "plugin-settings":
-                if (Host.PluginCore is { IsLoaded: true } pc) SettingsWindow?.ShowPage(NesCore.Help.SettingsTopics.PluginPrefix + pc.Platform.Id);
+                if (Host.PluginCore is { IsLoaded: true } pc) SettingsWindow?.ShowPage(SettingsForm.PluginPrefix + pc.Platform.Id);
                 break;
             case "ra-login":
                 if (Host.Achievements?.IsLoggedIn == true)

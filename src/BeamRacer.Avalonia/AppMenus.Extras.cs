@@ -1,13 +1,11 @@
-using System.Globalization;
 using NesCore;
-using NesCore.Pacing;
 using NesEmu;
 
 namespace BeamRacer.CrossPlatform;
 
-// The Windows app's smaller menu items the cross-platform app had left out: File > Auto states (the list, on close, resume,
-// autosave), File > Open screenshots folder, Emulation > Speed's fast-forward speed, frameskip and pitch correction,
-// View > Fullscreen, Help > Licences… and Plugins….
+// The Windows app's smaller menu items the cross-platform app had left out: File > Auto states (the list, and the settings that
+// moved to the Settings window), File > Open screenshots folder, Emulation > Speed's moved items,
+// View > Fullscreen, Help > Licences… (and Plugins…, moved).
 static partial class AppMenus
 {
     /// <summary>File &gt; Auto states: this game's auto states (newest first, with when each was written), then the settings.</summary>
@@ -27,52 +25,21 @@ static partial class AppMenus
                     Shortcut = index == 0 ? () => s.Map.HotkeyText(Hotkey.LoadAutoState) is { Length: > 0 } k ? k : null : null };
             }
             yield return MenuNode.Separator();
-            yield return new MenuNode { Text = "Save a state when the game _closes", Checked = () => s.Settings.AutoStateOnClose,
-                Click = () => c.Set(x => x.AutoStateOnClose = !x.AutoStateOnClose, (hh, x) => hh.AutoStateOnClose = x.AutoStateOnClose),
-                Description = "Closing, opening another game or quitting saves an \"Auto (on close)\" state." };
-            var resume = new MenuNode { Text = "_Resume when a game opens", Description = "Load the game's on-close state when it opens: ask first, always or never." };
-            foreach (var (key, name) in new[] { ("ask", "_Ask"), ("always", "A_lways"), ("never", "_Never") })
-            {
-                string k = key;
-                resume.Items.Add(new MenuNode { Text = name, Checked = () => s.Settings.AutoResume == k, Click = () => c.Set(x => x.AutoResume = k) });
-            }
-            yield return resume;
-            var every = new MenuNode { Text = "Autosave _every",
-                Description = $"While the game runs, a state every so often; the last {AutoStates.PeriodicCount} are kept per game." };
-            foreach (int m in AutoStates.IntervalChoices)
-            {
-                int minutes = m;
-                every.Items.Add(new MenuNode { Text = m == 0 ? "_Off" : m.ToString(CultureInfo.InvariantCulture) + (m == 1 ? " minute" : " minutes"),
-                    Checked = () => h.AutoSave.IntervalMinutes == minutes,
-                    Click = () => c.Set(x => x.AutoSaveMinutes = minutes, (hh, x) => hh.AutoSave.IntervalMinutes = x.AutoSaveMinutes) });
-            }
-            yield return every;
+            // for one release: the settings that moved to Settings > Saves and states
+            yield return Moved(c, "Save a state when the game _closes", "saves");
+            yield return Moved(c, "_Resume when a game opens", "saves");
+            yield return Moved(c, "Autosave _every", "saves");
         }
         return new MenuNode { Text = "_Auto states", Dynamic = Items, FillOnOpen = true, Description = "Load this game's automatic states, and when they are written." };
     }
 
-    /// <summary>Emulation &gt; Speed's second half: fast-forward speed, frameskip and pitch-corrected sound.</summary>
+    /// <summary>Emulation &gt; Speed's second half, for one release: fast-forward speed, frameskip and pitch-corrected sound moved to
+    /// the Settings window.</summary>
     static IEnumerable<MenuNode> SpeedExtras(AppCommands c)
     {
-        var h = c.Session.Host;
-        var ff = new MenuNode { Text = "Fast-forward speed", Description = "How fast fast forward runs." };
-        foreach (int pct in SpeedChoices.FastForward)
-        {
-            int p = pct;
-            ff.Items.Add(new MenuNode { Text = SpeedChoices.FastForwardName(p), Checked = () => h.FastForwardPercent == p, Click = () => c.Set(x => x.FastForwardSpeed = p, (hh, x) => hh.FastForwardPercent = x.FastForwardSpeed) });
-        }
-        yield return ff;
-        var skip = new MenuNode { Text = "Frameskip", Description = "Frames not drawn while running fast; Auto skips only when drawing cannot keep up." };
-        foreach (int fs in SpeedChoices.Frameskip)
-        {
-            int f = fs;
-            skip.Items.Add(new MenuNode { Text = SpeedChoices.FrameskipName(f), Checked = () => h.FrameSkip == f,
-                Click = () => c.Set(x => x.FrameSkip = f, (hh, x) => hh.FrameSkip = x.FrameSkip) });
-        }
-        yield return skip;
-        yield return new MenuNode { Text = "Pitch-corrected audio at non-1x speed", Checked = () => h.PitchCorrectAudio,
-            Click = () => c.Set(x => x.PitchCorrectAudio = !x.PitchCorrectAudio, (hh, x) => hh.PitchCorrectAudio = x.PitchCorrectAudio),
-            Description = "On: fast forward and slow motion keep the original pitch. Off: muted." };
+        yield return Moved(c, "Fast-forward speed", "speed");
+        yield return Moved(c, "Frameskip", "speed");
+        yield return Moved(c, "Pitch-corrected audio at non-1x speed", "sound");
     }
 
     /// <summary>File &gt; Open screenshots folder.</summary>
@@ -98,6 +65,6 @@ static partial class AppMenus
     static IEnumerable<MenuNode> HelpExtras(AppCommands c)
     {
         yield return new MenuNode { Text = "_Licences…", Click = () => c.Ui.ShowInfo(InfoWindow.Licences), Description = "BeamRacer's licence and the notices of what it is built with." };
-        yield return new MenuNode { Text = "_Plugins…", Click = () => c.Ui.ShowInfo(InfoWindow.Plugins), Description = "The plugins found, and switching them on or off." };
+        yield return Moved(c, "_Plugins", "plugins"); // for one release: Settings > Plugins opens the window
     }
 }

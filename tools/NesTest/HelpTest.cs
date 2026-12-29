@@ -161,6 +161,10 @@ static class HelpTest
         if (topics)
             foreach (var (name, target) in HelpTopics.All)
                 if (lib.Topic(target).Kind != HelpTargetKind.Page) found.Add($"context help {name} = {target}: no such page or heading");
+        // each page of the Settings window has its own topic: its heading on the window's manual page
+        if (topics)
+            foreach (var page in NesEmu.SettingsModel.Pages)
+                if (lib.Topic(HelpTopics.SettingsPage(page.Title)).Kind != HelpTargetKind.Page) found.Add($"Settings page {page.Title}: no heading {HelpTopics.SettingsPage(page.Title)}");
         return found;
     }
 
@@ -209,16 +213,14 @@ static class HelpTest
     }
 
     /// <summary>Search finds known terms on the pages that explain them, and nothing for words no page has.</summary>
-    /// <summary>The Settings window's pages (NesCore.Help.SettingsTopics): every page of the shared model has its own heading,
-    /// a plugin platform's page has one, and each opens.</summary>
+    /// <summary>The Windows Settings window's plugin platform pages share one heading, as the model's pages have theirs
+    /// (checked with the context topics).</summary>
     static void SettingsPages(HelpLibrary lib)
     {
-        foreach (var page in NesEmu.SettingsModel.Pages)
-            Check(SettingsTopics.Knows(page.Id), $"settings page {page.Id} has a context topic (NesCore/Help/SettingsTopics.cs)");
-        Check(SettingsTopics.Knows(SettingsTopics.PluginPrefix + "any.platform"), "a plugin platform's settings page has a context topic");
-        foreach (var (id, target) in SettingsTopics.All)
-            Check(lib.Topic(target).Kind == HelpTargetKind.Page && target.Contains('#', StringComparison.Ordinal), $"settings page {id}: {target} is a heading of the help");
-        Check(SettingsTopics.All.Select(t => t.Target).Distinct().Count() == SettingsTopics.All.Count, "each settings page has a heading of its own");
+        string target = HelpTopics.SettingsPage("Plugin platforms");
+        Check(lib.Topic(target).Kind == HelpTargetKind.Page, $"the plugin platforms' Settings pages: {target} is a heading of the help");
+        Check(NesEmu.SettingsModel.Pages.Select(p => HelpTopics.SettingsPage(p.Title)).Distinct().Count() == NesEmu.SettingsModel.Pages.Count,
+            "each page of the Settings window has a heading of its own");
     }
 
     static void Search(HelpLibrary lib, bool verbose)

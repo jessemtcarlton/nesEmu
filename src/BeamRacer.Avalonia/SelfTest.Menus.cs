@@ -8,12 +8,13 @@ namespace BeamRacer.CrossPlatform;
 
 // The menu audit's step 1 (docs/site/ux-audit.md) in the cross-platform app: the lists you try choices in stay open on a choice
 // (MenuItem.StaysOpenOnClick) and their ticks follow at once, window items and ordinary menus close; no menu shows an old name
-// (MenuNames); the volume and mute scale the samples the sound device gets; the cycle hotkeys go through every choice and wrap.
+// (MenuNames); the volume (Settings > Sound) and mute scale the samples the sound device gets; the cycle hotkeys go through every
+// choice and wrap.
 static partial class SelfTest
 {
     /// <summary>The lists that stay open on a choice, by their labels without access keys.</summary>
     static readonly string[] StayingOpenLists =
-        ["State slot", "Speed", "Run-ahead", "Sound", "Filter", "Video signal", "Aspect ratio", "Game Boy colours", "Layers", "TV frame", "On-screen display", "Autofire / autohold (TAS)"];
+        ["State slot", "Speed", "Filter", "Video signal", "Aspect ratio", "Layers", "TV frame", "On-screen display", "Autofire / autohold (TAS)"];
 
     static void MenuChecks(AppSession session, AppCommands commands, List<MenuNode> menus, CaptureAudio? capture, string rom)
     {
@@ -77,11 +78,10 @@ static partial class SelfTest
         Check(Item("Open game…") != null && Item("Recent games") != null && Item("Aspect ratio") != null && Item(SlowdownMark.MenuText) != null && Item("Fast-forward") != null,
             "menus: the chosen names are in the menus");
 
-        // volume and mute: the items set the level, the samples the device gets are scaled, mute gives silence
-        var sound = Item("Sound");
-        var volume = Child(sound, "Volume");
-        Click(Child(volume, "50%"));
-        Check(host.Volume == 50 && s.Volume == 50 && Plain(volume?.Header) == "Volume (50%)", $"menus: Sound > Volume > 50% sets the level and the label ({volume?.Header})");
+        // volume and mute: Settings > Sound's slider sets the level, the samples the device gets are scaled, mute gives silence
+        var model = new SettingsModel(s, host, new SettingsApp(commands), SettingApps.Avalonia);
+        model.SetValue(SettingsModel.Row("volume"), 50);
+        Check(host.Volume == 50 && s.Volume == 50, $"menus: Settings > Sound > Volume 50% sets the level ({host.Volume}%)");
         if (capture != null && host.NesActive)
         {
             float Tone(int level, bool muted)

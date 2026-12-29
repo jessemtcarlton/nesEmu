@@ -23,7 +23,7 @@ public sealed partial class MainForm
             {
                 if (Host.IsLoaded && Host.RunningSystem != p.System) continue; // another platform's settings: not while a game runs
                 var platform = p;
-                menu.DropDownItems.Add(MovedItem(platform.Name + " settings", NesCore.Help.SettingsTopics.PluginPrefix + platform.Id)); // for one release
+                menu.DropDownItems.Add(MovedItem(platform.Name + " settings", SettingsForm.PluginPrefix + platform.Id)); // for one release
             }
             if (Host.PluginCore is { IsLoaded: true } running && running.Platform.Commands.Count > 0)
             {

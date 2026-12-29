@@ -45,6 +45,16 @@ public static class HelpTopics
     public const string Tilt = "manual/settings.md#tilt-controls";
     public const string VsDipSwitches = "manual/settings.md#vs-system-dip-switches";
     public const string Vr = "manual/vr.md";
+    /// <summary>The Settings window's page of the manual: one heading per page of the window, named as the page.</summary>
+    public const string SettingsWindow = "manual/settings-window.md";
+
+    /// <summary>A page of the Settings window, by its title ("Video", "Game Boy"): its heading on <see cref="SettingsWindow"/>'s
+    /// page (helptest checks every page of the window's model).</summary>
+    public static string SettingsPage(string title)
+    {
+        ArgumentNullException.ThrowIfNull(title);
+        return SettingsWindow + "#" + HelpAnchors.Slug(title);
+    }
 
     // ---------------------------------------------------------------- the cross-platform app's windows
     public const string CrossPlatform = "manual/installing.md#linux-and-macos-preview";
