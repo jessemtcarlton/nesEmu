@@ -187,7 +187,7 @@ sealed class MainWindow : Window, IAppUi
         bool nsf = host.Nsf != null, music = host.MusicActive && !nsf;
         if (_music.IsVisible != music || _nsf.IsVisible != nsf) { _music.IsVisible = music; _nsf.IsVisible = nsf; _view.IsVisible = !music && !nsf; }
         // controller hotkeys (polled: they have no key events)
-        ulong fired = _controllersOpen ? 0 : host.Input.PollPadHotkeys(); // the Controllers window reads the pads itself
+        UInt128 fired = _controllersOpen ? 0 : host.Input.PollPadHotkeys(); // the Controllers window reads the pads itself
         for (int h = 0; fired != 0; h++, fired >>= 1) if ((fired & 1) != 0) _commands.RunHotkey((Hotkey)h);
         // the menus follow the running system (an item of another system is hidden)
         var running = Running();

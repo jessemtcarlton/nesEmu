@@ -264,11 +264,17 @@ static class InputMapTest
         r = new InputResolver(m);
         ulong rb = 1UL << PadElem.RB, back = 1UL << PadElem.Back;
         Check(r.HasPadHotkeys, "controller hotkeys present");
-        Check(r.PadEdges(0, rb) == 1UL << (int)Hotkey.Pause, "RB press fires pause");
+        Check(r.PadEdges(0, rb) == UInt128.One << (int)Hotkey.Pause, "RB press fires pause");
         Check(r.PadEdges(rb, rb) == 0, "held RB does not repeat");
-        Check(r.PadEdges(back, back | rb) == 1UL << (int)Hotkey.SaveState, "Back+RB fires save state only (combo suppresses the RB hotkey)");
+        Check(r.PadEdges(back, back | rb) == UInt128.One << (int)Hotkey.SaveState, "Back+RB fires save state only (combo suppresses the RB hotkey)");
         Check(r.Held(Hotkey.FastForward, null, 1UL << PadElem.RT, false), "RT held = fast forward (controller, window not in front)");
         Check(r.PadEdges(0, 1UL << PadElem.RT) == 0, "held hotkeys never fire as edges");
+        var last = (Hotkey)(InputMap.HotkeyCount - 1);
+        var mLast = InputMap.Defaults();
+        mLast.Hotkeys[(int)last, 0] = Bind.Pad(PadElem.LB);
+        var rLast = new InputResolver(mLast);
+        Check(rLast.PadEdges(0, 1UL << PadElem.LB) == UInt128.One << (int)last,
+            $"the last hotkey ({InputMap.HotkeyName(last)}, number {(int)last}) fires from a controller and no other");
     }
 
     static void TextRoundTrip()
@@ -596,7 +602,7 @@ static class InputMapTest
         {
             var st = new PadState { Buttons = (uint)i, LX = i - 50000 };
             sink += r.Resolve(i & 3, k, st.Active(16000), (i & 8) != 0) + InputResolver.Clean(i) + (r.Held(Hotkey.Rewind, k, (ulong)i, false) ? 1 : 0);
-            sink += (int)r.PadEdges((ulong)i, (ulong)(i + 1));
+            sink += (int)(ulong)r.PadEdges((ulong)i, (ulong)(i + 1));
         }
         long bytes = GC.GetAllocatedBytesForCurrentThread() - before;
         Check(bytes == 0, $"resolving 100000 frames allocates nothing ({bytes} bytes; sink {sink & 1})");

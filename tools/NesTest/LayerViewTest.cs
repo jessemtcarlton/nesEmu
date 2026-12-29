@@ -135,7 +135,7 @@ static class LayerViewTest
             named &= InputMap.HotkeyName(h).StartsWith("Layers: ", StringComparison.Ordinal);
         }
         Check(unbound && named && InputMap.HotkeyName(Hotkey.ToggleLayer8) == "Layers: show / hide layer 8", "the layer hotkeys are named and unbound by default");
-        Check(InputMap.HotkeyCount <= 64, "every hotkey fits the controller hotkeys' 64-bit mask");
+        Check(InputMap.HotkeyCount <= 128, $"every hotkey fits the controller hotkeys' 128-bit mask ({InputMap.HotkeyCount} hotkeys)");
         var bound = InputMap.Defaults();
         bound.Hotkeys[(int)Hotkey.ToggleLayer3, 0] = Bind.Parse("Ctrl+F3");
         var back = InputMap.FromSettings(bound.ToSettings());

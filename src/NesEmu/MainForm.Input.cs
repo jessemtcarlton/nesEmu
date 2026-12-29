@@ -18,7 +18,7 @@ public sealed partial class MainForm
         _padHotTimer.Tick += (_, _) =>
         {
             if (_controllersOpen) return;
-            ulong fired = Host.Input.PollPadHotkeys();
+            UInt128 fired = Host.Input.PollPadHotkeys();
             for (int h = 0; fired != 0; h++, fired >>= 1) if ((fired & 1) != 0) RunHotkey((Hotkey)h);
         };
         UpdatePadHotkeyTimer();

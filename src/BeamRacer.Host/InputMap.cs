@@ -1047,9 +1047,9 @@ public sealed class InputResolver
     /// Triggered hotkeys whose controller binding became satisfied between two element masks (bit = Hotkey). A combo that fires
     /// suppresses single-element hotkeys on its own elements (Back+RB does not also fire an "RB" hotkey).
     /// </summary>
-    public ulong PadEdges(ulong prev, ulong now)
+    public UInt128 PadEdges(ulong prev, ulong now)
     {
-        ulong fired = 0, comboElems = 0;
+        UInt128 fired = 0; ulong comboElems = 0;
         for (int pass = 0; pass < 2; pass++)
             for (int h = 0; h < InputMap.HotkeyCount; h++)
             {
@@ -1062,7 +1062,7 @@ public sealed class InputResolver
                     if ((now & m) == m && (prev & m) != m)
                     {
                         if (pass == 1 && (m & comboElems) != 0) continue;
-                        fired |= 1UL << h;
+                        fired |= UInt128.One << h;
                         if (pass == 0) comboElems |= m;
                     }
                 }

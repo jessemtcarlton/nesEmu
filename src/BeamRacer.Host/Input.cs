@@ -209,7 +209,7 @@ public sealed class Input
 
     /// <summary>UI thread: controller hotkeys that were just pressed (bit = <see cref="Hotkey"/>). Polls the controllers itself so
     /// it also works while paused.</summary>
-    public ulong PollPadHotkeys()
+    public UInt128 PollPadHotkeys()
     {
         var r = _res;
         bool allowed = AppActive() || r.Background;
@@ -217,11 +217,11 @@ public sealed class Input
         ulong now = 0;
         if (allowed)
             foreach (var d in Devices.Connected) if (d.Connected) now |= d.State.Active(r.Threshold);
-        ulong fired = r.PadEdges(_hotPrev, now);
+        UInt128 fired = r.PadEdges(_hotPrev, now);
         // the shoulder roles' save / load state (InputResolver.Shoulders): on the press of a free shoulder button
         var sh = r.Shoulders(_system);
-        if ((now & ~_hotPrev & sh.Save) != 0) fired |= 1UL << (int)Hotkey.SaveState;
-        if ((now & ~_hotPrev & sh.Load) != 0) fired |= 1UL << (int)Hotkey.LoadState;
+        if ((now & ~_hotPrev & sh.Save) != 0) fired |= UInt128.One << (int)Hotkey.SaveState;
+        if ((now & ~_hotPrev & sh.Load) != 0) fired |= UInt128.One << (int)Hotkey.LoadState;
         _hotPrev = now;
         return fired;
     }
