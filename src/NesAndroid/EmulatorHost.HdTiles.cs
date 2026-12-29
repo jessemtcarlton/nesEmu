@@ -16,7 +16,8 @@ public sealed unsafe partial class EmulatorHost
 {
     HdTileSession? _hdTiles;
 
-    /// <summary>The running core takes HD packs through a tile capture (Super NES, Game Boy / Color).</summary>
+    /// <summary>The running core takes HD packs through a tile capture (Super NES, Game Boy / Color, GBA, Master System, Game
+    /// Gear, Mega Drive, PC Engine).</summary>
     public bool TileHdSupported => !NesActive && _core is IHdTileCore;
 
     /// <summary>The running game's pack or recording on a tile-based system (null = none).</summary>
@@ -67,7 +68,7 @@ public sealed unsafe partial class EmulatorHost
     /// <summary>Starts Record HD pack at <paramref name="scale"/>; the message for the user.</summary>
     public string StartHdRecording(int scale)
     {
-        if (!TileHdSupported || RomName == null) return "Record HD pack works on Super NES, Game Boy, Game Boy Advance, Master System and Game Gear games";
+        if (!TileHdSupported || RomName == null) return "Record HD pack works on Super NES, Game Boy, Game Boy Advance, Master System, Game Gear, Mega Drive and PC Engine games";
         lock (EmuLock)
         {
             _hdTiles ??= new HdTileSession((IHdTileCore)_core, null);
@@ -100,10 +101,12 @@ public sealed unsafe partial class EmulatorHost
         var hd = _hdTiles;
         if (hd == null || !ReferenceEquals(hd.Core, _core)) return false;
         hd.AfterFrame(src, w);
-        if (!hd.HasGraphics) return false;
-        int s = hd.Scale, stride = Ppu.Width * s, hh = Ppu.Height * s, n = stride * hh;
+        if (!hd.HasGraphics || !hd.Capture.Valid || w != hd.Capture.W || h != hd.Capture.H) return false; // nothing to compose (a Super NES hi-res frame)
+        // a picture wider than 256 (the Mega Drive's 320, the PC Engine's 342 and 512) keeps its width, as the console's own wide picture
+        int s = hd.Scale, stride = Math.Max(Ppu.Width, w) * s, hh = Ppu.Height * s, n = stride * hh;
         if (_hdTmp.Length != n) _hdTmp = new uint[n];
         if (!hd.Render(src, w, h, _hdTmp, stride)) return false;
+        if (w > Ppu.Width && h * s < hh) _hdTmp.AsSpan(h * s * stride).Fill(0xFF000000u); // below a 224-line picture
         if (_hdBuf == null || _hdW != stride || _hdH != hh)
         {
             _hdBuf = ByteBuffer.AllocateDirect(n * 4)!;

@@ -481,8 +481,9 @@ public sealed unsafe partial class EmulatorHost
                 int sy = Math.Min(y, lh - 1);
                 for (int x = 0; x < W; x++) d[y * W + x] = Swap(_snesLow[sy * W + x]);
             }
-            if (w > Ppu.Width || h > Ppu.Height) ConvertConsoleHd(src, w, h);
-            else if (!ConvertTileHd(src, w, h)) _hdValid = false; // an HD pack's picture (EmulatorHost.HdTiles.cs)
+            if (ConvertTileHd(src, w, h)) { } // an HD pack's picture (EmulatorHost.HdTiles.cs)
+            else if (w > Ppu.Width || h > Ppu.Height) ConvertConsoleHd(src, w, h);
+            else _hdValid = false;
             if ((MdActive || PceActive || bigPlugin) && (Display.SourceHeight != lh)) ApplyDisplay(UserDisplay); // 224 or 240 lines (PAL's V30)
             return;
         }

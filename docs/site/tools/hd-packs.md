@@ -4,8 +4,9 @@
 
 An HD pack replaces a game's 8 x 8 tiles with pictures drawn at 2, 3 or 4 times the size. BeamRacer reads the pack format of
 Mesen's public HD pack documentation (`hires.txt` plus PNG pictures). That documentation describes the NES only; BeamRacer
-uses the same format for the Super NES, the Game Boy / Color, the Game Boy Advance and the Master System / Game Gear, with
-the small, documented extension below, so a NES pack reads exactly as before.
+uses the same format for the Super NES, the Game Boy / Color, the Game Boy Advance, the Master System / Game Gear, the Mega
+Drive (with the Sega CD and the 32X) and the PC Engine (with the CD-ROM² and the SuperGrafx), with the small, documented
+extension below, so a NES pack reads exactly as before.
 
 | System | Packs | Record HD pack | Where the code is |
 |---|---|---|---|
@@ -14,7 +15,8 @@ the small, documented extension below, so a NES pack reads exactly as before.
 | Game Boy and Game Boy Color | `<tile>` rules (with `<fallback>`), background, window, objects | yes | `src/GbCore/GbPpu.Hd.cs` |
 | Game Boy Advance | `<tile>` rules (with `<fallback>`) in the tile modes 0-2: text and rotation/scaling backgrounds, sprites | yes | `src/GbaCore/GbaPpu.Hd.cs` |
 | Master System and Game Gear | `<tile>` rules (with `<fallback>`) in mode 4: background and sprites | yes | `src/SmsCore/SmsVdp.Hd.cs` |
-| Mega Drive, PC Engine | not yet (see [What is left](#what-is-left)) | | |
+| Mega Drive, Sega CD, 32X | `<tile>` rules (with `<fallback>`): planes A and B, the window, sprites, H32 and H40 | yes | `src/MdCore/MdVdp.Hd.cs` |
+| PC Engine, CD-ROM², SuperGrafx | `<tile>` rules (with `<fallback>`): background characters, sprites (each 16 x 16 cell as four 8 x 8 tiles), both VDCs of the SuperGrafx, all three dot clocks | yes | `src/PceCore/Vdc.Hd.cs`, `Pce.Hd.cs` |
 
 Both desktop apps and Android take packs on all of them.
 
@@ -64,15 +66,18 @@ rule's brightness and (Super NES) the line's master brightness applied. Everywhe
 the pixels where the tile won the picture are replaced: where another layer covers it, or where the tile is transparent, the
 console's pixel stays.
 
-The pack is used only for pictures 256 pixels wide or less and 240 lines or less: Super NES hi-res and interlaced frames show
-the console's own picture, and so do frames of the Game Boy Advance's bitmap modes and the Master System's TMS9918A modes.
+The pack is used only for pictures 240 lines or less, and up to 512 pixels wide on the PC Engine (320 on the Mega Drive, 256 on
+the rest): Super NES hi-res and interlaced frames show the console's own picture, and so do frames of the Game Boy Advance's
+bitmap modes, the Master System's TMS9918A modes, the Mega Drive's double-resolution interlace (448 lines, 8 x 16 tiles) and
+a frame whose lines change width (the Mega Drive switching between H32 and H40, the PC Engine changing dot clock in the middle
+of a frame). A picture wider than 256 keeps its width at the pack's scale (a Mega Drive H40 pack at 2x is 640 x 448).
 
 ## The format on the other systems
 
 A pack for these systems is a Mesen-format `hires.txt` with three differences:
 
 - **`<system>`** names the console: `snes`, `gb` (Game Boy and Game Boy Color), `gba`, `sms` (Master System, and SG-1000 in
-  mode 4) or `gg` (Game Gear). Record HD pack writes it. A pack without `<system>` is a NES pack, and a pack for another
+  mode 4), `gg` (Game Gear), `md` (Mega Drive, Sega CD and 32X games) or `pce` (PC Engine, CD-ROM² and SuperGrafx games). Record HD pack writes it. A pack without `<system>` is a NES pack, and a pack for another
   system is refused ("the pack is for nes, not snes").
 - **Tile data** (the second field of `<tile>`, and both fields of `<fallback>`) is the tile's bytes in hex as the console
   holds them in video memory, as a NES CHR RAM tile is written. A 16-byte tile is 32 hex digits, exactly as on the NES; a
@@ -93,6 +98,9 @@ are read but have no effect on these systems yet; a rule with conditions is neve
 | Game Boy, and Game Boy games on the Color | 16 bytes | the layer (0 background / window, 1 OBP0, 2 OBP1) and the palette register's value; on the Color also the 8 bytes of the palette it indexes |
 | Game Boy Advance, 16 / 256 colours | 32 / 64 bytes from the tile's first byte in VRAM | the 16 colours of the tile's palette bank, or the 256 colours of the background or sprite palette (2 bytes each) |
 | Master System, Game Gear | the tile's 32 pattern bytes | the 16 CRAM entries of its palette (background palette 0 or 1, sprites 1): 1 byte each on the Master System, 2 on the Game Gear |
+| Mega Drive | the tile's 32 pattern bytes from VRAM (4 bytes a row, the left pixel in the high nibble) | the 16 CRAM words of its palette line (2 bytes each, low byte first) |
+| PC Engine, background character | its 32 bytes from VRAM, low byte of each word first: 8 rows of planes 0 and 1, then 8 rows of planes 2 and 3 | the 16 VCE colours of its palette (background palettes, colours 0-255; 2 bytes each, low byte first) |
+| PC Engine, sprite | each 8 x 8 quarter of a 16 x 16 cell, in the background character's layout (a byte for each plane and row of the quarter) | the 16 VCE colours of its palette (sprite palettes, colours 256-511) |
 
 The Game Boy's shade setting (classic green or grey) is not part of the palette, so a pack fits either.
 
@@ -102,13 +110,24 @@ rotation/scaling, the latter unverified: no test covers it) is drawn from the ti
 On the Game Boy, pixels drawn with layer switches on, pixels of a Game Boy game's switched-off background, and objects beyond
 the 10 per line (with the sprite limit removed) record no tile.
 
+On the Mega Drive a pixel drawn at shadow or highlight intensity (or by a shadow / highlight operator sprite) records no tile
+and shows the console's own colour, and so do the masked left column and, in a 32X game, every pixel where the 32X's picture
+is drawn over the Mega Drive's. A Mega Drive tile's priority bit is not part of its key, so one replacement fits both. On the
+PC Engine characters and sprites drawn in the two-plane dot width modes (MWR's CG modes) record no tile; on the SuperGrafx
+each pixel records the tile of the VDC the HuC6202 shows there. On both, lines drawn with layer switches on record no tile.
+
 ## How it is tested
 
 `NesTest hdtiletest` runs public test programs and small pictures it builds itself (flipped tiles, sprites, palettes) on every
 system above. For each it checks that the picture is the same with the capture on; records a pack and checks that it loads,
 draws exactly the console's picture at 2x, and that every recorded pixel agrees with its tile's bytes as the system's
 documentation lays tiles out; then replaces one tile with a picture whose every pixel is different and checks that the
-picture shows it, flipped as the tile is, at exactly the pixels where the tile is drawn, and that no other pixel changed.
+picture shows it, flipped as the tile is, at exactly the pixels where the tile is drawn, and that no other pixel changed. It
+also checks that a Mega Drive tile drawn shadowed records nothing while a high-priority one records its tile, that both of
+the SuperGrafx's VDCs record their tiles, and that a pack for another system (`pce` on the Mega Drive, `md` on the PC Engine)
+is refused. The real games it runs when the ROM sets are there: Sonic The Hedgehog (Mega Drive), Bonk's Adventure (PC Engine)
+and Daimakaimura (SuperGrafx). The hosts' drawing of a wide (320, 342 or 512 pixel) HD picture is not covered by a test
+(unverified on screen).
 
 ## Cost
 
@@ -117,8 +136,8 @@ picture (`NesTest hdtiletest` compares the pictures with the capture on and off)
 
 ## What is left
 
-- Mega Drive and PC Engine: each core needs its own tile capture (`NesCore.Systems.IHdTileCore`), and the hosts need the HD
-  picture at their 320-pixel and other widths (the capture and the compositor take pictures up to 256 x 240 now).
+- The Mega Drive's double-resolution interlace and shadow / highlight pixels, the Sega CD's graphics chip output as such (it
+  reaches the picture through the VDP's tiles, so its tiles are recorded as they are drawn), the PC Engine's two-plane modes.
 - Record HD pack on the NES in the Android app.
 - Conditions, backgrounds and additions on the systems other than the NES.
 - Super NES hi-res (512-pixel) and interlaced frames.

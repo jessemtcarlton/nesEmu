@@ -292,6 +292,8 @@ public sealed partial class Vdc
     {
         var lc = LayerCodes;
         if (lc != null) Array.Clear(lc, 0, width);
+        var hd = HdSrc; // Vdc.Hd.cs
+        if (hd != null) Array.Fill(hd, -1, 0, width);
         if (!InDisplay)
         {
             codes[..width].Fill(Overscan);
@@ -328,7 +330,7 @@ public sealed partial class Vdc
         bool cg = (mwr & 3) == 3;
         int cgPlanes = cg ? ((mwr & 0x80) != 0 ? 2 : 1) : 0; // dot width 3: two bitplanes only (pcetech.txt, MWR bit 7)
         int lastTile = -1;
-        int p01 = 0, p23 = 0, pal = 0;
+        int p01 = 0, p23 = 0, pal = 0, hdTile = -1;
         for (int i = 0; i < width; i++)
         {
             int dot = windowStart + i - start;
@@ -346,10 +348,15 @@ public sealed partial class Vdc
                     int addr = ((bat & 0xFFF) << 4) | fine;
                     p01 = cgPlanes == 2 ? 0 : ReadVram(addr);
                     p23 = cgPlanes == 1 ? 0 : ReadVram(addr + 8);
+                    hdTile = cg ? -1 : (bat & 0xFFF) | pal << 12;
                 }
                 int b = 7 - (x & 7);
                 int pix = (p01 >> b & 1) | (p01 >> (b + 8) & 1) << 1 | (p23 >> b & 1) << 2 | (p23 >> (b + 8) & 1) << 3;
-                if (pix != 0) bgPix = pal << 4 | pix;
+                if (pix != 0)
+                {
+                    bgPix = pal << 4 | pix;
+                    if (hd != null) { hd[i] = hdTile; HdOfs[i] = (byte)((x & 7) | fine << 3); }
+                }
             }
             ushort outCode = (ushort)bgPix;
             if (lc != null && bgPix != 0) lc[i] = LayerBg;
@@ -387,7 +394,15 @@ public sealed partial class Vdc
                 {
                     int attr = _sprAttr[found];
                     bool front = ((attr & frontAttr) | frontForce) != 0;
-                    if (showSpr && (front || bgPix == 0)) outCode = (ushort)(SpriteBit | (attr & 0xF) << 4 | foundPix);
+                    if (showSpr && (front || bgPix == 0))
+                    {
+                        outCode = (ushort)(SpriteBit | (attr & 0xF) << 4 | foundPix);
+                        if (hd != null)
+                        {
+                            if (_sprCg) hd[i] = -1;
+                            else HdSpritePixel(i, found, sx - _sprX[found]);
+                        }
+                    }
                     if (lc != null) lc[i] |= front ? LayerSpriteFront : LayerSpriteBack;
                 }
             }
@@ -403,6 +418,7 @@ public sealed partial class Vdc
         int sy = line + 64;
         int mwr = Regs[MWR];
         bool cgMode = (mwr >> 2 & 3) >= 2; // sprite dot width 2 / 3: two planes per sprite chosen by its CG bit
+        _sprCg = cgMode;
         _hwUnits = -1;
         for (int n = 0; n < 64; n++)
         {
@@ -447,6 +463,7 @@ public sealed partial class Vdc
                 _sprPlane0[count] = a0; _sprPlane1[count] = a1; _sprPlane2[count] = a2; _sprPlane3[count] = a3;
                 _sprAttr[count] = (ushort)attr;
                 _sprIsZero[count] = n == 0;
+                if (HdSrc != null) { _sprCell[count] = cell; _sprRow[count] = (byte)rowInCell; _sprHFlip[count] = hflip; _sprVFlip[count] = vflip; } // Vdc.Hd.cs
                 count++;
             }
             if (NoSpriteLimit && _hwUnits < 0 && count == 16)

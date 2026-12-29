@@ -62,6 +62,8 @@ public sealed partial class MdVdp
         bool im2 = Interlace == 3;
         int row = im2 ? y * 2 + (OddField ? 1 : 0) : y;
         if (row >= 480) return;
+        bool hd = HdTiles != null;
+        if (hd) HdLineStart(y, width); // MdVdp.Hd.cs
         var dst = Screen.AsSpan(row * 320, width);
         bool sh = ShadowHighlight;
         int bd = Regs[7] & 0x3F;
@@ -124,6 +126,7 @@ public sealed partial class MdVdp
             bool spriteWins = so && ((s & 0x40) != 0 || !planeHigh);
             if (track) _mdWin[x] = (byte)(spriteWins ? 0 : ao && ((a & 0x40) != 0 || !(bo && (b & 0x40) != 0)) ? 1 : bo ? 2 : 3);
             if (mask != null) mask[x] = !spriteWins && !ao && !bo;
+            if (hd) HdWinner(x, spriteWins ? 0 : ao && ((a & 0x40) != 0 || !(bo && (b & 0x40) != 0)) ? 1 : bo ? 2 : 3, sh, s, a, b);
             if (!sh)
             {
                 dst[x] = _rgb[(spriteWins ? s : plane) & 0x3F];
@@ -145,7 +148,9 @@ public sealed partial class MdVdp
         {
             dst[..8].Fill(_rgb[bd]);
             if (mask != null) Array.Fill(mask, true, 0, 8);
+            if (hd) Array.Fill(_hdSrc, -1, 0, 8);
         }
+        if (hd) HdLineEnd(y, width, dst);
         if (track) LayerLine(width, wx0, wx1);
     }
 
@@ -193,10 +198,14 @@ public sealed partial class MdVdp
     {
         int pri = (entry >> 9) & 0x40;
         int pal = (entry >> 9) & 0x30;
-        if ((entry & 0x1000) != 0) rowIn = tileH - 1 - rowIn;
+        bool vf = (entry & 0x1000) != 0;
+        if (vf) rowIn = tileH - 1 - rowIn;
         bool hf = (entry & 0x800) != 0;
         int addr = ((entry & 0x7FF) * (tileH * 4) + rowIn * 4) & 0xFFFF;
         uint bits = (uint)(Vram[addr] << 24 | Vram[addr + 1] << 16 | Vram[addr + 2] << 8 | Vram[addr + 3]);
+        bool hd = HdTiles != null;
+        int src = hd ? HdSource((entry & 0x7FF) * (tileH * 4), pal) : 0;
+        int ofsFlags = hd ? (rowIn & 7) << 3 | (hf ? 0x40 : 0) | (vf ? 0x80 : 0) : 0;
         for (int i = 0; i < 8; i++)
         {
             int dx = sx + i;
@@ -204,6 +213,7 @@ public sealed partial class MdVdp
             int sh = hf ? i * 4 : 28 - i * 4;
             int n = (int)(bits >> sh) & 0xF;
             line[dx] = (byte)(pri | (n == 0 ? 0 : pal | n));
+            if (hd) HdPlanePixel(line, dx, src, ofsFlags | (hf ? 7 - i : i)); // MdVdp.Hd.cs
         }
     }
 
@@ -261,8 +271,10 @@ public sealed partial class MdVdp
             else if (x == 0 && seen) masked = true; // a masking sprite past the limit still hides the ones after it
             int sy = ((SatCache[c] << 8 | SatCache[c + 1]) & ymask) - origin;
             int r = lineY - sy;
-            if ((attr & 0x1000) != 0) r = hCells * tileH - 1 - r;
+            bool vf = (attr & 0x1000) != 0;
+            if (vf) r = hCells * tileH - 1 - r;
             bool hf = (attr & 0x800) != 0;
+            bool hd = HdTiles != null;
             int pri = (attr >> 9) & 0x40, pal = (attr >> 9) & 0x30;
             for (int cx = 0; cx < wCells; cx++)
             {
@@ -283,6 +295,8 @@ public sealed partial class MdVdp
                 int addr = (tile * tileH * 4 + (r % tileH) * 4) & 0xFFFF;
                 uint bits = (uint)(Vram[addr] << 24 | Vram[(addr + 1) & 0xFFFF] << 16 | Vram[(addr + 2) & 0xFFFF] << 8 | Vram[(addr + 3) & 0xFFFF]);
                 int sx = x - 128 + cx * 8;
+                int hdSrc = hd ? HdSource(tile * tileH * 4, pal) : 0;
+                int hdFlags = hd ? (r % tileH & 7) << 3 | (hf ? 0x40 : 0) | (vf ? 0x80 : 0) : 0;
                 for (int i = 0; i < 8; i++)
                 {
                     int dx = sx + i;
@@ -291,6 +305,7 @@ public sealed partial class MdVdp
                     if (n == 0) continue;
                     if ((_lineS[dx] & 0x0F) != 0) { if (hw) _collision = true; continue; }
                     _lineS[dx] = (byte)(pri | pal | n);
+                    if (hd) { _hdSrcS[dx] = hdSrc; _hdOfsS[dx] = (byte)(hdFlags | (hf ? 7 - i : i)); } // MdVdp.Hd.cs
                 }
             }
         }

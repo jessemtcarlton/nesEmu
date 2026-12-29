@@ -46,6 +46,7 @@ public sealed partial class Pce
                 dest[i] = colours[c == Vdc.Overscan ? 0x100 : (c & 0xF) == 0 ? 0 : c & 0x1FF];
             }
             if (Layers != null) PceLayerLine(width);
+            if (_hdTiles != null) HdLine(row, width, 0, 0, 0, 0, 0); // Pce.Hd.cs
             return;
         }
         int origin = start - Vdc1.DisplayStartDot + 0x40; // the windows count from the screen's left edge; the display starts at 40h
@@ -61,6 +62,7 @@ public sealed partial class Pce
             dest[i] = colours[vpcView == 0 ? MixVpc(_codes1[i], _codes2[i], setting) : ViewMixVpc(_codes1[i], _codes2[i], setting, vpcView)];
         }
         if (Layers != null) SgxLayerLine(width, origin, w1, w2, vpc0, vpc1);
+        if (_hdTiles != null) HdLine(row, width, origin, w1, w2, vpc0, vpc1); // Pce.Hd.cs
     }
 
     /// <summary>The HuC6202's choice between the two VDCs' pixels for one window setting (bit 0 / 1: VDC 1 / 2 shown; bits 2-3

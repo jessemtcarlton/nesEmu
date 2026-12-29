@@ -1,7 +1,7 @@
 namespace NesEmu;
 
 /// <summary>
-/// View > HD pack (NES, Super NES, Game Boy / Color), the same in the Windows app and the cross-platform app: use packs on or
+/// View > HD pack (NES, Super NES, Game Boy / Color, GBA, Master System, Game Gear, Mega Drive, PC Engine), the same in the Windows app and the cross-platform app: use packs on or
 /// off, a pack folder or .zip chosen for the running game (remembered by ROM name), forgetting it (back to the HdPacks folders),
 /// the active pack's line, the HdPacks folder, and Record HD pack with its scale (Super NES and Game Boy). Each action saves the settings and says what happened (the status line).
 /// </summary>
@@ -89,7 +89,8 @@ public static class HdPackModel
     /// <summary>The systems whose games take HD packs (the menu is shown for them).</summary>
     public static readonly NesCore.Systems.ConsoleSystem[] Scope =
         [NesCore.Systems.ConsoleSystem.Nes, NesCore.Systems.ConsoleSystem.SuperNes, NesCore.Systems.ConsoleSystem.GameBoy, NesCore.Systems.ConsoleSystem.GameBoyColor,
-         NesCore.Systems.ConsoleSystem.GameBoyAdvance, NesCore.Systems.ConsoleSystem.MasterSystem, NesCore.Systems.ConsoleSystem.GameGear];
+         NesCore.Systems.ConsoleSystem.GameBoyAdvance, NesCore.Systems.ConsoleSystem.MasterSystem, NesCore.Systems.ConsoleSystem.GameGear,
+         .. NesCore.Systems.SystemScope.MegaDrive, .. NesCore.Systems.SystemScope.PcEngine];
 
     /// <summary>The Record HD pack item's text: start, or stop with the tile count so far.</summary>
     public static string RecordLabel(EmulatorHost host)

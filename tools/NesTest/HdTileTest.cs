@@ -16,6 +16,9 @@ using SnesCore;
 /// </summary>
 static class HdTileTest
 {
+    /// <summary>The game sets (read-only) the real-game cases read, as inspecttest's.</summary>
+    const string RomSets = @"X:\Emulators\Roms";
+
     static int _fail, _checks;
 
     static void Check(bool ok, string what)
@@ -53,6 +56,9 @@ static class HdTileTest
         for (int p = 0; p < 4; p++) v |= (d[r * 4 + p] >> (7 - c) & 1) << p;
         return v;
     }
+
+    /// <summary>Mega Drive: four bytes per row, a nibble per pixel, the left pixel in the high nibble.</summary>
+    static int Sega4Nibble(byte[] d, int c, int r) => d[r * 4 + c / 2] >> ((c & 1) == 0 ? 4 : 0) & 0xF;
 
     /// <summary>Game Boy Advance: 16 colours, two pixels per byte (low nibble left); 256 colours, a byte per pixel.</summary>
     static int Gba(byte[] d, int c, int r) => d.Length == 32 ? d[r * 4 + c / 2] >> (c & 1) * 4 & 0xF : d[r * 8 + c];
@@ -221,6 +227,141 @@ static class HdTileTest
         return g;
     }
 
+    /// <summary>
+    /// A Mega Drive H40 picture set up through the VDP's ports on a program that only spins (BRA *): plane A with one test tile
+    /// drawn plain, flipped horizontally, vertically and both, and in palette line 1; plane B with the tile in palette line 2; and
+    /// three sprites of another tile (plain, flipped horizontally, flipped both ways); the tile once more with its priority bit
+    /// set. Sega's pattern layout: 4 bytes a row, a nibble a pixel, the left pixel in the high nibble. <paramref name="shadow"/>:
+    /// shadow / highlight on (the low-priority tiles are drawn shadowed).
+    /// </summary>
+    static IConsoleCore MdScene(bool shadow = false)
+    {
+        var rom = new byte[0x400];
+        rom[1] = 0xFF; rom[2] = 0xFE;           // SP 00FFFE00h
+        rom[6] = 0x02;                          // PC 00000200h
+        rom[0x200] = 0x60; rom[0x201] = 0xFE;   // BRA *
+        var m = new MdCore.Md();
+        m.Load(rom, "scene.md");
+        var v = m.Vdp;
+        void Reg(int r, int val) => v.WriteControl((ushort)(0x8000 | r << 8 | val), 0);
+        void Addr(int a, int code) { v.WriteControl((ushort)((code & 3) << 14 | (a & 0x3FFF)), 0); v.WriteControl((ushort)((code >> 2) << 4 | (a >> 14 & 3)), 0); }
+        void Data(int w) => v.WriteData((ushort)w, 0);
+        Reg(0, 0x04); Reg(1, 0x44); Reg(2, 0x30); Reg(3, 0); Reg(4, 0x07); Reg(5, 0x7C); Reg(7, 0); Reg(11, 0); Reg(12, shadow ? 0x89 : 0x81);
+        Reg(13, 0x3F); Reg(15, 2); Reg(16, 0); Reg(17, 0); Reg(18, 0);
+        Addr(0, 1);
+        for (int i = 0; i < 0x8000; i++) Data(0);
+        Addr(0x20, 1); // tiles 1 (planes) and 2 (sprites)
+        for (int t = 0; t < 2; t++)
+            for (int r = 0; r < 8; r++)
+                for (int c = 0; c < 8; c += 4)
+                {
+                    int word = 0;
+                    for (int k = 0; k < 4; k++)
+                    {
+                        int px = 0;
+                        for (int p = 0; p < 4; p++) px |= (TestPlane(p, r, t * 0x5A) >> (7 - c - k) & 1) << p;
+                        word |= px << (12 - k * 4);
+                    }
+                    Data(word);
+                }
+        foreach (var (nt, row, col, entry) in new[] { (0xC000, 10, 10, 1), (0xC000, 10, 12, 0x801), (0xC000, 10, 14, 0x1001), (0xC000, 10, 16, 0x1801),
+                     (0xC000, 12, 10, 0x2001), (0xE000, 14, 10, 0x4001), (0xC000, 10, 18, 0x8001) })
+        {
+            Addr(nt + (row * 32 + col) * 2, 1);
+            Data(entry);
+        }
+        Addr(0xF800, 1); // sprites 0-2: Y, size / link, attributes, X (128 = the picture's left / top)
+        foreach (var (x, link, attr) in new[] { (200, 1, 2), (216, 2, 0x802), (232, 0, 0x1802) })
+        {
+            Data(128 + 80); Data(link); Data(attr); Data(128 + x);
+        }
+        Addr(0, 3);
+        for (int k = 0; k < 64; k++) Data((k * 0x2A6 + 0x24) & 0xEEE);
+        return m;
+    }
+
+    /// <summary>
+    /// A PC Engine (or SuperGrafx) picture set up through the VDC and VCE ports on a program that only spins (SEI; BRA *), in the
+    /// power-on 256-dot layout (its display starts on the 8th row shown and at the window's left edge, so the grid lines up): one
+    /// test character in palettes 0 and 1, and a 16x16 sprite cell of four test quarters drawn plain, flipped horizontally and
+    /// flipped both ways, and as a 32-wide sprite flipped horizontally (the cell's top left quarter is the character's bytes, in
+    /// a sprite palette). On the SuperGrafx VDC 2 draws the character in palette 2
+    /// beside them, both VDCs shown.
+    /// </summary>
+    static IConsoleCore PceScene(bool superGrafx)
+    {
+        var rom = new byte[0x8000];
+        rom[0] = 0x78; rom[1] = 0x80; rom[2] = 0xFE; // SEI; BRA *
+        rom[0x1FFE] = 0x00; rom[0x1FFF] = 0xE0;      // reset vector E000h
+        var p = new PceCore.Pce { DiscardOutput = true };
+        p.Load(rom, superGrafx, "scene.pce");
+        void Vdc(int vdc, int reg, int val)
+        {
+            int port = 0x1FE000 + (vdc == 2 ? 0x10 : 0);
+            p.Write(port, (byte)reg); p.Write(port + 2, (byte)val); p.Write(port + 3, (byte)(val >> 8));
+        }
+        void Vram(int vdc, int addr, ReadOnlySpan<int> words)
+        {
+            Vdc(vdc, 0, addr);
+            int port = 0x1FE000 + (vdc == 2 ? 0x10 : 0);
+            p.Write(port, 2);
+            foreach (int w in words) { p.Write(port + 2, (byte)w); p.Write(port + 3, (byte)(w >> 8)); }
+        }
+        // a character: rows of planes 0 / 1 (low / high byte), then rows of planes 2 / 3
+        var chr = new int[16];
+        for (int r = 0; r < 8; r++) { chr[r] = TestPlane(0, r, 0) | TestPlane(1, r, 0) << 8; chr[8 + r] = TestPlane(2, r, 0) | TestPlane(3, r, 0) << 8; }
+        // a sprite cell: 16 rows of each plane, bit 15 the left pixel; each quarter its own test tile, the top left one the
+        // character's (the same key: only the palette, a sprite palette, tells them apart)
+        var cell = new int[64];
+        for (int pl = 0; pl < 4; pl++)
+            for (int r = 0; r < 16; r++)
+                cell[pl * 16 + r] = TestPlane(pl, r & 7, (r >> 3) * 0x33) << 8 | TestPlane(pl, r & 7, (r >> 3) * 0x33 + 0x66);
+        foreach (int vdc in superGrafx ? new[] { 1, 2 } : new[] { 1 })
+        {
+            Vram(vdc, 0, new int[0x8000]);
+            Vram(vdc, 0x1000, chr);   // character 100h
+            Vram(vdc, 0x1400, cell);  // sprite cell 50h
+            Vram(vdc, 0x1440, cell);  // cell 51h, the right half of the wide sprite
+        }
+        foreach (var (row, col, entry) in new[] { (10, 10, 0x0100), (10, 12, 0x1100), (12, 10, 0x0100) })
+            Vram(1, row * 32 + col, [entry]);
+        // sprites (Y 64 = the display's first line, X 32 = its left edge): cell 50h, palette 0 / 1, in front
+        int[] sat =
+        [
+            64 + 72, 32 + 160, 0x50 << 1, 0x80, 64 + 72, 32 + 176, 0x50 << 1, 0x881, 64 + 72, 32 + 192, 0x50 << 1, 0x8880,
+            64 + 96, 32 + 160, 0x50 << 1, 0x981,
+        ];
+        var table = new int[256];
+        sat.CopyTo(table, 0);
+        for (int n = sat.Length / 4; n < 64; n++) table[n * 4] = 0x3F0; // the rest below the picture
+        Vram(1, 0x7F00, table);
+        Vdc(1, 0x13, 0x7F00); // DVSSR: the table is copied at the next vertical blank
+        Vdc(1, 5, 0xC0);      // CR: background and sprites
+        if (superGrafx)
+        {
+            Vram(2, 14 * 32 + 10, [0x2100]);
+            Vdc(2, 5, 0x80);
+            for (int r = 0; r < 2; r++) p.Write(0x1FE008 + r, 0x33); // VPC: both VDCs shown, VDC 1 in front
+        }
+        p.Write(0x1FE402, 0); p.Write(0x1FE403, 0); // VCE colour 0 on
+        for (int k = 0; k < 512; k++) { int c = (k * 0x4B + 0x31) & 0x1FF; p.Write(0x1FE404, (byte)c); p.Write(0x1FE405, (byte)(c >> 8)); }
+        return p;
+    }
+
+    static IConsoleCore LoadRom(byte[] data, string name, ConsoleSystem system)
+    {
+        var image = RomImage.Read(data, name, RomFiles.Extensions(system));
+        if (system == ConsoleSystem.MegaDrive)
+        {
+            var m = new MdCore.Md();
+            m.Load(image.Image, image.Name);
+            return m;
+        }
+        var p = new PceCore.Pce { DiscardOutput = true };
+        p.Load(image.Image, system == ConsoleSystem.SuperGrafx, image.Name);
+        return p;
+    }
+
     static IConsoleCore Snes(byte[] rom)
     {
         var s = new Snes();
@@ -255,6 +396,16 @@ static class HdTileTest
             new("Game Gear", "sms/vdptest/VDPTEST.sms", 120, rom => { var m = new SmsCore.Sms { DiscardOutput = true }; m.Load(rom, SmsCore.SmsModel.GameGear, "vdptest.gg"); return m; }, Tiles: Sega4),
             new("Game Boy", "gb/acid2/dmg-acid2.gb", 60, rom => { var g = new GameBoy(); g.Load(rom, null); return g; }, Tiles: Planar),
             new("Game Boy Color", "gb/acid2/cgb-acid2.gbc", 60, rom => { var g = new GameBoy(); g.Load(rom, null); return g; }, Tiles: Planar),
+            new("Mega Drive flips, planes and sprites (built here)", "", 10, _ => MdScene(), Tiles: Sega4Nibble, Aligned: true),
+            new("Mega Drive 240p suite", "md/240p/240pSuite-1.21.bin", 240, rom => LoadRom(rom, "240pSuite-1.21.bin", ConsoleSystem.MegaDrive), Tiles: Sega4Nibble),
+            new("Mega Drive Sonic", Path.Combine(RomSets, "Sega - Mega Drive - Genesis", "Sonic The Hedgehog (Japan, Europe, Korea) (En).zip"), 900,
+                rom => LoadRom(rom, "Sonic The Hedgehog (Japan, Europe, Korea) (En).zip", ConsoleSystem.MegaDrive), Tiles: Sega4Nibble),
+            new("PC Engine characters and sprites (built here)", "", 10, _ => PceScene(false), Tiles: Planar, Aligned: true),
+            new("SuperGrafx two VDCs (built here)", "", 10, _ => PceScene(true), Tiles: Planar, Aligned: true),
+            new("PC Engine Bonk", Path.Combine(RomSets, "NEC - PC Engine - TurboGrafx-16", "Bonk's Adventure (USA).zip"), 900,
+                rom => LoadRom(rom, "Bonk's Adventure (USA).zip", ConsoleSystem.PcEngine), Tiles: Planar),
+            new("SuperGrafx Daimakaimura", Path.Combine(RomSets, "NEC - PC Engine SuperGrafx", "Daimakaimura (Japan).zip"), 1200,
+                rom => LoadRom(rom, "Daimakaimura (Japan).zip", ConsoleSystem.SuperGrafx), Tiles: Planar),
         ];
         string tmp = keep ?? Path.Combine(Path.GetTempPath(), "beamracer-hdtiletest-" + Environment.ProcessId);
         try
@@ -275,6 +426,9 @@ static class HdTileTest
                 RunCase(c, c.Rom.Length > 0 ? File.ReadAllBytes(path) : [], Path.Combine(tmp, string.Concat(c.Name.Where(char.IsLetterOrDigit))));
                 Console.WriteLine($"{c.Name}: {(_fail == before ? "ok" : "FAILED")}");
             }
+            SystemsTell(tmp);
+            SgxBothVdcs();
+            MdShadow();
         }
         finally
         {
@@ -282,6 +436,75 @@ static class HdTileTest
         }
         Console.WriteLine($"hdtiletest: {_checks - _fail}/{_checks} checks passed");
         return _fail == 0 ? 0 : 1;
+    }
+
+    /// <summary>Each core names its own system in a pack, and a pack made for another system is refused (the Mega Drive's and the
+    /// PC Engine's tiles are both 32 bytes, so a pack of one would otherwise match the other's tiles).</summary>
+    static void SystemsTell(string tmp)
+    {
+        int before = _fail;
+        var md = (IHdTileCore)MdScene();
+        var pce = (IHdTileCore)PceScene(false);
+        var sgx = (IHdTileCore)PceScene(true);
+        Check(md.HdPackSystem == "md" && pce.HdPackSystem == "pce" && sgx.HdPackSystem == "pce", $"system names: {md.HdPackSystem}, {pce.HdPackSystem}, {sgx.HdPackSystem}");
+        foreach (var (core, other) in new[] { (md, "pce"), (pce, "md"), (sgx, "snes") })
+        {
+            string dir = Path.Combine(tmp, "other-" + other + "-" + core.HdPackSystem);
+            Directory.CreateDirectory(dir);
+            using (var f = File.Create(Path.Combine(dir, "t.png"))) PngWriter.WriteRgba(f, new uint[64], 8, 8);
+            File.WriteAllText(Path.Combine(dir, "hires.txt"), $"<ver>108\n<scale>1\n<system>{other}\n<img>t.png\n<tile>0,{new string('0', 64)},00000000,0,0,1,Y\n");
+            var pack = HdPack.Load(dir);
+            bool refused = false;
+            try { new HdTileSession(core, pack).Dispose(); }
+            catch (InvalidDataException) { refused = true; pack.Dispose(); }
+            Check(refused && core.HdTiles == null, $"a {other} pack is refused on the {core.HdPackSystem} core");
+        }
+        Console.WriteLine($"Packs of other systems refused: {(_fail == before ? "ok" : "FAILED")}");
+    }
+
+    /// <summary>Mega Drive shadow / highlight: a low-priority tile is drawn shadowed and records no tile (the console's colour is
+    /// shown), the high-priority one is drawn at normal intensity and records its tile; the picture is the same with the capture on.</summary>
+    static void MdShadow()
+    {
+        int before = _fail;
+        var plain = Run(MdScene(shadow: true), 10, null);
+        var core = MdScene(shadow: true);
+        using var session = new HdTileSession((IHdTileCore)core, null);
+        var shown = Run(core, 10, session);
+        var c = session.Capture;
+        int Block(int x0, int y0)
+        {
+            int n = 0;
+            for (int y = y0; y < y0 + 8; y++) for (int x = x0; x < x0 + 8; x++) if (c.Tile[y * HdTileCapture.MaxW + x] >= 0) n++;
+            return n;
+        }
+        int low = Block(80, 80), high = Block(144, 80);
+        Check(plain.AsSpan().SequenceEqual(shown), "Mega Drive shadow / highlight: the picture is the same with the capture on");
+        Check(c.Valid && low == 0 && high >= 32, $"Mega Drive shadow / highlight: the shadowed tile records {low} pixels, the high-priority one {high}");
+        Console.WriteLine($"Mega Drive shadow / highlight: {(_fail == before ? "ok" : "FAILED")}");
+    }
+
+    /// <summary>On the SuperGrafx scene both VDCs' characters are captured where each is shown: VDC 1's at row 10, VDC 2's at row
+    /// 14 (the display starts on the 8th row shown), each an 8 x 8 block of which the opaque pixels name a tile.</summary>
+    static void SgxBothVdcs()
+    {
+        int before = _fail;
+        var core = PceScene(true);
+        using var session = new HdTileSession((IHdTileCore)core, null);
+        Run(core, 10, session);
+        var c = session.Capture;
+        int Block(int x0, int y0)
+        {
+            int n = 0;
+            for (int y = y0; y < y0 + 8; y++) for (int x = x0; x < x0 + 8; x++) if (c.Tile[y * HdTileCapture.MaxW + x] >= 0) n++;
+            return n;
+        }
+        int vdc1 = Block(80, 88), vdc2 = Block(80, 120);
+        Check(c.Valid && vdc1 >= 32 && vdc2 >= 32, $"SuperGrafx: VDC 1's character captured at {vdc1} of 64 pixels, VDC 2's at {vdc2}");
+        int t1 = c.Tile[88 * HdTileCapture.MaxW + 80], t2 = c.Tile[120 * HdTileCapture.MaxW + 80];
+        Check(t1 >= 0 && t2 >= 0 && c.Tiles[t1].Key == c.Tiles[t2].Key && c.Tiles[t1].Palette != c.Tiles[t2].Palette,
+            "SuperGrafx: the same character on both VDCs has one key and each its own palette");
+        Console.WriteLine($"SuperGrafx both VDCs: {(_fail == before ? "ok" : "FAILED")}");
     }
 
     static uint[] Run(IConsoleCore core, int frames, HdTileSession? session)
@@ -307,7 +530,7 @@ static class HdTileTest
         Check(plain.AsSpan().SequenceEqual(withCapture), $"{c.Name}: the picture is the same with the capture on");
         if (c.NotTiles)
         {
-            Check(!rec.Capture.Valid && !rec.Render(core.FrameBuffer, w, h, new uint[256 * 240], 256), $"{c.Name}: a bitmap frame is not captured");
+            Check(!rec.Capture.Valid && !rec.Render(core.FrameBuffer, w, h, new uint[HdTileCapture.MaxW * 240], HdTileCapture.MaxW), $"{c.Name}: a bitmap frame is not captured");
             Check(rec.StopRecording()!.Count == 0, $"{c.Name}: nothing recorded from a bitmap frame");
             rec.Dispose();
             return;
@@ -374,7 +597,7 @@ static class HdTileTest
                 for (int sy = 0; sy < S; sy++)
                     for (int sx = 0; sx < S; sx++)
                     {
-                        uint got = outOne[(y * S + sy) * 256 * S + x * S + sx];
+                        uint got = outOne[(y * S + sy) * Stride(w) * S + x * S + sx];
                         if (isTarget)
                         {
                             int ix = (ofs & 7) * S + ((ofs & 0x40) != 0 ? S - 1 - sx : sx), iy = (ofs >> 3 & 7) * S + ((ofs & 0x80) != 0 ? S - 1 - sy : sy);
@@ -499,7 +722,10 @@ static class HdTileTest
         return new Target(r.Key, r.Palette, Convert.ToHexString(c.Data, r.DataOfs, r.DataLen), best.Value.N);
     }
 
-    /// <summary>Runs the case with the pack in <paramref name="dir"/> and composes its last frame (rows of 256 x scale).</summary>
+    /// <summary>Output columns per scale step for a picture <paramref name="w"/> wide: 256, or the picture's width when wider (as the hosts compose).</summary>
+    static int Stride(int w) => Math.Max(256, w);
+
+    /// <summary>Runs the case with the pack in <paramref name="dir"/> and composes its last frame (rows of <see cref="Stride"/> x scale).</summary>
     static (HdPack Pack, uint[]? Out, HdTileCapture Cap) Compose(Case c, byte[] rom, string dir)
     {
         var pack = HdPack.Load(dir);
@@ -507,9 +733,9 @@ static class HdTileTest
         var core = c.Make(rom);
         using var session = new HdTileSession((IHdTileCore)core, pack);
         Run(core, c.Frames, session);
-        int s = session.Scale;
-        var output = new uint[256 * s * 240 * s];
-        bool ok = session.Render(core.FrameBuffer, core.FrameWidth, core.FrameHeight, output, 256 * s);
+        int s = session.Scale, stride = Stride(core.FrameWidth) * s;
+        var output = new uint[stride * 240 * s];
+        bool ok = session.Render(core.FrameBuffer, core.FrameWidth, core.FrameHeight, output, stride);
         return (pack, ok ? output : null, session.Capture);
     }
 
@@ -519,7 +745,7 @@ static class HdTileTest
         int diff = 0;
         for (int y = 0; y < h * s; y++)
             for (int x = 0; x < w * s; x++)
-                if (output[y * 256 * s + x] != frame[y / s * w + x / s]) diff++;
+                if (output[y * Stride(w) * s + x] != frame[y / s * w + x / s]) diff++;
         if (diff > 0) Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"  {diff} pixels differ ({cap?.TileCount} instances)"));
         return diff;
     }
