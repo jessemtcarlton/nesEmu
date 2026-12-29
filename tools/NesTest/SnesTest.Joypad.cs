@@ -33,6 +33,42 @@ static partial class SnesTest
         0x80, 0xFE,                         // BRA *
     ];
 
+    /// <summary>Each vblank: waits for the auto-joypad read to start and end, then stores $4219 (B, Y, Select, Start, the pad) in
+    /// work RAM $10.</summary>
+    internal static readonly byte[] PadEchoProgram =
+    [
+        0x78, 0xA9, 0x01, 0x8D, 0x00, 0x42, // SEI; LDA #1; STA $4200 (auto-joypad read on)
+        0xAD, 0x12, 0x42, 0x10, 0xFB,       // vblank: LDA $4212; BPL vblank
+        0xAD, 0x12, 0x42, 0x4A, 0x90, 0xFA, // the read starts: LDA $4212; LSR; BCC
+        0xAD, 0x12, 0x42, 0x4A, 0xB0, 0xFA, // and ends: LDA $4212; LSR; BCS
+        0xAD, 0x19, 0x42, 0x85, 0x10,       // LDA $4219; STA $10
+        0xAD, 0x12, 0x42, 0x30, 0xFB,       // the vblank's end: LDA $4212; BMI
+        0x80, 0xE3,                         // BRA vblank
+    ];
+
+    /// <summary>A button the host sets for a frame reaches the game in that frame (as in Mesen 2 and Mesen-S; the frame ends at
+    /// the vblank's start, before the auto-joypad read): the pad set before frame B is in $10 after frame B. While a movie of an
+    /// earlier build plays, the read takes the pad of the frame before, as those builds did.</summary>
+    static void InputLagChecks(Action<bool, string, string> check)
+    {
+        int PadAfter(bool olderMovie)
+        {
+            var s = new Snes();
+            s.Apu.DiscardOutput = true;
+            s.Load(TimingRom(PadEchoProgram));
+            if (olderMovie) s.PlayMovieOptions(null);
+            for (int f = 0; f < 30; f++) s.RunFrame();
+            s.SetButtons(0, 0x0001); // B
+            s.RunFrame();
+            int v = s.PeekBus(0x7E0010);
+            s.EndMovieOptions();
+            return v;
+        }
+        int now = PadAfter(false), older = PadAfter(true);
+        check((now & 0x80) != 0, "a button set for a frame reaches the game's auto-joypad read in that frame", $"$4219 {now:X2}");
+        check((older & 0x80) == 0, "while a movie of an earlier build plays, it reaches the game a frame later (as those builds did)", $"$4219 {older:X2}");
+    }
+
     /// <summary>A 32 KiB slow LoROM with <paramref name="program"/> at $8000 (the reset vector).</summary>
     internal static byte[] TimingRom(byte[] program)
     {
@@ -113,6 +149,7 @@ static partial class SnesTest
                 $"{(pal ? "PAL" : "NTSC")}: over {frames} frames every start is 2 mod 4 clocks into line 225, at {offsets.Count} places from {offsets.Min / 4.0:F1} to {offsets.Max / 4.0:F1} dots (fullsnes: H=32.5-95.5)",
                 grid ? "" : string.Join(' ', offsets.Where(o => o % 4 != 2 || o is < 130 or > 382)));
         }
+        InputLagChecks(Check);
         return failed;
     }
 

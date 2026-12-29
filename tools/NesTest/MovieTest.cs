@@ -35,6 +35,38 @@ static class MovieTest
     static void Check(bool ok, string what) { Console.WriteLine((ok ? "PASS  " : "FAIL  ") + what); if (!ok) _fail++; }
 
     // movietest [rom]
+    /// <summary>A Super NES movie keeps the core's options (IMovieOptionsCore: the pad latch, the Super FX timing) in its
+    /// "options" block, and one without the block plays with the pad latch of the builds before it.</summary>
+    static void SnesOptionChecks()
+    {
+        var s = new SnesCore.Snes();
+        s.Apu.DiscardOutput = true;
+        s.Load(SnesTest.TimingRom(SnesTest.PadEchoProgram));
+        var session = new MovieSession();
+        var m = session.StartRecording(s, true);
+        for (int i = 0; i < 40; i++) s.RunFrame();
+        session.Stop(s);
+        var back = Movie.FromBytes(m.ToBytes());
+        Check(back.Options is [1, 0xFF], $"a Super NES movie records its options (pad latch 1, no Super FX: {Convert.ToHexString(back.Options ?? [])})");
+        back.Options = null;
+        var old = Movie.FromBytes(back.ToBytes());
+        Check(old.Options == null, "a movie without the options block reads back without it (an earlier build's)");
+        int PressOnce()
+        {
+            s.SetButtons(0, 0);
+            for (int i = 0; i < 30; i++) s.RunFrame();
+            s.SetButtons(0, 0x0001); // B, for one frame
+            s.RunFrame();
+            return s.PeekBus(0x7E0010);
+        }
+        session.StartPlayback(s, old);
+        int during = PressOnce();
+        session.Stop(s);
+        int after = PressOnce();
+        Check((during & 0x80) == 0 && (after & 0x80) != 0,
+            $"it plays with the earlier latch (a button a frame later), and the core's own comes back after it ($4219 {during:X2}, then {after:X2})");
+    }
+
     public static int Run(string[] a)
     {
         string rom = a.Length > 1 ? a[1] : "testroms/other/nestest.nes";
@@ -150,6 +182,7 @@ static class MovieTest
         _fail += TasTest.Run(rom);
 
         _fail += CoreTest.BiosSuite("movies"); // the BIOS a power-on movie was recorded with (GBA)
+        SnesOptionChecks();
         Console.WriteLine(_fail == 0 ? "movietest: all passed" : $"movietest: {_fail} FAILED");
         return _fail == 0 ? 0 : 1;
     }
