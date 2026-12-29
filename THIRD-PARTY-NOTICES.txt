@@ -148,8 +148,10 @@ SOFTWARE.
 Cheat database - Creative Commons Attribution-ShareAlike 4.0
 Contains data from libretro-database
 (https://github.com/libretro/libretro-database), CC BY-SA 4.0
-(https://creativecommons.org/licenses/by-sa/4.0/). The NES cheat files are
-are by the libretro-database contributors. Changes made: the .cht files were
+(https://creativecommons.org/licenses/by-sa/4.0/). The cheat files of the
+NES, Game Boy, Game Boy Color, Game Boy Advance, Super NES, Virtual Boy, Mega
+Drive, 32X, Master System, Game Gear, SG-1000, PC Engine and SuperGrafx are by
+the libretro-database contributors. Changes made: each system's .cht files were
 joined into one gzip-compressed text file, each preceded by a line naming its
 original file, with line endings normalised; the "(Rumbles)" files were left
 out. The cheat text itself is unchanged. This data stays under CC BY-SA 4.0; it

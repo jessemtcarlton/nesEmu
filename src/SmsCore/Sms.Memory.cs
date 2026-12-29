@@ -175,5 +175,5 @@ public sealed partial class Sms
     }
 
     /// <summary>Reads a byte as the CPU would see it, without side effects (debugger, RAM search, achievements).</summary>
-    public byte Peek(ushort a) => Read(a);
+    public byte Peek(ushort a) => ReadPlain(a);
 }

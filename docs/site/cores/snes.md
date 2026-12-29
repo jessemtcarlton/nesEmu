@@ -453,6 +453,9 @@ Test ROMs are fetched by `scripts/fetch-snes-testroms.sh` into `testroms/snes`. 
 
 ## Improvements on the original hardware
 
+- **Cheat codes** ([Cheat codes](../tools/cheat-codes.md#super-nes)): Pro Action Replay RAM codes are written before each
+  frame; Game Genie, PAR ROM and raw ROM codes replace what the CPU and DMA read on the A bus (`Snes.Cheats.cs`, `Snes.cs`,
+  `Snes.Dma.cs`).
 - **Optional enhancements** ([manual](../manual/enhancements.md)), off by default: "Remove sprite limit" draws sprites past
   32 in range and 34 tiles while the range-over and time-over flags follow the chip (`SnesPpu.RenderObj`); "Overclock CPU"
   gives the 65816 held extra time after the last visible line's HDMA (`Snes.Enhance.cs`). A high-resolution Mode 7 is not

@@ -284,10 +284,10 @@ public sealed class RamSearchPanel : DebugPanel
         cheat.Click += (_, _) =>
         {
             int n;
-            if (!_host.NesActive) { Toast("Cheat codes are for NES games only"); return; }
-            lock (_host.EmuLock) n = _host.Nes.Watch.ExportCheats(_host.Nes, e);
+            if (!_host.IsLoaded) { Toast("Open a game first."); return; }
+            lock (_host.EmuLock) n = _host.Nes.Watch.ExportCheats(_host.Core, _host.Nes.Cheats, e);
             _host.CheatsChanged();
-            Toast(n == 0 ? "Only RAM / PRG-RAM addresses can become cheats" : $"Added {n} RAM cheat code(s) (Game > Cheats)");
+            Toast(n == 0 ? "Only RAM addresses can become cheats" : $"Added {n} RAM cheat code(s) (Game > Cheats)");
         };
         box.AddView(val); box.AddView(desc); box.AddView(hex); box.AddView(cheat);
         FocusRing.Attach(new AlertDialog.Builder(_ctx)!

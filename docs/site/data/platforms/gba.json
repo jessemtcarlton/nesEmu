@@ -25,6 +25,8 @@
     "original": "Optional: gba_bios.bin (16 KB), Auto / Built-in / Original / From library (a copy the library scan found by its hashes). Its intro is not shown. The BIOS identity travels with states, movies and netplay."
   },
   "tests": [
+    { "suite": "cheatsystest: every system's cheat decoders against the public format descriptions, cheat files and imports, ROM and RAM codes applied on the core with a synthetic cartridge, netplay / hardcore suspension, RAM search export, Lua addCheat (proven by ten mutations)", "command": "NesTest cheatsystest", "result": "cheatsystest: all 239 checks passed", "source": "tools/NesTest/CheatSystemsTest.cs, run on branch cheats-all, 2026-12-28" },
+    { "suite": "chtdbtest: the built-in cheat database bundles load and their codes read with the system's decoder", "command": "NesTest chtdbtest", "result": "chtdbtest: all passed", "source": "tools/NesTest/CheatDbTool.cs, run on branch cheats-all, 2026-12-28" },
     { "suite": "inspecttest: the viewer interfaces (memory spaces, reads leave state and picture unchanged, recorded image hashes, 120 frames viewed against a twin run, bad indexes refused, mute rules)", "command": "NesTest inspecttest", "result": "inspecttest: all checks passed (413 checks over every system with test ROMs and the ROM sets present)", "source": "tools/NesTest/InspectTest.Systems.cs, InspectTest.Others.cs, run on branch debug-viewers-2, 2026-12-27" },
     { "suite": "disasmtest: the shared disassemblers' instruction lengths against the data sheets' tables, chosen instructions, assembler round trips", "command": "NesTest disasmtest", "result": "disasmtest: all passed", "source": "tools/NesTest/DisasmTest.cs, run on branch debug-viewers-2, 2026-12-27" },
     { "suite": "SingleStepTests ARM7TDMI (about 2.25 million cases)", "command": "NesTest gbatest --part cpu", "result": "14288 differ, all in the multiply carry flag", "source": "docs/cleanroom/GBACORE.md" },
@@ -35,6 +37,7 @@
   ],
   "compat": ["gba"],
   "improvements": [
+    { "title": "Cheat codes", "detail": "Tools > Cheats on the Game Boy Advance: CodeBreaker (types 3 and 8), GameShark / Action Replay v1-v2 and Pro Action Replay v3 RAM writes and ROM patches, raw or encrypted with the default seeds (GBATEK's encryption decoded with its inverse); DEADFACE, encrypted CodeBreaker and two-line v3 codes are not taken; the libretro-database GBA cheat files built in (src/NesCore/Cheats/CheatCodes.Gba.cs, src/GbaCore/Gba.Cheats.cs; NesTest cheatsystest)." },
     { "title": "Layer switches (View > Layers)", "detail": "Hide layers, draw one in front, change priority rules; only the picture changes, the emulated state stays the same (NesTest layerview). BG0-BG3, OBJ and its four priority groups, windows, blending; a BG or OBJ in front; BGs ordered by number (src/GbaCore/GbaPpu.View.cs)." },
     { "title": "GSF music rips in the music player", "detail": "GSF and miniGSF rips (PSF container, _lib libraries in the file's folder) play on this core, multiboot programs too (src/MusicCore/GsfEngine.cs; manual: music-player.md)." },
     { "title": "No BIOS file needed, instant boot", "detail": "The built-in BIOS starts the game directly (Gba.Bios.cs Boot)." },

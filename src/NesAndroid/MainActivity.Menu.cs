@@ -288,9 +288,8 @@ public partial class MainActivity
         Row(PanelButton("Reset", () => _host.Reset(), () => _host.IsLoaded), pause, PanelButton("Screenshot", TakeScreenshot, () => _host.IsLoaded));
         var ramSearch = PanelButton("RAM search…", () => { if (!HardcoreBlocked("RAM search")) Leave(OpenRamSearch)(); }, () => _host.IsLoaded && !_host.Hardcore);
         var lua = PanelButton("Lua script…", () => { if (!HardcoreBlocked("Lua scripting")) Leave(ShowLuaDialog)(); }, () => !_host.Hardcore); // every system
-        if (Shows(MenuScope.NesTools))
-            Row(PanelButton("Cheats…", () => { if (!HardcoreBlocked("Cheats")) Leave(OpenCheats)(); }, () => _host.IsLoaded && !_host.Hardcore), ramSearch, lua);
-        else Row(ramSearch, lua);
+        // every system: the cheat screen reads the running game's codes (NesCore/Cheats/CheatCodes.cs)
+        Row(PanelButton("Cheats…", () => { if (!HardcoreBlocked("Cheats")) Leave(OpenCheats)(); }, () => _host.IsLoaded && !_host.Hardcore), ramSearch, lua);
         Caption(() => _host.Hardcore ? "Off in hardcore mode." : "");
         BuildPatchRows();
         if (_host.IsFds)

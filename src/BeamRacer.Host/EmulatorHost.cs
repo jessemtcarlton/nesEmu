@@ -350,7 +350,11 @@ public sealed partial class EmulatorHost : IDisposable
                         if (np != null) applied = netInput;
                         else if (tas != null) { if (!tas.NextInput(_core, luaIn, out applied)) continue; } // TAS editor: input log (+ recording)
                         else applied = Movies.Process(luaIn);
-                        if (!NesActive) Nes.Watch.ApplyTo(_core, np != null || hardcore); // RAM search freezes (the NES applies its own)
+                        if (!NesActive)
+                        {
+                            Nes.Watch.ApplyTo(_core, np != null || hardcore); // RAM search freezes (the NES applies its own)
+                            Nes.Cheats.ApplyTo(_core, np != null || hardcore); // cheat codes: RAM writes, ROM codes on the core (off in netplay / hardcore)
+                        }
                         ApplyCoreInput(applied);
                         frameDone = RunHostFrame(np != null, speed); // real frame + run-ahead (EmulatorHost.RunAhead.cs)
                         if (frameDone)

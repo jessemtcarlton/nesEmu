@@ -50,7 +50,7 @@ public sealed class RamSearchModel
     public const string ValueTip = "The value to compare with; prefix $ for hex.";
     public const string AddResultsTip = "Put the selected results in the address list (Enter or double-click).";
     public const string AddAddressTip = "Put the address typed beside it in the address list (Enter).";
-    public const string ToCheatTip = "Add the selected rows to the game's cheat list as RAM codes (NES games).";
+    public const string ToCheatTip = "Add the selected rows to the game's cheat list as RAM codes.";
     public const string RemoveTip = "Remove the selected rows from the address list (Delete).";
     public const string AddressBoxTip = "A hex address, e.g. 075A.";
     public static readonly string[] ResultColumnTips =
@@ -347,17 +347,17 @@ public sealed class RamSearchModel
         _host.WatchChanged();
     }
 
-    /// <summary>Adds rows to the NES game's cheat list as RAM codes; the status says how many.</summary>
+    /// <summary>Adds rows to the running game's cheat list as RAM codes (any system); the status says how many.</summary>
     public void ToCheats(IEnumerable<WatchEntry> rows)
     {
         ArgumentNullException.ThrowIfNull(rows);
         var sel = rows.ToList();
         if (sel.Count == 0) { Status = "Select address-list rows first."; return; }
-        if (!_host.NesActive) { Status = "Cheat codes are for NES games only."; return; }
+        if (!_host.IsLoaded) { Status = CheatEditing.NoGame; return; }
         int n = 0;
-        lock (_host.EmuLock) foreach (var e in sel) n += Nes.Watch.ExportCheats(Nes, e);
+        lock (_host.EmuLock) foreach (var e in sel) n += Nes.Watch.ExportCheats(_host.Core, Nes.Cheats, e);
         _host.CheatsChanged();
-        Status = n == 0 ? "Nothing exported (only RAM/PRG-RAM addresses can become cheats)." : $"Added {n} RAM cheat code(s) to Tools > Cheats.";
+        Status = n == 0 ? "Nothing exported (only RAM addresses can become cheats)." : $"Added {n} RAM cheat code(s) to Tools > Cheats.";
     }
 
     /// <summary>The Freeze column: holds the row's value (written back at the start of every frame).</summary>

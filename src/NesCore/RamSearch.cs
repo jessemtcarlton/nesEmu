@@ -428,6 +428,37 @@ public sealed class WatchList
         return n;
     }
 
+    /// <summary>The same on any core: one raw RAM code "ADDR=VV" per byte, for the CPU's address space (the NES as above).
+    /// Bytes outside the core's bus space, or on a core whose bus cannot be written, are skipped. Call under the emulation lock;
+    /// the cheat list must hold the core's system's codes (<see cref="CheatSet.System"/>).</summary>
+    public int ExportCheats(Systems.IConsoleCore core, CheatSet cheats, WatchEntry e)
+    {
+        ArgumentNullException.ThrowIfNull(core);
+        ArgumentNullException.ThrowIfNull(cheats);
+        ArgumentNullException.ThrowIfNull(e);
+        if (core is Nes nes) return ExportCheats(nes, e);
+        var bus = Systems.ConsoleCoreExtensions.FindMemory(core, Systems.MemoryKind.Bus);
+        if (bus is not { CanWrite: true }) return 0;
+        long v = e.Frozen ? e.FrozenValue : Read(core, e);
+        if (v == RamFormat.Invalid) return 0;
+        var b = e.Format.Encode(v);
+        int n = 0;
+        for (int k = 0; k < b.Length; k++)
+        {
+            long a = (long)e.Address + k;
+            if (a < 0 || a >= bus.Size) continue;
+            string desc = (e.Description.Length > 0 ? e.Description : "RAM search") + (b.Length > 1 ? $" [{k + 1}/{b.Length}]" : "");
+            if (!CheatCodes.TryParse(cheats.System, $"{a:X4}={b[k]:X2}", out var c, out _)) continue;
+            var old = cheats.Items.FirstOrDefault(x => x.Kind == CheatKind.Ram && x.Parts == null && x.Space == null && x.Size == 1 && x.Address == a);
+            if (old != null) cheats.Items.Remove(old);
+            c!.Description = desc;
+            cheats.Items.Add(c);
+            n++;
+        }
+        cheats.Changed();
+        return n;
+    }
+
     // ------------------------------------------------------------------ persistence (JSON, per ROM)
     public string ToJson()
     {

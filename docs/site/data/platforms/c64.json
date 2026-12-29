@@ -124,6 +124,7 @@
       "title": "SID tunes in the music player",
       "detail": "PSID and RSID tunes (.sid) play on this core's 6510 and SID in a small C64 of the player's own: subtunes, 6581 / 8580, PAL / NTSC, up to three SIDs (src/MusicCore/SidEngine.cs; manual: music-player.md)."
     },
+    { "title": "Cheat codes", "detail": "Tools > Cheats: raw RAM codes ADDR=VV (8, 16 or 32 bits) in the CPU's address space, rewritten each frame; RAM search's Add to cheat list and Lua emu.addCheat make them too. No cheat device codes and no built-in database for this system (src/NesCore/Cheats/CheatCodes.cs; NesTest cheatsystest)." },
     {
       "title": "Runs without Commodore's ROMs",
       "detail": "The built-in KERNAL and BASIC load and run cartridges, programs, tapes and disks."

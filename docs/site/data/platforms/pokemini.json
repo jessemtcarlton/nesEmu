@@ -12,6 +12,9 @@
       "status": "done"
     }
   ],
+  "improvements": [
+    { "title": "Cheat codes", "detail": "Tools > Cheats: raw RAM codes ADDR=VV (8, 16 or 32 bits) in the CPU's address space, rewritten each frame; RAM search's Add to cheat list and Lua emu.addCheat make them too. No cheat device codes and no built-in database for this system (src/NesCore/Cheats/CheatCodes.cs; NesTest cheatsystest)." }
+  ],
   "compat": [
     "pokemini"
   ],

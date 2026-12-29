@@ -252,4 +252,5 @@ the save state. `NesTest inspecttest`, `cpudebugtest` and `disasmtest` check it.
 Optional, off by default ([manual](../manual/enhancements.md)): "Remove sprite limit" draws the sprites past the 16 a line on
 each VDC while the overflow flag follows the chip (`Vdc.FetchSprites`, `Vdc.NoSpriteLimit`); "Overclock CPU" gives the
 HuC6280 extra time after the last display line (`Pce.Enhance.cs`).
+- **Cheat codes** ([Cheat codes](../tools/cheat-codes.md#which-systems)): raw RAM codes (physical addresses, RAM at `1F0000`) are written before each frame; raw ROM codes replace what the CPU reads from the HuCard (`Pce.Cheats.cs`, `Pce.cs`).
 - **Layer switches.** `Vdc.cs` (`ViewHideBg`, `ViewHideSprites`, `ViewOnTop`) and `Pce.View.cs`: BG and sprites per VDC, one in front, and the SuperGrafx's VDC 2 in front of VDC 1 (`ViewMixVpc` instead of the VPC's mix). Hidden sprites are still fetched and still collide, so the collision and overflow flags are the console's.

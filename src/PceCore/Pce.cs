@@ -191,8 +191,8 @@ public sealed partial class Pce : IHuC6280Bus
     {
         int page = address >> 13;
         var m = _readMap[page];
-        if (m != null) return m[_readOff[page] + (address & 0x1FFF)];
-        return ReadSlow(page, address & 0x1FFF);
+        byte v = m != null ? m[_readOff[page] + (address & 0x1FFF)] : ReadSlow(page, address & 0x1FFF);
+        return _cheatPatches is { } cp ? cp.Apply(address, v) : v;
     }
 
     /// <summary>A CPU write.</summary>

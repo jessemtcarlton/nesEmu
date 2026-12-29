@@ -142,7 +142,7 @@ public sealed partial class LuaHost
     {
         "drawString", "drawRectangle", "drawLine", "drawPixel", "clearScreen", "selectDrawSurface", "measureString", "log",
         "displayMessage", "getLogWindowLog", "stop", "isKeyPressed", "getMouseState", "getScriptDataFolder", "rewind",
-        "removeEventCallback", "addEventCallback",
+        "removeEventCallback", "addEventCallback", "addCheat", "clearCheats", "cheatType",
     };
 
     void RestrictToSystem(Table g)

@@ -62,7 +62,7 @@ movies, settings, BIOS, input, drawing). Use it as the model for your plugin's t
 From the contract in `docs/PLUGINS.md` and the app's menus:
 
 - [RAM search](ram-search.md) and freezes: yes, over the memory regions you mark searchable.
-- [Cheat codes](cheat-codes.md) window: no (NES only).
+- [Cheat codes](cheat-codes.md) window: raw RAM codes `ADDR=VV`, written each frame through your `Bus` memory region (none without one; no ROM codes, no database) *(unverified with a plugin)*.
 - [Netplay](netplay.md): yes when the platform declares netplay support.
 - [RetroAchievements](achievements.md): the plugin provides an achievements memory map; whether a set exists for a plugin
   console depends on RetroAchievements.org *(unverified end to end)*.

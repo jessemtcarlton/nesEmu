@@ -508,6 +508,7 @@ public sealed partial class EmulatorHost
             EphemeralName = ephemeralName;
             PatchStatus = patchStatus;
             LoadWatch(); // RAM search address list of this game
+            LoadCheats(); // and its cheat list, read with its system's codes (EmulatorHost.Cheats.cs)
             LoadCartBattery();
             lock (FrontLock) { Array.Clear(Front); HdValid = false; FrontIdxValid = false; }
             Paused = false;

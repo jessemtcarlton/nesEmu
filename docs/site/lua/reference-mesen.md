@@ -160,11 +160,13 @@ nothing when unused. The code/data logger runs from the script's start when its 
 | function | description |
 |---|---|
 | `emu.addCheat(cheatType, code)` (Mesen 2) | `emu.cheatType.nesGameGenie`, `nesProActionRocky`, `nesCustom` (`"AAAA:VV"` or `"AAAA:VV:CC"` with a compare value; RAM addresses freeze the value). |
-| `emu.addCheat(code)` (Mesen 0.9) | A Game Genie code, our raw formats, or 8 hex digits = Pro Action Rocky. |
+| `emu.addCheat(code)` (Mesen 0.9) | A Game Genie code, our raw formats, or 8 hex digits = Pro Action Rocky. On the other systems: any code the running system's [Cheats window](../tools/cheat-codes.md#which-systems) takes. |
+| `emu.addCheat(cheatType, code)` on the other systems | BeamRacer's own types: `gbGameGenie` (10), `gbGameShark` (11), `snesGameGenie` (12), `snesProActionReplay` (13), `gbaCodeBreaker` (14), `gbaGameShark` (15), `genesisGameGenie` (16), `genesisProActionReplay` (17), `smsGameGenie` (18), `smsProActionReplay` (19), `custom` (20: raw `ADDR=VV`, `ADDR:VV`, `ADDR?CC:VV`). The type names the system's devices; the code is read with that system's decoder, so either of its device types takes either device's codes. |
 | `emu.clearCheats()` | Removes the script's cheats (the user's own stay). |
 
 Script cheats appear in Tools > Cheats, are not saved, and are removed when the script stops. Raises
-`emu.addCheat: invalid cheat code '...'`, `invalid cheat type`; refused in hardcore mode and during netplay.
+`emu.addCheat: invalid cheat code '...'`, `invalid cheat type`, and on the other systems `emu.addCheat: <type> codes are not for
+the <system>` (for example a `snesGameGenie` code while a Game Boy game runs); refused in hardcore mode and during netplay.
 
 ## Miscellaneous
 
@@ -181,5 +183,5 @@ Script cheats appear in Tools > Cheats, are not saved, and are removed when the 
 
 ## Not supported
 
-`emu.stepType.stepBack`; the memory and cheat types of Mesen's other consoles. PPU memory callbacks only see $2007 accesses,
+`emu.stepType.stepBack`; the memory types of Mesen's other consoles, and its cheat type numbers for them (BeamRacer's own types above have other names and numbers). PPU memory callbacks only see $2007 accesses,
 and access counters only count CPU-side memory.

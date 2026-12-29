@@ -454,7 +454,7 @@ status line ("No HD pack active" or "Active: <name> (<n>x, last frame <ms> ms)")
 | Item | Shortcut | Notes |
 |---|---|---|
 | RetroAchievements | | submenu, below. Reads "RetroAchievements: <user>" when logged in |
-| Cheats… | | NES only; blocked in hardcore |
+| Cheats… | | all systems (the running system's codes, [Cheat codes](../tools/cheat-codes.md#which-systems)); blocked in hardcore |
 | RAM Search… | Ctrl+F | all systems; blocked in hardcore |
 | Lua Script Window… | Ctrl+L | all systems (the NES-only functions raise an error elsewhere); blocked in hardcore |
 | TAS Editor… | Ctrl+Shift+T | every system with a game (not the music player); blocked in hardcore and netplay |
@@ -589,7 +589,6 @@ NES only:
 - Emulation > Speed > **Reduce slowdown**
 - Emulation > **Console revision**
 - View > **Palette**, **Emulate OAM corruption (hardware-accurate sprite glitches)**, **HD pack** (View > **Layers** is for every system with layer switches)
-- Tools > **Cheats…**, **Lua Script Window…**
 - Input > **Port 1**, **Port 2**, **Expansion port (Famicom)**, **Four Score (4 players, NES)**, **Choose devices by the game**,
   **Microphone**, the Family BASIC keyboard mode, **Tape** and **Datach barcode…**
 - Emulation > **Vs. System DIP switches…** (greyed out unless a Vs. System game runs)

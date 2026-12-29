@@ -69,7 +69,7 @@ public sealed partial class GameBoy
     /// reach work RAM again through the echo), 0x80-0x9F on the VRAM bus (GBCTR table 9.1).</summary>
     byte DmaRead(ushort a)
     {
-        if (a < 0x8000) return Cart!.ReadRom(a);
+        if (a < 0x8000) return _cheatPatches is { } cp ? cp.Apply(a, Cart!.ReadRom(a)) : Cart!.ReadRom(a);
         if (a < 0xA000) return Ppu.Vram[VramBankOffset + (a - 0x8000)];
         if (a < 0xC000) return Cart!.ReadRam(a);
         return _wram[WramOffset(a < 0xE000 ? a : a - 0x2000)];

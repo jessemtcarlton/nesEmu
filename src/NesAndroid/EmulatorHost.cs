@@ -532,6 +532,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     {
         if (NesActive) { Nes.ApplyInput(Movies.Process(Lua.BeforeFrame(FillSampler()))); return; }
         Nes.Watch.ApplyTo(_core, Netplay != null || Hardcore); // RAM search freezes (the NES applies its own)
+        Nes.Cheats.ApplyTo(_core, Netplay != null || Hardcore); // cheat codes: RAM writes, ROM codes on the core (off in netplay / hardcore)
         ApplyCoreInput(Movies.Process(Lua.BeforeFrame(ForCore(FillSampler())))); // scripts run on every system
     }
 

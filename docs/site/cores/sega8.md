@@ -301,6 +301,9 @@ Test ROMs and data are fetched by `scripts/fetch-sms-testroms.sh`.
 
 ## Improvements on the original hardware
 
+- **Cheat codes** ([Cheat codes](../tools/cheat-codes.md#master-system-game-gear-and-sg-1000)): Action Replay RAM codes are
+  written before each frame; Game Genie and raw ROM codes replace what the Z80 reads from the cartridge (`Sms.Cheats.cs`,
+  `Sms.cs`; the memory viewer's reads stay the cartridge's).
 - **Direct boot**: no BIOS needed, no logo screen or header check (`Sms.Reset`).
 - **Region by file name and header, with overrides**: PAL / NTSC, Japanese / export and the FM unit are host settings, so a
   Japanese game can run with FM on a "Japanese Master System" and an export one without (`Sms.Load`, host
