@@ -108,8 +108,8 @@ public sealed partial class Vic6560
     {
         int vol = Regs[14] & 15;
         if (vol == 0) return 0;
-        int on = ((Regs[10] >> 7) | (Regs[11] >> 7) << 1 | (Regs[12] >> 7) << 2) & _flips;
-        int n = (on & 1) + ((on >> 1) & 1) + ((on >> 2) & 1) + ((Regs[13] & 0x80) != 0 ? _lfsr & 1 : 0);
+        int on = ((Regs[10] >> 7) | (Regs[11] >> 7) << 1 | (Regs[12] >> 7) << 2) & _flips & ~MuteMask; // debug mutes: Vic6560.Inspect.cs
+        int n = (on & 1) + ((on >> 1) & 1) + ((on >> 2) & 1) + ((Regs[13] & 0x80) != 0 && (MuteMask & 8) == 0 ? _lfsr & 1 : 0);
         return n * vol;
     }
 
@@ -127,5 +127,6 @@ public sealed partial class Vic6560
         _ring[w] = y;
         if (_ringCount == _ring.Length) _ringRead = (_ringRead + 1) & (_ring.Length - 1);
         else _ringCount++;
+        if (History is { On: true } h) RecordHistory(h, y);
     }
 }
