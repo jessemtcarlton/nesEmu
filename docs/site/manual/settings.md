@@ -7,14 +7,17 @@ see [Installing](installing.md#what-is-in-the-data-folder); Android: the app's p
 and screens that hold several settings together. For single menu items see [Desktop menus](menus-desktop.md) and
 [Android menu](menus-android.md).
 
-There is no separate "options" window: every setting is reachable from the menus.
+On Windows every setting is also in one window, **File > Settings…** (Ctrl+,): see [The Settings window](settings-window.md).
+Rewind settings, Video options, the auto states' settings, the plugins list and the plugin platforms' settings are only
+there now; their old menu entries open its page for one release.
 
 ## Desktop dialogs
 
 ### Display settings
 
-**View > Display settings…** (also **View > On-screen display > Input display
-look > Display settings…**). Changes show live; **Cancel** puts back what was there.
+The picture's options in one dialog, as before the Settings window: its rows are now the Settings window's
+[Video](settings-window.md#video) page, which **View > Picture settings…** opens, and the dialog opens from that page's
+**Display settings window…** button. Changes show live; **Cancel** puts back what was there.
 
 ![The Display settings dialog: aspect ratio, video signal, filter, integer scaling, rotation, CRT mounting, TV frame, glass, handheld frame and shell, overscan crop with presets, scanline darkness, CRT glow, CRT mask strength and type, TV tint, colour and sharpness, blend alternate fields, Game Boy colours and the input display's look](../img/manual/display-settings.png)
 
@@ -54,9 +57,9 @@ buttons do on consoles without them ([Shoulder buttons](controls.md#shoulder-but
 
 ### Rewind settings
 
-**Emulation > Rewind settings** (a submenu, not a dialog): **Speed** (1×, 2×, 4×, 8×), **History length** (30 s to
-10 min) with the memory it takes for the running game, and **Save states keep rewind history** with what it adds to each
-state. Android: ☰ > **Speed & audio**. See [Speed](speed.md#rewind).
+Settings > [Speed and rewind](settings-window.md#speed-and-rewind) (**Emulation > Rewind settings** opens it): **Rewind
+speed** (1×, 2×, 4×, 8×) and **Rewind history length** (30 s to 10 min); **Save states keep rewind history** is on the
+[Saves and states](settings-window.md#saves-and-states) page. Android: ☰ > **Speed & audio**. See [Speed](speed.md#rewind).
 
 ### NTSC adjust
 
@@ -76,8 +79,8 @@ switches (F2/F3 = coin 1/2, F4 = service)". Eight numbered check boxes, 1 to 8, 
 
 ### Video options and Render movie to video
 
-**File > Video options** (menu items) and **File > Render movie to video…** (a dialog with the same picture, size,
-quality and sound choices). See [Recording](recording.md).
+Settings > [Recording](settings-window.md#recording) (**File > Video options** opens it) and **File > Render movie to
+video…** (a dialog with the same picture, size, quality and sound choices). See [Recording](recording.md).
 
 ### RetroAchievements login
 
@@ -91,12 +94,14 @@ is sent once to retroachievements.org to get a login token; only the token is sa
 
 ### Plugin platform settings
 
-**Emulation > Platforms > <platform> settings…**: a window built from the settings the plugin declares (check boxes,
-lists, numbers). See the [SDK guide](../sdk.md).
+A page of the Settings window for each plugin platform ([Plugin platforms](settings-window.md#plugin-platforms);
+**Emulation > Platforms > <platform> settings** opens it), built from the settings the plugin declares (check boxes, lists, numbers).
+See the [SDK guide](../sdk.md).
 
 ### Plugins
 
-**Help > Plugins…**: switch plugins on or off (applies at the next start), open the plugins folder.
+Settings > [Plugins](settings-window.md#plugins) (**Help > Plugins** opens it): switch plugins on or off (applies at the
+next start), open the plugins folder.
 
 ### Library
 
@@ -106,7 +111,8 @@ library** choice ([Firmware](firmware.md#bios-files-in-the-library)).
 
 ### Auto states
 
-**File > Auto states** (desktop) and ☰ > **Save / load state** (Android): **Save a state when the game closes** (on),
+Settings > [Saves and states](settings-window.md#saves-and-states) (desktop; **File > Auto states** lists the states and
+opens it) and ☰ > **Save / load state** (Android): **Save a state when the game closes** (on),
 **Resume when a game opens** (Ask, Always, Never; default Ask) and **Autosave every** (Off, 1, 2, 5, 10 minutes; default 5).
 See [Auto states](saves-and-states.md#auto-states).
 

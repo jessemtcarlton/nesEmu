@@ -28,8 +28,8 @@ copy samples\SamplePlatform\bin\Release\net11.0\Glimmer.dll <BeamRacer folder>\p
 ```
 
 Start BeamRacer: it asks once whether to load the plugin (showing its name, version, author and SHA-256). Then open
-`roms/starcatch.glim`. Emulation > Platforms > Glimmer settings shows the window BeamRacer makes from the settings schema;
-Help > Plugins lists the plugin.
+`roms/starcatch.glim`. On Windows, File > Settings… has a Glimmer page that BeamRacer makes from the settings schema
+(Emulation > Platforms > Glimmer settings opens it), and its Plugins page lists the plugin.
 
 ## The cartridge language
 

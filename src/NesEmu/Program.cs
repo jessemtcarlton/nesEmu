@@ -1068,6 +1068,7 @@ static partial class Program
         if (PatchedGameTest(form, host, rom, Shot) is int patchFail and > 0) return patchFail;
         if (ControllersTest(form, host, Shot) is int ctlFail and > 0) return ctlFail;
         if (HelpSelfTest(form, Shot) is int helpFail and > 0) return helpFail; // Program.Help.cs
+        if (SettingsSelfTest(form, host, rom, outDir, Shot) is int settingsFail and > 0) return settingsFail; // Program.Settings.cs
         if (_uiOnly)
         {
             // --ui-only: the windows and dialogs, shot and audited, without the cores' passes

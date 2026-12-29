@@ -25,7 +25,7 @@ public sealed partial class MainForm
         file.DropDownOpening += (_, _) => { _closeGameItem.Enabled = Host.IsLoaded; };
     }
 
-    /// <summary>File &gt; Auto states: this game's auto states (newest first, with the time each was written), then the settings.</summary>
+    /// <summary>File &gt; Auto states: this game's auto states (newest first, with the time each was written), then where their settings went.</summary>
     void RebuildAutoMenu()
     {
         _autoMenu.DropDownItems.Clear();
@@ -42,31 +42,7 @@ public sealed partial class MainForm
             });
         }
         _autoMenu.DropDownItems.Add(new ToolStripSeparator());
-        var onClose = new ToolStripMenuItem("Save a state when the game &closes", null, (_, _) =>
-        {
-            Host.AutoStateOnClose = _settings.AutoStateOnClose = !_settings.AutoStateOnClose; _settings.Save();
-        })
-        { Checked = _settings.AutoStateOnClose, ToolTipText = "Closing, opening another game or quitting saves an \"Auto (on close)\" state."};
-        _autoMenu.DropDownItems.Add(onClose);
-        var resume = new ToolStripMenuItem("&Resume when a game opens");
-        foreach (var (key, name) in new[] { ("ask", "&Ask"), ("always", "A&lways"), ("never", "&Never") })
-        {
-            string k = key;
-            resume.DropDownItems.Add(new ToolStripMenuItem(name, null, (_, _) => { _settings.AutoResume = k; _settings.Save(); }) { Checked = _settings.AutoResume == k });
-        }
-        _autoMenu.DropDownItems.Add(resume);
-        var every = new ToolStripMenuItem("Autosave &every");
-        foreach (int m in AutoStates.IntervalChoices)
-        {
-            int minutes = m;
-            every.DropDownItems.Add(new ToolStripMenuItem(m == 0 ? "&Off" : m + (m == 1 ? " minute" : " minutes"), null, (_, _) =>
-            {
-                Host.AutoSave.IntervalMinutes = _settings.AutoSaveMinutes = minutes; _settings.Save();
-            })
-            { Checked = Host.AutoSave.IntervalMinutes == m });
-        }
-        every.ToolTipText = "While the game runs (not while paused), a state every so often, the last " + AutoStates.PeriodicCount + " kept per game.";
-        _autoMenu.DropDownItems.Add(every);
+        _autoMenu.DropDownItems.Add(MovedItem("Auto state settings", "saves")); // on close, resume, autosave every: Settings > Saves and states
     }
 
     void LoadAutoState(int index)

@@ -55,8 +55,9 @@ closes the menu; an item that opens a window (its name ends in "…") closes it 
 | Open screenshots folder | | |
 | Record video… / Stop video recording | Ctrl+F12 (the hotkey records to the videos folder without asking) | [Recording](recording.md) |
 | Render movie to video… | | play a movie into an MP4 as fast as possible |
-| Video options | | submenu, below |
+| Video options (moved to Settings > Recording) | | opens the Settings window at [Recording](settings-window.md#recording) |
 | Open videos folder | | |
+| Settings… | Ctrl+, | [the Settings window](settings-window.md): every setting on a page |
 | Exit | | |
 
 ### File > Patch
@@ -79,9 +80,7 @@ The items depend on whether a game is running:
 |---|---|
 | Load Auto (on close) - <time> | load the state written when the game was last closed (Shift+F7) |
 | Load Autosave 1 ... 3 - <time> | load a periodic autosave; newest first. "(no auto states for this game yet)" or "(no game loaded)" otherwise |
-| Save a state when the game closes | check item, on by default: Close game, opening another game and quitting write "Auto (on close)" |
-| Resume when a game opens | Ask (default), Always, Never: what happens when a game with an "on close" state is opened |
-| Autosave every | Off, 1 minute, 2 minutes, 5 minutes (default), 10 minutes: running time between periodic autosaves |
+| Auto state settings (moved to Settings > Saves and states) | opens the Settings window at [Saves and states](settings-window.md#saves-and-states): **Save a state when the game closes** (on by default: Close game, opening another game and quitting write "Auto (on close)"), **Resume when a game opens** (Ask (default), Always, Never) and **Autosave every** (Off, 1 minute, 2 minutes, 5 minutes (default), 10 minutes of running time) |
 
 ### File > Battery Save
 
@@ -110,12 +109,6 @@ The items depend on whether a game is running:
 
 Movies, recording and playback are not available during netplay ("Not available during netplay").
 
-### File > Video options
-
-Radio items, each saved at once: **Raw pixels**, **As displayed (filter and TV frame)**, the note "(As displayed uses the
-CPU filters: no CRT curvature; HD packs and script drawing are not recorded)", **Size 1x** to **Size 4x**, **Quality: Small
-file**, **Quality: Good**, **Quality: High**, **Quality: Best**, and **Record sound**.
-
 ## Emulation
 
 | Item | Shortcut | What it does |
@@ -128,8 +121,9 @@ file**, **Quality: Good**, **Quality: High**, **Quality: Best**, and **Record so
 | Speed | | submenu, below |
 | Run-ahead | | Off, 1 frame, 2 frames, 3 frames, 4 frames |
 | Rewind (hold Backspace) | | check item: rewind on or off. The caption names the bound key, or "(hotkey not bound)" |
-| Rewind settings | | submenu: **Speed** (1×, 2×, 4×, 8×), **History length** (30 s, 1 min, 2 min, 5 min, 10 min), a line with the memory the length takes for the running game, **Save states keep rewind history** (check item) and a line with what it adds to each state. See [Speed](speed.md#rewind) |
+| Rewind settings (moved to Settings > Speed and rewind) | | opens the Settings window at [Speed and rewind](settings-window.md#speed-and-rewind): Rewind speed and Rewind history length. See [Speed](speed.md#rewind) |
 | Sound | | Stereo, Mono (one speaker), **Volume** (100% to 0% in steps of 10%; the caption shows the level, or "muted") and **Mute**. The volume is the sound you hear only: video recordings, states and movies are not changed. Hotkeys: Volume up, Volume down, Mute / unmute |
+| <running system> settings… | | the Settings window at the running system's page (**NES settings…**, **Game Boy settings…** and so on; **System settings…** with no game, at the NES page) |
 | Console revision | | NES only; submenu, below |
 | Vs. System DIP switches… | | NES only; greyed out unless a Vs. System game runs |
 | Game Boy | | submenu, below |
@@ -325,9 +319,9 @@ Every other item restarts a running game.
 
 ### Emulation > Platforms
 
-Hidden when no plugin platform is loaded, and while another system's game runs. One **<platform> settings…** item per
-plugin platform (a settings window built from the plugin's settings; while a plugin platform's game runs, its own only),
-then the commands of the running plugin platform, with their shortcuts (plugin
+Hidden when no plugin platform is loaded, and while another system's game runs. One **<platform> settings (moved to
+Settings > <platform>)** item per plugin platform (it opens the platform's [page of the Settings
+window](settings-window.md#plugin-platforms); while a plugin platform's game runs, its own only), then the commands of the running plugin platform, with their shortcuts (plugin
 shortcuts always need Ctrl, Alt or Shift).
 
 ## Media (computers, Sega CD)
@@ -366,7 +360,8 @@ The FDS BIOS choice applies from the next disk game loaded.
 | Filter | | Nearest (sharp), Sharp bilinear (clean, even pixels), Smooth (bilinear), Scanlines, CRT (scanlines + bloom + phosphor mask); then CRT: curved screen (Direct3D) |
 | Rotation | | None, 90° clockwise (vertical arcade games), 180° (upside down), 270° clockwise (90° anticlockwise); then CRT mounting: on its side (scanlines down the screen) |
 | TV frame | | None, 70s wood console, 80s silver portable, 90s black TV, Arcade cabinet, Grey brick handheld, Pocket colour handheld, Wide handheld, Tiny handheld (the list stays open on a choice); Glass over the picture (off = pure pixels); Handheld games (Game Boy, Color, Advance) submenu |
-| Display settings… | | the Display settings dialog ([Settings](settings.md#display-settings)) |
+| Picture settings… | | the Settings window at [Video](settings-window.md#video) |
+| Display settings (moved to Settings > Video) | | the same, for one release |
 | Fullscreen | F11, Alt+Enter | Esc also leaves fullscreen |
 | Renderer | | submenu, below |
 | Palette | | NES only, below |
@@ -390,7 +385,7 @@ Lime, Clear purple, Clear smoke; **Backlit screen (pocket and wide handhelds)**.
 | Input display | , (comma) |
 | Rerecord count | Shift+, |
 | Movie mode (REC / PLAY RO / RW) | / (on by default) |
-| Input display look | submenu: Text (button names), Diagram (controller drawing) (Ctrl+,), Corner (Top left, Top right, Bottom left, Bottom right), Size (Small, Medium, Large), Opacity (100%, 75%, 50%, 25%), Players (Player 1 ... Player 5), Display settings… |
+| Input display look | submenu: Text (button names), Diagram (controller drawing) (Ctrl+Shift+,), Corner (Top left, Top right, Bottom left, Bottom right), Size (Small, Medium, Large), Opacity (100%, 75%, 50%, 25%), Players (Player 1 ... Player 5), Display settings (moved to Settings > On-screen display) |
 
 ### View > Layers
 
@@ -535,7 +530,7 @@ menu in full screen), so it never covers the items under it.
 |---|---|
 | BeamRacer Help… (F1) | the help window: this user manual, the tool tutorials and the Lua manual, with search; works offline (see [BeamRacer help](#beamracer-help) below) |
 | Licences… | BeamRacer's MIT licence and the third-party notices |
-| Plugins… | the Plugins window: loaded plugins (Name, Version, Author, Platforms, State), the built-in platforms, **Switch off** / **Switch on** (applies at the next start), **Open plugins folder** |
+| Plugins (moved to Settings > Plugins) | the Settings window at [Plugins](settings-window.md#plugins): loaded plugins (Name, Version, Author, Platforms, State), the built-in platforms, **Switch off** / **Switch on** (applies at the next start), **Open plugins folder** |
 | About BeamRacer… | the version, build and commit: **BeamRacer 1.0.587** is build 587, the 587th commit of the repository, and the commit (such as c30bed5) is the exact source it was built from (-modified when built with uncommitted changes); **Copy** puts "BeamRacer 1.0.587 (build 587, commit c30bed5)" on the clipboard for a bug report, **View commit** opens it on GitHub |
 
 ### BeamRacer help

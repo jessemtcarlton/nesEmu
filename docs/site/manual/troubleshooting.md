@@ -85,7 +85,7 @@ use BeamRacer's own BIOS, or point it at your file. See [Firmware](firmware.md).
 | "BeamRacer - FDS BIOS required" | Disk > FDS BIOS > Set disksys.rom…, or put `disksys.rom` next to `BeamRacer.exe` or the game |
 | "BeamRacer - Game Boy Advance BIOS required" | Emulation > Game Boy Advance > BIOS > Set gba_bios.bin… (Android: Game Boy Advance > Set gba_bios.bin…) |
 | "BeamRacer - 32X BIOS required" | Emulation > 32X > BIOS > Set the 32X BIOS files… (all three files) |
-| a plugin's "... needs ... (file): choose it in ... or put it next to the game." | the platform's settings (Emulation > Platforms > ... settings…) |
+| a plugin's "... needs ... (file): choose it in ... or put it next to the game." | the platform's settings (Windows: its page of File > Settings…) |
 | a state refused because of the BIOS | the state was made with another BIOS; install that BIOS file, or use a state made with yours |
 
 ## Games that cannot run

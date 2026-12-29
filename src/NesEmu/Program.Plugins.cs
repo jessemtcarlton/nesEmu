@@ -7,7 +7,7 @@ static partial class Program
 {
     /// <summary>
     /// The selftest's plugin pass: needs the sample plugin beside the exe (plugins\Glimmer\Glimmer.dll, from samples/SamplePlatform)
-    /// and <c>--approve-plugins</c>; skipped otherwise. Help &gt; Plugins and the platform's settings window (made from its schema),
+    /// and <c>--approve-plugins</c>; skipped otherwise. Settings &gt; Plugins and the platform's Settings page (made from its schema),
     /// then the sample cartridge through the main window: the plugin core runs it, its picture, stereo sound, its own frame, the
     /// input display drawn from its controller drawing, a save state and frame rewind, and a plugin command.
     /// </summary>
@@ -28,20 +28,15 @@ static partial class Program
         form.TestAnswer = _ => true;
         try
         {
-            using (var f = new PluginsForm(new Settings { NoSave = true }))
-            {
-                f.Show(form);
-                Pump(200);
-                shot(f, "plugins-help");
-                f.Close();
-            }
-            using (var f = new PlatformSettingsForm(glimmer, new NesCore.Systems.PluginSettings(), "Star Catch"))
-            {
-                f.Show(form);
-                Pump(200);
-                shot(f, "plugin-settings");
-                f.Close();
-            }
+            // Settings > Plugins and the platform's own page (made from its schema), then put back
+            var settingsWindow = form.ShowSettings("plugins");
+            Pump(200);
+            shot(settingsWindow, "plugins-help");
+            settingsWindow.ShowPage(NesCore.Help.SettingsTopics.PluginPrefix + glimmer.Id);
+            Pump(200);
+            Check(settingsWindow.CurrentPageId == NesCore.Help.SettingsTopics.PluginPrefix + glimmer.Id, "the platform has its own Settings page");
+            shot(settingsWindow, "plugin-settings");
+            settingsWindow.Close();
             if (!OpenAndRun(form, host, rom, 300)) { Check(false, "open " + rom); return 71; }
             Check(host.PluginActive && host.RunningSystem == glimmer.System, "the game runs on the plugin's core (" + ConsoleSystems.Name(host.RunningSystem) + ")");
             Check(SystemMenusScoped(form, host, out var scopeWhy), scopeWhy); // Program.CloseGame.cs: no other system's menus

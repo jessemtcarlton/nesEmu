@@ -62,8 +62,7 @@ static class ContextHelp
         VideoRenderForm => HelpTopics.RenderVideo,
         DisplayDialog => HelpTopics.Display,
         NtscAdjustForm => HelpTopics.NtscAdjust,
-        PlatformSettingsForm => HelpTopics.PlatformSettings,
-        PluginsForm => HelpTopics.Plugins,
+        SettingsForm s => SettingsTopics.For(s.CurrentPageId), // each page its own heading (NesCore/Help/SettingsTopics.cs)
         // the dialogs built in place, by their titles
         _ => f.Text switch
         {
@@ -85,8 +84,8 @@ static class ContextHelp
         HelpTopics.ControllersHotkeys, HelpTopics.ControllersKeyboard, HelpTopics.Library, HelpTopics.LibrarySystems, HelpTopics.Cheats,
         HelpTopics.CheatDatabase, HelpTopics.RamSearch, HelpTopics.Debugger, HelpTopics.CpuDebugger, HelpTopics.CodeDataLogger, HelpTopics.MemoryViewer,
         HelpTopics.Viewers, HelpTopics.PpuViewers, HelpTopics.LuaEditor, HelpTopics.LuaCanvas, HelpTopics.TasEditor, HelpTopics.Achievements,
-        HelpTopics.AchievementsLogin, HelpTopics.RenderVideo, HelpTopics.Display, HelpTopics.NtscAdjust, HelpTopics.PlatformSettings,
-        HelpTopics.Plugins, HelpTopics.NetplayHost, HelpTopics.NetplayJoin, HelpTopics.NetplayStatistics, HelpTopics.Tilt, HelpTopics.Vr,
-        HelpTopics.VsDipSwitches,
+        HelpTopics.AchievementsLogin, HelpTopics.RenderVideo, HelpTopics.Display, HelpTopics.NtscAdjust,
+        HelpTopics.NetplayHost, HelpTopics.NetplayJoin, HelpTopics.NetplayStatistics, HelpTopics.Tilt, HelpTopics.Vr,
+        HelpTopics.VsDipSwitches, .. SettingsTopics.All.Select(t => t.Target),
     ];
 }

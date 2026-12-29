@@ -41,6 +41,7 @@ Reference
 
 - [Desktop menus](menus-desktop.md): every menu and submenu item, with its shortcut, and which items hide per system
 - [Android menu ("Pit stop")](menus-android.md): every section and row of the slide-out menu
+- [The Settings window](settings-window.md): File > Settings… (Ctrl+,) on Windows: every setting on a page, live, with OK and Cancel
 - [Settings](settings.md): every settings dialog and screen
 - [Controls](controls.md): keyboard defaults, controllers, controller setup, PlayStation pads, touch controls, tilt, camera, light guns
 - [Hotkeys](hotkeys.md): the complete table of keys, desktop and Android

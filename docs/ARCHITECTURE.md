@@ -436,6 +436,14 @@ through `SettingsModel.IApp.Changed`. The Android app does not reference `BeamRa
 same keys, and the rows marked Android-only are its own preferences. `NesTest settingsmodel` checks the model against
 `docs/site/data/ux/inventory.json`.
 
+The Windows window is `src/NesEmu/SettingsForm.cs` (step 4): every page is built once when the window opens (one
+`TableLayoutPanel` per page, as wide as the window; the search hides rows in place), each row drawn from its kind and read
+again after every change, since one row can change another. `MainForm.Settings.cs` is its `IApp` (the menus' dialogs owned
+by the window, the app's windows for the button rows) and makes the menus' ticks follow what the window changed. The
+Windows app adds two kinds of page of its own: the Plugins list (`PluginsPanel`) and a page per plugin platform
+(`PlatformSettingsPanel`, from the platform's settings schema, id `plugin:<platform id>`). Each page's F1 topic is
+`NesCore.Help.SettingsTopics` (a heading of `manual/settings-window.md`), which the other two windows can use as well.
+
 ### Close game and auto states
 
 `EmulatorHost.Close.cs` (both apps) ends a game in a fixed order: the "on close" auto state (`NesCore.AutoStates`), the video

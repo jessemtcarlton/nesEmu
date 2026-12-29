@@ -1,6 +1,4 @@
-using System.Globalization;
 using NesCore;
-using NesCore.Video;
 
 namespace NesEmu;
 
@@ -9,7 +7,8 @@ namespace NesEmu;
 public sealed partial class MainForm
 {
     readonly ToolStripMenuItem _videoItem = new("Record &video…");
-    readonly ToolStripMenuItem _videoOptions = new("Video &options");
+    /// <summary>File &gt; Video options (moved to Settings &gt; Recording): the picture, size, quality and sound are on that page.</summary>
+    ToolStripMenuItem _videoOptions = null!;
     /// <summary>"REC 1:23" while recording (magenta: red is the slowdown mark's alone).</summary>
     readonly ToolStripStatusLabel _recLabel = new() { Text = "", ForeColor = Theme.Magenta, Visible = false };
 
@@ -18,7 +17,7 @@ public sealed partial class MainForm
         _videoItem.Click += (_, _) => { if (Host.RecordingVideo) StopVideo(); else RecordVideoAs(); };
         file.DropDownItems.Add(_videoItem);
         file.DropDownItems.Add(new ToolStripMenuItem("Render &movie to video…", null, (_, _) => RenderMovieToVideo()));
-        BuildVideoOptions();
+        _videoOptions = MovedItem("Video options", "recording");
         file.DropDownItems.Add(_videoOptions);
         file.DropDownItems.Add(new ToolStripMenuItem("Open videos folder", null, (_, _) =>
         {
@@ -27,34 +26,6 @@ public sealed partial class MainForm
         file.DropDownItems.Add(new ToolStripSeparator());
         file.DropDownOpening += (_, _) => RefreshVideoUi();
         Host.VideoEnded += msg => BeginInvokeSafe(() => { _statusLabel.Text = msg; RefreshVideoUi(); });
-    }
-
-    void BuildVideoOptions()
-    {
-        var o = _settings.Video;
-        _videoOptions.DropDownItems.Clear();
-        void Radio(string text, bool on, Action set) =>
-            _videoOptions.DropDownItems.Add(new ToolStripMenuItem(text, null, (_, _) => { set(); _settings.Save(); BuildVideoOptions(); }) { Checked = on });
-        for (int i = 0; i < VideoOptions.PictureNames.Length; i++)
-        {
-            var p = (VideoPicture)i;
-            Radio(VideoOptions.PictureNames[i], o.Picture == p, () => _settings.Video.Picture = p);
-        }
-        _videoOptions.DropDownItems.Add(new ToolStripMenuItem("(As displayed uses the CPU filters: no CRT curvature; HD packs and script drawing are not recorded)") { Enabled = false });
-        _videoOptions.DropDownItems.Add(new ToolStripSeparator());
-        for (int s = VideoOptions.MinScale; s <= VideoOptions.MaxScale; s++)
-        {
-            int sc = s;
-            Radio(string.Create(CultureInfo.InvariantCulture, $"Size {sc}x"), o.Scale == sc, () => _settings.Video.Scale = sc);
-        }
-        _videoOptions.DropDownItems.Add(new ToolStripSeparator());
-        for (int i = 0; i < VideoOptions.QualityNames.Length; i++)
-        {
-            var q = (VideoQuality)i;
-            Radio("Quality: " + VideoOptions.QualityNames[i], o.Quality == q, () => _settings.Video.Quality = q);
-        }
-        _videoOptions.DropDownItems.Add(new ToolStripSeparator());
-        Radio("Record &sound", o.Audio, () => _settings.Video.Audio = !_settings.Video.Audio);
     }
 
     string VideoDir() => _settings.EffectiveVideoDir;

@@ -23,6 +23,7 @@ public sealed partial class MainForm
         _sizedFor = source;
         RefreshPointerDevice(); // MainForm.Consoles.cs
         UpdateKeyboardUi(); // MainForm.Keyboard.cs
+        SettingsWindow?.RunningChanged(RunningOrNone); // the running system's page first (MainForm.Settings.cs)
         _display.Invalidate();
     }
 }

@@ -36,6 +36,7 @@ static class HelpTest
         int pictures = lib.Pages.Sum(p => AllBlocks(p.Blocks).OfType<HelpBlock.Picture>().Count());
         Contents(lib, verbose);
         TopicsUsed(root);
+        SettingsPages(lib);
         Search(lib, verbose);
         Reader();
         Mutations();
@@ -208,6 +209,18 @@ static class HelpTest
     }
 
     /// <summary>Search finds known terms on the pages that explain them, and nothing for words no page has.</summary>
+    /// <summary>The Settings window's pages (NesCore.Help.SettingsTopics): every page of the shared model has its own heading,
+    /// a plugin platform's page has one, and each opens.</summary>
+    static void SettingsPages(HelpLibrary lib)
+    {
+        foreach (var page in NesEmu.SettingsModel.Pages)
+            Check(SettingsTopics.Knows(page.Id), $"settings page {page.Id} has a context topic (NesCore/Help/SettingsTopics.cs)");
+        Check(SettingsTopics.Knows(SettingsTopics.PluginPrefix + "any.platform"), "a plugin platform's settings page has a context topic");
+        foreach (var (id, target) in SettingsTopics.All)
+            Check(lib.Topic(target).Kind == HelpTargetKind.Page && target.Contains('#', StringComparison.Ordinal), $"settings page {id}: {target} is a heading of the help");
+        Check(SettingsTopics.All.Select(t => t.Target).Distinct().Count() == SettingsTopics.All.Count, "each settings page has a heading of its own");
+    }
+
     static void Search(HelpLibrary lib, bool verbose)
     {
         (string Query, string Page)[] known =
