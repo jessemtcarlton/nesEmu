@@ -22,6 +22,17 @@
 **Stereo** plays the left and right channels as the console made them. **Mono** mixes left and right to the middle:
 "nothing is lost on a single speaker or one earphone". Video recordings keep the console's own channels whatever you choose.
 
+## Volume and mute
+
+- Desktop: **Emulation > Sound > Volume** (100% to 0% in steps of 10%; the menu shows the level) and **Mute**. The Sound
+  menu stays open on a choice, so levels can be tried while the game plays.
+- Android: ☰ > **Speed & audio** > **Volume** and **Mute**.
+- Hotkeys (unbound by default): **Volume up**, **Volume down** and **Mute / unmute**. The new level shows in the picture
+  for two seconds on the desktop and in a short message on Android.
+
+The volume and mute are kept in the settings. They change only the sound you hear: video recordings, save states and
+movies are the same at any volume. Mute keeps the volume, so unmuting brings back the same level.
+
 ## Speed and pitch
 
 **Pitch-corrected audio at non-1x speed** (Emulation > Speed; Android: Speed & audio), on by default: "fast-forward / slow

@@ -55,7 +55,7 @@ it asks first ("... restarts the game. Unsaved progress is lost (battery saves a
 
 Desktop File > Patch menu:
 
-- **Apply patch…** (no game loaded: **Open ROM with patch…**, which asks for the ROM, then the patch),
+- **Apply patch…** (no game loaded: **Open a game with a patch…**, which asks for the ROM, then the patch),
 - **Remove patch (<file>)**,
 - **Remembered patches of this ROM:** one entry per patched game, to switch between them ("(patch missing)" when the file is
   gone),

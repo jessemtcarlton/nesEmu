@@ -316,12 +316,12 @@ RT, the triggers):
 - Save and load use the current state slot. A trigger that sends both a button and an axis saves or loads once per press.
 - Desktop: **Input > Controllers, buttons & hotkeys > Hotkeys**, the two lists at the top ("LB / RB on consoles without
   them", "LT / RT on consoles without them"). Cross-platform app: the same Hotkeys tab, or **Emulation > Rewind settings**. Android: ☰ > Input >
-  **Controllers / remap…** > **Hotkeys**, "L1 / R1 on consoles without L / R buttons" and "L2 / R2 (triggers) on consoles
+  **Controllers, buttons & hotkeys…** > **Hotkeys**, "L1 / R1 on consoles without L / R buttons" and "L2 / R2 (triggers) on consoles
   without L / R buttons".
 
 ### Android controller setup
 
-☰ > Input > **Controllers / remap…**. Tabs:
+☰ > Input > **Controllers, buttons & hotkeys…**. Tabs:
 
 - **Players**: which controller and which keyboard / mouse drive each player ("Controller: any unassigned controller"),
   detection ("press any button on the controller or a key on the keyboard that should be player N"), **Swap with**,

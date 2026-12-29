@@ -124,7 +124,7 @@ Open it with ☰ > **Game** > **Library…**. **Help**, at the end of the **Libr
 
 - **+ Add folder…** adds a folder (through the Android folder picker, which grants access). You can add several.
   Long-press a folder's row to remove it ("Stop scanning this folder? Your files are not touched.").
-- **Open ROM…** opens a single file; **Close** goes back to the game.
+- **Open game…** opens a single file; **Close** goes back to the game.
 - **Search the shelf** filters by title. The system chips under it filter by system: **All systems N** and one chip per
   system that has games, each with its number of games (the chosen one stays chosen the next time). These chips are the
   library's only system filter; there is no Systems button in the bar. Folder chips (**All folders N** and one per folder)
@@ -168,7 +168,7 @@ Open it with ☰ > **Game** > **Library…**. **Help**, at the end of the **Libr
 - **Box art** turns cover pictures on or off (the same switch is in ☰ > **Sync & box art** > "Box art in the library
   (downloads covers)"). Off by default; only game names are sent.
 - An empty library shows: "Empty garage. Add a folder of your own game backups ("Add folder…") and they line up here,
-  or open a single file with "Open ROM…"."
+  or open a single file with "Open game…"."
 
 The scan cache works as on the desktop (kept in the app's own storage, never in your folder).
 

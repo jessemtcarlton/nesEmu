@@ -142,7 +142,7 @@ can paste input from BizHawk; on the other systems rows of the piano roll's own 
 and power, then one character per column, the label's first letter when pressed, `.` released). If the clipboard has none: "Clipboard has no input rows (...)" with an
 example row of the running system.
 
-Movie menu extras: **Play from start** (Ctrl+Shift+P), **Read-only** (Ctrl+Shift+R toggles), **Stop**. The native `.nesmov`
+Movie menu extras: **Play from start** (Ctrl+Shift+P), **Read-only playback** (Ctrl+Shift+R toggles), **Stop**. The native `.nesmov`
 works on every system: it keeps the system, the content's CRC, the BIOS, the enhancements, every byte of each frame's input
 (devices and keys too), markers, lag flags and branches. fm2 is the NES's only.
 
@@ -215,6 +215,6 @@ baked into recordings.
 ## Interaction with other features
 
 - Achievements are never evaluated while the TAS editor or movie playback drives the game.
-- Reduce slowdown is turned off while the editor is open.
+- Overclock CPU (reduce slowdown) on the NES is turned off while the editor is open.
 - Turning on RetroAchievements hardcore closes the editor and restarts the game.
 - Lua: `emu.lagged()`, `emu.lagcount()` and the `movie.*` functions; see the [Lua manual](../lua/index.md).

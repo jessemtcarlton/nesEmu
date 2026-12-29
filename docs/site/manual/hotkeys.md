@@ -17,8 +17,8 @@ binding next to their items.
 |---|---|---|
 | Fast-forward (hold) | Tab | speed from Emulation > Speed > Fast-forward speed |
 | Rewind (hold) | Backspace | when Emulation > Rewind is on; refused in hardcore |
-| Toggle fast-forward | ` (backtick), Shift+Tab | |
-| Toggle slow motion | \\ (backslash) | refused in hardcore |
+| Fast-forward on / off | ` (backtick), Shift+Tab | |
+| Slow motion on / off | \\ (backslash) | refused in hardcore |
 | Pause / resume | P | |
 | Frame advance | F6 | pauses first; hold to repeat; refused in hardcore |
 | Reset | Ctrl+R | |
@@ -31,7 +31,7 @@ binding next to their items.
 | Previous state slot | (none) | |
 | Select state slot 0 ... Select state slot 9 | 0 ... 9 | the number keys above the letters |
 | Screenshot | F12 | |
-| Screenshot (filtered) | Shift+F12 | as displayed |
+| Screenshot (as displayed) | Shift+F12 | as displayed |
 | Fullscreen | F11, Alt+Enter | |
 | FDS: switch disk side | F9 | Famicom Disk System |
 | Vs. System: coin 1 (hold) | F2 | Vs. System games |
@@ -40,7 +40,7 @@ binding next to their items.
 | Famicom microphone (hold) | M | player 2's microphone |
 | Cycle turbo rate | (none) | 30 / 20 / 15 / 10 presses per second |
 | Frame rewind (step back one frame) | Shift+F6 | hold to repeat; refused in hardcore |
-| Movie: toggle read-only | Ctrl+Shift+R | |
+| Movie: read-only playback on / off | Ctrl+Shift+R | |
 | Movie: play from start | Ctrl+Shift+P | |
 | TAS Editor | Ctrl+Shift+T | every system with a game (not the music player) |
 | OSD: frame counter | . (period) | |
@@ -56,6 +56,12 @@ binding next to their items.
 | Pokémon Mini: shake (hold) | V | the Pokémon Mini's shock sensor |
 | Layers: show / hide layer 1 ... Layers: show / hide layer 8 | (none) | the running system's first eight layers in [View > Layers](menus-desktop.md#view--layers)' order (layer 1 is the top item); the status line names the layer; refused in netplay, movies and hardcore mode, and for a layer the system does not have |
 | Layers: reset all | (none) | View > Layers > Reset all: every layer shown, in the console's order |
+| Volume up, Volume down | (none) | the master volume in steps of 10% (Emulation > Sound > Volume); the picture says the level for two seconds |
+| Mute / unmute | (none) | Emulation > Sound > Mute; the volume is kept |
+| Next filter, Previous filter | (none) | View > Filter's next or previous choice, round in a loop; the picture names it for two seconds |
+| Next video signal, Previous video signal | (none) | View > Video signal, the same way |
+| Next NES palette, Previous NES palette | (none) | View > Palette (NES only), the same way; a loaded .pal file is one of the stops |
+| Next TV frame, Previous TV frame | (none) | View > TV frame, the same way |
 
 Platform commands (Emulation > Platforms, desktop) have fixed shortcuts while their platform's game runs; they change the
 game, so they are refused during netplay, movies and hardcore mode:
@@ -78,13 +84,13 @@ These are not in the hotkey list and cannot be rebound.
 |---|---|
 | Esc | leave fullscreen |
 | F1 | Help > BeamRacer Help…; in another window, that window's help page (a hotkey bound to F1 wins in the main window) |
-| Ctrl+O | File > Open ROM… |
+| Ctrl+O | File > Open game… |
 | Ctrl+Shift+O | File > Library… |
 | Ctrl+F | Tools > RAM Search… |
 | Ctrl+L | Tools > Lua Script Window… (NES) |
 | Ctrl+D | Debug > Debugger… (the NES debugger, or the processor debugger on other systems) |
 | Alt + underlined letter | open a menu (File, Emulation, ...) |
-| 1 ... 9 in File > Recent ROMs | open that recent game |
+| 1 ... 9 in File > Recent games | open that recent game |
 
 Mouse: with a Zapper, Light Phaser or Arkanoid paddle plugged in, the mouse aims (left click fires; right click fires
 off-screen for the light guns). See [Controls](controls.md#light-guns-paddles-and-mats).
@@ -161,7 +167,7 @@ The main window's hotkeys (frame advance, rewind, pause, ...) work in the TAS ed
 
 ## Android
 
-Hotkeys work from every controller and keyboard. Rebind them in ☰ > Input > **Controllers / remap…** > **Hotkeys**. A
+Hotkeys work from every controller and keyboard. Rebind them in ☰ > Input > **Controllers, buttons & hotkeys…** > **Hotkeys**. A
 hotkey can be a combination (for example Select + R1): "the first button still reaches the game until the combo is
 complete".
 
@@ -169,7 +175,7 @@ complete".
 |---|---|
 | Open menu | Mode (the controller's Home / PS / Xbox button), or L3 + R3 (both sticks pressed in) |
 | Fast-forward (hold) | R1 |
-| Fast-forward (toggle) | (none) |
+| Fast-forward on / off | (none) |
 | Rewind (hold) | L1 |
 | Pause / resume | (none) |
 | Save state | (none) |
@@ -181,6 +187,11 @@ complete".
 | Insert coin (Vs.) | (none) |
 | Microphone (hold) | (none) |
 | Record video (start / stop) | (none) |
+| Volume up, Volume down, Mute / unmute | (none) |
+| Next filter, Previous filter, Next video signal, Previous video signal | (none) |
+| Next NES palette, Previous NES palette, Next TV frame, Previous TV frame | (none) |
+
+The volume and cycle hotkeys do what they do on the desktop and say the new choice in a short message.
 
 Also on Android:
 
