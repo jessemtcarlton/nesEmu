@@ -1,7 +1,7 @@
 {
   "set": "snes-superfx",
   "name": "Super NES / Super Famicom, Super FX games",
-  "date": "2026-12-27",
+  "date": "2026-12-28",
   "tool": "NesTest snessweep --chip SuperFx, 30 s per game, scripted input",
   "source": "NesTest snessweep --json",
   "games": [
@@ -9,55 +9,628 @@
       "title": "Dirt Racer (Europe) (En,Fr,De)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 64 lively 52/60 pictures 43 LoRom"
+      "reason": "256x224 colours 64 lively 52/60 pictures 41 LoRom",
+      "layers": {
+        "sampled": 385,
+        "layers": {
+          "BG1": {
+            "on": 100,
+            "shown": 86.9,
+            "drawn": 6162150,
+            "big": 271,
+            "hidden": 25
+          },
+          "BG2": {
+            "on": 51.7,
+            "shown": 64.2,
+            "drawn": 3218433,
+            "big": 199,
+            "hidden": 5
+          },
+          "BG3": {
+            "on": 39.2,
+            "shown": 49.4,
+            "drawn": 2398135,
+            "big": 148,
+            "hidden": 0
+          },
+          "OBJ (priority 0)": {
+            "on": 80.8,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "OBJ (priority 1)": {
+            "on": 80.8,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "OBJ (priority 2)": {
+            "on": 80.8,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "OBJ (priority 3)": {
+            "on": 80.8,
+            "shown": 76.8,
+            "drawn": 3020286,
+            "big": 311,
+            "hidden": 0
+          }
+        },
+        "pictured": 383,
+        "bare": 308,
+        "frontFrames": 311,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "colour math inside / outside the colour window",
+          "colour math on backdrop",
+          "colour math: subtract half, fixed colour",
+          "colour window clips main screen to black",
+          "mode 1 BG3 on top",
+          "window masks OBJ on the main screen",
+          "window masks a BG on the main screen",
+          "window masks the sub screen"
+        ]
+      }
     },
     {
       "title": "Dirt Trax FX (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 64 lively 53/60 pictures 44 LoRom"
+      "reason": "256x224 colours 64 lively 53/60 pictures 42 LoRom",
+      "layers": {
+        "sampled": 407,
+        "layers": {
+          "BG1": {
+            "on": 100,
+            "shown": 84.4,
+            "drawn": 18111313,
+            "big": 407,
+            "hidden": 0
+          }
+        },
+        "pictured": 407,
+        "bare": 407,
+        "modes": [
+          "colour math: add, fixed colour",
+          "mode 3",
+          "window masks a BG on the main screen"
+        ]
+      }
     },
     {
       "title": "Doom (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 64 lively 37/60 pictures 13 LoRom"
+      "reason": "256x224 colours 64 lively 38/60 pictures 13 LoRom",
+      "layers": {
+        "sampled": 287,
+        "layers": {
+          "BG1": {
+            "on": 100,
+            "shown": 70.8,
+            "drawn": 8986276,
+            "big": 287,
+            "hidden": 0
+          },
+          "BG2": {
+            "on": 64.8,
+            "shown": 33.1,
+            "drawn": 2839933,
+            "big": 171,
+            "hidden": 0
+          },
+          "OBJ (priority 0)": {
+            "on": 59.6,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "OBJ (priority 1)": {
+            "on": 59.6,
+            "shown": 94.8,
+            "drawn": 130089,
+            "big": 146,
+            "hidden": 0
+          },
+          "OBJ (priority 2)": {
+            "on": 59.6,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "OBJ (priority 3)": {
+            "on": 59.6,
+            "shown": 100,
+            "drawn": 393429,
+            "big": 171,
+            "hidden": 0
+          }
+        },
+        "pictured": 287,
+        "bare": 272,
+        "frontFrames": 171,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "colour math inside / outside the colour window",
+          "colour math: add half, sub screen",
+          "colour window clips main screen to black",
+          "mode 3",
+          "pseudo hi-res",
+          "sprite range / time over",
+          "sub screen layers",
+          "window masks OBJ on the main screen",
+          "window masks the sub screen"
+        ]
+      }
     },
     {
       "title": "Star Fox (USA) (Rev 2)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 61 lively 38/60 pictures 39 LoRom"
+      "reason": "256x224 colours 62 lively 38/60 pictures 38 LoRom",
+      "layers": {
+        "sampled": 299,
+        "layers": {
+          "BG1": {
+            "on": 100,
+            "shown": 79,
+            "drawn": 2310224,
+            "big": 299,
+            "hidden": 46
+          },
+          "BG2": {
+            "on": 96.3,
+            "shown": 79.6,
+            "drawn": 8863109,
+            "big": 288,
+            "hidden": 5
+          },
+          "BG3": {
+            "on": 40.8,
+            "shown": 24.6,
+            "drawn": 2447517,
+            "big": 122,
+            "hidden": 57
+          },
+          "OBJ (priority 0)": {
+            "on": 60.5,
+            "shown": 98.4,
+            "drawn": 1344,
+            "big": 0,
+            "hidden": 0
+          },
+          "OBJ (priority 1)": {
+            "on": 60.5,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "OBJ (priority 2)": {
+            "on": 60.5,
+            "shown": 76.2,
+            "drawn": 22550,
+            "big": 0,
+            "hidden": 0
+          },
+          "OBJ (priority 3)": {
+            "on": 60.5,
+            "shown": 98.9,
+            "drawn": 204493,
+            "big": 70,
+            "hidden": 0
+          }
+        },
+        "pictured": 299,
+        "bare": 174,
+        "frontFrames": 95,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "colour math inside / outside the colour window",
+          "colour math on OBJ",
+          "colour math on backdrop",
+          "colour math: add half, sub screen",
+          "colour math: add, fixed colour",
+          "colour math: subtract half, sub screen",
+          "colour math: subtract, fixed colour",
+          "colour math: subtract, sub screen",
+          "mode 1 BG3 on top",
+          "mode 2 offset-per-tile",
+          "mode 3",
+          "sub screen layers",
+          "window masks OBJ on the main screen"
+        ]
+      }
     },
     {
       "title": "Star Fox 2 (USA, Europe) (Classic Mini, Switch Online)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 61 lively 43/60 pictures 42 LoRom"
+      "reason": "256x224 colours 59 lively 44/60 pictures 45 LoRom",
+      "layers": {
+        "sampled": 330,
+        "layers": {
+          "BG1": {
+            "on": 100,
+            "shown": 71.5,
+            "drawn": 9347173,
+            "big": 223,
+            "hidden": 0
+          },
+          "BG2": {
+            "on": 100,
+            "shown": 81.5,
+            "drawn": 6827676,
+            "big": 330,
+            "hidden": 1
+          },
+          "BG3": {
+            "on": 41.2,
+            "shown": 93.1,
+            "drawn": 2215712,
+            "big": 136,
+            "hidden": 0
+          },
+          "OBJ (priority 0)": {
+            "on": 100,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "OBJ (priority 1)": {
+            "on": 100,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "OBJ (priority 2)": {
+            "on": 100,
+            "shown": 89.2,
+            "drawn": 611859,
+            "big": 212,
+            "hidden": 0
+          },
+          "OBJ (priority 3)": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 184185,
+            "big": 91,
+            "hidden": 0
+          }
+        },
+        "pictured": 330,
+        "bare": 140,
+        "frontFrames": 216,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "colour math on OBJ",
+          "colour math: add, sub screen",
+          "mode 1 BG3 on top",
+          "mode 2 offset-per-tile",
+          "sub screen layers",
+          "window masks OBJ on the main screen"
+        ]
+      }
     },
     {
       "title": "Stunt Race FX (USA) (Rev 1)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 64 lively 48/60 pictures 42 LoRom"
+      "reason": "256x224 colours 64 lively 48/60 pictures 42 LoRom",
+      "layers": {
+        "sampled": 362,
+        "layers": {
+          "BG1": {
+            "on": 88.7,
+            "shown": 46.3,
+            "drawn": 11804906,
+            "big": 314,
+            "hidden": 0
+          },
+          "BG2": {
+            "on": 91.7,
+            "shown": 75.1,
+            "drawn": 11713187,
+            "big": 332,
+            "hidden": 19
+          },
+          "BG3": {
+            "on": 30.4,
+            "shown": 55,
+            "drawn": 6110720,
+            "big": 110,
+            "hidden": 0
+          },
+          "OBJ (priority 0)": {
+            "on": 95.9,
+            "shown": 7.7,
+            "drawn": 64428,
+            "big": 52,
+            "hidden": 48
+          },
+          "OBJ (priority 1)": {
+            "on": 95.9,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "OBJ (priority 2)": {
+            "on": 95.9,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "OBJ (priority 3)": {
+            "on": 95.9,
+            "shown": 100,
+            "drawn": 1519582,
+            "big": 260,
+            "hidden": 0
+          }
+        },
+        "pictured": 332,
+        "bare": 37,
+        "frontFrames": 291,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "colour math inside / outside the colour window",
+          "colour math on backdrop",
+          "colour math: add, sub screen",
+          "colour math: subtract, fixed colour",
+          "mode 1 BG3 on top",
+          "mode 3",
+          "sub screen layers",
+          "window masks OBJ on the main screen",
+          "window masks a BG on the main screen",
+          "window masks the sub screen"
+        ]
+      }
     },
     {
       "title": "Super Mario World 2 - Yoshi's Island (USA) (Rev 1)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 64 lively 47/60 pictures 53 LoRom"
+      "reason": "256x224 colours 64 lively 47/60 pictures 51 LoRom",
+      "layers": {
+        "sampled": 402,
+        "layers": {
+          "BG1": {
+            "on": 88.3,
+            "shown": 65,
+            "drawn": 12298878,
+            "big": 355,
+            "hidden": 0
+          },
+          "BG2": {
+            "on": 86.6,
+            "shown": 64,
+            "drawn": 6344566,
+            "big": 320,
+            "hidden": 16
+          },
+          "BG3": {
+            "on": 77.9,
+            "shown": 34.4,
+            "drawn": 7886796,
+            "big": 313,
+            "hidden": 0
+          },
+          "BG4": {
+            "on": 4,
+            "shown": 100,
+            "drawn": 8192,
+            "big": 16,
+            "hidden": 0
+          },
+          "OBJ (priority 0)": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14147,
+            "big": 0,
+            "hidden": 0
+          },
+          "OBJ (priority 1)": {
+            "on": 100,
+            "shown": 0,
+            "drawn": 13966,
+            "big": 17,
+            "hidden": 17
+          },
+          "OBJ (priority 2)": {
+            "on": 100,
+            "shown": 91.9,
+            "drawn": 1734550,
+            "big": 322,
+            "hidden": 0
+          },
+          "OBJ (priority 3)": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 17039,
+            "big": 22,
+            "hidden": 0
+          }
+        },
+        "pictured": 355,
+        "bare": 372,
+        "frontFrames": 28,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "colour math inside / outside the colour window",
+          "colour math on OBJ",
+          "colour math on backdrop",
+          "colour math: add, fixed colour",
+          "colour math: add, sub screen",
+          "colour math: subtract, fixed colour",
+          "mode 0",
+          "mode 1 BG3 on top",
+          "mode 7",
+          "sub screen layers",
+          "window masks OBJ on the main screen",
+          "window masks a BG on the main screen",
+          "window masks the sub screen"
+        ]
+      }
     },
     {
       "title": "Vortex (USA) (En,Es)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 43 lively 42/60 pictures 36 LoRom"
+      "reason": "256x224 colours 45 lively 41/60 pictures 34 LoRom",
+      "layers": {
+        "sampled": 312,
+        "layers": {
+          "BG1": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2474758,
+            "big": 312,
+            "hidden": 0
+          },
+          "BG2": {
+            "on": 100,
+            "shown": 88.8,
+            "drawn": 6412637,
+            "big": 312,
+            "hidden": 0
+          },
+          "OBJ (priority 0)": {
+            "on": 100,
+            "shown": 0,
+            "drawn": 896,
+            "big": 0,
+            "hidden": 0
+          },
+          "OBJ (priority 1)": {
+            "on": 100,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "OBJ (priority 2)": {
+            "on": 100,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "OBJ (priority 3)": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 52992,
+            "big": 63,
+            "hidden": 0
+          }
+        },
+        "pictured": 312,
+        "bare": 195,
+        "frontFrames": 63,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "colour math on OBJ",
+          "colour math: add half, sub screen",
+          "mode 2 offset-per-tile",
+          "sprite range / time over",
+          "sub screen layers"
+        ]
+      }
     },
     {
       "title": "Winter Gold (Europe)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 34 lively 47/60 pictures 48 LoRom"
+      "reason": "256x224 colours 34 lively 48/60 pictures 49 LoRom",
+      "layers": {
+        "sampled": 357,
+        "layers": {
+          "BG1": {
+            "on": 100,
+            "shown": 87.8,
+            "drawn": 10626635,
+            "big": 357,
+            "hidden": 0
+          },
+          "BG2": {
+            "on": 95.2,
+            "shown": 88.7,
+            "drawn": 3054815,
+            "big": 93,
+            "hidden": 0
+          },
+          "BG3": {
+            "on": 94.7,
+            "shown": 89.8,
+            "drawn": 7987535,
+            "big": 309,
+            "hidden": 0
+          },
+          "OBJ (priority 0)": {
+            "on": 100,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "OBJ (priority 1)": {
+            "on": 100,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "OBJ (priority 2)": {
+            "on": 100,
+            "shown": 99.9,
+            "drawn": 993994,
+            "big": 247,
+            "hidden": 0
+          },
+          "OBJ (priority 3)": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 231918,
+            "big": 81,
+            "hidden": 0
+          }
+        },
+        "pictured": 357,
+        "bare": 17,
+        "frontFrames": 357,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "colour math inside / outside the colour window",
+          "colour math on OBJ",
+          "colour math on backdrop",
+          "colour math: add half, sub screen",
+          "colour math: add, fixed colour",
+          "colour math: add, sub screen",
+          "mode 1 BG3 on top",
+          "mode 3",
+          "sub screen layers"
+        ]
+      }
     }
   ]
 }

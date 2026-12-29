@@ -737,6 +737,36 @@ sources in `docs/cleanroom/FMTOWNS.md`).
 
 ---
 
+## Super FX: the opcode table's clocks are 10.7 MHz figures with the prefix, and the RAM timings it asks about
+
+- **Document**: fullsnes (nocash, problemkaputt.de/fullsnes.htm), the GSU opcode tables ("Clks") and "Uncached
+  ROM/RAM-Read-Timings"; "Code-Cache" ("maybe 6 times refers to 21MHz mode, and 3 times to 10MHz mode?").
+- **Says**: the tables give one clock figure per opcode without saying for which clock or whether the ALT / WITH prefix is
+  in it (ADC Rn 3D 5n "2", LM "11"); "RAM Write: 10 cycles per word at 21MHz, or unknown at 10MHz?", "ROM/RAM
+  Opcode-byte-read: 3 cycles at both 21MHz and 10MHz?", "Possibly ROM/RAM-byte read/write are all having the same timing".
+- **Shown**: not by a game or a console; by the SNES Development Manual book II (archive.org SNESDevManual), which the
+  tables come from. Its instruction pages are for the 10.7 MHz chip and give cache / ROM / RAM figures: ADC Rn 2 from the
+  cache and 6 from ROM, two bytes at 3 each, so the figure counts the prefix byte. Chapter 7's examples are for 21.4 MHz:
+  7.2.1 example 3 (STW right after STW: the second takes 10 clocks, waiting for the RAM write buffer) and example 4 (7 when
+  three clocks come between); 7.3 example 5 (LM 14, INC 1, SM 4 = 19 clocks at 21.4 MHz), so a load at 21.4 MHz is not
+  the 10.7 MHz figure. Three emulators measured as black boxes (Mesen-S, bsnes, Mesen 2) agree with the prefix rule
+  (ADC 2.2 clocks) and the store figures (STW;STW 18), but take about 1 clock for a load (LDW, LM) at both speeds, which
+  neither document gives.
+- **Evidence**: book II's instruction pages in chapter 9 (ADC, LDW, LM, STW, SM) and chapter 7's examples 1-6; `NesTest gsutest` checks each figure;
+  `NesTest gsutest --probe-rom <file>` writes a probe cartridge for any emulator or a console (results in WRAM 1C00h,
+  `gsutest --probe-read <dump>`).
+- **Proposed correction**: "The Clks column is the cache figure at 10.7 MHz (Development Manual), and includes the
+  ALT1/ALT2/ALT3/WITH prefix byte. At 21.4 MHz: RAM word write 10 clocks (the RAM write buffer lets the GSU go on; a second
+  store waits), LM 14 clocks (Development Manual 7.3 example 5)."
+- **In BeamRacer**: `src/SnesCore/SnesSuperFx.cs` (`LoadClocks`, `WriteClocks`, `UncachedExtra`, `RamWait`) and
+  `SnesSuperFx.Ops.cs`; clean-room note in `docs/cleanroom/SNESCHIPS.md` ("Instruction timing") and the comparison in
+  `docs/cleanroom/SNESCORE.md`.
+- **Confidence**: likely for the prefix and the 10.7 MHz column (two documents agree, and so do the black boxes); open for
+  the load figures at 21.4 MHz (one manual example; the black boxes disagree; no console measured).
+- **Status**: drafted (2026-12-28).
+
+---
+
 ## SA-1: either write enable opens the BW-RAM protected area to both CPUs
 
 - **Document**: SNES Development Manual, book II, section 1, 4.1.22 SBWE and 4.1.23 CBWE (https://archive.org/details/SNESDevManual);
