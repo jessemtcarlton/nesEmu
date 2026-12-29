@@ -338,9 +338,10 @@ static class InputMapTest
         Check(all.Count == 0, "defaults have no conflicts: " + string.Join("; ", all));
         m.Player[1].Keyboard = 2; // profile 2 (W/A/S/D) next to profile 1 (turbo S/A)
         all = InputConflicts.All(m);
-        // S / A: keyboard 1's turbo keys (and the Super NES's X / Y on them), Q / W: its Super NES L / R
-        Check(all.Count == 6 && all.All(c => c.StartsWith("S:") || c.StartsWith("A:") || c.StartsWith("Q:") || c.StartsWith("W:")),
-            "keyboard 2 in use: S, A, Q and W collide with keyboard 1's turbo and Super NES keys: " + string.Join("; ", all));
+        // S / A: keyboard 1's turbo keys (and the Super NES's X / Y on them), Q / W: its Super NES L / R,
+        // E / Q: its Jissen Mahjong E and Kan (used only while that controller is plugged in)
+        Check(all.Count == 8 && all.All(c => c.StartsWith("S:") || c.StartsWith("A:") || c.StartsWith("Q:") || c.StartsWith("W:") || c.StartsWith("E: Keyboard 1: Mahjong")),
+            "keyboard 2 in use: S, A, Q, W and E collide with keyboard 1's turbo, Super NES and Jissen Mahjong keys: " + string.Join("; ", all));
         m = InputMap.Defaults();
         var t = new BindTarget(BindTarget.Keyboard1, (int)NesButton.B, 0);
         var uses = InputConflicts.UsesOf(m, t, Bind.Key('X'));

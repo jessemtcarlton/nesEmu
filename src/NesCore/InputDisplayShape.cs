@@ -169,12 +169,12 @@ public sealed class InputDisplayShape
     /// <summary>The Jissen Mahjong controller (a generic drawing of its layout, NESdev wiki "Jissen Mahjong controller"): the 14
     /// tile buttons A-N in a row along the top, Select and Start as small keys under the left end and the five calls (Kan, Pon,
     /// Chii, Riichi, Ron: "KA", "PO", "CH", "RI", "RO") along the bottom row.</summary>
-    public static readonly InputDisplayShape JissenMahjong = new("Jissen Mahjong", 120, 31,
-        [new(PadPartKind.Case, 0, 0, 120, 31)],
-        [.. Enumerable.Range(0, 14).Select(i => new PadSlot(((char)('A' + i)).ToString(), PadSlotKind.Tab, 4 + i * 8, 4, 7, 9, ((char)('A' + i)).ToString())),
+    public static readonly InputDisplayShape JissenMahjong = new("Jissen Mahjong", 136, 31,
+        [new(PadPartKind.Case, 0, 0, 136, 31)],
+        [.. Enumerable.Range(0, 14).Select(i => new PadSlot(((char)('A' + i)).ToString(), PadSlotKind.Tab, 4 + i * 9, 4, 8, 9, ((char)('A' + i)).ToString())),
          new("Select", PadSlotKind.Pill, 8, 21, 8, 4), new("Start", PadSlotKind.Pill, 20, 21, 8, 4),
-         new("Kan", PadSlotKind.Tab, 36, 18, 12, 9, "KA"), new("Pon", PadSlotKind.Tab, 50, 18, 12, 9, "PO"), new("Chii", PadSlotKind.Tab, 64, 18, 12, 9, "CH"),
-         new("Riichi", PadSlotKind.Tab, 78, 18, 12, 9, "RI"), new("Ron", PadSlotKind.Tab, 92, 18, 12, 9, "RO")]);
+         new("Kan", PadSlotKind.Tab, 36, 18, 14, 9, "KA"), new("Pon", PadSlotKind.Tab, 52, 18, 14, 9, "PO"), new("Chii", PadSlotKind.Tab, 68, 18, 14, 9, "CH"),
+         new("Riichi", PadSlotKind.Tab, 84, 18, 14, 9, "RI"), new("Ron", PadSlotKind.Tab, 100, 18, 14, 9, "RO")]);
 
     /// <summary>A drawing described elsewhere (a plugin platform's <c>ControllerDrawing</c>).</summary>
     public static InputDisplayShape Custom(string name, float width, float height, PadPart[] parts, PadSlot[] slots, float labelX = float.NaN, float labelY = float.NaN) =>
