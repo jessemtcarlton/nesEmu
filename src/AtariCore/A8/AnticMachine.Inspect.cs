@@ -7,8 +7,10 @@ namespace AtariCore;
 
 /// <summary>
 /// The 5200 and the 8-bit computers as the debug viewers see them (<see cref="NesCore.Inspect"/>). The playfield layer is ANTIC's
-/// display list run once more on copies of ANTIC and GTIA (Antic.Inspect.cs, Gtia.Inspect.cs) with no players or missiles, from
-/// the registers as they are now: a display list interrupt's mid-screen changes (colours, CHBASE) are not repeated. The character
+/// display list run once more on copies of ANTIC and GTIA (Antic.Inspect.cs, Gtia.Inspect.cs) with no players or missiles. From the
+/// first time it is asked for, the machine notes at each line's start the colour registers, PRIOR, CHBASE, CHACTL and HSCROL
+/// (<see cref="_lineRegs"/>, one check of a field a line before that), and the copies take them line by line, so a display list
+/// interrupt's changes are repeated; a change in the middle of a line shows from the next line. The character
 /// set is CHBASE's; the four players and four missiles are drawn down the whole screen from their DMA memory (or from their
 /// graphics registers without DMA); the 256 GTIA colours and the nine colour registers; POKEY's four channels with a debug mute.
 /// Reads only: the copies have their own memory reader (PeekBus), the real chips are not touched. The members are public rather than
@@ -22,6 +24,25 @@ public abstract partial class AnticMachine : ISpriteInspector, ITileInspector, I
     [NonState] Antic? _shadowAntic;
     [NonState] Gtia? _shadowGtia;
     [NonState] uint[]? _shadowVideo;
+
+    /// <summary>Per line, the registers at its start (<see cref="LineRegBytes"/> each), and whether the line was noted; null until a
+    /// viewer asks for the playfield.</summary>
+    [NonState] byte[]? _lineRegs;
+    [NonState] bool[]? _lineNoted;
+    const int LineRegBytes = 13;
+
+    /// <summary>Notes the registers of the line that starts now (EndLine, when <see cref="_lineRegs"/> is set).</summary>
+    void NoteLineRegisters()
+    {
+        if (Line >= _lineNoted!.Length) return;
+        int o = Line * LineRegBytes;
+        Gtia.Colour.CopyTo(_lineRegs!, o);
+        _lineRegs![o + 9] = Gtia.Prior;
+        _lineRegs[o + 10] = Antic.Chbase;
+        _lineRegs[o + 11] = Antic.Chactl;
+        _lineRegs[o + 12] = Antic.Hscrol;
+        _lineNoted[Line] = true;
+    }
 
     void RecordSoundHistory(float output)
     {
@@ -50,8 +71,18 @@ public abstract partial class AnticMachine : ISpriteInspector, ITileInspector, I
         antic.CopyFrom(Antic);
         antic.Dmactl &= 0x23; // the display list and playfield DMA; no player or missile DMA
         gtia.CopyPlayfieldFrom(Gtia);
+        if (_lineRegs == null) { _lineRegs = new byte[Lines * LineRegBytes]; _lineNoted = new bool[Lines]; }
         for (int line = Antic.FirstLine; line < Antic.VblankLine; line++)
         {
+            if (_lineNoted![line])
+            {
+                int o = line * LineRegBytes;
+                Array.Copy(_lineRegs, o, gtia.Colour, 0, 9);
+                gtia.Prior = _lineRegs[o + 9];
+                antic.Chbase = _lineRegs[o + 10];
+                antic.Chactl = _lineRegs[o + 11];
+                antic.Hscrol = _lineRegs[o + 12];
+            }
             antic.BeginLine(line, []);
             gtia.BeginLine(line, line - Antic.FirstLine);
             gtia.RenderTo(Antic.Clocks);

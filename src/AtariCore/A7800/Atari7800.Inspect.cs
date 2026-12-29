@@ -8,8 +8,9 @@ namespace AtariCore;
 /// <summary>
 /// The 7800 as the debug viewers see it (<see cref="NesCore.Inspect"/>). MARIA draws from display lists, so the viewers walk them
 /// as they are in memory now (Maria.Inspect.cs): every object header of every zone is a sprite, drawn line by line by a copy of
-/// MARIA; the layer is the whole screen drawn again by that copy from the lists (a display list interrupt's mid-screen changes
-/// are not repeated); the tiles are the 256 characters at CHARBASE, 8 lines high, in 160A; the palettes are MARIA's eight with
+/// MARIA; the layer is the whole screen drawn again by that copy from the lists, with each line's colours, CTRL and CHARBASE as
+/// the machine noted them from the first time the layer was asked for (<see cref="_lineRegs"/>; one check of a field a line before
+/// that), so a display list interrupt's changes are repeated; the tiles are the 256 characters at CHARBASE, 8 lines high, in 160A; the palettes are MARIA's eight with
 /// the background colour; the sound is the TIA's two channels and, on a cartridge with one, POKEY's four. Reads only.
 /// </summary>
 public sealed partial class Atari7800 : ISpriteInspector, ITileInspector, ILayerInspector, IPaletteInspector, ISoundInspector
@@ -18,6 +19,31 @@ public sealed partial class Atari7800 : ISpriteInspector, ITileInspector, ILayer
     [NonState] List<Maria.ObjectEntry>? _objects;
     [NonState] long _objectsFrame = -1;
     [NonState] SoundHistory? _soundHistory;
+
+    /// <summary>Per line: BACKGRND, the 32 colour registers and CTRL as the line was drawn, and CHARBASE and CTRL as its DMA ran
+    /// (<see cref="LineRegBytes"/> each), and whether the line was noted; null until a viewer asks for the layer.</summary>
+    [NonState] byte[]? _lineRegs;
+    [NonState] bool[]? _lineNoted;
+    const int LineRegBytes = 36;
+
+    /// <summary>Notes the colours of the line about to be drawn (EndLine, when <see cref="_lineRegs"/> is set).</summary>
+    void NoteLineColours(int line)
+    {
+        if ((uint)line >= (uint)_lineNoted!.Length) return;
+        int o = line * LineRegBytes;
+        _lineRegs![o] = Maria.Backgrnd;
+        Maria.Colour.CopyTo(_lineRegs, o + 1);
+        _lineRegs[o + 33] = Maria.Ctrl;
+        _lineNoted[line] = true;
+    }
+
+    /// <summary>Notes CHARBASE and CTRL as the line's DMA runs.</summary>
+    void NoteLineDma(int line)
+    {
+        if ((uint)line >= (uint)_lineNoted!.Length) return;
+        _lineRegs![line * LineRegBytes + 34] = Maria.Charbase;
+        _lineRegs[line * LineRegBytes + 35] = Maria.Ctrl;
+    }
 
     uint[] Palette => Pal ? AtariPalettes.Pal16 : AtariPalettes.Ntsc16;
 
@@ -74,12 +100,17 @@ public sealed partial class Atari7800 : ISpriteInspector, ITileInspector, ILayer
         uint bg = Shown(0, m);
         dest[..(Maria.Width * VideoHeight)].Fill(bg);
         if (!Maria.DmaOn) return;
+        if (_lineRegs == null) { _lineRegs = new byte[Lines * LineRegBytes]; _lineNoted = new bool[Lines]; }
         m.StartFrame();
         for (int line = FirstDmaLine; line <= LastDmaLine; line++)
         {
+            bool noted = _lineNoted![line];
+            int o = line * LineRegBytes;
+            if (noted) { m.Charbase = _lineRegs[o + 34]; m.Ctrl = _lineRegs[o + 35]; }
             m.RunLine();
             int y = line - ShownTop;
             if ((uint)y >= (uint)VideoHeight) continue;
+            if (noted) { m.Backgrnd = _lineRegs[o]; Array.Copy(_lineRegs, o + 1, m.Colour, 0, 32); m.Ctrl = _lineRegs[o + 33]; }
             for (int x = 0; x < Maria.Width; x++) dest[y * Maria.Width + x] = Shown(m.Buffer[x], m);
         }
     }

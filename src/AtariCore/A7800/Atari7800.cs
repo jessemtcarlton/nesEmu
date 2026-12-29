@@ -162,7 +162,11 @@ public sealed partial class Atari7800 : IPlatformCore, IMos6502Bus
     /// <summary>The end of a line: its picture, two audio samples, then the next line's DMA (the CPU halted for it).</summary>
     void EndLine()
     {
-        if (Line >= FirstDmaLine && Line <= LastDmaLine) DrawLine(Line);
+        if (Line >= FirstDmaLine && Line <= LastDmaLine)
+        {
+            if (_lineRegs != null) NoteLineColours(Line);
+            DrawLine(Line);
+        }
         TakeAudio(); TakeAudio();
         Line++;
         if (Line >= Lines) { Line = 0; FrameDone = true; }
@@ -173,6 +177,7 @@ public sealed partial class Atari7800 : IPlatformCore, IMos6502Bus
         }
         if (Line >= FirstDmaLine && Line <= LastDmaLine && Maria.DmaOn)
         {
+            if (_lineRegs != null) NoteLineDma(Line);
             LineClock += Maria.RunLine(); // the CPU is halted while MARIA reads
             // a display list interrupt: the NMI edge as the DMA ends
             if (Maria.Nmi) { Maria.Nmi = false; Cpu.NmiPending = true; }

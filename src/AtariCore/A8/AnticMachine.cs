@@ -112,6 +112,7 @@ public abstract partial class AnticMachine : IMos6502Bus
         DliPending = Antic.BeginLine(Line, []);
         int row = Line - Antic.FirstLine;
         Gtia.BeginLine(Line, Speculating || row < 0 || row >= PictureHeight ? -1 : row);
+        if (_lineRegs != null && !Speculating) NoteLineRegisters();
         OnLine();
     }
 
