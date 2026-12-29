@@ -116,6 +116,10 @@ compatibility sweep (`NesTest compat`) runs each game 60 s with the default pad 
 15 s, SPACE at 20 s and 25 s, repeated every 30 s. The desktop selftest runs the test cartridge
 through the main window.
 
+## Viewers
+
+The shared viewer interfaces of `src/NesCore/Inspect` ([Viewers](../tools/viewers.md)) are implemented in `Msx.Inspect.cs`, `V9938.Inspect.cs`, `Ay8910.Inspect.cs`, `Scc.Inspect.cs` and (in SmsCore) `Ym2413.Inspect.cs`: the pattern and sprite pattern tables, the 32 sprites, the screen in every TMS9918 / V9938 mode with its vertical scroll, the palette, and the PSG, SCC and MSX-MUSIC channels. They read the console without side effects, a debug mute changes only what is mixed, and none of it is in the save state; `NesTest inspecttest` checks it, and that the main layer, the sprites and the palettes hold what the core drew.
+
 ## Enhancements
 
 Optional, off by default ([manual](../manual/enhancements.md)): "Remove sprite limit" draws the sprites past the 4 a line

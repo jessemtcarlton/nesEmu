@@ -53,6 +53,7 @@
     "original": "Commodore's KERNAL, BASIC and character ROMs and the 1541 drive ROM from the user's files (Auto / Built-in / Original); their CRC is the IBiosCore identity in states and netplay."
   },
   "tests": [
+    {"suite": "inspecttest: the viewer interfaces on Pac-Man (reads leave state and picture unchanged, recorded image hashes, 120 frames viewed against a twin run, the main layer, sprites, palettes and tiles hold what the core drew, each check proven by a mutation)", "command": "NesTest inspecttest", "result": "inspecttest: all checks passed (1076 checks over every system with test ROMs and the ROM sets present)", "source": "tools/NesTest/InspectTest.Newer.cs, run on branch viewers-new, 2026-12-29"},
     {
       "suite": "Commodore machines: boot, BASIC, keyboard, loading, autostart, states, original ROMs",
       "command": "NesTest cbmtest --roms <dir>",
@@ -88,6 +89,7 @@
     "vic20"
   ],
   "improvements": [
+    { "title": "Graphics and sound viewers", "detail": "The VIC's character set as hi-res and multicolour, the screen (columns, rows, character height), the colours, and Bass, Alto, Soprano and Noise with a debug mute and history; the VIC has no sprites (src/CommodoreCore/Vic20.Inspect.cs). Read through the shared viewer interfaces (Debug > Pattern Tables & Sprites, Nametable (Background) Viewer, Audio Viewer on the desktop; the Debug screen's tabs on Android, which were not opened on a device for this system (unverified)); nothing is recorded or drawn while no viewer is open. NesTest inspecttest checks that viewing leaves the state and picture unchanged and that the main layer, the sprites and the palettes hold what the core drew (docs/site/tools/viewers.md)." },
     { "title": "Cheat codes", "detail": "Tools > Cheats: raw RAM codes ADDR=VV (8, 16 or 32 bits) in the CPU's address space, rewritten each frame; RAM search's Add to cheat list and Lua emu.addCheat make them too. No cheat device codes and no built-in database for this system (src/NesCore/Cheats/CheatCodes.cs; NesTest cheatsystest)." },
     {
       "title": "Layer switches (View > Layers)",

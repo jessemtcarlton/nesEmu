@@ -13,6 +13,7 @@
     }
   ],
   "improvements": [
+    { "title": "Graphics and sound viewers", "detail": "Map and sprite tiles, 24 sprites, the map with its scroll and the frame buffer, and the square channel with a debug mute (src/PmCore/Pm.Inspect.cs). Read through the shared viewer interfaces (Debug > Pattern Tables & Sprites, Nametable (Background) Viewer, Audio Viewer on the desktop; the Debug screen's tabs on Android, which were not opened on a device for this system (unverified)); nothing is recorded or drawn while no viewer is open. NesTest inspecttest checks that viewing leaves the state and picture unchanged and that the main layer, the sprites and the palettes hold what the core drew (docs/site/tools/viewers.md)." },
     { "title": "Cheat codes", "detail": "Tools > Cheats: raw RAM codes ADDR=VV (8, 16 or 32 bits) in the CPU's address space, rewritten each frame; RAM search's Add to cheat list and Lua emu.addCheat make them too. No cheat device codes and no built-in database for this system (src/NesCore/Cheats/CheatCodes.cs; NesTest cheatsystest)." }
   ],
   "compat": [
@@ -22,6 +23,7 @@
     "pm"
   ],
   "tests": [
+    {"suite": "inspecttest: the viewer interfaces on Pokemon Party Mini (reads leave state and picture unchanged, recorded image hashes, 120 frames viewed against a twin run, the main layer, sprites, palettes and tiles hold what the core drew, each check proven by a mutation)", "command": "NesTest inspecttest", "result": "inspecttest: all checks passed (1076 checks over every system with test ROMs and the ROM sets present)", "source": "tools/NesTest/InspectTest.Newer.cs, run on branch viewers-new, 2026-12-29"},
     {
       "suite": "Game sweep (No-Intro Pokémon Mini set, 16 games, 3000 frames each, scripted A / C / Right)",
       "command": "NesTest pmtest --part games --roms <dir> --json docs/site/data/compat/pokemini.json",

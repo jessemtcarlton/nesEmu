@@ -410,6 +410,8 @@ sees the main 68000 and the Z80 through `Md.Debug.cs`, `M68k.Debug.cs` and `Z80.
 breakpoint is set, on each data access; with no debugger open the hook is null and costs one test an instruction. None of this is in
 the save state. `NesTest inspecttest`, `cpudebugtest` and `disasmtest` check it.
 
+With the 32X attached the viewers add its two frame buffers as layers, its 256 colours as 16 palettes and PWM left and right (`Mars.Inspect.cs`); with the Sega CD, Word RAM as four tile sheets (as laid out in 2M mode; the 1M layout is unverified) and the RF5C164's eight PCM channels (`Rf5c164.Inspect.cs`).
+
 ## Testing
 
 All tests are in `tools/NesTest`. The list below gives commands and their scope. Results are given only where the repository

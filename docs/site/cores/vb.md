@@ -20,6 +20,10 @@ Diagram source: [`diagrams/core-vb.txt`](../diagrams/core-vb.txt), drawn from `s
 | Hardware | `Vb.Io.cs` | the 20 µs timer, the game pad read (16 bits), the link port (no partner), the wait control |
 | Host side | `Vb.Core.cs` | `ICartridgeCore` and `IStereoCore`: `EyePicture(left / right)` feeds the host's stereo views (`StereoView`: anaglyph, left eye only, side by side, cross-eye) and the VR feed |
 
+## Viewers
+
+The shared viewer interfaces of `src/NesCore/Inspect` ([Viewers](../tools/viewers.md)) are implemented in `Vb.Inspect.cs`, `Vip.Inspect.cs` and `Vsu.Inspect.cs`: the four character sheets, the 1024 objects, the left and right frame buffers and BG maps 0-13, the palettes and the VSU's six channels. They read the console without side effects, a debug mute changes only what is mixed, and none of it is in the save state; `NesTest inspecttest` checks it, and that the main layer, the sprites and the palettes hold what the core drew.
+
 ## Layer switches
 
 View > Layers: the normal, H-bias, affine and object worlds, object worlds in front, and the world order reversed (`Vip.View.cs`). The VIP draws into the frame buffers, which games can read, so with a switch set `Vip.Draw.cs` draws each group a second time into a `[NonState]` copy that the display shows; the frame buffers and the state stay the console's.

@@ -27,6 +27,7 @@
     }
   ],
   "tests": [
+    {"suite": "inspecttest: the viewer interfaces on Chef (reads leave state and picture unchanged, recorded image hashes, 120 frames viewed against a twin run, the main layer, sprites, palettes and tiles hold what the core drew, each check proven by a mutation)", "command": "NesTest inspecttest", "result": "inspecttest: all checks passed (1076 checks over every system with test ROMs and the ROM sets present)", "source": "tools/NesTest/InspectTest.Newer.cs, run on branch viewers-new, 2026-12-29"},
     {
       "suite": "Artwork: bzip2, .rle, .mgw (and hostile ones), size caps, maps, the built-in maps against the core's segment table and their dumps' CRCs, compositing, a narrow picture's HD placement, the core's redraw skip, fallback, on synthetic data",
       "command": "NesTest gwarttest",
@@ -69,6 +70,7 @@
     }
   ],
   "improvements": [
+    { "title": "Graphics and sound viewers", "detail": "The LCD segment grid (the segment under the pointer named) and the artwork as layers, and the buzzer with a debug mute; no tiles or sprites (src/GwCore/Gw.Inspect.cs). Read through the shared viewer interfaces (Debug > Pattern Tables & Sprites, Nametable (Background) Viewer, Audio Viewer on the desktop; the Debug screen's tabs on Android, which were not opened on a device for this system (unverified)); nothing is recorded or drawn while no viewer is open. NesTest inspecttest checks that viewing leaves the state and picture unchanged and that the main layer, the sprites and the palettes hold what the core drew (docs/site/tools/viewers.md)." },
     { "title": "Cheat codes", "detail": "Tools > Cheats: raw RAM codes ADDR=V in the MCU's RAM as RAM search shows it (each RAM cell holds 4 bits), rewritten each frame. No cheat devices and no built-in database (src/NesCore/Cheats/CheatCodes.cs; NesTest cheatsystest)." }
   ],
   "compat": [

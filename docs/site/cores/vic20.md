@@ -41,6 +41,10 @@ RESTOR FD52h, IOINIT FDF9h, CINT E518h, clear screen E55Fh), plus the VIC set-up
 whose effects were taken from the original KERNAL run as a black box (see the clean-room notes). The power-on screen is the
 documented white with a cyan border and blue text. Disk programs load relocated (`LOAD"*",8`) at the start of BASIC.
 
+## Viewers
+
+The shared viewer interfaces of `src/NesCore/Inspect` ([Viewers](../tools/viewers.md)) are implemented in `Vic20.Inspect.cs` and `Vic6560.Inspect.cs`: the character set as hi-res and multicolour, the screen as the VIC's registers lay it out, the colours and the four sound channels (the VIC has no sprites). They read the console without side effects, a debug mute changes only what is mixed, and none of it is in the save state; `NesTest inspecttest` checks it, and that the main layer, the sprites and the palettes hold what the core drew.
+
 ## Layer switches
 
 View > Layers: the characters (`Vic6560.View.cs`); hidden, the screen shows the background colour.

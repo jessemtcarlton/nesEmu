@@ -61,6 +61,7 @@
     "original": "Commodore's KERNAL, BASIC and character ROMs and the 1541 drive ROM from the user's files (Auto / Built-in / Original); their CRC is the IBiosCore identity in states and netplay."
   },
   "tests": [
+    {"suite": "inspecttest: the viewer interfaces on Pac-Man and Donkey Kong (reads leave state and picture unchanged, recorded image hashes, 120 frames viewed against a twin run, the main layer, sprites, palettes and tiles hold what the core drew, each check proven by a mutation)", "command": "NesTest inspecttest", "result": "inspecttest: all checks passed (1076 checks over every system with test ROMs and the ROM sets present)", "source": "tools/NesTest/InspectTest.Newer.cs, run on branch viewers-new, 2026-12-29"},
     {
       "suite": "Commodore machines: boot, BASIC, keyboard, loading, autostart, states, original ROMs, the sweep's screen judging",
       "command": "NesTest cbmtest --roms <dir>",
@@ -104,6 +105,7 @@
     "c64-pp"
   ],
   "improvements": [
+    { "title": "Graphics and sound viewers", "detail": "The VIC-II character set as hi-res and multicolour, 8 sprites (expanded, multicolour), the screen in every mode with its fine scroll, the 16 colours, and SID voices 1-3 with a debug mute and history (src/CommodoreCore/C64.Inspect.cs, VicII.Inspect.cs, Sid.Inspect.cs). Read through the shared viewer interfaces (Debug > Pattern Tables & Sprites, Nametable (Background) Viewer, Audio Viewer on the desktop; the Debug screen's tabs on Android, which were not opened on a device for this system (unverified)); nothing is recorded or drawn while no viewer is open. NesTest inspecttest checks that viewing leaves the state and picture unchanged and that the main layer, the sprites and the palettes hold what the core drew (docs/site/tools/viewers.md)." },
     {
       "title": "Fixed: a held CPU read cleared the CIA's ICR",
       "detail": "While the VIC-II holds the 6510 (RDY low, AEC still high) its read is not performed (Bauer 2.4.3: the held \"p\" accesses are only performed if they are writes); the held cycles used to read with side effects, so a turbo loader polling DC0Dh with the screen on lost a FLAG edge that fell just before one (Silent Service: one edge in 4,000, its checksum failed and the loader reset the machine). Fixed on branch c64-fixes; NesTest cbmtest checks that loops of 9 to 15 cycles see every FLAG edge of a synthetic tape (the 15-cycle loop lost 14 of 6,000 before the fix; src/CommodoreCore/C64.cs). With it 124 of the 153 sampled tapes run after 60 s (110 with the new judging alone)."

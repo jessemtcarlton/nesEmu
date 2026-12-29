@@ -42,33 +42,33 @@ static partial class InspectTest
         string roms = RomSets, console = @"X:\Emulators\Console";
 
         // BeamRacer's own test programs (always here)
-        AddPlugin(games, "2600 bars", Path.Combine(fx, "bars2600.a26"), 60, 0, new Draws(0, FrameMatch.Exact, 0.99, 0.99, 1, Palette: true));
-        AddPlugin(games, "5200 box", Path.Combine(fx, "box5200.a52"), 60, 0, new Draws(0, FrameMatch.Exact, 0.98, Palette: true));
-        AddPlugin(games, "7800 box", Path.Combine(fx, "box7800.a78"), 60, 0, new Draws(0, FrameMatch.Exact, 0.99, 0.95, 1)); // its DLI's background colour is not in the registers at the frame's end
-        AddPlugin(games, "lynx box", Path.Combine(fx, "box_lynx.lnx"), 60, 0, new Draws(0, FrameMatch.Exact, 0.99, 0.95, 1, Palette: true));
-        AddPlugin(games, "jaguar box", Path.Combine(fx, "box_jaguar.abs"), 60, 0, new Draws(SpriteShare: 0.9, MinSprites: 1, Palette: false));
+        AddPlugin(games, "2600 bars", Path.Combine(fx, "bars2600.a26"), 60, 0xBC39386Du, new Draws(0, FrameMatch.Exact, 0.99, 0.99, 1, Palette: true));
+        AddPlugin(games, "5200 box", Path.Combine(fx, "box5200.a52"), 60, 0xCAD5886Cu, new Draws(0, FrameMatch.Exact, 0.98, Palette: true));
+        AddPlugin(games, "7800 box", Path.Combine(fx, "box7800.a78"), 60, 0xFB96886Bu, new Draws(0, FrameMatch.Exact, 0.99, 0.95, 1)); // its DLI's background colour is not in the registers at the frame's end
+        AddPlugin(games, "lynx box", Path.Combine(fx, "box_lynx.lnx"), 60, 0x4F847183u, new Draws(0, FrameMatch.Exact, 0.99, 0.95, 1, Palette: true));
+        AddPlugin(games, "jaguar box", Path.Combine(fx, "box_jaguar.abs"), 60, 0xF7F7D6EFu, new Draws(SpriteShare: 0.9, MinSprites: 1, Palette: false));
         AddSegaCdDisc(games);
         AddTowns(games);
 
         // games from the ROM sets (read-only; a set's zip is read in place, its game unpacked to a temporary folder)
-        AddAny(games, "vb Wario Land", Path.Combine(roms, "Nintendo - Virtual Boy", "Virtual Boy Wario Land (Japan, USA) (En).zip"), 600, 0, new Draws(0, FrameMatch.Lit, 0.995));
-        AddAny(games, "pokemini Party Mini", Path.Combine(roms, "Nintendo - Pokemon Mini", "Pokemon Party Mini (USA).zip"), 600, 0, new Draws(1, FrameMatch.Function, 0.98));
-        AddAny(games, "gw Chef", Path.Combine(roms, "Nintendo - Game & Watch", "Chef (World).zip"), 200, 0, new Draws());
-        AddAny(games, "msx Frogger", SetFile(roms, "Microsoft - MSX", "Frogger (Japan).zip"), 600, 0, new Draws(0, FrameMatch.Exact, 0.98, 0.9, 1, true, 0, 0.9));
+        AddAny(games, "vb Wario Land", Path.Combine(roms, "Nintendo - Virtual Boy", "Virtual Boy Wario Land (Japan, USA) (En).zip"), 600, 0x60D1FD09u, new Draws(0, FrameMatch.Lit, 0.995));
+        AddAny(games, "pokemini Party Mini", Path.Combine(roms, "Nintendo - Pokemon Mini", "Pokemon Party Mini (USA).zip"), 600, 0x26BA1BC5u, new Draws(1, FrameMatch.Function, 0.98));
+        AddAny(games, "gw Chef", Path.Combine(roms, "Nintendo - Game & Watch", "Chef (World).zip"), 200, 0xA38FA7D3u, new Draws());
+        AddAny(games, "msx Frogger", SetFile(roms, "Microsoft - MSX", "Frogger (Japan).zip"), 600, 0x8DB03478u, new Draws(0, FrameMatch.Exact, 0.98, 0.9, 1, true, 0, 0.9));
         // Vampire Killer splits the screen (a line interrupt changes the page and the scroll for the status bar), which the layer,
         // drawn from the registers as they are, does not repeat: it runs only the reading checks; Metal Gear's title is one screen
-        AddAny(games, "msx2 Vampire Killer", SetFile(roms, "Microsoft - MSX2", "Vampire Killer (Japan, Europe) (En).zip"), 1500, 0, new Draws());
-        AddAny(games, "msx2 Metal Gear", SetFile(roms, "Microsoft - MSX2", "Metal Gear (Europe).zip"), 900, 0, new Draws(0, FrameMatch.Exact, 0.9, Palette: true));
-        AddAny(games, "c64 Pac-Man", SetFile(roms, "Commodore - Commodore 64", "Pac-Man (USA, Europe).zip"), 900, 0, new Draws(0, FrameMatch.Exact, 0.98, Palette: true, Sheet: 0, TileShare: 0.9));
-        AddAny(games, "c64 Donkey Kong", SetFile(roms, "Commodore - Commodore 64", "Donkey Kong (USA, Europe).zip"), 1500, 0, new Draws(0, FrameMatch.Exact, 0.9, 0.8, 1, true));
-        AddAny(games, "vic-20 Pac-Man", SetFile(roms, "Commodore - VIC-20", "Pac-Man (World).zip"), 900, 0, new Draws(0, FrameMatch.Exact, 0.98, Palette: true, Sheet: 0, TileShare: 0.9));
-        AddAny(games, "2600 Pitfall", Path.Combine(roms, "Atari - 2600", "Pitfall! - Pitfall Harry's Jungle Adventure (USA).zip"), 300, 0, new Draws(0, FrameMatch.Exact, 0.99, 0.85, 2, true)); // objects drawn over others (the vines, the ladder holes) lose pixels
-        AddAny(games, "7800 Joust", Path.Combine(roms, "Atari - 7800", "Joust (USA).zip"), 600, 0, new Draws(0, FrameMatch.Exact, 0.98, 0.9, 1, true));
-        AddAny(games, "a8 Centipede", SetFile(roms, "Atari - 8-bit Family", "Centipede (Europe).zip"), 600, 0, new Draws(0, FrameMatch.Exact, 0.98, Palette: true));
-        AddAny(games, "lynx California Games", Path.Combine(roms, "Atari - Lynx (LYX)", "California Games (World).zip"), 1800, 0, new Draws(0, FrameMatch.Exact, 0.9, 0.85, 1, true, Painter: true)); // one buffer: the game draws into the shown one as it is scanned
-        AddAny(games, "jaguar Tempest 2000", Path.Combine(roms, "Atari - Jaguar (J64)", "Tempest 2000 (World).zip"), 600, 0, new Draws(SpriteShare: 0.95, Painter: true));
-        AddAny(games, "5200 game", FirstFile(Path.Combine(console, "Atari - 5200")), 600, 0, new Draws(0, FrameMatch.Exact, 0.95, Palette: true));
-        AddAny(games, "32x Space Harrier", Path.Combine(roms, "Sega - 32X", "Space Harrier (Japan, USA) (En).zip"), 900, 0, new Draws(3, FrameMatch.Exact, 0.9));
+        AddAny(games, "msx2 Vampire Killer", SetFile(roms, "Microsoft - MSX2", "Vampire Killer (Japan, Europe) (En).zip"), 1500, 0x39D6A750u, new Draws());
+        AddAny(games, "msx2 Metal Gear", SetFile(roms, "Microsoft - MSX2", "Metal Gear (Europe).zip"), 900, 0xB5A77391u, new Draws(0, FrameMatch.Exact, 0.9, Palette: true));
+        AddAny(games, "c64 Pac-Man", SetFile(roms, "Commodore - Commodore 64", "Pac-Man (USA, Europe).zip"), 900, 0x1D8E0460u, new Draws(0, FrameMatch.Exact, 0.98, Palette: true, Sheet: 0, TileShare: 0.9));
+        AddAny(games, "c64 Donkey Kong", SetFile(roms, "Commodore - Commodore 64", "Donkey Kong (USA, Europe).zip"), 1500, 0x41A8796Fu, new Draws(0, FrameMatch.Exact, 0.9, 0.8, 1, true));
+        AddAny(games, "vic-20 Pac-Man", SetFile(roms, "Commodore - VIC-20", "Pac-Man (World).zip"), 900, 0x270CEE4Cu, new Draws(0, FrameMatch.Exact, 0.98, Palette: true, Sheet: 0, TileShare: 0.9));
+        AddAny(games, "2600 Pitfall", Path.Combine(roms, "Atari - 2600", "Pitfall! - Pitfall Harry's Jungle Adventure (USA).zip"), 300, 0x7BB7E86Eu, new Draws(0, FrameMatch.Exact, 0.99, 0.85, 2, true)); // objects drawn over others (the vines, the ladder holes) lose pixels
+        AddAny(games, "7800 Joust", Path.Combine(roms, "Atari - 7800", "Joust (USA).zip"), 600, 0x542AF65Au, new Draws(0, FrameMatch.Exact, 0.98, 0.9, 1, true));
+        AddAny(games, "a8 Centipede", SetFile(roms, "Atari - 8-bit Family", "Centipede (Europe).zip"), 600, 0x2EE1F8C8u, new Draws(0, FrameMatch.Exact, 0.98, Palette: true));
+        AddAny(games, "lynx California Games", Path.Combine(roms, "Atari - Lynx (LYX)", "California Games (World).zip"), 1800, 0x313FE328u, new Draws(0, FrameMatch.Exact, 0.9, 0.85, 1, true, Painter: true)); // one buffer: the game draws into the shown one as it is scanned
+        AddAny(games, "jaguar Tempest 2000", Path.Combine(roms, "Atari - Jaguar (J64)", "Tempest 2000 (World).zip"), 600, 0xFDF1F9F2u, new Draws(SpriteShare: 0.95, Painter: true));
+        AddAny(games, "5200 game", FirstFile(Path.Combine(console, "Atari - 5200")), 600, 0x700C6D65u, new Draws(0, FrameMatch.Exact, 0.95, Palette: true));
+        AddAny(games, "32x Space Harrier", Path.Combine(roms, "Sega - 32X", "Space Harrier (Japan, USA) (En).zip"), 900, 0x301BB936u, new Draws(3, FrameMatch.Exact, 0.9));
     }
 
     /// <summary>The first game file of a folder, or "" when there is none.</summary>
@@ -130,7 +130,7 @@ static partial class InspectTest
             var md = new Md { SampleRate = 48000, McdBiosOverride = McdBios.BuiltIn };
             md.LoadDiscs([CdImage.Open(cue)], [("Disc 1", "BRTEST.cue")], 0, cue);
             return md;
-        }, 300, 0));
+        }, 300, 0x8DEA47B9u));
         _draws["segacd test disc"] = new Draws(0, FrameMatch.Exact, 0.95, Palette: true);
     }
 
@@ -142,7 +142,7 @@ static partial class InspectTest
         Directory.CreateDirectory(dir);
         string floppy = Path.Combine(dir, "boot.hdm");
         File.WriteAllBytes(floppy, FmTownsTest.BootFloppy());
-        games.Add(new ViewerGame("fmtowns stand-in", () => TownsScene(floppy), 30, 0));
+        games.Add(new ViewerGame("fmtowns stand-in", () => TownsScene(floppy), 30, 0xE8F2FFE8u));
         _draws["fmtowns stand-in"] = new Draws(0, FrameMatch.Exact, 0.99, Palette: true);
     }
 
