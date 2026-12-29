@@ -6,7 +6,7 @@ using NesCore;
 namespace NesAndroid;
 
 // Close game (the menu's Game section; on a TV above Quit) and the automatic save states (EmulatorHost.Close.cs, NesCore.AutoStates):
-// their settings and cards in the menu's "Save / load state" section, the state written when the app leaves the screen, and
+// their cards in the menu's "Save / load state" section (their settings: Settings > Saves and states), the state written when the app leaves the screen, and
 // "Resume where you left off" when a game opens.
 public partial class MainActivity
 {
@@ -26,7 +26,7 @@ public partial class MainActivity
 
     string ResumePref => Store.GetString(PrefAutoResume, "ask") ?? "ask";
 
-    /// <summary>The menu rows: a card per auto state of this game (tap to load), then the three settings.</summary>
+    /// <summary>The menu rows: a card per auto state of this game (tap to load); their settings are in Settings > Saves and states.</summary>
     void BuildAutoStateRows()
     {
         Label("Auto states");
@@ -60,21 +60,29 @@ public partial class MainActivity
             }
         }
         else Caption(() => _host.IsLoaded ? "No auto states for this game yet." : "");
-        Toggle("Save a state when the game closes", () => _host.AutoStateOnClose, v =>
+    }
+
+    /// <summary>Settings > Saves and states: the auto states' three settings.</summary>
+    void BindAutoStateSettings()
+    {
+        Bind("auto-on-close", () => Toggle(RL, () => _host.AutoStateOnClose, v =>
         {
             _host.AutoStateOnClose = v;
             Store.Edit()!.PutBoolean(PrefAutoOnClose, v)!.Apply();
-        });
-        Choice("Resume when a game opens", ["Ask", "Always", "Never"], () => Math.Max(0, Array.IndexOf(ResumeKeys, ResumePref)),
-            i => Store.Edit()!.PutString(PrefAutoResume, ResumeKeys[Math.Clamp(i, 0, 2)])!.Apply());
+        }, help: RT), [PrefAutoOnClose]);
+        Bind("auto-resume", () => Choice(RL, ["Ask", "Always", "Never"], () => Math.Max(0, Array.IndexOf(ResumeKeys, ResumePref)),
+            i => Store.Edit()!.PutString(PrefAutoResume, ResumeKeys[Math.Clamp(i, 0, 2)])!.Apply(), help: RT), [PrefAutoResume]);
         var minutes = AutoStates.IntervalChoices;
-        Choice("Autosave every", Array.ConvertAll(minutes, m => m == 0 ? "Off" : m + " min"), () => Array.IndexOf(minutes, _host.AutoSave.IntervalMinutes), i =>
+        Bind("autosave-every", () =>
         {
-            _host.AutoSave.IntervalMinutes = minutes[i];
-            Store.Edit()!.PutInt(PrefAutoMinutes, minutes[i])!.Apply();
-        }, perRow: 5);
-        Caption(() => "Closing a game, opening another or leaving the app saves \"On close\"; while a game runs (not paused) it is saved "
-            + "every few minutes too, the last " + AutoStates.PeriodicCount + " kept. None in hardcore mode, as a netplay guest or during a movie.");
+            Choice(RL, Array.ConvertAll(minutes, m => m == 0 ? "Off" : m + " min"), () => Array.IndexOf(minutes, _host.AutoSave.IntervalMinutes), i =>
+            {
+                _host.AutoSave.IntervalMinutes = minutes[i];
+                Store.Edit()!.PutInt(PrefAutoMinutes, minutes[i])!.Apply();
+            }, perRow: 5, help: RT);
+            Caption(() => "Closing a game, opening another or leaving the app saves \"On close\"; while a game runs (not paused) it is saved "
+                + "every few minutes too, the last " + AutoStates.PeriodicCount + " kept. None in hardcore mode, as a netplay guest or during a movie.");
+        }, [PrefAutoMinutes]);
     }
 
     void LoadAutoState(int index)

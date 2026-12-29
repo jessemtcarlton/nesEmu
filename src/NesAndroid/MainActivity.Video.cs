@@ -31,17 +31,30 @@ public partial class MainActivity
     {
         Section(MenuScope.Video);
         var rec = PanelButton("Record video", ToggleVideo, () => _host.IsLoaded && !_videoBusy, primary: true);
-        _panelRefresh.Add(() => rec.Text = _host.Video is { } v ? "Stop recording (" + VideoTiming.Clock(v.Seconds) + ")" : _videoBusy ? "Saving…" : "Record video");
+        OnRefresh(() => rec.Text = _host.Video is { } v ? "Stop recording (" + VideoTiming.Clock(v.Seconds) + ")" : _videoBusy ? "Saving…" : "Record video");
         Row(rec);
-        bool Idle() => !_host.RecordingVideo && !_videoBusy;
-        Choice("Picture", ["Raw pixels", "As displayed"], () => (int)_videoOptions.Picture, i => { _videoOptions.Picture = (VideoPicture)i; SaveVideoOptions(); }, Idle);
-        Choice("Size", ["1x", "2x", "3x", "4x"], () => _videoOptions.Scale - VideoOptions.MinScale, i => { _videoOptions.Scale = VideoOptions.MinScale + i; SaveVideoOptions(); }, Idle);
-        Choice("Quality", VideoOptions.QualityNames, () => (int)_videoOptions.Quality, i => { _videoOptions.Quality = (VideoQuality)i; SaveVideoOptions(); }, Idle);
-        Toggle("Record sound", () => _videoOptions.Audio, on => { _videoOptions.Audio = on; SaveVideoOptions(); }, Idle);
-        Caption(() => "Saved to Movies/BeamRacer as MP4 when you stop. One video frame per game frame: fast-forward and slow motion "
-            + "play back at normal speed; rewinding and pauses are left out. \"As displayed\" uses the filter, crop and TV frame "
-            + "(not the curved CRT glass); " + (Shows(MenuScope.NesPicture) ? "HD packs and Lua drawing are" : "Lua drawing is") + " not recorded. Leaving the app stops the recording.");
+        Caption(() => "Saved to Movies/BeamRacer as MP4 when you stop; the picture, size, quality and sound are in Settings > Recording.");
     }
+
+    /// <summary>Settings > Recording: the video's picture, size, quality and sound (fixed while a recording runs).</summary>
+    void BindVideoRecordingRows()
+    {
+        string? Busy() => _host.RecordingVideo || _videoBusy ? "Fixed while a video records." : null;
+        Bind("video-picture", () =>
+        {
+            Choice(RL, ["Raw pixels", "As displayed"], () => (int)_videoOptions.Picture, i => { _videoOptions.Picture = (VideoPicture)i; SaveVideoOptions(); }, help: RT);
+            Caption(() => "One video frame per game frame: fast-forward and slow motion play back at normal speed; rewinding and pauses are left out. "
+                + "\"As displayed\" uses the filter, crop and TV frame (not the curved CRT glass); HD packs and Lua drawing are not recorded. Leaving the app stops the recording.");
+        }, [PrefVideo], Busy, ResetVideoOptions);
+        Bind("video-size", () => Choice(RL, ["1x", "2x", "3x", "4x"], () => _videoOptions.Scale - VideoOptions.MinScale,
+            i => { _videoOptions.Scale = VideoOptions.MinScale + i; SaveVideoOptions(); }, help: RT), [PrefVideo], Busy, ResetVideoOptions);
+        Bind("video-quality", () => Choice(RL, VideoOptions.QualityNames, () => (int)_videoOptions.Quality,
+            i => { _videoOptions.Quality = (VideoQuality)i; SaveVideoOptions(); }, help: RT), [PrefVideo], Busy, ResetVideoOptions);
+        Bind("video-sound", () => Toggle(RL, () => _videoOptions.Audio, on => { _videoOptions.Audio = on; SaveVideoOptions(); }, help: RT),
+            [PrefVideo], Busy, ResetVideoOptions);
+    }
+
+    void ResetVideoOptions() => _videoOptions = new VideoOptions { Scale = 2 }; // 2x by default on a phone
 
     /// <summary>Menu button and hotkey: starts a recording or stops and saves the running one (off the UI thread).</summary>
     void ToggleVideo()

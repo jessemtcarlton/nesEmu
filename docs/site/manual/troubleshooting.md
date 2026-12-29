@@ -18,7 +18,7 @@ A game that slows down by itself, as on a real console, does not light the mark;
 (View > On-screen display > Lag counter) shows those frames.
 
 - Turn it on or off: **View > Renderer > Slowdown indicator (a red mark when the emulation slows down)** (desktop), ☰ >
-  **Display & palette** > the same caption (Android). On by default. The counters run either way.
+  **Display** or **Settings…** > **On-screen display** > the same caption (Android). On by default. The counters run either way.
 - The menu item's tooltip gives the totals so far: "So far: slowed Nx, dropped Nx (N ms), audio gaps N".
 
 If it lights often:

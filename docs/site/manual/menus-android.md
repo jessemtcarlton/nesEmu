@@ -2,8 +2,10 @@
 
 [Manual contents](index.md)
 
-The Android app has one slide-out menu panel, headed "Pit stop". It is built by `BuildPanel` in
-`src/NesAndroid/MainActivity.Menu.cs` and the files it calls. Labels are quoted as the code has them.
+The Android app has one slide-out menu panel, headed "Pit stop", with what is used while playing, and a **Settings** screen
+with every setting, page by page: the same pages as the desktop apps' Settings window. The panel is built by `BuildPanel` in
+`src/NesAndroid/MainActivity.Menu.cs` and the files it calls; the Settings screen by `src/NesAndroid/MainActivity.Settings.cs`
+from the shared model's pages (see [The Settings screen](#the-settings-screen)). Labels are quoted as the code has them.
 
 ## Opening and closing
 
@@ -25,15 +27,14 @@ The Android app has one slide-out menu panel, headed "Pit stop". It is built by 
 
 ![The menu panel with a Virtual Boy game: the Cardboard button next to ✕, the section tabs with SAVE / LOAD STATE underlined, and the Save / load state band at the top of the list](../img/manual/android-menu-sections.png)
 
-At the top: **Pause while menu is open** (a toggle; during netplay the game keeps running: "pausing one side would stall
-the other player").
+At the top: **Settings…** (opens [the Settings screen](#the-settings-screen)) and **Pause while menu is open** (a toggle;
+during netplay the game keeps running: "pausing one side would stall the other player").
 
-Each system's section (Game Boy, Super NES, ..., Commodore, NES console revision, Debugger and viewers) and the NES rows of the shared
-sections (NES ports, NES picture and palette, FDS BIOS, Overclock CPU (reduce slowdown), .fm2 export, Reset lag count) are
-left out while a game of another system runs, and captions speak of the running system only (for example **Sound** says
-whether the running system's sound is stereo); a family counts as one (the Mega Drive / Genesis section shows for Mega Drive, 32X and Sega CD games, Game Boy
-for Game Boy and Game Boy Color, Master System / Game Gear for the SG-1000 too, PC Engine for the SuperGrafx and PC Engine
-CD, MSX / MSX2 for both MSX models). With no game loaded, everything is shown, so settings can be made before a game is opened.
+The NES rows of the shared sections (NES ports, NES picture and palette, .fm2 export, Reset lag count) and the HD pack rows
+of the other tile-based systems are left out while a game of another system runs, and captions speak of the running system
+only; a family counts as one (Game Boy for Game Boy and Game Boy Color, Mega Drive for the 32X and the Sega CD). With no game
+loaded, everything is shown. Each system's own settings are its page of the Settings screen, which shows every system
+whatever runs.
 
 ## Game
 
@@ -48,9 +49,8 @@ CD, MSX / MSX2 for both MSX models). With no game loaded, everything is shown, s
   **Apply patch…**, **Remove patch**. A caption names the patch in use: "Patched with ...: its own saves, states and
   cheats."
 - **FDS disk** (Famicom Disk System games): Eject, Disk 1A, Disk 1B, ...
-- **FDS BIOS** (NES only): Auto, Built-in, Original only, Library; **Set disksys.rom…** (reads "Set disksys.rom… (set)" once a
-  file is installed).
-- **Insert coin (Vs.)**, **Vs. System DIP switches…** (Vs. System games)
+- **Insert coin (Vs.)**, **Vs. System DIP switches…** (Vs. System games; opens the Settings screen at its NES page, where the
+  eight switches are)
 - **Battery saves**: **Export battery save…**, **Import battery save…** (games with a battery), **Export all saves
   (.zip)…**, **Import all saves (.zip)…**
 
@@ -66,8 +66,7 @@ otherwise); the chosen slot is outlined. Below: **Save to slot N** and **Load sl
 game; "Save states are not available during netplay." in netplay. Loading is refused in hardcore.
 
 **Auto states**: a card per auto state of the game ("On close" and "Autosave 1" to "Autosave 3", each with its thumbnail and
-time; tap to load; "No auto states for this game yet." otherwise), then **Save a state when the game closes** (on by
-default), **Resume when a game opens** (Ask, Always, Never) and **Autosave every** (Off, 1, 2, 5, 10 min). See
+time; tap to load; "No auto states for this game yet." otherwise). Their settings are in Settings > **Saves and states**. See
 [Auto states](saves-and-states.md#auto-states).
 
 ## Input
@@ -79,27 +78,23 @@ default), **Resume when a game opens** (Ask, Always, Never) and **Autosave every
 - **Expansion port** (NES only): None, Famicom 4-player, Arkanoid (FC), Family BASIC, Hyper Shot (with Port 2 > Zapper), Jissen Mahjong.
 - **Datach barcode…** (NES only; greyed out unless a Datach game runs, "Only Datach games have a barcode reader."): type a barcode
   number or tap one swiped before, then **Swipe**; **Made-up number**, **Close** (see [Datach barcodes](controls.md#datach-barcodes)).
-- **Four Score (4 players)** (NES only), **Choose devices by the game** (NES only).
-- **Turbo rate** (a − / + stepper, "N / s").
-- **Touch d-pad**: 8-way (diagonals), 4-way.
-- **Show turbo buttons**, **Microphone button (Famicom)** (NES only).
+- **Four Score (4 players)** (NES only), **Microphone button (Famicom)** (NES only).
+- The turbo rate, the touch d-pad, the turbo buttons and **Choose devices by the game** are in Settings > **Input**.
 
 ## Display
 
-- **Display settings…**: the Display screen (see [Settings](settings.md#android-display-screen)).
-- **Keep clear of camera cutout & rounded corners**
+The picture's settings (what the old Display screen held, the palette's NTSC knobs, the renderer) are on the Settings
+screen's **Video** and **Video output** pages. Here:
+
 - **Show FPS**
 - **Slowdown indicator (a red mark when the emulation slows down)**
-- **NES picture and palette** (NES only): **Emulate OAM corruption (accurate sprite glitches)**, **Use HD pack**,
-  **Load HD pack (zip)…** (with a status caption), **Palette** (a list), **Load .pal file…**, **NTSC adjust…**
+- **NES picture and palette** (NES only): **Use HD pack**, **Load HD pack (zip)…** (with a status caption), **Palette** (a list)
 - **HD pack** (Super NES, Game Boy / Color, Game Boy Advance, Master System, Game Gear, Mega Drive (Sega CD, 32X) and PC Engine
   (CD-ROM², SuperGrafx)): **Use HD pack**, **Load HD pack (zip)…**, **Record HD
   pack** ("Stop recording HD pack (<n> tiles)" while recording), **Recording scale** (1x to 4x), a status caption
 
-The sections of the Game Boy, Super NES, Game Boy Advance, Master System / Game Gear, Mega Drive / Genesis, PC Engine /
-TurboGrafx-16 and MSX / MSX2 end with their enhancements (off by default; the sprite limit and overclock are greyed out during netplay and movies): **Remove sprite limit (less flicker)**, **Overclock
-CPU (reduce slowdown)** (Off, +25%, +50%, +100%; greyed out in hardcore mode) and, for the Game Boy and the Game Boy
-Advance, **Colour correction (LCD colours)**, with a caption. See [Enhancements](enhancements.md).
+The systems' enhancements (Remove sprite limit, Overclock CPU, Colour correction) are on the Settings screen's
+**Enhancements** page and each system's page. See [Enhancements](enhancements.md).
 
 ## Layers
 
@@ -111,111 +106,15 @@ switches are greyed out, the caption says why ("Layer switches off in netplay.")
 
 ## Cardboard & 3-D
 
-![The Cardboard and 3-D section with an NES game: Cardboard view, Cardboard viewer…, the 3-D glasses games choice and the red / blue 3-D pictures choice](../img/manual/android-menu-cardboard.png)
-
-For every system, right after Display:
-
-- **Cardboard view** (with a game loaded) and **Cardboard viewer…** (the viewer's lens profile: scan its QR code, or type
-  its numbers). The caption says what the view shows for the running game: "This Virtual Boy game shows in 3-D, each eye its
-  own picture", "This game is driving its 3-D glasses: it shows in 3-D", "This game's red / blue picture is split between the
-  eyes: it shows in 3-D" or "This game shows on a big flat screen."
-- **3-D glasses games** (NES and Master System only: Off, Anaglyph, Left eye, Side by side, Cross-eye): how Famicom 3D System
-  and Master System 3-D glasses games show while they drive the glasses.
-- **Red / blue 3-D pictures in Cardboard** (every system but the Virtual Boy: Off, Auto, Split; Auto by default, and it acts only on
-  the games on the list in [VR and Cardboard](vr.md)): for games
-  that draw their own red / blue 3-D mode, such as the US Rad Racer.
-
-See [VR and Cardboard](vr.md).
-
-## Game Boy
-
-- **Model**: Auto, Game Boy, Game Boy Color.
-- **Start-up**: Start the game, BeamRacer intro.
-- **Original Game Boy boot ROM…**, **Original Game Boy Color boot ROM…**, **Forget the original boot ROMs**.
-- **Camera (Game Boy Camera)**: **Camera sees** (Phone camera, Picture, Test pattern), **Which camera** (Front, Back),
-  **Mirror the front camera**, **Choose picture…**.
-- **Tilt (Kirby Tilt 'n' Tumble, Command Master)**: **Set current position as level**, **Tilt sensitivity** (0.5×, 1×,
-  1.5×, 2×). "This device has no motion sensor: tilt games stay level." when it has none.
-
-## Super NES
-
-**Video standard**: Auto, NTSC (60 Hz), PAL (50 Hz). "Auto: the one the cartridge was made for. A change restarts a
-running Super NES game."
-
-**Super FX timing**: Match emulators (the default), Match documentation. How long the Super FX's loads from its RAM and its
-pixel cache's writes take: as Mesen 2, Mesen-S and bsnes give them (measured, they agree), or as Nintendo's SNES Development
-Manual gives them (a Super FX 2 game measured drew about 6% slower). A change restarts a running Super FX game; a save state and a
-movie keep the timing they were made with. Not during netplay.
-
-## Game Boy Advance
-
-**BIOS**: Auto, Built-in, gba_bios.bin, Library; **Set gba_bios.bin…** ("(set)" once set).
-
-## Master System / Game Gear
-
-**Video standard** (Auto, NTSC (60 Hz), PAL (50 Hz)), **Console region** (Auto, Japan, Export), **FM sound unit (Japanese
-consoles)**. A change restarts a running game.
-
-## Virtual Boy
-
-**Display** (Anaglyph, Left eye, Side by side, Cross-eye). Takes effect at once.
-
-## Pokémon Mini
-
-**BIOS** (Auto, Built-in, bios.min, Library), **Set the BIOS file (bios.min)…** ("(set)" once set; Auto uses your bios.min
-when set, else BeamRacer's built-in BIOS; a change restarts a running Pokémon Mini game), **Shake the phone to shake the
-game** and **Rumble on the phone's vibrator** (switches). Games with a shock sensor react to a firm flick of the phone or
-the on-screen SHAKE button; a device without an accelerometer says so in the caption.
-
-## Mega Drive / Genesis
-
-**Console** (Auto, USA (60 Hz), Japan (60 Hz), Europe (50 Hz)), **Six-button pads**, **Low-pass filter (Model 1 sound)**,
-**Ladder effect (Model 1 FM)**. Console and pads restart a running game.
-
-## PC Engine / TurboGrafx-16
-
-**Console** (Auto, PC Engine (Japan), TurboGrafx-16 (USA)), **Multitap (5 players)**, **Six-button pads**. "Auto: a
-"(Japan)" game on a PC Engine, others on a TurboGrafx-16." A change restarts a running game.
-
-## 32X
-
-**BIOS**: Auto, Built-in, Original files, Library (all three found in the library); **Import the 32X BIOS files…** (choose all three: `32X_G_BIOS.BIN`,
-`32X_M_BIOS.BIN`, `32X_S_BIOS.BIN`). The 32X uses the Mega Drive settings above.
-
-## Sega CD / Mega-CD
-
-**BIOS**: Auto, Built-in, Original files, Library (the disc's region first); **Import a Sega CD BIOS (USA)…**, **(Europe)…**, **(Japan)…** (a 128 KB
-file each); **RAM cartridge** (None, 8 KB, 32 KB, 128 KB, 512 KB). The caption names the regions whose BIOS was imported. A
-change restarts a running disc. Discs open from the library folder; the Sega CD uses the Mega Drive settings above.
-
-## Commodore VIC-20 / 64
-
-**Video standard** (Auto, NTSC (60 Hz), PAL (50 Hz)), **Firmware** (Auto, Built-in, Original ROMs), **Import VIC-20 ROM set
-(zip)…**, **Import C64 ROM set (zip)…**, **Import 1541 drive ROM (zip)…**, **C64 SID** (6581, 8580), **VIC-20 memory** (Auto,
-None, 3 KB, 8 KB, 16 KB, 24 KB, 32 KB), **Border** (Normal, Full, None), **C64 joystick in port 1**. All but the joystick port
-restart a running game; none can change during netplay.
-
-## Atari 400 / 800 / XL / XE
-
-**Model** (400 / 800, 800XL, 130XE), **Video standard** (Auto, NTSC (60 Hz), PAL (50 Hz)), **Operating system** (Auto, Built-in, From library),
-**Import Atari OS / BASIC ROMs (zip or file)…**. Each restarts a running game; none can change during netplay. Then
-**Overclock CPU (reduce slowdown)** (Off, +25%, +50%, +100%; greyed out in hardcore mode, during netplay and while a movie records or plays), which applies at once, with a
-caption. See [Enhancements](enhancements.md).
-## MSX / MSX2
-
-**Machine** (Auto, MSX, MSX2), **Region (keyboard)** (Auto, Japan, Europe, USA), **Video** (Auto, 60 Hz, 50 Hz), **BIOS** (Auto,
-Built-in, Original ROMs, Library), **Import MSX main ROM (32 KB)…**, **Import MSX2 SUB-ROM (16 KB)…**, **Import disk ROM (16 KB)…**,
-**FM unit (MSX-MUSIC)**, **Mouse in port 1 (MSX2)**. All restart a running MSX game; the choices cannot change during netplay.
-
-## FM Towns
-
-**Firmware** (Auto, Original ROMs, From library), **Import FM Towns ROM set (zip)…**, **Mouse in pad port 2 (drag on the picture, tap to
-click)**. The FM Towns needs your own ROMs. Floppy images (`.d88`, `.d77`, `.hdm`) and CD images (`.cue`, `.ccd`, `.iso`, `.chd`) open; open a CD
-from the library folder that holds its track files. Changes apply to the next game.
+For every system, right after Display: **Cardboard view** (with a game loaded) and **Cardboard viewer…** (the viewer's lens
+profile: scan its QR code, or type its numbers). The caption says what the view shows for the running game: "This Virtual Boy
+game shows in 3-D, each eye its own picture", "This game is driving its 3-D glasses: it shows in 3-D", "This game's red / blue
+picture is split between the eyes: it shows in 3-D" or "This game shows on a big flat screen." The 3-D glasses games' view is
+in Settings > **Video**, the red / blue pictures in Settings > **VR**. See [VR and Cardboard](vr.md).
 
 ## Keyboard & media
 
-Shown while a computer or a Sega CD disc runs (the Sega CD: only its CD drive, with the game's discs, next disc and eject): **On-screen keyboard**, **Keyboard opacity**, **Paste text**, **Stop typing** (see
+Shown while a computer or a Sega CD disc runs (the Sega CD: only its CD drive, with the game's discs, next disc and eject): **On-screen keyboard**, **Paste text**, **Stop typing** (see
 [Computer keyboards](controls.md#computer-keyboards)), then one row per drive with its images, next disk, eject, write protect
 and revert.
 
@@ -226,33 +125,11 @@ player's screen (the track list, the transport, Shuffle and Repeat, the list's *
 playlist**, **Save list** and **Open list** buttons). See [Music player](music-player.md#android-controls). The playlist buttons and
 their refusals are compiled and checked by their shared rules, not yet run on a device (unverified).
 
-## NES console revision
+## Speed
 
-**CPU** and **PPU** (the same lists as on the desktop, see [Desktop menus](menus-desktop.md#emulation--console-revision-nes-only)),
-**Region (with Auto revisions)** (Auto, NTSC, PAL, Dendy), **Use the game's suggested revisions (Vs. System, Dendy)**. A
-change restarts the game.
-
-## Speed & audio
-
-| Row | Choices |
-|---|---|
-| Game speed | 25%, 50%, 75%, 100%, 150%, 200%, 300%, Unlimited (below 100% refused in hardcore) |
-| Fast-forward speed (hold) | 2x, 3x, 4x, 8x, Unlimited |
-| Netplay session speed (host) | 50%, 75%, 100%, 125%, 150%, 200%, 250%, 300%, while hosting |
-| Frameskip | Auto, 0 to 9 |
-| Run-ahead (frames) | Off, 1, 2, 3, 4 (default Off on Android) |
-| Overclock CPU (reduce slowdown) | Off, Adaptive, +25%, +50%, +100% (NES only) |
-| Pitch-corrected audio at non-1x speed | toggle |
-| Sound | Stereo, Mono (the caption says whether the running system's sound is stereo) |
-| Volume | 100% to 0% (silent) in steps of 10%; the sound the device plays only, never recordings, states or movies |
-| Mute | toggle; the volume is kept |
-| Run 50 Hz games at 60 Hz | toggle (a netplay guest follows the host) |
-| Rewind (hold the rewind button) | toggle |
-| Rewind speed | 1×, 2×, 4×, 8× |
-| Rewind length | 30 s, 1 min, 2 min, 5 min, 10 min; the caption says what the length takes for the running game |
-| Save states keep rewind history | toggle (off by default); the caption says what it adds to each state |
-
-See [Speed](speed.md) and [Sound](sound.md).
+**Game speed** (25%, 50%, 75%, 100%, 150%, 200%, 300%, Unlimited; below 100% refused in hardcore), **Netplay session speed
+(host)** (50% to 300%, while hosting) and **Rewind (hold the rewind button)**. The other speed and sound settings are on the
+Settings screen's **Speed and rewind** and **Sound** pages. See [Speed](speed.md) and [Sound](sound.md).
 
 ## Movie & netplay
 
@@ -263,24 +140,15 @@ is running), **Read-only playback**, **Export last movie as .fm2 (NES)…** (NES
 
 ## Video recording
 
-**Record video** / **Stop recording (m:ss)**; **Picture** (Raw pixels, As displayed); **Size** (1x, 2x, 3x, 4x);
-**Quality** (Small file, Good, High, Best); **Record sound**. "Saved to Movies/BeamRacer as MP4 when you stop." See
-[Recording](recording.md).
+**Record video** / **Stop recording (m:ss)**. "Saved to Movies/BeamRacer as MP4 when you stop; the picture, size, quality and
+sound are in Settings > Recording." See [Recording](recording.md).
 
 ## TAS tools
 
 - On-screen display toggles: **Frame counter**, **Lag counter (red on a lag frame)**, **Input display**, **Rerecord
   count**, **Movie mode (REC / PLAY)**.
-- **Input display** (Text, Diagram), **Input display corner** (Top left, Top right, Bottom left, Bottom right), **Input
-  display size** (Small, Medium, Large), **Input display opacity** (100%, 75%, 50%, 25%), **Input display players** (Player 1, Players 1-2,
-  All).
 - **Pause**, **Frame advance**, **Reset lag count** (NES only: the other systems count a movie's lag frames).
-- **Pause / frame-advance bar on screen**: a small bar over the game with these buttons.
-
-## Sync & box art
-
-A caption names the sync folder and the last result. **Choose sync folder…**, **Sync now**, **Stop syncing**, **Box art
-in the library (downloads covers)**. See [Saves and states](saves-and-states.md#save-sync-folder).
+- The input display's look and the **Pause / frame-advance bar on screen** are in Settings > **On-screen display**.
 
 ## Debugger and viewers
 
@@ -305,7 +173,7 @@ links; the centre button opens one.
 
 **This menu, explained…**: the help at this page. On a TV, **BeamRacer on a TV…** opens the [TV page](tv.md).
 
-Context help: the Display, Controllers, Netplay, Cheats, RetroAchievements, Library and Debug screens and the Lua
+Context help: the Settings, Controllers, Netplay, Cheats, RetroAchievements, Library and Debug screens and the Lua
 script and editor dialogs have a **Help** button that opens the help at that screen's page (in Debug, the RAM search tab
 opens the RAM search page, the Chips tab the chip studio page and the Strict tab the strict mode page; the chip studio has its
 own Help).
@@ -315,6 +183,222 @@ repository; the commit, such as c30bed5, is the exact source it was built from).
 a bug report; **View commit** opens the commit on GitHub. The app's version code on the device is the same build number.
 
 **Licences…**
+
+## The Settings screen
+
+☰ > **Settings…** opens it over the game (the game pauses while it is open if **Pause while menu is open** is on). It has
+the pages of the desktop's Settings window, in the same order, with the rows the Android app offers: every system's page
+whatever runs, the running system's first and marked "(running)", a search, **Reset this page**, **Cancel** and **Done**.
+How it works, and where its pages differ from the desktop's, is in [The Settings window: On Android](settings-window.md#on-android);
+its **Help** button opens the shown page there. A row that opens a file picker or another screen (a BIOS, the controller
+setup, the library) comes back to the screen, which shows what changed ("(set)").
+
+The rows, page by page, as the screen shows them:
+
+### Video
+
+**Aspect ratio** (Square 1:1, NTSC 8:7, 4:3 stretch), **Integer scaling (largest whole multiple, black bars)**, **Video
+signal** (RGB, S-Video, Composite, RF), **Blend alternate fields (as seen on a CRT; off = stronger dot crawl)** (composite and RF),
+**TV tint**, **TV colour**, **TV sharpness** (sliders; S-Video, composite and RF), **Filter** (Nearest, Smooth, Scanlines, CRT,
+Sharp bilinear), **CRT: curved screen (OpenGL)**, **Scanline darkness**, **CRT glow (bloom)**, **CRT mask strength** (sliders),
+**CRT phosphor mask** (Auto, Aperture grille, Slot, Dot (shadow mask), None), **Rotation** (None, 90°, 180°, 270°), **CRT
+mounting** (Standing, On its side), **Overscan crop (pixels)**: **Top**, **Bottom**, **Left**, **Right** (− / +), **TV-like:
+crop 8 top and bottom**, **No crop**; **TV frame** (None, 70s wood, 80s silver, 90s black, Arcade, Brick handheld, Pocket, Wide,
+Tiny), **Glass over the picture (reflections, LCD grid; off = pure pixels)**, **Handheld games' frame** (Auto, None, Same as TV,
+Brick, Pocket, Wide, Tiny), **Handheld shell** (Indigo, Red, Sea blue, Yellow, Lime, Clear purple, Clear smoke), **Backlit screen
+(pocket and wide handhelds)**, **Game Boy colours** (Greyscale, Classic green), **NES palette** (a list), **Load .pal file…**,
+**NTSC hue**, **NTSC saturation**, **NTSC brightness**, **NTSC contrast**, **NTSC gamma** (sliders; a change selects the
+generated NTSC palette), **3-D glasses games** (Off, Anaglyph, Left eye, Side by side, Cross-eye: how Famicom 3D System and Master
+System 3-D glasses games show while they drive the glasses), **Keep clear of camera cutout & rounded corners**.
+
+### Video output
+
+**Renderer** (OpenGL ES (GPU shaders), Canvas (fallback)) and **Lock to display refresh (smooth, audio rate control)**.
+
+### On-screen display
+
+**Show FPS**, **Slowdown indicator (a red mark when the emulation slows down)** (with "So far: ..."), **Frame counter**, **Lag
+counter (red on a lag frame)**, **Input display**, **Rerecord count**, **Movie mode (REC / PLAY)**, the input display's look:
+**Input display look** (Text, Diagram), **Input display players** (Player 1, Players 1-2, All), **Input display corner**, **Input
+display size**, **Input display opacity** (100%, 75%, 50%, 25%); **Pause / frame-advance bar on screen**.
+
+### Sound
+
+**Sound** (Stereo, Mono; the caption says whether the running system's sound is stereo), **Volume** (100% to 0% (silent) in
+steps of 10%), **Mute**, **Pitch-corrected audio at other speeds**; also the Mega Drive's **Low-pass filter (Model 1 sound)** and
+**Ladder effect (Model 1 FM)**.
+
+### Speed and rewind
+
+| Row | Choices |
+|---|---|
+| Game speed | 25%, 50%, 75%, 100%, 150%, 200%, 300%, Unlimited (below 100% refused in hardcore; off in netplay) |
+| Fast-forward speed (hold) | 2x, 3x, 4x, 8x, Unlimited (off in netplay) |
+| Frameskip | Auto, 0 to 9 |
+| Run 50 Hz games at 60 Hz | toggle ("Set by the host." for a netplay guest) |
+| Run-ahead (frames) | Off, 1, 2, 3, 4 (default Off on Android) |
+| Rewind (hold the rewind button) | toggle |
+| Rewind speed | 1×, 2×, 4×, 8× |
+| Rewind history length | 30 s, 1 min, 2 min, 5 min, 10 min; the caption says what the length takes for the running game |
+
+### Enhancements
+
+The NES's **Overclock CPU (reduce slowdown)** (Off, Adaptive, +25%, +50%, +100%; off in hardcore mode) and **Remove sprite
+limit (NES, less flicker)**, then each family's **Remove sprite limit (...)** (Master System / Game Gear, Mega Drive, PC Engine,
+Game Boy, Super NES, Game Boy Advance, MSX), **Overclock CPU (...)** (Off, +25%, +50%, +100%; the same families and the Atari
+computers; off in hardcore mode, and for 32X and Sega CD games) and **Colour correction (...)** (Game Boy, Game Boy Advance). The
+sprite limit and overclock are off in netplay and movies. Each system's page shows its family's rows too. See
+[Enhancements](enhancements.md).
+
+### Input
+
+**Controllers, buttons & hotkeys…** (the controller setup screen; the caption lists the connected controllers), **NES port 1**,
+**NES port 2** (Controller, Zapper, Arkanoid paddle, Power Pad side A, Power Pad side B; greyed while the Four Score is in),
+**Expansion port (Famicom)** (None, Famicom 4-player, Arkanoid (FC), Family BASIC, Hyper Shot, Jissen Mahjong), **Four Score (4
+players)**, **Choose devices by the game**, **Turbo rate** (− / +, "N / s"), **Touch d-pad** (8-way (diagonals), 4-way), **Show
+turbo buttons**, **On-screen keyboard opacity** (a slider, 20% to 100%).
+
+### NES
+
+**CPU revision**, **PPU revision** (the same lists as on the desktop, see
+[Desktop menus](menus-desktop.md#emulation--console-revision-nes-only)), **Region (with Auto revisions)** (Auto, NTSC, PAL, Dendy),
+**Use the game's suggested revisions (Vs. System, Dendy)** (these four restart the game), **FDS BIOS** (Auto, Built-in, Original
+only, Library), **Set disksys.rom…** ("(set)" once a file is installed), **DIP switch 1** to **DIP switch 8** (the running Vs.
+System game's board; greyed with "Vs. System games only: the switches of the running game's board." otherwise), **Emulate OAM
+corruption (accurate sprite glitches)**, **Use HD packs**; also the NES palette, the NES overclock and sprite limit and the 3-D
+glasses games.
+
+### Game Boy
+
+- **Model**: Auto, Game Boy, Game Boy Color.
+- **Start-up**: Start the game, BeamRacer intro.
+- **Original Game Boy boot ROM…**, **Original Game Boy Color boot ROM…**, **Forget the original boot ROMs**.
+- **Camera sees** (Phone camera, Picture, Test pattern), **Which camera** (Front, Back), **Mirror the front camera**,
+  **Choose picture…** (the Game Boy Camera).
+- **Tilt controls (Kirby Tilt 'n' Tumble, Command Master)**: **Set current position as level**, **Tilt sensitivity** (0.5×, 1×,
+  1.5×, 2×). "This device has no motion sensor: tilt games stay level." when it has none.
+- Also the Game Boy colours and the Game Boy's enhancements.
+
+Model, start-up and the boot ROMs restart a running Game Boy game.
+
+### Super NES
+
+**Video standard** (Auto, NTSC (60 Hz), PAL (50 Hz); "Auto: the one the cartridge was made for."), **Super FX timing** (Match
+emulators (the default), Match documentation: how long the Super FX's loads from its RAM and its pixel cache's writes take: as
+Mesen 2, Mesen-S and bsnes give them (measured, they agree), or as Nintendo's SNES Development Manual gives them (a Super FX 2
+game measured drew about 6% slower); a save state and a movie keep the timing they were made with), **Sufami Turbo / Satellaview
+BIOS** (Auto, Built-in, Original, Library), **Import Sufami Turbo BIOS…**, **Import BS-X BIOS…**, **Sufami Turbo slot B…**
+(names the game in it), **Empty slot B**. Each restarts a running game it concerns.
+
+### Game Boy Advance
+
+**BIOS**: Auto, Built-in, gba_bios.bin, Library; **Set gba_bios.bin…** ("(set)" once set). Both restart a running GBA game.
+
+### Master System / Game Gear
+
+**Video standard** (Auto, NTSC (60 Hz), PAL (50 Hz)), **Console region** (Auto, Japan, Export), **FM sound unit (Japanese
+consoles)**. Each restarts a running game.
+
+### Virtual Boy
+
+**Display** (Anaglyph, Left eye, Side by side, Cross-eye). Takes effect at once.
+
+### Pokémon Mini
+
+**BIOS** (Auto, Built-in, bios.min, Library), **Set the BIOS file (bios.min)…** ("(set)" once set; Auto uses your bios.min
+when set, else BeamRacer's built-in BIOS; both restart a running Pokémon Mini game), **Rumble on the phone's vibrator**, **Shake
+the phone to shake the game** (switches). Games with a shock sensor react to a firm flick of the phone or the on-screen SHAKE
+button; a device without an accelerometer says so in the caption.
+
+### Mega Drive / Genesis
+
+**Console** (Auto, USA (60 Hz), Japan (60 Hz), Europe (50 Hz)), **Six-button pads** (both restart a running game; the 32X and the
+Sega CD use them too), **Low-pass filter (Model 1 sound)**, **Ladder effect (Model 1 FM)**.
+
+### PC Engine / TurboGrafx-16
+
+**Console** (Auto, PC Engine (Japan), TurboGrafx-16 (USA); "Auto: a "(Japan)" game on a PC Engine, others on a
+TurboGrafx-16."), **Multitap (5 players)**, **Six-button pads**. Each restarts a running game.
+
+### 32X
+
+**BIOS**: Auto, Built-in, Original files, Library (all three found in the library); **Import the 32X BIOS files…** (choose all
+three: `32X_G_BIOS.BIN`, `32X_M_BIOS.BIN`, `32X_S_BIOS.BIN`). The 32X uses the Mega Drive's settings too.
+
+### Sega CD
+
+**BIOS**: Auto, Built-in, Original files, Library (the disc's region first); **Import a Sega CD BIOS (USA)…**, **Import a
+Mega-CD BIOS (Europe)…**, **Import a Mega-CD BIOS (Japan)…** (a 128 KB file each); **RAM cartridge** (None, 8 KB, 32 KB, 128 KB,
+512 KB). The caption names the regions whose BIOS was imported. Each restarts a running disc. Discs open from the library folder;
+the Sega CD uses the Mega Drive's settings.
+
+### Commodore (VIC-20 / C64)
+
+**Video standard** (Auto, NTSC (60 Hz), PAL (50 Hz)), **Firmware** (Auto, Built-in, Original ROMs), **Import VIC-20 ROM set
+(zip)…**, **Import C64 ROM set (zip)…**, **Import 1541 drive ROM (zip)…**, **Forget the original ROMs** (deletes the three
+imported sets), **C64 SID** (6581 (original), 8580 (later)), **VIC-20 memory** (Auto, None, 3 KB, 8 KB, 16 KB, 24 KB, 32 KB),
+**Border** (Normal, Full, None), **Joystick in port 1 (C64)**. All but the joystick port restart a running game.
+
+### MSX / MSX2
+
+**Machine** (Auto, MSX, MSX2), **Region (keyboard)** (Auto, Japan, Europe, USA), **Video** (Auto, 60 Hz, 50 Hz), **BIOS** (Auto,
+Built-in, Original ROMs, Library), **Import MSX main ROM (32 KB)…**, **Import MSX2 SUB-ROM (16 KB)…**, **Import disk ROM (16
+KB)…**, **Forget the original ROMs**, **FM unit (MSX-MUSIC)**, **Mouse in port 1 (MSX2)**. All restart a running MSX game.
+
+### FM Towns
+
+**Firmware** (Auto, Original ROMs, From library), **Import FM Towns ROM set (zip)…**, **Forget the ROMs** (these three restart a
+running FM Towns game), **Mouse in pad port 2 (drag on the picture, tap to click)**. The FM Towns needs your own ROMs. Floppy
+images (`.d88`, `.d77`, `.hdm`) and CD images (`.cue`, `.ccd`, `.iso`, `.chd`) open; open a CD from the library folder that holds
+its track files.
+
+### Atari computers
+
+**Model** (400 / 800, 800XL, 130XE), **Video standard** (Auto, NTSC (60 Hz), PAL (50 Hz)), **Operating system** (Auto, Built-in,
+From library), **Import Atari OS / BASIC ROMs (zip or file)…**, **Forget the original ROMs**. Each restarts a running game. Also
+**Overclock CPU (Atari computers)**.
+
+### Firmware
+
+Every system's BIOS rows in one place: the FDS, Game Boy, Super NES add-on, Game Boy Advance, Pokémon Mini, 32X, Sega CD,
+Commodore, MSX, FM Towns and Atari rows above. See [Firmware](firmware.md).
+
+### Saves and states
+
+**Save a state when the game closes** (on by default), **Resume when a game opens** (Ask, Always, Never), **Autosave every**
+(Off, 1, 2, 5, 10 min), **Save states keep rewind history** (off by default; the caption says what it adds to each state),
+**Export all saves (.zip)…**, **Import all saves (.zip)…**, the sync folder (a caption names it and the last result; **Choose sync
+folder…**), **Sync now**, **Stop syncing**. See [Saves and states](saves-and-states.md#save-sync-folder).
+
+### Recording
+
+**Picture** (Raw pixels, As displayed), **Size** (1x, 2x, 3x, 4x), **Quality** (Small file, Good, High, Best), **Record sound**:
+fixed while a video records ("Fixed while a video records."). See [Recording](recording.md).
+
+### Library and folders
+
+**Library…** (the library's folders are chosen in the library itself, its **+ Add folder…**) and **Box art in the library
+(downloads covers)** (turning it on asks first).
+
+### Achievements
+
+**Log in…** / **Log out**, **Switch user…** (with the login state above them) and **Hardcore mode** (with the hardcore caption).
+See [RetroAchievements](achievements.md).
+
+### VR
+
+**Cardboard viewer…** (the viewer's lenses and the virtual screen's size) and **Red / blue 3-D pictures in Cardboard** (Off, Auto,
+Split; Auto by default, and it acts only on the games on the list in [VR and Cardboard](vr.md)); also the 3-D glasses games and
+the Virtual Boy's display.
+
+### Debugging
+
+**Strict hardware mode** (off in hardcore mode and netplay). See
+[Debugging from an IDE](../tools/ide-debugging.md#android-strict-mode-and-the-profiler).
+
+### Interface
+
+**Pause while the menu is open** (the same switch as at the top of the menu).
 
 ## Checking the menu
 
@@ -338,5 +422,17 @@ intent in its new-intent handler, and the dump runs there too, once a game is lo
 put in one file; it lists each system's sections with `-v`. (The activity's name comes from `adb shell cmd package
 resolve-activity --brief io.github.jessemtcarlton.beamracer`.) On the branch that added it, 25 games of 22 systems on the
 Android emulator gave 5280 rows and no leaks.
+
+The Settings screen has a hook of its own: the `settings_dump` extra (no game needed) opens the screen, shows every page in turn
+and logs its rows (tag `BeamRacerSettings`: the page, then each text, "(greyed)" before a greyed one), then a search, and closes
+it with Cancel:
+
+```
+adb shell am start -S -n io.github.jessemtcarlton.beamracer/crc64434e84a370b8ef2f.MainActivity --ez settings_dump true
+adb logcat -d -s BeamRacerSettings > settings.txt
+```
+
+`NesTest settingspages` (part of `androidinputtest`) checks that the screen's pages are the model's, that every row the model
+offers on Android has exactly one `Bind("key", ...)` in the app and that every binding names one of those rows.
 
 Next: [Settings](settings.md)

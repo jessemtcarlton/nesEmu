@@ -5,7 +5,7 @@ using NesCore.Sensors;
 
 namespace NesAndroid;
 
-/// <summary>Menu > Game Boy > Camera and Tilt: what the Game Boy Camera sees (the phone's camera, front or back, a chosen picture,
+/// <summary>Settings > Game Boy > Camera and Tilt: what the Game Boy Camera sees (the phone's camera, front or back, a chosen picture,
 /// or the test pattern), the camera permission (asked when a camera game starts, with the reason), and the tilt sensor's level
 /// position and sensitivity for MBC7 games.</summary>
 public partial class MainActivity
@@ -66,23 +66,28 @@ public partial class MainActivity
         ApplySensorPrefs();
     }
 
-    void BuildSensorRows()
+    void BindSensorRows()
     {
-        Label("Camera (Game Boy Camera)");
-        Choice("Camera sees", ["Phone camera", "Picture", "Test pattern"], () => Array.IndexOf(CamSources, Store.GetString(PrefCamSource, "camera")),
-            i => SetCameraPref(e => e.PutString(PrefCamSource, CamSources[i])));
-        Choice("Which camera", ["Front", "Back"], () => Store.GetBoolean(PrefCamFront, true) ? 0 : 1, i => SetCameraPref(e => e.PutBoolean(PrefCamFront, i == 0)));
-        Toggle("Mirror the front camera", () => Store.GetBoolean(PrefCamMirror, true), v => SetCameraPref(e => e.PutBoolean(PrefCamMirror, v)));
-        Row(PanelButton("Choose picture…", Leave(PickCameraPicture)));
-        Caption(() => (_host.CameraInUse ? "The camera is in use. " : "")
-            + "The camera is only switched on while a camera game takes pictures. Pictures stay in the game's save memory; nothing is uploaded or saved anywhere else. "
-            + "In netplay every player's game sees the test pattern.");
-        Label("Tilt (Kirby Tilt 'n' Tumble, Command Master)");
-        Row(PanelButton("Set current position as level", CalibrateTilt));
-        Choice("Tilt sensitivity", ["0.5×", "1×", "1.5×", "2×"], () => Array.IndexOf(TiltSensitivities, Store.GetFloat(PrefTiltSens, 1f)),
-            i => { Store.Edit()!.PutFloat(PrefTiltSens, TiltSensitivities[i])!.Apply(); ApplySensorPrefs(); });
-        Caption(() => _host.TiltSensor?.Available == false ? "This device has no motion sensor: tilt games stay level."
-            : "Hold the device the way you like to play and set that as level. The sensor is only on while a tilt game runs.");
+        Bind("gb-camera", () =>
+        {
+            Choice(RL, ["Phone camera", "Picture", "Test pattern"], () => Array.IndexOf(CamSources, Store.GetString(PrefCamSource, "camera")),
+                i => SetCameraPref(e => e.PutString(PrefCamSource, CamSources[i])), help: RT);
+            Choice("Which camera", ["Front", "Back"], () => Store.GetBoolean(PrefCamFront, true) ? 0 : 1, i => SetCameraPref(e => e.PutBoolean(PrefCamFront, i == 0)));
+            Toggle("Mirror the front camera", () => Store.GetBoolean(PrefCamMirror, true), v => SetCameraPref(e => e.PutBoolean(PrefCamMirror, v)));
+            Row(PanelButton("Choose picture…", Leave(PickCameraPicture)));
+            Caption(() => (_host.CameraInUse ? "The camera is in use. " : "")
+                + "The camera is only switched on while a camera game takes pictures. Pictures stay in the game's save memory; nothing is uploaded or saved anywhere else. "
+                + "In netplay every player's game sees the test pattern.");
+        }, [PrefCamSource, PrefCamFront, PrefCamMirror], reset: () => _host.Camera?.Close());
+        Bind("gb-tilt", () =>
+        {
+            Label(RL + " (Kirby Tilt 'n' Tumble, Command Master)", RT);
+            Row(PanelButton("Set current position as level", CalibrateTilt));
+            Choice("Tilt sensitivity", ["0.5×", "1×", "1.5×", "2×"], () => Array.IndexOf(TiltSensitivities, Store.GetFloat(PrefTiltSens, 1f)),
+                i => { Store.Edit()!.PutFloat(PrefTiltSens, TiltSensitivities[i])!.Apply(); ApplySensorPrefs(); });
+            Caption(() => _host.TiltSensor?.Available == false ? "This device has no motion sensor: tilt games stay level."
+                : "Hold the device the way you like to play and set that as level. The sensor is only on while a tilt game runs.");
+        }, [PrefTiltSens, PrefTiltLevelX, PrefTiltLevelY]);
     }
 
     void CalibrateTilt()

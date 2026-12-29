@@ -45,19 +45,20 @@ shows a note and keeps the old choice.
 
 Where the settings are:
 
-- FDS: desktop **Disk > FDS BIOS**; Android ☰ > **Game** > **FDS BIOS** and **Set disksys.rom…**.
-- GBA: desktop **Emulation > Game Boy Advance > BIOS**; Android ☰ > **Game Boy Advance** > **BIOS** and **Import
-  gba_bios.bin…**.
-- 32X: desktop **Emulation > 32X > BIOS**; Android ☰ > **32X** > **BIOS** and **Import the 32X BIOS files…**.
-- Sega CD: desktop **Emulation > Sega CD > BIOS** (with **Set the USA / Europe / Japan BIOS…**); Android ☰ > **Sega CD /
-  Mega-CD** > **BIOS** and the three **Import a Sega CD BIOS (...)…** buttons. Automatic uses your BIOS for the disc's
+- FDS: desktop **Disk > FDS BIOS**; Android ☰ > **Settings…** > **NES** (or **Firmware**) > **FDS BIOS** and **Set disksys.rom…**.
+- GBA: desktop **Emulation > Game Boy Advance > BIOS**; Android ☰ > **Settings…** > **Game Boy Advance** > **BIOS** and
+  **Set gba_bios.bin…**.
+- 32X: desktop **Emulation > 32X > BIOS**; Android ☰ > **Settings…** > **32X** > **BIOS** and **Import the 32X BIOS files…**.
+- Sega CD: desktop **Emulation > Sega CD > BIOS** (with **Set the USA / Europe / Japan BIOS…**); Android ☰ > **Settings…** >
+  **Sega CD** > **BIOS** and the three **Import a ... BIOS (...)…** buttons. Automatic uses your BIOS for the disc's
   region, else another region's, else the built-in one.
 
-- VIC-20 and C64: desktop **Emulation > Commodore > Firmware**; Android ☰ > **Commodore VIC-20 / 64** > **Firmware** and
-  the three **Import ... (zip)** buttons.
+- VIC-20 and C64: desktop **Emulation > Commodore > Firmware**; Android ☰ > **Settings…** > **Commodore (VIC-20 / C64)** >
+  **Firmware**, the three **Import ... (zip)** buttons and **Forget the original ROMs**.
 
-- Atari 400/800/XL/XE: desktop **Emulation > Atari computers > Operating system**; Android ☰ > **Atari 400 / 800 / XL / XE** >
-  **Operating system** (Auto, Built-in, From library) and **Import Atari OS / BASIC ROMs**. Automatic uses your ROMs, else the
+- Atari 400/800/XL/XE: desktop **Emulation > Atari computers > Operating system**; Android ☰ > **Settings…** > **Atari
+  computers** > **Operating system** (Auto, Built-in, From library), **Import Atari OS / BASIC ROMs** and **Forget the
+  original ROMs**. Automatic uses your ROMs, else the
   ones the library found, else BeamRacer's own OS.
 
 BeamRacer's own Atari OS boots disks (`.atr`, `.atx`), tapes (`.cas`), binary load files (`.xex`) and cartridges, and gives
@@ -66,8 +67,8 @@ and cassette (C:) handlers, SIO and the disk interface, the vertical blank and i
 is DOS's own). It has no BASIC: programs written in BASIC need the original BASIC ROM, and programs that call undocumented OS
 routines need the original OS.
 - FM Towns: desktop **Emulation > FM Towns > Firmware** (Automatic, Original ROMs only, From the library; **Set the FM Towns
-  ROMs (folder or zip)…**, **Forget the ROMs**); Android ☰ > **FM Towns** > **Firmware** (Auto, Original ROMs, From library)
-  and **Import FM Towns ROM set (zip)…**. Automatic uses your set, else the one the library found. Every choice needs the
+  ROMs (folder or zip)…**, **Forget the ROMs**); Android ☰ > **Settings…** > **FM Towns** > **Firmware** (Auto, Original
+  ROMs, From library), **Import FM Towns ROM set (zip)…** and **Forget the ROMs**. Automatic uses your set, else the one the library found. Every choice needs the
   original ROMs for now.
 
 BeamRacer's own Commodore firmware loads and runs cartridges, programs (`.prg`), tapes and disks and has a small BASIC
@@ -76,8 +77,8 @@ fast loader need the original KERNAL and a 1541 drive ROM: with the drive ROM se
 without it, a faster virtual drive that answers the documented DOS commands. The original ROMs' identity travels with states
 and netplay.
 
-- MSX and MSX2: desktop **Emulation > MSX / MSX2 > BIOS**; Android ☰ > **MSX / MSX2** > **BIOS** and the three **Import ...**
-  buttons.
+- MSX and MSX2: desktop **Emulation > MSX / MSX2 > BIOS**; Android ☰ > **Settings…** > **MSX / MSX2** > **BIOS**, the three
+  **Import ...** buttons and **Forget the original ROMs**.
 
 BeamRacer's own MSX BIOS starts cartridges, machine-code tapes (`.cas`: what `BLOAD"CAS:",R` loads) and disks (a disk's own
 boot program, or BeamRacer DOS running the `.COM` program named in `AUTOEXEC.BAT` or the disk's only `.COM`). BASIC is built

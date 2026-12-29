@@ -11,8 +11,8 @@ headset or the viewer, the same picture to both eyes.
 
 | Games | How they pick the eye | In the window / on the phone |
 |---|---|---|
-| Virtual Boy | two displays, one per eye | Emulation > Virtual Boy > Display (desktop), ☰ > Virtual Boy > Display (Android) |
-| Famicom 3D System (Famicom Grand Prix II: 3D Hot Rally, JJ, Highway Star, Falsion, Attack Animal Gakuen, Cosmic Epsilon) | each frame is for the eye the game selects through `$4016` | Emulation > 3-D glasses (desktop), ☰ > Cardboard & 3-D > 3-D glasses games (Android) |
+| Virtual Boy | two displays, one per eye | Emulation > Virtual Boy > Display (desktop), ☰ > Settings… > Virtual Boy > Display (Android) |
+| Famicom 3D System (Famicom Grand Prix II: 3D Hot Rally, JJ, Highway Star, Falsion, Attack Animal Gakuen, Cosmic Epsilon) | each frame is for the eye the game selects through `$4016` | Emulation > 3-D glasses (desktop), ☰ > Settings… > Video > 3-D glasses games (Android) |
 | Master System 3-D glasses (SegaScope 3-D games) | each frame is for the eye the game selects through `$FFF8-$FFFB` | as above |
 | Red / blue 3-D modes drawn by the game (the US Rad Racer, The 3-D Battles of WorldRunner: Select while playing) | both eyes in one picture, the left eye's in red, the right eye's in blue | Android Cardboard view only: ☰ > Cardboard & 3-D > Red / blue 3-D pictures in Cardboard |
 
@@ -102,7 +102,7 @@ else is a big flat screen. There is no head tracking.
 Some games have a 3-D mode of their own for red / blue paper glasses, drawn into the normal picture: the left eye's picture
 in red, the right eye's in blue (the US **Rad Racer** and **The 3-D Battles of WorldRunner** turn it on with **Select**
 while playing; tested with `NesTest anaglyphprobe`, below). The Famicom's Highway Star is the Japanese Rad Racer for the Famicom 3D System shutter glasses instead (a
-3-D glasses game, above). **☰ > Cardboard & 3-D > Red / blue 3-D pictures in Cardboard** chooses what the Cardboard view
+3-D glasses game, above). **☰ > Settings… > VR > Red / blue 3-D pictures in Cardboard** chooses what the Cardboard view
 does with such a picture:
 
 - **Auto** (the default): it acts only on the games the app knows to draw a red / blue 3-D mode (the list below). On the

@@ -4,13 +4,14 @@
 
 Picture settings are in the **View** menu and the Settings window's **Video** page (Windows: **View > Picture
 settings…**, see [The Settings window](settings-window.md#video)), the **Display settings** dialog (the cross-platform app,
-and on Windows from the Video page), and in ☰ > **Display & palette** and the **Display…** screen (Android). The full lists of
-choices are in [Settings](settings.md#display-settings).
+and on Windows from the Video page), and on the **Video** and **Video output** pages of ☰ > **Settings…** (Android). The
+full lists of choices are in [Settings](settings.md#display-settings) and, for Android,
+[The Settings screen](menus-android.md#the-settings-screen).
 
 ## Window size and scaling
 
 - **View > Scale**: 1x to 5x the console's picture (default 3x). The window resizes for each system's picture size.
-- **View > Integer scaling** (Android: **Integer scaling** on the Display screen): only whole multiples of the picture, with
+- **View > Integer scaling** (Android: **Integer scaling** in Settings > **Video**): only whole multiples of the picture, with
   black bars around it, so every pixel is the same size.
 - **View > Aspect ratio**:
   - **Square pixels (1:1)**: each console pixel square.
@@ -26,7 +27,7 @@ choices are in [Settings](settings.md#display-settings).
 The picture goes through two stages, as it did between a console and a TV: the **video signal** (the cable) and the
 **filter** (how the screen draws it). Any signal goes with any filter, so composite with scanlines or CRT works.
 
-**View > Video signal** (Android: **Video signal (with any filter)** on the Display screen):
+**View > Video signal** (Android: **Video signal** in Settings > **Video**):
 
 | Signal | What you see |
 |---|---|
@@ -79,7 +80,8 @@ and CRT filters and the video signal (RGB).
 
 **View > Palette**: Default (2C02), NTSC composite (generated), RGB 2C03/2C05, RGB 2C04-0001 to RGB 2C04-0004 (the Vs.
 System's scrambled RGB palettes), Greyscale, Classic green, a custom palette after **Load .pal file…** (a `.pal` file of 192 bytes, 64 colours with
-emphasis approximated, or 1536 bytes, 512 colours with exact emphasis), and **NTSC adjust…** (Hue, Saturation, Brightness, Contrast, Gamma).
+emphasis approximated, or 1536 bytes, 512 colours with exact emphasis), and **NTSC adjust…** (Hue, Saturation, Brightness, Contrast, Gamma; on Android the
+**NTSC hue** ... **NTSC gamma** sliders in Settings > **Video**).
 
 **Game Boy colours** (Display settings): Greyscale or Classic green (the original screen), for original Game Boy games.
 Game Boy Color games use their own colours.
@@ -191,7 +193,7 @@ sync choices, with either renderer. **lock to display refresh** waits for the ve
 and sound to the display but not each frame to one refresh (unverified: it has not been run on a display yet). The
 variable-refresh choice paces by the timer there, as automatic and timer do.
 
-Android: the Display screen's **Renderer** (OpenGL ES (GPU shaders), Canvas (fallback)) and **Lock to display refresh
+Android: Settings > **Video output** > **Renderer** (OpenGL ES (GPU shaders), Canvas (fallback)) and **Lock to display refresh
 (smooth, audio rate control)**. On Android 11 and newer the app asks the display for the game's refresh rate.
 
 ## HDR displays (desktop)
@@ -219,7 +221,7 @@ can record a pack from the game for an artist to edit (the [HD packs tutorial](.
 - **View > HD pack > Record HD pack** (the NES and the systems above) collects the tiles the game shows; **Stop recording HD
   pack (<n> tiles)** writes them as a pack into `HdPacks\<ROM name>`. **Recording scale** (1x to 4x) sets the size of the
   recorded pictures.
-- Android: ☰ > **Display** > **Use HD pack** and **Load HD pack (zip)…** (under **NES picture and palette** for the NES,
+- Android: ☰ > **Display** > **Use HD pack** (also Settings > **NES** > **Use HD packs**) and **Load HD pack (zip)…** (under **NES picture and palette** for the NES,
   under **HD pack** for the other systems, with **Record HD pack** and **Recording scale**; recording on the NES is
   desktop only).
 - HD packs are not recorded in "As displayed" video recordings.

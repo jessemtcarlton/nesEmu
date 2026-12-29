@@ -25,6 +25,8 @@ public sealed class GameLayout : FrameLayout
     public View? TasBar;
     /// <summary>The menu panel overlay (full size, on top of everything; it places its own panel).</summary>
     public View? MenuOverlay;
+    /// <summary>The Settings screen (MainActivity.Settings.cs): full size, over everything while it is open.</summary>
+    public View? SettingsView;
     /// <summary>NSF player screen (full size, above the game picture and touch controls, below the menu button).</summary>
     public View? PlayerView;
     /// <summary>Lua canvas panel (MainActivity.Lua.cs), under the touch controls; Gone when the script has no canvas.</summary>
@@ -72,6 +74,9 @@ public sealed class GameLayout : FrameLayout
     public static int OverscanX, OverscanY;
     // raw insets from the window (px): display cutout safe insets and the top rounded-corner radius
     static int _cutTop, _cutLeft, _cutRight, _cornerTop;
+
+    /// <summary>The cutout's safe insets (px) whatever <see cref="SafeZone"/> says: the Settings screen's text keeps clear of them.</summary>
+    public static (int top, int left, int right) CutoutInsets => (Math.Max(_cutTop, _cornerTop), _cutLeft, _cutRight);
 
     /// <summary>Insets in effect for a w x h layout. Portrait: the picture spans the full width at the top, so it moves below
     /// the cutout and below the corner curve. Landscape: the 4:3 picture is pillarboxed, so only a side cutout matters.</summary>
@@ -147,6 +152,7 @@ public sealed class GameLayout : FrameLayout
         PlayerView?.Layout(left, top + OverscanY, w - right, h - OverscanY);
         ComputerKeyboardView?.Layout(0, 0, w, h);
         MenuOverlay?.Layout(0, 0, w, h);
+        SettingsView?.Layout(0, 0, w, h);
         if (CanvasPanel is { Visibility: not ViewStates.Gone } cp) { var cr = CanvasRect(w, h); cp.Layout(cr.Left, cr.Top, cr.Right, cr.Bottom); }
         if (KeyboardView is { Visibility: not ViewStates.Gone } kv) { var kr = KeyboardRect(w, h); kv.Layout(kr.Left, kr.Top, kr.Right, kr.Bottom); }
     }
@@ -169,6 +175,7 @@ public sealed class GameLayout : FrameLayout
             cp.Measure(MeasureSpec.MakeMeasureSpec(Math.Max(0, cr.Width()), MeasureSpecMode.Exactly), MeasureSpec.MakeMeasureSpec(Math.Max(0, cr.Height()), MeasureSpecMode.Exactly));
         }
         MenuOverlay?.Measure(MeasureSpec.MakeMeasureSpec(w, MeasureSpecMode.Exactly), MeasureSpec.MakeMeasureSpec(h, MeasureSpecMode.Exactly));
+        SettingsView?.Measure(MeasureSpec.MakeMeasureSpec(w, MeasureSpecMode.Exactly), MeasureSpec.MakeMeasureSpec(h, MeasureSpecMode.Exactly));
         ComputerKeyboardView?.Measure(MeasureSpec.MakeMeasureSpec(w, MeasureSpecMode.Exactly), MeasureSpec.MakeMeasureSpec(h, MeasureSpecMode.Exactly));
         if (KeyboardView is { Visibility: not ViewStates.Gone } kv)
         {
@@ -267,30 +274,11 @@ public partial class MainActivity : Activity
         _surface.Holder!.AddCallback(_host);
         InitCardboard(); // MainActivity.Cardboard.cs
         _controls = new TouchControlsView(this, _input) { Sampler = _host.Sampler };
-        _host.RewindEnabled = _controls.RewindVisible = GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetBoolean(PrefRewind, true);
-        {
-            var rp = GetSharedPreferences(Prefs, FileCreationMode.Private)!;
-            _host.RewindSpeed = RewindBuffer.ValidSpeed(rp.GetInt(PrefRewindSpeed, 1));
-            _host.RewindSeconds = RewindBuffer.ValidLength(rp.GetInt(PrefRewindSeconds, 30));
-            _host.RewindInStates = rp.GetBoolean(PrefRewindStates, false);
-        }
+        LoadRewindPrefs();
         _controls.Touched = () => { };
         LoadTownsPrefs(); // MainActivity.FmTowns.cs (after the touch controls exist)
-        {
-            var p = GetSharedPreferences(Prefs, FileCreationMode.Private)!;
-            _host.FastForwardPercent = p.GetInt(PrefFfSpeed, 300);
-            _host.FrameSkip = p.GetInt(PrefSkip, -1);
-            _host.RunAhead = Math.Clamp(p.GetInt(PrefRunAhead, 0), 0, 4);
-            _host.ReduceSlowdown = (SlowdownReduction)Math.Clamp(p.GetInt(PrefReduceSlowdown, 0), 0, (int)SlowdownReduction.Fixed100);
-            _host.SpeedPercent = p.GetInt(PrefSpeed, 100);
-            _host.PitchCorrectAudio = p.GetBoolean(PrefPitchAudio, true);
-            _host.StereoAudio = p.GetBoolean(PrefStereoAudio, true);
-            _host.Volume = NesCore.Audio.MasterVolume.Clamp(p.GetInt(PrefVolume, NesCore.Audio.MasterVolume.Max));
-            _host.Muted = p.GetBoolean(PrefMuted, false);
-            _host.Pal60 = p.GetBoolean(PrefPal60, false);
-            _host.Slowdown.Enabled = p.GetBoolean(PrefSlowdownMark, true);
-            LoadInputPrefs(p);
-        }
+        LoadSpeedPrefs();
+        LoadInputPrefs(Store);
 
         var menu = new TextView(this) { Text = "☰" };
         menu.SetTextColor(Color.White);
@@ -344,6 +332,7 @@ public partial class MainActivity : Activity
         LoadAutoStatePrefs(); // MainActivity.AutoStates.cs
         if (!OpenFromIntent(Intent)) LoadLastRom();
         MenuDumpFromIntent(Intent); // a test hook: logs the menu's rows for the scoping audit (MainActivity.Cardboard.cs)
+        SettingsDumpFromIntent(Intent); // a test hook: shows and logs every page of Settings (MainActivity.Settings.cs)
         UpdateNsfView();
         if (!_host.IsLoaded) StartActivityForResult(new Intent(this, typeof(LibraryActivity)), RequestLibrary);
     }
@@ -381,7 +370,7 @@ public partial class MainActivity : Activity
     protected override void OnResume()
     {
         base.OnResume();
-        _host.ApplyDisplay(DisplayPrefs.Load(this)); // may have been changed in DisplayActivity
+        _host.ApplyDisplay(DisplayPrefs.Load(this));
         UpdatePictureArea();
         _host.UseGl = DisplayPrefs.LoadGl(this);
         _host.VsyncLock = DisplayPrefs.LoadVsync(this);
@@ -402,6 +391,7 @@ public partial class MainActivity : Activity
         _host.LifecyclePaused = false;
         UpdateOpenButton();
         ScheduleFps();
+        if (_settingsOpen) RefreshPanel(); // back from a file picker or a screen the Settings screen opened: its rows say what changed
     }
 
     protected override void OnPause()
@@ -465,7 +455,6 @@ public partial class MainActivity : Activity
     ISharedPreferences Store => GetSharedPreferences(Prefs, FileCreationMode.Private)!;
 
     void OpenLibrary() => StartActivityForResult(new Intent(this, typeof(LibraryActivity)), RequestLibrary);
-    void OpenDisplaySettings() => StartActivity(new Intent(this, typeof(DisplayActivity)));
     void OpenControllerSetup() => StartActivity(new Intent(this, typeof(ControllerSetupActivity)));
     void OpenCheats() => StartActivity(new Intent(this, typeof(CheatsActivity)));
     void OpenRamSearch() => StartActivity(new Intent(this, typeof(NesAndroid.Debug.DebugActivity)).PutExtra("tab", NesAndroid.Debug.DebugActivity.RamSearchTab));
@@ -531,14 +520,14 @@ public partial class MainActivity : Activity
         _host.RegionSetting = ConsoleRevisions.ParseRegion(p.GetString(PrefRegion, "auto"));
     }
 
-    /// <summary>Stores the console settings and re-inserts the game on the new console.</summary>
+    /// <summary>Stores the console settings and re-inserts a running NES game on the new console.</summary>
     void SaveConsolePrefs()
     {
         Store.Edit()!.PutString(PrefCpuRev, ConsoleRevisions.Key(_host.CpuRevisionSetting))!
             .PutString(PrefPpuRev, ConsoleRevisions.Key(_host.PpuRevisionSetting))!
             .PutBoolean(PrefSuggestedRev, _host.UseSuggestedRevisions)!
             .PutString(PrefRegion, ConsoleRevisions.RegionKey(_host.RegionSetting))!.Apply();
-        _host.ApplyConsoleSettings();
+        if (_host.NesActive) RestartConsole(); // another system's game runs on: it has no NES revision
     }
 
     void SetOamCorruption(bool on) { _host.EmulateOamCorruption = on; Store.Edit()!.PutBoolean(PrefOamCorruption, on)!.Apply(); }
@@ -548,6 +537,34 @@ public partial class MainActivity : Activity
         _host.RewindEnabled = _controls.RewindVisible = on;
         Store.Edit()!.PutBoolean(PrefRewind, on)!.Apply();
         _controls.Invalidate();
+    }
+
+    /// <summary>Rewind on / off, its speed and length, and whether states keep the history (OnCreate, and Cancel in Settings).</summary>
+    void LoadRewindPrefs()
+    {
+        var rp = Store;
+        _host.RewindEnabled = _controls.RewindVisible = rp.GetBoolean(PrefRewind, true);
+        _host.RewindSpeed = RewindBuffer.ValidSpeed(rp.GetInt(PrefRewindSpeed, 1));
+        _host.RewindSeconds = RewindBuffer.ValidLength(rp.GetInt(PrefRewindSeconds, 30));
+        _host.RewindInStates = rp.GetBoolean(PrefRewindStates, false);
+    }
+
+    /// <summary>Speed, fast-forward, frameskip, run-ahead, the NES's overclock, the sound and the slowdown mark (OnCreate, and Cancel
+    /// in Settings).</summary>
+    void LoadSpeedPrefs()
+    {
+        var p = Store;
+        _host.FastForwardPercent = p.GetInt(PrefFfSpeed, 300);
+        _host.FrameSkip = p.GetInt(PrefSkip, -1);
+        _host.RunAhead = Math.Clamp(p.GetInt(PrefRunAhead, 0), 0, 4);
+        _host.ReduceSlowdown = (SlowdownReduction)Math.Clamp(p.GetInt(PrefReduceSlowdown, 0), 0, (int)SlowdownReduction.Fixed100);
+        _host.SpeedPercent = p.GetInt(PrefSpeed, 100);
+        _host.PitchCorrectAudio = p.GetBoolean(PrefPitchAudio, true);
+        _host.StereoAudio = p.GetBoolean(PrefStereoAudio, true);
+        _host.Volume = NesCore.Audio.MasterVolume.Clamp(p.GetInt(PrefVolume, NesCore.Audio.MasterVolume.Max));
+        _host.Muted = p.GetBoolean(PrefMuted, false);
+        _host.Pal60 = p.GetBoolean(PrefPal60, false);
+        _host.Slowdown.Enabled = p.GetBoolean(PrefSlowdownMark, true);
     }
 
     void SetRewindSpeed(int i) { _host.RewindSpeed = RewindBuffer.Speeds[i]; Store.Edit()!.PutInt(PrefRewindSpeed, _host.RewindSpeed)!.Apply(); }
@@ -835,6 +852,7 @@ public partial class MainActivity : Activity
         base.OnNewIntent(intent);
         if (OpenFromIntent(intent)) Intent = intent;
         MenuDumpFromIntent(intent); // any intent with the test hook, not only one that opens a game (a warm start: am start without -S)
+        SettingsDumpFromIntent(intent);
     }
 
     /// <summary>Every picker this screen opens goes through <see cref="Tv.Picker"/> (TVs often have none).</summary>
@@ -1003,6 +1021,7 @@ public partial class MainActivity : Activity
     {
         if (e != null && e.Action != KeyEventActions.Multiple) _host.NoteKey((int)e.KeyCode, e.Action == KeyEventActions.Down); // emu.isKeyPressed
         // While the menu panel is open it gets D-pad/A/B navigation (MenuPanelKey); no game input.
+        if (e != null && _settingsOpen) return SettingsKey(e) || base.DispatchKeyEvent(e); // the Settings screen (MainActivity.Settings.cs)
         if (e != null && _menuOpen) return MenuPanelKey(e) || base.DispatchKeyEvent(e);
         if (e != null && _swallowUp.Count > 0 && e.Action == KeyEventActions.Up && _swallowUp.Remove(e.KeyCode))
         {
@@ -1032,7 +1051,7 @@ public partial class MainActivity : Activity
     public override bool DispatchGenericMotionEvent(MotionEvent? e)
     {
         // no game (or the NSF player): sticks and hats are left to the system, which turns them into D-pad keys for the focus
-        if (e != null && !_menuOpen && _host.IsLoaded && !UiScreenShown && GamepadInput.HandleMotion(e)) return true;
+        if (e != null && !_menuOpen && !_settingsOpen && _host.IsLoaded && !UiScreenShown && GamepadInput.HandleMotion(e)) return true;
         return base.DispatchGenericMotionEvent(e);
     }
 }

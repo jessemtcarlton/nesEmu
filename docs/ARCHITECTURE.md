@@ -432,9 +432,19 @@ cannot disagree. The picture rows are `DisplaySettingsModel.Rows`. One instance 
 opens, `Restore` on Cancel (settings.json, the host and the firmware choices as they were), `Commit` on OK (one restart for
 every change that needs a new console: the model's menus defer it), `ResetPage`, `Search`. The window's own state (the
 picture options, the renderer, the scale, the on-screen display, achievements, the debug servers) is applied by the app
-through `SettingsModel.IApp.Changed`. The Android app does not reference `BeamRacer.Host`: its screen (step 5) keeps the
-same keys, and the rows marked Android-only are its own preferences. `NesTest settingsmodel` checks the model against
-`docs/site/data/ux/inventory.json`.
+through `SettingsModel.IApp.Changed`. `NesTest settingsmodel` checks the model against `docs/site/data/ux/inventory.json`.
+
+The Android app does not reference `BeamRacer.Host` (the model reads the desktop settings and host). Its Settings screen
+(`src/NesAndroid/MainActivity.Settings.cs`) draws `src/NesAndroid/SettingsPages.cs`, which `NesTest settingspages --write`
+generates from the model's pages and the rows whose `Apps` include Android (key, label, other words, tip, "restarts the
+game", limits; the records are `SettingsPages.Types.cs`). Each row's control is the app's own: one `Bind("key", build,
+prefs, off, reset)` per key (`MainActivity.SettingsRows.cs` and the system files), drawn by the panel's `Choice`, `Toggle`,
+`Dropdown` and `Stepper` helpers into the screen's page; `prefs` are the preferences Reset this page removes, `off` the
+binding's own reason a row is greyed. While the screen is open a console change only marks a restart pending
+(`RestartConsole`), and Done restarts once; Cancel puts every preference back as it was when the screen opened (but the
+logins, imported files and the sync folder) and reloads them (`ReloadSettings`). `NesTest settingspages` (also run by
+`androidinputtest`) fails when the generated file is stale, a model row for Android has no binding, a binding names no
+such row or a key is bound twice.
 
 The cross-platform app's window is `src/BeamRacer.Avalonia/SettingsWindow.cs` (step 3): it draws each row by its kind,
 keeps no state of its own beyond the controls (every value is read back from the model after each change, and every half

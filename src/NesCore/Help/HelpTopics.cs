@@ -61,7 +61,9 @@ public static class HelpTopics
 
     // ---------------------------------------------------------------- Android screens
     public const string AndroidMenu = "manual/menus-android.md";
-    public const string AndroidDisplay = "manual/settings.md#android-display-screen";
+    /// <summary>The Android Settings screen: the Settings window's manual page, its Android section (each page's Help opens
+    /// <see cref="SettingsPage"/>).</summary>
+    public const string AndroidSettings = SettingsWindow + "#on-android";
     public const string AndroidControllers = "manual/controls.md#android-controller-setup";
     public const string AndroidNetplay = "manual/netplay.md#android";
     public const string AndroidCheats = "tools/cheat-codes.md#entering-a-code-android";

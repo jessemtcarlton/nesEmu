@@ -3,7 +3,7 @@ using CommodoreCore;
 
 namespace NesAndroid;
 
-/// <summary>Menu > Commodore (VIC-20 / C64): video standard, firmware (the user's ROM sets imported with the file picker into
+/// <summary>Settings > Commodore (VIC-20 / C64): video standard, firmware (the user's ROM sets imported with the file picker into
 /// the app's files: a [BIOS] zip per machine and the 1541's), the C64's SID and joystick port, the VIC-20's memory, the border.</summary>
 public partial class MainActivity
 {
@@ -35,42 +35,65 @@ public partial class MainActivity
 
     static string? Existing(string path) => File.Exists(path) ? path : null;
 
-    void BuildCommodoreRows()
+    /// <summary>Settings > Commodore: video standard, firmware and the imported ROM sets, the SID, the VIC-20's memory, the border and
+    /// the C64's joystick port.</summary>
+    void BindCommodoreRows()
     {
-        Section(MenuScope.Commodore);
-        Choice("Video standard", new[] { "Auto", "NTSC (60 Hz)", "PAL (50 Hz)" },
-            () => _host.CbmPalSetting switch { false => 1, true => 2, _ => 0 },
-            i => { Store.Edit()!.PutString(PrefCbmVideo, i switch { 1 => "ntsc", 2 => "pal", _ => "auto" })!.Apply(); CbmChanged(); }, () => !_host.NetplayActive);
-        Choice("Firmware", new[] { "Auto", "Built-in", "Original ROMs" }, () => (int)_host.CbmFirmwareSetting,
-            i => { Store.Edit()!.PutInt(PrefCbmFirmware, i)!.Apply(); CbmChanged(); }, () => !_host.NetplayActive);
-        foreach (var (req, text) in new[] { (RequestCbmVic20Roms, "Import VIC-20 ROM set (zip)"), (RequestCbmC64Roms, "Import C64 ROM set (zip)"), (RequestCbm1541Rom, "Import 1541 drive ROM (zip)") })
+        Bind("cbm-video", () => Choice(RL, ["Auto", "NTSC (60 Hz)", "PAL (50 Hz)"], () => _host.CbmPalSetting switch { false => 1, true => 2, _ => 0 },
+            i => { Store.Edit()!.PutString(PrefCbmVideo, i switch { 1 => "ntsc", 2 => "pal", _ => "auto" })!.Apply(); CbmChanged(); }), [PrefCbmVideo]);
+        Bind("cbm-firmware", () =>
         {
-            int r = req;
-            string t = text;
-            var b = PanelButton(t + "…", Leave(() => PickCbmRoms(r)));
-            _panelRefresh.Add(() => b.Text = t + (File.Exists(CbmRomPath(r)) ? " (set)" : "") + "…");
-            Row(b);
-        }
-        Choice("C64 SID", new[] { "6581 (original)", "8580 (later)" }, () => _host.C64SidSetting == SidModel.Mos8580 ? 1 : 0,
-            i => { Store.Edit()!.PutInt(PrefC64Sid, i)!.Apply(); CbmChanged(); }, () => !_host.NetplayActive);
-        Choice("VIC-20 memory", new[] { "Auto", "None", "3 KB", "8 KB", "16 KB", "24 KB", "32 KB" },
+            Choice(RL, ["Auto", "Built-in", "Original ROMs"], () => (int)_host.CbmFirmwareSetting, i => { Store.Edit()!.PutInt(PrefCbmFirmware, i)!.Apply(); CbmChanged(); });
+            Caption(() => "Auto: your imported ROM sets when there, else BeamRacer's own KERNAL and BASIC, which load and run programs, cartridges, tapes and disks "
+                + "(disk fast loaders need the originals and a 1541 ROM).");
+        }, [PrefCbmFirmware]);
+        Bind("cbm-roms-vic20", () => CbmRomRow(RequestCbmVic20Roms, "Import VIC-20 ROM set (zip)"));
+        Bind("cbm-roms-c64", () => CbmRomRow(RequestCbmC64Roms, "Import C64 ROM set (zip)"));
+        Bind("cbm-rom-1541", () => CbmRomRow(RequestCbm1541Rom, "Import 1541 drive ROM (zip)"));
+        Bind("cbm-forget", () => Row(PanelButton(RL, () =>
+        {
+            foreach (int r in CbmRomRequests) DeleteImported(CbmRomPath(r));
+            CbmChanged();
+        }, () => CbmRomRequests.Any(r => File.Exists(CbmRomPath(r))))));
+        Bind("cbm-sid", () => Choice(RL, ["6581 (original)", "8580 (later)"], () => _host.C64SidSetting == SidModel.Mos8580 ? 1 : 0,
+            i => { Store.Edit()!.PutInt(PrefC64Sid, i)!.Apply(); CbmChanged(); }), [PrefC64Sid]);
+        Bind("cbm-memory", () => Choice(RL, ["Auto", "None", "3 KB", "8 KB", "16 KB", "24 KB", "32 KB"],
             () => Math.Max(0, Array.IndexOf(Vic20MemoryKeys, Store.GetString(PrefVic20Memory, "auto"))),
-            i => { Store.Edit()!.PutString(PrefVic20Memory, Vic20MemoryKeys[Math.Clamp(i, 0, 6)])!.Apply(); CbmChanged(); }, () => !_host.NetplayActive);
-        Choice("Border", new[] { "Normal", "Full", "None" }, () => _host.CbmBorderSetting,
-            i => { Store.Edit()!.PutInt(PrefCbmBorder, i)!.Apply(); CbmChanged(); }, () => !_host.NetplayActive);
-        Toggle("C64 joystick in port 1", () => _host.C64SwapJoysticksSetting, v =>
+            i => { Store.Edit()!.PutString(PrefVic20Memory, Vic20MemoryKeys[Math.Clamp(i, 0, 6)])!.Apply(); CbmChanged(); }, perRow: 4), [PrefVic20Memory]);
+        Bind("cbm-border", () => Choice(RL, ["Normal", "Full", "None"], () => _host.CbmBorderSetting,
+            i => { Store.Edit()!.PutInt(PrefCbmBorder, i)!.Apply(); CbmChanged(); }), [PrefCbmBorder]);
+        Bind("cbm-joystick", () =>
         {
-            Store.Edit()!.PutBoolean(PrefC64Swap, v)!.Apply();
-            LoadCommodorePrefs();
-            lock (_host.EmuLock) if (_host.Cbm is C64 c) c.SwapJoysticks = v;
-        });
-        Caption(() => "Auto firmware: your imported ROM sets when there, else BeamRacer's own KERNAL and BASIC, which load and run programs, cartridges, tapes and disks (disk fast loaders need the originals and a 1541 ROM). Most C64 games read the joystick in port 2. Changes restart a running game.");
+            Toggle(RL, () => _host.C64SwapJoysticksSetting, v =>
+            {
+                Store.Edit()!.PutBoolean(PrefC64Swap, v)!.Apply();
+                LoadCommodorePrefs();
+                lock (_host.EmuLock) if (_host.Cbm is C64 c) c.SwapJoysticks = v;
+            });
+            Caption(() => "Most C64 games read the joystick in port 2.");
+        }, [PrefC64Swap], reset: () => { lock (_host.EmuLock) if (_host.Cbm is C64 c) c.SwapJoysticks = false; });
+    }
+
+    static readonly int[] CbmRomRequests = [RequestCbmVic20Roms, RequestCbmC64Roms, RequestCbm1541Rom];
+
+    void CbmRomRow(int request, string text)
+    {
+        var b = PanelButton(text + "…", Leave(() => PickCbmRoms(request)));
+        OnRefresh(() => b.Text = text + (File.Exists(CbmRomPath(request)) ? " (set)" : "") + "…");
+        Row(b);
+    }
+
+    /// <summary>Deletes an imported firmware file (a "Forget" row); says so when it cannot.</summary>
+    void DeleteImported(string path)
+    {
+        try { if (File.Exists(path)) File.Delete(path); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Toast.MakeText(this, ex.Message, ToastLength.Long)!.Show(); }
     }
 
     void CbmChanged()
     {
         LoadCommodorePrefs();
-        if (_host.Cbm != null) _host.ApplyConsoleSettings();
+        if (_host.Cbm != null) RestartConsole();
     }
 
     void PickCbmRoms(int request)

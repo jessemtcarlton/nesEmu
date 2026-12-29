@@ -53,36 +53,13 @@ public partial class MainActivity
         _host.AnaglyphSetting = (AnaglyphMode)Math.Clamp(Store.GetInt(PrefAnaglyph, (int)AnaglyphMode.Auto), 0, 2);
     }
 
-    /// <summary>Menu > Cardboard &amp; 3-D: the Cardboard view for every system (the button also sits at the top of the menu), the
-    /// 3-D glasses games' view (NES and Master System only) and red / blue pictures for the games that draw their own.</summary>
+    /// <summary>Menu > Cardboard &amp; 3-D: the Cardboard view for every system (the button also sits at the top of the menu) and the
+    /// viewer; the 3-D glasses games' view and red / blue pictures are in Settings (Video, VR).</summary>
     void BuildStereoRows()
     {
         Section(MenuScope.Cardboard);
         Row(PanelButton("Cardboard view", Leave(EnterCardboard), () => _host.IsLoaded, primary: true), PanelButton("Cardboard viewer…", Leave(ShowCardboardSettings)));
         Caption(CardboardHint);
-        if (Shows(MenuScope.Glasses))
-        {
-            Choice("3-D glasses games", ["Off", "Anaglyph", "Left eye", "Side by side", "Cross-eye"],
-                () => Math.Max(0, Array.IndexOf(GlassesKeys, Store.GetString(PrefGlassesView, "off"))), i =>
-                {
-                    i = Math.Clamp(i, 0, GlassesKeys.Length - 1);
-                    Store.Edit()!.PutString(PrefGlassesView, GlassesKeys[i])!.Apply();
-                    _host.SetGlassesView(i == 0 ? null : (StereoView)(i - 1));
-                }, () => true, 3);
-            Caption(() => GlassesHint + (_host.GlassesActive ? " This game is driving its 3-D glasses now." : ""));
-        }
-        if (Shows(MenuScope.Anaglyph))
-        {
-            Choice("Red / blue 3-D pictures in Cardboard", ["Off", "Auto", "Split"], () => (int)_host.AnaglyphSetting, i =>
-            {
-                _host.AnaglyphSetting = (AnaglyphMode)Math.Clamp(i, 0, 2);
-                Store.Edit()!.PutInt(PrefAnaglyph, (int)_host.AnaglyphSetting)!.Apply();
-            });
-            Caption(() => "Some games draw their own 3-D mode for red / blue paper glasses (the US Rad Racer: press Select while racing). "
-                + "Split gives each eye its colour's picture in the Cardboard view, in grey, in any game. Auto does it only for the games "
-                + "it knows: the US Rad Racer while its 3-D mode is on, The 3-D Battles of WorldRunner always. Any other game is not split by Auto."
-                + (_host.AnaglyphShown ? " Splitting now." : ""));
-        }
     }
 
     /// <summary>What the Cardboard view will show for the running game.</summary>

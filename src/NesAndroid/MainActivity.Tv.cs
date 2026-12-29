@@ -60,7 +60,7 @@ public partial class MainActivity
     void UpdateBackCallback()
     {
         if (!OperatingSystem.IsAndroidVersionAtLeast(33)) return;
-        bool want = !_destroyed && (_menuOpen || _swallowUp.Contains(Keycode.Back) || _cardboard || _tv && _host.IsLoaded);
+        bool want = !_destroyed && (_menuOpen || _settingsOpen || _swallowUp.Contains(Keycode.Back) || _cardboard || _tv && _host.IsLoaded);
         if (want == _backCbOn) return;
         _backCb ??= new BackCallback(OnBackCallback);
         if (want) OnBackInvokedDispatcher.RegisterOnBackInvokedCallback(0, _backCb);
@@ -72,6 +72,7 @@ public partial class MainActivity
     void OnBackCallback()
     {
         if (_swallowUp.Remove(Keycode.Back)) { } // its press closed the menu
+        else if (_settingsOpen) SettingsBack();
         else if (_menuOpen) CloseMenu();
         else if (_cardboard) ExitCardboard();
         else if (_tv && _host.IsLoaded)
@@ -106,6 +107,6 @@ public partial class MainActivity
     /// <summary>No game yet (or it was closed): on a TV the focus waits on the Open button, so OK opens the picker at once.</summary>
     void FocusOpenButtonOnTv()
     {
-        if (_tv && !_host.IsLoaded && !_menuOpen && _openButton.Visibility == ViewStates.Visible) _openButton.RequestFocus();
+        if (_tv && !_host.IsLoaded && !_menuOpen && !_settingsOpen && _openButton.Visibility == ViewStates.Visible) _openButton.RequestFocus();
     }
 }

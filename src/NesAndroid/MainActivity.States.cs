@@ -34,7 +34,7 @@ public partial class MainActivity
             card.Click += (_, _) => { _stateSlot = s; RefreshPanel(); };
             BindEnabled(card, CanUse);
             strip.AddView(card, new LinearLayout.LayoutParams(-2, -2) { RightMargin = _mp4 });
-            _panelRefresh.Add(() =>
+            OnRefresh(() =>
             {
                 var t = _host.IsLoaded ? _host.StateTime(s) : null;
                 label.Text = "Slot " + s + "\n" + (t == null ? "empty" : t.Value.ToString("MM-dd HH:mm", CultureInfo.CurrentCulture));
@@ -53,7 +53,7 @@ public partial class MainActivity
 
         var save = PanelButton("Save", () => DoState(_stateSlot, save: true), CanUse);
         var load = PanelButton("Load", () => DoState(_stateSlot, save: false), () => CanUse() && _host.StateTime(_stateSlot) != null && !_host.Hardcore); // RetroAchievements hardcore: no state loads
-        _panelRefresh.Add(() => { save.Text = "Save to slot " + _stateSlot; load.Text = "Load slot " + _stateSlot; });
+        OnRefresh(() => { save.Text = "Save to slot " + _stateSlot; load.Text = "Load slot " + _stateSlot; });
         Row(save, load);
         Caption(() => _host.Hardcore ? "Loading a state is off in hardcore mode." : "");
     }

@@ -16,7 +16,7 @@ namespace NesAndroid;
 /// every page (each result with its page, section and a snippet), links between pages and headings (Back goes back), web
 /// addresses opened in the browser when chosen, tables, code and pictures. Laid out for touch and for a TV remote: every
 /// link, result and button takes the D-pad focus. Other screens open it at their own page with their Help button
-/// (<see cref="TitleRow"/>), the targets in NesCore.Help.HelpTopics.
+/// (<see cref="TitleRow(Activity, TextView, string)"/>), the targets in NesCore.Help.HelpTopics.
 /// </summary>
 [Activity(Label = "Help", Theme = "@style/BeamRacer",
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize |
@@ -42,14 +42,17 @@ public class HelpActivity : Activity
     public static void Open(Context c, string target) => c.StartActivity(new Intent(c, typeof(HelpActivity)).PutExtra(ExtraTarget, target));
 
     /// <summary>A screen's title with a Help button at its end that opens the help at <paramref name="target"/> (context help).</summary>
-    public static LinearLayout TitleRow(Activity a, TextView title, string target)
+    public static LinearLayout TitleRow(Activity a, TextView title, string target) => TitleRow(a, title, () => target);
+
+    /// <summary>A title row whose Help button opens a target chosen when it is pressed (the Settings screen: the page shown).</summary>
+    public static LinearLayout TitleRow(Activity a, TextView title, Func<string> target)
     {
         var row = new LinearLayout(a) { Orientation = Android.Widget.Orientation.Horizontal };
         row.SetGravity(GravityFlags.CenterVertical);
         row.AddView(title, new LinearLayout.LayoutParams(0, -2, 1f));
         var help = UiUtil.Btn(a, "Help");
         help.ContentDescription = "Help for this screen";
-        help.Click += (_, _) => Open(a, target);
+        help.Click += (_, _) => Open(a, target());
         row.AddView(help, UiUtil.RowParams(a, last: true));
         return row;
     }

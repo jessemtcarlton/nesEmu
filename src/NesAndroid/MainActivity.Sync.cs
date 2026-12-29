@@ -14,17 +14,26 @@ public partial class MainActivity
     volatile bool _syncBusy;
     string _syncStatus = "";
 
-    void BuildSyncRows()
+    /// <summary>Settings > Saves and states: the sync folder; Library and folders: box art.</summary>
+    void BindSyncRows()
     {
-        Section(MenuScope.Sync);
-        Caption(() => AndroidSync.TreeName(this) is { } n
-            ? "Sync folder: " + n + (_syncStatus.Length > 0 ? "\n" + _syncStatus : "")
-            : "Pick a folder (e.g. one synced by Syncthing, Google Drive or OneDrive) to mirror battery saves and save states with; the Windows app can share it.");
-        var now = PanelButton("Sync now", SyncNow, () => AndroidSync.Tree(this) != null && !_syncBusy);
-        _panelRefresh.Add(() => now.Text = _syncBusy ? "Syncing…" : "Sync now");
-        Row(PanelButton("Choose sync folder…", Leave(PickSyncFolder)), now);
-        Row(PanelButton("Stop syncing", () => { AndroidSync.SetTree(this, null, null); _syncStatus = ""; }, () => AndroidSync.Tree(this) != null));
-        Toggle("Box art in the library (downloads covers)", () => Store.GetBoolean(PrefBoxArt, false), on => SetBoxArt(this, on, RefreshPanel));
+        Bind("sync-folder", () =>
+        {
+            Caption(() => AndroidSync.TreeName(this) is { } n
+                ? "Sync folder: " + n + (_syncStatus.Length > 0 ? "\n" + _syncStatus : "")
+                : "Pick a folder (e.g. one synced by Syncthing, Google Drive or OneDrive) to mirror battery saves and save states with; the Windows app can share it.");
+            Row(PanelButton("Choose sync folder…", Leave(PickSyncFolder)));
+        });
+        Bind("sync-now", () =>
+        {
+            string label = RL; // RL is the row being built: read it now, not when the panel refreshes
+            var now = PanelButton(label, SyncNow, () => AndroidSync.Tree(this) != null && !_syncBusy);
+            OnRefresh(() => now.Text = _syncBusy ? "Syncing…" : label);
+            Row(now);
+        });
+        Bind("sync-stop", () => Row(PanelButton(RL, () => { AndroidSync.SetTree(this, null, null); _syncStatus = ""; }, () => AndroidSync.Tree(this) != null)));
+        Bind("library-boxart", () => Toggle(RL + " in the library (downloads covers)", () => Store.GetBoolean(PrefBoxArt, false), on => SetBoxArt(this, on, RefreshPanel), help: RT),
+            [PrefBoxArt]);
     }
 
     /// <summary>Box art on/off; turning it on asks first (it is the only feature that contacts a server on its own).</summary>

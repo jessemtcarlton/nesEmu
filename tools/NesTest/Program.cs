@@ -201,6 +201,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "menuaudit" => MenuScopeTest.Audit(args),
     "menunames" => MenuNamesTest.Run(args),
     "settingsmodel" => SettingsModelTest.Run(args), // the Settings window's model and the separator rule (SettingsModelTest.cs)
+    "settingspages" => SettingsPagesTest.Run(args) == 0 ? 0 : 1, // the Android Settings screen against the model (SettingsPagesTest.cs)
     "nsftest" => NsfTest.Run(args),
     "musictest" => MusicTest.Run(args),
     "chipstudio" => ChipStudioTest.Run(args),

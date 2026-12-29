@@ -3,7 +3,7 @@ using GbaCore;
 
 namespace NesAndroid;
 
-/// <summary>Menu > Super NES (video standard), Game Boy Advance (BIOS: Auto / built-in / the user's gba_bios.bin, imported
+/// <summary>Settings > Super NES (video standard), Game Boy Advance (BIOS: Auto / built-in / the user's gba_bios.bin, imported
 /// with the file picker into the app's files), Master System / Game Gear (video standard, region, FM unit), Virtual Boy (how
 /// the two eyes are shown) and Pokémon Mini (BIOS like the GBA's, shaking the phone as the shock sensor, the rumble motor on the
 /// vibrator), and what the activity changes for the running console (on-screen controls).</summary>
@@ -68,92 +68,134 @@ public partial class MainActivity
                     else Toast.MakeText(this, command.Label + ": done", ToastLength.Short)!.Show();
                 }));
         }
-        Section(MenuScope.SuperNes); // each system's rows: only the running system's while a game is loaded
-        Choice("Video standard", new[] { "Auto", "NTSC (60 Hz)", "PAL (50 Hz)" },
-            () => _host.SnesRegionSetting switch { false => 1, true => 2, _ => 0 }, SetSnesRegion, () => !_host.NetplayActive);
-        Caption(() => "Auto: the one the cartridge was made for. A change restarts a running Super NES game.");
-        Choice("Super FX timing", new[] { "Match emulators", "Match documentation" },
-            () => (int)SnesCore.SnesSuperFx.DefaultTiming, SetSuperFxTiming, () => !_host.NetplayActive);
-        Caption(() => "Emulators: as Mesen and bsnes. Documentation: as Nintendo's manual. Restarts a running Super FX game.");
-        BuildAddOnRows(); // MainActivity.SnesAddOn.cs
-        EnhancementRows(NesCore.Systems.EnhancementFamily.SuperNes); // MainActivity.Enhancements.cs
+    }
 
-        Section(MenuScope.Gba);
-        Choice("BIOS", new[] { "Auto", "Built-in", "gba_bios.bin", "Library" }, () => (int)GbaBiosFile.Mode, i => { if (LibraryFirmwareOk(i == 3, "gba")) SetGbaBiosMode((GbaBiosMode)i); }, () => !_host.NetplayActive);
-        var pick = PanelButton("Set gba_bios.bin…", Leave(PickGbaBios));
-        _panelRefresh.Add(() => pick.Text = "Set gba_bios.bin" + (_host.HasGbaBios ? " (set)" : "") + "…");
-        Row(pick);
-        Caption(() => "Auto: your gba_bios.bin when imported, else BeamRacer's built-in BIOS. A change restarts a running GBA game.");
-        EnhancementRows(NesCore.Systems.EnhancementFamily.GameBoyAdvance);
-
-        Section(MenuScope.Sega8);
-        Choice("Video standard", new[] { "Auto", "NTSC (60 Hz)", "PAL (50 Hz)" },
-            () => _host.SmsPalSetting switch { false => 1, true => 2, _ => 0 }, i => SetSega(PrefSmsVideo, i, "ntsc", "pal"), () => !_host.NetplayActive);
-        Choice("Console region", new[] { "Auto", "Japan", "Export" },
-            () => _host.SmsJapanSetting switch { true => 1, false => 2, _ => 0 }, i => SetSega(PrefSmsRegion, i, "japan", "export"), () => !_host.NetplayActive);
-        Toggle("FM sound unit (Japanese consoles)", () => _host.SmsFmSetting, v =>
+    /// <summary>Settings: the Super NES, Game Boy Advance, Master System / Game Gear, Virtual Boy, Pokémon Mini, Mega Drive, PC Engine
+    /// and 32X pages (the Sega CD's: MainActivity.SegaCd.cs; the add-on rows: MainActivity.SnesAddOn.cs).</summary>
+    void BindConsoleRows()
+    {
+        string[] standards = ["Auto", "NTSC (60 Hz)", "PAL (50 Hz)"];
+        Bind("snes-region", () =>
         {
-            Store.Edit()!.PutBoolean(PrefSmsFm, v)!.Apply();
-            LoadSnesGbaPrefs();
-            if (_host.SmsActive) _host.ApplyConsoleSettings();
-        }, () => !_host.NetplayActive);
-        Caption(() => "Auto: PAL for European releases, the region by the game. The FM unit plays FM music in Japanese games that support it. A change restarts a running game.");
-        EnhancementRows(NesCore.Systems.EnhancementFamily.Sega8);
-
-        Section(MenuScope.VirtualBoy);
-        Choice("Display", new[] { "Anaglyph", "Left eye", "Side by side", "Cross-eye" }, () => (int)_host.VbDisplayModeSetting, i =>
+            Choice(RL, standards, () => _host.SnesRegionSetting switch { false => 1, true => 2, _ => 0 }, SetSnesRegion);
+            Caption(() => "Auto: the one the cartridge was made for.");
+        }, [PrefSnesRegion]);
+        Bind("snes-superfx", () =>
         {
-            Store.Edit()!.PutString(PrefVbDisplay, VbDisplayKeys[Math.Clamp(i, 0, VbDisplayKeys.Length - 1)])!.Apply();
-            _host.SetVbDisplayMode((NesCore.Display.StereoView)Math.Clamp(i, 0, VbDisplayKeys.Length - 1));
-        }, () => true, 2);
-        Caption(() => "Anaglyph: both eyes in one picture for red / cyan glasses. Left eye: one eye in red on black. Side by side and "
-            + "cross-eye: both pictures next to each other (twice as wide) for parallel or crossed viewing. Takes effect at once.");
+            Choice(RL, ["Match emulators", "Match documentation"], () => (int)SnesCore.SnesSuperFx.DefaultTiming, SetSuperFxTiming);
+            Caption(() => "Emulators: as Mesen and bsnes. Documentation: as Nintendo's manual. Only Super FX games.");
+        }, [PrefSuperFxTiming]);
+        BindAddOnRows(); // MainActivity.SnesAddOn.cs
 
-        Section(MenuScope.PokemonMini);
-        Choice("BIOS", new[] { "Auto", "Built-in", "bios.min", "Library" }, () => (int)PmCore.PmBios.Mode, i => { if (LibraryFirmwareOk(i == 3, "pm")) SetPmBiosMode((PmCore.PmBiosMode)i); }, () => !_host.NetplayActive);
-        var pickPm = PanelButton("Set the BIOS file (bios.min)…", Leave(PickPmBios));
-        _panelRefresh.Add(() => pickPm.Text = "Set the BIOS file (bios.min)" + (_host.HasPmBios ? " (set)" : "") + "…");
-        Row(pickPm);
-        Caption(() => "Auto: your bios.min when set, else BeamRacer's built-in BIOS. A change restarts a running Pokémon Mini game.");
-        Toggle("Shake the phone to shake the game", () => _host.PmShakeSetting, v =>
+        Bind("gba-bios", () =>
         {
-            Store.Edit()!.PutBoolean(PrefPmShake, v)!.Apply();
-            _host.PmShakeSetting = v;
+            Choice(RL, ["Auto", "Built-in", "gba_bios.bin", "Library"], () => (int)GbaBiosFile.Mode, i => { if (LibraryFirmwareOk(i == 3, "gba")) SetGbaBiosMode((GbaBiosMode)i); });
+            Caption(() => "Auto: your gba_bios.bin when imported, else BeamRacer's built-in BIOS.");
+        }, [PrefGbaBios]);
+        Bind("gba-bios-set", () =>
+        {
+            var pick = PanelButton("Set gba_bios.bin…", Leave(PickGbaBios));
+            OnRefresh(() => pick.Text = "Set gba_bios.bin" + (_host.HasGbaBios ? " (set)" : "") + "…");
+            Row(pick);
         });
-        Toggle("Rumble on the phone's vibrator", () => _host.PmRumbleSetting, v =>
+
+        Bind("sms-video", () =>
+        {
+            Choice(RL, standards, () => _host.SmsPalSetting switch { false => 1, true => 2, _ => 0 }, i => SetSega(PrefSmsVideo, i, "ntsc", "pal"));
+            Caption(() => "Auto: PAL for European releases.");
+        }, [PrefSmsVideo]);
+        Bind("sms-region", () =>
+        {
+            Choice(RL, ["Auto", "Japan", "Export"], () => _host.SmsJapanSetting switch { true => 1, false => 2, _ => 0 }, i => SetSega(PrefSmsRegion, i, "japan", "export"));
+            Caption(() => "Auto: the region by the game.");
+        }, [PrefSmsRegion]);
+        Bind("sms-fm", () =>
+        {
+            Toggle(RL + " (Japanese consoles)", () => _host.SmsFmSetting, v =>
+            {
+                Store.Edit()!.PutBoolean(PrefSmsFm, v)!.Apply();
+                LoadSnesGbaPrefs();
+                if (_host.SmsActive) RestartConsole();
+            });
+            Caption(() => "Plays FM music in the Japanese games that support it.");
+        }, [PrefSmsFm]);
+
+        Bind("vb-display", () =>
+        {
+            Choice(RL, ["Anaglyph", "Left eye", "Side by side", "Cross-eye"], () => (int)_host.VbDisplayModeSetting, i =>
+            {
+                Store.Edit()!.PutString(PrefVbDisplay, VbDisplayKeys[Math.Clamp(i, 0, VbDisplayKeys.Length - 1)])!.Apply();
+                _host.SetVbDisplayMode((NesCore.Display.StereoView)Math.Clamp(i, 0, VbDisplayKeys.Length - 1));
+            }, perRow: 2);
+            Caption(() => "Anaglyph: both eyes in one picture for red / cyan glasses. Left eye: one eye in red on black. Side by side and "
+                + "cross-eye: both pictures next to each other (twice as wide) for parallel or crossed viewing.");
+        }, [PrefVbDisplay], reset: () => _host.SetVbDisplayMode(NesCore.Display.StereoView.Anaglyph));
+
+        Bind("pm-bios", () =>
+        {
+            Choice(RL, ["Auto", "Built-in", "bios.min", "Library"], () => (int)PmCore.PmBios.Mode, i => { if (LibraryFirmwareOk(i == 3, "pm")) SetPmBiosMode((PmCore.PmBiosMode)i); });
+            Caption(() => "Auto: your bios.min when set, else BeamRacer's built-in BIOS.");
+        }, [PrefPmBios]);
+        Bind("pm-bios-set", () =>
+        {
+            var pickPm = PanelButton("Set the BIOS file (bios.min)…", Leave(PickPmBios));
+            OnRefresh(() => pickPm.Text = "Set the BIOS file (bios.min)" + (_host.HasPmBios ? " (set)" : "") + "…");
+            Row(pickPm);
+        });
+        Bind("pm-shake", () =>
+        {
+            Toggle(RL, () => _host.PmShakeSetting, v => { Store.Edit()!.PutBoolean(PrefPmShake, v)!.Apply(); _host.PmShakeSetting = v; }, help: RT);
+            Caption(() => (_host.Motion?.Available == false ? "This device has no accelerometer: use the SHAKE button. " : "")
+                + "Games with a shock sensor react to a firm flick of the phone or the on-screen SHAKE button (a controller key can be bound in Controllers).");
+        }, [PrefPmShake]);
+        Bind("pm-rumble", () => Toggle("Rumble on the phone's vibrator", () => _host.PmRumbleSetting, v =>
         {
             Store.Edit()!.PutBoolean(PrefPmRumble, v)!.Apply();
             _host.PmRumbleSetting = v;
+        }), [PrefPmRumble]);
+
+        Bind("md-region", () =>
+        {
+            Choice(RL, ["Auto", "USA (60 Hz)", "Japan (60 Hz)", "Europe (50 Hz)"], () => Math.Max(0, Array.IndexOf(MdRegionKeys, Store.GetString(PrefMdRegion, "auto"))),
+                i => { Store.Edit()!.PutString(PrefMdRegion, MdRegionKeys[Math.Clamp(i, 0, 3)])!.Apply(); MdChanged(true); }, perRow: 2);
+            Caption(() => "Auto: the console the game's header allows (its file name's region first, then USA, Japan, Europe). The 32X and the Sega CD use it too.");
+        }, [PrefMdRegion]);
+        Bind("md-six", () =>
+        {
+            Toggle(RL, () => _host.MdSixButtonSetting, v => { Store.Edit()!.PutBoolean(PrefMdSix, v)!.Apply(); MdChanged(true); });
+            Caption(() => "Three-button pads suit the few games that misread a six-button pad.");
+        }, [PrefMdSix]);
+        Bind("md-lowpass", () => Toggle(RL, () => _host.MdLowPassSetting, v => { Store.Edit()!.PutBoolean(PrefMdLowPass, v)!.Apply(); MdChanged(false); }), [PrefMdLowPass],
+            reset: () => MdChanged(false));
+        Bind("md-ladder", () => Toggle(RL, () => _host.MdLadderSetting, v => { Store.Edit()!.PutBoolean(PrefMdLadder, v)!.Apply(); MdChanged(false); }), [PrefMdLadder],
+            reset: () => MdChanged(false));
+
+        Bind("pce-region", () =>
+        {
+            Choice(RL, ["Auto", "PC Engine (Japan)", "TurboGrafx-16 (USA)"], () => Math.Max(0, Array.IndexOf(PceRegionKeys, Store.GetString(PrefPceRegion, "auto"))),
+                i => { Store.Edit()!.PutString(PrefPceRegion, PceRegionKeys[Math.Clamp(i, 0, 2)])!.Apply(); PceChanged(); });
+            Caption(() => "Auto: a \"(Japan)\" game on a PC Engine, others on a TurboGrafx-16.");
+        }, [PrefPceRegion]);
+        Bind("pce-multitap", () => Toggle(RL, () => _host.PceMultitapSetting, v => { Store.Edit()!.PutBoolean(PrefPceTap, v)!.Apply(); PceChanged(); }), [PrefPceTap]);
+        Bind("pce-six", () =>
+        {
+            Toggle(RL, () => _host.PceSixButtonSetting, v => { Store.Edit()!.PutBoolean(PrefPceSix, v)!.Apply(); PceChanged(); });
+            Caption(() => "Six-button pads add III-VI for the games that use them; two-button pads suit every game.");
+        }, [PrefPceSix]);
+
+        Bind("32x-bios", () =>
+        {
+            Choice(RL, ["Auto", "Built-in", "Original files", "Library"], () => (int)MdCore.MarsBiosFile.Mode, i => { if (LibraryFirmwareOk(i == 3, "32x")) SetMarsBiosMode((MdCore.MarsBiosMode)i); });
+            Caption(() => "Auto: your three 32X BIOS files (32X_G_BIOS.BIN, 32X_M_BIOS.BIN, 32X_S_BIOS.BIN) when imported, else BeamRacer's built-in ones. "
+                + "The 32X uses the Mega Drive's settings too.");
+        }, [PrefMarsBios]);
+        Bind("32x-bios-set", () =>
+        {
+            var mpick = PanelButton("Import the 32X BIOS files…", Leave(PickMarsBios));
+            OnRefresh(() => mpick.Text = "Import the 32X BIOS files" + (_host.HasMarsBios ? " (set)" : "") + "…");
+            Row(mpick);
         });
-        Caption(() => (_host.Motion?.Available == false ? "This device has no accelerometer: use the SHAKE button. " : "")
-            + "Games with a shock sensor react to a firm flick of the phone or the on-screen SHAKE button (a controller key can be bound in Controllers).");
-
-        Section(MenuScope.MegaDrive);
-        Choice("Console", new[] { "Auto", "USA (60 Hz)", "Japan (60 Hz)", "Europe (50 Hz)" },
-            () => Math.Max(0, Array.IndexOf(MdRegionKeys, Store.GetString(PrefMdRegion, "auto"))),
-            i => { Store.Edit()!.PutString(PrefMdRegion, MdRegionKeys[Math.Clamp(i, 0, 3)])!.Apply(); MdChanged(true); }, () => !_host.NetplayActive);
-        Toggle("Six-button pads", () => _host.MdSixButtonSetting, v => { Store.Edit()!.PutBoolean(PrefMdSix, v)!.Apply(); MdChanged(true); }, () => !_host.NetplayActive);
-        Toggle("Low-pass filter (Model 1 sound)", () => _host.MdLowPassSetting, v => { Store.Edit()!.PutBoolean(PrefMdLowPass, v)!.Apply(); MdChanged(false); });
-        Toggle("Ladder effect (Model 1 FM)", () => _host.MdLadderSetting, v => { Store.Edit()!.PutBoolean(PrefMdLadder, v)!.Apply(); MdChanged(false); });
-        Caption(() => "Auto: the console the game's header allows (its file name's region first, then USA, Japan, Europe). Three-button pads suit the few games that misread a six-button pad. Console and pads restart a running game.");
-        EnhancementRows(NesCore.Systems.EnhancementFamily.MegaDrive); // the 32X and the Sega CD use these too
-
-        Section(MenuScope.PcEngine);
-        Choice("Console", new[] { "Auto", "PC Engine (Japan)", "TurboGrafx-16 (USA)" },
-            () => Math.Max(0, Array.IndexOf(PceRegionKeys, Store.GetString(PrefPceRegion, "auto"))),
-            i => { Store.Edit()!.PutString(PrefPceRegion, PceRegionKeys[Math.Clamp(i, 0, 2)])!.Apply(); PceChanged(); }, () => !_host.NetplayActive);
-        Toggle("Multitap (5 players)", () => _host.PceMultitapSetting, v => { Store.Edit()!.PutBoolean(PrefPceTap, v)!.Apply(); PceChanged(); }, () => !_host.NetplayActive);
-        Toggle("Six-button pads", () => _host.PceSixButtonSetting, v => { Store.Edit()!.PutBoolean(PrefPceSix, v)!.Apply(); PceChanged(); }, () => !_host.NetplayActive);
-        Caption(() => "Auto: a \"(Japan)\" game on a PC Engine, others on a TurboGrafx-16. Six-button pads add III-VI for the games that use them; two-button pads suit every game. A change restarts a running game.");
-        EnhancementRows(NesCore.Systems.EnhancementFamily.PcEngine);
-
-        Section(MenuScope.Mars);
-        Choice("BIOS", new[] { "Auto", "Built-in", "Original files", "Library" }, () => (int)MdCore.MarsBiosFile.Mode, i => { if (LibraryFirmwareOk(i == 3, "32x")) SetMarsBiosMode((MdCore.MarsBiosMode)i); }, () => !_host.NetplayActive);
-        var mpick = PanelButton("Import the 32X BIOS files…", Leave(PickMarsBios));
-        _panelRefresh.Add(() => mpick.Text = "Import the 32X BIOS files" + (_host.HasMarsBios ? " (set)" : "") + "…");
-        Row(mpick);
-        Caption(() => "The 32X uses the Mega Drive settings above. BIOS Auto: your three 32X BIOS files (32X_G_BIOS.BIN, 32X_M_BIOS.BIN, 32X_S_BIOS.BIN) when imported, else BeamRacer's built-in ones. A change restarts a running 32X game.");
-        BuildSegaCdRows(); // MainActivity.SegaCd.cs
+        BindSegaCdRows(); // MainActivity.SegaCd.cs
     }
 
     void SetPmBiosMode(PmCore.PmBiosMode m)
@@ -161,7 +203,7 @@ public partial class MainActivity
         if (m == PmCore.PmBiosMode.Original && !_host.HasPmBios) { PickPmBios(); return; } // nothing to run it with yet
         PmCore.PmBios.Mode = m;
         Store.Edit()!.PutInt(PrefPmBios, (int)m)!.Apply();
-        if (_host.PmActive) _host.ApplyConsoleSettings();
+        if (_host.PmActive) RestartConsole();
     }
 
     void PickPmBios()
@@ -178,7 +220,7 @@ public partial class MainActivity
         if (m == MdCore.MarsBiosMode.Original && !_host.HasMarsBios) { PickMarsBios(); return; } // nothing to run it with yet
         MdCore.MarsBiosFile.Mode = m;
         Store.Edit()!.PutInt(PrefMarsBios, (int)m)!.Apply();
-        if (_host.RunningSystem == NesCore.Systems.ConsoleSystem.Sega32X) _host.ApplyConsoleSettings();
+        if (_host.RunningSystem == NesCore.Systems.ConsoleSystem.Sega32X) RestartConsole();
     }
 
     void PickMarsBios()
@@ -203,7 +245,7 @@ public partial class MainActivity
         {
             foreach (var u in uris) _host.SetMarsBiosPart(ReadUri(u));
             Toast.MakeText(this, _host.HasMarsBios ? "32X BIOS set" : "32X BIOS: some of the three files are still missing", ToastLength.Short)!.Show();
-            if (_host.RunningSystem == NesCore.Systems.ConsoleSystem.Sega32X && MdCore.MarsBiosFile.Mode != MdCore.MarsBiosMode.BuiltIn) _host.ApplyConsoleSettings();
+            if (_host.RunningSystem == NesCore.Systems.ConsoleSystem.Sega32X && MdCore.MarsBiosFile.Mode != MdCore.MarsBiosMode.BuiltIn) RestartConsole();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or Java.Lang.Exception)
         {
@@ -217,7 +259,7 @@ public partial class MainActivity
     {
         LoadSnesGbaPrefs();
         if (!_host.MdActive) return;
-        if (reload) _host.ApplyConsoleSettings();
+        if (reload) RestartConsole();
         else _host.ApplyMdSound();
     }
 
@@ -225,7 +267,7 @@ public partial class MainActivity
     void PceChanged()
     {
         LoadSnesGbaPrefs();
-        if (_host.PceActive) _host.ApplyConsoleSettings();
+        if (_host.PceActive) RestartConsole();
     }
 
     /// <summary>A Master System / Game Gear choice: 0 = auto, 1 / 2 = the two values.</summary>
@@ -233,21 +275,21 @@ public partial class MainActivity
     {
         Store.Edit()!.PutString(pref, i switch { 1 => one, 2 => two, _ => "auto" })!.Apply();
         LoadSnesGbaPrefs();
-        if (_host.SmsActive) _host.ApplyConsoleSettings();
+        if (_host.SmsActive) RestartConsole();
     }
 
     void SetSuperFxTiming(int i)
     {
         SnesCore.SnesSuperFx.DefaultTiming = (SnesCore.SuperFxTiming)Math.Clamp(i, 0, 1);
         Store.Edit()!.PutInt(PrefSuperFxTiming, i)!.Apply();
-        if (_host.SnesActive && _host.Snes.SuperFx != null) _host.ApplyConsoleSettings();
+        if (_host.SnesActive && _host.Snes.SuperFx != null) RestartConsole();
     }
 
     void SetSnesRegion(int i)
     {
         _host.SnesRegionSetting = i switch { 1 => false, 2 => true, _ => null };
         Store.Edit()!.PutString(PrefSnesRegion, i switch { 1 => "ntsc", 2 => "pal", _ => "auto" })!.Apply();
-        if (_host.SnesActive) _host.ApplyConsoleSettings();
+        if (_host.SnesActive) RestartConsole();
     }
 
     void SetGbaBiosMode(GbaBiosMode m)
@@ -255,7 +297,7 @@ public partial class MainActivity
         if (m == GbaBiosMode.Original && !_host.HasGbaBios) { PickGbaBios(); return; } // nothing to run it with yet
         GbaBiosFile.Mode = m;
         Store.Edit()!.PutInt(PrefGbaBios, (int)m)!.Apply();
-        if (_host.GbaActive) _host.ApplyConsoleSettings();
+        if (_host.GbaActive) RestartConsole();
     }
 
     void PickGbaBios()
@@ -276,7 +318,7 @@ public partial class MainActivity
         {
             _host.SetGbaBios(ReadUri(data.Data));
             Toast.MakeText(this, "Game Boy Advance BIOS set", ToastLength.Short)!.Show();
-            if (_host.GbaActive && GbaBiosFile.Mode != GbaBiosMode.BuiltIn) _host.ApplyConsoleSettings();
+            if (_host.GbaActive && GbaBiosFile.Mode != GbaBiosMode.BuiltIn) RestartConsole();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or Java.Lang.Exception)
         {
@@ -292,7 +334,7 @@ public partial class MainActivity
         {
             _host.SetPmBios(ReadUri(data.Data));
             Toast.MakeText(this, "Pokémon Mini BIOS set", ToastLength.Short)!.Show();
-            if (_host.PmActive && PmCore.PmBios.Mode != PmCore.PmBiosMode.BuiltIn) _host.ApplyConsoleSettings();
+            if (_host.PmActive && PmCore.PmBios.Mode != PmCore.PmBiosMode.BuiltIn) RestartConsole();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or Java.Lang.Exception)
         {
@@ -319,11 +361,11 @@ public partial class MainActivity
     {
         SnesCore.SnesUnsupportedChipException c => "This Super NES game cannot run in BeamRacer yet: " + c.Message + ".",
         GbaUnsupportedCartException g => "This Game Boy Advance cartridge cannot run in BeamRacer: " + g.Message,
-        SnesCore.SnesAddOnBiosMissingException b => $"The Sufami Turbo / Satellaview BIOS is set to Original, and no {SnesCore.SnesAddOnBios.Name(b.AddOn)} BIOS was imported. Import it in the menu (Super NES), or choose Auto or Built-in.",
-        GbaBiosMissingException => "The Game Boy Advance BIOS is set to gba_bios.bin, and none was set. Set it in the menu (Game Boy Advance > Set gba_bios.bin), or choose Auto or Built-in.",
-        PmCore.PmBiosMissingException => "The Pokémon Mini BIOS is set to bios.min, and none was set. Set it in the menu (Pokémon Mini > Set the BIOS file (bios.min)), or choose Auto or Built-in.",
-        MdCore.McdBiosMissingException => "The Sega CD BIOS is set to the original files, and none was imported for this disc's region. Import it in the menu (Sega CD > Import a Sega CD BIOS), or choose Auto or Built-in.",
-        MdCore.MarsBiosMissingException => "The 32X BIOS is set to the original files, and they were not all imported. Import them in the menu (32X > Import the 32X BIOS files), or choose Auto or Built-in.",
+        SnesCore.SnesAddOnBiosMissingException b => $"The Sufami Turbo / Satellaview BIOS is set to Original, and no {SnesCore.SnesAddOnBios.Name(b.AddOn)} BIOS was imported. Import it in Settings (Super NES), or choose Auto or Built-in.",
+        GbaBiosMissingException => "The Game Boy Advance BIOS is set to gba_bios.bin, and none was set. Set it in Settings (Game Boy Advance > Set gba_bios.bin), or choose Auto or Built-in.",
+        PmCore.PmBiosMissingException => "The Pokémon Mini BIOS is set to bios.min, and none was set. Set it in Settings (Pokémon Mini > Set the BIOS file (bios.min)), or choose Auto or Built-in.",
+        MdCore.McdBiosMissingException => "The Sega CD BIOS is set to the original files, and none was imported for this disc's region. Import it in Settings (Sega CD > Import a Sega CD BIOS), or choose Auto or Built-in.",
+        MdCore.MarsBiosMissingException => "The 32X BIOS is set to the original files, and they were not all imported. Import them in Settings (32X > Import the 32X BIOS files), or choose Auto or Built-in.",
         _ => null,
     };
 }

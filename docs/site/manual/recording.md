@@ -42,8 +42,8 @@ screen.
 
 ### Android
 
-☰ > **Video recording**: **Record video** / **Stop recording (m:ss)**; **Picture** (Raw pixels, As displayed); **Size**
-(1x to 4x, default 2x); **Quality**; **Record sound**. "Saved to Movies/BeamRacer as MP4 when you stop." A REC indicator
+☰ > **Video recording**: **Record video** / **Stop recording (m:ss)**. ☰ > **Settings…** > **Recording**: **Picture** (Raw
+pixels, As displayed); **Size** (1x to 4x, default 2x); **Quality**; **Record sound** (fixed while a video records). "Saved to Movies/BeamRacer as MP4 when you stop." A REC indicator
 shows under the menu button. Leaving the app stops and saves the recording. A **Record video (start / stop)** hotkey can be
 bound to a controller.
 

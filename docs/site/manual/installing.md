@@ -126,7 +126,7 @@ host (matching the host's game and receiving its patch still work). See [Netplay
 ### Where Android keeps data
 
 - Battery saves, states and settings: the app's private storage. Use the menu's **Battery saves** rows to export and
-  import saves, and the **Sync & box art** section to mirror them with a folder you choose (see
+  import saves, and ☰ > **Settings…** > **Saves and states** to mirror them with a folder you choose (see
   [Saves and states](saves-and-states.md)).
 - Screenshots: `Pictures/BeamRacer` (Android 10 and newer; older versions: the app's own pictures folder).
 - Video recordings: `Movies/BeamRacer` (Android 10 and newer; Android 7 to 9: the app's own Movies folder).

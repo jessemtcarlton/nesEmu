@@ -3,7 +3,7 @@ using AtariCore;
 
 namespace NesAndroid;
 
-/// <summary>Menu > Atari computers (400 / 800 / XL / XE): the model, video standard, the OS choice and the user's original ROMs
+/// <summary>Settings > Atari computers (400 / 800 / XL / XE): the model, video standard, the OS choice and the user's original ROMs
 /// (imported with the file picker into the app's files).</summary>
 public partial class MainActivity
 {
@@ -21,27 +21,30 @@ public partial class MainActivity
         _host.A8Roms = () => fw == 2 ? Atari8RomFiles.LibraryRoms() : Atari8RomFiles.Read(Existing(A8RomPath)) ?? Atari8RomFiles.LibraryRoms();
     }
 
-    void BuildAtari8Rows()
+    void BindAtari8Rows()
     {
-        Section(MenuScope.Atari8);
-        Choice("Model", new[] { "400 / 800", "800XL", "130XE" }, () => (int)_host.A8ModelSetting,
-            i => { Store.Edit()!.PutInt(PrefA8Model, i)!.Apply(); A8Changed(); }, () => !_host.NetplayActive);
-        Choice("Video standard", new[] { "Auto", "NTSC (60 Hz)", "PAL (50 Hz)" },
-            () => _host.A8PalSetting switch { false => 1, true => 2, _ => 0 },
-            i => { Store.Edit()!.PutString(PrefA8Video, i switch { 1 => "ntsc", 2 => "pal", _ => "auto" })!.Apply(); A8Changed(); }, () => !_host.NetplayActive);
-        Choice("Operating system", new[] { "Auto", "Built-in", "From library" }, () => Store.GetInt(PrefA8Firmware, 0),
-            i => { Store.Edit()!.PutInt(PrefA8Firmware, i)!.Apply(); A8Changed(); }, () => !_host.NetplayActive);
-        var b = PanelButton("Import Atari OS / BASIC ROMs (zip or file)…", Leave(PickA8Roms));
-        _panelRefresh.Add(() => b.Text = "Import Atari OS / BASIC ROMs (zip or file)" + (File.Exists(A8RomPath) ? " (set)" : "") + "…");
-        Row(b);
-        Caption(() => "Auto: your imported OS and BASIC when there, else the ones the library found, else BeamRacer's own OS, which boots disks, tapes, programs and cartridges (no BASIC). Changes restart a running game.");
-        EnhancementRows(NesCore.Systems.EnhancementFamily.Atari8); // MainActivity.Enhancements.cs
+        Bind("a8-model", () => Choice(RL, ["400 / 800", "800XL", "130XE"], () => (int)_host.A8ModelSetting,
+            i => { Store.Edit()!.PutInt(PrefA8Model, i)!.Apply(); A8Changed(); }), [PrefA8Model]);
+        Bind("a8-video", () => Choice(RL, ["Auto", "NTSC (60 Hz)", "PAL (50 Hz)"], () => _host.A8PalSetting switch { false => 1, true => 2, _ => 0 },
+            i => { Store.Edit()!.PutString(PrefA8Video, i switch { 1 => "ntsc", 2 => "pal", _ => "auto" })!.Apply(); A8Changed(); }), [PrefA8Video]);
+        Bind("a8-os", () =>
+        {
+            Choice(RL, ["Auto", "Built-in", "From library"], () => Store.GetInt(PrefA8Firmware, 0), i => { Store.Edit()!.PutInt(PrefA8Firmware, i)!.Apply(); A8Changed(); });
+            Caption(() => "Auto: your imported OS and BASIC when there, else the ones the library found, else BeamRacer's own OS, which boots disks, tapes, programs and cartridges (no BASIC).");
+        }, [PrefA8Firmware]);
+        Bind("a8-roms", () =>
+        {
+            var b = PanelButton("Import Atari OS / BASIC ROMs (zip or file)…", Leave(PickA8Roms));
+            OnRefresh(() => b.Text = "Import Atari OS / BASIC ROMs (zip or file)" + (File.Exists(A8RomPath) ? " (set)" : "") + "…");
+            Row(b);
+        });
+        Bind("a8-forget", () => Row(PanelButton(RL, () => { DeleteImported(A8RomPath); A8Changed(); }, () => File.Exists(A8RomPath))));
     }
 
     void A8Changed()
     {
         LoadAtari8Prefs();
-        if (_host.A8 != null) _host.ApplyConsoleSettings();
+        if (_host.A8 != null) RestartConsole();
     }
 
     void PickA8Roms()

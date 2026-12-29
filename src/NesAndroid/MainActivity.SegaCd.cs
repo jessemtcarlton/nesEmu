@@ -90,32 +90,35 @@ public partial class MainActivity
         _host.McdCartRamSetting = Store.GetInt(PrefMcdCart, 0);
     }
 
-    /// <summary>Menu > Sega CD: the BIOS (Auto / Built-in / the imported originals, one per region) and the RAM cartridge.</summary>
-    void BuildSegaCdRows()
+    /// <summary>Settings > Sega CD: the BIOS (Auto / Built-in / the imported originals, one per region) and the RAM cartridge.</summary>
+    void BindSegaCdRows()
     {
-        Section(MenuScope.SegaCd);
-        Choice("BIOS", ["Auto", "Built-in", "Original files", "Library"], () => (int)MdCore.McdBiosFile.Mode, i =>
+        Bind("scd-bios", () =>
         {
-            if (!LibraryFirmwareOk(i == 3, "segacd")) return;
-            MdCore.McdBiosFile.Mode = (MdCore.McdBiosMode)i;
-            Store.Edit()!.PutInt(PrefMcdBios, i)!.Apply();
-            if (_host.RunningSystem == NesCore.Systems.ConsoleSystem.SegaCd) _host.ApplyConsoleSettings();
-        }, () => !_host.NetplayActive);
-        foreach (var (label, region) in new[] { ("USA", 1), ("Europe", 2), ("Japan", 0) })
+            Choice(RL, ["Auto", "Built-in", "Original files", "Library"], () => (int)MdCore.McdBiosFile.Mode, i =>
+            {
+                if (!LibraryFirmwareOk(i == 3, "segacd")) return;
+                MdCore.McdBiosFile.Mode = (MdCore.McdBiosMode)i;
+                Store.Edit()!.PutInt(PrefMcdBios, i)!.Apply();
+                if (_host.RunningSystem == NesCore.Systems.ConsoleSystem.SegaCd) RestartConsole();
+            });
+            Caption(() => "Sega CD discs (.cue with their track files, .iso or .chd) open from the library folder and use the Mega Drive's settings. "
+                + "Auto: your BIOS for the disc's region when imported" + (_host.McdBiosRegions.Length > 0 ? " (imported: " + _host.McdBiosRegions + ")" : "")
+                + ", else BeamRacer's built-in one.");
+        }, [PrefMcdBios]);
+        Bind("scd-bios-set-1", () => Row(PanelButton("Import a Sega CD BIOS (USA)…", Leave(() => PickMcdBios(1)))));
+        Bind("scd-bios-set-2", () => Row(PanelButton("Import a Mega-CD BIOS (Europe)…", Leave(() => PickMcdBios(2)))));
+        Bind("scd-bios-set-0", () => Row(PanelButton("Import a Mega-CD BIOS (Japan)…", Leave(() => PickMcdBios(0)))));
+        Bind("scd-ram", () =>
         {
-            int r = region;
-            Row(PanelButton($"Import a Sega CD BIOS ({label})…", Leave(() => PickMcdBios(r))));
-        }
-        Choice("RAM cartridge", ["None", "8 KB", "32 KB", "128 KB", "512 KB"],
-            () => Math.Max(0, Array.IndexOf(McdCartKb, Store.GetInt(PrefMcdCart, 0))), i =>
+            Choice(RL, ["None", "8 KB", "32 KB", "128 KB", "512 KB"], () => Math.Max(0, Array.IndexOf(McdCartKb, Store.GetInt(PrefMcdCart, 0))), i =>
             {
                 Store.Edit()!.PutInt(PrefMcdCart, McdCartKb[Math.Clamp(i, 0, McdCartKb.Length - 1)])!.Apply();
                 LoadSegaCdPrefs();
-                if (_host.RunningSystem == NesCore.Systems.ConsoleSystem.SegaCd) _host.ApplyConsoleSettings();
-            }, () => !_host.NetplayActive);
-        Caption(() => "Sega CD discs (.cue with their track files, .iso or .chd) open from the library folder and use the Mega Drive settings above. "
-            + "BIOS Auto: your BIOS for the disc's region when imported" + (_host.McdBiosRegions.Length > 0 ? " (imported: " + _host.McdBiosRegions + ")" : "")
-            + ", else BeamRacer's built-in one. The RAM cartridge is saved with the backup RAM. A change restarts a running disc.");
+                if (_host.RunningSystem == NesCore.Systems.ConsoleSystem.SegaCd) RestartConsole();
+            });
+            Caption(() => "Saved with the backup RAM.");
+        }, [PrefMcdCart]);
     }
 
     void PickMcdBios(int region)
@@ -136,7 +139,7 @@ public partial class MainActivity
         {
             _host.SetMcdBios(ReadUri(uri), _mcdImportRegion);
             Toast.MakeText(this, "Sega CD BIOS set", ToastLength.Short)!.Show();
-            if (_host.RunningSystem == NesCore.Systems.ConsoleSystem.SegaCd && MdCore.McdBiosFile.Mode != MdCore.McdBiosMode.BuiltIn) _host.ApplyConsoleSettings();
+            if (_host.RunningSystem == NesCore.Systems.ConsoleSystem.SegaCd && MdCore.McdBiosFile.Mode != MdCore.McdBiosMode.BuiltIn) RestartConsole();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or Java.Lang.Exception)
         {

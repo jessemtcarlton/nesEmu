@@ -23,6 +23,8 @@
     <Compile Include="..\..\src\NesAndroid\TouchLatch.cs" Link="NesAndroid\TouchLatch.cs" />
     <Compile Include="..\..\src\NesAndroid\TvMode.cs" Link="NesAndroid\TvMode.cs" />
     <Compile Include="..\..\src\NesAndroid\MenuScope.cs" Link="NesAndroid\MenuScope.cs" />
+    <Compile Include="..\..\src\NesAndroid\SettingsPages.Types.cs" Link="NesAndroid\SettingsPages.Types.cs" />
+    <Compile Include="..\..\src\NesAndroid\SettingsPages.cs" Link="NesAndroid\SettingsPages.cs" />
     <Compile Include="..\..\src\NesAndroid\MusicFolders.cs" Link="NesAndroid\MusicFolders.cs" />
     <Compile Include="..\..\src\NesAndroid\Studio\StudioCursor.cs" Link="NesAndroid\Studio\StudioCursor.cs" />
   </ItemGroup>

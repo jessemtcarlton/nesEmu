@@ -32,26 +32,13 @@ public partial class MainActivity
             var it = item;
             Toggle(text, () => (_host.Osd & it) != 0, on => SetOsd(on ? _host.Osd | it : _host.Osd & ~it));
         }
-        // the input display's look (OsdItems.InputDisplay above turns it on); drawn in the picture like a script's overlay
-        Choice("Input display", ["Text", "Diagram"], () => (int)_host.InputDisplay.Options.Mode,
-            i => SetInputDisplay(_host.InputDisplay.Options with { Mode = (InputDisplayMode)i }));
-        Choice("Input display corner", ["Top left", "Top right", "Bottom left", "Bottom right"], () => (int)_host.InputDisplay.Options.Corner,
-            i => SetInputDisplay(_host.InputDisplay.Options with { Corner = (InputDisplayCorner)i }), perRow: 2);
-        Choice("Input display size", ["Small", "Medium", "Large"], () => (int)_host.InputDisplay.Options.Size,
-            i => SetInputDisplay(_host.InputDisplay.Options with { Size = (InputDisplaySize)i }));
-        int[] opacities = [100, 75, 50, 25];
-        Choice("Input display opacity", Array.ConvertAll(opacities, v => v + "%"), () => Array.IndexOf(opacities, _host.InputDisplay.Options.Opacity),
-            i => SetInputDisplay(_host.InputDisplay.Options with { Opacity = opacities[i] }));
-        int[] players = [1, 3, 0x1F];
-        Choice("Input display players", ["Player 1", "Players 1-2", "All"], () => Array.IndexOf(players, _host.InputDisplay.Options.Players & 0x1F),
-            i => SetInputDisplay(_host.InputDisplay.Options with { Players = players[i] }));
         var pause = PanelButton("Pause", TogglePause, () => _host.IsLoaded);
-        _panelRefresh.Add(() => pause.Text = _host.UserPaused ? "Resume" : "Pause");
+        OnRefresh(() => pause.Text = _host.UserPaused ? "Resume" : "Pause");
         var advance = PanelButton("Frame advance", DoFrameAdvance, () => _host.IsLoaded && !_host.NetplayActive);
         if (Shows(MenuScope.LagReset)) // the NES keeps its own lag count; the other systems count a movie's lag frames
             Row(pause, advance, PanelButton("Reset lag count", () => { lock (_host.EmuLock) if (_host.NesActive) _host.Nes.ResetLagCount(); }, () => _host.IsLoaded));
         else Row(pause, advance);
-        Toggle("Pause / frame-advance bar on screen", () => _tasBar?.Visibility == ViewStates.Visible, on => SetTasBar(on, persist: true));
+        Caption(() => "The input display's look and the on-screen pause bar: Settings > On-screen display.");
     }
 
     void SetOsd(OsdItems items)

@@ -60,7 +60,7 @@ buttons do on consoles without them ([Shoulder buttons](controls.md#shoulder-but
 
 Settings > [Speed and rewind](settings-window.md#speed-and-rewind) (**Emulation > Rewind settings** opens it): **Rewind
 speed** (1×, 2×, 4×, 8×) and **Rewind history length** (30 s to 10 min); **Save states keep rewind history** is on the
-[Saves and states](settings-window.md#saves-and-states) page. Android: ☰ > **Speed & audio**. See [Speed](speed.md#rewind).
+[Saves and states](settings-window.md#saves-and-states) page. Android: ☰ > **Settings…** > **Speed and rewind** (and **Saves and states** for the history in states). See [Speed](speed.md#rewind).
 
 ### NTSC adjust
 
@@ -113,7 +113,7 @@ library** choice ([Firmware](firmware.md#bios-files-in-the-library)).
 ### Auto states
 
 Settings > [Saves and states](settings-window.md#saves-and-states) (desktop; **File > Auto states** lists the states and
-opens it) and ☰ > **Save / load state** (Android): **Save a state when the game closes** (on),
+opens it) and ☰ > **Settings…** > **Saves and states** (Android): **Save a state when the game closes** (on),
 **Resume when a game opens** (Ask, Always, Never; default Ask) and **Autosave every** (Off, 1, 2, 5, 10 minutes; default 5).
 See [Auto states](saves-and-states.md#auto-states).
 
@@ -129,34 +129,13 @@ See [Auto states](saves-and-states.md#auto-states).
 
 ## Android screens
 
-### Android display screen
+### Android Settings screen
 
-☰ > **Display & palette** > **Display settings…**. Changes apply at once. **Reset to defaults**,
-**Done**.
-
-| Row | Choices |
-|---|---|
-| Aspect ratio | Square 1:1, NTSC 8:7, 4:3 stretch |
-| Integer scaling | on / off |
-| Rotation (90°: vertical arcade games upright) | None, 90°, 180°, 270° |
-| CRT mounting (Scanlines and CRT filters) | Standing, On its side |
-| Video signal (with any filter) | RGB, S-Video, Composite, RF |
-| Blend alternate fields (as seen on a CRT) | on / off |
-| TV tint, TV colour, TV sharpness | sliders (-45° to +45°, 0 to 200 %, 0 to 100 %) |
-| (note) | "The cable between the console and the TV. S-Video softens the colour; composite adds colour bleed, rainbow fringes and dot crawl; RF adds the aerial's noise. The signal is decoded on the CPU every frame: the heaviest option, best on a fast phone. Any filter draws it, so composite goes with scanlines or CRT." |
-| Filter | Nearest, Smooth, Scanlines, CRT, Sharp bilinear |
-| CRT: curved screen (OpenGL) | on / off |
-| TV frame (with any filter) | None and the TV frames, including Arcade |
-| Frame: glass over the picture (reflections, LCD grid) | on / off |
-| Handheld games' frame (Game Boy, Color, Advance) | Auto, None, Same as TV, Brick, Pocket, Wide |
-| Handheld shell (pocket and wide) | Indigo, Red, Sea blue, Yellow, Lime, Clear purple, Clear smoke |
-| Handheld: backlit screen | on / off |
-| Scanline darkness, CRT glow (bloom), CRT mask strength | sliders |
-| CRT phosphor mask (Auto: the TV frame's era) | Auto, Aperture grille, Slot, Dot (shadow mask), None |
-| Game Boy colours | Greyscale, Classic green |
-| Overscan crop (pixels) | Top, Bottom, Left, Right; **No crop**, **TV-like: crop 8 top and bottom** |
-| Renderer and timing: Renderer | OpenGL ES (GPU shaders), Canvas (fallback) |
-| Lock to display refresh (smooth, audio rate control) | on / off |
+☰ > **Settings…**: the desktop's Settings pages (Video, Video output, On-screen display, Sound, Speed and rewind,
+Enhancements, Input, each system, Firmware, Saves and states, Recording, Library and folders, Achievements, VR, Debugging,
+Interface) with the rows the Android app has, a search field, **Reset this page**, **Cancel** and **Done**. What used to be
+the Display screen is its Video and Video output pages. Every row and its choices are in
+[The Settings screen](menus-android.md#the-settings-screen).
 
 ### Android controller setup
 
@@ -169,7 +148,7 @@ See [Auto states](saves-and-states.md#auto-states).
 
 ### Other Android dialogs
 
-**NTSC adjust…**, **Vs. System DIP switches…**, the RetroAchievements login, **Cheats…**, **RAM search…**, **Lua
-script…** and **Debugger / viewers…** open their own screens from the menu.
+The RetroAchievements login, **Cheats…**, **RAM search…**, **Lua script…** and **Debugger / viewers…** open their own
+screens from the menu. The NTSC palette's knobs and the Vs. System DIP switches are rows of the Settings screen (Video, NES).
 
 Next: [The Settings window](settings-window.md)
