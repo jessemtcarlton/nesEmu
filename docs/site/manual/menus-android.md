@@ -283,7 +283,7 @@ in the library (downloads covers)**. See [Saves and states](saves-and-states.md#
 
 ## Debugger and viewers
 
-Shown on the NES, Game Boy, Super NES, GBA, Mega Drive family, Master System family and PC Engine family. **Debugger / viewers…**:
+Shown on every system. **Debugger / viewers…**:
 on the NES the debugger and the memory, pattern, nametable and status viewers; on the other systems the shared tile, layer,
 sprite, palette, sound and memory viewers ([Viewers](../tools/viewers.md#android)) and the processor debugger
 ([Debugger](../tools/debugger.md#android)); on every system the RAM search, the chip debugger (**Chips**,

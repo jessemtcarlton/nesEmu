@@ -8,7 +8,7 @@ namespace MdCore;
 /// FFh is the loop mark: the channel continues at its loop address. Sources: the RF5C164 appendix of Sega's Mega-CD Hardware
 /// Manual (docs/cleanroom/SEGACD.md).
 /// </summary>
-public sealed class Rf5c164
+public sealed partial class Rf5c164
 {
     /// <summary>Sub-CPU clocks per output sample.</summary>
     public const int ClocksPerSample = 384;
@@ -90,10 +90,11 @@ public sealed class Rf5c164
     /// <summary>Makes one output sample (every <see cref="ClocksPerSample"/> sub-CPU clocks).</summary>
     public void Clock()
     {
-        if (!_on) { Left = Right = 0; return; }
+        if (!_on) { Left = Right = 0; Array.Clear(_chOut); return; }
         int l = 0, r = 0;
         for (int c = 0; c < 8; c++)
         {
+            _chOut[c] = 0;
             if ((_off >> c & 1) != 0) continue;
             byte s = Wave[(_addr[c] >> 11) & 0xFFFF];
             if (s == 0xFF)
@@ -105,6 +106,8 @@ public sealed class Rf5c164
             // sign-magnitude: bit 7 set is positive
             int v = (s & 0x80) != 0 ? s & 0x7F : -(s & 0x7F);
             v *= _env[c];
+            _chOut[c] = v; // the audio viewer (Rf5c164.Inspect.cs)
+            if ((MuteMask >> c & 1) != 0) { _addr[c] = (_addr[c] + _fd[c]) & 0x7FFFFFF; continue; }
             l += v * (_pan[c] & 0x0F) >> 5;
             r += v * (_pan[c] >> 4) >> 5;
             _addr[c] = (_addr[c] + _fd[c]) & 0x7FFFFFF;

@@ -165,13 +165,14 @@ public sealed partial class Jaguar : IPlatformCore
             {
                 Tom.RunObjectList();
                 ObjectProcessorTook(Tom.ObjectBusClocks);
-                if (ShownLine(Tom.Vc) && outLine < MaxHeight) Present(outLine++);
+                if (ShownLine(Tom.Vc) && outLine < MaxHeight) { Tom.ShownRow(Tom.Vc, outLine); Present(outLine++); }
                 if ((Tom.Vmode & 0x80) != 0) ClearLineBuffer();
                 Tom.WriteB = !Tom.WriteB;
             }
             RunLine(2L * Tom.HalfLine);
         }
         Frame++;
+        Tom.EndLogFrame();
         _width = _shownWidth;
         if (outLine > 0) _height = outLine;
         else Array.Clear(_video, 0, _width * _height);
@@ -274,9 +275,10 @@ public sealed partial class Jaguar : IPlatformCore
         float l = 0, r = 0;
         if (Jerry.AudioOn)
         {
-            l = Jerry.Left / 32768f * _volume;
-            r = Jerry.Right / 32768f * _volume;
+            l = (MuteMask & 1) != 0 ? 0 : Jerry.Left / 32768f * _volume; // debug mutes (Jaguar.Inspect.cs)
+            r = (MuteMask & 2) != 0 ? 0 : Jerry.Right / 32768f * _volume;
         }
+        if (_soundHistory is { On: true } h) RecordSoundHistory(h);
         _audio[_audioCount++] = l;
         _audio[_audioCount++] = r;
     }

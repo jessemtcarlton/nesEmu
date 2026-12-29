@@ -51,9 +51,10 @@ public sealed class PatternViewerForm : ViewerForm
 
     public PatternViewerForm(EmulatorHost host) : base(host, "Pattern Tables & Sprites")
     {
-        _spr = (ISpriteInspector)host.Core;
-        _til = (ITileInspector)host.Core;
-        _pal = (IPaletteInspector)host.Core;
+        var target = InspectTarget.Of(host.Core);
+        _spr = (ISpriteInspector)target!;
+        _til = (ITileInspector)target!;
+        _pal = (IPaletteInspector)target!;
         int entries;
         lock (host.EmuLock) entries = _pal.PaletteCount * _pal.ColorsPerPalette;
         _argb = new uint[entries];
@@ -233,7 +234,7 @@ public sealed class PatternViewerForm : ViewerForm
         _cellW = maxW / _scaleDown + 1;
         _cellH = maxH / _scaleDown + 1;
         _gridCols = n > 64 ? 16 : 8;
-        _gridRows = (n + _gridCols - 1) / _gridCols;
+        _gridRows = Math.Max(1, (n + _gridCols - 1) / _gridCols); // a system with no sprites keeps an empty grid
         if (_grid.ImgH != _gridRows * _cellH || _grid.ImgW != _gridCols * _cellW)
         {
             _grid.SetImageSize(_gridCols * _cellW, _gridRows * _cellH);

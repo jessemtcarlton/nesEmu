@@ -79,6 +79,8 @@ public sealed partial class Md
                 if (_soundHistory.On) RecordSoundHistory(psg); // the audio viewer (Md.Inspect.cs)
                 float pl = 0, pr = 0;
                 Mars?.PwmOut(_audioAt, out pl, out pr);
+                if ((PwmMuteMask & 1) != 0) pl = 0; // debug mutes (Md.Inspect.cs)
+                if ((PwmMuteMask & 2) != 0) pr = 0;
                 float cl = 0, cr = 0;
                 if (Mcd is { } c)
                 {

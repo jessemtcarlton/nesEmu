@@ -73,6 +73,10 @@ written back, and the divide unit's sixteen ticks before its quotient can be rea
 - `NesTest compat <dir> --json <dir>`: the boot sweep (`docs/site/data/compat/jaguar.json`).
 - `NesTest consolebench <zip>...`: frames per second.
 
+## Viewers
+
+The shared viewer interfaces of `src/NesCore/Inspect` ([Viewers](../tools/viewers.md)) are implemented in `Jaguar/Jaguar.Inspect.cs` and `Tom.Inspect.cs`: from the first viewer request the Object Processor notes each bit-mapped object it draws (its phrases and the picture row it began on), and the viewers draw them whole and unscaled in the video mode's colours; the largest object is the layer, the CLUT is 16 palettes, and the DAC's left and right are the channels. They read the console without side effects, a debug mute changes only what is mixed, and none of it is in the save state; `NesTest inspecttest` checks it, and that the main layer, the sprites and the palettes hold what the core drew.
+
 ## Not built yet / known gaps
 
 - Timing is approximate: the processors run in 64-clock slices, and the bus is shared in the simple form described above

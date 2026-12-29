@@ -22,6 +22,10 @@ Diagram source: [`diagrams/core-pokemini.txt`](../diagrams/core-pokemini.txt), d
 | Keys | `Pm.Input.cs`, `PmInputLayout.cs` | A, B, C, the d-pad, Power; the input frame's Shake bit is one shake of the shock sensor |
 | Firmware | `PmBuiltInBios.cs`, `PmBios.cs` | BeamRacer's own 4 KB BIOS, or the user's original (`bios.min`); `IBiosCore` carries its identity in states, movies and netplay |
 
+## Viewers
+
+The shared viewer interfaces of `src/NesCore/Inspect` ([Viewers](../tools/viewers.md)) are implemented in `Pm.Inspect.cs`: map and sprite tiles, the 24 sprites, the map with its scroll and the frame buffer, the shades and the square channel. They read the console without side effects, a debug mute changes only what is mixed, and none of it is in the save state; `NesTest inspecttest` checks it, and that the main layer, the sprites and the palettes hold what the core drew.
+
 ## Layer switches
 
 None: the PRC renders the map and sprites into RAM the game reads, and the LCD controller's memory is state, so a hidden layer would change the game.

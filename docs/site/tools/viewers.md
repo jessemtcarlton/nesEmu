@@ -30,11 +30,46 @@ debugger (`src/BeamRacer.Avalonia/NesDebuggerWindow.cs`, `CpuDebuggerWindow.cs`,
 | Master System, Game Gear | VRAM (512 tiles), 64 sprites | the background (mode 4) | PSG 1-4 (the Japanese FM unit is not listed) | yes |
 | SG-1000 | TMS9918A pattern table (8 sheets), 32 sprites | the background in its TMS mode | PSG 1-4 | yes |
 | PC Engine, SuperGrafx | each VDC's VRAM as background tiles and as 16x16 sprite cells (6 sheets per VDC), 64 sprites per VDC | each VDC's background map | PSG 1-6 (CD audio and ADPCM are not listed) | yes |
-| Other cores | not yet | not yet | not yet | the cores that list their memory spaces |
+| Mega Drive with the 32X | as the Mega Drive, and the 32X's 256 colours as 16 more palettes | as the Mega Drive, and the 32X's two frame buffers (the shown one marked) | as the Mega Drive, and PWM left and right | yes |
+| Sega CD | as the Mega Drive, and Word RAM as 4 more sheets (laid out as in 2M mode) | as the Mega Drive | as the Mega Drive, and the RF5C164's PCM 1-8 | yes |
+| Virtual Boy | 4 sheets of 512 characters, 1024 objects (with their group) | the left and right frame buffers, BG maps 0-13 | the VSU's six channels | yes |
+| Pokémon mini | map tiles and sprite tiles, 24 sprites of 16x16 | the map (with its scroll) and the frame buffer | the square channel | yes |
+| Game & Watch | none (no tiles or sprites) | the LCD segments (the name of the one under the pointer) and the artwork | the buzzer | yes |
+| MSX, MSX2 | the pattern table (3 parts) and the sprite patterns, 32 sprites | the screen in every TMS9918 / V9938 mode, with its vertical scroll | PSG A-C, SCC 1-5 (on an SCC cartridge), MSX-MUSIC FM 1-9 (with the FM unit) | yes |
+| Commodore 64 | the character set as hi-res and as multicolour, 8 sprites (expanded, multicolour) | the screen in every VIC-II mode, with its fine scroll | SID voices 1-3 | yes |
+| VIC-20 | the character set as hi-res and as multicolour (no sprites) | the screen (its columns, rows and character height) | Bass, Alto, Soprano, Noise | yes |
+| Atari 2600 | none; the five objects (players, missiles, ball), each as drawn in the last frame | the whole frame with every line, and the playfield, ball, players and missiles each alone | TIA 1-2 | yes |
+| Atari 5200, Atari 8-bit computers | the character set at CHBASE as 2 and 4 colours, 4 players and 4 missiles | the playfield from the display list (no players) | POKEY 1-4 | yes |
+| Atari 7800 | the 256 characters at CHARBASE (160A), every object of the display lists | the screen drawn again from the display lists | TIA 1-2, POKEY 1-4 on a cartridge with one | yes |
+| Atari Lynx | none; every sprite Suzy drew in the last frame | the display buffer, the drawing buffer and the collision buffer | Mikey's channels 0-3 | yes |
+| Atari Jaguar | none; every bit-mapped object of the last frame, whole | the largest object (most games' frame buffer) | the DAC's left and right | yes |
+| FM Towns | the 1024 sprite patterns (16 and 32768 colours), 1024 sprites | the VRAM layers (one or two) from their start address | YM2612 FM 1-6, RF5C68 PCM 1-8 | yes |
 
 `NesTest inspecttest` checks every system in the table on test ROMs and on commercial games when the ROM sets are present, and
-the desktop selftest opens each viewer on the NES, the Game Boy, the Super NES, the Game Boy Advance and the Mega Drive and saves
-a screenshot of each.
+the desktop selftest opens each viewer on the NES, the Game Boy, the Super NES, the Game Boy Advance, the Mega Drive, the Atari
+7800 and the Lynx (BeamRacer's own test programs) and, when the ROM sets are present, a Virtual Boy game, and saves a
+screenshot of each.
+
+On the newer cores (the rows from the 32X down) `inspecttest` also checks that the viewers show what the core drew: the main
+layer's view, at its scroll and its place in the frame, is the frame's picture; the sprites' pixels are the frame's where the
+viewer places them; every colour of the frame is in a palette; and, on the MSX, the C64 and the VIC-20, the frame's 8x8 cells are
+tiles of the character sheet. Each check was proven by breaking the viewer code on purpose.
+
+### Notes on the newer cores
+
+- **Atari 2600, Lynx, Jaguar**: these consoles keep no list of what they drew (the TIA has no video memory, Suzy paints into RAM,
+  the Object Processor writes each object's header back as it draws it). From the moment a viewer first asks, the core notes what
+  it draws (one check of a field a pixel, sprite or object while no viewer has asked), and the viewers show the last frame
+  finished after that: the first frame after opening a viewer shows nothing.
+- **Atari 5200, 8-bit computers and 7800**: the playfield is drawn again from the display list as it is in memory now, by a copy of
+  ANTIC and GTIA (MARIA on the 7800). From the first time the layer is shown, the machine notes each line's colour registers
+  and character base (and PRIOR, CHACTL and HSCROL; CTRL on the 7800), and the copy takes them line by line, so the changes a
+  display list interrupt makes are repeated; a change in the middle of a line shows from the next line, and the first frame
+  after opening uses the registers as they are.
+- **Jaguar**: an object is shown whole at one pixel a source pixel (a scaled object unscaled), in the colours of the video mode
+  now; its place is its line buffer X and the picture row it began on.
+- **Game & Watch**: the LCD is a set of segments, not tiles: the Nametable viewer shows the segment grid and names the segment
+  under the pointer; the Pattern viewer has no sheets.
 
 ## What the viewers do
 
@@ -102,7 +137,9 @@ shows the same interfaces as the desktop viewers, in tabs:
 
 Code: `src/NesAndroid/Debug/InspectPanels.cs`. Checked by hand on the Android
 emulator with the Mega Drive 240p test suite (every tab, and a channel muted and unmuted); the other systems use the same panels
-but were not opened on a device (unverified).
+but were not opened on a device (unverified). On the Atari consoles the panels read the platform's own core inside the plugin
+host, as the desktop viewers do. A system with no tile sheets (the Game & Watch, the 2600, the Lynx, the Jaguar) says so on the
+Tiles tab.
 
 ## Rules that hold for every system
 

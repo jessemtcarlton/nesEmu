@@ -34,6 +34,7 @@ static partial class InspectTest
         for (int i = 0; i < a.Length; i++)
             if (a[i] == "--root" && i + 1 < a.Length) _root = a[++i];
             else if (a[i] == "--dump" && i + 1 < a.Length) _dump = a[++i];
+            else if (a[i] == "--only" && i + 1 < a.Length) _only = a[++i];
         string acid = Path.Combine(_root, "testroms", "gb", "acid2");
         string dmgAcid = Path.Combine(acid, "dmg-acid2.gb"), cgbAcid = Path.Combine(acid, "cgb-acid2.gbc");
         string sceneDmg = Fixture("inspect-scene.s");
@@ -117,38 +118,38 @@ static partial class InspectTest
     static void PeekHasNoEffects(IConsoleCore core, string name)
     {
         var sink = new byte[0x10000];
-        var sprite = new uint[128 * 128]; // the largest: a GBA double-size 64x64 object
-        var sheet = new uint[256 * 256]; // the largest: a PC Engine sheet of 256 sprite cells
+        var sprite = new uint[1024 * 1024]; // the largest: a Jaguar object of 1024 x 1024 (the 2600's objects are 320 wide)
+        var sheet = new uint[512 * 512]; // the largest: the FM Towns' 1024 sprite patterns
         var map = new uint[1024 * 1024]; // the largest: a Super NES mode 7 plane, a 64x64 map of 16x16 tiles
         var reads = new List<(string What, Action Read)>();
         foreach (var space in core.Memory) { var m = space; reads.Add(($"memory {m.Name}", () => m.PeekBlock(0, sink))); }
-        if (core is ISpriteInspector s)
+        if (V(core) is ISpriteInspector s)
             for (int i = 0; i < s.SpriteCount; i++)
             {
                 int k = i;
                 reads.Add(($"sprite {k}", () => { s.GetSprite(k, out var info); s.RenderSprite(k, sprite.AsSpan(0, info.Width * info.Height)); }));
             }
-        if (core is ITileInspector t && core is IPaletteInspector pc)
+        if (V(core) is ITileInspector t && V(core) is IPaletteInspector pc)
             for (int i = 0; i < t.TileSheetCount; i++)
                 for (int pal = 0; pal < pc.PaletteCount; pal++)
                 {
                     int sh = i, pa = pal;
                     reads.Add(($"tile sheet {sh} palette {pa}", () => { t.GetTileSheet(sh, out var info); t.RenderTileSheet(sh, pa, sheet.AsSpan(0, info.Columns * 8 * info.Rows * 8)); }));
                 }
-        if (core is ILayerInspector l)
+        if (V(core) is ILayerInspector l)
             for (int i = 0; i < l.LayerCount; i++)
             {
                 int k = i;
                 reads.Add(($"layer {k}", () => { l.GetLayer(k, out var li); l.RenderLayer(k, map.AsSpan(0, li.MapWidth * li.MapHeight)); _ = l.DescribeMapPosition(k, 8, 8); }));
             }
-        if (core is IPaletteInspector p)
+        if (V(core) is IPaletteInspector p)
             for (int i = 0; i < p.PaletteCount; i++)
                 for (int k = 0; k < p.ColorsPerPalette; k++)
                 {
                     int pa = i, ci = k;
                     reads.Add(($"palette {pa} entry {ci}", () => { _ = p.PaletteColor(pa, ci); _ = p.PaletteRawValue(pa, ci); }));
                 }
-        if (core is ISoundInspector c)
+        if (V(core) is ISoundInspector c)
             for (int i = 0; i < c.SoundChannelCount; i++)
             {
                 int k = i;
@@ -364,28 +365,28 @@ static partial class InspectTest
     /// <summary>S7: an index below zero or past the end is refused (ArgumentOutOfRangeException) by every index argument.</summary>
     static void RefusesBadIndexes(IConsoleCore core, string name)
     {
-        if (core is ISpriteInspector sp)
+        if (V(core) is ISpriteInspector sp)
         {
             Refuses($"{name}: sprite -1", () => sp.GetSprite(-1, out _));
             Refuses($"{name}: sprite -1 render", () => sp.RenderSprite(-1, new uint[64]));
         }
-        if (core is ITileInspector ti)
+        if (V(core) is ITileInspector ti)
         {
             Refuses($"{name}: tile sheet -1", () => ti.GetTileSheet(-1, out _));
             Refuses($"{name}: tile sheet -1 render", () => ti.RenderTileSheet(-1, 0, new uint[64]));
         }
-        if (core is ILayerInspector li)
+        if (V(core) is ILayerInspector li)
         {
             Refuses($"{name}: layer -1", () => li.GetLayer(-1, out _));
             Refuses($"{name}: layer -1 render", () => li.RenderLayer(-1, new uint[64]));
         }
-        if (core is IPaletteInspector pi)
+        if (V(core) is IPaletteInspector pi)
         {
             Refuses($"{name}: palette -1", () => pi.PaletteName(-1));
             Refuses($"{name}: colour -1", () => pi.PaletteColor(0, -1));
             Refuses($"{name}: raw colour of palette -1", () => pi.PaletteRawValue(-1, 0));
         }
-        if (core is ISoundInspector si)
+        if (V(core) is ISoundInspector si)
         {
             Refuses($"{name}: channel -1 mute", () => si.SoundChannelMuted(-1));
             Refuses($"{name}: channel -1 name", () => si.SoundChannelName(-1));
@@ -616,9 +617,9 @@ static partial class InspectTest
     /// works (the host's rules, run on the real core).</summary>
     static void HardcoreAndNetplayMutes(IConsoleCore core, string name)
     {
-        var snd = (ISoundInspector)core;
+        var snd = (ISoundInspector)V(core);
         if (core is Nes nes) nes.LoadCartridge(Cartridge.Load(nes, Path.Combine(_root, "testroms", "other", "nestest.nes")));
-        int count = ((ISoundInspector)core).SoundChannelCount;
+        int count = ((ISoundInspector)V(core)).SoundChannelCount;
         Check(Refuses(() => DebugMutes.TrySetMuted(core, count, true, hardcore: false, netplay: false)) && Refuses(() => DebugMutes.TrySetMuted(core, -1, true, hardcore: false, netplay: false)),
             $"{name}: a channel the core does not have ({count} channels) is refused, and a negative one");
         bool plain = DebugMutes.TrySetMuted(core, 0, true, hardcore: false, netplay: false);
@@ -626,16 +627,28 @@ static partial class InspectTest
         int cleared = DebugMutes.ClearIfRestricted(core, hardcore: true, netplay: false);
         Check(cleared == 1 && !snd.SoundChannelMuted(0), $"{name}: hardcore mode clears the mutes that are set ({cleared} cleared)");
 
-        DebugMutes.TrySetMuted(core, 1, true, hardcore: false, netplay: false);
-        bool refusedHardcore = !DebugMutes.TrySetMuted(core, 0, true, hardcore: true, netplay: false);
-        Check(refusedHardcore && !snd.SoundChannelMuted(0) && snd.SoundChannelMuted(1), $"{name}: a mute is refused in hardcore mode");
-        bool unmuteInHardcore = DebugMutes.TrySetMuted(core, 1, false, hardcore: true, netplay: false);
-        Check(unmuteInHardcore && !snd.SoundChannelMuted(1), $"{name}: unmuting still works in hardcore mode");
+        int second = Math.Min(1, count - 1); // the Pokemon mini has one channel: then the same one
+        if (second > 0)
+        {
+            DebugMutes.TrySetMuted(core, second, true, hardcore: false, netplay: false);
+            bool refusedHardcore = !DebugMutes.TrySetMuted(core, 0, true, hardcore: true, netplay: false);
+            Check(refusedHardcore && !snd.SoundChannelMuted(0) && snd.SoundChannelMuted(second), $"{name}: a mute is refused in hardcore mode");
+        }
+        else
+        {
+            DebugMutes.TrySetMuted(core, 0, false, hardcore: false, netplay: false);
+            bool refusedHardcore = !DebugMutes.TrySetMuted(core, 0, true, hardcore: true, netplay: false);
+            Check(refusedHardcore && !snd.SoundChannelMuted(0), $"{name}: a mute is refused in hardcore mode");
+            DebugMutes.TrySetMuted(core, 0, true, hardcore: false, netplay: false);
+        }
+        bool unmuteInHardcore = DebugMutes.TrySetMuted(core, second, false, hardcore: true, netplay: false);
+        Check(unmuteInHardcore && !snd.SoundChannelMuted(second), $"{name}: unmuting still works in hardcore mode");
 
-        DebugMutes.TrySetMuted(core, 2, true, hardcore: false, netplay: false);
+        int last = Math.Min(2, count - 1); // a channel other than 0 (the 2600, the Jaguar and a 7800 without POKEY have two)
+        DebugMutes.TrySetMuted(core, last, true, hardcore: false, netplay: false);
         int netCleared = DebugMutes.ClearIfRestricted(core, hardcore: false, netplay: true);
         bool refusedNetplay = !DebugMutes.TrySetMuted(core, 0, true, hardcore: false, netplay: true);
-        Check(netCleared == 1 && !snd.SoundChannelMuted(2) && refusedNetplay && !snd.SoundChannelMuted(0),
+        Check(netCleared == 1 && !snd.SoundChannelMuted(last) && refusedNetplay && !snd.SoundChannelMuted(0),
             $"{name}: a netplay session clears the mutes and refuses new ones");
         Check(DebugMutes.ClearIfRestricted(core, hardcore: false, netplay: false) == 0, $"{name}: with neither applying nothing is cleared");
     }

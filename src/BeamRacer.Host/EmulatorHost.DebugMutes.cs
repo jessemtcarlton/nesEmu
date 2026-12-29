@@ -16,7 +16,7 @@ public sealed partial class EmulatorHost
         bool hardcore = Hardcore, netplay = NetplayActive;
         lock (EmuLock)
         {
-            if (!ReferenceEquals(core, _core) || core is not ISoundInspector sound) return false;
+            if (!ReferenceEquals(core, _core) || InspectTarget.Of(core) is not ISoundInspector sound) return false;
             if (mask != 0 && !DebugMutes.MayMute(hardcore, netplay))
             {
                 Notice?.Invoke(hardcore ? "Sound channel mutes are disabled in RetroAchievements hardcore mode" : "Sound channel mutes are disabled during netplay");

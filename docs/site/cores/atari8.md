@@ -139,6 +139,10 @@ travelling as its first disk.
 - `NesTest compat <set>`: the sweeps (`../compat/a2600.md`, `../compat/a5200.md`, `../compat/a7800.md`, `../compat/lynx.md`).
 - `NesTest lynxprobe`, `a26probe`, `a52probe`: black-box probes used to learn the Lynx boot layout and to debug 2600 games.
 
+## Viewers
+
+The shared viewer interfaces of `src/NesCore/Inspect` ([Viewers](../tools/viewers.md)) are implemented in `A2600/Atari2600.Inspect.cs` with `Tia.Inspect.cs` and `TiaAudio.Inspect.cs` (the 2600 keeps no picture memory: from the first viewer request the TIA notes which object drew each pixel), `A8/AnticMachine.Inspect.cs` with `Antic.Inspect.cs`, `Gtia.Inspect.cs` and `Pokey.Inspect.cs` (the 5200 and the computers: the playfield drawn again by copies of ANTIC and GTIA with each line's registers as noted), `A7800/Atari7800.Inspect.cs` with `Maria.Inspect.cs` (the display lists walked and drawn by a copy of MARIA), and `Lynx/Lynx.Inspect.cs` with `Suzy.Inspect.cs` and `Mikey.Inspect.cs` (every sprite Suzy drew, noted from the first request and drawn again by a copy of Suzy). They read the console without side effects, a debug mute changes only what is mixed, and none of it is in the save state; `NesTest inspecttest` checks it, and that the main layer, the sprites and the palettes hold what the core drew.
+
 ## Layer switches
 
 View > Layers: the 2600's playfield, ball, players and missiles (`Tia.View.cs`), the 7800's direct and character objects (`Maria.View.cs`: a copy of the line buffer is drawn and shown, since MARIA's own buffer is state), and the playfield, players and missiles of the 5200 and the computers (`Gtia.View.cs`). The collision registers are set before the switches apply. The Lynx has none: Suzy draws its sprites into RAM, which games read.

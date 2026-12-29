@@ -102,6 +102,7 @@ public sealed partial class Tom
         bool scaled = (p0 & 7) == 1;
         ulong p1 = _j.Read64(addr + 8);
         ulong p2 = scaled ? _j.Read64(addr + 16) : 0;
+        if (_objLog != null) LogObject(addr, p0, p1, p2, vc); // the sprite viewer (Tom.Inspect.cs)
         uint data = (uint)(p0 >> 43) << 3;
 
         int xpos = (int)(p1 & 0xFFF) << 20 >> 20;

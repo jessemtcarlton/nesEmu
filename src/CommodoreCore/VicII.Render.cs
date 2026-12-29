@@ -82,6 +82,7 @@ public sealed partial class VicII
                 break;
         }
         _windowIndex = (x - _xStart[1] + _xWrap) % _xWrap;
+        _windowX = x;
         _windowTop = top;
         _frame = new uint[_frameWidth * _frameHeight];
         Array.Fill(_frame, Palette[0]);

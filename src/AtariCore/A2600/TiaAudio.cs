@@ -6,7 +6,7 @@ namespace AtariCore;
 /// combinations, as the Stella Programmer's Guide's AUDC table lists them; AUDV is the volume. One sample per audio clock, the
 /// two channels added.
 /// </summary>
-public sealed class TiaAudio
+public sealed partial class TiaAudio
 {
     public readonly byte[] Control = new byte[2], Frequency = new byte[2], Volume = new byte[2];
     public readonly byte[] Divider = new byte[2], Div3 = new byte[2], Div31 = new byte[2], Output = new byte[2];
@@ -37,9 +37,10 @@ public sealed class TiaAudio
                 Divider[c] = 0;
                 Step(c);
             }
-            if (Output[c] != 0) sum += Volume[c];
+            if (Output[c] != 0 && (MuteMask >> c & 1) == 0) sum += Volume[c]; // debug mutes: TiaAudio.Inspect.cs
         }
         if (SampleCount < Samples.Length) Samples[SampleCount++] = (byte)sum;
+        if (History is { On: true } h) RecordHistory(h, sum);
     }
 
     // x^4 + x^3 + 1 (period 15), x^5 + x^3 + 1 (period 31), x^9 + x^5 + 1 (period 511)

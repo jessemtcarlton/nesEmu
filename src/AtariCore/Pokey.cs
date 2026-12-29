@@ -8,7 +8,7 @@ namespace AtariCore;
 /// RANDOM register, the keyboard code and its interrupt, the timer interrupts and a byte-level serial port (the machine's SIO
 /// devices exchange whole bytes with it at the rate the dividers set). <see cref="Tick"/> is one machine cycle (1.79 MHz).
 /// </summary>
-public sealed class Pokey
+public sealed partial class Pokey
 {
     public readonly byte[] Audf = new byte[4], Audc = new byte[4];
     public byte Audctl, Skctl, Irqen, Irqst = 0xFF, Kbcode = 0xFF, Serout, Serin, Skstat = 0xFF, Allpot;
@@ -194,7 +194,7 @@ public sealed class Pokey
         }
 
         int sum = 0;
-        for (int c = 0; c < 4; c++) sum += Level(c);
+        for (int c = 0; c < 4; c++) if ((MuteMask >> c & 1) == 0) sum += Level(c); // debug mutes: Pokey.Inspect.cs
         _sum += sum;
         _count++;
     }

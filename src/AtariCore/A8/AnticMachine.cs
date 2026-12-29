@@ -112,6 +112,7 @@ public abstract partial class AnticMachine : IMos6502Bus
         DliPending = Antic.BeginLine(Line, []);
         int row = Line - Antic.FirstLine;
         Gtia.BeginLine(Line, Speculating || row < 0 || row >= PictureHeight ? -1 : row);
+        if (_lineRegs != null && !Speculating) NoteLineRegisters();
         OnLine();
     }
 
@@ -252,6 +253,7 @@ public abstract partial class AnticMachine : IMos6502Bus
         // one sample a line (15.7 kHz); run-ahead and rollback frames drop theirs at the source
         float v = Pokey.TakeSample() / 60f * Volume;
         if (!Speculating && _audioCount < _audio.Length) _audio[_audioCount++] = v;
+        if (_soundHistory.On && !Speculating) RecordSoundHistory(v); // the audio viewer (AnticMachine.Inspect.cs)
     }
 
     public double FrameRate => Pal ? 1773447.0 / 114 / 312 : 1789773.0 / 114 / 262;

@@ -110,6 +110,10 @@ power cycle goes back to the state right after loading. Netplay runs FM Towns ga
 RetroAchievements names a console id for the FM Towns (58, rc_consoles.h) but publishes no hash method for its discs or
 floppies, so achievements are off for it (`AchievementSession.SupportsSystem`).
 
+## Viewers
+
+The shared viewer interfaces of `src/NesCore/Inspect` ([Viewers](../tools/viewers.md)) are implemented in `FmTowns.Inspect.cs` and `Towns.Inspect.cs` (with `Rf5c68.Inspect.cs` in MdCore): the 1024 sprite patterns, the 1024 sprites, the VRAM layers from their start address (the two-layer interleave as the public register notes give it, unverified on hardware), 18 palettes and the YM2612 and RF5C68 channels. They read the console without side effects, a debug mute changes only what is mixed, and none of it is in the save state; `NesTest inspecttest` checks it, and that the main layer, the sprites and the palettes hold what the core drew.
+
 ## Layer switches
 
 View > Layers: layer 0 and layer 1 (with the sprites), either in front (`Towns.View.cs`), at the mix of the two video layers.

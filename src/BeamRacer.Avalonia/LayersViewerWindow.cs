@@ -24,7 +24,7 @@ sealed class LayersViewerWindow : ViewerWindow
 
     public LayersViewerWindow(EmulatorHost host) : base(host, "Nametable Viewer", 820, 660)
     {
-        _layers = (ILayerInspector)host.Core;
+        _layers = (ILayerInspector)InspectTarget.Of(host.Core)!;
         _zoom = Choice(["1x", "2x"], ViewerTexts.ZoomTip, 70);
         List<string> names;
         lock (host.EmuLock) names = [.. Enumerable.Range(0, _layers.LayerCount).Select(LayerName)];

@@ -35,6 +35,39 @@ static partial class Program
             }, shot, check);
             fail += CpuDebuggerPass(form, host, tag, shot, check);
         }
+        fail += NewerSystemsViewers(form, host, shot, check);
+        return fail;
+    }
+
+    /// <summary>The shared viewers on newer cores: the Atari 7800 and Lynx test programs (BeamRacer's own, run through the
+    /// plugin host) and a Virtual Boy game from the ROM sets when it is there; each viewer opened and saved as a screenshot.</summary>
+    static int NewerSystemsViewers(MainForm form, EmulatorHost host, Action<Form, string> shot, Action<bool, string> check)
+    {
+        int fail = 0;
+        var roms = new (string Tag, string Path)[]
+        {
+            ("a7800", System.IO.Path.Combine("tools", "NesTest", "fixtures", "atari", "box7800.a78")),
+            ("lynx", System.IO.Path.Combine("tools", "NesTest", "fixtures", "atari", "box_lynx.lnx")),
+            ("vb", @"X:\Emulators\Roms\Nintendo - Virtual Boy\Virtual Boy Wario Land (Japan, USA) (En).zip"),
+        };
+        foreach (var (tag, rel) in roms)
+        {
+            string? rom = System.IO.Path.IsPathRooted(rel) ? (File.Exists(rel) ? rel : null) : FindUp(rel);
+            if (rom == null) { Console.WriteLine($"selftest: viewers: {tag}: {rel} not found, skipped"); continue; }
+            host.Paused = false;
+            if (!form.OpenRom(rom)) { check(false, $"{tag}: {System.IO.Path.GetFileName(rel)} opens"); fail++; continue; }
+            Pump(300);
+            foreach (var item in new[] { "&Pattern Tables", "&Nametable (Background) Viewer", "&Audio Viewer" })
+            {
+                bool offered = form.SystemItemOffered(item);
+                check(offered, $"{tag} offers {item.Replace("&", "")}");
+                if (!offered) fail++;
+            }
+            fail += OpenEachViewer(tag, new (string, Func<ViewerForm>)[]
+            {
+                ("pattern", () => form.ShowPatterns()), ("nametable", () => form.ShowNametables()), ("audio", () => form.ShowAudio()),
+            }, shot, check);
+        }
         return fail;
     }
 

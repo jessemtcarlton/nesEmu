@@ -180,7 +180,8 @@ public sealed partial class Sid
         int route = Regs[0x17], mode = Regs[0x18];
         int zero = _zero, filt = 0, direct = 0;
         // a voice whose envelope is at zero contributes nothing whatever its waveform: skip the waveform work
-        int e0 = _env[0], e1 = _env[1], e2 = _env[2];
+        int mute = MuteMask; // the audio viewer's debug mutes (Sid.Inspect.cs): a muted voice is left out like a silent one
+        int e0 = (mute & 1) != 0 ? 0 : _env[0], e1 = (mute & 2) != 0 ? 0 : _env[1], e2 = (mute & 4) != 0 ? 0 : _env[2];
         int s0 = e0 == 0 ? 0 : (WaveOut(0) - zero) * e0;
         int s1 = e1 == 0 ? 0 : (WaveOut(1) - zero) * e1;
         int s2 = e2 == 0 ? 0 : (WaveOut(2) - zero) * e2;
@@ -228,5 +229,6 @@ public sealed partial class Sid
         _dcIn = y;
         _dcOut = o;
         if (_outCount < _out.Length) _out[_outCount++] = Math.Clamp(o, -1f, 1f);
+        if (History is { On: true } h) RecordHistory(h, o);
     }
 }

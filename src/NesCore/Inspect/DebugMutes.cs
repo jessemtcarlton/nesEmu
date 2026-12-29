@@ -15,7 +15,7 @@ public static class DebugMutes
     /// <summary>Clears every channel mute of <paramref name="core"/> when hardcore or netplay applies; returns how many were cleared.</summary>
     public static int ClearIfRestricted(IConsoleCore core, bool hardcore, bool netplay)
     {
-        if (MayMute(hardcore, netplay) || core is not ISoundInspector sound) return 0;
+        if (MayMute(hardcore, netplay) || InspectTarget.Of(core) is not ISoundInspector sound) return 0;
         int cleared = 0;
         for (int c = 0; c < sound.SoundChannelCount; c++)
             if (sound.SoundChannelMuted(c)) { sound.SetSoundChannelMuted(c, false); cleared++; }
@@ -26,7 +26,7 @@ public static class DebugMutes
     /// mutes, or when <paramref name="channel"/> is not one of the core's channels (a viewer still open on another system).</summary>
     public static bool TrySetMuted(IConsoleCore core, int channel, bool muted, bool hardcore, bool netplay)
     {
-        if (core is not ISoundInspector sound) return false;
+        if (InspectTarget.Of(core) is not ISoundInspector sound) return false;
         if (channel < 0 || channel >= sound.SoundChannelCount) return false;
         if (muted && !MayMute(hardcore, netplay)) return false;
         sound.SetSoundChannelMuted(channel, muted);

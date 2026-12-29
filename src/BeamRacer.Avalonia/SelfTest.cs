@@ -78,6 +78,7 @@ static partial class SelfTest
         DisplaySettingsChecks(session, commands); // SelfTest.Display.cs
         SensorChecks(session, commands, ui, menus, outDir); // SelfTest.Sensors.cs
         CpuDebuggerChecks(session, commands, ui, menus, rom); // SelfTest.Debug.cs
+        NewerViewerChecks(session, commands, rom); // SelfTest.Viewers.cs
         ChipStudioChecks(ui, outDir); // SelfTest.Chips.cs
         LuaChecks(session, commands, ui, menus, rom, outDir); // SelfTest.Lua.cs
         MediaChecks(session, commands, menus, rom, outDir); // SelfTest.Media.cs

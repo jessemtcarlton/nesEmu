@@ -217,6 +217,7 @@ public sealed partial class Suzy
                 p += 8;
             }
             ticks += (p - ScbAdr) * 3;
+            if (_scbLog != null) LogSprite(); // the sprite viewer (Suzy.Inspect.cs)
             ticks += DrawSprite();
         }
         return ticks;
@@ -345,6 +346,7 @@ public sealed partial class Suzy
         bool opaque = type is 0 or 1;
         if (!opaque && pen == 0) return;
         if (type is 2 or 3 && pen == 15) return; // boundary sprites: pen 15 is not drawn
+        if (_plotHook != null) { _plotHook(x, y, pen); return; } // a viewer's copy of the chip draws for itself (Suzy.Inspect.cs)
         int a = (VidBas + y * 80 + (x >> 1)) & 0xFFFF;
         byte old = _read(a);
         int shift = (x & 1) == 0 ? 4 : 0;

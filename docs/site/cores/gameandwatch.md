@@ -113,6 +113,10 @@ Donkey Kong map, on its tall open picture, would be the first.
   Android host places the picture with the same `FrontFrame.PlaceNarrowHd`; its screenshot crop (`GrabHdFrame`) is not run
   by a test (unverified).
 
+## Viewers
+
+The shared viewer interfaces of `src/NesCore/Inspect` ([Viewers](../tools/viewers.md)) are implemented in `Gw.Inspect.cs`: the LCD segment grid (the segment under the pointer named) and the artwork as layers, the segment colours and the buzzer; there are no tiles or sprites. They read the console without side effects, a debug mute changes only what is mixed, and none of it is in the save state; `NesTest inspecttest` checks it, and that the main layer, the sprites and the palettes hold what the core drew.
+
 ## Known gaps
 
 - Four games have a map (see "Mapped games"); the others show the segment grid.

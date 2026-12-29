@@ -92,6 +92,9 @@ public abstract partial class CbmMachine : ICartridgeCore, IBiosCore, IMediaCore
     [NonState] int _outW = 320, _outH = 200;
     public const int MaxLines = 240;
 
+    /// <summary>Lines cut from the top of the chip's picture to make <see cref="FrameBuffer"/> (the viewers' frame position).</summary>
+    protected int FrameTopCut { get { var (_, _, h) = ChipFrame; return (h - Math.Min(h, MaxLines)) / 2; } }
+
     void PresentFrame()
     {
         var (px, w, h) = ChipFrame;

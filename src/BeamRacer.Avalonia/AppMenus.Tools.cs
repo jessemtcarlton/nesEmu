@@ -123,12 +123,12 @@ static class ToolWindows
     {
         ToolWindow.Cheats => true, // every system (the window says when there is no game)
         ToolWindow.Tas => host.IsLoaded && !host.MusicMode,
-        ToolWindow.Tiles => host.Core is ISpriteInspector and ITileInspector and IPaletteInspector,
-        ToolWindow.Layers => host.Core is ILayerInspector,
+        ToolWindow.Tiles => InspectTarget.Of(host.Core) is ISpriteInspector and ITileInspector and IPaletteInspector,
+        ToolWindow.Layers => InspectTarget.Of(host.Core) is ILayerInspector,
         ToolWindow.Debugger => host.NesActive || NesCore.Inspect.Cpu.CpuDebugOwner.DebuggerOf(host.Core) != null,
         ToolWindow.Cdl => host.NesActive || NesEmu.DebugToolsModel.CpuCanLog(host.Core),
         ToolWindow.Status => host.NesActive,
-        ToolWindow.Audio => host.Core is ISoundInspector,
+        ToolWindow.Audio => InspectTarget.Of(host.Core) is ISoundInspector,
         ToolWindow.ChipDebugger => host.IsLoaded && MusicCore.Studio.LiveChips.Find(host.Core).Count > 0,
         ToolWindow.ChipStudio or ToolWindow.Strict or ToolWindow.Lua => true,
         _ => host.IsLoaded,
