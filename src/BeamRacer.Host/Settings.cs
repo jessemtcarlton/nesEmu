@@ -138,6 +138,9 @@ public sealed class Settings
     public bool GameBoyBootIntro { get; set; }
     /// <summary>Super NES video standard (Emulation &gt; Super NES): "auto" (the cartridge's country), "ntsc" or "pal".</summary>
     public string SnesRegion { get; set; } = "auto";
+    /// <summary>Super FX timing (Emulation &gt; Super NES, SnesCore.SuperFxTiming): 0 = match emulators (Mesen 2, Mesen-S and bsnes
+    /// measured), 1 = match documentation (the SNES Development Manual). Taken by the next Super FX game started.</summary>
+    public int SnesSuperFxTiming { get; set; }
     /// <summary>Which BIOS Game Boy Advance games run on (GbaCore.GbaBiosMode): 0 = the user's gba_bios.bin if found, else the
     /// built-in one; 1 = always the built-in one; 2 = the user's only.</summary>
     public int GbaBios { get; set; }
