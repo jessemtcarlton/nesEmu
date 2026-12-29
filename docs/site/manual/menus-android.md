@@ -29,7 +29,7 @@ At the top: **Pause while menu is open** (a toggle; during netplay the game keep
 the other player").
 
 Each system's section (Game Boy, Super NES, ..., Commodore, NES console revision, Debugger and viewers) and the NES rows of the shared
-sections (NES ports, NES picture and palette, FDS BIOS, Reduce slowdown, .fm2 export, Reset lag count) are
+sections (NES ports, NES picture and palette, FDS BIOS, Overclock CPU (reduce slowdown), .fm2 export, Reset lag count) are
 left out while a game of another system runs, and captions speak of the running system only (for example **Sound** says
 whether the running system's sound is stereo); a family counts as one (the Mega Drive / Genesis section shows for Mega Drive, 32X and Sega CD games, Game Boy
 for Game Boy and Game Boy Color, Master System / Game Gear for the SG-1000 too, PC Engine for the SuperGrafx and PC Engine
@@ -37,7 +37,7 @@ CD, MSX / MSX2 for both MSX models). With no game loaded, everything is shown, s
 
 ## Game
 
-- **Open ROM…**, **Library…**
+- **Open game…**, **Library…**
 - **Close game** (with a game loaded): ends the game and opens the library, on its Systems view when the folders hold more
   than one system ([Close game](saves-and-states.md#close-game))
 - **Quit BeamRacer…** (on a TV only, below Close game: asks "Quit BeamRacer?"; holding Back asks the same)
@@ -73,7 +73,7 @@ default), **Resume when a game opens** (Ask, Always, Never) and **Autosave every
 ## Input
 
 - A caption lists the connected controllers.
-- **Controllers / remap…**: the controller setup screen (see [Controls](controls.md#android-controller-setup)).
+- **Controllers, buttons & hotkeys…**: the controller setup screen (see [Controls](controls.md#android-controller-setup)).
 - **NES ports** (NES only): **Port 1**, **Port 2**: Controller, Zapper (tap to shoot), Arkanoid paddle (drag, tap), Power Pad side A,
   Power Pad side B.
 - **Expansion port** (NES only): None, Famicom 4-player, Arkanoid (FC), Family BASIC, Hyper Shot (with Port 2 > Zapper), Jissen Mahjong.
@@ -86,10 +86,10 @@ default), **Resume when a game opens** (Ask, Always, Never) and **Autosave every
 
 ## Display
 
-- **Display… (aspect, filter, renderer)**: the Display screen (see [Settings](settings.md#android-display-screen)).
+- **Display settings…**: the Display screen (see [Settings](settings.md#android-display-screen)).
 - **Keep clear of camera cutout & rounded corners**
 - **Show FPS**
-- **Flash a red mark when the emulation slows down or drops time**
+- **Slowdown indicator (a red mark when the emulation slows down)**
 - **NES picture and palette** (NES only): **Emulate OAM corruption (accurate sprite glitches)**, **Use HD pack**,
   **Load HD pack (zip)…** (with a status caption), **Palette** (a list), **Load .pal file…**, **NTSC adjust…**
 
@@ -141,7 +141,7 @@ running Super NES game."
 
 ## Game Boy Advance
 
-**BIOS**: Auto, Built-in, gba_bios.bin, Library; **Import gba_bios.bin…** ("(set)" once imported).
+**BIOS**: Auto, Built-in, gba_bios.bin, Library; **Set gba_bios.bin…** ("(set)" once set).
 
 ## Master System / Game Gear
 
@@ -151,6 +151,13 @@ consoles)**. A change restarts a running game.
 ## Virtual Boy
 
 **Display** (Anaglyph, Left eye, Side by side, Cross-eye). Takes effect at once.
+
+## Pokémon Mini
+
+**BIOS** (Auto, Built-in, bios.min, Library), **Set the BIOS file (bios.min)…** ("(set)" once set; Auto uses your bios.min
+when set, else BeamRacer's built-in BIOS; a change restarts a running Pokémon Mini game), **Shake the phone to shake the
+game** and **Rumble on the phone's vibrator** (switches). Games with a shock sensor react to a firm flick of the phone or
+the on-screen SHAKE button; a device without an accelerometer says so in the caption.
 
 ## Mega Drive / Genesis
 
@@ -221,16 +228,18 @@ change restarts the game.
 
 | Row | Choices |
 |---|---|
-| Game speed | 25%, 50%, 75%, 100%, 125%, 150%, 200%, 300% (below 100% refused in hardcore) |
-| Fast-forward speed (hold) | 2x, 3x, 4x, Max |
+| Game speed | 25%, 50%, 75%, 100%, 150%, 200%, 300%, Unlimited (below 100% refused in hardcore) |
+| Fast-forward speed (hold) | 2x, 3x, 4x, 8x, Unlimited |
 | Netplay session speed (host) | 50%, 75%, 100%, 125%, 150%, 200%, 250%, 300%, while hosting |
-| Frameskip | Auto, 0, 1, 2, 3 |
+| Frameskip | Auto, 0 to 9 |
 | Run-ahead (frames) | Off, 1, 2, 3, 4 (default Off on Android) |
-| Reduce slowdown (NES) | Off, Adaptive, +25%, +50%, +100% (NES only) |
+| Overclock CPU (reduce slowdown) | Off, Adaptive, +25%, +50%, +100% (NES only) |
 | Pitch-corrected audio at non-1x speed | toggle |
 | Sound | Stereo, Mono (the caption says whether the running system's sound is stereo) |
+| Volume | 100% to 0% (silent) in steps of 10%; the sound the device plays only, never recordings, states or movies |
+| Mute | toggle; the volume is kept |
 | Run 50 Hz games at 60 Hz | toggle (a netplay guest follows the host) |
-| Rewind enabled | toggle |
+| Rewind (hold the rewind button) | toggle |
 | Rewind speed | 1×, 2×, 4×, 8× |
 | Rewind length | 30 s, 1 min, 2 min, 5 min, 10 min; the caption says what the length takes for the running game |
 | Save states keep rewind history | toggle (off by default); the caption says what it adds to each state |

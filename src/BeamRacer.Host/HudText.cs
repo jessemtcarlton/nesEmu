@@ -11,7 +11,7 @@ public readonly record struct HudLine(string Text, HudColor Color, bool Mono);
 
 /// <summary>
 /// The HUD in the picture's top-left corner, shared by both desktop apps: the FPS counter, the RetroAchievements popups and
-/// leaderboard trackers, and the on-screen display chosen in View &gt; On-screen display (frame and lag counters, rerecords,
+/// leaderboard trackers, a hotkey's short message (EmulatorHost.ShowMessage), and the on-screen display chosen in View &gt; On-screen display (frame and lag counters, rerecords,
 /// movie mode; the text from <see cref="NesCore.Osd"/>, as on Android). The input display is drawn apart, as an overlay
 /// (<see cref="NesCore.InputDisplay"/>).
 /// </summary>
@@ -34,6 +34,7 @@ public static class HudText
                 RaNotificationKind.Progress => HudColor.Green,
                 _ => HudColor.White,
             }, false));
+        if (host.HudMessage is { } message) lines.Add(new(message, HudColor.Cyan, false)); // a hotkey's new choice (EmulatorHost.Messages.cs)
         if (osd == OsdItems.None || !host.IsLoaded) return lines;
         foreach (var l in Osd.Lines(osd, host.OsdNow()))
             lines.Add(new(l.Text, l.Color switch { OsdColor.Red => HudColor.Red, OsdColor.Green => HudColor.Green, OsdColor.Cyan => HudColor.Cyan, _ => HudColor.White }, l.Mono));

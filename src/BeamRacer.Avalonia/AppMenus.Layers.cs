@@ -29,7 +29,7 @@ static partial class AppMenus
             if (why != null) c.Ui.Status("Layers: " + why);
         }
 
-        var menu = new MenuNode { Text = "_Layers" };
+        var menu = new MenuNode { Text = "_Layers", StaysOpen = true }; // switch layers one after another, watching the game
         menu.Items.Add(new MenuNode { Label = () => host.IsLoaded ? "No layer switches for this system" : "(no game)", Visible = () => Lc() == null, Enabled = () => false });
         for (int i = 0; i < LayerSlots; i++)
         {

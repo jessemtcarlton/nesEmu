@@ -6,10 +6,10 @@
 
 Desktop:
 
-- **File > Open ROM…** (Ctrl+O). The dialog's first filter, "Games", lists every type below; the others list one
+- **File > Open game…** (Ctrl+O). The dialog's first filter, "Games", lists every type below; the others list one
   system each, then "NSF music" and "All files".
 - **File > Library…** (Ctrl+Shift+O): see [The library](library.md).
-- **File > Recent ROMs**: the last games you opened, numbered 1 to 9 for the keyboard. A game whose file is gone is
+- **File > Recent games**: the last games you opened, numbered 1 to 9 for the keyboard. A game whose file is gone is
   shown with " (missing)" and greyed out. **Clear list** at the bottom empties the list. A patched game is listed under
   its own name, with the patch in its tooltip.
 - **Drag and drop** one or more files onto the window (see [Patches](#patches) for dropping a ROM and a patch together).
@@ -17,7 +17,7 @@ Desktop:
 
 Android:
 
-- ☰ > **Game** > **Open ROM…**, or the **Open ROM** button shown while no game is loaded. Files are picked with the
+- ☰ > **Game** > **Open game…**, or the **Open game…** button shown while no game is loaded. Files are picked with the
   Android file picker.
 - ☰ > **Game** > **Library…**: folders you added, recently played games and patched games. See [The library](library.md).
 - The last game is opened again when the app starts.
@@ -176,7 +176,7 @@ BeamRacer applies IPS, UPS and BPS patches (translations, fixes, hacks). There a
    unpatched and the status bar says "Patch not applied: ...". An automatic patch is part of the ROM: it does not make a
    separate "patched game". On Android, ROMs are opened through the system picker, which gives the app no path to look
    next to (unverified whether same-name patches are found there; a patch inside a zip is).
-2. **Chosen explicitly** (desktop): **File > Patch > Open ROM with patch…** (no game running: choose the ROM, then the
+2. **Chosen explicitly** (desktop): **File > Patch > Open a game with a patch…** (no game running: choose the ROM, then the
    patch) or **File > Patch > Apply patch…** (restarts the running game with the patch). On Android: ☰ > **Game** >
    **Apply patch…**, and in the library a long-press on a game offers **Apply patch…**.
 3. **By drag and drop** (desktop): drop a ROM and a patch together to open the ROM patched; drop a patch alone to apply it

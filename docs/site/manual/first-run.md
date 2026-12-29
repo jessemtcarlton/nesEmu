@@ -24,7 +24,7 @@ default), the Library window opens at start. On a first run there is no folder y
 
 ### The first five minutes
 
-1. **Open a game.** **File > Open ROM…** (Ctrl+O), drag a file onto the window, or **File > Library…**
+1. **Open a game.** **File > Open game…** (Ctrl+O), drag a file onto the window, or **File > Library…**
    (Ctrl+Shift+O) and choose a folder. See [Opening games](opening-games.md).
 2. **Play with the keyboard.** Arrows move, X is A, Z is B, Enter is Start, Right Shift or Space is Select. Other systems
    use the same keys for their buttons (see [Controls](controls.md)).
@@ -43,7 +43,7 @@ default), the Library window opens at start. On a first run there is no folder y
 |---|---|
 | Window scale | 3x (View > Scale) |
 | Renderer | Direct3D 11, sync automatic (View > Renderer) |
-| Red slowdown mark | on (View > Renderer > Flash a red mark when the emulation slows down or drops time) |
+| Red slowdown mark | on (View > Renderer > Slowdown indicator (a red mark when the emulation slows down)) |
 | Rewind | on, hold Backspace |
 | Run-ahead | 1 frame |
 | Pitch-corrected audio at non-1x speed | on |
@@ -57,20 +57,20 @@ default), the Library window opens at start. On a first run there is no folder y
 
 Install the APK (see [Installing](installing.md)) and open BeamRacer.
 
-- With no game loaded the screen shows an **Open ROM** button. Tap it to pick a file, or open the menu (the ☰ button) and
+- With no game loaded the screen shows an **Open game…** button. Tap it to pick a file, or open the menu (the ☰ button) and
   choose **Library…** to add a folder of games.
 - The ☰ button opens the slide-out menu, called "Pit stop". From a controller, the **Open menu** hotkey opens it (the
   controller's Mode / Home / PS / Xbox button by default). See [Android menu](menus-android.md).
 - The last game you played is opened again the next time the app starts.
 - On-screen controls appear over the picture. They hide while a controller is used and come back when you touch the
-  screen (this can be changed in **Input > Controllers / remap…**, Players tab, "On-screen controls").
+  screen (this can be changed in **Input > Controllers, buttons & hotkeys…**, Players tab, "On-screen controls").
 
 ### The first five minutes on Android
 
 1. ☰ > **Library…** > **+ Add folder…**, pick the folder holding your games (Android asks for access once). Or ☰ >
-   **Open ROM…** for a single file.
+   **Open game…** for a single file.
 2. Tap a game to play it.
-3. Hold the ◀◀ touch button to rewind (the **Rewind enabled** switch is in **Speed & audio**); hold the fast-forward
+3. Hold the ◀◀ touch button to rewind (the **Rewind (hold the rewind button)** switch is in **Speed & audio**); hold the fast-forward
    touch button to fast-forward. Slide a finger up off either button to lock it on.
 4. Save and load states in ☰ > **Save / load state**: tap a slot, then **Save to slot N** / **Load slot N**.
 

@@ -57,6 +57,10 @@ public sealed class Settings
     /// <summary>Sound: stereo consoles (Game Boy, Super NES, GBA) play left and right as they are; false = "Mono", both mixed to
     /// the middle, for one speaker. The NES is mono either way.</summary>
     public bool StereoAudio { get; set; } = true;
+    /// <summary>Master volume 0-100% (NesCore.Audio.MasterVolume), at the sound device only: not in states, movies or recordings.</summary>
+    public int Volume { get; set; } = NesCore.Audio.MasterVolume.Max;
+    /// <summary>Mute: the sound device gets silence; <see cref="Volume"/> is kept for unmuting.</summary>
+    public bool Muted { get; set; }
     /// <summary>"Run 50 Hz games at 60 Hz": PAL / Dendy consoles paced at the NTSC rate (NesCore.Pacing.HostRate). Off by default.</summary>
     public bool Pal60 { get; set; }
     /// <summary>Enhancements per system family (NesCore.Systems.EnhancementSet.Key -> Enhancements.ToText: "sprites oc=50 colour").

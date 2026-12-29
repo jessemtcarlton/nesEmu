@@ -8,7 +8,7 @@ namespace NesEmu;
 public sealed partial class MainForm
 {
     readonly ToolStripStatusLabel _infoLabel = new() { Text = "", ForeColor = Theme.Amber };
-    readonly ToolStripMenuItem _movieReadOnly = new("&Read-only") { CheckOnClick = true, Checked = true };
+    readonly ToolStripMenuItem _movieReadOnly = new("&Read-only playback") { CheckOnClick = true, Checked = true };
     ToolStripMenuItem? _movieStop, _movieExport, _npDisconnect, _npHost, _npJoin, _npStats;
     string _lastNetplayAddress = "";
     int _lastNetplayDelay = 0, _lastNetplayMode = 0, _lastNetplayPlayers = 0; // combo indices: auto / rollback / 2 players

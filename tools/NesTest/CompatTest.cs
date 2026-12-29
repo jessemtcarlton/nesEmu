@@ -284,7 +284,7 @@ static partial class CompatTest
         var layers = LayerCheck.For(nes);
         var p = new Probe();
         string status = "ok", detail = "";
-        // the header's devices (the Zapper, the Hyper Shot, the mahjong controller...), as Auto-select devices does in the apps
+        // the header's devices (the Zapper, the Hyper Shot, the mahjong controller...), as Choose devices by the game does in the apps
         if (InputConfig.FromHeader(cart.DefaultInputDevice) is { } cfg) nes.InputConfig = cfg;
         var start = NesSweepNotes.TryGetValue(Path.GetFileNameWithoutExtension(rom), out var note) ? note.Start : null;
         try

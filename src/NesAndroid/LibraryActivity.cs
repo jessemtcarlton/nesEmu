@@ -107,7 +107,7 @@ public partial class LibraryActivity : Activity
 
         var bar = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Horizontal };
         bar.SetPadding(0, p8, 0, p8);
-        var open = _openBtn = UiUtil.Btn(this, "Open ROM…");
+        var open = _openBtn = UiUtil.Btn(this, "Open game…");
         open.Click += (_, _) => { var i = new Intent(); i.PutExtra(ExtraPick, true); SetResult(Result.Ok, i); Finish(); };
         var add = UiUtil.PrimaryBtn(this, "+ Add folder…"); // the main way in: the beam gradient (cyan means chosen)
         add.Click += (_, _) => AddFolder();
@@ -174,7 +174,7 @@ public partial class LibraryActivity : Activity
 
         _empty = UiUtil.Label(this, 14);
         _empty.SetTextColor(UiUtil.Dim);
-        _empty.Text = "Empty garage.\nAdd a folder of your own game backups (\"Add folder…\") and they line up here, or open a single file with \"Open ROM…\".\n\nCopy your Definitive folder to the phone and add it here: its index.csv gives titles, categories (Games, Translations, Homebrew, …) and regions.";
+        _empty.Text = "Empty garage.\nAdd a folder of your own game backups (\"Add folder…\") and they line up here, or open a single file with \"Open game…\".\n\nCopy your Definitive folder to the phone and add it here: its index.csv gives titles, categories (Games, Translations, Homebrew, …) and regions.";
         _empty.SetPadding(0, p8 * 2, 0, 0);
         root.AddView(_empty);
 
@@ -526,7 +526,7 @@ public partial class LibraryActivity : Activity
             }
             else _rows.Add(new Row { Header = name + " - scanning…", FolderUri = uri });
         }
-        // patched games whose ROM is not in a folder (opened with "Open ROM…"), or found by a search that hid their base ROM
+        // patched games whose ROM is not in a folder (opened with "Open game…"), or found by a search that hid their base ROM
         var rest = patchedRows.Where(pe => !placed.Contains(pe) && Match(pe) &&
                                            (words.Length > 0 || pe.Patch!.Game.Rom.Length == 0 || !baseByUri.ContainsKey(pe.Patch.Game.Rom))).ToList();
         if (rest.Count > 0)

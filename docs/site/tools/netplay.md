@@ -129,4 +129,4 @@ Grounded in the code above and the README:
 From the checks in the desktop code: saving and loading states ("Save states are not available during netplay"), rewind,
 movies, the TAS editor and frame rewind, the debugger and the code/data logger ("Not available during netplay"), Reset ("Reset
 is not available during netplay"), changing the console revision, plugin commands that change the emulation, the local speed and
-fast-forward, cheats and freezes (restored afterwards), and Reduce slowdown. See also the [user manual](../manual/index.md).
+fast-forward, cheats and freezes (restored afterwards), and the NES's Overclock CPU (reduce slowdown). See also the [user manual](../manual/index.md).

@@ -29,14 +29,20 @@ items show their description in the status line instead.
 
 In fullscreen the menu bar is hidden until the mouse touches the top edge of the screen.
 
+The lists you try one choice after another stay open when you pick a choice, so you can watch the game change and pick
+the next: File > State slot; Emulation > Speed, Run-ahead and Sound; View > Scale, Aspect ratio, Video signal, Filter, TV
+frame, Palette, On-screen display and Layers; Input > Autofire / autohold (TAS); in the cross-platform app also View > Game
+Boy colours and Emulation > Vs. System DIP switches. The tick moves and the setting applies at once. Esc or a click outside
+closes the menu; an item that opens a window (its name ends in "…") closes it as before.
+
 ## File
 
 | Item | Shortcut | What it does |
 |---|---|---|
-| Open ROM… | Ctrl+O | open a game ([Opening games](opening-games.md)) |
+| Open game… | Ctrl+O | open a game ([Opening games](opening-games.md)) |
 | Patch | | submenu, below |
 | Library… | Ctrl+Shift+O | the Library window ([The library](library.md)) |
-| Recent ROMs | | the last games, `1` to `9` numbered; "(missing)" for files that are gone; **Clear list** at the end. Greyed out when empty |
+| Recent games | | the last games, `1` to `9` numbered; "(missing)" for files that are gone; **Clear list** at the end. Greyed out when empty |
 | Close game | Ctrl+W | close the running game and go back to the library, on its Systems view when the library holds more than one system ([Close game](saves-and-states.md#close-game)). Greyed out with no game |
 | Save State | F5 | save to the current slot |
 | Load State | F7 | load from the current slot |
@@ -45,7 +51,7 @@ In fullscreen the menu bar is hidden until the mouse touches the top edge of the
 | Battery Save | | submenu, below |
 | Movie | | submenu, below |
 | Screenshot | F12 | save the game's picture as PNG |
-| Screenshot (filtered) | Shift+F12 | save the picture as displayed (filter, frame) |
+| Screenshot (as displayed) | Shift+F12 | save the picture as displayed (filter, frame) |
 | Open screenshots folder | | |
 | Record video… / Stop video recording | Ctrl+F12 (the hotkey records to the videos folder without asking) | [Recording](recording.md) |
 | Render movie to video… | | play a movie into an MP4 as fast as possible |
@@ -59,7 +65,7 @@ The items depend on whether a game is running:
 
 | Item | When |
 |---|---|
-| Open ROM with patch… | no game running: choose the ROM, then the patch |
+| Open a game with a patch… | no game running: choose the ROM, then the patch |
 | Apply patch… | a game is running: restart it with an IPS / UPS / BPS patch |
 | Remove patch (<patch name>) | the game runs with a patch |
 | Remembered patches of this ROM: (label), then one item per remembered patch | the ROM has patched games; "(patch missing)" if a file is gone |
@@ -97,7 +103,7 @@ The items depend on whether a game is running:
 | Play (.nesmov / FCEUX .fm2 / BizHawk .bk2)… | | play a movie |
 | Play from start | Ctrl+Shift+P | replay the last movie (or the TAS editor's) from its start |
 | Stop | | stop recording or playback |
-| Read-only | Ctrl+Shift+R | playback stays read-only; off = loading a state during playback continues recording (rerecording) |
+| Read-only playback | Ctrl+Shift+R | playback stays read-only; off = loading a state during playback continues recording (rerecording) |
 | Export last movie as FCEUX .fm2… | | |
 | Export last movie as BizHawk .bk2… | | the NES and the systems in the [.bk2 table](../tools/tas-editor.md#bizhawk-bk2-per-system); other systems say why not |
 | TAS Editor… | Ctrl+Shift+T | every system with a game (not the music player); [TAS editor](../tools/tas-editor.md) |
@@ -123,7 +129,7 @@ file**, **Quality: Good**, **Quality: High**, **Quality: Best**, and **Record so
 | Run-ahead | | Off, 1 frame, 2 frames, 3 frames, 4 frames |
 | Rewind (hold Backspace) | | check item: rewind on or off. The caption names the bound key, or "(hotkey not bound)" |
 | Rewind settings | | submenu: **Speed** (1×, 2×, 4×, 8×), **History length** (30 s, 1 min, 2 min, 5 min, 10 min), a line with the memory the length takes for the running game, **Save states keep rewind history** (check item) and a line with what it adds to each state. See [Speed](speed.md#rewind) |
-| Sound | | Stereo, Mono (one speaker) |
+| Sound | | Stereo, Mono (one speaker), **Volume** (100% to 0% in steps of 10%; the caption shows the level, or "muted") and **Mute**. The volume is the sound you hear only: video recordings, states and movies are not changed. Hotkeys: Volume up, Volume down, Mute / unmute |
 | Console revision | | NES only; submenu, below |
 | Vs. System DIP switches… | | NES only; greyed out unless a Vs. System game runs |
 | Game Boy | | submenu, below |
@@ -145,15 +151,15 @@ them with no game loaded ([Items that hide per system](#items-that-hide-per-syst
 
 | Item | Notes |
 |---|---|
-| 25% (slow motion), 50% (slow motion), 75% (slow motion), 100%, 200%, Unlimited | radio; slow motion is refused in RetroAchievements hardcore |
+| 25% (slow motion), 50% (slow motion), 75% (slow motion), 100%, 150%, 200%, 300%, Unlimited | radio, stays open on a choice; slow motion is refused in RetroAchievements hardcore |
 | Fast-forward speed | 2x, 3x, 4x, 8x, Unlimited (default Unlimited) |
 | Frameskip | Auto, 0 ... 9 (default 0) |
-| Toggle fast-forward | ` (backtick) or Shift+Tab |
+| Fast-forward | ` (backtick) or Shift+Tab |
 | Hold Tab = fast-forward | label showing the hold key ("Fast-forward (hold): no hotkey" when unbound) |
 | Pitch-corrected audio at non-1x speed | on by default. "On: fast-forward / slow motion keep the original pitch (time-stretched). Off: muted." |
 | Run 50 Hz games at 60 Hz | off by default; during netplay a guest sees "(netplay: set by the host)" and cannot change it |
-| Toggle slow motion | \\ (backslash): between 100% and the last slow-motion speed (50% at first) |
-| Reduce slowdown | NES only: Off (real NES), Adaptive (only while the game slows down), Fixed: +25% CPU time, Fixed: +50% CPU time, Fixed: +100% CPU time |
+| Slow motion | \\ (backslash): between 100% and the last slow-motion speed (50% at first) |
+| Overclock CPU (reduce slowdown) | NES only: Off (real NES), Adaptive (only while the game slows down), Fixed: +25% CPU time, Fixed: +50% CPU time, Fixed: +100% CPU time |
 
 See [Speed](speed.md).
 
@@ -352,9 +358,9 @@ The FDS BIOS choice applies from the next disk game loaded.
 | Aspect ratio | | Square pixels (1:1), NTSC pixel aspect (8:7), 4:3 stretch |
 | Video signal | | RGB (the console's pixels), S-Video (soft colour), Composite (colour bleed, artifacts, dot crawl), RF (composite with aerial noise); then Blend alternate fields (as seen on a CRT) |
 | Filter | | Nearest (sharp), Sharp bilinear (clean, even pixels), Smooth (bilinear), Scanlines, CRT (scanlines + bloom + phosphor mask); then CRT: curved screen (Direct3D) |
-| Rotation | | None, 90° clockwise (vertical arcade games), 180° (upside down), 270° clockwise (90° anticlockwise); then Monitor on its side (scanlines and phosphor mask run down the screen) |
-| TV frame | | None, 70s wood console, 80s silver portable, 90s black TV, Arcade cabinet, Grey brick handheld, Pocket colour handheld, Wide handheld, The platform's own frame; Glass over the picture (off = pure pixels); Handheld games (Game Boy, Color, Advance) submenu |
-| Display settings (overscan, scanlines, Game Boy colours)… | | the Display settings dialog ([Settings](settings.md#display-settings)) |
+| Rotation | | None, 90° clockwise (vertical arcade games), 180° (upside down), 270° clockwise (90° anticlockwise); then CRT mounting: on its side (scanlines down the screen) |
+| TV frame | | None, 70s wood console, 80s silver portable, 90s black TV, Arcade cabinet, Grey brick handheld, Pocket colour handheld, Wide handheld, Tiny handheld (the list stays open on a choice); Glass over the picture (off = pure pixels); Handheld games (Game Boy, Color, Advance) submenu |
+| Display settings… | | the Display settings dialog ([Settings](settings.md#display-settings)) |
 | Fullscreen | F11, Alt+Enter | Esc also leaves fullscreen |
 | Renderer | | submenu, below |
 | Palette | | NES only, below |
@@ -412,7 +418,7 @@ layers and reset all ("Layers: show / hide layer 1" ... "Layers: reset all", unb
 | Sync: lock to display refresh (smoothest on a 60 Hz display; speed follows the display, can hitch with window moves) | |
 | Sync: timer (exact speed, no VRR) | |
 | Sync: variable refresh (G-Sync / FreeSync) | |
-| Flash a red mark when the emulation slows down or drops time | on by default; the tooltip shows the counts so far |
+| Slowdown indicator (a red mark when the emulation slows down) | on by default; the tooltip shows the counts so far |
 | (status line about HDR) | greyed out |
 | HDR displays: scRGB output that looks exactly like SDR (no Windows Auto HDR) | default |
 | HDR displays: always 8-bit SDR output (Windows Auto HDR may apply) | |
@@ -586,7 +592,7 @@ NES only:
 
 - the **Disk** menu, and the Debug item for the CPU / PPU status (the debugger and the code/data logger also open on the systems
   in [their table](../tools/debugger.md#which-systems))
-- Emulation > Speed > **Reduce slowdown**
+- Emulation > Speed > **Overclock CPU (reduce slowdown)**
 - Emulation > **Console revision**
 - View > **Palette**, **Emulate OAM corruption (hardware-accurate sprite glitches)**, **HD pack** (View > **Layers** is for every system with layer switches)
 - Input > **Port 1**, **Port 2**, **Expansion port (Famicom)**, **Four Score (4 players, NES)**, **Choose devices by the game**,

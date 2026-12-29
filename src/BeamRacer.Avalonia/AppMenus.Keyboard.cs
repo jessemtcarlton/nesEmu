@@ -76,11 +76,45 @@ static partial class AppMenus
     }
 
     /// <summary>Input &gt; Autofire / autohold (TAS): made again each time the Input menu opens, so the ticks follow the host.</summary>
-    static MenuNode AutofireMenu(AppCommands c) => new()
+    static MenuNode AutofireMenu(AppCommands c)
     {
-        Text = Access(KeyboardMenuModel.AutoMenuText), Description = KeyboardMenuModel.AutoMenuTip,
-        Dynamic = () => KeyboardMenuModel.AutoItems(c.Session.Host, c.Ui.Status).Select(SharedNode),
-    };
+        List<MediaMenuItem> Now() => KeyboardMenuModel.AutoItems(c.Session.Host, c.Ui.Status);
+        return new MenuNode
+        {
+            Text = Access(KeyboardMenuModel.AutoMenuText), Description = KeyboardMenuModel.AutoMenuTip, StaysOpen = true,
+            // the items read the model again for their text and tick: the list stays open on a button and follows each click
+            Dynamic = () => Now().Select((it, i) => LiveNode(it, [i], Now)),
+        };
+    }
+
+    /// <summary>An item of a shared model that is made again on each read (<paramref name="now"/>), found by its place
+    /// <paramref name="path"/>: its text, tick and enabled state follow the model while its list stays open.</summary>
+    static MenuNode LiveNode(MediaMenuItem it, int[] path, Func<List<MediaMenuItem>> now)
+    {
+        if (it.IsSeparator) return MenuNode.Separator();
+        MediaMenuItem? Find()
+        {
+            IReadOnlyList<MediaMenuItem>? list = now();
+            MediaMenuItem? found = null;
+            foreach (int i in path)
+            {
+                if (list == null || i >= list.Count) return null;
+                found = list[i];
+                list = found.Items;
+            }
+            return found;
+        }
+        bool leaf = it.Items == null;
+        var n = new MenuNode
+        {
+            Text = Access(it.Text), Label = () => Access(Find()?.Text ?? it.Text), Enabled = () => Find()?.Enabled ?? false,
+            Checked = leaf && it.Click != null ? () => Find()?.Checked ?? false : null,
+            Click = it.Click == null ? null : () => Find()?.Click?.Invoke(),
+        };
+        if (it.Items != null)
+            for (int i = 0; i < it.Items.Count; i++) n.Items.Add(LiveNode(it.Items[i], [.. path, i], now));
+        return n;
+    }
 
     /// <summary>Emulation &gt; Frame rewind (step back one frame), its hotkey shown beside it; off in hardcore mode.</summary>
     static MenuNode FrameRewindItem(AppCommands c)
@@ -91,15 +125,5 @@ static partial class AppMenus
             Text = Access(KeyboardMenuModel.FrameRewindText), Click = () => c.FrameRewindPressed(true), Enabled = () => h.IsLoaded && !h.Hardcore,
             DisabledReason = () => h.Hardcore ? HardcoreOff : NoGame, Shortcut = () => MenuKey(c, Hotkey.FrameRewind), Description = KeyboardMenuModel.FrameRewindTip,
         };
-    }
-
-    /// <summary>An item of a shared menu model (<see cref="MediaMenuItem"/>) with its submenu as a menu node.</summary>
-    static MenuNode SharedNode(MediaMenuItem it)
-    {
-        if (it.IsSeparator) return MenuNode.Separator();
-        bool on = it.Checked, enabled = it.Enabled;
-        var n = new MenuNode { Text = Access(it.Text), Click = it.Click, Checked = on ? () => true : null, Enabled = () => enabled };
-        if (it.Items != null) foreach (var sub in it.Items) n.Items.Add(SharedNode(sub));
-        return n;
     }
 }

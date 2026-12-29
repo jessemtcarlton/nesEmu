@@ -13,10 +13,10 @@ There is no separate "options" window: every setting is reachable from the menus
 
 ### Display settings
 
-**View > Display settings (overscan, scanlines, Game Boy colours)…** (also **View > On-screen display > Input display
+**View > Display settings…** (also **View > On-screen display > Input display
 look > Display settings…**). Changes show live; **Cancel** puts back what was there.
 
-![The Display settings dialog: aspect ratio, filter, integer scaling, rotation, CRT mounting, TV frame, glass, handheld frame and shell, overscan crop with presets, scanline darkness, CRT glow, CRT mask strength and type, Game Boy colours and the input display's look](../img/manual/display-settings.png)
+![The Display settings dialog: aspect ratio, video signal, filter, integer scaling, rotation, CRT mounting, TV frame, glass, handheld frame and shell, overscan crop with presets, scanline darkness, CRT glow, CRT mask strength and type, TV tint, colour and sharpness, blend alternate fields, Game Boy colours and the input display's look](../img/manual/display-settings.png)
 
 | Row | Choices |
 |---|---|
@@ -124,7 +124,7 @@ See [Auto states](saves-and-states.md#auto-states).
 
 ### Android display screen
 
-☰ > **Display & palette** > **Display… (aspect, filter, renderer)**. Changes apply at once. **Reset to defaults**,
+☰ > **Display & palette** > **Display settings…**. Changes apply at once. **Reset to defaults**,
 **Done**.
 
 | Row | Choices |
@@ -134,7 +134,7 @@ See [Auto states](saves-and-states.md#auto-states).
 | Rotation (90°: vertical arcade games upright) | None, 90°, 180°, 270° |
 | CRT mounting (Scanlines and CRT filters) | Standing, On its side |
 | Video signal (with any filter) | RGB, S-Video, Composite, RF |
-| Composite: blend alternate fields (CRT look) | on / off |
+| Blend alternate fields (as seen on a CRT) | on / off |
 | TV tint, TV colour, TV sharpness | sliders (-45° to +45°, 0 to 200 %, 0 to 100 %) |
 | (note) | "The cable between the console and the TV. S-Video softens the colour; composite adds colour bleed, rainbow fringes and dot crawl; RF adds the aerial's noise. The signal is decoded on the CPU every frame: the heaviest option, best on a fast phone. Any filter draws it, so composite goes with scanlines or CRT." |
 | Filter | Nearest, Smooth, Scanlines, CRT, Sharp bilinear |
@@ -144,7 +144,7 @@ See [Auto states](saves-and-states.md#auto-states).
 | Handheld games' frame (Game Boy, Color, Advance) | Auto, None, Same as TV, Brick, Pocket, Wide |
 | Handheld shell (pocket and wide) | Indigo, Red, Sea blue, Yellow, Lime, Clear purple, Clear smoke |
 | Handheld: backlit screen | on / off |
-| Scanline darkness, CRT glow (bloom), CRT phosphor mask strength | sliders |
+| Scanline darkness, CRT glow (bloom), CRT mask strength | sliders |
 | CRT phosphor mask (Auto: the TV frame's era) | Auto, Aperture grille, Slot, Dot (shadow mask), None |
 | Game Boy colours | Greyscale, Classic green |
 | Overscan crop (pixels) | Top, Bottom, Left, Right; **No crop**, **TV-like: crop 8 top and bottom** |
@@ -153,7 +153,7 @@ See [Auto states](saves-and-states.md#auto-states).
 
 ### Android controller setup
 
-☰ > **Input** > **Controllers / remap…**: tabs **Players**, **Buttons**, **Hotkeys**. See
+☰ > **Input** > **Controllers, buttons & hotkeys…**: tabs **Players**, **Buttons**, **Hotkeys**. See
 [Controls](controls.md#android-controller-setup).
 
 ### Android netplay screen

@@ -89,6 +89,7 @@ static partial class FrontendTest
             DataFolder(tmp);
             TouchLatchTest();
             SlowdownTest();
+            MenuStepOne(); // FrontendTest.Menus.cs: the volume, the cycle lists, the speed lists
             Consoles();
             AnaglyphTests(); // FrontendTest.Anaglyph.cs
             GwHostNarrowHd(tmp); // FrontendTest.GwHost.cs

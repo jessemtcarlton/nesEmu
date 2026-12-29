@@ -143,6 +143,10 @@ public sealed partial class MainForm
             case Hotkey.LoadAutoState: LoadAutoState(0); break;
             case >= Hotkey.ToggleLayer1 and <= Hotkey.ToggleLayer8: lock (Host.EmuLock) _statusLabel.Text = Host.Layers.Toggle(Host.Core, h - Hotkey.ToggleLayer1); break;
             case Hotkey.ResetLayers: lock (Host.EmuLock) _statusLabel.Text = Host.Layers.ResetAll(Host.Core); break; // MainForm.Layers.cs
+            case Hotkey.VolumeUp: SetVolume(NesCore.Audio.MasterVolume.Up(_settings.Volume), false, true); break; // MainForm.Sound.cs
+            case Hotkey.VolumeDown: SetVolume(NesCore.Audio.MasterVolume.Down(_settings.Volume), false, true); break;
+            case Hotkey.Mute: SetVolume(_settings.Volume, !_settings.Muted, true); break;
+            case >= Hotkey.NextFilter and <= Hotkey.PreviousTvFrame: CycleHotkey(h); break; // MainForm.Cycle.cs
             case Hotkey.CycleTurboRate:
                 {
                     int i = Array.IndexOf(_turboRates, _settings.TurboRate);
@@ -186,6 +190,7 @@ public sealed partial class MainForm
         _shotItem.ShortcutKeyDisplayString = T(Hotkey.Screenshot);
         _shotFItem.ShortcutKeyDisplayString = T(Hotkey.ScreenshotFiltered);
         _closeGameItem.ShortcutKeyDisplayString = T(Hotkey.CloseGame);
+        _muteItem.ShortcutKeyDisplayString = T(Hotkey.Mute); // MainForm.Sound.cs
         for (int i = 0; i < 10; i++) _slotItems[i].ShortcutKeyDisplayString = T(Hotkey.Slot0 + i);
         string ff = T(Hotkey.FastForward), rw = T(Hotkey.Rewind), mic = T(Hotkey.Microphone);
         _ffHoldItem.Text = ff.Length > 0 ? "Hold " + ff + " = fast-forward" : "Fast-forward (hold): no hotkey";

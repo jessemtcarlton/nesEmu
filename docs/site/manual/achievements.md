@@ -45,7 +45,7 @@ In hardcore:
 | Lua: the Lua window cannot be opened; a running script's memory writes and state loads are refused | |
 | the debugger, code/data logger, memory viewer, RAM search | |
 | the IDE debug server and the GDB server (stopped when hardcore starts), strict hardware mode, the profiler | |
-| Reduce slowdown (turned off) | |
+| Overclock CPU (reduce slowdown) on the NES (turned off) | |
 | netplay sessions below 100% | |
 
 A refused action says "<feature> is disabled in RetroAchievements hardcore mode". The title bar shows "[RetroAchievements

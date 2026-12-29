@@ -154,7 +154,7 @@ With "Original only" chosen and no file found:
 - Desktop: a dialog titled "BeamRacer - FDS BIOS required", "BeamRacer - Game Boy Advance BIOS required" or "BeamRacer -
   32X BIOS required" or "BeamRacer - Sega CD BIOS required". For the FDS it says to place `disksys.rom` next to `BeamRacer.exe` or the game, and offers to select
   it. Choose Automatic or Built-in to play with BeamRacer's own BIOS instead.
-- Android: "Cannot run this game", for example "...Import it in the menu (Game Boy Advance > Import gba_bios.bin), or
+- Android: "Cannot run this game", for example "...Set it in the menu (Game Boy Advance > Set gba_bios.bin), or
   choose Auto or Built-in." For the FDS the app asks for the BIOS file.
 - A plugin platform: "<platform> needs <description> (<file>): choose it in Emulation > Platform settings > <platform>, or
   put it next to the game." (The desktop menu is actually **Emulation > Platforms > <platform> settings…**.)

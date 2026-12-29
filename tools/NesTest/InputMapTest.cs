@@ -38,8 +38,43 @@ static class InputMapTest
         NoAllocation();
         SnesGba();
         Shoulders();
+        StepOneHotkeys();
         Console.WriteLine(_fail == 0 ? $"inputmaptest: all {_checks} checks ok" : $"inputmaptest: {_fail} of {_checks} checks FAILED");
         return _fail == 0 ? 0 : 1;
+    }
+
+    // ---------------------------------------------------------------- the menu audit's step 1
+    /// <summary>The volume and cycle hotkeys (desktop and Android): named, unbound by default (so nothing they could collide
+    /// with), every hotkey's name told apart; bound to a free key they fire and round-trip through the settings; bound to a key
+    /// in use they collide.</summary>
+    static void StepOneHotkeys()
+    {
+        var added = new[] { Hotkey.VolumeUp, Hotkey.VolumeDown, Hotkey.Mute, Hotkey.NextFilter, Hotkey.PreviousFilter, Hotkey.NextVideoSignal,
+            Hotkey.PreviousVideoSignal, Hotkey.NextPalette, Hotkey.PreviousPalette, Hotkey.NextTvFrame, Hotkey.PreviousTvFrame };
+        var m = InputMap.Defaults();
+        Check(added.All(h => m.Hotkeys[(int)h, 0].IsNone && m.Hotkeys[(int)h, 1].IsNone), "the volume and cycle hotkeys are unbound by default");
+        Check(added.All(h => InputMap.HotkeyName(h) != h.ToString()), "the volume and cycle hotkeys have names");
+        var names = Enum.GetValues<Hotkey>().Select(InputMap.HotkeyName).ToList();
+        Check(names.Distinct().Count() == names.Count, "every hotkey's name is its own: " + string.Join(", ", names.GroupBy(n => n).Where(g => g.Count() > 1).Select(g => g.Key)));
+        m.Hotkeys[(int)Hotkey.Mute, 0] = Bind.Key('M', Bind.ModCtrl);
+        m.Hotkeys[(int)Hotkey.NextFilter, 0] = Bind.Key(0xDD, Bind.ModCtrl); // Ctrl+]
+        var r = new InputResolver(m);
+        Check(r.MatchKey('M', Bind.ModCtrl, false) == (int)Hotkey.Mute && r.MatchKey(0xDD, Bind.ModCtrl, false) == (int)Hotkey.NextFilter, "bound, Mute and Next filter fire on their keys");
+        var back = InputMap.FromSettings(JsonSerializer.Deserialize<InputMapSettings>(JsonSerializer.Serialize(m.ToSettings(), Settings.JsonOptions)));
+        Check(back.Hotkeys[(int)Hotkey.Mute, 0] == Bind.Key('M', Bind.ModCtrl), "a bound Mute round-trips through the settings text");
+        var ht = new BindTarget(BindTarget.HotkeyTable, (int)Hotkey.VolumeUp, 0);
+        Check(InputConflicts.UsesOf(InputMap.Defaults(), ht, Bind.Key(0x74)).SequenceEqual(new[] { "Hotkey: Save state" }), "Volume up on F5 collides with Save state");
+        Check(InputConflicts.UsesOf(InputMap.Defaults(), ht, Bind.Key(0xBB, Bind.ModCtrl)).Count == 0, "Volume up on Ctrl+= is free by default");
+        // Android: the same hotkeys, named and stored under ids of their own
+        Check(NesAndroid.InputSettings.HotkeyNames.Length == Enum.GetValues<NesAndroid.HotkeyAction>().Length
+              && NesAndroid.InputSettings.HotkeyIds.Length == NesAndroid.InputSettings.HotkeyNames.Length
+              && NesAndroid.InputSettings.HotkeyIds.Distinct().Count() == NesAndroid.InputSettings.HotkeyIds.Length
+              && NesAndroid.InputSettings.HotkeyNames.Distinct().Count() == NesAndroid.InputSettings.HotkeyNames.Length,
+            "Android: every hotkey has its own name and id");
+        Check(NesAndroid.InputSettings.HotkeyNames[(int)NesAndroid.HotkeyAction.Mute] == InputMap.HotkeyName(Hotkey.Mute)
+              && NesAndroid.InputSettings.HotkeyNames[(int)NesAndroid.HotkeyAction.NextPalette] == InputMap.HotkeyName(Hotkey.NextPalette)
+              && NesAndroid.InputSettings.HotkeyNames[(int)NesAndroid.HotkeyAction.FastForwardToggle] == InputMap.HotkeyName(Hotkey.ToggleFastForward),
+            "Android: the hotkeys' names are the desktop's");
     }
 
     // ---------------------------------------------------------------- Super NES and GBA buttons
@@ -354,7 +389,7 @@ static class InputMapTest
         Check(uses.Count == 0, "game key R does not collide with Ctrl+R");
         var ht = new BindTarget(BindTarget.HotkeyTable, (int)Hotkey.Pause, 1);
         Check(InputConflicts.UsesOf(m, ht, Bind.Key(0x74)).SequenceEqual(new[] { "Hotkey: Save state" }), "hotkey F5 collides with Save state");
-        Check(InputConflicts.UsesOf(m, ht, Bind.Key('O', Bind.ModCtrl)).Single().Contains("Open ROM"), "Ctrl+O is reserved");
+        Check(InputConflicts.UsesOf(m, ht, Bind.Key('O', Bind.ModCtrl)).Single().Contains("Open game"), "Ctrl+O is reserved");
         Check(InputConflicts.UsesOf(m, ht, Bind.Key('X')).SequenceEqual(new[] { "Keyboard 1: A", "Keyboard 1: Super NES A" }), "hotkey X collides with keyboard 1 A (NES and Super NES)");
         Check(InputConflicts.UsesOf(m, ht, Bind.Key('X', Bind.ModCtrl)).Count == 0, "hotkey Ctrl+X does not");
         var pt = new BindTarget(BindTarget.Pad1, (int)NesButton.Start, 1);

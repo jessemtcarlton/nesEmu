@@ -136,7 +136,7 @@ static partial class Program
             // other fields of the line and gives them back when the pointer leaves (beside the menu when it does not fit)
             var menu = form.MainMenuStrip!;
             Check(!menu.ShowItemToolTips, "the menu bar shows no tooltips over its items");
-            // every description is one sentence of at most 90 characters, no line breaks; a path (Recent ROMs, patches) is data
+            // every description is one sentence of at most 90 characters, no line breaks; a path (Recent games, patches) is data
             int described = 0;
             ToolStripMenuItem? tipped = null;
             MenuHints.TestDriving = true; // a real pointer over an open menu would show a description: the hints are driven below

@@ -237,7 +237,9 @@ public sealed partial class EmulatorHost
                                    : _pacer.AudioRatio(a.PreciseQueued, a.TargetSamples, _lockFps);
         _drcResampler.Channels = channels;
         var o = _drcResampler.Process(buf, n, ratio, out int m);
-        if (m > 0) a.Enqueue(o, m, channels);
+        if (m <= 0) return;
+        MasterVolume.Apply(o, m * channels, MasterVolume.Gain(Volume, Muted)); // the resampler's own buffer: the recording has its copy
+        a.Enqueue(o, m, channels);
     }
 
     /// <summary>Hands the frame just copied to Front to the GPU presenter (no-op for GDI, which paints from FrameReady).</summary>

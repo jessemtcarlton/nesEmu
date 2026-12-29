@@ -4,10 +4,11 @@ namespace NesEmu;
 
 public sealed partial class MainForm
 {
-    /// <summary>Emulation &gt; Speed &gt; Reduce slowdown (Off, Adaptive, fixed amounts); see NesCore/Nes.Slowdown.cs.</summary>
+    /// <summary>Emulation &gt; Speed &gt; Overclock CPU (reduce slowdown), the NES's: Off, Adaptive, fixed amounts (NesCore/Nes.Slowdown.cs);
+    /// the same name as every other console's overclock.</summary>
     ToolStripMenuItem BuildReduceSlowdownMenu()
     {
-        var menu = new ToolStripMenuItem("Reduce slo&wdown")
+        var menu = new ToolStripMenuItem(NesCore.Systems.Enhancements.OverclockMenuText)
         {
             ToolTipText = "More CPU time per frame: NES games slow down less. Off in hardcore mode, netplay, movies.",
         };

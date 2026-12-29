@@ -2,7 +2,7 @@ using NesCore;
 
 // The NES sweep's per-game starts: games the scripted pad (ScriptedInput) cannot get past, each with the input it needs and
 // where that came from. A game without a note gets the scripted pad alone. The devices come from the header's expansion device
-// byte (InputConfig.FromHeader), as Auto-select devices does in the apps.
+// byte (InputConfig.FromHeader), as Choose devices by the game does in the apps.
 static partial class CompatTest
 {
     /// <summary>A note's input for frame f: it changes the frame's input (and may act on the console, a disk swap).</summary>

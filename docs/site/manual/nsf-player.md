@@ -5,7 +5,7 @@
 NSF files hold NES and Famicom music ripped from games, with the game's own sound code. BeamRacer plays them on its NES
 core, so they sound as the console played them, including the expansion sound chips.
 
-Open an `.nsf` or `.nsfe` file like a game (File > Open ROM…, drag and drop, the library, or Android's Open ROM…). The
+Open an `.nsf` or `.nsfe` file like a game (File > Open game…, drag and drop, the library, or Android's Open game…). The
 picture area becomes the player.
 
 ![The desktop NSF player: track list, transport buttons, repeat mode, the channel list for muting and the timeline](../img/manual/nsf-player.png)
@@ -38,7 +38,7 @@ music keeps playing in the background, with "NSF music player controls" in a med
 
 ## Notes
 
-- Rewind, run-ahead, Reduce slowdown and Run 50 Hz games at 60 Hz do not apply to NSF playback.
+- Rewind, run-ahead, Overclock CPU (reduce slowdown) and Run 50 Hz games at 60 Hz do not apply to NSF playback.
 - Video recording is refused ("The NSF player has no picture to record"); use **Export WAV…** instead.
 
 Playlists, and the other systems' music formats, are in the [music player](music-player.md). **Add to playlist...** (right of the seek bar) adds the

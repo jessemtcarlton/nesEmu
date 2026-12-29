@@ -75,8 +75,8 @@ public partial class MainActivity
 
         Section(MenuScope.Gba);
         Choice("BIOS", new[] { "Auto", "Built-in", "gba_bios.bin", "Library" }, () => (int)GbaBiosFile.Mode, i => { if (LibraryFirmwareOk(i == 3, "gba")) SetGbaBiosMode((GbaBiosMode)i); }, () => !_host.NetplayActive);
-        var pick = PanelButton("Import gba_bios.bin…", Leave(PickGbaBios));
-        _panelRefresh.Add(() => pick.Text = "Import gba_bios.bin" + (_host.HasGbaBios ? " (set)" : "") + "…");
+        var pick = PanelButton("Set gba_bios.bin…", Leave(PickGbaBios));
+        _panelRefresh.Add(() => pick.Text = "Set gba_bios.bin" + (_host.HasGbaBios ? " (set)" : "") + "…");
         Row(pick);
         Caption(() => "Auto: your gba_bios.bin when imported, else BeamRacer's built-in BIOS. A change restarts a running GBA game.");
         EnhancementRows(NesCore.Systems.EnhancementFamily.GameBoyAdvance);
@@ -106,10 +106,10 @@ public partial class MainActivity
 
         Section(MenuScope.PokemonMini);
         Choice("BIOS", new[] { "Auto", "Built-in", "bios.min", "Library" }, () => (int)PmCore.PmBios.Mode, i => { if (LibraryFirmwareOk(i == 3, "pm")) SetPmBiosMode((PmCore.PmBiosMode)i); }, () => !_host.NetplayActive);
-        var pickPm = PanelButton("Import bios.min…", Leave(PickPmBios));
-        _panelRefresh.Add(() => pickPm.Text = "Import bios.min" + (_host.HasPmBios ? " (set)" : "") + "…");
+        var pickPm = PanelButton("Set the BIOS file (bios.min)…", Leave(PickPmBios));
+        _panelRefresh.Add(() => pickPm.Text = "Set the BIOS file (bios.min)" + (_host.HasPmBios ? " (set)" : "") + "…");
         Row(pickPm);
-        Caption(() => "Auto: your bios.min when imported, else BeamRacer's built-in BIOS. A change restarts a running Pokémon Mini game.");
+        Caption(() => "Auto: your bios.min when set, else BeamRacer's built-in BIOS. A change restarts a running Pokémon Mini game.");
         Toggle("Shake the phone to shake the game", () => _host.PmShakeSetting, v =>
         {
             Store.Edit()!.PutBoolean(PrefPmShake, v)!.Apply();
@@ -308,8 +308,8 @@ public partial class MainActivity
         SnesCore.SnesUnsupportedChipException c => "This Super NES game cannot run in BeamRacer yet: " + c.Message + ".",
         GbaUnsupportedCartException g => "This Game Boy Advance cartridge cannot run in BeamRacer: " + g.Message,
         SnesCore.SnesAddOnBiosMissingException b => $"The Sufami Turbo / Satellaview BIOS is set to Original, and no {SnesCore.SnesAddOnBios.Name(b.AddOn)} BIOS was imported. Import it in the menu (Super NES), or choose Auto or Built-in.",
-        GbaBiosMissingException => "The Game Boy Advance BIOS is set to gba_bios.bin, and none was imported. Import it in the menu (Game Boy Advance > Import gba_bios.bin), or choose Auto or Built-in.",
-        PmCore.PmBiosMissingException => "The Pokémon Mini BIOS is set to bios.min, and none was imported. Import it in the menu (Pokémon Mini > Import bios.min), or choose Auto or Built-in.",
+        GbaBiosMissingException => "The Game Boy Advance BIOS is set to gba_bios.bin, and none was set. Set it in the menu (Game Boy Advance > Set gba_bios.bin), or choose Auto or Built-in.",
+        PmCore.PmBiosMissingException => "The Pokémon Mini BIOS is set to bios.min, and none was set. Set it in the menu (Pokémon Mini > Set the BIOS file (bios.min)), or choose Auto or Built-in.",
         MdCore.McdBiosMissingException => "The Sega CD BIOS is set to the original files, and none was imported for this disc's region. Import it in the menu (Sega CD > Import a Sega CD BIOS), or choose Auto or Built-in.",
         MdCore.MarsBiosMissingException => "The 32X BIOS is set to the original files, and they were not all imported. Import them in the menu (32X > Import the 32X BIOS files), or choose Auto or Built-in.",
         _ => null,

@@ -50,6 +50,11 @@ public enum Hotkey
     ToggleLayer1, ToggleLayer2, ToggleLayer3, ToggleLayer4, ToggleLayer5, ToggleLayer6, ToggleLayer7, ToggleLayer8,
     /// <summary>View > Layers > Reset all.</summary>
     ResetLayers,
+    /// <summary>Emulation > Sound > Volume: one step (NesCore.Audio.MasterVolume.Step) louder or quieter, and mute on / off.</summary>
+    VolumeUp, VolumeDown, Mute,
+    /// <summary>The next or previous choice of View > Filter, Video signal, Palette (NES) and TV frame, named on screen
+    /// (NesCore.Display.DisplayChoices).</summary>
+    NextFilter, PreviousFilter, NextVideoSignal, PreviousVideoSignal, NextPalette, PreviousPalette, NextTvFrame, PreviousTvFrame,
 }
 
 /// <summary>
@@ -445,15 +450,15 @@ public sealed class InputMap
     };
     public static string HotkeyName(Hotkey h) => h switch
     {
-        Hotkey.FastForward => "Fast-forward (hold)", Hotkey.Rewind => "Rewind (hold)", Hotkey.ToggleFastForward => "Toggle fast-forward",
-        Hotkey.ToggleSlowMotion => "Toggle slow motion", Hotkey.Pause => "Pause / resume", Hotkey.FrameAdvance => "Frame advance",
+        Hotkey.FastForward => "Fast-forward (hold)", Hotkey.Rewind => "Rewind (hold)", Hotkey.ToggleFastForward => "Fast-forward on / off",
+        Hotkey.ToggleSlowMotion => "Slow motion on / off", Hotkey.Pause => "Pause / resume", Hotkey.FrameAdvance => "Frame advance",
         Hotkey.Reset => "Reset", Hotkey.PowerCycle => "Power cycle", Hotkey.SaveState => "Save state", Hotkey.LoadState => "Load state",
         Hotkey.NextSlot => "Next state slot", Hotkey.PreviousSlot => "Previous state slot",
         >= Hotkey.Slot0 and <= Hotkey.Slot9 => "Select state slot " + (h - Hotkey.Slot0),
-        Hotkey.Screenshot => "Screenshot", Hotkey.ScreenshotFiltered => "Screenshot (filtered)", Hotkey.Fullscreen => "Fullscreen",
+        Hotkey.Screenshot => "Screenshot", Hotkey.ScreenshotFiltered => "Screenshot (as displayed)", Hotkey.Fullscreen => "Fullscreen",
         Hotkey.SwitchDiskSide => "Switch disk side (FDS) / next disk", Hotkey.VsCoin1 => "Vs. System: coin 1 (hold)", Hotkey.VsCoin2 => "Vs. System: coin 2 (hold)",
         Hotkey.VsService => "Vs. System: service (hold)", Hotkey.Microphone => "Famicom microphone (hold)", Hotkey.CycleTurboRate => "Cycle turbo rate",
-        Hotkey.FrameRewind => "Frame rewind (step back one frame)", Hotkey.ToggleReadOnly => "Movie: toggle read-only", Hotkey.PlayMovieFromStart => "Movie: play from start",
+        Hotkey.FrameRewind => "Frame rewind (step back one frame)", Hotkey.ToggleReadOnly => "Movie: read-only playback on / off", Hotkey.PlayMovieFromStart => "Movie: play from start",
         Hotkey.TasEditor => "TAS Editor", Hotkey.ToggleFrameCounter => "OSD: frame counter", Hotkey.ToggleLagCounter => "OSD: lag counter",
         Hotkey.ToggleInputDisplay => "OSD: input display", Hotkey.ToggleRerecordCount => "OSD: rerecord count", Hotkey.ToggleMovieMode => "OSD: movie mode",
         Hotkey.RecordVideo => "Record video (start / stop)", Hotkey.ToggleInputDisplayMode => "OSD: input display text / diagram",
@@ -463,6 +468,11 @@ public sealed class InputMap
         Hotkey.CloseGame => "Close game (back to the library)", Hotkey.LoadAutoState => "Load auto state (on close)",
         >= Hotkey.ToggleLayer1 and <= Hotkey.ToggleLayer8 => "Layers: show / hide layer " + (h - Hotkey.ToggleLayer1 + 1),
         Hotkey.ResetLayers => "Layers: reset all",
+        Hotkey.VolumeUp => "Volume up", Hotkey.VolumeDown => "Volume down", Hotkey.Mute => "Mute / unmute",
+        Hotkey.NextFilter => "Next filter", Hotkey.PreviousFilter => "Previous filter",
+        Hotkey.NextVideoSignal => "Next video signal", Hotkey.PreviousVideoSignal => "Previous video signal",
+        Hotkey.NextPalette => "Next NES palette", Hotkey.PreviousPalette => "Previous NES palette",
+        Hotkey.NextTvFrame => "Next TV frame", Hotkey.PreviousTvFrame => "Previous TV frame",
         _ => h.ToString(),
     };
 
@@ -1082,7 +1092,7 @@ public static class InputConflicts
     /// <summary>Fixed menu shortcuts (not rebindable): Ctrl+O, Ctrl+Shift+O, Ctrl+F, Ctrl+L, Ctrl+D; Esc leaves fullscreen.</summary>
     public static readonly (Bind Key, string What)[] Reserved =
     {
-        (Bind.Key('O', Bind.ModCtrl), "Open ROM"), (Bind.Key('O', Bind.ModCtrl | Bind.ModShift), "Library"), (Bind.Key('F', Bind.ModCtrl), "RAM Search"),
+        (Bind.Key('O', Bind.ModCtrl), "Open game"), (Bind.Key('O', Bind.ModCtrl | Bind.ModShift), "Library"), (Bind.Key('F', Bind.ModCtrl), "RAM Search"),
         (Bind.Key('L', Bind.ModCtrl), "Lua window"), (Bind.Key('D', Bind.ModCtrl), "Debugger"), (Bind.Key(Vk.Escape), "leave fullscreen"),
     };
 
