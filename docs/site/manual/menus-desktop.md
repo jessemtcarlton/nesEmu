@@ -372,7 +372,7 @@ The FDS BIOS choice applies from the next disk game loaded.
 | Palette | | NES only, below |
 | Layers | | submenu, below: hide layers, change their order, the sprite limit |
 | Emulate OAM corruption (hardware-accurate sprite glitches) | | NES only |
-| HD pack | | NES only, below |
+| HD pack | | NES, Super NES, Game Boy / Color, Game Boy Advance, Master System and Game Gear, below |
 | VR headset | | starts or ends the VR view ([VR and Cardboard](vr.md)) |
 | VR settings… | | screen width, distance, height, head-locked, dim room, TV frame, light scanlines |
 | Recenter VR view | Ctrl+Shift+R | puts the screen straight in front of you again |
@@ -438,10 +438,12 @@ Default (2C02), NTSC composite (generated), RGB 2C03/2C05, RGB 2C04-0001, RGB 2C
 Greyscale, Classic green, Custom: (none) (enabled once a file is loaded), **Load .pal file…**, **NTSC adjust…** (Hue,
 Saturation, Brightness, Contrast, Gamma).
 
-### View > HD pack (NES only)
+### View > HD pack
 
 **Use HD pack** (on by default), **Load HD pack for this game…**, **Forget chosen pack (use the HdPacks folder)**, a
-status line ("No HD pack active" or "Active: <name> (<n>x, last frame <ms> ms)"), **Open HdPacks folder**.
+status line ("No HD pack active" or "Active: <name> (<n>x, last frame <ms> ms)"), **Open HdPacks folder**; then
+**Record HD pack** (NES, Super NES, Game Boy / Color, Game Boy Advance, Master System and Game Gear games; "Stop recording HD pack (<n> tiles)" while recording) and **Recording
+scale** (1x, 2x, 3x, 4x). See the [HD packs tutorial](../tools/hd-packs.md).
 
 ## Input
 
@@ -587,6 +589,7 @@ item is tagged with the systems it belongs to (`ForSystems` in the code); a fami
 | Emulation > MSX / MSX2 | MSX, MSX2 |
 | Emulation > Platforms | plugin platforms (while one runs: its own settings only) |
 | View > TV frame > Handheld games | Game Boy, Game Boy Color, Game Boy Advance |
+| View > HD pack | NES, Super NES, Game Boy, Game Boy Color, Game Boy Advance, Master System, Game Gear |
 | Input > Keyboard capture, Type characters, Paste text, Stop typing | systems with a keyboard |
 | the items below | NES only |
 
@@ -600,7 +603,7 @@ NES only:
   in [their table](../tools/debugger.md#which-systems))
 - Emulation > Speed > **Overclock CPU (reduce slowdown)**
 - Emulation > **Console revision**
-- View > **Palette**, **Emulate OAM corruption (hardware-accurate sprite glitches)**, **HD pack** (View > **Layers** is for every system with layer switches)
+- View > **Palette**, **Emulate OAM corruption (hardware-accurate sprite glitches)** (View > **Layers** is for every system with layer switches)
 - Input > **Port 1**, **Port 2**, **Expansion port (Famicom)**, **Four Score (4 players, NES)**, **Choose devices by the game**,
   **Microphone**, the Family BASIC keyboard mode, **Tape** and **Datach barcode…**
 - Emulation > **Vs. System DIP switches…** (greyed out unless a Vs. System game runs)

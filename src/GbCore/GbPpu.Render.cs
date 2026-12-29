@@ -54,6 +54,7 @@ public sealed partial class GbPpu
         _cx = 8 - _discard;
         _x = 0; _stall = 0; _objDone = 0; _inWindow = false; _lastObjTile = int.MinValue; _lcdHead = _lcdCount = 0;
         _layerWinX = int.MaxValue;
+        if (HdTiles != null) HdLineStart(); // GbPpu.Hd.cs
     }
 
     void TransferDot()
@@ -159,7 +160,11 @@ public sealed partial class GbPpu
         {
             case 1: FetchTileNumber(); _fetchStep++; break;
             case 3: _fetchLo = Vram[TileDataAddress()]; _fetchStep++; break;
-            case 5: _fetchHi = Vram[TileDataAddress() + 1]; _fetchStep++; TryPush(); break;
+            case 5:
+                _fetchHi = Vram[TileDataAddress() + 1]; _fetchStep++;
+                if (HdTiles != null) _hdFetchAddr = TileDataAddress();
+                TryPush();
+                break;
             case < 6: _fetchStep++; break;
             default: TryPush(); break;
         }
@@ -209,6 +214,7 @@ public sealed partial class GbPpu
             int color = (hi >> b & 1) << 1 | (lo >> b & 1);
             _bgFifo[(_bgHead + i) & 7] = (byte)(color | extra);
         }
+        if (HdTiles != null) HdPushBg(attr);
         _bgCount = 8;
         _fetchStep = 0;
         _fetchTileX++;
@@ -248,6 +254,7 @@ public sealed partial class GbPpu
             if ((_objFifo[k] & 3) != 0 && !(byIndex && i < _objFifoIndex[k])) continue;
             _objFifo[k] = (byte)(color | entry);
             _objFifoIndex[k] = (byte)i;
+            if (HdTiles != null) _hdObjFifo[k] = HdObjSource(ObjectRowAddress(tile, attr, y, Past(_hLcdc, ObjectHighDelay)), attr, flip ? 7 - j : j);
         }
     }
 
@@ -316,6 +323,8 @@ public sealed partial class GbPpu
     void PopPixel()
     {
         byte bg = _bgFifo[_bgHead];
+        int hdBg = 0, hdOb = 0;
+        if (HdTiles != null) { hdBg = _hdBgFifo[_bgHead]; hdOb = _hdObjFifo[_objHead]; }
         _bgHead = (_bgHead + 1) & 7;
         _bgCount--;
         byte ob = _objFifo[_objHead];
@@ -327,6 +336,7 @@ public sealed partial class GbPpu
         // mode 3 show that much further left (Mealybug m3_bgp_change)
         int k = (_lcdHead + _lcdCount) & 7;
         _lcdBg[k] = bg; _lcdOb[k] = ob; _lcdX[k] = (byte)_x; _lcdDue[k] = (byte)LcdDelay;
+        if (HdTiles != null) { _hdLcdBg[k] = hdBg; _hdLcdOb[k] = hdOb; }
         _lcdCount++;
         _x++;
     }
@@ -339,10 +349,12 @@ public sealed partial class GbPpu
         {
             int k = _lcdHead;
             byte ob = _lcdOb[k];
-            if (_exCount > 0 && (ob & 3) == 0) ob = ExtraPixel(_lcdX[k]);
+            bool extra = false;
+            if (_exCount > 0 && (ob & 3) == 0) { ob = ExtraPixel(_lcdX[k]); extra = (ob & 3) != 0; }
             _mixFirst = _lcdX[k] == 0;
             _back[_line * Width + _lcdX[k]] = _viewEdit ? ViewMix(_lcdBg[k], ob, _lcdX[k]) : Mix(_lcdBg[k], ob);
             if (Layers != null) LayerPixel(_lcdBg[k], ob, _lcdX[k]);
+            if (HdTiles != null) HdPixel(_lcdBg[k], ob, k, extra);
             _lcdHead = (_lcdHead + 1) & 7;
             _lcdCount--;
         }
@@ -410,6 +422,7 @@ public sealed partial class GbPpu
     /// <summary>VBlank: the finished picture becomes visible (a blank one for the first frame after the LCD was switched on).</summary>
     void FinishFrame()
     {
+        if (HdTiles != null) HdFrameEnd(_blankFrame);
         if (_blankFrame) { Array.Fill(FrameBuffer, Blank); _blankFrame = false; }
         else Array.Copy(_back, FrameBuffer, _back.Length);
         FrameReady = true;
@@ -418,6 +431,7 @@ public sealed partial class GbPpu
     /// <summary>Fills the visible picture with the blank colour (LCD off).</summary>
     void ShowBlank()
     {
+        if (HdTiles != null) HdFrameEnd(true);
         Array.Fill(_back, Blank);
         Array.Copy(_back, FrameBuffer, _back.Length);
     }

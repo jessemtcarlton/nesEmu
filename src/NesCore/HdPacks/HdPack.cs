@@ -10,6 +10,32 @@ namespace NesCore.HdPacks;
 public readonly record struct HdTileKey(ulong Lo, ulong Hi, bool IsData)
 {
     public static HdTileKey Index(int index) => new((ulong)index, 0, false);
+
+    /// <summary>
+    /// The key of a tile given by its bytes (the systems other than the NES, and NES CHR RAM): 16 bytes are the key themselves
+    /// (as a 32-digit CHR RAM tile, so a Game Boy tile reads like a NES one), any other length a 128-bit hash of the bytes and
+    /// their count (two 64-bit FNV-1a passes with different seeds, each finished with a multiply-xorshift mix).
+    /// </summary>
+    public static HdTileKey FromData(ReadOnlySpan<byte> data)
+    {
+        if (data.Length == 16)
+            return new HdTileKey(System.Buffers.Binary.BinaryPrimitives.ReadUInt64BigEndian(data),
+                System.Buffers.Binary.BinaryPrimitives.ReadUInt64BigEndian(data[8..]), true);
+        ulong a = 0xCBF29CE484222325UL ^ (ulong)data.Length, b = 0x84222325CBF29CE4UL + (ulong)data.Length;
+        foreach (byte v in data)
+        {
+            a = (a ^ v) * 0x100000001B3UL;
+            b = (b ^ (byte)~v) * 0x100000001B3UL;
+        }
+        return new HdTileKey(Mix(a), Mix(b ^ 0x9E3779B97F4A7C15UL), true);
+    }
+
+    static ulong Mix(ulong x)
+    {
+        x ^= x >> 33; x *= 0xFF51AFD7ED558CCDUL;
+        x ^= x >> 33; x *= 0xC4CEB9FE1A85EC53UL;
+        return x ^ (x >> 33);
+    }
     public override string ToString() => IsData ? Lo.ToString("X16", CultureInfo.InvariantCulture) + Hi.ToString("X16", CultureInfo.InvariantCulture) : ((int)Lo).ToString("X", CultureInfo.InvariantCulture);
 }
 
@@ -116,6 +142,9 @@ public sealed class HdPack : IDisposable
     public int Scale = 1;
     public HdPackOptions Options;
     public string Location = "";
+    /// <summary>&lt;system&gt;: the console the pack is for ("nes" when the pack does not say; <see cref="HdTileCapture"/> systems
+    /// write their own name, such as "snes" or "gb").</summary>
+    public string SystemName = "nes";
     public readonly List<HdImage> Images = new();
     public readonly List<HdTileRule> Tiles = new();
     public readonly Dictionary<HdTileKey, HdTileRule[]> TilesByKey = new();
@@ -226,6 +255,7 @@ public sealed class HdPack : IDisposable
         switch (tag)
         {
             case "ver": break;
+            case "system": SystemName = rest.ToLowerInvariant(); break;
             case "scale": Scale = Math.Clamp(int.Parse(rest, Inv), 1, 16); break;
             case "supportedrom": SupportedRoms.Add(rest.ToLowerInvariant()); break;
             case "img":
@@ -434,14 +464,23 @@ public sealed class HdPack : IDisposable
         return hex ? int.Parse(s, NumberStyles.HexNumber, Inv) : int.Parse(s, Inv);
     }
 
-    /// <summary>32 hex digits = CHR RAM tile data; otherwise a CHR ROM tile index (hex from format 103/104 on, decimal before).</summary>
+    /// <summary>32 hex digits = CHR RAM tile data; 34 or more (an even count) = the bytes of another system's tile (BeamRacer's
+    /// extension, <see cref="HdTileKey.FromData"/>); otherwise a CHR ROM tile index (hex from format 103/104 on, decimal before).</summary>
     public static HdTileKey ParseTile(string s, bool hexIndex)
     {
         s = s.Trim();
         if (s.Length == 32)
             return new HdTileKey(ulong.Parse(s[..16], NumberStyles.HexNumber, Inv), ulong.Parse(s[16..], NumberStyles.HexNumber, Inv), true);
+        if (s.Length > 32)
+        {
+            if ((s.Length & 1) != 0 || s.Length > 2 * MaxTileBytes) throw new FormatException("tile data must be whole bytes, at most " + MaxTileBytes);
+            return HdTileKey.FromData(Convert.FromHexString(s));
+        }
         return HdTileKey.Index(ParseNum(s, hexIndex));
     }
+
+    /// <summary>Largest tile written as data: an 8x8 tile at 8 bits per pixel.</summary>
+    public const int MaxTileBytes = 64;
 
     /// <summary>8 hex digits: the 4 palette bytes (byte 0 = $3F00 for tiles, $FF for sprites).</summary>
     public static uint ParsePalette(string s) => uint.Parse(s.Trim(), NumberStyles.HexNumber, Inv);

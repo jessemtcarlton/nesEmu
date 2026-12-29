@@ -109,6 +109,7 @@ public sealed partial class EmulatorHost
     public void SetHdPacks(bool on)
     {
         UseHdPacks = on;
+        if (!NesActive) { ReloadTileHd(); return; } // EmulatorHost.HdTiles.cs
         HdPack? pack = null;
         if (on && RomPath != null) pack = FindHdPack(RomPath, RomName);
         lock (EmuLock)
@@ -127,6 +128,8 @@ public sealed partial class EmulatorHost
     /// <summary>Emulation thread, after a completed frame that is going to be presented: composes the HD picture.</summary>
     bool ComposeHd()
     {
+        if (!NesActive) return ComposeTileHd(); // EmulatorHost.HdTiles.cs
+        FeedNesRecording(); // Record HD pack (EmulatorHost.HdTiles.cs)
         var hd = _hd;
         if (hd == null || !hd.HasGraphics) return false;
         int n = hd.OutW * hd.OutH;

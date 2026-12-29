@@ -372,14 +372,14 @@ static partial class AppMenus
         return m;
     }
 
-    /// <summary>View > HD pack (NES), on the shared HdPackModel as the Windows app's: use packs, a pack chosen for this game,
-    /// forget it, the active pack's line, the HdPacks folder.</summary>
+    /// <summary>View > HD pack (NES, Super NES, Game Boy), on the shared HdPackModel as the Windows app's: use packs, a pack chosen
+    /// for this game, forget it, the active pack's line, the HdPacks folder, Record HD pack and its scale.</summary>
     static MenuNode HdPackMenu(AppCommands c)
     {
         var h = c.Session.Host;
         var s = c.Session.Settings;
         static string U(string t) => t.Replace('&', '_');
-        var m = new MenuNode { Text = U(HdPackModel.MenuText), Systems = SystemScope.Nes, Description = "Replacement graphics for NES games (Mesen-style HD packs)." };
+        var m = new MenuNode { Text = U(HdPackModel.MenuText), Systems = HdPackModel.Scope, Description = "Replacement graphics for the game's tiles (HD packs)." };
         m.Items.Add(new MenuNode { Text = U(HdPackModel.UseText), Checked = () => s.UseHdPacks, Click = () => c.Ui.Status(HdPackModel.SetUse(h, s, !s.UseHdPacks)), Description = HdPackModel.UseTip });
         m.Items.Add(new MenuNode
         {
@@ -394,6 +394,17 @@ static partial class AppMenus
         m.Items.Add(MenuNode.Separator());
         m.Items.Add(new MenuNode { Text = "No HD pack active", LiveText = () => HdPackModel.Info(h), Enabled = () => false });
         m.Items.Add(new MenuNode { Text = U(HdPackModel.FolderText), Click = () => { if (HdPackModel.EnsureFolder() is { } dir) c.Ui.OpenFolder(dir); }, Description = "Show the folder HD packs are looked for in first." });
+        m.Items.Add(MenuNode.Separator());
+        m.Items.Add(new MenuNode
+        {
+            Text = U(HdPackModel.RecordText), LiveText = () => U(HdPackModel.RecordLabel(h)), Enabled = () => h.HdRecordSupported,
+            DisabledReason = () => " - open a game first", Description = HdPackModel.RecordTip,
+            Click = () => c.Ui.Status(HdPackModel.ToggleRecord(h, s)),
+        });
+        var scale = new MenuNode { Text = U(HdPackModel.ScaleText), Enabled = () => !h.RecordingHdPack, Description = HdPackModel.ScaleTip };
+        foreach (int k in HdPackModel.RecordScales)
+            scale.Items.Add(new MenuNode { Text = $"{k}x", Checked = () => s.HdRecordScale == k, Click = () => c.Ui.Status(HdPackModel.SetRecordScale(s, k)) });
+        m.Items.Add(scale);
         return m;
     }
 

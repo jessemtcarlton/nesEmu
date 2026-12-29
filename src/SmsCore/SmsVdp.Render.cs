@@ -21,6 +21,7 @@ public sealed partial class SmsVdp
     void RenderLine(int line, long lineStart)
     {
         var dst = Screen.AsSpan(line * 256, 256);
+        if (HdTiles != null) HdLineStart(line); // SmsVdp.Hd.cs
         if (Mode4) RenderMode4(line, lineStart, dst);
         else RenderTms(line, lineStart, dst);
     }
@@ -41,7 +42,8 @@ public sealed partial class SmsVdp
         if (_viewEdit) ViewMode4Before(backdrop); // the layer switches (SmsVdp.View.cs): picture only
         DrawMode4Sprites(line, lineStart, sprites);
         if (_viewEdit) ViewMode4After();
-        if ((Regs[0] & 0x20) != 0) for (int x = 0; x < 8; x++) _bg[x] = (byte)backdrop;
+        if ((Regs[0] & 0x20) != 0) for (int x = 0; x < 8; x++) { _bg[x] = (byte)backdrop; _hdSrc[x] = -1; }
+        if (HdTiles != null) HdLineEnd(line);
         if (Layers != null) Mode4LayerLine(sprites);
         for (int x = 0; x < 256; x++) dst[x] = Colour(_bg[x]);
     }
@@ -69,6 +71,9 @@ public sealed partial class SmsVdp
             int palette = (entry & 0x800) != 0 ? 16 : 0;
             bool priority = (entry & 0x1000) != 0;
             bool flip = (entry & 0x200) != 0;
+            bool hd = HdTiles != null;
+            int src = hd ? HdSource(tile * 32, palette != 0) : 0;
+            int ofsFlags = hd ? row << 3 | (flip ? 0x40 : 0) | ((entry & 0x400) != 0 ? 0x80 : 0) : 0;
             // the rest of this tile's pixels on screen
             for (int fine = col & 7; fine < 8 && x < 256; fine++, x++)
             {
@@ -76,6 +81,7 @@ public sealed partial class SmsVdp
                 int c = (p0 >> bit & 1) | (p1 >> bit & 1) << 1 | (p2 >> bit & 1) << 2 | (p3 >> bit & 1) << 3;
                 _bg[x] = (byte)(palette + c);
                 _bgPriority[x] = priority && c != 0;
+                if (hd) { _hdSrc[x] = src; _hdOfs[x] = (byte)(ofsFlags | (7 - bit)); }
             }
         }
     }
@@ -144,7 +150,11 @@ public sealed partial class SmsVdp
                     continue;
                 }
                 _spriteHere[sx] = true;
-                if (!_bgPriority[sx]) _bg[sx] = (byte)(16 + c);
+                if (!_bgPriority[sx])
+                {
+                    _bg[sx] = (byte)(16 + c);
+                    if (HdTiles != null) { _hdSrc[sx] = HdSource(pat & ~31, true) | HdSpriteFlag; _hdOfs[sx] = (byte)((7 - bit) | (dy & 7) << 3); }
+                }
             }
         }
         if (firstCollision >= 0) SetCollisionAt(lineStart, firstCollision);

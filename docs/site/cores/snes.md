@@ -453,6 +453,11 @@ Test ROMs are fetched by `scripts/fetch-snes-testroms.sh` into `testroms/snes`. 
 
 ## Improvements on the original hardware
 
+- **HD packs** ([HD packs](../tools/hd-packs.md)): while a pack or Record HD pack is attached, each layer notes the tile
+  source of the pixels it draws and the mix records the layer that won each main-screen pixel (`SnesPpu.Hd.cs`; the
+  compositor and recorder are `NesCore/HdPacks/HdTileRenderer.cs`, `HdPackRecorder.cs`). Pixels changed by colour math or
+  forced black, hi-res and interlaced frames keep the console's picture. With nothing attached the renderer tests one field
+  per line and per drawn pixel and the picture is the same (`NesTest hdtiletest`).
 - **Cheat codes** ([Cheat codes](../tools/cheat-codes.md#super-nes)): Pro Action Replay RAM codes are written before each
   frame; Game Genie, PAR ROM and raw ROM codes replace what the CPU and DMA read on the A bus (`Snes.Cheats.cs`, `Snes.cs`,
   `Snes.Dma.cs`).

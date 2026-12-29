@@ -189,6 +189,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "gamerig" => GameRig.Run(args),
     "slowdowntest" => SlowdownTest.Run(args),
     "hdpacktest" => HdPackTest.Run(args),
+    "hdtiletest" => HdTileTest.Run(args),
     "accuracycoin" => AccuracyCoinTest.Run(args),
     "revisiontest" => RevisionTest.Run(args, (rom, frames) => RunBlargg(rom, frames, null)),
     "ratest" => global::NesTest.RaTest.Run(args),

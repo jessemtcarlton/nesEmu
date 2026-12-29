@@ -178,7 +178,7 @@ public sealed partial class EmulatorHost
                 FrontFrame.CopyDouble(c.FrameBuffer, w, h, HdFront);
                 HdW = Hw; HdH = Hh; HdScale = 2; HdValid = true; HdIsConsolePicture = true;
             }
-            else HdValid = false;
+            else if (!PublishTileHd()) HdValid = false; // an HD pack's picture (EmulatorHost.HdTiles.cs)
             return;
         }
         if (RomFiles.HasWidePicture(c.System) || (c is PluginConsoleCore && (w > Ppu.Width || h > Ppu.Height))) // and a 320-wide one as the Mega Drive's
@@ -226,7 +226,7 @@ public sealed partial class EmulatorHost
                 return;
             }
         }
-        HdValid = false;
+        if (!PublishTileHd()) HdValid = false; // an HD pack's picture (EmulatorHost.HdTiles.cs)
     }
 
     /// <summary>Emulation &gt; Virtual Boy: how the two eyes are shown. The running picture is composed again at once (so a paused
@@ -499,6 +499,7 @@ public sealed partial class EmulatorHost
             if (ReferenceEquals(core, Gb)) AttachSensors(); // camera picture source and tilt (EmulatorHost.Sensors.cs)
             if (NesActive) LeaveNes();
             ReleaseCpuDebugLocked(); // EmulatorHost.CpuDebug.cs: its hooks are on the game going away
+            DetachTileHdLocked(); // EmulatorHost.HdTiles.cs: the last game's pack or recording
             _core = core;
             AttachKeyboard();
             _gameImage = image;
@@ -515,6 +516,7 @@ public sealed partial class EmulatorHost
             Interlocked.Exchange(ref FramesRun, 0);
         }
         _saves.Flush(all: true); // the battery save staged above, written outside EmuLock
+        ReloadTileHd(); // the game's HD pack (EmulatorHost.HdTiles.cs)
         RaiseFaultNotice();
         ClearAudio();
         if (ephemeralName == null) AchievementsRomLoaded();
@@ -539,6 +541,7 @@ public sealed partial class EmulatorHost
         _gameImage = null; _cartSaved = null; _gbaBios = null; _pmBios = null;
         Md.CloseDiscs(); // a Sega CD game's files
         Snes.CloseMsu(); // a Super NES game's MSU-1 files (SnesCore/SnesMsuMedia.cs)
+        DetachTileHdLocked(); // EmulatorHost.HdTiles.cs
         lock (FrontLock) HdValid = false;
     }
 

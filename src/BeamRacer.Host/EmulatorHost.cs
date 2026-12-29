@@ -253,6 +253,7 @@ public sealed partial class EmulatorHost : IDisposable
             SaveBattery();
             if (!NesActive) LeaveCartCore();
             ApplyRevisionsForLoad(cart);
+            StopNesRecordingLocked(); // Record HD pack is of one game (EmulatorHost.HdTiles.cs)
             AttachHdPackLocked(null);
             Nes.LoadCartridge(cart);
             AttachHdPackLocked(hdPack);
