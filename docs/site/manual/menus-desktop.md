@@ -496,8 +496,8 @@ See [Netplay](netplay.md).
 
 | Item | Shortcut | Systems | Notes |
 |---|---|---|---|
-| Debugger… | Ctrl+D | NES; the processor debugger on the Super NES, Game Boy, Game Boy Color, GBA, Mega Drive, Master System, Game Gear, SG-1000, PC Engine, SuperGrafx | blocked in hardcore and during netplay; rewind and run-ahead are off while it is open |
-| Code/Data Logger… | | NES | blocked in hardcore and during netplay |
+| Debugger… | Ctrl+D | NES; the processor debugger on the Super NES, Game Boy, Game Boy Color, GBA, Mega Drive, Master System, Game Gear, SG-1000, PC Engine, SuperGrafx, MSX, Commodore 64, VIC-20 and the Atari systems (2600, 7800, 5200, 8-bit, Lynx) | blocked in hardcore and during netplay; rewind and run-ahead are off while it is open |
+| Code/Data Logger… | | NES; the processor debugger's logger on the Super NES, Game Boy, GBA, Mega Drive (cartridges), Master System, Game Gear, SG-1000, PC Engine, MSX and Atari 2600 ([Debugger](../tools/debugger.md#codedata-logger-systems-other-than-the-nes)) | blocked in hardcore and during netplay |
 | Memory Viewer | | every core that lists its memory | blocked in hardcore |
 | Pattern Tables & Sprites | | NES, Game Boy, Game Boy Color, Super NES, GBA, Mega Drive, Master System, Game Gear, SG-1000, PC Engine, SuperGrafx | the tiles, the palettes and the sprites; two Sheet boxes on systems with more than two sheets |
 | Nametable (Background) Viewer | | the systems of Pattern Tables & Sprites | the NES's four nametables; other systems' layers in a Layer box (BG1-BG4 and mode 7, the GBA's BG0-BG3, the Mega Drive's planes and window) |
@@ -584,8 +584,8 @@ The shared viewers (memory, pattern, nametable and audio) close at their next re
 audio viewer unmutes its channels when it closes. The RAM Search window stays open.
 NES only:
 
-- the **Disk** menu, and the Debug items for the code/data logger and the CPU / PPU status (the debugger also opens on the systems
-  in [its table](../tools/debugger.md#which-systems))
+- the **Disk** menu, and the Debug item for the CPU / PPU status (the debugger and the code/data logger also open on the systems
+  in [their table](../tools/debugger.md#which-systems))
 - Emulation > Speed > **Reduce slowdown**
 - Emulation > **Console revision**
 - View > **Palette**, **Emulate OAM corruption (hardware-accurate sprite glitches)**, **HD pack** (View > **Layers** is for every system with layer switches)

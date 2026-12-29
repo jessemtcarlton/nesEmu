@@ -16,16 +16,21 @@ buttons, keys, lists and fields; its selftest checks the NES and the Game Boy.
 
 ## Which systems
 
-| System | Debugger | Processors | Code/data logger, CPU / PPU status |
-|---|---|---|---|
-| NES (Famicom Disk System included) | the NES debugger below | 6502 | yes |
-| Super NES | the processor debugger | Main 65816, SPC700, SA-1 (SA-1 cartridges) | no |
-| Game Boy, Game Boy Color | the processor debugger | SM83 | no |
-| Game Boy Advance | the processor debugger | ARM7TDMI (ARM and Thumb) | no |
-| Mega Drive | the processor debugger | Main 68000, Z80 | no |
-| Master System, Game Gear, SG-1000 | the processor debugger | Z80 | no |
-| PC Engine, SuperGrafx (HuCards and CD) | the processor debugger | HuC6280 (logical addresses, through the MPRs; the MPRs are listed with the registers) | no |
-| Other cores | not yet | | no |
+| System | Debugger | Processors | Code/data logger | Frame / Scanline steps |
+|---|---|---|---|---|
+| NES (Famicom Disk System included) | the NES debugger below | 6502 | yes (FCEUX `.cdl`), and the CPU / PPU status viewer | yes |
+| Super NES | the processor debugger | Main 65816, SPC700, SA-1 (SA-1 cartridges) | the cartridge ROM, for the 65816 and the SA-1 (not the Satellaview or Sufami Turbo boards; the Super FX's reads are not logged) | yes |
+| Game Boy, Game Boy Color | the processor debugger | SM83 | the ROM, through the MBC's banks | yes |
+| Game Boy Advance | the processor debugger | ARM7TDMI (ARM and Thumb) | the Game Pak ROM | yes |
+| Mega Drive (with the Sega CD) | the processor debugger | Main 68000, Z80, and the Sega CD's sub 68000 with a disc (unverified) | the cartridge ROM, for the 68000 and the Z80's window (none with a disc) | yes |
+| Master System, Game Gear, SG-1000 | the processor debugger | Z80 | the ROM, through the mapper's pages | yes |
+| PC Engine, SuperGrafx (HuCards and CD) | the processor debugger | HuC6280 (logical addresses, through the MPRs; the MPRs are listed with the registers) | the HuCard or system card | yes |
+| MSX | the processor debugger | Z80 (through the selected slots) | the first cartridge, through its mapper's banks | yes |
+| Commodore 64, VIC-20 | the processor debugger | 6510 (C64) or 6502 (VIC-20), and the true 1541's 6502 while the original drive ROM runs (unverified) | no (programs run from RAM) | yes |
+| Atari 2600 | the processor debugger | 6507 | the cartridge, through the board's 1 KiB slices | yes |
+| Atari 7800, 5200, 400/800/XL/XE | the processor debugger (unverified: built, not tested) | 6502 (SALLY) | no | yes |
+| Atari Lynx | the processor debugger (unverified: built, not tested) | 65SC02 | no | no |
+| Other cores (FM Towns, Virtual Boy, Pokémon mini, Game & Watch, 32X's SH-2s, the Super FX) | not yet | | no | |
 
 The memory, pattern, nametable and audio viewers work on more systems: see [Viewers](viewers.md). On Android the Debug screen
 has the same two debuggers (the 6502 debugger on the NES, the processor debugger on the other systems of the table) as its
@@ -33,8 +38,8 @@ has the same two debuggers (the 6502 debugger on the NES, the processor debugger
 
 ## The processor debugger (systems other than the NES)
 
-**Debug > Debugger…** (Ctrl+D) on a system in the table above opens the processor debugger. It is a window of its own, simpler
-than the NES's: no logpoints, hit-count limits or code/data logger yet. With a symbol file beside the game (`game.dbg`,
+**Debug > Debugger…** (Ctrl+D) on a system in the table above opens the processor debugger. It is a window of its own, with the
+same engine for every processor (`src/NesCore/Inspect/Cpu`: one breakpoint engine, one trace logger, one code/data log). With a symbol file beside the game (`game.dbg`,
 `game.elf`, `game.sym`, `game.map`, `game.noi`, `game.cdb`: see [Debugging from an IDE](ide-debugging.md#symbols-and-source-lines))
 the disassembly names the labels (`; name`) and a source pane under it shows the lines around the one the processor is on
 (unverified on screen: built, not looked at).
@@ -48,19 +53,61 @@ the disassembly names the labels (`; name`) and a source pane under it shows the
 | Step Over (F10) | On a call (JSR, JSL, BSR, CALL, BL, RST, TRAP, SWI...), runs the whole call and stops after it; else a step. |
 | Step Out (Shift+F11) | Runs until a return leaves the stack above where it was. |
 | Run to Cursor (F4) | Runs until the chosen processor reaches the selected line. |
-| Trace… | Writes every instruction of every processor to a file: processor, address, instruction and the registers. |
+| Frame | Runs to the start of the next frame and stops at the first instruction there. |
+| Scanline, and the line box | Empty: runs to the next line. A number: runs until that line starts (0 is the first line of the frame). |
+| CDL… | Opens the code/data logger (below) on the debugger's session. |
+| Symbols… | Loads a symbol file (the same kinds as above) for the game, for the disassembly, conditions and the address box. |
+| Trace… | Asks for a filter, then writes the instructions to a file: processor, address, instruction and the registers. The filter keeps one processor (or all), an address range and a condition; empty keeps everything. |
 | F9, or a double click | Toggles an execute breakpoint on the selected line. |
 | go to (hex) | Shows the disassembly from an address; empty follows the PC. |
 
 The right side shows the registers (with the flags and the processor's cycle count), the breakpoint list (tick boxes enable and
 disable; Hits counts the stops) and a row to add one: **exec**, **read** or **write**, an address or a range in hex
-(`FF0010-FF0011`), and an optional condition. Conditions use the processor's register names (`D0`, `A7`, `SP`, `PC`, `AF`,
+(`FF0010-FF0011`), an optional condition, **after n** (a hit count: it stops on the nth pass whose condition holds, and every
+pass after) and a **log message**. A breakpoint with a log message is a logpoint: it never stops, and each pass adds a line to the
+log list under the breakpoints (the processor, the address and the message; **Clear log** empties it). In the message `{expr}`
+is replaced by the expression's value in hex, `{expr:D}` in decimal and `{expr:X4}` in four hex digits, for example
+`A={A:X2} at {PC}`. Conditions use the processor's register names (`D0`, `A7`, `SP`, `PC`, `AF`,
 `R13`, `CPSR`...), numbers (`$FF`, `0xFF`, `255`), `[address]` for a byte of memory, and the C operators
 (`|| && | ^ & == != < > <= >= << >> + - * / % ! ~ -`). An execute breakpoint stops before its instruction; a read or write
 breakpoint stops after the instruction that made the access. On the SM83 and the SPC700 a read breakpoint also sees the
 processor's instruction fetches; on the 65816, the 68000, the ARM, the Z80 and the HuC6280 it sees data reads only. The HuC6280's
 breakpoints take logical addresses (`0000-FFFF`, as the disassembly shows them), so a breakpoint follows whatever bank the MPRs
 map there.
+
+### Code/data logger (systems other than the NES)
+
+**Debug > Code/Data Logger…** (or **CDL…** in the debugger) on a system with a logger in the table: **Start logging** /
+**Stop logging**, **Reset**, **Save…**, **Load…** and the counts (code, data, both, unused). It shares the debugger's session,
+so it can run with or without the debugger open. Each instruction a processor runs marks its bytes as code, and the first
+instruction after a jump, a branch taken or a call is also marked as a jump target or a subroutine entry; each byte read as data
+by an instruction is marked as data. Only cartridge ROM is logged, by its offset in the file: the core maps each address to that
+offset through the board's current banks, so a byte is the same entry in every bank it shows in. While a log has entries, the
+disassembly shows bytes that were only read as data as `.db $xx,...` lines (up to eight to a line) instead of instructions,
+except at the PC.
+
+The file (`game.cdl`) is BeamRacer's own, because no public description of a non-NES code/data log was found (Mesen 2's
+per-system files are not publicly described): 16 bytes of header, then one byte per ROM byte.
+
+| Offset | Size | Holds |
+|---|---|---|
+| 0 | 5 | `BRCDL` in ASCII |
+| 5 | 1 | version, 1 |
+| 6 | 2 | zero |
+| 8 | 4 | the ROM's CRC-32, little-endian |
+| 12 | 4 | the ROM's length in bytes, little-endian |
+| 16 | length | flags per ROM byte: 1 code, 2 data, 4 jump target, 8 subroutine entry |
+
+**Load…** replaces the log with the file's; it refuses a file for another game (another CRC or length) and keeps the log as it was. A file without the header is loaded when
+its length is exactly the ROM's (flags as above). Saving writes the whole file next to it first, then replaces the old one.
+
+The NES keeps its own FCEUX-compatible logger ([below](#codedata-logger)).
+
+### What the NES debugger has that the processor debugger does not
+
+User labels (the NES's **Add / edit label…**; the processor debugger loads symbol files only), breaking on NMI, IRQ or BRK, the
+FCEUX `.cdl` format and the CPU / PPU status viewer. Neither debugger has an event viewer or a step back through rewind (rewind is
+off while a debugger is open).
 
 While the window is open, rewind and run-ahead are off (their re-run frames would stop at breakpoints). A stop parks the
 console inside the frame: the viewers keep working and show the console at that instruction. Loading a state or resetting runs a
@@ -81,6 +128,13 @@ program with `tools/NesTest/Asm6502.cs`, and checks each of these steps on both,
 exactly the clocks the documented instruction times add up to (the 68000's, and the HuC6280's). A trace started at a stop begins
 with the instruction stopped at. `NesTest disasmtest` checks the shared disassemblers' instruction lengths against the data
 sheets' tables and round-trips the 6502, HuC6280 and SM83 sets through the repository's assemblers.
+
+`cpudebugtest` then runs a small loop that reads a table on each processor that has a debugger (the Mega Drive's 68000, the
+Master System's and the MSX's Z80, the Game Boy's SM83, the Super NES's 65816 and SPC700, the GBA's ARM7, the PC Engine's
+HuC6280, the Atari 2600's 6507, the C64's 6510 and the VIC-20's 6502) and checks on each: a breakpoint on a range, a
+condition, a hit count of 5 with a logpoint beside it (five lines, no stop), the trace filter (only that processor's
+instructions at one address), the code/data log (the loop's bytes code and a jump target, the table data only, an unused byte
+untouched, the file saved, loaded back and refused for another CRC) where the core has one, and the Frame and Scanline steps.
 
 ## Opening the tools (desktop)
 
@@ -120,11 +174,14 @@ disassembly and the breakpoint text made by `NesCore.Inspect.Cpu.CpuDebugView`, 
 | **Run** / **Continue** | runs on | runs on (and lifts the screen's Pause) |
 | **Break** | stops at the next instruction | the same |
 | **Into**, **Over**, **Out** | step into, over and out | the same, on the chosen processor; only while the console is stopped ("Stop the console first") |
-| **Frame** | runs to the next frame | (use **Step frame** at the top after **Continue**) |
+| **Frame** | runs to the next frame | the same (on the systems with frame steps in the table) |
+| **Line** | | runs to the start of the next line |
+| **CDL** | | the code/data logger: Start / Stop, **Save** (shares the `.cdl` file) and **Load** (opens one from the device), with the counts |
+| **Log** | | the logpoints' lines, newest last, and Clear |
 | **PC** | shows the PC again after a scroll | (the disassembly follows the PC after each stop) |
-| **Breakpoints** | a dialog: exec, read, write or read/write; an address, a range `first-last` or a label; a condition; the list with on/off boxes, hit counts and Remove | a dialog: exec, read or write; an address or a range in hex; a condition; the list with on/off boxes, hit counts and Remove |
+| **Breakpoints** | a dialog: exec, read, write or read/write; an address, a range `first-last` or a label; a condition; the list with on/off boxes, hit counts and Remove | a dialog: exec, read or write; an address or a range in hex; a condition; after n (a hit count) and a log message (a logpoint); the list with on/off boxes, hit counts and Remove |
 | **Go to** | shows the disassembly from an address or a label | from a hex address (empty: the PC) |
-| **Trace** | Start writes every instruction to a file; after Stop the dialog shows the newest 400 lines and **Share** sends the file | the same, every instruction of every processor; the newest lines also while it runs |
+| **Trace** | Start writes every instruction to a file; after Stop the dialog shows the newest 400 lines and **Share** sends the file | the same, every instruction of every processor (or those the **Filter** keeps: only this processor, an address range, a condition); the newest lines also while it runs |
 | **Symbols** | | opens a symbol file from the device (`.dbg`, `.elf`, `.sym`, `.map`, `.noi`, `.cdb`): its labels name the disassembly's lines and the profiler's functions until another game starts |
 | Tap a line | toggles an execute breakpoint | the same |
 | Long-press a line | runs to it | the same |

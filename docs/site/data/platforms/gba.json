@@ -34,6 +34,7 @@
   ],
   "compat": ["gba"],
   "improvements": [
+    {"title": "Processor debugger extras", "detail": "Debug > Debugger: hit counts and logpoints (a message with {register} values, no stop), Frame and Scanline steps (the next frame, the next line or line n), a trace filter (one processor, an address range, a condition) and Symbols… to load a symbol file; NesTest cpudebugtest checks a range, a condition, a hit count, a logpoint, the trace filter and the frame and line steps and the code/data logger (the Game Pak ROM in its three mirrors). Checked on the ARM7TDMI with the logger (docs/site/tools/debugger.md; src/NesCore/Inspect/Cpu)."},
     { "title": "Layer switches (View > Layers)", "detail": "Hide layers, draw one in front, change priority rules; only the picture changes, the emulated state stays the same (NesTest layerview). BG0-BG3, OBJ and its four priority groups, windows, blending; a BG or OBJ in front; BGs ordered by number (src/GbaCore/GbaPpu.View.cs)." },
     { "title": "GSF music rips in the music player", "detail": "GSF and miniGSF rips (PSF container, _lib libraries in the file's folder) play on this core, multiboot programs too (src/MusicCore/GsfEngine.cs; manual: music-player.md)." },
     { "title": "No BIOS file needed, instant boot", "detail": "The built-in BIOS starts the game directly (Gba.Bios.cs Boot)." },

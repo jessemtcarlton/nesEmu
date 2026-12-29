@@ -88,6 +88,7 @@
     "vic20"
   ],
   "improvements": [
+    {"title": "Processor debugger extras", "detail": "Debug > Debugger: hit counts and logpoints (a message with {register} values, no stop), Frame and Scanline steps (the next frame, the next line or line n), a trace filter (one processor, an address range, a condition) and Symbols… to load a symbol file; NesTest cpudebugtest checks a range, a condition, a hit count, a logpoint, the trace filter and the frame and line steps. New: the processor debugger itself (the 6502). No code/data logger: programs run from RAM. Checked on the 6502 with a loop in RAM (docs/site/tools/debugger.md; src/NesCore/Inspect/Cpu)."},
     {
       "title": "Layer switches (View > Layers)",
       "detail": "Hide layers, draw one in front, change priority rules; only the picture changes, the emulated state stays the same (NesTest layerview). Characters (src/CommodoreCore/Vic6560.View.cs)."
