@@ -8,7 +8,8 @@ using NesCore;
 
 namespace NesAndroid;
 
-/// <summary>Cheat list for the current ROM: checkbox per code, add via text field, long-press to delete.</summary>
+/// <summary>Cheat list for the running game on any system: checkbox per code, add via text field, long-press to delete. Codes are
+/// read with the game's system's formats (<see cref="CheatCodes"/>).</summary>
 [Activity(Label = "Cheats", Theme = "@style/BeamRacer",
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize |
                            ConfigChanges.ScreenLayout | ConfigChanges.KeyboardHidden | ConfigChanges.Keyboard |
@@ -21,6 +22,9 @@ public class CheatsActivity : Activity
     EditText _code = null!, _desc = null!;
     TextView _status = null!;
     const int RequestImport = 7101;
+
+    /// <summary>The system whose codes the screen edits.</summary>
+    NesCore.Systems.ConsoleSystem Sys => _host?.CheatSystem ?? NesCore.Systems.ConsoleSystem.Nes;
 
     protected override void AttachBaseContext(Android.Content.Context? @base) => base.AttachBaseContext(Tv.Wrap(@base)); // larger text on a TV
 
@@ -42,7 +46,8 @@ public class CheatsActivity : Activity
         root.AddView(HelpActivity.TitleRow(this, title, NesCore.Help.HelpTopics.AndroidCheats)); // context help
         var help = UiUtil.Mono(this, 11);
         help.SetTextColor(UiUtil.Dim);
-        help.Text = "Game Genie (6/8 letters), AAAA:VV, AAAA?CC:VV (ROM), AAAA=VV (RAM freeze). Long-press a code to delete.";
+        help.Text = (_host is { IsLoaded: true } && !CheatCodes.Supported(Sys) ? "Cheat codes are not available for this game. " : CheatCodes.Formats(Sys) + ". ")
+            + "Long-press a code to delete.";
         help.SetPadding(0, p4, 0, p4);
         root.AddView(help);
 
@@ -56,7 +61,7 @@ public class CheatsActivity : Activity
         _status.SetPadding(0, p4, 0, p4);
         root.AddView(_status);
 
-        _code = new EditText(this) { Hint = "Code, e.g. SXIOPO" };
+        _code = new EditText(this) { Hint = "Code, e.g. " + CheatCodes.Hint(Sys).Split(" / ")[0] };
         UiUtil.StyleInput(this, _code); // the control tokens (NesCore.Branding.ControlTokens)
         _code.SetSingleLine(true);
         _code.SetTextColor(UiUtil.Fg); _code.SetHintTextColor(UiUtil.Dim);
@@ -137,7 +142,7 @@ public class CheatsActivity : Activity
     void AddCheat()
     {
         if (_host == null) return;
-        if (!CheatImport.TryParseCode(_code.Text ?? "", out var c, out var err)) { _status.Text = err; return; }
+        if (!CheatImport.TryParseCode(Sys, _code.Text ?? "", out var c, out var err)) { _status.Text = err; return; }
         _status.Text = "";
         c!.Description = (_desc.Text ?? "").Trim();
         lock (_host.EmuLock) _host.Nes.Cheats.Items.Add(c);
@@ -182,14 +187,15 @@ public class CheatsActivity : Activity
             using var s = ContentResolver!.OpenInputStream(data.Data) ?? throw new IOException("Cannot open file");
             using var r = new StreamReader(s);
             string text = r.ReadToEnd();
-            AddImported(CheatImport.Parse(text), data.Data.LastPathSegment ?? "File");
+            AddImported(CheatImport.Parse(text, Sys), data.Data.LastPathSegment ?? "File");
         }
         catch (Exception ex) { _status.Text = "Import failed: " + ex.Message; }
     }
 
     void PasteDialog()
     {
-        var et = new EditText(this) { Hint = "Paste codes: one per line, description before or after (Game Genie, AAAA:VV, AAAA=VV, PAR 00AAAAVV)" };
+        var et = new EditText(this) { Hint = Sys == NesCore.Systems.ConsoleSystem.Nes ? "Paste codes: one per line, description before or after (Game Genie, AAAA:VV, AAAA=VV, PAR 00AAAAVV)"
+            : "Paste codes: one per line, description before or after (" + CheatCodes.Formats(Sys) + ")" };
         UiUtil.StyleInput(this, et, multiLine: true); // the control tokens (NesCore.Branding.ControlTokens)
         et.SetMinLines(6);
         et.Gravity = GravityFlags.Top | GravityFlags.Start;
@@ -201,14 +207,14 @@ public class CheatsActivity : Activity
             if (clip != null && clip.ItemCount > 0)
             {
                 string t = clip.GetItemAt(0)?.CoerceToText(this) ?? "";
-                if (CheatImport.Parse(t).Cheats.Count > 0) et.Text = t; // prefill only when the clipboard holds codes
+                if (CheatImport.Parse(t, Sys).Cheats.Count > 0) et.Text = t; // prefill only when the clipboard holds codes
             }
         }
         catch { }
         FocusRing.Attach(new AlertDialog.Builder(this)!
             .SetTitle("Paste cheat list")!
             .SetView(et)!
-            .SetPositiveButton("Import", (_, _) => AddImported(CheatImport.Parse(et.Text ?? ""), "Pasted list"))!
+            .SetPositiveButton("Import", (_, _) => AddImported(CheatImport.Parse(et.Text ?? "", Sys), "Pasted list"))!
             .SetNegativeButton("Cancel", (_, _) => { })!
             .Show()!);
     }
@@ -220,7 +226,7 @@ public class CheatsActivity : Activity
     void BrowseDatabase()
     {
         if (_host == null) return;
-        _matches ??= CheatDatabase.Match(_host.RomName, _host.GameTitle, _host.Nes.Cart?.Path);
+        _matches ??= CheatDatabase.Match(Sys, _host.RomName, _host.GameTitle, _host.NesActive ? _host.Nes.Cart?.Path : null);
         if (_matches.Count > 0) ShowGameCheats(_matches[0].Game);
         else PickGame();
     }
@@ -265,7 +271,7 @@ public class CheatsActivity : Activity
             string q = (search.Text ?? "").Trim();
             games.Clear();
             if (q.Length == 0 && _matches is { Count: > 0 }) games.AddRange(_matches.Take(30).Select(m => m.Game));
-            else games.AddRange(CheatDatabase.Search(q, 300));
+            else games.AddRange(CheatDatabase.Search(Sys, q, 300));
             adapter.Clear();
             adapter.AddAll(games.Select(g => g.Name).ToList());
             adapter.NotifyDataSetChanged();
@@ -274,7 +280,7 @@ public class CheatsActivity : Activity
         search.TextChanged += (_, _) => Fill();
         var dlg = new AlertDialog.Builder(this)!
             .SetTitle("Cheat database")!
-            .SetMessage("Cheats from libretro-database (CC-BY-SA 4.0)")!
+            .SetMessage(CheatDatabase.HasDatabase(Sys) ? "Cheats from libretro-database (CC-BY-SA 4.0)" : "The cheat database has no " + NesCore.Systems.ConsoleSystems.Name(Sys) + " games.")!
             .SetView(box)!
             .SetNegativeButton("Cancel", (_, _) => { })!
             .Create()!;

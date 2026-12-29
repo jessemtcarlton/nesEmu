@@ -5,7 +5,13 @@
 Scripts written for Mesen 2 / MesenCE, and most Mesen 0.9.x scripts, run unchanged. Mesen's functions live on the same `emu`
 table as the FCEUX / BizHawk ones; Mesen uses camelCase names, so nothing collides (`emu.reset()` exists in both and does the
 same thing). The implementation is `src/NesCore/Scripting/LuaHost.Mesen.cs` and `LuaHost.Mesen2.cs`, written from Mesen's
-public API documentation. Only the NES is supported (see [Which systems](reference.md#which-systems)).
+public API documentation, and `LuaHost.SystemApi.cs` for the other systems ([below](#other-systems)).
+
+Mesen runs Lua 5.4; BeamRacer's engine is Lua 5.2 (MoonSharp), so scripts are translated as they load: the integer operators
+`&`, `|`, `~` (binary and unary), `<<`, `>>` and `//` become calls of helper functions (64-bit integers, `>>` logical as in
+Lua 5.3; an operand without an integer value raises `number has no integer representation`), keeping the line numbers of
+errors. `math.tointeger`, `math.type`, `math.ult`, `math.maxinteger` and `math.mininteger` are there too. Code given to
+`load`, `loadstring`, `dofile` and `require` is translated the same way.
 
 Enum tables (`emu.memType`, `emu.eventType`, ...) raise an error for a name they do not have:
 `emu.memType.snesMemory is not supported in BeamRacer (NES memory types: ...)`, so a script for another console fails at the
@@ -160,11 +166,13 @@ nothing when unused. The code/data logger runs from the script's start when its 
 | function | description |
 |---|---|
 | `emu.addCheat(cheatType, code)` (Mesen 2) | `emu.cheatType.nesGameGenie`, `nesProActionRocky`, `nesCustom` (`"AAAA:VV"` or `"AAAA:VV:CC"` with a compare value; RAM addresses freeze the value). |
-| `emu.addCheat(code)` (Mesen 0.9) | A Game Genie code, our raw formats, or 8 hex digits = Pro Action Rocky. |
+| `emu.addCheat(code)` (Mesen 0.9) | A Game Genie code, our raw formats, or 8 hex digits = Pro Action Rocky. On the other systems: any code the running system's [Cheats window](../tools/cheat-codes.md#which-systems) takes. |
+| `emu.addCheat(cheatType, code)` on the other systems | BeamRacer's own types: `gbGameGenie` (10), `gbGameShark` (11), `snesGameGenie` (12), `snesProActionReplay` (13), `gbaCodeBreaker` (14), `gbaGameShark` (15), `genesisGameGenie` (16), `genesisProActionReplay` (17), `smsGameGenie` (18), `smsProActionReplay` (19), `custom` (20: raw `ADDR=VV`, `ADDR:VV`, `ADDR?CC:VV`). The type names the system's devices; the code is read with that system's decoder, so either of its device types takes either device's codes. |
 | `emu.clearCheats()` | Removes the script's cheats (the user's own stay). |
 
 Script cheats appear in Tools > Cheats, are not saved, and are removed when the script stops. Raises
-`emu.addCheat: invalid cheat code '...'`, `invalid cheat type`; refused in hardcore mode and during netplay.
+`emu.addCheat: invalid cheat code '...'`, `invalid cheat type`, and on the other systems `emu.addCheat: <type> codes are not for
+the <system>` (for example a `snesGameGenie` code while a Game Boy game runs); refused in hardcore mode and during netplay.
 
 ## Miscellaneous
 
@@ -176,10 +184,58 @@ Script cheats appear in Tools > Cheats, are not saved, and are removed when the 
 | `emu.getRomInfo()` -> table | `{name, path, fileName, prgChrCrc32Hash, format ("iNes", "iNes2", "Fds", "Nsf"), isChrRam, mapperId, hasBattery, consoleType = "Nes"}`. |
 | `emu.reset()` | Reset button; runs `reset` callbacks. |
 | `emu.takeScreenshot()` -> string | The emulated frame as PNG data (without the overlay). |
-| `emu.getScriptDataFolder()` -> string | Creates and returns `<BeamRacer data folder>/LuaScriptData/<script name>` (desktop: `%AppData%\BeamRacer`, or `%AppData%\NesEmu` kept from an older install, or the portable `UserData` folder; Android: the app's files folder; `""` when the host has none). Scripts have no `io` library to write there. |
-| `emu.cpuType.nes` | The only CPU type. |
+| `emu.getScriptDataFolder()` -> string | Creates and returns `<BeamRacer data folder>/LuaScriptData/<script name>` (desktop: `%AppData%\BeamRacer`, or `%AppData%\NesEmu` kept from an older install, or the portable `UserData` folder; Android: the app's files folder; `""` when the host has none). Files are opened with the `io` library where the host allows it ([below](#files)). |
+| `emu.cpuType` | The processors of the running game: `nes` on the NES; the other systems' are in [Processors per system](reference.md#processors-per-system). |
+
+## Files
+
+Mesen gives scripts Lua's `io` and `os` libraries when "allow access to I/O and OS functions" is on. BeamRacer has `io.open`
+(modes `r`, `w`, `a`, `r+`, `w+`, `a+`, with or without `b`), `io.lines`, `io.close`, `io.type`, and the file methods `write`,
+`read` (`"l"`, `"L"`, `"n"`, `"a"` or a count), `lines`, `seek`, `flush`, `setvbuf` and `close`; strings are bytes, so
+`f:write(emu.takeScreenshot())` writes a PNG file. A failed open returns `nil` and the message, as in Lua; a closed file raises
+`attempt to use a closed file`. Files are closed when the script stops. `io.write` prints to the script console.
+
+File access is on in `NesTest luarun`; in the apps `io.open` raises `io.open: file access is off for scripts here` (a script
+could otherwise read and write any file the user can).
+
+## Other systems
+
+On every system the Mesen API works with that system's memory types and processors. The memory types are Mesen 2's names
+where Mesen has the system, plus a name for each of the core's memory spaces made of the system's prefix and the kind of
+memory (`<prefix>WorkRam`, `<prefix>SaveRam`, `<prefix>VideoRam`, `<prefix>SpriteRam`, `<prefix>PaletteRam`, ...):
+
+| system | Mesen 2 memory types |
+|---|---|
+| Super NES | `snesMemory`, `snesDebug` (the 65816's bus), `spcMemory`, `spcDebug`, `sa1Memory`, `gsuMemory` (the other processors' buses), `snesPrgRom`, `snesWorkRam`, `snesSaveRam`, `snesVideoRam`, `snesSpriteRam`, `snesCgRam`, `spcRam`, `sa1InternalRam`, `gsuWorkRam` (the Super FX's game RAM) |
+| Game Boy / Color | `gameboyMemory`, `gameboyDebug`, `gbPrgRom`, `gbWorkRam`, `gbCartRam`, `gbHighRam`, `gbVideoRam`, `gbSpriteRam` |
+| Game Boy Advance | `gbaMemory`, `gbaDebug`, `gbaPrgRom`, `gbaIntWorkRam`, `gbaExtWorkRam`, `gbaSaveRam`, `gbaVideoRam`, `gbaSpriteRam`, `gbaPaletteRam` |
+| PC Engine | `pceMemory`, `pceDebug`, `pcePrgRom`, `pceWorkRam`, `pceSaveRam`, `pceCdromRam`, `pceVideoRam`, `pceVideoRamVdc2`, `pcePaletteRam` |
+| Master System, Game Gear | `smsMemory`, `smsDebug`, `smsPrgRom`, `smsWorkRam`, `smsCartRam`, `smsVideoRam`, `smsPaletteRam` |
+| systems Mesen does not have | `<cpu>Memory`, `<cpu>Debug` for each processor (`mdMemory`, `mdZ80Memory`, ...) and `<cpu><kind>` for the spaces (`mdWorkRam`, `mdZ80Ram`, `mdVideoRam`, `vbWorkRam`, ...) (names of our own) |
+
+`print(emu.memType.noSuchName)` lists the running system's names in its error. The numbers are not Mesen's (scripts use
+the names).
+
+* `emu.read` / `write` (8, 16, 32 bits) and `emu.getMemorySize` take any of them; offset 0 is the space's first byte
+  (`snesWorkRam` 0 is $7E0000).
+* `emu.addMemoryCallback(fn, type, start, [end], [cpuType], [memType])` hooks a processor: a bus memory type picks its
+  processor, `snesWorkRam` takes offsets in it (the 65816's $7E0000 + offset), `gsuWorkRam` the Super FX's $700000 + offset,
+  `spcRam` the SPC700's addresses; the callback gets the offset, as with `nesWorkRam`. A space that is not at a fixed place
+  on a bus raises an error.
+* `emu.getState()` has a table per processor under its cpuType (`state.snes.a`, `state.spc.pc`, flat `state["gsu.r15"]`),
+  `cpu` for the main one, `ppu` with the [video state](reference.md#video-state-per-system), `frameCount`, `region`;
+  `emu.setState` sets the registers that can be set.
+* `emu.getInput(port)` / `setInput(input, port)` use the system's button names in lower case (`a`, `b`, `x`, `y`, `l`, `r`,
+  `start`, `select`, `up`, ... on the Super NES); ports count from 0.
+* `emu.takeScreenshot`, `getPixel`, `getScreenBuffer`, `setScreenBuffer`, `getScreenSize`, `getDrawSurfaceSize`, the save
+  state functions, `getRomInfo` (`name`, `fileName`, `consoleType`, `crc32`, `size`), `reset`, events and drawing work as on
+  the NES. `startFrame`, `endFrame`, `inputPolled`, `reset`, `stateLoaded`, `stateSaved`, `scriptEnded` fire on every system;
+  `nmi`, `irq`, `codeBreak` and `spriteZeroHit` raise `this event is only on the NES` elsewhere. On the Jaguar an exec
+  callback's `value` is 0 (no opcode peek there).
 
 ## Not supported
 
-`emu.stepType.stepBack`; the memory and cheat types of Mesen's other consoles. PPU memory callbacks only see $2007 accesses,
+`emu.stepType.stepBack`; Mesen's cheat type numbers for its other consoles (BeamRacer's own types above have other names and numbers); Mesen's `nmi` / `irq` events, the debugger functions and
+the memory access counters off the NES; Mesen's memory types for chips BeamRacer has no space for (`spcRom`, `dspProgramRom`,
+`cx4DataRam`, `bsxPsRam`, `st018*`, `sufamiTurbo*`, `pceArcadeCardRam`, ...). PPU memory callbacks only see $2007 accesses,
 and access counters only count CPU-side memory.

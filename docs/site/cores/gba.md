@@ -57,6 +57,11 @@ The core is **driven by the CPU, with an event table**. Time is counted in CPU c
   timers advance from the previous timer's overflow in `Overflowed` (`src/GbaCore/Gba.Timers.cs`).
 - **Audio is catch-up.** The PSG runs up to the present (`GbaApu.CatchUp`) on every sound register access and at each 32768 Hz
   sample event (`EvApu`, every 512 cycles). The PSG counts in 4-cycle "dots", the Game Boy's 4.19 MHz.
+- **Registers kept apart from the I/O array** (IE, WAITCNT, IME, KEYCNT, held in their own fields) take an 8-bit write into
+  their own value, so the other byte stays as it was (GBATEK's memory map gives the I/O registers 8, 16 and 32-bit access).
+  Konchuu Monster - Battle Master and Battle Stadium set IE's upper byte with a byte store after the title; when the write
+  merged with a stale zero the V-blank and serial enables went off and the game waited for a V-blank count forever (an empty
+  text box). `gbatest --part hw` checks it.
 - **DMA steals time.** A triggered DMA sets a bit in `_dmaPending`. The next `StepInstruction` runs it to completion before
   any CPU instruction, lowest channel first. DMA uses the same timed bus accesses, plus 2 internal cycles (4 when both ends
   are in the game pak) (`src/GbaCore/Gba.Dma.cs`). Events due during a DMA run between channels.
@@ -169,7 +174,7 @@ times are in cycles for a 16-bit (32-bit) access.
 | Address | Register | Status | Notes |
 |---|---|---|---|
 | 4000000h | DISPCNT | implemented | mode, frame select, OBJ mapping, forced blank, layer and window enables |
-| 4000002h | Green swap | partial | stored and readable, ignored when drawing |
+| 4000002h | Green swap | done | the green of each pixel pair of the final picture exchanged (GBATEK); `gbatest --part hw` |
 | 4000004h | DISPSTAT | implemented | V-blank / H-blank / VCOUNT match flags, IRQ enables, LYC |
 | 4000006h | VCOUNT | implemented | |
 | 4000008h-0Eh | BG0-3CNT | implemented | priority, char/screen base, mosaic, 256-colour, size, wrap |
@@ -177,7 +182,7 @@ times are in cycles for a 16-bit (32-bit) access.
 | 4000020h-3Eh | BG2/3 PA-PD, X/Y | implemented | 28-bit signed reference points, internal copies step per line |
 | 4000040h-46h | WIN0/1 H/V | implemented | |
 | 4000048h/4Ah | WININ/WINOUT | implemented | |
-| 400004Ch | MOSAIC | partial | vertical mosaic is not applied to affine BGs |
+| 400004Ch | MOSAIC | done | vertical mosaic on affine and bitmap BGs steps the reference point back to the block's first line (a reference point rewritten inside a block is not undone); `gbatest --part hw` |
 | 4000050h-54h | BLDCNT/BLDALPHA/BLDY | implemented | |
 
 ## Audio
@@ -314,9 +319,9 @@ All of these live in `tools/NesTest`. The ROMs are fetched by `scripts/fetch-gba
 | `NesTest gbatest` (or `--part cpu`) | SingleStepTests ARM7TDMI. Each test compares registers and every bus transaction with its cycle. Reports `passed/total` and the known multiply-C divergences |
 | `NesTest gbatest --part roms` | jsmolka gba-tests (`arm`, `thumb`, `memory`, `bios`, `unsafe`, `nes`, `save/none`, `save/sram`, `save/flash64`, `save/flash128`, `ppu/hello`, `ppu/shades`, `ppu/stripes`), FuzzARM (5 ROMs, by picture hash) and ARMWrestler (5 pages, by hash). With `--bios <file>` it also runs on the original BIOS |
 | `NesTest gbatest --part bios [--bios <file>]` | Built-in BIOS functions through real SWIs. With a user BIOS, an A/B comparison of results, registers left behind, interrupt servicing and cycle counts |
-| `NesTest gbatest --part hw [--bios <file>]` | Rules games showed, with small programs: the IRQ synchronizer delay (a VCOUNT poll past a long V-blank handler, and the count: 3 cycles of 1-cycle instructions after a timer request), IntrWait's r11/r12 and stack frame, the decompressors' refused sources and the DS expansion cartridge. With a user BIOS the same checks also run on it |
+| `NesTest gbatest --part hw [--bios <file>]` | Rules games showed, with small programs: the IRQ synchronizer delay (a VCOUNT poll past a long V-blank handler, and the count: 3 cycles of 1-cycle instructions after a timer request), IntrWait's r11/r12 and stack frame, the decompressors' refused sources, the green swap bit, vertical mosaic on a bitmap background, byte writes to IE, WAITCNT and KEYCNT and the DS expansion cartridge. With a user BIOS the same checks also run on it |
 | `NesTest gbatest --part save` / `--part state` | Save-type detection and `.sav` round trips; save states and determinism |
-| `NesTest gbatest --part library --dir <zips> [--dat] [--sample 300] [--seconds 30] [--out] [--json] [--jobs N] [--list <file>]` | Library smoke test, not run by default. Sorts games into boots / static (the picture never changed: often a hang) / blank / black / crash / unsupported; `--list` runs only the zips named in a file |
+| `NesTest gbatest --part library --dir <zips> [--dat] [--sample 300] [--seconds 30] [--out] [--json] [--jobs N] [--list <file>] [--film N]` | Library smoke test, not run by default. Sorts games into boots / static (the picture never changed: often a hang) / blank / black / crash / unsupported. A game whose last picture is black or one colour after it showed pictures (a fade or a load caught at the end) runs on with the same buttons for up to a third of the time again and boots if a picture comes up (the reason gives the frames it took). `--list` runs only the zips named in a file; `--film N` (with `--out`) writes the picture every N frames and a contact sheet per game |
 | `NesTest coretest` | The GBA through `IConsoleCore` (`CoreTest.Gba.cs`): determinism, rewind, run-ahead, rollback netplay, movies, RAM search and the achievements map. `CoreTest.Bios.cs` checks that the BIOS id travels with states, movies and netplay |
 
 **Stated results.** GBACORE.md says that 14288 of about 2.25 million single-step tests differ, and only in the multiply C flag.
@@ -358,8 +363,8 @@ Open:
   (unverified).
 
 Rendering gaps:
-- **Vertical mosaic** is not applied to affine BGs. Source: `GbaPpu.Render.cs`.
-- **Green swap** is ignored. Source: `GbaPpu.Render.cs`.
+- **Vertical mosaic on affine and bitmap BGs** shows each block's first line by stepping the reference point back by PB / PD;
+  a reference point rewritten inside a block is not undone. Source: `GbaPpu.Render.cs` `AffineRef`.
 - **Tiles past the end of BG VRAM** are transparent; the console shows map data there. Source: `GbaPpu.Render.cs`.
 
 Not emulated:
@@ -373,6 +378,8 @@ Not emulated:
 
 ## Improvements on the original hardware
 
+- **Cheat codes** ([Cheat codes](../tools/cheat-codes.md#game-boy-advance)): CodeBreaker, GameShark and Action Replay RAM codes
+  are written before each frame; ROM patches replace the game pak halfwords the bus reads (`Gba.Cheats.cs`, `Gba.Bus.cs`).
 - **Optional enhancements** ([manual](../manual/enhancements.md)), off by default: "Remove sprite limit" ignores the line's
   sprite cycle budget (`GbaPpu.Render.cs`); "Overclock CPU" gives the ARM7 extra time after the last visible line
   (`Gba.Enhance.cs`); "Colour correction" (`LcdColours.Gba`, BeamRacer's own model, unverified against measurements).

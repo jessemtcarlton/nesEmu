@@ -7,8 +7,8 @@ namespace GbaCore;
 /// Effects"): each enabled background into its own line buffer (text, rotation/scaling or bitmap by the mode), the sprites into
 /// a colour / priority / semi-transparent / window buffer within the per-line OBJ cycle budget, then per pixel the window's
 /// layer and effect enables, the top two opaque layers by priority, and alpha blending or brightness.
-/// Approximations: vertical mosaic is applied to text backgrounds and sprites, not to rotation/scaling backgrounds; tiles past
-/// the end of BG VRAM are transparent (the GBA shows the map data there); the green swap bit is ignored.
+/// Approximations: vertical mosaic on rotation/scaling and bitmap backgrounds steps the reference point back to the block's
+/// first line, so a reference point rewritten inside a block is not undone; tiles past the end of BG VRAM are transparent.
 /// </summary>
 public sealed partial class GbaPpu
 {
@@ -20,6 +20,7 @@ public sealed partial class GbaPpu
     [NonState] readonly bool[] _objWin = new bool[240];
     [NonState] readonly byte[] _winMask = new byte[240];
     [NonState] readonly int[] _order = new int[4];
+    [NonState] readonly ushort[] _mixed = new ushort[240];
 
     /// <summary>15-bit BGR to 0xAARRGGBB: the plain widening, or the LCD's colours with <see cref="ColourCorrection"/>.</summary>
     [NonState] uint[] _rgb = NesCore.Display.LcdColours.Widened;
@@ -51,8 +52,8 @@ public sealed partial class GbaPpu
             if ((bgEnable & (1 << bg)) == 0) continue;
             var buf = _bgLine[bg];
             if (mode == 0 || (mode == 1 && bg < 2)) RenderText(bg, line, buf);
-            else if (mode is 1 or 2) RenderAffine(bg, buf);
-            else RenderBitmap(mode, buf);
+            else if (mode is 1 or 2) RenderAffine(bg, line, buf);
+            else RenderBitmap(mode, line, buf);
         }
         bool objOn = (_dispcnt & 0x1000) != 0;
         Array.Fill(_objColor, Clear);
@@ -107,7 +108,17 @@ public sealed partial class GbaPpu
         }
     }
 
-    void RenderAffine(int bg, ushort[] buf)
+    /// <summary>The reference point of a rotation/scaling or bitmap line. With mosaic on, a line shows the colours of the first
+    /// line of its mosaic block (GBATEK "Mosaic Function": a mosaic pixel takes the colour of the upper-left pixel it covers):
+    /// the reference point moved back by PB / PD for each line since then (a reference point rewritten inside the block is not
+    /// undone).</summary>
+    (int X, int Y) AffineRef(int i, int line, bool mosaic)
+    {
+        int back = mosaic ? line % ((_mosaic >> 4 & 0xF) + 1) : 0;
+        return (_curX[i] - _pb[i] * back, _curY[i] - _pd[i] * back);
+    }
+
+    void RenderAffine(int bg, int line, ushort[] buf)
     {
         int i = bg - 2;
         ushort cnt = _bgcnt[bg];
@@ -118,7 +129,7 @@ public sealed partial class GbaPpu
         bool mosaic = (cnt & 0x40) != 0;
         int mh = (_mosaic & 0xF) + 1;
         int pa = _pa[i], pc = _pc[i];
-        int rx = _curX[i], ry = _curY[i];
+        var (rx, ry) = AffineRef(i, line, mosaic);
         for (int x = 0; x < 240; x++)
         {
             int sx = mosaic ? x - x % mh : x;
@@ -132,12 +143,12 @@ public sealed partial class GbaPpu
         }
     }
 
-    void RenderBitmap(int mode, ushort[] buf)
+    void RenderBitmap(int mode, int line, ushort[] buf)
     {
         bool mosaic = (_bgcnt[2] & 0x40) != 0;
         int mh = (_mosaic & 0xF) + 1;
         int pa = _pa[0], pc = _pc[0];
-        int rx = _curX[0], ry = _curY[0];
+        var (rx, ry) = AffineRef(0, line, mosaic);
         int frame = (_dispcnt & 0x10) != 0 ? 0xA000 : 0;
         int w = mode == 5 ? 160 : 240, h = mode == 5 ? 128 : 160;
         for (int x = 0; x < 240; x++)
@@ -345,8 +356,18 @@ public sealed partial class GbaPpu
                 }
             }
             if (track) { _gWin1[x] = (byte)l1; _gWin2[x] = (byte)(used2 ? l2 : 5); }
-            dst[x] = rgb[outc];
+            _mixed[x] = outc;
         }
+        // green swap (4000002h bit 0, GBATEK "Undocumented - Green Swap"): the mixed picture goes out with the green of each
+        // pair of pixels exchanged
+        if (_greenSwap != 0)
+            for (int x = 0; x < 240; x += 2)
+            {
+                int a = _mixed[x], b = _mixed[x + 1];
+                _mixed[x] = (ushort)(a & ~0x3E0 | b & 0x3E0);
+                _mixed[x + 1] = (ushort)(b & ~0x3E0 | a & 0x3E0);
+            }
+        for (int x = 0; x < 240; x++) dst[x] = rgb[_mixed[x]];
         if (track) LayerLine(bgEnable, objOn);
     }
 

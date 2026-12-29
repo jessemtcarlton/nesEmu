@@ -99,8 +99,8 @@ The items depend on whether a game is running:
 | Stop | | stop recording or playback |
 | Read-only | Ctrl+Shift+R | playback stays read-only; off = loading a state during playback continues recording (rerecording) |
 | Export last movie as FCEUX .fm2… | | |
-| Export last movie as BizHawk .bk2… | | |
-| TAS Editor… | Ctrl+Shift+T | NES only |
+| Export last movie as BizHawk .bk2… | | the NES and the systems in the [.bk2 table](../tools/tas-editor.md#bizhawk-bk2-per-system); other systems say why not |
+| TAS Editor… | Ctrl+Shift+T | every system with a game (not the music player); [TAS editor](../tools/tas-editor.md) |
 
 Movies, recording and playback are not available during netplay ("Not available during netplay").
 
@@ -437,9 +437,10 @@ status line ("No HD pack active" or "Active: <name> (<n>x, last frame <ms> ms)")
 |---|---|
 | Controllers, buttons & hotkeys… | the Controllers dialog ([Controls](controls.md)) |
 | Port 1, Port 2 | NES only: Controller, Zapper (mouse: left = shoot, right = shoot off-screen), Arkanoid paddle (mouse X, left click = button), Power Pad side A (keys 1-4 / Q-R / A-F), Power Pad side B (keys 1-4 / Q-R / A-F) |
-| Expansion port (Famicom) | NES only: None, Famicom 4-player adapter (players 3/4), Arkanoid paddle (Famicom), Family BASIC keyboard and Data Recorder, Bandai Hyper Shot (with the Zapper in port 2) |
+| Expansion port (Famicom) | NES only: None, Famicom 4-player adapter (players 3/4), Arkanoid paddle (Famicom), Family BASIC keyboard and Data Recorder, Bandai Hyper Shot (with the Zapper in port 2), Jissen Mahjong controller |
 | Four Score (4 players, NES) | NES only |
 | Choose devices by the game | NES only; on by default |
+| Datach barcode… | NES only; greyed out unless a Datach game runs: the barcode window (number, Swipe, Made-up number, Close; the cross-platform app lists the numbers swiped before under the box, the Windows app in its drop-down) ([Datach barcodes](controls.md#datach-barcodes)) |
 | Turbo rate (player 1: turbo A = S; turbo B = A) | 30, 20, 15, 10 presses / second (default 15). The caption names player 1's turbo bindings |
 | Autofire / autohold (TAS) | Autohold (held every frame) and Autofire (pressed every other frame), each with Player 1 ... (A, B, Select, Start, Up, Down, Left, Right); Autofire on odd frames (instead of even); Clear all |
 | Microphone: hold M (Famicom player 2 mic) | NES only: label naming the microphone key |
@@ -453,10 +454,10 @@ status line ("No HD pack active" or "Active: <name> (<n>x, last frame <ms> ms)")
 | Item | Shortcut | Notes |
 |---|---|---|
 | RetroAchievements | | submenu, below. Reads "RetroAchievements: <user>" when logged in |
-| Cheats… | | NES only; blocked in hardcore |
+| Cheats… | | all systems (the running system's codes, [Cheat codes](../tools/cheat-codes.md#which-systems)); blocked in hardcore |
 | RAM Search… | Ctrl+F | all systems; blocked in hardcore |
-| Lua Script Window… | Ctrl+L | all systems (the NES-only functions raise an error elsewhere); blocked in hardcore |
-| TAS Editor… | Ctrl+Shift+T | NES only; blocked in hardcore |
+| Lua Script Window… | Ctrl+L | all systems (hooks, registers and the Mesen API on every system; the few NES-only functions raise an error elsewhere); blocked in hardcore |
+| TAS Editor… | Ctrl+Shift+T | every system with a game (not the music player); blocked in hardcore and netplay |
 | Chip Studio… | | all systems, with or without a game: a tracker for any emulated sound chip ([Chip studio](../tools/chip-studio.md)) |
 
 See the [tool tutorials](../tools/index.md) and the [Lua manual](../lua/index.md).
@@ -588,10 +589,8 @@ NES only:
 - Emulation > Speed > **Reduce slowdown**
 - Emulation > **Console revision**
 - View > **Palette**, **Emulate OAM corruption (hardware-accurate sprite glitches)**, **HD pack** (View > **Layers** is for every system with layer switches)
-- Tools > **Cheats…**, **Lua Script Window…**, **TAS Editor…**
-- File > Movie > **TAS Editor…**
 - Input > **Port 1**, **Port 2**, **Expansion port (Famicom)**, **Four Score (4 players, NES)**, **Choose devices by the game**,
-  **Microphone**, the Family BASIC keyboard mode and **Tape**
+  **Microphone**, the Family BASIC keyboard mode, **Tape** and **Datach barcode…**
 - Emulation > **Vs. System DIP switches…** (greyed out unless a Vs. System game runs)
 
 ![The main window while a Mega Drive game runs: the menu bar has File, Emulation, View, Input, Tools, Netplay and Help](../img/manual/main-window-mega-drive.png)
@@ -599,8 +598,8 @@ NES only:
 ## Other windows' menus
 
 - **TAS editor**: File (New project (from power on), New project from the current state, New project from the last movie
-  (Movie menu), Open movie (.nesmov / .fm2 / .bk2)… Ctrl+O, Save Ctrl+S, Save as…, Export FCEUX .fm2…, Export BizHawk
-  .bk2…, Close), Edit, Markers, Branches, Options (Pause at the end of the input log, Re-sync the emulation after editing
+  (Movie menu), Open movie (.nesmov / .fm2 / .bk2)… Ctrl+O, Save Ctrl+S, Save as…, Export FCEUX .fm2… (NES; "- NES games only"
+  elsewhere), Export BizHawk .bk2…, Close), Edit, Markers, Branches, Options (Pause at the end of the input log, Re-sync the emulation after editing
   the past (auto-restore), Greenzone memory 128 MB ... 2048 MB, Autosave Off / Every 1, 2, 5, 10 min). Keys in
   [Hotkeys](hotkeys.md#tas-editor).
 - **Library**: see [The library](library.md).

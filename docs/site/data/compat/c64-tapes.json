@@ -1,842 +1,3095 @@
 {
   "set": "c64-tapes",
   "name": "Commodore 64 (Tapes)",
-  "date": "2026-12-27",
+  "date": "2026-12-28",
   "tool": "NesTest compat, 60 s per game, scripted input",
   "source": "NesTest compat with Commodore's original KERNAL (NES_CBM_ROMS), so turbo loaders run on the datasette signal; 60 s is shorter than most tapes take to load",
   "games": [
     {
       "title": "007 - A View to a Kill (Europe)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "LOADING"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 4,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14399,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 4
+      }
     },
     {
       "title": "1943 - One Year After (Europe)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 1786 after RUN"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 4,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14113,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 4
+      }
     },
     {
       "title": "ACE 2088 (Europe)",
       "status": "ok",
       "check": "ok",
-      "reason": "after RUN"
+      "layers": {
+        "sampled": 491,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2180305,
+            "big": 490,
+            "hidden": 0
+          }
+        },
+        "pictured": 490,
+        "bare": 491,
+        "modes": [
+          "multicolour bitmap"
+        ]
+      }
     },
     {
       "title": "Addams Family, The (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 398,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 9704530,
+            "big": 397,
+            "hidden": 0
+          }
+        },
+        "pictured": 397,
+        "bare": 398
+      }
     },
     {
       "title": "Airwolf 64 (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 471,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 5332135,
+            "big": 371,
+            "hidden": 0
+          }
+        },
+        "pictured": 371,
+        "bare": 471
+      }
     },
     {
       "title": "Alleykat (Europe)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "LOADING"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 501,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 4372491,
+            "big": 500,
+            "hidden": 0
+          }
+        },
+        "pictured": 500,
+        "bare": 501,
+        "modes": [
+          "multicolour text"
+        ]
+      }
     },
     {
       "title": "Angleball (Europe) (Budget)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 399,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2682327,
+            "big": 398,
+            "hidden": 0
+          }
+        },
+        "pictured": 398,
+        "bare": 399
+      }
     },
     {
       "title": "Archon 2 - Adept (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 471,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 4168842,
+            "big": 371,
+            "hidden": 0
+          }
+        },
+        "pictured": 371,
+        "bare": 471
+      }
     },
     {
       "title": "Arnie (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 44,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14113,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 44
+      }
     },
     {
       "title": "Atomic Robo-Kid (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 250,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 1608294,
+            "big": 249,
+            "hidden": 0
+          }
+        },
+        "pictured": 249,
+        "bare": 250
+      }
     },
     {
       "title": "Back to Reality (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 444,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14393,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 444
+      }
     },
     {
       "title": "Bandana City (Europe)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "RUN"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 490,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 1582074,
+            "big": 187,
+            "hidden": 0
+          }
+        },
+        "pictured": 187,
+        "bare": 490,
+        "modes": [
+          "bitmap",
+          "multicolour bitmap"
+        ]
+      }
     },
     {
       "title": "Batman - The Caped Crusader (Europe) (Bleepload)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 150,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 96538,
+            "big": 5,
+            "hidden": 0
+          }
+        },
+        "pictured": 5,
+        "bare": 150
+      }
     },
     {
       "title": "BC Bill (Europe)",
       "status": "fails",
       "check": "blank",
-      "reason": "never more than one colour"
+      "reason": "never more than one colour; the tape still playing at the end",
+      "layers": {
+        "sampled": 3,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 11747,
+            "big": 2,
+            "hidden": 0
+          }
+        },
+        "pictured": 2,
+        "bare": 3
+      }
     },
     {
       "title": "Beach Volleyball (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 500,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 940231,
+            "big": 404,
+            "hidden": 0
+          }
+        },
+        "pictured": 404,
+        "bare": 500
+      }
     },
     {
       "title": "Big Mac - The Mad Maintenance Man (Europe)",
-      "status": "fails",
-      "check": "jam",
-      "reason": "CPU jammed at frame 2586 PC=$E3CA"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 444,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14165,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 444
+      }
     },
     {
       "title": "Black Magic (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 3,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 11864,
+            "big": 2,
+            "hidden": 0
+          }
+        },
+        "pictured": 2,
+        "bare": 3
+      }
     },
     {
       "title": "Blue Max 2001 (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 471,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 11956146,
+            "big": 470,
+            "hidden": 0
+          }
+        },
+        "pictured": 470,
+        "bare": 471
+      }
     },
     {
       "title": "Bonka (Europe)",
       "status": "fails",
       "check": "blank",
-      "reason": "never more than one colour"
+      "reason": "never more than one colour; the tape still playing at the end",
+      "layers": {
+        "sampled": 3,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 11757,
+            "big": 2,
+            "hidden": 0
+          }
+        },
+        "pictured": 2,
+        "bare": 3
+      }
     },
     {
       "title": "BraveStarr (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 4,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14383,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 4
+      }
     },
     {
       "title": "Buck Rogers - Planet of Zoom (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 471,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 13793556,
+            "big": 470,
+            "hidden": 0
+          }
+        },
+        "pictured": 470,
+        "bare": 471
+      }
     },
     {
       "title": "Burger Chase (Europe)",
       "status": "fails",
       "check": "blank",
-      "reason": "never more than one colour"
+      "reason": "never more than one colour; the tape still playing at the end",
+      "layers": {
+        "sampled": 3,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 12027,
+            "big": 2,
+            "hidden": 0
+          }
+        },
+        "pictured": 2,
+        "bare": 3
+      }
     },
     {
       "title": "Captain America and the Doom Tube (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 3,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 11867,
+            "big": 2,
+            "hidden": 0
+          }
+        },
+        "pictured": 2,
+        "bare": 3
+      }
     },
     {
       "title": "Cave Fighter (Europe)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "LOADING"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 4,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14485,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 4
+      }
     },
     {
       "title": "Championship Golf (Europe)",
       "status": "fails",
       "check": "blank",
-      "reason": "never more than one colour"
+      "reason": "never more than one colour; the tape still playing at the end",
+      "layers": {
+        "sampled": 3,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 11838,
+            "big": 2,
+            "hidden": 0
+          }
+        },
+        "pictured": 2,
+        "bare": 3
+      }
     },
     {
       "title": "Circus (Europe)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 2302"
+      "reason": "one colour since frame 2302; the tape still playing at the end",
+      "layers": {
+        "sampled": 7,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14553,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 7
+      }
     },
     {
       "title": "Code Hunter (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 150,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 54775,
+            "big": 5,
+            "hidden": 0
+          }
+        },
+        "pictured": 5,
+        "bare": 150
+      }
     },
     {
       "title": "Comet Game (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 444,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 134991,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 444
+      }
     },
     {
       "title": "Cops 'n Robbers (Europe)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 1920"
+      "reason": "one colour since frame 1920; the tape still playing at the end",
+      "layers": {
+        "sampled": 4,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 12116,
+            "big": 2,
+            "hidden": 0
+          }
+        },
+        "pictured": 2,
+        "bare": 4
+      }
     },
     {
       "title": "Cowboy Kidz (Europe)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "LOADING"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 4,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14501,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 4
+      }
     },
     {
       "title": "Creations (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 121,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14297,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 121
+      }
     },
     {
       "title": "Cyberball - Football in the 21st Century (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 12,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 268323,
+            "big": 11,
+            "hidden": 0
+          }
+        },
+        "pictured": 11,
+        "bare": 12,
+        "modes": [
+          "bitmap"
+        ]
+      }
     },
     {
       "title": "Daley Thompson's Decathlon (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 473,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 3189845,
+            "big": 257,
+            "hidden": 0
+          }
+        },
+        "pictured": 257,
+        "bare": 473,
+        "modes": [
+          "multicolour bitmap"
+        ]
+      }
     },
     {
       "title": "Darkman (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 398,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 10068866,
+            "big": 397,
+            "hidden": 0
+          }
+        },
+        "pictured": 397,
+        "bare": 398
+      }
     },
     {
       "title": "Deceptor (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 180,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 723347,
+            "big": 179,
+            "hidden": 0
+          }
+        },
+        "pictured": 179,
+        "bare": 180
+      }
     },
     {
       "title": "Denis through the Drinking Glass (Europe)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "LOADING"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 4,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14237,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 4
+      }
     },
     {
       "title": "Die Hard II - Die Harder (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 86,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2619769,
+            "big": 85,
+            "hidden": 0
+          }
+        },
+        "pictured": 85,
+        "bare": 86,
+        "modes": [
+          "multicolour text"
+        ]
+      }
     },
     {
       "title": "Dogfight 2187 (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 207,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 185431,
+            "big": 206,
+            "hidden": 0
+          }
+        },
+        "pictured": 206,
+        "bare": 207
+      }
     },
     {
       "title": "Double, The (Europe)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 203 after RUN"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 4,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14439,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 4
+      }
     },
     {
       "title": "Dropzone (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 471,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 7580382,
+            "big": 360,
+            "hidden": 0
+          }
+        },
+        "pictured": 360,
+        "bare": 471
+      }
     },
     {
       "title": "Edd the Duck! (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 49,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14332,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 49
+      }
     },
     {
       "title": "Emlyn Hughes International Soccer (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 486,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 1526381,
+            "big": 42,
+            "hidden": 0
+          }
+        },
+        "pictured": 42,
+        "bare": 486,
+        "modes": [
+          "multicolour bitmap"
+        ]
+      }
     },
     {
       "title": "Escape MCP (Europe)",
       "status": "fails",
       "check": "blank",
-      "reason": "never more than one colour"
+      "reason": "never more than one colour; the tape still playing at the end",
+      "layers": {
+        "sampled": 3,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 11609,
+            "big": 2,
+            "hidden": 0
+          }
+        },
+        "pictured": 2,
+        "bare": 3
+      }
     },
     {
       "title": "Excaliba (Europe)",
-      "status": "fails",
-      "check": "jam",
-      "reason": "CPU jammed at frame 1675 PC=$00C3"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 444,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 91049,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 444
+      }
     },
     {
       "title": "Eye (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 403,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 41635,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 403
+      }
     },
     {
       "title": "Fantasy World Dizzy (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 444,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14043,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 444
+      }
     },
     {
       "title": "Final Blow (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 301,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 647318,
+            "big": 300,
+            "hidden": 0
+          }
+        },
+        "pictured": 300,
+        "bare": 301
+      }
     },
     {
       "title": "Fist II (Europe)",
       "status": "fails",
       "check": "jam",
-      "reason": "CPU jammed at frame 1992 PC=$89D4"
+      "reason": "CPU jammed at frame 1992 PC=$89D4",
+      "layers": {
+        "sampled": 3,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 11731,
+            "big": 2,
+            "hidden": 0
+          }
+        },
+        "pictured": 2,
+        "bare": 3
+      }
     },
     {
       "title": "Football Manager World Cup Edition (Europe)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "RUN"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 491,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14201,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 491
+      }
     },
     {
       "title": "Frankie Goes to Hollywood (Europe)",
       "status": "fails",
       "check": "blank",
-      "reason": "never more than one colour"
+      "reason": "never more than one colour; the tape still playing at the end",
+      "layers": {
+        "sampled": 273,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 32441,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 273
+      }
     },
     {
       "title": "Fun School 3 for the Under 5s (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 491,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 98.8,
+            "drawn": 4661715,
+            "big": 153,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 25.5,
+            "shown": 100,
+            "drawn": 162876,
+            "big": 125,
+            "hidden": 0
+          },
+          "sprites (behind graphics)": {
+            "on": 25.5,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 153,
+        "bare": 491,
+        "frontFrames": 125,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "expanded sprites",
+          "multicolour sprites",
+          "multicolour text"
+        ]
+      }
     },
     {
       "title": "Game Over (Europe) (Ocean)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 471 frames (a fade)"
+      "reason": "one colour for the last 471 frames (a fade)",
+      "layers": {
+        "sampled": 4,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 25169,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 4
+      }
     },
     {
       "title": "Gauntlet (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 4,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 35977,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 4
+      }
     },
     {
       "title": "Ghostbusters 2 (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 338,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 13096297,
+            "big": 337,
+            "hidden": 0
+          }
+        },
+        "pictured": 337,
+        "bare": 338
+      }
     },
     {
       "title": "Gogo the Ghost (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 444,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 13845,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 444
+      }
     },
     {
       "title": "Grand Prix 500cc (Europe)",
       "status": "fails",
       "check": "blank",
-      "reason": "never more than one colour"
+      "reason": "never more than one colour; the tape still playing at the end",
+      "layers": {
+        "sampled": 4,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 15027,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 4
+      }
     },
     {
       "title": "Green Beret (Europe)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 277 frames (a fade)"
+      "reason": "one colour for the last 277 frames (a fade)",
+      "layers": {
+        "sampled": 4,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 35777,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 4
+      }
     },
     {
       "title": "Gunstar (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 150,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 53273,
+            "big": 5,
+            "hidden": 0
+          }
+        },
+        "pictured": 5,
+        "bare": 150
+      }
     },
     {
       "title": "Happiest Days of Your Life, The (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 113,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 42530,
+            "big": 4,
+            "hidden": 0
+          }
+        },
+        "pictured": 4,
+        "bare": 113
+      }
     },
     {
       "title": "Headache (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 444,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 13845,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 444
+      }
     },
     {
       "title": "Hideous! (Europe)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "LOADING"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 4,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14315,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 4
+      }
     },
     {
       "title": "Hoodoo Voodoo (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 491,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2749018,
+            "big": 399,
+            "hidden": 0
+          }
+        },
+        "pictured": 399,
+        "bare": 491
+      }
     },
     {
       "title": "Human Killing Machine (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 4,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14027,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 4
+      }
     },
     {
       "title": "Hustler (Europe)",
       "status": "fails",
       "check": "blank",
-      "reason": "never more than one colour"
+      "reason": "never more than one colour; the tape still playing at the end",
+      "layers": {
+        "sampled": 3,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 11805,
+            "big": 2,
+            "hidden": 0
+          }
+        },
+        "pictured": 2,
+        "bare": 3
+      }
     },
     {
       "title": "IK+ (Europe) (Activision)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 404,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 110278,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 404
+      }
     },
     {
       "title": "Indiana Jones and the Temple of Doom (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 319,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 1311123,
+            "big": 318,
+            "hidden": 0
+          }
+        },
+        "pictured": 318,
+        "bare": 319
+      }
     },
     {
       "title": "International 5 A-Side (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 40,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14265,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 40
+      }
     },
     {
       "title": "International Tennis (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 71,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14289,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 71
+      }
     },
     {
       "title": "Jail Break (Europe) (CHR)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "LOADING"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 4,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14401,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 4
+      }
     },
     {
       "title": "Joe Blade (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 403,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 93045,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 403
+      }
     },
     {
       "title": "Kaktus (Europe)",
       "status": "fails",
       "check": "blank",
-      "reason": "never more than one colour"
+      "reason": "never more than one colour; the tape still playing at the end",
+      "layers": {
+        "sampled": 3,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 12097,
+            "big": 2,
+            "hidden": 0
+          }
+        },
+        "pictured": 2,
+        "bare": 3
+      }
     },
     {
       "title": "Kentilla (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 444,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 91608,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 444
+      }
     },
     {
       "title": "Knight Games (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 3,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 11876,
+            "big": 2,
+            "hidden": 0
+          }
+        },
+        "pictured": 2,
+        "bare": 3
+      }
     },
     {
       "title": "Kong Strikes Back (Europe)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 1579"
+      "reason": "one colour since frame 1579; the tape still playing at the end",
+      "layers": {
+        "sampled": 471,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 8773267,
+            "big": 361,
+            "hidden": 0
+          }
+        },
+        "pictured": 361,
+        "bare": 471,
+        "modes": [
+          "bitmap"
+        ]
+      }
     },
     {
       "title": "Labyrinth (Europe)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 66 frames (a fade)"
+      "reason": "one colour for the last 66 frames (a fade)",
+      "layers": {
+        "sampled": 4,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 13782,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 4
+      }
     },
     {
       "title": "Last Ninja Remix (Europe)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "RUN"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 475,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 1464585,
+            "big": 474,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 66.7,
+            "shown": 100,
+            "drawn": 102708,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind graphics)": {
+            "on": 66.7,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 474,
+        "bare": 475,
+        "frontFrames": 317,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Legend of the Amazon Women, The (Europe)",
       "status": "ok",
       "check": "ok",
-      "reason": "after RUN"
+      "layers": {
+        "sampled": 455,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2304853,
+            "big": 454,
+            "hidden": 0
+          }
+        },
+        "pictured": 454,
+        "bare": 455,
+        "modes": [
+          "multicolour text"
+        ]
+      }
     },
     {
       "title": "Loco (Europe)",
       "status": "fails",
       "check": "blank",
-      "reason": "never more than one colour"
+      "reason": "never more than one colour; the tape still playing at the end",
+      "layers": {
+        "sampled": 3,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 11820,
+            "big": 2,
+            "hidden": 0
+          }
+        },
+        "pictured": 2,
+        "bare": 3
+      }
     },
     {
       "title": "Magic Rufus (Europe)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "LOADING"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 4,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14495,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 4
+      }
     },
     {
       "title": "Master Chess (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 444,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14409,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 444
+      }
     },
     {
       "title": "Mean Streak (Europe)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "RUN"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 474,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2665956,
+            "big": 473,
+            "hidden": 0
+          }
+        },
+        "pictured": 473,
+        "bare": 474
+      }
     },
     {
       "title": "Metro Blitz (Europe)",
       "status": "fails",
       "check": "blank",
-      "reason": "never more than one colour"
+      "reason": "never more than one colour; the tape still playing at the end",
+      "layers": {
+        "sampled": 3,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 11609,
+            "big": 2,
+            "hidden": 0
+          }
+        },
+        "pictured": 2,
+        "bare": 3
+      }
     },
     {
       "title": "Microprose Soccer (Europe) (Rasterload)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 385,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 99.8,
+            "drawn": 9453514,
+            "big": 384,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 99,
+            "shown": 100,
+            "drawn": 39667,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind graphics)": {
+            "on": 99,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 384,
+        "bare": 385,
+        "frontFrames": 381,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Mission Elevator (Europe)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "LOADING"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 490,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 3233506,
+            "big": 180,
+            "hidden": 0
+          }
+        },
+        "pictured": 180,
+        "bare": 490,
+        "modes": [
+          "bitmap"
+        ]
+      }
     },
     {
       "title": "Moontorc (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 138,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 1266741,
+            "big": 118,
+            "hidden": 0
+          }
+        },
+        "pictured": 118,
+        "bare": 138,
+        "modes": [
+          "multicolour bitmap"
+        ]
+      }
     },
     {
       "title": "Mr. Angry (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 63,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14255,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 63
+      }
     },
     {
       "title": "Mystery of the Nile, The (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 149,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 50680,
+            "big": 4,
+            "hidden": 0
+          }
+        },
+        "pictured": 4,
+        "bare": 149
+      }
     },
     {
       "title": "Neutral Zone (Europe)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "RUN"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 455,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2253679,
+            "big": 453,
+            "hidden": 0
+          }
+        },
+        "pictured": 453,
+        "bare": 455
+      }
     },
     {
       "title": "Ninja Scooter Simulator (Europe)",
-      "status": "ok",
-      "check": "ok",
-      "reason": "after RUN"
+      "status": "fails",
+      "check": "jam",
+      "reason": "CPU jammed at frame 2448 PC=$01F1",
+      "layers": {
+        "sampled": 335,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 1354312,
+            "big": 334,
+            "hidden": 0
+          }
+        },
+        "pictured": 334,
+        "bare": 335
+      }
     },
     {
       "title": "Odysseus - Trojan Warrior (Europe)",
       "status": "ok",
       "check": "ok",
-      "reason": "after RUN"
+      "layers": {
+        "sampled": 474,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 1873717,
+            "big": 473,
+            "hidden": 0
+          }
+        },
+        "pictured": 473,
+        "bare": 474
+      }
     },
     {
       "title": "One Man and His Droid (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 444,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 249629,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 444
+      }
     },
     {
       "title": "Orion (Europe)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "LOADING"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 500,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14986097,
+            "big": 243,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 48.2,
+            "shown": 100,
+            "drawn": 3200,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind graphics)": {
+            "on": 48.2,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 243,
+        "bare": 259,
+        "frontFrames": 26,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "multicolour text"
+        ]
+      }
     },
     {
       "title": "Paddington and the Disappearing Ink (Europe)",
       "status": "fails",
       "check": "blank",
-      "reason": "never more than one colour"
+      "reason": "never more than one colour; the tape still playing at the end",
+      "layers": {
+        "sampled": 3,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 11741,
+            "big": 2,
+            "hidden": 0
+          }
+        },
+        "pictured": 2,
+        "bare": 3
+      }
     },
     {
       "title": "Para Assault Course (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 40,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14395,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 40
+      }
     },
     {
       "title": "Percy the Potty Pigeon (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 3,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 11848,
+            "big": 2,
+            "hidden": 0
+          }
+        },
+        "pictured": 2,
+        "bare": 3
+      }
     },
     {
       "title": "Pitfall II - Lost Caverns (Europe) (Budget)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 281,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 708665,
+            "big": 127,
+            "hidden": 0
+          }
+        },
+        "pictured": 127,
+        "bare": 281,
+        "modes": [
+          "multicolour bitmap"
+        ]
+      }
     },
     {
       "title": "Popeye 3 - Wrestle Crazy (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 54,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 183919,
+            "big": 53,
+            "hidden": 0
+          }
+        },
+        "pictured": 53,
+        "bare": 54,
+        "modes": [
+          "multicolour bitmap"
+        ]
+      }
     },
     {
       "title": "Powerboat Simulator (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 67,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14142,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 67
+      }
     },
     {
       "title": "Pro Tennis Simulator (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 64,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14133,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 64
+      }
     },
     {
       "title": "Protium (Europe)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "LOADING"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 4,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14315,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 4
+      }
     },
     {
       "title": "Punchy (Europe)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 69 frames (a fade)"
+      "reason": "one colour for the last 69 frames (a fade)",
+      "layers": {
+        "sampled": 4,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14165,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 4
+      }
     },
     {
       "title": "R.B.I. Baseball 2 (Europe)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "RUN"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 455,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 1680708,
+            "big": 260,
+            "hidden": 0
+          }
+        },
+        "pictured": 260,
+        "bare": 455
+      }
     },
     {
       "title": "Rambo (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 23,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 36071,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 23
+      }
     },
     {
       "title": "Raster Runner (Europe) (Budget)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "LOADING"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 22,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 63303,
+            "big": 21,
+            "hidden": 0
+          }
+        },
+        "pictured": 21,
+        "bare": 22
+      }
     },
     {
       "title": "Red Heat (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 500,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 932527,
+            "big": 417,
+            "hidden": 0
+          }
+        },
+        "pictured": 417,
+        "bare": 500
+      }
     },
     {
       "title": "Return of the Mutant Camels (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 444,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 146488,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 444
+      }
     },
     {
       "title": "River Raid (Europe)",
       "status": "fails",
       "check": "blank",
-      "reason": "never more than one colour"
+      "reason": "never more than one colour; the tape still playing at the end",
+      "layers": {
+        "sampled": 3,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 11841,
+            "big": 2,
+            "hidden": 0
+          }
+        },
+        "pictured": 2,
+        "bare": 3
+      }
     },
     {
       "title": "Robozone (Europe)",
       "status": "fails",
       "check": "jam",
-      "reason": "CPU jammed at frame 1722 PC=$F346"
+      "reason": "CPU jammed at frame 2146 PC=$D024",
+      "layers": {
+        "sampled": 260,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 850882,
+            "big": 259,
+            "hidden": 0
+          }
+        },
+        "pictured": 259,
+        "bare": 260
+      }
     },
     {
       "title": "Rollercoaster Rumbler (Europe)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "RUN"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 455,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 338203,
+            "big": 454,
+            "hidden": 0
+          }
+        },
+        "pictured": 454,
+        "bare": 455
+      }
     },
     {
       "title": "Running Man, The (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 227,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 7387239,
+            "big": 226,
+            "hidden": 0
+          }
+        },
+        "pictured": 226,
+        "bare": 227,
+        "modes": [
+          "multicolour bitmap",
+          "multicolour text"
+        ]
+      }
     },
     {
       "title": "Sailing (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 407,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2294323,
+            "big": 405,
+            "hidden": 0
+          }
+        },
+        "pictured": 405,
+        "bare": 407
+      }
     },
     {
       "title": "Scarabaeus (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 471,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 4261869,
+            "big": 469,
+            "hidden": 0
+          }
+        },
+        "pictured": 469,
+        "bare": 471
+      }
     },
     {
       "title": "Scumball (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 399,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2684093,
+            "big": 398,
+            "hidden": 0
+          }
+        },
+        "pictured": 398,
+        "bare": 399
+      }
     },
     {
       "title": "Shadow Warriors (Europe)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 90 after RUN"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 4,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 16269,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 4
+      }
     },
     {
       "title": "Shirley Muldowney's Top Fuel Challenge (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 4,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14389,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 4
+      }
     },
     {
       "title": "Silent Service (Europe)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "RUN"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 455,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 542394,
+            "big": 453,
+            "hidden": 0
+          }
+        },
+        "pictured": 453,
+        "bare": 455
+      }
     },
     {
       "title": "Skramble (Europe) (Anirog)",
       "status": "fails",
       "check": "blank",
-      "reason": "never more than one colour"
+      "reason": "never more than one colour; the tape still playing at the end",
+      "layers": {
+        "sampled": 4,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 12204,
+            "big": 2,
+            "hidden": 0
+          }
+        },
+        "pictured": 2,
+        "bare": 4
+      }
     },
     {
       "title": "Slimey's Mine (Europe)",
-      "status": "ok",
-      "check": "ok",
-      "reason": "after RUN"
+      "status": "fails",
+      "check": "jam",
+      "reason": "CPU jammed at frame 2348 PC=$0009",
+      "layers": {
+        "sampled": 311,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 1342128,
+            "big": 310,
+            "hidden": 0
+          }
+        },
+        "pictured": 310,
+        "bare": 311
+      }
     },
     {
       "title": "Snow Queen, The (Europe)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "LOADING"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 4,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14491,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 4
+      }
     },
     {
       "title": "Son of Blagger (Europe) (ROM)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 1991"
+      "reason": "one colour since frame 1991; the tape still playing at the end",
+      "layers": {
+        "sampled": 6,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14615,
+            "big": 4,
+            "hidden": 0
+          }
+        },
+        "pictured": 4,
+        "bare": 6
+      }
     },
     {
       "title": "Space Shuttle Simulator (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 306,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2285859,
+            "big": 305,
+            "hidden": 0
+          }
+        },
+        "pictured": 305,
+        "bare": 306
+      }
     },
     {
       "title": "Spider and the Fly (Europe)",
       "status": "fails",
       "check": "blank",
-      "reason": "never more than one colour"
+      "reason": "never more than one colour; the tape still playing at the end",
+      "layers": {
+        "sampled": 4,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14277,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 4
+      }
     },
     {
       "title": "Spooks (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 444,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14155,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 444
+      }
     },
     {
       "title": "Stack Up (Europe)",
-      "status": "fails",
-      "check": "jam",
-      "reason": "CPU jammed at frame 1479 PC=$0335"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 40,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14187,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 40
+      }
     },
     {
       "title": "Starfire (Europe)",
       "status": "fails",
       "check": "blank",
-      "reason": "never more than one colour"
+      "reason": "never more than one colour; the tape still playing at the end",
+      "layers": {
+        "sampled": 4,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14273,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 4
+      }
     },
     {
       "title": "Steg the Slug (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 444,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14031,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 444
+      }
     },
     {
       "title": "Street Sports Basketball (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 4,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14399,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 4
+      }
     },
     {
       "title": "Stuntman Seymour (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 385,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 353321,
+            "big": 329,
+            "hidden": 0
+          }
+        },
+        "pictured": 329,
+        "bare": 385
+      }
     },
     {
       "title": "Summer Games II (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 471,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 6874023,
+            "big": 469,
+            "hidden": 0
+          }
+        },
+        "pictured": 469,
+        "bare": 471
+      }
     },
     {
       "title": "Super League (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 403,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 124556,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 403
+      }
     },
     {
       "title": "Super Snake Simulator (Europe)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "LOADING"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 4,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14511,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 4
+      }
     },
     {
       "title": "Superkid in Space (Europe)",
-      "status": "fails",
-      "check": "basic-error",
-      "reason": "?SYNTAX  ERROR"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 193,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2026057,
+            "big": 173,
+            "hidden": 0
+          }
+        },
+        "pictured": 173,
+        "bare": 193,
+        "modes": [
+          "multicolour bitmap"
+        ]
+      }
     },
     {
       "title": "Swap (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 421,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 99.8,
+            "drawn": 12125380,
+            "big": 420,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 74.8,
+            "shown": 100,
+            "drawn": 33217,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind graphics)": {
+            "on": 74.8,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 420,
+        "bare": 419,
+        "frontFrames": 315,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "multicolour bitmap"
+        ]
+      }
     },
     {
       "title": "Tangent (Europe)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "LOADING"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 4,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14347,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 4
+      }
     },
     {
       "title": "Terra Cognita (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 123,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14409,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 123
+      }
     },
     {
       "title": "Thomas the Tank Engine's Fun with Words (Europe)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "LOADING"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 491,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 1337749,
+            "big": 490,
+            "hidden": 0
+          }
+        },
+        "pictured": 490,
+        "bare": 491
+      }
     },
     {
       "title": "Tiger Road (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 4,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14112,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 4
+      }
     },
     {
       "title": "Toadforce (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 407,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 104245,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 407
+      }
     },
     {
       "title": "Total Eclipse II - The Sphinx Jinx (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 403,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 66249,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 403
+      }
     },
     {
       "title": "Transylvanian Tower (Europe)",
       "status": "fails",
       "check": "blank",
-      "reason": "never more than one colour"
+      "reason": "never more than one colour; the tape still playing at the end",
+      "layers": {
+        "sampled": 3,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 11743,
+            "big": 2,
+            "hidden": 0
+          }
+        },
+        "pictured": 2,
+        "bare": 3
+      }
     },
     {
       "title": "Trooper Truck (Europe)",
       "status": "fails",
       "check": "blank",
-      "reason": "never more than one colour"
+      "reason": "never more than one colour; the tape still playing at the end",
+      "layers": {
+        "sampled": 4,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14638,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 4
+      }
     },
     {
       "title": "Turrican (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 4,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14261,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 4
+      }
     },
     {
       "title": "UN Squadron (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 4,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14423,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 4
+      }
     },
     {
       "title": "Vegas Jackpot (Europe) (Burner)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 264,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 6261441,
+            "big": 262,
+            "hidden": 0
+          }
+        },
+        "pictured": 262,
+        "bare": 264
+      }
     },
     {
       "title": "Viz (Europe)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "RUN"
+      "status": "fails",
+      "check": "jam",
+      "reason": "CPU jammed at frame 2012 PC=$00E2",
+      "layers": {
+        "sampled": 227,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 741331,
+            "big": 109,
+            "hidden": 0
+          }
+        },
+        "pictured": 109,
+        "bare": 227
+      }
     },
     {
       "title": "War in Middle Earth (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 21,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 56699,
+            "big": 20,
+            "hidden": 0
+          }
+        },
+        "pictured": 20,
+        "bare": 21
+      }
     },
     {
       "title": "Wheelin' Wallie (Europe)",
       "status": "fails",
       "check": "blank",
-      "reason": "never more than one colour"
+      "reason": "never more than one colour; the tape still playing at the end",
+      "layers": {
+        "sampled": 5,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 16136,
+            "big": 4,
+            "hidden": 0
+          }
+        },
+        "pictured": 4,
+        "bare": 5
+      }
     },
     {
       "title": "Wing Commander (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 444,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14513,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 444
+      }
     },
     {
       "title": "Wizball (Europe)",
-      "status": "flagged",
-      "check": "basic-ready",
-      "reason": "LOADING"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 500,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 253151,
+            "big": 2,
+            "hidden": 0
+          }
+        },
+        "pictured": 2,
+        "bare": 500
+      }
     },
     {
       "title": "World Games (Europe)",
       "status": "fails",
       "check": "blank",
-      "reason": "never more than one colour"
+      "reason": "never more than one colour; the tape still playing at the end",
+      "layers": {
+        "sampled": 5,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 16455,
+            "big": 4,
+            "hidden": 0
+          }
+        },
+        "pictured": 4,
+        "bare": 5
+      }
     },
     {
       "title": "Xenon (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 468,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2545250,
+            "big": 102,
+            "hidden": 0
+          }
+        },
+        "pictured": 102,
+        "bare": 468,
+        "modes": [
+          "multicolour bitmap"
+        ]
+      }
     },
     {
       "title": "Zig Zag (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 407,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 73845,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 407
+      }
     },
     {
       "title": "Zzz (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 444,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14065,
+            "big": 3,
+            "hidden": 0
+          }
+        },
+        "pictured": 3,
+        "bare": 444
+      }
     }
   ],
   "sample": "153 of the 154 tapes sampled on 2026-12-21 (every 11th, firmware zips left out); Storm Warrior is now named (Budget) in the set of 1654"

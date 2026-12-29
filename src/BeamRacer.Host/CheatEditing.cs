@@ -3,13 +3,53 @@ using NesCore;
 namespace NesEmu;
 
 /// <summary>
-/// Tools > Cheats of both desktop apps without its controls: the edits of the running NES game's cheat list (saved as
-/// &lt;rom&gt;.cht), the import summary, the cheat database's matching and status line, and every text the windows show.
+/// Tools > Cheats of both desktop apps without its controls: the edits of the running game's cheat list on any system (saved as
+/// &lt;rom&gt;.cht and read with the system's codes, <see cref="CheatCodes"/>), the import summary, the cheat database's matching
+/// and status line, and every text the windows show.
 /// </summary>
 public static class CheatEditing
 {
+    /// <summary>The NES code box's hint (<see cref="CodeHintFor"/> for the running system).</summary>
     public const string CodeHint = "SXIOPO / 8123:AD / 0075=09";
+    /// <summary>The NES code box's tip (<see cref="CodeTipFor"/> for the running system).</summary>
     public const string CodeTip = "Game Genie (6 or 8 letters); ROM AAAA:VV or AAAA?CC:VV at $8000-$FFFF; RAM AAAA=VV at $0000-$1FFF or $6000-$7FFF.";
+
+    /// <summary>The system whose codes the window edits: the running game's.</summary>
+    public static NesCore.Systems.ConsoleSystem System(EmulatorHost host)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        lock (host.EmuLock) return host.Nes.Cheats.System;
+    }
+
+    /// <summary>Why the window cannot edit codes now ("Open a game first.", the music player), or null.</summary>
+    public static string? Unavailable(EmulatorHost host)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        if (!host.IsLoaded) return NoGame;
+        return CheatCodes.Supported(System(host)) ? null : NotSupported;
+    }
+
+    /// <summary>The code box's hint for the running system.</summary>
+    public static string CodeHintFor(EmulatorHost host) => CheatCodes.Hint(System(host));
+
+    /// <summary>The code box's tooltip for the running system.</summary>
+    public static string CodeTipFor(EmulatorHost host) => CheatCodes.Tip(System(host));
+
+    /// <summary>The paste box's first line for the running system.</summary>
+    public static string PasteIntroFor(EmulatorHost host)
+    {
+        var sys = System(host);
+        return sys == NesCore.Systems.ConsoleSystem.Nes ? PasteIntro
+            : $"Paste codes: one per line, description before or after ({CheatCodes.Formats(sys)}).";
+    }
+
+    /// <summary>The database credit line, or the reason there is no database for the running system.</summary>
+    public static string DbCreditFor(EmulatorHost host)
+        => CheatDatabase.HasDatabase(System(host)) ? DbCredit : "The cheat database has no " + NesCore.Systems.ConsoleSystems.Name(System(host)) + " games.";
+    /// <summary>Tools > Cheats in both desktop apps.</summary>
+    public const string MenuTip = "Cheat codes for this game: Game Genie, GameShark, Action Replay, RAM codes.";
+    /// <summary>The window's line when the running game takes no codes (the music player).</summary>
+    public const string NotSupported = "Cheat codes are not available for this game.";
     public const string DescriptionHint = "Description (optional)";
     public const string DescriptionTip = "An optional name for the code.";
     public const string AddTip = "Add the code to the list for this game.";
@@ -57,7 +97,7 @@ public static class CheatEditing
     public static bool TryAdd(EmulatorHost host, string code, string description, out string error)
     {
         ArgumentNullException.ThrowIfNull(host);
-        if (!CheatImport.TryParseCode(code ?? "", out var c, out var err)) { error = err ?? "Not a code."; return false; }
+        if (!CheatImport.TryParseCode(System(host), code ?? "", out var c, out var err)) { error = err ?? "Not a code."; return false; }
         error = "";
         c!.Description = (description ?? "").Trim();
         lock (host.EmuLock) host.Nes.Cheats.Items.Add(c);
@@ -96,21 +136,25 @@ public static class CheatEditing
         return $"{source}: {added} cheat(s) imported" + (dup > 0 ? $", {dup} already in the list" : "") + $", {result.Skipped} skipped.";
     }
 
-    /// <summary>Reads a cheat file to import. Null with <paramref name="error"/> when it cannot be read.</summary>
-    public static CheatImportResult? ReadFile(string path, out string error)
+    /// <summary>Reads a cheat file to import, with the NES's codes. Null with <paramref name="error"/> when it cannot be read.</summary>
+    public static CheatImportResult? ReadFile(string path, out string error) => ReadFile(path, NesCore.Systems.ConsoleSystem.Nes, out error);
+
+    /// <summary>Reads a cheat file to import, with <paramref name="system"/>'s codes. Null with <paramref name="error"/> when it
+    /// cannot be read.</summary>
+    public static CheatImportResult? ReadFile(string path, NesCore.Systems.ConsoleSystem system, out string error)
     {
         error = "";
-        try { return CheatImport.Parse(File.ReadAllText(path)); }
+        try { return CheatImport.Parse(File.ReadAllText(path), system); }
         catch (IOException ex) { error = "Cannot read file: " + ex.Message; }
         catch (UnauthorizedAccessException ex) { error = "Cannot read file: " + ex.Message; }
         return null;
     }
 
     /// <summary>The paste box's line under the text: how many codes it reads.</summary>
-    public static string PastePreview(string text)
+    public static string PastePreview(string text, NesCore.Systems.ConsoleSystem system = NesCore.Systems.ConsoleSystem.Nes)
     {
         if (string.IsNullOrEmpty(text)) return "";
-        var r = CheatImport.Parse(text);
+        var r = CheatImport.Parse(text, system);
         return r.Summary + (r.Notes.Count > 0 ? " (first: " + r.Notes[0] + ")" : "");
     }
 
@@ -119,17 +163,21 @@ public static class CheatEditing
     public static string?[] RomNames(EmulatorHost host)
     {
         ArgumentNullException.ThrowIfNull(host);
-        return [host.RomName, host.RomPath != null ? Path.GetFileName(host.RomPath) : null, host.Nes.Cart?.Path];
+        return [host.RomName, host.RomPath != null ? Path.GetFileName(host.RomPath) : null, host.NesActive ? host.Nes.Cart?.Path : null];
     }
 
     /// <summary>The database's games to list: those found by <paramref name="query"/>, else the best matches for the ROM, else all.</summary>
     public static IReadOnlyList<CheatDbGame> DbGames(IReadOnlyList<CheatDatabase.MatchResult> matches, string query)
+        => DbGames(matches, query, NesCore.Systems.ConsoleSystem.Nes);
+
+    /// <summary>The same in <paramref name="system"/>'s database.</summary>
+    public static IReadOnlyList<CheatDbGame> DbGames(IReadOnlyList<CheatDatabase.MatchResult> matches, string query, NesCore.Systems.ConsoleSystem system)
     {
         ArgumentNullException.ThrowIfNull(matches);
         string q = (query ?? "").Trim();
-        if (q.Length > 0) return CheatDatabase.Search(q, 500);
+        if (q.Length > 0) return CheatDatabase.Search(system, q, 500);
         var best = matches.Take(30).Select(m => m.Game).ToList();
-        return best.Count > 0 ? best : CheatDatabase.Games;
+        return best.Count > 0 ? best : CheatDatabase.GamesOf(system);
     }
 
     /// <summary>The database window's status line.</summary>

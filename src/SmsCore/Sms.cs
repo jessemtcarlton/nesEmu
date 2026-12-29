@@ -281,8 +281,11 @@ public sealed partial class Sms : IZ80Bus
             if (_cartRamHigh) return _cartRam[a & 0x3FFF];
             return _ram[a & RamMask];
         }
-        return ReadCart(a);
+        return _cheatPatches is { } cp ? cp.Apply(a, ReadCart(a)) : ReadCart(a);
     }
+
+    /// <summary>A read without the cheat codes (<see cref="Peek"/>).</summary>
+    byte ReadPlain(ushort a) => a >= 0xC000 ? (_cartRamHigh ? _cartRam[a & 0x3FFF] : _ram[a & RamMask]) : ReadCart(a);
 
     public void Write(ushort a, byte v)
     {

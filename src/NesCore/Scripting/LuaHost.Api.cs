@@ -19,7 +19,9 @@ public sealed partial class LuaHost
     }
 
     /// <summary>A bus hook (see <see cref="HookStyle"/> for the callback arguments).</summary>
-    sealed class Hook { public ushort Lo, Hi; public DynValue Fn = DynValue.Nil; public HookStyle Style; public int Offset; }
+    /// <summary>A bus hook on processor <see cref="Cpu"/> (its place in the core's script processors; 0 = the main one, the only
+    /// one on the NES) for addresses <see cref="Lo"/> to <see cref="Hi"/>.</summary>
+    sealed class Hook { public long Lo, Hi; public int Cpu; public DynValue Fn = DynValue.Nil; public HookStyle Style; public int Offset; }
     sealed class Graph { public float[] Data = Array.Empty<float>(); public int Count; public long LastFrame = -1; }
 
     readonly List<DynValue> _before = new(), _after = new(), _exit = new();
@@ -49,13 +51,20 @@ public sealed partial class LuaHost
         int m = _rw[addr];
         if (m == 0 || _inBus || !Running || _env.NetplayActive) return value;
         if ((m & (write ? 2 : 1)) == 0) return value;
-        var list = write ? _wr : _rd;
+        return (byte)DispatchAccess(write ? _wr : _rd, 0, addr, value, 1, write);
+    }
+
+    /// <summary>Runs the hooks of <paramref name="list"/> on processor <paramref name="cpu"/> that cover the access; returns the
+    /// value the processor receives (a Mesen read callback may replace it).</summary>
+    int DispatchAccess(Hook[] list, int cpu, long addr, int value, int size, bool write)
+    {
+        long end = addr + Math.Max(1, size) - 1;
         _inBus = true;
         try
         {
             foreach (var h in list)
             {
-                if (addr < h.Lo || addr > h.Hi) continue;
+                if (h.Cpu != cpu || end < h.Lo || addr > h.Hi) continue;
                 bool ok;
                 switch (h.Style)
                 {
@@ -66,16 +75,17 @@ public sealed partial class LuaHost
                         var r = CallFnValue(h.Fn, D(addr - h.Offset), D(value));
                         ok = r != null;
                         // Mesen 2: a number returned from a callback replaces the value. Reads: the CPU receives it.
-                        // Writes: applied where a poke reaches the memory (internal RAM, PRG RAM).
+                        // Writes: applied where a poke reaches the memory (the NES's internal RAM, PRG RAM).
                         if (ok && r!.Type == DataType.Number && !_env.NetplayActive)
                         {
-                            byte nv = (byte)(long)r.Number;
-                            if (!write) value = nv;
-                            else if (nv != value && OnNes && (addr < 0x2000 || addr is >= 0x6000 and < 0x8000)) { Wr(addr, nv); value = nv; }
+                            long nv = (long)r.Number;
+                            int mask = size >= 4 ? -1 : (1 << (8 * Math.Max(1, size))) - 1;
+                            if (!write) value = (int)nv & mask;
+                            else if ((byte)nv != value && OnNes && (addr < 0x2000 || addr is >= 0x6000 and < 0x8000)) { Wr((int)addr, (byte)nv); value = (byte)nv; }
                         }
                         break;
                     }
-                    default: ok = CallFn(h.Fn, false, D(addr), D(1), D(value)); break;
+                    default: ok = CallFn(h.Fn, false, D(addr), D(Math.Max(1, size)), D(value)); break;
                 }
                 if (!ok) break;
             }
@@ -88,13 +98,18 @@ public sealed partial class LuaHost
     {
         if (_counters != null) CountExec(pc);
         if (_inBus || !Running || !_execMask[pc]) return;
+        DispatchExec(0, pc);
+    }
+
+    void DispatchExec(int cpu, long pc)
+    {
         _inBus = true;
         try
         {
             foreach (var h in _ex)
             {
-                if (pc < h.Lo || pc > h.Hi) continue;
-                bool ok = h.Style == HookStyle.Mesen ? CallFn(h.Fn, false, D(pc - h.Offset), D(HookPeek(pc))) : CallFn(h.Fn, false, D(pc));
+                if (h.Cpu != cpu || pc < h.Lo || pc > h.Hi) continue;
+                bool ok = h.Style == HookStyle.Mesen ? CallFn(h.Fn, false, D(pc - h.Offset), D(HookPeek(cpu, pc))) : CallFn(h.Fn, false, D(pc));
                 if (!ok) break;
             }
         }
@@ -107,44 +122,49 @@ public sealed partial class LuaHost
         AttachHooks(_bus || _execCount > 0); // the NES's hook slot or another core's (LuaHost.Systems.cs)
     }
 
-    void AddHook(ref Hook[] list, int bit, int lo, int hi, DynValue fn)
+    void AddHook(ref Hook[] list, int bit, long lo, long hi, DynValue fn, int cpu = 0)
     {
         RequireBusHooks(bit == 1 ? "memory.registerread" : "memory.registerwrite");
-        lo = Math.Clamp(lo, 0, 0xFFFF); hi = Math.Clamp(hi, lo, 0xFFFF);
+        long max = CpuMaxAddress(cpu);
+        lo = Math.Clamp(lo, 0, max); hi = Math.Clamp(hi, lo, max);
         if (fn.IsNil())
         {   // unregister every hook with this exact range
-            list = list.Where(h => !(h.Lo == lo && h.Hi == hi)).ToArray();
+            list = list.Where(h => !(h.Lo == lo && h.Hi == hi && h.Cpu == cpu)).ToArray();
         }
         else
         {
-            var l = list.ToList(); l.Add(new Hook { Lo = (ushort)lo, Hi = (ushort)hi, Fn = fn }); list = l.ToArray();
+            var l = list.ToList(); l.Add(new Hook { Lo = lo, Hi = hi, Cpu = cpu, Fn = fn }); list = l.ToArray();
         }
         if (bit == 0) return;
         RebuildRw(bit);
     }
 
-    /// <summary>Recomputes the read (bit 1) or write (bit 2) address mask from the hook list.</summary>
+    /// <summary>Recomputes the read (bit 1) or write (bit 2) address mask from the hook list (another system: the processors'
+    /// hooks, LuaHost.Hooks.cs).</summary>
     void RebuildRw(int bit)
     {
+        if (!OnNes) { RebuildCoreHooks(); return; }
         for (int a = 0; a < 0x10000; a++) _rw[a] &= (byte)~bit;
-        foreach (var h in bit == 1 ? _rd : _wr) for (int a = h.Lo; a <= h.Hi; a++) _rw[a] |= (byte)bit;
+        foreach (var h in bit == 1 ? _rd : _wr) for (long a = h.Lo; a <= Math.Min(h.Hi, 0xFFFF); a++) _rw[a] |= (byte)bit;
         UpdateHooks();
     }
 
-    void AddExec(int lo, int hi, DynValue fn)
+    void AddExec(long lo, long hi, DynValue fn, int cpu = 0)
     {
         RequireBusHooks("memory.registerexec");
-        lo = Math.Clamp(lo, 0, 0xFFFF); hi = Math.Clamp(hi, lo, 0xFFFF);
-        if (fn.IsNil()) _ex = _ex.Where(h => !(h.Lo == lo && h.Hi == hi)).ToArray();
-        else { var l = _ex.ToList(); l.Add(new Hook { Lo = (ushort)lo, Hi = (ushort)hi, Fn = fn }); _ex = l.ToArray(); }
+        long max = CpuMaxAddress(cpu);
+        lo = Math.Clamp(lo, 0, max); hi = Math.Clamp(hi, lo, max);
+        if (fn.IsNil()) _ex = _ex.Where(h => !(h.Lo == lo && h.Hi == hi && h.Cpu == cpu)).ToArray();
+        else { var l = _ex.ToList(); l.Add(new Hook { Lo = lo, Hi = hi, Cpu = cpu, Fn = fn }); _ex = l.ToArray(); }
         RebuildExec();
     }
 
     void RebuildExec()
     {
+        if (!OnNes) { RebuildCoreHooks(); return; }
         Array.Clear(_execMask);
         _execCount = 0;
-        foreach (var h in _ex) for (int a = h.Lo; a <= h.Hi; a++) { if (!_execMask[a]) _execCount++; _execMask[a] = true; }
+        foreach (var h in _ex) for (long a = h.Lo; a <= Math.Min(h.Hi, 0xFFFF); a++) { if (!_execMask[a]) _execCount++; _execMask[a] = true; }
         UpdateHooks();
     }
 
@@ -289,6 +309,8 @@ public sealed partial class LuaHost
         var math = (Table)g["math"];
         if (math["pow"] == null || ((DynValue)math.Get("pow")).IsNil()) math["pow"] = DynValue.NewCallback((c, a) => D(Math.Pow(Num(a, 0, "pow"), Num(a, 1, "pow"))));
 
+        RegisterLua53(g);   // LuaHost.Lua53.cs
+        RegisterIo(g);      // LuaHost.Io.cs
         RegisterEmu(g);
         RegisterMemory(g);
         RegisterPpu(g);
@@ -300,6 +322,7 @@ public sealed partial class LuaHost
         RegisterInputDisplay(g); // LuaHost.InputDisplay.cs (before the canvases, which offer gui.inputdisplay as a method)
         RegisterCanvas(g);  // LuaHost.Canvas.cs
         RegisterLayers(g);  // LuaHost.Layers.cs
+        RegisterBarcode(g); // LuaHost.Barcode.cs
     }
 
     void RegisterEmu(Table g)
@@ -440,9 +463,9 @@ public sealed partial class LuaHost
         Fn(t, "setregister", a => { SetRegister(Str(a, 0, "setregister"), Int(a, 1, "setregister")); return DynValue.Nil; });
 
         // registerwrite(addr, [len,] fn)  fn(addr, value)
-        Fn(t, "registerwrite", a => { Range(a, "registerwrite", out int lo, out int hi, out var fn); AddHook(ref _wr, 2, lo, hi, fn); return DynValue.Nil; });
-        Fn(t, "registerread", a => { Range(a, "registerread", out int lo, out int hi, out var fn); AddHook(ref _rd, 1, lo, hi, fn); return DynValue.Nil; });
-        Fn(t, "registerexec", a => { Range(a, "registerexec", out int lo, out int hi, out var fn); AddExec(lo, hi, fn); return DynValue.Nil; });
+        Fn(t, "registerwrite", a => { Range(a, "registerwrite", out long lo, out long hi, out var fn, out int cpu); AddHook(ref _wr, 2, lo, hi, fn, cpu); return DynValue.Nil; });
+        Fn(t, "registerread", a => { Range(a, "registerread", out long lo, out long hi, out var fn, out int cpu); AddHook(ref _rd, 1, lo, hi, fn, cpu); return DynValue.Nil; });
+        Fn(t, "registerexec", a => { Range(a, "registerexec", out long lo, out long hi, out var fn, out int cpu); AddExec(lo, hi, fn, cpu); return DynValue.Nil; });
         t["registerrun"] = t["registerexec"]; t["registerexecute"] = t["registerexec"];
     }
 
@@ -451,19 +474,24 @@ public sealed partial class LuaHost
         if (_nes.IsLoaded) _nes.Poke((ushort)(addr & 0xFFFF), (byte)v);
     }
 
-    void Range(CallbackArguments a, string fn, out int lo, out int hi, out DynValue f)
+    /// <summary>FCEUX's (addr, [len,] fn, [cpu]): the range, the function and the processor (another system's cpuType name or
+    /// number; the main processor when left out).</summary>
+    void Range(CallbackArguments a, string fn, out long lo, out long hi, out DynValue f, out int cpu)
     {
-        lo = Int(a, 0, fn);
+        lo = (long)Math.Floor(Num(a, 0, fn));
         var second = a[1];
+        int next;
         if (second.Type == DataType.Number)
         {
-            int len = Math.Max(1, (int)second.Number);
+            long len = Math.Max(1, (long)second.Number);
             hi = lo + len - 1;
             f = a[2];
+            next = 3;
         }
-        else { hi = lo; f = second; }
+        else { hi = lo; f = second; next = 2; }
         if (!f.IsNil() && f.Type != DataType.Function && f.Type != DataType.ClrFunction)
             throw new ScriptRuntimeException($"bad argument to '{fn}' (function expected, got {f.Type.ToLuaTypeString()})");
+        cpu = CpuArg(a[next], "memory." + fn); // LuaHost.Hooks.cs
     }
 
     void RegisterPpu(Table g)

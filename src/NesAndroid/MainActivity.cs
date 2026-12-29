@@ -599,6 +599,7 @@ public partial class MainActivity : Activity
         }
         _host.SetInputConfig(c);
         GamepadInput.PlayerCount = c.PlayerCount;
+        if (GamepadInput.Ready) GamepadInput.Router.Mahjong = c.Expansion == ExpansionDevice.JissenMahjong; // player 1's bindings drive it
         bool Is(PortDevice d) => !c.FourScore && (c.Port1 == d || c.Port2 == d);
         _controls.ZapperMode = Is(PortDevice.Zapper);
         _controls.MapToNes = (double x, double y, out int nx, out int ny) => _host.SurfaceToNes(x - _surface.Left, y - _surface.Top, out nx, out ny); // aim through the display geometry (aspect, crop, scaling); the surface may sit below the safe zone

@@ -11,7 +11,9 @@ static partial class CompatTest
     /// SPACE, Start = RETURN). The C64's port 1 shares CIA 1's lines with the keyboard, so the stick there types (right is "2", fire
     /// a shifted space) as on the original: READY. followed only by that still counts as READY. last.
     /// "basic-error" is BASIC's error message left on the screen (the program did not load or start). "basic-ready" is READY. as
-    /// the last line on the screen: the program ended or never took over. For what the app starts by typing (programs, tapes,
+    /// the last line on the screen: the program ended or never took over. READY. and errors count only as the video chip shows them
+    /// (<see cref="Shown"/>). "loading" is READY. shown after the app's LOAD / RUN while a loader is at work (<see cref="LoaderAtWork"/>):
+    /// no RUN is typed over it. For what the app starts by typing (programs, tapes,
     /// disks: LOAD and RUN) the harness types RUN once more and judges a second full run from there, as a user would; it never
     /// types for a cartridge, which the app starts by its own autostart alone. "utility" is READY. from a BASIC extension, freezer
     /// or other utility (a freezer / utility .crt type or a "(Program)" utility title) that shows it took over: its start screen
@@ -49,14 +51,32 @@ static partial class CompatTest
         if (frames <= 0) frames = (int)Math.Round(seconds * m.FrameRate);
         var layers = LayerCheck.For(m);
         var p = new Probe();
+        var watch = new CpuWatch();
+        var hook = m.BeforeInstruction;
+        watch.Attach(m);
         string status = "ok", detail = "";
         Run(m, p, layers, 0, frames, both: true, ref status, ref detail, "");
-        string screen = CbmTest.Screen(m);
+        // READY. and BASIC's errors count only as the video chip shows them: a loader's or title's picture over stale text in the
+        // KERNAL's screen memory (0288h) is not READY.
+        string screen = Shown(m).Text ?? "";
         bool atReady = status == "ok" && ReadyLast(screen) && !screen.Contains("  ERROR", StringComparison.Ordinal);
         var tk = atReady && IsUtility(rom, m) ? TookOver(m, content, originals, screen) : default;
         string? took = tk.Took;
         bool utility = took != null;
-        if (atReady && typed && !utility)
+        // READY. shown, after the app's LOAD / RUN, while a loader is at work (the cassette line's interrupt, the 1541's motor, a
+        // moved interrupt vector, code outside the ROMs): BASIC is not idle, so the harness does not type RUN (which would break
+        // off a loader that runs on the interrupt). It is "loading" (flagged): the sweep cannot tell a load that goes on from one
+        // that hangs. A cartridge is never typed for, so its READY. is judged as before
+        string? busy = atReady && typed && !utility ? LoaderAtWork(m, BareRam(m, content, originals), watch) : null;
+        if (busy != null)
+        {
+            atReady = false;
+            status = "loading";
+            detail = "READY. shown while " + busy;
+        }
+        // back at the power-on screen after a reset during the run (a loader's error exit): RUN would only run nothing again
+        string? reset = watch.ResetAt >= 0 ? $"the machine was reset at frame {watch.ResetAt}" : null;
+        if (atReady && typed && !utility && reset == null)
         {
             // READY. with no error after the app's LOAD / RUN: a program that waits for RUN, ended, or never took over. Clear what the
             // stick typed (CLR through the keyboard buffer, 0277h with its count in C6h on both machines), type RUN, and judge a second
@@ -66,9 +86,11 @@ static partial class CompatTest
             m.AutoType("RUN\r");
             p = new Probe();
             Run(m, p, layers, frames, frames, both: false, ref status, ref detail, " (after RUN)");
-            screen = CbmTest.Screen(m);
+            screen = Shown(m).Text ?? "";
             atReady = status == "ok" && ReadyLast(screen) && !screen.Contains("  ERROR", StringComparison.Ordinal);
-            if (status == "ok" && !atReady) detail = "after RUN";
+            busy = atReady ? LoaderAtWork(m, BareRam(m, content, originals), watch) : null;
+            if (busy != null) { atReady = false; status = "loading"; detail = "after RUN, READY. shown while " + busy; }
+            else if (status == "ok" && !atReady) detail = "after RUN";
         }
         if (status == "ok" && screen.Contains("  ERROR", StringComparison.Ordinal) && screen.Contains("READY.", StringComparison.Ordinal))
         {
@@ -102,9 +124,15 @@ static partial class CompatTest
         {
             // back at READY with nothing else on top: the program ended, broke off or never took over the machine
             status = "basic-ready";
-            detail = screen.Split('\n').Select(l => l.Trim()).LastOrDefault(l => l.Length > 0 && l != "READY." && !Typed(l)) ?? "";
+            detail = reset ?? screen.Split('\n').Select(l => l.Trim()).LastOrDefault(l => l.Length > 0 && l != "READY." && !Typed(l)) ?? "";
         }
-        return Finish(rom, sysName, hw, m.ContentCrc, m is Vic20 v ? (int)v.Expansion : ((C64)m).Cart?.Hardware ?? -1, status, detail, m.FrameBuffer, m.FrameWidth, m.FrameHeight, p, frames, shots, sw, layers);
+        m.BeforeInstruction = hook;
+        var res = Finish(rom, sysName, hw, m.ContentCrc, m is Vic20 v ? (int)v.Expansion : ((C64)m).Cart?.Hardware ?? -1, status, detail, m.FrameBuffer, m.FrameWidth, m.FrameHeight, p, frames, shots, sw, layers);
+        // a still or one-colour picture while the tape still plays (its pulses moved on in the last second) or the 1541's motor
+        // still turns: a load that may outlast the sweep, said in the reason
+        string? still = watch.TapeMoved >= 0 && m.Frames - watch.TapeMoved <= (long)Math.Round(m.FrameRate) ? "the tape still playing at the end"
+            : m is C64 { TrueDrive.MotorOn: true } ? "the 1541's motor still on at the end" : null;
+        return still != null && res.Status is "frozen" or "blank-end" or "blank" ? res with { Detail = $"{res.Detail}; {still}".TrimStart(';', ' ') } : res;
     }
 
     // runs n frames of the script from frame `from` (both ports, or port 2 alone), feeding the probe; a jam or an exception ends it
@@ -215,6 +243,14 @@ static partial class CompatTest
     // a line of the start screen counts only when it holds text a reader can read: three letters or digits (screen codes from 40h up
     // show as "#" in CbmTest.Screen, and a stray character is not a start screen)
     static bool Readable(string line) => line.Count(c => char.IsLetterOrDigit(c)) >= 3;
+
+    // the bare machine's vectors for the loader check, or null when the bare machine cannot be made (a cartridge whose copy with
+    // its signature cleared is not one the machine loads)
+    static byte[]? BareRam(CbmMachine m, CbmContent content, CbmRoms? originals)
+    {
+        try { return Bare(m, content, originals).Ram; }
+        catch (InvalidDataException) { return null; }
+    }
 
     static readonly ConcurrentDictionary<string, (string[] Banner, byte[] Ram)> _bare = new();
 

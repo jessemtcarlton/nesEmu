@@ -88,6 +88,7 @@
     "vic20"
   ],
   "improvements": [
+    { "title": "Cheat codes", "detail": "Tools > Cheats: raw RAM codes ADDR=VV (8, 16 or 32 bits) in the CPU's address space, rewritten each frame; RAM search's Add to cheat list and Lua emu.addCheat make them too. No cheat device codes and no built-in database for this system (src/NesCore/Cheats/CheatCodes.cs; NesTest cheatsystest)." },
     {
       "title": "Layer switches (View > Layers)",
       "detail": "Hide layers, draw one in front, change priority rules; only the picture changes, the emulated state stays the same (NesTest layerview). Characters (src/CommodoreCore/Vic6560.View.cs)."
@@ -204,9 +205,10 @@
     },
     {
       "title": "Blank screens and CPU jams",
-      "detail": "Blank from the start or at the end, or a jam opcode: HesMon also fails with the original ROMs (it jams at 4202h with BeamRacer's KERNAL); the rest are not yet traced (unverified).",
+      "detail": "Blank from the start or at the end, or a jam opcode: HesMon also fails with the original ROMs (it jams at 4202h with BeamRacer's KERNAL); Assam's picture is black from the start, READY. left in screen memory but not shown (cause not traced); the rest are not yet traced (unverified).",
       "source": "compat sweep of the VIC-20 set on branch cbm-compat2 (built-in firmware), traces with NesTest cbmprobe",
       "games": [
+        "Assam (World) (SYS 700) (Program)",
         "Computer War (World)",
         "E.T. - The Extra Terrestrial (Europe)",
         "Flipper 1.0 (Japan, USA)",
@@ -222,12 +224,11 @@
     },
     {
       "title": "Back at READY or a BASIC error",
-      "detail": "For a program left at READY the sweep types RUN, as the app's autostart does, and judges a fresh 60 s; a cartridge gets nothing typed. These stay at READY or stop with a BASIC error (?SYNTAX ERROR from BASIC text the built-in interpreter does not take; causes not yet traced). Utilities count apart (Utilities, below) only when they visibly took over.",
+      "detail": "For a program left at READY the sweep types RUN, as the app's autostart does, and judges a fresh 60 s; a cartridge gets nothing typed. These stay at READY or stop with a BASIC error (?SYNTAX ERROR from BASIC text the built-in interpreter does not take; causes not yet traced). Utilities count apart (Utilities, below) only when they visibly took over. READY. and the errors count only as the VIC shows them (its matrix, character set and colours), not as the KERNAL's screen memory holds them.",
       "source": "compat sweep of the VIC-20 set on branch cbm-compat2 (built-in firmware), traces with NesTest cbmprobe; tools/NesTest/CompatTest.Cbm.cs",
       "games": [
         "Amazing Maze (World)",
         "Amazing Maze (World) (Alt)",
-        "Assam (World) (SYS 700) (Program)",
         "Combasic (World) (SYS 45056) (Program)",
         "HesWriter (World) (v1.1) (Program)",
         "Robot Panic (World)",

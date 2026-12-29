@@ -107,6 +107,7 @@ public sealed partial class Cpu65816
         if (IrqLine && (P & FlagI) == 0 && !cliJust) { Interrupt(E ? 0xFFFEu : 0xFFEEu, false); return; }
         if (AbortPending) { AbortPending = false; Interrupt(E ? 0xFFF8u : 0xFFE8u, false); return; }
         Debug?.Exec((long)PBR << 16 | PC);
+        Script?.Exec((long)PBR << 16 | PC);
         Execute(Fetch8());
         if (armed) { NmiAfterNext = false; NmiPending = true; }
     }
@@ -137,11 +138,13 @@ public sealed partial class Cpu65816
     {
         byte v = _bus.Read(a & 0xFFFFFF);
         if (Debug is { WatchesAccess: true } d) d.Access(a & 0xFFFFFF, v, false);
+        if (Script is { Access: true } s) v = (byte)s.Read(a & 0xFFFFFF, v);
         return v;
     }
     void Write(uint a, byte v)
     {
         if (Debug is { WatchesAccess: true } d) d.Access(a & 0xFFFFFF, v, true);
+        if (Script is { Access: true } s) s.Write(a & 0xFFFFFF, v);
         _bus.Write(a & 0xFFFFFF, v);
     }
 

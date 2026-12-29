@@ -183,6 +183,7 @@ static partial class SelfTest
 
         LayersMenuCheck(host, menus, tag);
         if (!_toolsChecked && host.NesActive) ToolChecks(session, ui, menus, tag); // SelfTest.Tools.cs
+        if (!_tasOtherChecked && !host.NesActive && !host.MusicMode) TasOtherChecks(session, ui, menus, tag); // SelfTest.Tools.cs
 
         // Close game: back to no game, the menus show every system again
         commands.CloseGame();
@@ -422,6 +423,7 @@ static partial class SelfTest
         public void OpenGameDialog(ConsoleSystem? asSystem = null) { }
         public void ShowLibrary(bool systemsIfMany = false) { }
         public void ShowControllers() { }
+        public void ShowBarcode() { }
         public void ShowDisplaySettings() { }
         public void ShowTiltControls() { }
         public void ShowHelp(string target) => HelpTarget = target;

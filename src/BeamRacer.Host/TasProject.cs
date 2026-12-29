@@ -1,4 +1,5 @@
 using NesCore;
+using NesCore.Systems;
 using NesCore.Tas;
 
 namespace NesEmu;
@@ -28,6 +29,14 @@ public sealed class TasProject(EmulatorHost host, Settings settings)
     public const string PromptCancelTip = "Close without saving anything (Esc).";
     public const string DiscardQuestion = "Discard the changes to the current TAS project? (File > Save keeps them.)";
     public const string NoInputRows = "Clipboard has no input rows (fm2 \"|0|RLDUTSBA|…\" or bk2 \"|..|UDLRSsBA|…\")";
+    /// <summary>The "no rows" message for the project's system (its clipboard row format).</summary>
+    public string NoInputRowsText { get { lock (host.EmuLock) return Editor is { } e ? "Clipboard has no input rows (" + e.Layout.RowExample + ")" : NoInputRows; } }
+    /// <summary>The most controllers the window offers a Record box for (the PC Engine's multitap).</summary>
+    public const int MaxRecordPads = 5;
+    /// <summary>The fm2 export item's reason while another system's project is open.</summary>
+    public const string Fm2NesOnly = " - NES games only";
+    /// <summary>The TAS editor hotkey with the music player running.</summary>
+    public const string NotForMusic = "The TAS editor is for games, not the music player";
     public static string PadTip(int pad) => $"Record player {pad + 1}'s buttons; untick to keep what the log has for them.";
     public static readonly int[] GreenzoneChoicesMb = [128, 256, 512, 1024, 2048];
     public static readonly int[] AutosaveChoicesMin = [0, 1, 2, 5, 10];
@@ -64,12 +73,7 @@ public sealed class TasProject(EmulatorHost host, Settings settings)
     // ---- projects
     Movie BlankMovie()
     {
-        lock (host.EmuLock)
-        {
-            var nes = host.Nes;
-            if (!nes.IsLoaded) throw new InvalidOperationException("Load a ROM first");
-            return new Movie { RomCrc = nes.Cart!.Crc, Region = nes.Region, CpuRevision = nes.CpuRevision, PpuRevision = nes.PpuRevision, InputConfig = nes.InputConfig };
-        }
+        lock (host.EmuLock) return TasEditor.NewMovie(host.Core);
     }
 
     /// <summary>Opens a movie as the project (the main window and the selftest too).</summary>
@@ -88,7 +92,7 @@ public sealed class TasProject(EmulatorHost host, Settings settings)
         lock (host.EmuLock)
         {
             var m = host.Movies.Movie;
-            if (m == null || (m.RomCrc != 0 && m.RomCrc != host.Nes.Cart?.Crc)) return "No movie for this game in the movie session";
+            if (m == null || m.System != host.Core.System || (m.RomCrc != 0 && m.RomCrc != host.Core.ContentCrc)) return "No movie for this game in the movie session";
             copy = Movie.FromBytes(m.ToBytes());
             path = host.MoviePath;
         }
@@ -112,16 +116,16 @@ public sealed class TasProject(EmulatorHost host, Settings settings)
     public string NewProject(bool fromState)
     {
         var m = BlankMovie();
-        if (fromState) lock (host.EmuLock) m.StartState = host.Nes.SaveState();
+        if (fromState) lock (host.EmuLock) m.StartState = host.Core.SaveState();
         NewFrom(m, null);
         return fromState ? "New project starting from the current state" : "New project from power on";
     }
 
-    /// <summary>Opens a .nesmov, FCEUX .fm2 or BizHawk .bk2 as the project. Throws what <see cref="MovieFiles.Load"/> throws.</summary>
+    /// <summary>Opens a .nesmov, FCEUX .fm2 or BizHawk .bk2 as the project. Throws what <see cref="MovieFiles.Load(string, List{string}, EmulatorHost?)"/> throws.</summary>
     public string Open(string path)
     {
         var warnings = new List<string>();
-        var m = MovieFiles.Load(path, warnings);
+        var m = MovieFiles.Load(path, warnings, host);
         NewFrom(m, MovieFiles.IsNative(path) ? path : null);
         return $"Opened {System.IO.Path.GetFileName(path)}: {m.Length} frames" + (warnings.Count > 0 ? " - " + string.Join("; ", warnings) : "");
     }
@@ -142,9 +146,14 @@ public sealed class TasProject(EmulatorHost host, Settings settings)
     public string Export(string path, bool bk2)
     {
         var e = Editor ?? throw new InvalidOperationException("No project");
-        if (bk2) { byte[] d; lock (host.EmuLock) d = host.Bk2Bytes(e.Movie); File.WriteAllBytes(path, d); }
-        else { string t; lock (host.EmuLock) t = e.Movie.ToFm2(); File.WriteAllText(path, t); }
-        return "Exported " + System.IO.Path.GetFileName(path);
+        var warnings = new List<string>();
+        if (bk2) { byte[] d; lock (host.EmuLock) d = host.Bk2Bytes(e.Movie, warnings); File.WriteAllBytes(path, d); }
+        else
+        {
+            if (e.Movie.System != ConsoleSystem.Nes) throw new InvalidOperationException("FCEUX .fm2 is a NES format");
+            string t; lock (host.EmuLock) t = e.Movie.ToFm2(); File.WriteAllText(path, t);
+        }
+        return "Exported " + System.IO.Path.GetFileName(path) + (warnings.Count > 0 ? " - " + string.Join("; ", warnings) : "");
     }
 
     /// <summary>Where autosave writes: the project's file, else "game.autosave.nesmov" in the saves folder.</summary>
@@ -204,7 +213,7 @@ public sealed class TasProject(EmulatorHost host, Settings settings)
     {
         int n = 0;
         Do(e => n = e.Paste(at, text, insert));
-        return n > 0 ? $"Pasted {n} frame(s)" : NoInputRows;
+        return n > 0 ? $"Pasted {n} frame(s)" : NoInputRowsText;
     }
 
     public string MarkerNote(int frame)
@@ -223,7 +232,7 @@ public sealed class TasProject(EmulatorHost host, Settings settings)
     public string SaveBranch(string name)
     {
         string said = "";
-        if (Do(e => { var b = e.SaveBranch(host.Nes, name); said = $"Branch \"{b.Name}\" saved at frame {b.Frame}"; }) is { } error) return error;
+        if (Do(e => { var b = e.SaveBranch(host.Core, name); said = $"Branch \"{b.Name}\" saved at frame {b.Frame}"; }) is { } error) return error;
         return said;
     }
 
@@ -235,8 +244,8 @@ public sealed class TasProject(EmulatorHost host, Settings settings)
         {
             if (index >= e.Movie.Branches.Count) return;
             var b = e.Movie.Branches[index];
-            e.LoadBranch(host.Nes, b);
-            lock (host.FrontLock) Buffer.BlockCopy(host.Nes.Ppu.FrameBuffer, 0, host.Front, 0, host.Front.Length * 4);
+            e.LoadBranch(host.Core, b);
+            lock (host.FrontLock) host.CopyTasPicture();
             said = $"Branch \"{b.Name}\" loaded (frame {b.Frame})";
         });
         return error ?? said;
@@ -264,7 +273,8 @@ public sealed class TasProject(EmulatorHost host, Settings settings)
                 branches = [.. m.Branches.Select(b => $"{b.Name}  (frame {b.Frame}, {b.Time.LocalDateTime:t})")];
             }
             string status = (e.Seeking ? "Seeking to " : "Frame ") + frame + " / " + e.Length + $"   lag {m.LagFrameCount}   rerecords {m.Rerecords}" + (e.Recording ? "   RECORDING" : "");
-            string gz = $"Greenzone: {e.Greenzone.Count} states, {e.Greenzone.MemoryUsed / (1024.0 * 1024):0.0} MB";
+            var g = e.Greenzone;
+            string gz = $"Greenzone: {g.Count} states, {g.MemoryUsed / (1024.0 * 1024):0.0} MB" + (g.StateBytes > 0 ? $" ({g.StateBytes / 1024.0:0.#} KB a state, about {g.FramesThatFit} fit)" : "");
             return new ViewState(frame, e.Recording, status, gz, hash, markers, branches);
         }
     }
@@ -275,15 +285,30 @@ public sealed class TasProject(EmulatorHost host, Settings settings)
         var e = Editor ?? throw new InvalidOperationException("no project");
         lock (host.EmuLock)
         {
-            for (int f = 0; f < 240; f++) if (f % 40 > 30) e.SetButtons(f, 0, Controller.Start, f % 80 > 70);
-            for (int f = 100; f < 200; f++) e.SetButtons(f, 0, f % 3 == 0 ? Controller.Right : Controller.A, true);
+            var core = host.Core;
+            uint start = Mask(e, 0, "Start", "Run", "Pause", "Option"), right = Mask(e, 0, "Right", "Left Right"), a = Mask(e, 0, "A", "1", "I", "Fire");
+            int pad2 = e.Pads > 1 ? e.Layout.Groups[1].Port : e.Layout.Groups[0].Port;
+            uint b = Mask(e, pad2, "B", "2", "II", "Fire");
+            for (int f = 0; f < 240; f++) if (f % 40 > 30) e.SetButtons(f, 0, start, f % 80 > 70);
+            for (int f = 100; f < 200; f++) e.SetButtons(f, 0, f % 3 == 0 ? right : a, true);
             e.SetMarker(120, "selftest marker");
-            e.SeekTo(host.Nes, 150);
-            e.SaveBranch(host.Nes, "selftest branch");
-            e.SetButtons(140, 1, Controller.B, true);
-            e.SeekTo(host.Nes, 180);
-            lock (host.FrontLock) Buffer.BlockCopy(host.Nes.Ppu.FrameBuffer, 0, host.Front, 0, host.Front.Length * 4);
-            return $"frame {e.Frame}/{e.Length}, greenzone {e.Greenzone.Count} states, lag {e.Movie.LagFrameCount}, branches {e.Movie.Branches.Count}, undo '{e.UndoName}'";
+            e.SeekTo(core, 150);
+            e.SaveBranch(core, "selftest branch");
+            e.SetButtons(140, pad2, b, true);
+            e.SeekTo(core, 180);
+            lock (host.FrontLock) host.CopyTasPicture();
+            return $"{core.SystemName()}: frame {e.Frame}/{e.Length}, greenzone {e.Greenzone.Count} states, lag {e.Movie.LagFrameCount}, branches {e.Movie.Branches.Count}, undo '{e.UndoName}'";
         }
+    }
+
+    /// <summary>The mask of the first of <paramref name="names"/> that <paramref name="port"/>'s columns have (0: none).</summary>
+    public static uint Mask(TasEditor e, int port, params string[] names)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        ArgumentNullException.ThrowIfNull(names);
+        foreach (var n in names)
+            foreach (var c in e.Layout.Columns)
+                if (c.Port == port && c.Name == n) return c.Mask;
+        return 0;
     }
 }

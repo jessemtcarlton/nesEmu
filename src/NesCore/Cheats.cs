@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 
 namespace NesCore;
@@ -15,8 +16,16 @@ public sealed class Cheat
     public CheatKind Kind;
     public int Address;
     public int Value;
-    /// <summary>Compare byte (ROM cheats only); -1 = unconditional.</summary>
+    /// <summary>Compare value (ROM cheats only, <see cref="Size"/> bytes wide); -1 = unconditional.</summary>
     public int Compare = -1;
+    /// <summary>Bytes the code writes or patches: 1 (every NES code), 2 or 4 (16- and 32-bit codes of other systems).</summary>
+    public int Size = 1;
+    /// <summary>A code of several bytes puts the most significant byte at <see cref="Address"/> (the Mega Drive's 68000);
+    /// false = least significant first.</summary>
+    public bool BigEndian;
+    /// <summary>A RAM code for one bank of memory: the name of the core's <see cref="Systems.MemorySpace"/> it writes, with
+    /// <see cref="Address"/> an offset into it (Game Boy GameShark codes with a bank). Null: the CPU's address space.</summary>
+    public string? Space;
     /// <summary>Multi-code cheat ("CODE1+CODE2+..."): the decoded parts, applied together. Null for a single code
     /// (then Kind/Address/Value/Compare describe it; for a multi-code cheat they mirror the first part).</summary>
     public Cheat[]? Parts;
@@ -26,10 +35,16 @@ public sealed class Cheat
 
     /// <summary>Human readable decode, e.g. "ROM $91D9 = $AD" or "ROM $91D9: if $A5 then $AD".</summary>
     public string Describe()
-        => Parts != null ? string.Join("; ", Parts.Select(p => p.Describe()))
-         : Kind == CheatKind.Ram ? $"RAM ${Address:X4} = ${Value:X2} (every frame)"
-         : Compare >= 0 ? $"ROM ${Address:X4}: if ${Compare:X2} then ${Value:X2}"
-         : $"ROM ${Address:X4} = ${Value:X2}";
+    {
+        if (Parts != null) return string.Join("; ", Parts.Select(p => p.Describe()));
+        if (Size == 0) return "device set-up code (nothing to apply)";
+        string a = Space != null ? $"{Space} +${Address:X4}" : "$" + Address.ToString(Address <= 0xFFFF ? "X4" : Address <= 0xFFFFFF ? "X6" : "X8", CultureInfo.InvariantCulture);
+        string vf = "X" + (Size * 2).ToString(CultureInfo.InvariantCulture);
+        string v = "$" + ((uint)Value).ToString(vf, CultureInfo.InvariantCulture);
+        return Kind == CheatKind.Ram ? $"RAM {a} = {v} (every frame)"
+            : Compare >= 0 ? $"ROM {a}: if ${((uint)Compare).ToString(vf, CultureInfo.InvariantCulture)} then {v}"
+            : $"ROM {a} = {v}";
+    }
 
     /// <summary>Combines several single codes into one cheat (one code = that code itself).</summary>
     public static Cheat Combine(IReadOnlyList<Cheat> parts)
@@ -40,25 +55,37 @@ public sealed class Cheat
         var f = flat[0];
         return new Cheat
         {
-            Code = string.Join("+", flat.Select(p => p.Code)), Kind = f.Kind, Address = f.Address, Value = f.Value, Compare = f.Compare, Parts = flat,
+            Code = string.Join("+", flat.Select(p => p.Code)), Kind = f.Kind, Address = f.Address, Value = f.Value, Compare = f.Compare,
+            Size = f.Size, BigEndian = f.BigEndian, Space = f.Space, Parts = flat,
         };
     }
 }
 
 /// <summary>
-/// The active cheat list. ROM cheats become a 32 KB lookup table consulted by <see cref="Nes"/> only for reads at $8000+
-/// (the table reference is null when no ROM cheat is enabled, so there is no cost otherwise). RAM cheats are re-poked once
-/// per frame. Not part of save states. Call <see cref="Changed"/> after editing <see cref="Items"/> or toggling a cheat.
+/// The active cheat list of the running game, on any system (<see cref="System"/>). On the NES, ROM cheats become a 32 KB lookup
+/// table consulted by <see cref="Nes"/> only for reads at $8000+ (the table reference is null when no ROM cheat is enabled, so
+/// there is no cost otherwise) and RAM cheats are re-poked once per frame by <see cref="Nes.RunFrame"/>. On another system the
+/// host calls <see cref="ApplyTo"/> before each frame: RAM codes are written through the core's memory spaces and ROM codes are
+/// handed to the core as <see cref="CheatPatches"/> (<see cref="Systems.ICheatCore"/>). Not part of save states. Call
+/// <see cref="Changed"/> after editing <see cref="Items"/> or toggling a cheat.
 /// </summary>
 public sealed class CheatSet
 {
     public readonly List<Cheat> Items = new();
 
+    /// <summary>The system whose codes the list holds: <see cref="LoadText"/> and <see cref="Add"/> decode with its formats
+    /// (<see cref="CheatCodes"/>). The host sets it when a game loads, before the list is read.</summary>
+    public Systems.ConsoleSystem System { get; set; } = Systems.ConsoleSystem.Nes;
+
+    // another system's codes (System != Nes): the byte writes of the RAM codes and the ROM codes' read patches
+    (string? Space, int Address, byte Value)[] _writes = [];
+    CheatPatches? _patches;
+
     /// <summary>Per-address override entries for $8000-$FFFF (0 = none); null when no ROM cheat is active.</summary>
     int[]? _table;
     Cheat[] _freeze = Array.Empty<Cheat>();
 
-    public bool AnyActive => _table != null || HasFreeze;
+    public bool AnyActive => _table != null || HasFreeze || _patches != null || _writes.Length != 0;
 
     /// <summary>The RAM-search address list whose frozen values are also applied at frame start (set by <see cref="Nes"/>).</summary>
     internal WatchList? Watch;
@@ -72,11 +99,15 @@ public sealed class CheatSet
     {
         int[]? table = null;
         var freeze = new List<Cheat>();
+        var writes = new List<(string?, int, byte)>();
+        var patches = new List<(int, byte, int, int)>();
+        bool nes = System == Systems.ConsoleSystem.Nes;
         foreach (var c in Items.ToArray())
         {
             if (!c.Enabled) continue;
             foreach (var p in c.Codes)
             {
+                if (!nes) { AddBytes(p, writes, patches); continue; }
                 if (p.Kind == CheatKind.Ram) { freeze.Add(p); continue; }
                 table ??= new int[0x8000];
                 // bits 0-7 value, 8-15 compare, bit 16 has-compare, bit 17 present
@@ -85,6 +116,55 @@ public sealed class CheatSet
         }
         _freeze = freeze.ToArray();
         _table = table;
+        _writes = writes.ToArray();
+        _patches = patches.Count > 0 ? new CheatPatches(patches) : null;
+    }
+
+    /// <summary>A code of another system as single bytes, in the order its <see cref="Cheat.BigEndian"/> flag gives. The bytes
+    /// of a ROM code with a compare are paired by halfword, so a 16-bit read applies them only when both compare bytes match.</summary>
+    static void AddBytes(Cheat p, List<(string?, int, byte)> writes, List<(int, byte, int, int)> patches)
+    {
+        int n = Math.Clamp(p.Size, 0, 4);
+        int first = patches.Count;
+        for (int k = 0; k < n; k++)
+        {
+            int shift = p.BigEndian ? (n - 1 - k) * 8 : k * 8;
+            byte v = (byte)((uint)p.Value >> shift);
+            if (p.Kind == CheatKind.Ram) { writes.Add((p.Space, p.Address + k, v)); continue; }
+            int compare = p.Compare < 0 ? -1 : (int)(((uint)p.Compare >> shift) & 0xFF);
+            patches.Add((p.Address + k, v, compare, compare >= 0 && n >= 2 ? first + (k ^ 1) : -1));
+        }
+    }
+
+    /// <summary>The ROM codes of another system's list as the core applies them (null when there are none).</summary>
+    public CheatPatches? Patches => _patches;
+
+    /// <summary>
+    /// Applies the list to a core other than the NES (the host calls it before each frame, under the emulation lock): the
+    /// RAM codes are written through the core's memory spaces (the CPU's space, or the bank's own), and the ROM codes are set
+    /// as the core's <see cref="Systems.ICheatCore.CheatPatches"/>. Nothing applies, and the ROM codes are taken off the
+    /// core, while <paramref name="suspended"/> (netplay), <see cref="Suspended"/> or <see cref="Blocked"/> (hardcore mode).
+    /// </summary>
+    public void ApplyTo(Systems.IConsoleCore core, bool suspended)
+    {
+        ArgumentNullException.ThrowIfNull(core);
+        if (core is Nes) return;
+        bool off = suspended || Suspended || Blocked || core.System != System;
+        if (core is Systems.ICheatCore cc && !ReferenceEquals(cc.CheatPatches, off ? null : _patches)) cc.CheatPatches = off ? null : _patches;
+        if (off || _writes.Length == 0) return;
+        var spaces = core.Memory;
+        Systems.MemorySpace? bus = null;
+        foreach (var m in spaces) if (m.Kind == Systems.MemoryKind.Bus) { bus = m; break; }
+        foreach (var (space, address, value) in _writes)
+        {
+            var target = bus;
+            if (space != null)
+            {
+                target = null;
+                foreach (var m in spaces) if (m.Name == space) { target = m; break; }
+            }
+            target?.Poke(address, value);
+        }
     }
 
     internal bool HasRomTable => _table != null && !Blocked;
@@ -107,9 +187,13 @@ public sealed class CheatSet
         Watch?.Apply(nes);
     }
 
+    /// <summary>The NES list keeps its strict decoder (<see cref="TryParse"/>); another system's uses <see cref="CheatCodes"/>.</summary>
+    bool Parse(string code, out Cheat? c, out string error)
+        => System == Systems.ConsoleSystem.Nes ? TryParse(code, out c, out error) : CheatCodes.TryParse(System, code, out c, out error);
+
     public Cheat Add(string code, string description = "", bool enabled = true)
     {
-        if (!TryParse(code, out var c, out var err)) throw new FormatException(err);
+        if (!Parse(code, out var c, out var err)) throw new FormatException(err);
         c!.Description = description;
         c.Enabled = enabled;
         Items.Add(c);
@@ -153,7 +237,7 @@ public sealed class CheatSet
             int sp = line.IndexOfAny(new[] { ' ', '\t' });
             string code = sp < 0 ? line : line[..sp];
             string desc = sp < 0 ? "" : line[(sp + 1)..].Trim();
-            if (TryParse(code, out var c, out _)) { c!.Description = desc; c.Enabled = enabled; Items.Add(c); }
+            if (Parse(code, out var c, out _)) { c!.Description = desc; c.Enabled = enabled; Items.Add(c); }
         }
         Changed();
     }
@@ -250,7 +334,7 @@ public sealed class CheatSet
     {
         raw = "";
         code = (code ?? "").Trim();
-        if (code.Length != 8 || !uint.TryParse(code, System.Globalization.NumberStyles.HexNumber, null, out uint par)) return false;
+        if (code.Length != 8 || !uint.TryParse(code, NumberStyles.HexNumber, null, out uint par)) return false;
         // bit positions of the decrypted bits: 15 address bits, 8 compare bits, 8 value bits (most significant input bit first)
         ReadOnlySpan<byte> shifts = [3, 13, 14, 1, 6, 9, 5, 0, 12, 7, 2, 8, 10, 11, 4, 19, 21, 23, 22, 20, 17, 16, 18, 29, 31, 24, 26, 25, 30, 27, 28];
         uint key = 0x7E5EE93A, xor = 0x5C184B91, result = 0;

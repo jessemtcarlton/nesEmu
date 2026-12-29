@@ -29,7 +29,7 @@ At the top: **Pause while menu is open** (a toggle; during netplay the game keep
 the other player").
 
 Each system's section (Game Boy, Super NES, ..., Commodore, NES console revision, Debugger and viewers) and the NES rows of the shared
-sections (NES ports, NES picture and palette, FDS BIOS, NES cheats, Reduce slowdown, .fm2 export, Reset lag count) are
+sections (NES ports, NES picture and palette, FDS BIOS, Reduce slowdown, .fm2 export, Reset lag count) are
 left out while a game of another system runs, and captions speak of the running system only (for example **Sound** says
 whether the running system's sound is stereo); a family counts as one (the Mega Drive / Genesis section shows for Mega Drive, 32X and Sega CD games, Game Boy
 for Game Boy and Game Boy Color, Master System / Game Gear for the SG-1000 too, PC Engine for the SuperGrafx and PC Engine
@@ -42,7 +42,7 @@ CD, MSX / MSX2 for both MSX models). With no game loaded, everything is shown, s
   than one system ([Close game](saves-and-states.md#close-game))
 - **Quit BeamRacer…** (on a TV only, below Close game: asks "Quit BeamRacer?"; holding Back asks the same)
 - **Reset**, **Pause** / **Resume ▶**, **Screenshot** (saved to Pictures/BeamRacer)
-- **Cheats…** (NES only), **RAM search…**, **Lua script…** (all systems). Cheats, RAM search and Lua are refused in
+- **Cheats…**, **RAM search…**, **Lua script…** (all systems; Cheats takes the running system's codes). Cheats, RAM search and Lua are refused in
   hardcore.
 - **Patch (IPS / UPS / BPS)**: **Play as** (None (unpatched) and each remembered patch, shown when the ROM has some),
   **Apply patch…**, **Remove patch**. A caption names the patch in use: "Patched with ...: its own saves, states and
@@ -76,7 +76,9 @@ default), **Resume when a game opens** (Ask, Always, Never) and **Autosave every
 - **Controllers / remap…**: the controller setup screen (see [Controls](controls.md#android-controller-setup)).
 - **NES ports** (NES only): **Port 1**, **Port 2**: Controller, Zapper (tap to shoot), Arkanoid paddle (drag, tap), Power Pad side A,
   Power Pad side B.
-- **Expansion port** (NES only): None, Famicom 4-player, Arkanoid (FC), Family BASIC, Hyper Shot (with Port 2 > Zapper).
+- **Expansion port** (NES only): None, Famicom 4-player, Arkanoid (FC), Family BASIC, Hyper Shot (with Port 2 > Zapper), Jissen Mahjong.
+- **Datach barcode…** (NES only; greyed out unless a Datach game runs, "Only Datach games have a barcode reader."): type a barcode
+  number or tap one swiped before, then **Swipe**; **Made-up number**, **Close** (see [Datach barcodes](controls.md#datach-barcodes)).
 - **Four Score (4 players)** (NES only), **Choose devices by the game** (NES only).
 - **Turbo rate** (a − / + stepper, "N / s").
 - **Touch d-pad**: 8-way (diagonals), 4-way.

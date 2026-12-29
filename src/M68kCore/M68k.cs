@@ -56,6 +56,14 @@ public sealed partial class M68k
     int _lastIrq;
     /// <summary>A rising edge to level 7 waits to be taken.</summary>
     bool _nmiEdge;
+    /// <summary>The interrupt level rose during the instruction just run, too late in it to be seen at its end: the level is
+    /// first looked at after the next instruction (<see cref="IrqRoseLate"/>).</summary>
+    bool _irqLate;
+
+    /// <summary>The device raising the IPL lines did so in the instruction's last bus cycle (a write that enables an interrupt
+    /// already pending): the 68000 samples the lines before that cycle ends, so it takes the interrupt only after the next
+    /// instruction.</summary>
+    public void IrqRoseLate() => _irqLate = true;
 
     /// <summary>Address of the next word the prefetch reads (PC + 4 between instructions).</summary>
     [NonState] uint _fp;
@@ -119,7 +127,7 @@ public sealed partial class M68k
     public void Reset()
     {
         Halted = Stopped = false;
-        _nmiEdge = false;
+        _nmiEdge = _irqLate = false;
         _lastIrq = 0;
         SetSR((ushort)(FlagS | 0x0700 | (SR & 0x1F)));
         Cycles += 16;
@@ -149,6 +157,7 @@ public sealed partial class M68k
         long start = Cycles;
         if (Halted) { Cycles += 4; return 4; }
         int level = IrqLevel;
+        if (_irqLate) { _irqLate = false; level = _lastIrq; }
         if (level == 7 && _lastIrq != 7) _nmiEdge = true;
         _lastIrq = level;
         if (level > ((SR >> 8) & 7) || (level == 7 && _nmiEdge))
@@ -164,6 +173,7 @@ public sealed partial class M68k
         }
         if (Stopped) { Cycles += 4; return 4; }
         Debug?.Exec(PC & 0xFFFFFF);
+        Script?.Exec(PC & 0xFFFFFF);
         bool trace = (SR & FlagT) != 0;
         _noTrace = false;
         _fp = PC + 4;
@@ -194,6 +204,7 @@ public sealed partial class M68k
         Cycles += 4;
         byte v = _bus.Read8(a & 0xFFFFFF);
         if (Debug is { WatchesAccess: true } d) d.Access(a & 0xFFFFFF, v, false, 1);
+        if (Script is { Access: true } s) v = (byte)s.Read(a & 0xFFFFFF, v, 1);
         return v;
     }
 
@@ -203,6 +214,7 @@ public sealed partial class M68k
         Cycles += 4;
         ushort v = _bus.Read16(a & 0xFFFFFF);
         if (Debug is { WatchesAccess: true } d) d.Access(a & 0xFFFFFF, v, false, 2);
+        if (Script is { Access: true } s) v = (ushort)s.Read(a & 0xFFFFFF, v, 2);
         return v;
     }
 
@@ -214,12 +226,14 @@ public sealed partial class M68k
         Cycles += 4;
         uint v = hi << 16 | _bus.Read16((a + 2) & 0xFFFFFF);
         if (Debug is { WatchesAccess: true } d) d.Access(a & 0xFFFFFF, (int)v, false, 4);
+        if (Script is { Access: true } s) v = (uint)s.Read(a & 0xFFFFFF, (int)v, 4);
         return v;
     }
 
     void WriteB(uint a, uint v)
     {
         if (Debug is { WatchesAccess: true } d) d.Access(a & 0xFFFFFF, (int)v, true, 1);
+        if (Script is { Access: true } s) s.Write(a & 0xFFFFFF, (int)v, 1);
         Cycles += 4;
         _bus.Write8(a & 0xFFFFFF, (byte)v);
     }
@@ -227,6 +241,7 @@ public sealed partial class M68k
     void WriteW(uint a, uint v)
     {
         if (Debug is { WatchesAccess: true } d) d.Access(a & 0xFFFFFF, (int)v, true, 2);
+        if (Script is { Access: true } s) s.Write(a & 0xFFFFFF, (int)v, 2);
         if ((a & 1) != 0) Odd(a, false, false);
         Cycles += 4;
         _bus.Write16(a & 0xFFFFFF, (ushort)v);
@@ -236,6 +251,7 @@ public sealed partial class M68k
     void WriteL(uint a, uint v)
     {
         if (Debug is { WatchesAccess: true } d) d.Access(a & 0xFFFFFF, (int)v, true, 4);
+        if (Script is { Access: true } s) s.Write(a & 0xFFFFFF, (int)v, 4);
         if ((a & 1) != 0) Odd(a, false, false);
         Cycles += 4;
         _bus.Write16(a & 0xFFFFFF, (ushort)(v >> 16));
@@ -247,6 +263,7 @@ public sealed partial class M68k
     void WriteLDown(uint a, uint v)
     {
         if (Debug is { WatchesAccess: true } d) d.Access(a & 0xFFFFFF, (int)v, true, 4);
+        if (Script is { Access: true } s) s.Write(a & 0xFFFFFF, (int)v, 4);
         if ((a & 1) != 0) Odd(a + 2, false, false);
         Cycles += 4;
         _bus.Write16((a + 2) & 0xFFFFFF, (ushort)v);

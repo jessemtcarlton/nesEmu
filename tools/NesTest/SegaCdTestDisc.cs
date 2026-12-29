@@ -102,6 +102,8 @@ static class SegaCdTestDisc
         // 6060h: main, once
         s.Tst('b', A.AbsL(Results + 0xFE)).B("ne", "done");
         s.Move('b', A.Imm(1), A.AbsL(Results + 0xFE));
+        // Word RAM to 2M with RET 1 (the main CPU's): BIOSes leave it 1M, and games set the mode they use
+        s.Move('b', A.Imm(1), A.AbsL(0xFF8003));
         s.Move('w', A.Imm(1), A.AbsL(0xFF8020));
         // 1: two sectors through CDCREAD / CDCTRN to program RAM at 20000h
         s.Move('b', A.Imm(3), A.AbsL(0xFF8004));

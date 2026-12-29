@@ -77,12 +77,14 @@ public sealed partial class HuC6280
         BusAccesses++;
         byte v = _bus.Read(Mpr[(a >> 13) & 7] << 13 | (a & 0x1FFF));
         if (Debug is { WatchesAccess: true } d) d.Access(a & 0xFFFF, v, false); // HuC6280.Debug.cs: read breakpoints
+        if (Script is { Access: true } s) v = (byte)s.Read(a & 0xFFFF, v); // Lua hooks (NesCore.Scripting)
         return v;
     }
     void Write(int a, byte v)
     {
         BusAccesses++;
         if (Debug is { WatchesAccess: true } d) d.Access(a & 0xFFFF, v, true);
+        if (Script is { Access: true } s) s.Write(a & 0xFFFF, v);
         _bus.Write(Mpr[(a >> 13) & 7] << 13 | (a & 0x1FFF), v);
     }
     // opcode and operand bytes: not data reads (no read breakpoint stops on them)
@@ -130,6 +132,7 @@ public sealed partial class HuC6280
             return 8 + Penalty;
         }
         Debug?.Exec(PC); // HuC6280.Debug.cs: breakpoints, stepping, the trace
+        Script?.Exec(PC); // Lua exec hooks
         byte op = Fetch();
         bool t = (P & FlagT) != 0;
         P &= unchecked((byte)~FlagT); // T applies to the one instruction after SET (or after a PLP / RTI that loaded it)

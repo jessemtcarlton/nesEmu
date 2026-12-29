@@ -1,5 +1,6 @@
 using NesCore;
 using NesCore.Scripting;
+using NesCore.Systems;
 using NesCore.Tas;
 
 namespace NesEmu;
@@ -15,10 +16,18 @@ public sealed partial class EmulatorHost
     /// <summary>The input display: the user's look, a script's override and the drawing the game view puts over the picture.</summary>
     public readonly InputDisplay InputDisplay = new();
 
-    /// <summary>A .bk2 of a movie for the loaded ROM (game name + BizHawk's SHA1 of the ROM without header). Call under EmuLock.</summary>
-    public byte[] Bk2Bytes(Movie m)
+    /// <summary>A .bk2 of a movie for the loaded game (game name + BizHawk's SHA1 of the ROM without header; for the other systems
+    /// of the game image as loaded). Things BizHawk has no column for go into <paramref name="warnings"/>. Throws
+    /// <see cref="InvalidOperationException"/> for a system without BizHawk names here. Call under EmuLock.</summary>
+    public byte[] Bk2Bytes(Movie m, List<string>? warnings = null)
     {
         ArgumentNullException.ThrowIfNull(m);
+        if (m.System != ConsoleSystem.Nes)
+        {
+            if (m.System != _core.System) throw new InvalidOperationException("The movie is for the " + Platforms.NameOf(m.System, m.PlatformId) + ": load its game first");
+            string? hash = _gameImage is { Length: > 0 } img ? Convert.ToHexString(System.Security.Cryptography.SHA1.HashData(img)) : null;
+            return m.ToBk2(_core.Input, RomName, hash, _core.RegionName.Contains("PAL", StringComparison.Ordinal), warnings);
+        }
         string? sha1 = null;
         var cart = Nes.Cart;
         if (cart != null && cart.Prg.Length > 0)
@@ -38,16 +47,17 @@ public sealed partial class EmulatorHost
         if (HardcoreBlocks("The TAS editor")) throw new InvalidOperationException("The TAS editor is disabled in RetroAchievements hardcore mode");
         lock (EmuLock)
         {
-            if (!Nes.IsLoaded) throw new InvalidOperationException("No ROM loaded");
+            if (!_core.IsLoaded) throw new InvalidOperationException("No ROM loaded");
+            if (MusicMode) throw new InvalidOperationException("The TAS editor is for games, not the music player");
             StopMovieLocked();
-            Tas?.Stop(Nes);
+            Tas?.Stop(_core);
             Tas = null;
             ed.Greenzone.MemoryBudget = greenzoneBudget;
-            ed.Start(Nes);
+            ed.Start(_core);
             Tas = ed;
             ResetRewind();
             Paused = true;
-            lock (FrontLock) { Buffer.BlockCopy(Nes.Ppu.FrameBuffer, 0, Front, 0, Front.Length * 4); CopyFrontExtras(); }
+            lock (FrontLock) CopyTasPicture();
         }
         ClearAudio();
         FrameReady?.Invoke();
@@ -58,7 +68,7 @@ public sealed partial class EmulatorHost
     {
         lock (EmuLock)
         {
-            Tas?.Stop(Nes);
+            Tas?.Stop(_core);
             Tas = null;
             ResetRewind();
             Achievements?.OnStateLoaded(); // the editor moved through its greenzone: start achievement state afresh
@@ -74,8 +84,8 @@ public sealed partial class EmulatorHost
         lock (EmuLock)
         {
             if (Tas != t) return true;
-            done = t.SeekStep(Nes, 25);
-            if (done) lock (FrontLock) { Buffer.BlockCopy(Nes.Ppu.FrameBuffer, 0, Front, 0, Front.Length * 4); CopyFrontExtras(); }
+            done = t.SeekStep(_core, 25);
+            if (done) lock (FrontLock) CopyTasPicture();
         }
         if (done)
         {
@@ -84,6 +94,13 @@ public sealed partial class EmulatorHost
             FrameReady?.Invoke();
         }
         return true;
+    }
+
+    /// <summary>The picture after a TAS seek or branch load into the front buffer (EmuLock and FrontLock held).</summary>
+    public void CopyTasPicture()
+    {
+        if (NesActive) { Buffer.BlockCopy(Nes.Ppu.FrameBuffer, 0, Front, 0, Front.Length * 4); CopyFrontExtras(); }
+        else CopyCoreFrame();
     }
 
     /// <summary>TAS editor: seek the playback cursor (any thread).</summary>
@@ -176,7 +193,11 @@ public sealed partial class EmulatorHost
     public OsdInfo OsdNow()
     {
         var t = Tas;
-        if (!NesActive) return OsdInfo.From(_core, Movies, FrameCounter);
+        if (!NesActive)
+        {
+            var o = OsdInfo.From(_core, Movies, FrameCounter);
+            return t == null ? o : o with { Frame = t.Frame, Total = t.Length, LagCount = t.Movie.LagFrameCount, Rerecords = t.Movie.Rerecords, Mode = t.Recording ? "TAS REC" : "TAS", HasMovie = true };
+        }
         uint pads = 0;
         for (int i = 0; i < 4; i++) pads |= (uint)Nes.Pads[i].Buttons << (i * 8);
         int padCount = Nes.InputConfig.PlayerCount;

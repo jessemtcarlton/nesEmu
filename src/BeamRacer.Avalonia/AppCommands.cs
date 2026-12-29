@@ -13,6 +13,8 @@ interface IAppUi
 
     /// <summary>Input &gt; Controllers, buttons and hotkeys.</summary>
     void ShowControllers();
+    /// <summary>Input &gt; Datach barcode: the barcode window (Datach games).</summary>
+    void ShowBarcode();
     /// <summary>View &gt; Display settings.</summary>
     void ShowDisplaySettings();
     /// <summary>Emulation &gt; Game Boy &gt; Tilt controls.</summary>
@@ -362,7 +364,7 @@ sealed partial class AppCommands(AppSession session, IAppUi ui)
             case Hotkey.Screenshot or Hotkey.ScreenshotFiltered: Screenshot(); break;
             case Hotkey.CloseGame: CloseGame(); break;
             case Hotkey.RecordVideo: ToggleVideoHotkey(); break;
-            case Hotkey.TasEditor: if (!Host.NesActive) ui.Status("The TAS editor is for NES games"); else ui.ShowTool(ToolWindow.Tas); break;
+            case Hotkey.TasEditor: if (Host.MusicMode) ui.Status(TasProject.NotForMusic); else ui.ShowTool(ToolWindow.Tas); break;
             case Hotkey.LoadAutoState: LoadAutoState(); break;
             case Hotkey.PlayMovieFromStart: PlayMovieFromStart(); break;
             case Hotkey.ToggleReadOnly: ui.Status(Host.ToggleReadOnly()); break;

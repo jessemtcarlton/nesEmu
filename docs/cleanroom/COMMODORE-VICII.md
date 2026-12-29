@@ -29,6 +29,12 @@ or any other), and no Commodore ROM was read.
 - **The three cycles after BA falls mid-line** (DMA delay, FLI): the c-access reads FFh as the character and the low nibble of
   `VicII.CpuData` (the CPU's data bus, which the machine may keep current) as the colour (Bauer 3.14.6). Sprite s-accesses
   in Φ2 without the bus read FFh as well.
+- **The CPU's held read.** Bauer 2.4.3: the 6510's "p" accesses after BA falls are "only performed if they are write
+  accesses". The read the CPU is held on is not performed until RDY is high again, so the held cycles (with AEC still high,
+  the processor's address on the bus) clear nothing a read clears (CIA ICR, the collision registers); only the last read
+  counts. Before this the held cycles performed the read: a loop polling DC0Dh with the screen on lost a FLAG edge that fell
+  just before one (Silent Service's tape loader, one edge in 4,000; `cbmtest`: "a loop polling DC0Dh with the screen on sees
+  every FLAG edge of the tape").
 - **The last sprite line.** Read literally, rule 8 turns a sprite's display off in cycle 16 of the line that should show its
   21st line, before the beam reaches most X positions. The sprite is 21 lines tall on the machine, so here a line of sprite
   data fetched (its third s-access) while the display is on is shown at the next X match, and dropped at that sprite's next

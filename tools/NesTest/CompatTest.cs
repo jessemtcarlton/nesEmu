@@ -284,11 +284,16 @@ static partial class CompatTest
         var layers = LayerCheck.For(nes);
         var p = new Probe();
         string status = "ok", detail = "";
+        // the header's devices (the Zapper, the Hyper Shot, the mahjong controller...), as Auto-select devices does in the apps
+        if (InputConfig.FromHeader(cart.DefaultInputDevice) is { } cfg) nes.InputConfig = cfg;
+        var start = NesSweepNotes.TryGetValue(Path.GetFileNameWithoutExtension(rom), out var note) ? note.Start : null;
         try
         {
             for (int f = 0; f < frames; f++)
             {
-                nes.Pads[0].Buttons = ScriptedInput(f);
+                var input = new PortInput { Pad1 = ScriptedInput(f) };
+                start?.Invoke(f, nes, ref input);
+                nes.ApplyInput(input);
                 layers?.Before();
                 nes.RunFrame();
                 layers?.After();

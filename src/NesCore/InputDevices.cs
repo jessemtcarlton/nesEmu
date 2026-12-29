@@ -17,6 +17,9 @@ public enum ExpansionDevice : byte
     /// pair it with <see cref="PortDevice.Zapper"/> in port 2) with a controller built in, read on $4016 D1. The built-in
     /// controller's buttons are player 1's; its A never registers (the wiki).</summary>
     HyperShot,
+    /// <summary>The Jissen Mahjong controller (<see cref="NesCore.JissenMahjong"/>): 21 buttons read on $4017 D1. Its buttons
+    /// travel in the <see cref="PortInput"/> bytes listed at <see cref="NesCore.JissenMahjong.FromInput"/>.</summary>
+    JissenMahjong,
 }
 
 /// <summary>Which devices are plugged in. A user setting (not part of save states / recordings).</summary>
@@ -49,6 +52,7 @@ public struct InputConfig : IEquatable<InputConfig>
         0x0A => new InputConfig { Port2 = PortDevice.Zapper, Expansion = ExpansionDevice.HyperShot },
         0x0F => new InputConfig { Port2 = PortDevice.Arkanoid },
         0x10 => new InputConfig { Expansion = ExpansionDevice.ArkanoidFamicom },
+        0x15 => new InputConfig { Expansion = ExpansionDevice.JissenMahjong },
         0x20 or 0x23 => new InputConfig { Expansion = ExpansionDevice.FamilyBasicKeyboard }, // Data Recorder alone / keyboard + recorder
         _ => null,
     };
@@ -194,6 +198,11 @@ public sealed class InputSampler
     /// <summary>Pad1-Pad4 hold 16-bit pads of a console with wide pads (the PC Engine's five-pad frame): <see cref="Sample"/>
     /// returns them as frame bytes 0-1, 2-3, 4-5 and 6-7 and nothing else but the flags the host adds.</summary>
     public volatile bool WidePads;
+    /// <summary>The Jissen Mahjong controller's held buttons (bit n = <see cref="JissenMahjong.Names"/>[n]); with
+    /// <see cref="MahjongPlugged"/> <see cref="Sample"/> puts them in the bytes <see cref="JissenMahjong.FromInput"/> reads.</summary>
+    public volatile int Mahjong;
+    /// <summary>The Jissen Mahjong controller is plugged in (players 3 / 4 and the paddle bytes carry its buttons).</summary>
+    public volatile bool MahjongPlugged;
     /// <summary>The Family BASIC keyboard is plugged in: <see cref="Sample"/> fills the key bytes (<see cref="FamilyKeyboard.SetKeys"/>)
     /// from <see cref="SetFamilyKeys"/> instead of players 3/4, light gun, paddle and mat.</summary>
     public volatile bool FamilyKeyboard;
@@ -211,7 +220,7 @@ public sealed class InputSampler
 
     /// <summary>Pull the Zapper trigger for the given number of frames.</summary>
     public void Fire(int frames = 4) => Interlocked.Exchange(ref _fire, Math.Max(1, frames));
-    public void ReleaseAll() { Pad1 = Pad2 = Pad3 = Pad4 = 0; Turbo = 0; PowerPad = 0; PaddleButton = Mic = false; Interlocked.Exchange(ref _familyKeys, 0); }
+    public void ReleaseAll() { Pad1 = Pad2 = Pad3 = Pad4 = 0; Turbo = 0; PowerPad = 0; Mahjong = 0; PaddleButton = Mic = false; Interlocked.Exchange(ref _familyKeys, 0); }
 
     public PortInput Sample()
     {
@@ -234,6 +243,7 @@ public sealed class InputSampler
         p.Set(PortInput.FlagMic, Mic);
         int f = _fire;
         if (f > 0) { p.Flags |= PortInput.FlagTrigger; Interlocked.CompareExchange(ref _fire, f - 1, f); }
+        if (MahjongPlugged) JissenMahjong.ToInput(ref p, Mahjong);
         if (FamilyKeyboard)
         {
             long k = Interlocked.Read(ref _familyKeys);

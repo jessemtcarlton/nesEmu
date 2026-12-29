@@ -243,7 +243,7 @@ public sealed partial class EmulatorHost : IDisposable
         lock (EmuLock)
         {
             StopMovieLocked();
-            Tas?.Stop(Nes); Tas = null;
+            Tas?.Stop(_core); Tas = null;
             Lua.GameLoading(NesCore.Systems.ConsoleSystem.Nes); // a running script carries on with another NES game
             SaveBattery();
             if (!NesActive) LeaveCartCore();
@@ -348,14 +348,18 @@ public sealed partial class EmulatorHost : IDisposable
                         var luaIn = Lua.BeforeFrame(ForCore(ApplyAuto(Sampler.Sample()))); // autofire/autohold, script callbacks + joypad.set (ignored while a movie plays)
                         PortInput applied;
                         if (np != null) applied = netInput;
-                        else if (tas != null) { if (!tas.NextInput(Nes, luaIn, out applied)) continue; } // TAS editor: input log (+ recording)
+                        else if (tas != null) { if (!tas.NextInput(_core, luaIn, out applied)) continue; } // TAS editor: input log (+ recording)
                         else applied = Movies.Process(luaIn);
-                        if (!NesActive) Nes.Watch.ApplyTo(_core, np != null || hardcore); // RAM search freezes (the NES applies its own)
+                        if (!NesActive)
+                        {
+                            Nes.Watch.ApplyTo(_core, np != null || hardcore); // RAM search freezes (the NES applies its own)
+                            Nes.Cheats.ApplyTo(_core, np != null || hardcore); // cheat codes: RAM writes, ROM codes on the core (off in netplay / hardcore)
+                        }
                         ApplyCoreInput(applied);
                         frameDone = RunHostFrame(np != null, speed); // real frame + run-ahead (EmulatorHost.RunAhead.cs)
                         if (frameDone)
                         {
-                            if (tas != null) tas.AfterFrame(Nes); else if (np == null) Movies.AfterFrame(_core); // lag log, greenzone
+                            if (tas != null) tas.AfterFrame(_core); else if (np == null) Movies.AfterFrame(_core); // lag log, greenzone
                             Lua.AfterFrame();
                             // RetroAchievements: real frames only (run-ahead's speculative frames were rolled back above)
                             AchievementsFrame(tas != null || Movies.Mode == MovieMode.Playing);

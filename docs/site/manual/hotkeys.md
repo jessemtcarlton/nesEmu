@@ -42,7 +42,7 @@ binding next to their items.
 | Frame rewind (step back one frame) | Shift+F6 | hold to repeat; refused in hardcore |
 | Movie: toggle read-only | Ctrl+Shift+R | |
 | Movie: play from start | Ctrl+Shift+P | |
-| TAS Editor | Ctrl+Shift+T | NES |
+| TAS Editor | Ctrl+Shift+T | every system with a game (not the music player) |
 | OSD: frame counter | . (period) | |
 | OSD: lag counter | Shift+. | |
 | OSD: input display | , (comma) | |

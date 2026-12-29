@@ -4,1018 +4,4942 @@
 
 [All sets](index.md) · [hidden-layer check](../layercheck.md)
 
-Swept 2026-12-22 with NesTest gbatest --part library, 30 s per game, scripted input; the layer report was on for one frame in 4. Frames are sampled frames in which the mode was in effect on at least one line; share is of the game's sampled frames; shown is the share of each layer's opaque pixels that reached the screen while the mode was in effect, holes the share of front sprite pixels that showed a layer from behind. A game is flagged when the sweep's check found something (see the compatibility page).
+Swept 2026-12-28 with NesTest gbatest --part library, 30 s per game, scripted input; the layer report was on for one frame in 4. Frames are sampled frames in which the mode was in effect on at least one line; share is of the game's sampled frames; shown is the share of each layer's opaque pixels that reached the screen while the mode was in effect, holes the share of front sprite pixels that showed a layer from behind. A game is flagged when the sweep's check found something (see the compatibility page).
 
 | Mode | Games | Flagged |
 |---|---|---|
-| [BG mode 5 bitmap](#bg-mode-5-bitmap) | 1 | 0 |
-| [BG mode 2](#bg-mode-2) | 10 | 0 |
-| [OBJ window](#obj-window) | 16 | 0 |
-| [BG mode 3 bitmap](#bg-mode-3-bitmap) | 19 | 0 |
-| [mosaic](#mosaic) | 23 | 0 |
-| [window 1](#window-1) | 33 | 0 |
-| [BG mode 1](#bg-mode-1) | 45 | 1 |
-| [window hides OBJ](#window-hides-obj) | 49 | 0 |
-| [BG mode 4 bitmap](#bg-mode-4-bitmap) | 75 | 0 |
-| [window 0](#window-0) | 86 | 0 |
-| [semi-transparent OBJ](#semi-transparent-obj) | 89 | 0 |
-| [brightness up](#brightness-up) | 109 | 0 |
-| [alpha blending](#alpha-blending) | 165 | 0 |
-| [brightness down](#brightness-down) | 178 | 0 |
+| [BG mode 5 bitmap](#bg-mode-5-bitmap) | 2 | 0 |
+| [BG mode 2](#bg-mode-2) | 30 | 0 |
+| [OBJ window](#obj-window) | 93 | 0 |
+| [mosaic](#mosaic) | 101 | 0 |
+| [BG mode 3 bitmap](#bg-mode-3-bitmap) | 103 | 0 |
+| [window 1](#window-1) | 196 | 0 |
+| [BG mode 1](#bg-mode-1) | 242 | 0 |
+| [window hides OBJ](#window-hides-obj) | 246 | 0 |
+| [BG mode 4 bitmap](#bg-mode-4-bitmap) | 357 | 0 |
+| [window 0](#window-0) | 443 | 0 |
+| [semi-transparent OBJ](#semi-transparent-obj) | 505 | 0 |
+| [brightness up](#brightness-up) | 638 | 0 |
+| [alpha blending](#alpha-blending) | 901 | 0 |
+| [brightness down](#brightness-down) | 965 | 0 |
 
 ## BG mode 5 bitmap
 
-1 game.
+2 games.
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| Blades of Thunder (USA) | 97 | 21.8% | 1404 | BG2 94.4%, OBJ 100% | 0% | ok |
+| Blades of Thunder (USA) | 97 | 21.8% | 1403 | BG2 94.6%, OBJ 100% | 0% | ok |
+| Spider-Man (USA, Europe) | 30 | 6.7% | 739 | BG2 100% |  | ok |
 
 ## BG mode 2
 
-10 games.
+30 games.
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| Robot Wars - Advanced Destruction (USA) | 20 | 4.5% | 1712 | BG2 81.4%, BG3 83.4%, OBJ 100% | 0% | fails: black |
-| ATV - Quad Power Racing (USA, Europe) | 92 | 20.6% | 1424 | BG1 89.4%, BG2 100%, BG3 88.9%, OBJ 100% | 0% | ok |
-| Custom Robo GX (Japan) | 2 | 0.4% | 236 |  |  | ok |
-| Dynasty Warriors Advance (USA) | 27 | 6% | 392 | BG2 100%, BG3 100% |  | ok |
-| Madden NFL 06 (USA) | 35 | 7.8% | 1344 | BG0 100%, BG2 98%, BG3 82.3%, OBJ 100% | 0% | ok |
-| Madden NFL 2005 (USA) | 38 | 8.5% | 1360 | BG2 98.9%, BG3 79.5%, OBJ 100% | 0% | ok |
-| Medal of Honor - Underground (USA) | 1 | 0.2% | 196 | BG2 100% |  | ok |
-| NFL Blitz 2002 (USA) | 71 | 15.9% | 1400 | OBJ 100% | 0% | ok |
-| SEGA Arcade Gallery (USA) | 79 | 17.7% | 1476 | BG2 96.5%, BG3 15.5%, OBJ 100% | 0% | ok |
-| WWE - Road to WrestleMania X8 (USA, Europe) | 82 | 18.3% | 668 | BG2 91.6%, BG3 100%, OBJ 97.8% | 0% | ok |
+| 2006 FIFA World Cup - Germany 2006 (USA, Europe) (En,Fr,De,Es,It) | 49 | 11% | 1479 | BG2 89.1%, BG3 83.4%, OBJ 100% | 0% | ok |
+| 3 Games in One! - Yars' Revenge + Asteroids + Pong (USA) | 2 | 0.4% | 3 | BG2 100% |  | ok |
+| Adventure of Tokyo Disney Sea (Japan) | 46 | 10.4% | 275 | BG2 100% |  | ok |
+| Atari Anniversary Advance (USA) | 45 | 10.1% | 303 | BG2 100% |  | ok |
+| ATV - Quad Power Racing (USA, Europe) | 92 | 20.6% | 1423 | BG1 89.3%, BG2 100%, BG3 88.9%, OBJ 100% | 0% | ok |
+| Custom Robo GX (Japan) | 2 | 0.4% | 235 |  |  | ok |
+| Dynasty Warriors Advance (USA) | 27 | 6% | 395 | BG2 98.8%, BG3 100% |  | ok |
+| Final Fantasy IV Advance (USA) | 166 | 37.1% | 1127 | BG2 82.9%, BG3 86%, OBJ 100% | 0% | ok |
+| Hatena Satena (Japan) | 71 | 16.2% | 19 | BG3 100% |  | ok |
+| Hugo - The Evil Mirror (USA) (En,Fr,Es) | 58 | 15.6% | 1115 | BG2 90.2%, OBJ 100% | 0% | ok |
+| Inspector Gadget Racing (Europe) (En,Fr,De,Es,It,Nl) | 55 | 12.4% | 1571 | BG0 76.2%, BG1 100%, BG2 70.6%, BG3 13%, OBJ 100% | 0% | ok |
+| K-1 Pocket Grand Prix (Japan) | 229 | 51.3% | 875 | BG0 100%, BG2 30.2%, BG3 82.3%, OBJ 100% | 0% | ok |
+| Madden NFL 06 (USA) | 35 | 7.8% | 1343 | BG2 98.8%, BG3 79%, OBJ 100% | 0% | ok |
+| Madden NFL 07 (USA) | 35 | 7.8% | 1103 | BG2 98.9%, BG3 79.6%, OBJ 100% | 0% | ok |
+| Madden NFL 2005 (USA) | 38 | 8.5% | 1359 | BG2 98.7%, BG3 80.8%, OBJ 100% | 0% | ok |
+| Medal of Honor - Underground (USA) | 1 | 0.2% | 307 | BG2 100% |  | ok |
+| Midnight Club - Street Racing (USA) | 1 | 0.2% | 547 | BG2 100% |  | ok |
+| Mini Moni. - Mika no Happy Morning Chatty (Japan) | 8 | 1.8% | 495 | BG2 87.9%, BG3 100% |  | ok |
+| Monster Jam - Maximum Destruction (USA) | 230 | 54.5% | 555 | BG2 100%, BG3 99.8% |  | ok |
+| Mugenborg (Japan) | 28 | 6.3% | 139 | BG2 100% |  | ok |
+| NFL Blitz 2002 (USA) | 71 | 15.9% | 1399 | BG2 100%, OBJ 100% | 0% | ok |
+| Puyo Pop (USA) (En,Ja) | 151 | 33.8% | 259 | BG2 100%, BG3 99.6%, OBJ 86% | 0% | ok |
+| Razor Freestyle Scooter (USA) | 59 | 13.2% | 743 | BG2 99.2%, OBJ 100% | 0% | ok |
+| Robot Wars - Advanced Destruction (USA) | 19 | 4.3% | 1715 | BG2 80.2%, BG3 84%, OBJ 100% | 0% | ok |
+| Rocket Power - Dream Scheme (USA, Europe) | 53 | 11.9% | 807 | BG2 61.7%, BG3 32.2%, OBJ 100% | 0% | ok |
+| Rockman EXE 4.5 - Real Operation (Japan) | 38 | 8.6% | 267 | BG2 82.6%, BG3 98.5%, OBJ 78.9% | 0% | ok |
+| SEGA Arcade Gallery (USA) | 79 | 17.7% | 1475 | BG2 96.4%, BG3 15.2%, OBJ 100% | 0% | ok |
+| Sonic Battle (USA) (En,Ja,Fr,De,Es,It) | 62 | 14.2% | 43 | BG2 100%, BG3 100% |  | ok |
+| WWE - Road to WrestleMania X8 (USA, Europe) | 82 | 18.3% | 667 | BG2 91.7%, BG3 100%, OBJ 97.9% | 0% | ok |
+| X-Bladez - Inline Skater (USA) | 267 | 62.7% | 723 | BG2 45.7%, BG3 95.9%, OBJ 100% | 0% | ok |
 
 ## OBJ window
 
-16 games.
+93 games.
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| Final Fantasy V Advance (USA) | 148 | 33.1% | 1200 | BG0 100%, BG1 29.7%, BG2 5.9%, BG3 61.4%, OBJ 100% | 0% | fails: black |
-| ATV - Quad Power Racing (USA, Europe) | 92 | 20.6% | 1424 | BG1 89.4%, BG2 100%, BG3 88.9%, OBJ 100% | 0% | ok |
-| Backyard Basketball (USA) | 38 | 8.5% | 1152 | BG2 92.9%, OBJ 88.7% | 0% | ok |
-| Battle B-Daman - Fire Spirits! (USA) | 18 | 4% | 308 | BG1 0%, BG2 77.1%, BG3 77.7%, OBJ 100% | 0% | ok |
-| Boboboubo Boubobo - 9 Kyoku Senshi Gag Yuugou (Japan) | 357 | 80% | 364 | BG0 49.3%, BG1 19.5%, BG2 79.5%, BG3 65.9%, OBJ 92.8% | 0% | ok |
-| Fire Emblem (USA, Australia) | 32 | 7.2% | 256 | BG0 14.8%, BG1 9%, BG2 68.8%, BG3 62.5%, OBJ 100% | 0% | ok |
-| Jurassic Park III - Island Attack (USA) | 80 | 17.9% | 1472 | BG0 89.7%, BG1 81.4%, BG2 45.3%, BG3 46.2%, OBJ 74.9% | 0% | ok |
-| Legend of Dynamic - Goushouden - Houkai no Rondo (Japan) | 69 | 15.4% | 160 | OBJ 100% | 0% | ok |
-| Lilo & Stitch 2 - Haemsterviel Havoc (USA) | 228 | 52.7% | 60 | BG0 98.5%, BG2 100%, BG3 100%, OBJ 100% | 0% | ok |
-| Mario Golf - Advance Tour (USA) | 284 | 63.4% | 36 | BG0 84.1%, BG3 89.8%, OBJ 100% | 0% | ok |
-| Pokemon - Sapphire Version (USA, Europe) (Rev 2) | 27 | 6% | 252 | BG2 100% |  | ok |
-| Sabre Wulf (USA) | 311 | 69.6% | 4 | BG0 70.8%, BG1 50.6%, BG2 79.2%, BG3 63.4%, OBJ 92.6% | 0% | ok |
-| Scooby-Doo! - Mystery Mayhem (USA) (En,Fr) | 22 | 4.9% | 1704 | BG0 81.5%, BG1 78.7%, BG2 37.6%, BG3 55.8%, OBJ 100% | 0% | ok |
-| Sonic The Hedgehog - Genesis (USA) | 47 | 10.8% | 1604 | BG0 100%, BG1 94.2%, BG2 74.5%, BG3 58.6%, OBJ 100% | 0% | ok |
-| Super Duper Sumos (USA) | 32 | 7.2% | 28 | BG0 0%, BG1 0%, BG2 0%, BG3 100% |  | ok |
-| Winning Post for Game Boy Advance (Japan) (Rev 2) | 27 | 6.1% | 632 | BG0 3.3%, BG1 99.5%, BG2 89.8% |  | ok |
-
-## BG mode 3 bitmap
-
-19 games.
-
-| Title | Frames | Share | From frame | Shown | Holes | Status |
-|---|---|---|---|---|---|---|
-| Blades of Thunder (USA) | 178 | 40.1% | 576 | BG2 100% |  | ok |
-| Bratz (USA) (En,Fr,Es) | 447 | 100% | 4 | BG2 98%, OBJ 100% | 0% | ok |
-| Driv3r (USA) | 214 | 48.2% | 56 | BG2 78.9%, OBJ 100% | 0% | ok |
-| Elf - The Movie (USA) (En,Fr,De,Es,It) | 368 | 82.3% | 4 | BG2 100% |  | ok |
-| FIFA Soccer 06 (USA, Europe) (En,Fr,De,Es,It,Nl) | 447 | 100% | 4 | BG2 100%, OBJ 100% | 0% | ok |
-| Flintstones, The - Big Trouble in Bedrock (USA) | 46 | 10.3% | 8 | BG2 100% |  | ok |
-| Global Star - Sudoku Fever (USA) | 283 | 63.5% | 8 | BG2 96.7%, OBJ 100% | 0% | ok |
-| Kim Possible 2 - Drakken's Demise (USA) (En,Fr) | 21 | 4.7% | 400 | BG2 100% |  | ok |
-| Legends of Wrestling II (USA, Europe) | 2 | 0.4% | 12 | BG2 100% |  | ok |
-| Madden NFL 06 (USA) | 409 | 91.3% | 16 | BG2 100% |  | ok |
-| Madden NFL 2005 (USA) | 406 | 90.6% | 16 | BG2 100% |  | ok |
-| Medal of Honor - Underground (USA) | 288 | 64.4% | 4 | BG2 99.9%, OBJ 100% | 0% | ok |
-| Mighty Beanz - Pocket Puzzles (USA) | 164 | 36.7% | 4 | BG2 100% |  | ok |
-| Minna no Soft Series - Tetris Advance (Japan) (Rev 1) | 30 | 6.7% | 740 | BG2 100% |  | ok |
-| NFL Blitz 2002 (USA) | 185 | 41.4% | 708 | BG2 85.6%, OBJ 100% | 0% | ok |
-| Rayman - Hoodlum's Revenge (USA) (En,Fr,Es) | 47 | 10.8% | 1604 | BG2 98.3%, OBJ 100% | 0% | ok |
-| Tarzan - Return to the Jungle (USA, Europe) | 23 | 5.2% | 768 | BG2 100% |  | ok |
-| Ultimate Spider-Man (USA) | 25 | 5.6% | 268 | BG2 100% |  | ok |
-| Virtual Kasparov (USA) (En,Fr,De,Es,It) | 30 | 6.7% | 1356 | BG2 99.7%, OBJ 100% | 0% | ok |
+| 2 Games in One! - Dr. Mario + Puzzle League (USA) | 164 | 37.4% | 951 | BG0 95.5%, BG1 62.1%, BG2 96%, BG3 25.6%, OBJ 99.9% | 0% | ok |
+| Altered Beast - Guardian of the Realms (USA) | 44 | 9.9% | 1615 | BG0 100%, BG1 81.9%, BG2 63.5%, BG3 50.4%, OBJ 100% | 0% | ok |
+| ATV - Quad Power Racing (USA, Europe) | 92 | 20.6% | 1423 | BG1 89.3%, BG2 100%, BG3 88.9%, OBJ 100% | 0% | ok |
+| Backyard Basketball (USA) | 38 | 8.5% | 1151 | BG2 93%, OBJ 88.4% | 0% | ok |
+| Backyard Skateboarding (USA) | 147 | 33% | 1203 | BG0 100%, BG1 65.7%, BG2 84.7%, BG3 99.1%, OBJ 83.1% | 0% | ok |
+| Backyard Sports - Basketball 2007 (USA) | 37 | 8.3% | 911 | BG2 92.8%, OBJ 88.7% | 0% | ok |
+| Battle B-Daman (USA) | 17 | 3.8% | 311 | BG1 0%, BG2 100%, BG3 79.2% |  | ok |
+| Battle B-Daman - Fire Spirits! (USA) | 17 | 3.8% | 311 | BG1 0%, BG2 77.3%, BG3 76.9%, OBJ 100% | 0% | ok |
+| Black Belt Challenge (Europe) | 91 | 20.4% | 871 | BG1 54.2%, BG3 27.1%, OBJ 86% | 0% | ok |
+| Boboboubo Boubobo - 9 Kyoku Senshi Gag Yuugou (Japan) | 356 | 79.8% | 367 | BG0 49.4%, BG1 19.5%, BG2 79.4%, BG3 65.9%, OBJ 92.8% | 0% | ok |
+| Boboboubo Boubobo - Bakutou Hajike Taisen (Japan) | 353 | 79.1% | 379 | BG0 52.4%, BG2 80.8%, BG3 60.9%, OBJ 95.8% | 0% | ok |
+| Boboboubo Boubobo - Maji de!! Shinken Battle (Japan) | 263 | 59% | 739 | BG0 44.6%, BG1 22.8%, BG2 79.3%, OBJ 93.3% | 0% | ok |
+| Boboboubo Boubobo - Ougi 87.5 Bakuretsu Hanage Shinken (Japan) | 260 | 58.3% | 751 | BG0 87%, BG1 44%, BG2 67.3%, BG3 83.7%, OBJ 100% | 0% | ok |
+| Breath of Fire II (USA) | 1 | 0.2% | 427 | BG0 100%, BG1 53.9%, BG2 40.9%, BG3 15.2%, OBJ 40.8% | 0% | ok |
+| Cars - Mater-National Championship (USA) (En,Fr) | 197 | 44.1% | 43 | BG2 78.1%, BG3 47.8%, OBJ 100% | 0% | ok |
+| Castlevania - Aria of Sorrow (USA) | 61 | 13.7% | 271 | BG0 59.1%, BG1 100%, BG2 67.2%, OBJ 67.3% | 0% | ok |
+| Classic NES Series - Castlevania (USA) | 364 | 81.8% | 335 | BG1 17.3%, BG2 41.6%, BG3 98.1%, OBJ 100% | 0% | ok |
+| Cocoto - Platform Jumper (Europe) (En,Fr,De,Es,It) | 18 | 4% | 1411 | BG0 15.2%, BG1 22%, BG2 25.7%, BG3 16.4%, OBJ 56.1% | 0% | ok |
+| Densetsu no Stafy 3 (Japan) (Rev 1) | 163 | 37% | 899 | BG0 91.9%, BG1 31.4%, BG2 5.5%, BG3 11.1%, OBJ 93.4% | 0% | ok |
+| Disney Sports - Soccer (USA) | 48 | 10.8% | 387 | BG0 79.4%, OBJ 100% | 0% | ok |
+| Domo-kun no Fushigi Television (Japan) | 283 | 63.7% | 659 | BG0 98.8%, BG1 62.6%, BG2 73.6%, OBJ 99.8% | 0% | ok |
+| Don-chan Puzzle - Hanabi de Doon! Advance (Japan) | 300 | 67.1% | 195 | BG0 78.2%, BG3 59.1%, OBJ 99.2% | 0% | ok |
+| Elemix! (Japan) | 38 | 8.5% | 243 | BG0 44.9%, BG1 84.8%, BG2 100%, BG3 81.2%, OBJ 100% | 0% | ok |
+| Extreme Skate Adventure (USA) (Rev 1) | 48 | 10.8% | 1599 | BG2 79.7%, BG3 73.8%, OBJ 100% | 0% | ok |
+| Fairly OddParents!, The - Clash with the Anti-World (USA) | 236 | 54% | 43 | BG0 99.8%, BG3 100% |  | ok |
+| Final Fantasy Tactics Advance (USA) | 101 | 22.6% | 507 | BG0 84.4%, BG1 37.1%, BG2 100%, OBJ 91.1% | 0% | ok |
+| Final Fantasy V Advance (USA) | 148 | 33.1% | 1199 | BG0 100%, BG1 29.8%, BG2 5.9%, BG3 61.4% |  | ok |
+| Final Fantasy VI Advance (USA) | 187 | 42.1% | 763 | BG0 98.3%, BG1 85.1%, BG2 72.8%, BG3 75.9% |  | ok |
+| Fire Emblem (USA, Australia) | 32 | 7.2% | 255 | BG0 14.8%, BG1 9%, BG2 68.8%, BG3 62.5%, OBJ 100% | 0% | ok |
+| Freekstyle (USA) | 32 | 7.2% | 1663 | BG0 93.1%, BG1 79.2%, BG2 84.1%, OBJ 100% | 0% | ok |
+| Gachasute! Dino Device 2 - Dragon (Japan) | 215 | 48.1% | 931 | BG0 100%, BG1 100%, BG2 100%, BG3 60.7%, OBJ 88.4% | 0% | ok |
+| Gachasute! Dino Device 2 - Phoenix (Japan) | 215 | 48.1% | 931 | BG0 100%, BG1 100%, BG2 100%, BG3 60.7%, OBJ 88.4% | 0% | ok |
+| Game & Watch Gallery 4 (USA) | 261 | 58.5% | 747 | BG0 55.3%, BG1 87%, BG2 72%, BG3 25.8%, OBJ 93.9% | 0% | ok |
+| Genseishin Justirisers - Souchaku! Hoshi no Senshi-tachi (Japan) | 105 | 23.7% | 723 | BG0 100%, BG1 71.3%, BG2 98.7%, OBJ 38.3% | 0% | ok |
+| Get Ride! Amdriver - Senkou no Hero Tanjou! (Japan) | 30 | 6.7% | 755 | BG0 100%, BG1 95%, OBJ 100% | 0% | ok |
+| Groove Adventure Rave - Hikari to Yami no Daikessen (Japan) | 32 | 7.2% | 963 | BG3 56%, OBJ 100% | 0% | ok |
+| Gunstar Super Heroes (USA) | 89 | 19.9% | 739 | BG0 61.6%, BG1 100%, BG2 87.3%, BG3 61.2%, OBJ 98.4% | 0% | ok |
+| Home on the Range (USA) (En,Fr) | 23 | 5.2% | 1363 | BG0 70%, BG1 42.5%, BG2 75.4%, OBJ 100% | 0% | ok |
+| Hugo - Bukkazoom! (Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da,Fi,Pl) | 61 | 13.8% | 375 | BG0 47.1%, BG1 100%, OBJ 62.8% | 0% | ok |
+| Jet Grind Radio (USA) | 85 | 19.2% | 759 | BG2 95.8%, BG3 74.7%, OBJ 100% | 0% | ok |
+| Jurassic Park III - Island Attack (USA) | 80 | 17.9% | 1471 | BG0 89.7%, BG1 81.3%, BG2 45.5%, BG3 46.3%, OBJ 74.4% | 0% | ok |
+| KAO the Kangaroo (USA) (En,Fr,De,Es,It,Nl) | 9 | 2% | 1315 | BG0 64.8%, BG1 80%, BG2 100%, BG3 35.1%, OBJ 38.8% | 0% | ok |
+| King of Fighters EX 2, The - Howling Blood (USA) | 53 | 11.9% | 1579 | BG0 53.4%, BG1 85.9%, BG2 24%, BG3 28%, OBJ 72.9% | 0% | ok |
+| Land Before Time, The - Into the Mysterious Beyond (USA) (En,Fr,Es) | 21 | 4.7% | 519 | BG3 95.9%, OBJ 94.5% | 0% | ok |
+| Lara Croft Tomb Raider - The Prophecy (USA) (En,Fr,De,Es,It) | 160 | 35.8% | 1151 | BG0 100%, BG1 98%, BG2 95.3%, BG3 95.7%, OBJ 97.6% | 0% | ok |
+| Legend of Dynamic - Goushouden - Houkai no Rondo (Japan) | 69 | 15.4% | 159 | OBJ 100% | 0% | ok |
+| Lilo & Stitch 2 - Haemsterviel Havoc (USA) | 227 | 52.5% | 63 | BG0 98.4%, BG2 100%, BG3 100%, OBJ 100% | 0% | ok |
+| Lizzie McGuire 3 - Homecoming Havoc (USA) | 98 | 21.9% | 11 | BG0 100% |  | ok |
+| Lufia - The Ruins of Lore (USA) | 168 | 37.7% | 1119 | BG0 100%, BG3 98.1% |  | ok |
+| Mario Golf - Advance Tour (USA) | 284 | 63.5% | 35 | BG0 84.1%, BG3 89.8%, OBJ 100% | 0% | ok |
+| Meet the Robinsons (USA) | 286 | 64.7% | 139 | BG0 95.7%, BG2 100%, BG3 92.6%, OBJ 100% | 0% | ok |
+| Megaman & Bass (USA) | 71 | 15.9% | 723 | BG0 27.2%, BG1 52.7%, BG2 15.6%, OBJ 81.9% | 0% | ok |
+| Meitantei Conan - Nerawareta Tantei (Japan) | 5 | 1.1% | 455 | BG1 22.8%, BG3 79.4%, OBJ 100% | 0% | ok |
+| Mike Tyson Boxing (USA) (En,Fr,De,Es,It) | 30 | 6.7% | 971 | BG0 100%, BG1 81.3%, BG2 92.4%, OBJ 100% | 0% | ok |
+| Mission Impossible - Operation Surma (USA) (En,Fr,Es) | 172 | 38.5% | 623 | BG0 99.1%, BG1 10.3%, BG2 100%, OBJ 100% | 0% | ok |
+| Monster Truck Madness (USA, Europe) | 251 | 56.2% | 787 | BG2 74.6%, BG3 74.8%, OBJ 100% | 0% | ok |
+| Mummy, The (USA) (En,Fr,De,Es,It) | 281 | 62.9% | 663 | BG0 93.9%, BG1 59.1%, BG2 81.9%, BG3 100%, OBJ 99.4% | 0% | ok |
+| Muppet Pinball Mayhem (USA) | 135 | 30.2% | 1159 | BG0 31.6%, BG1 57.1%, BG2 75.4%, OBJ 98.8% | 0% | ok |
+| Neoromance Game - Harukanaru Toki no Naka de (Japan) (Rev 1) | 185 | 41.4% | 195 | BG1 100%, BG2 80.9%, OBJ 100% | 0% | ok |
+| Nicktoons - Attack of the Toybots (USA) | 418 | 95% | 31 | BG0 93.5%, BG1 79.1%, BG2 100%, BG3 95.3%, OBJ 100% | 0% | ok |
+| Nicktoons Racing (USA) | 439 | 99.8% | 31 | BG0 64.3%, BG1 64.8%, BG2 84.3%, BG3 100%, OBJ 97.3% | 0% | ok |
+| Nicktoons Unite! (USA) | 290 | 66.4% | 43 | BG0 98.6%, BG2 100%, BG3 100% |  | ok |
+| Pac-Man World (USA) | 141 | 31.6% | 1227 | BG0 91.7%, BG1 90.9%, BG2 76.9%, OBJ 99% | 0% | ok |
+| Pinky Monkey Town (Japan) | 86 | 20% | 11 | BG0 100%, BG3 100%, OBJ 100% | 0% | ok |
+| Pokemon - Emerald Version (USA, Europe) | 28 | 6.3% | 251 | BG2 100% |  | ok |
+| Pokemon - FireRed Version (USA, Europe) (Rev 1) | 64 | 14.4% | 363 | BG0 100%, BG1 100%, BG2 74.4%, BG3 22.5%, OBJ 67.8% | 0% | ok |
+| Pokemon - LeafGreen Version (USA, Europe) (Rev 1) | 62 | 14% | 363 | BG0 100%, BG1 99.8%, BG2 78.3%, BG3 24.4%, OBJ 49.6% | 0% | ok |
+| Pokemon - Ruby Version (USA, Europe) (Rev 2) | 28 | 6.3% | 251 | BG2 100% |  | ok |
+| Pokemon - Sapphire Version (USA, Europe) (Rev 2) | 28 | 6.3% | 251 | BG2 100% |  | ok |
+| Rave Master - Special Attack Force! (USA) | 32 | 7.2% | 1443 | BG2 4.9%, BG3 61.8%, OBJ 100% | 0% | ok |
+| Robots (USA) | 112 | 25.2% | 1343 | BG0 100%, BG1 39.7%, BG2 65.4%, OBJ 59.8% | 0% | ok |
+| Sabre Wulf (USA) | 309 | 69.3% | 7 | BG0 70.9%, BG1 48.8%, BG2 79.2%, BG3 63.4%, OBJ 92.6% | 0% | ok |
+| Scooby-Doo! - Mystery Mayhem (USA) (En,Fr) | 22 | 4.9% | 1703 | BG0 81.5%, BG1 78.7%, BG2 37.6%, BG3 55.8%, OBJ 100% | 0% | ok |
+| Shaman King - Legacy of the Spirits - Soaring Hawk (USA) | 219 | 49% | 915 | BG0 100%, BG1 97.4%, BG2 87.7%, OBJ 100% | 0% | ok |
+| Shaman King - Legacy of the Spirits - Sprinting Wolf (USA) | 219 | 49% | 915 | BG0 100%, BG1 97.4%, BG2 87.7%, OBJ 100% | 0% | ok |
+| Silent Scope (USA) (En,Fr,De,Es,It) | 277 | 62.1% | 683 | BG0 100%, BG1 94.1%, BG2 1.4%, BG3 92.7%, OBJ 63.6% | 0% | ok |
+| Sonic The Hedgehog - Genesis (USA) | 47 | 10.8% | 1603 | BG0 100%, BG1 94.4%, BG2 74.2%, BG3 59.2%, OBJ 100% | 0% | ok |
+| Spy Hunter (USA) (En,Ja,Fr,De,Es) | 255 | 57.2% | 771 | BG0 61.5%, BG1 98.4%, BG2 67.8%, OBJ 53.1% | 0% | ok |
+| Super Duper Sumos (USA) | 32 | 7.2% | 27 | BG0 0%, BG1 0%, BG2 0%, BG3 100% |  | ok |
+| Super Ghouls'n Ghosts (USA, Europe) | 5 | 1.1% | 3 |  |  | ok |
+| Tantei Gakuen Q - Meitantei wa Kimi da! (Japan) | 31 | 7.1% | 639 | BG0 30%, BG1 70% |  | ok |
+| Tony Hawk's American Sk8land (USA) | 264 | 64.4% | 735 | BG2 100%, BG3 66.2%, OBJ 100% | 0% | ok |
+| Ueki no Housoku - Jingi Sakuretsu! Nouryokusha Battle (Japan) | 445 | 100% | 11 | BG0 99.8%, BG1 0%, BG2 66.8%, BG3 54.9%, OBJ 79% | 0% | ok |
+| W.i.t.c.h. (Europe) (En,Fr,De,Es,It) | 147 | 33.7% | 47 | BG0 99.3%, BG3 100% |  | ok |
+| Wild, The (USA, Europe) (En,Fr,De,Es) | 214 | 51.9% | 143 | BG0 98.7%, BG2 100%, BG3 100% |  | ok |
+| Winning Post for Game Boy Advance (Japan) (Rev 2) | 27 | 6.1% | 631 | BG0 3.1%, BG1 99.5%, BG2 90% |  | ok |
+| Woody Woodpecker in Crazy Castle 5 (USA) | 156 | 34.9% | 403 | BG0 99.2%, BG1 47.1%, BG2 32.8%, BG3 55.8%, OBJ 100% | 0% | ok |
+| Worms - World Party (USA) (En,Fr,De,Es,It) | 79 | 17.7% | 1475 | BG2 92%, OBJ 60.5% | 0% | ok |
+| Yu-Gi-Oh! - Destiny Board Traveler (USA) | 123 | 27.5% | 1079 | BG0 100%, BG1 100%, BG2 59%, BG3 14.7%, OBJ 88.9% | 0% | ok |
+| Yu-Gi-Oh! Double Pack 2 (USA) (En,Fr,De,Es,It) | 122 | 27.5% | 1083 | BG0 100%, BG1 100%, BG2 59%, BG3 14.6%, OBJ 87.9% | 0% | ok |
+| Zero One (Japan) | 152 | 34% | 1183 | BG0 87.1%, BG1 56.3%, OBJ 51.5% | 0% | ok |
+| Zero One SP (Japan) | 178 | 39.8% | 1079 | BG0 85.1%, BG1 57%, OBJ 60.4% | 0% | ok |
+| Zidane - Football Generation 2002 (Europe) (En,Fr,De,Es,It) | 150 | 33.6% | 947 | BG0 92.4%, BG1 88.8%, BG2 73.7%, OBJ 98.5% | 0% | ok |
 
 ## mosaic
 
-23 games.
+101 games.
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| Aero the Acro-Bat (USA) | 16 | 3.6% | 1020 | BG2 38.9% |  | ok |
-| Animal Yokochou - Doki Doki Kyuushutsu Daisakusen! no Maki (Japan) | 7 | 1.6% | 724 | BG3 36.8%, OBJ 100% | 0% | ok |
-| CIMA - The Enemy (USA) | 7 | 1.6% | 528 |  |  | ok |
-| Eyeshield 21 - DevilBats DevilDays (Japan) | 2 | 0.4% | 8 |  |  | ok |
-| Fairly OddParents!, The - Enter the Cleft (USA) | 71 | 15.9% | 12 | BG0 97.2%, BG1 99.9%, OBJ 100% | 0% | ok |
-| Gachasute! Dino Device - Blue (Japan) | 16 | 3.6% | 844 | BG0 100%, BG2 99.8%, BG3 95.5%, OBJ 96.6% | 0% | ok |
-| Hamtaro - Ham-Ham Heartbreak (USA) | 28 | 6.7% | 844 | BG0 41.1%, BG1 100%, BG2 97%, BG3 76.1%, OBJ 87.6% | 0% | ok |
-| Harvest Moon - Friends of Mineral Town (USA) | 8 | 1.8% | 456 | BG1 100%, BG2 92.3% |  | ok |
-| Hikaru no Go 2 (Japan) | 23 | 5.1% | 1616 | BG0 96.7%, BG1 76.8%, BG2 99.4%, OBJ 100% | 0% | ok |
-| Koukou Juken Advance Series Eigo Koubun Hen - 26 Units Shuuroku (Japan) | 7 | 1.6% | 244 | BG0 96.5%, OBJ 100% | 0% | ok |
-| Looney Tunes - Back in Action (USA, Europe) (En,Fr,De,Es,It) | 28 | 6.3% | 1324 | BG0 93.9%, BG1 100%, BG2 100%, BG3 100%, OBJ 92.1% | 0% | ok |
-| Madden NFL 06 (USA) | 77 | 17.2% | 1484 | BG2 100% |  | ok |
-| Mat Hoffman's Pro BMX (USA, Europe) | 23 | 5.2% | 788 | BG0 45.9%, BG1 85.4%, BG2 79.1%, BG3 53.5%, OBJ 100% | 0% | ok |
-| Pinky and the Brain - The Master Plan (Europe) (En,Fr,De,Es,It) | 4 | 0.9% | 1248 | BG0 100%, BG3 95.3%, OBJ 100% | 0% | ok |
-| Pocky & Rocky with Becky (USA) | 96 | 21.5% | 16 | BG0 100%, BG1 85.9%, BG2 90.8%, BG3 100%, OBJ 100% | 0% | ok |
-| Sabre Wulf (USA) | 267 | 59.7% | 724 | BG0 67.7%, BG1 73.1%, BG2 92.6%, BG3 69%, OBJ 96.5% | 0% | ok |
-| Scurge - Hive (USA) (En,Fr,Es) | 27 | 6.1% | 16 | BG0 64%, BG1 80.9%, BG2 70.6%, OBJ 98.6% | 0% | ok |
-| Slime Morimori Dragon Quest - Shougeki no Shippo Dan (Japan) | 6 | 1.4% | 1368 | BG0 100%, BG1 78%, OBJ 100% | 0% | ok |
-| Spider-Man 3 (USA) | 5 | 1.1% | 964 | BG0 100%, BG1 92.9%, BG2 87.8%, OBJ 100% | 0% | ok |
-| Stuart Little 2 (USA, Europe) | 12 | 2.7% | 1332 | BG0 76.7%, BG1 41.2%, BG2 42.5%, BG3 33.5%, OBJ 59.7% | 0% | ok |
-| Super Bust-A-Move (USA) (En,Fr,Es) | 94 | 21.3% | 24 | BG0 99.3%, OBJ 100% | 0% | ok |
-| Super Duper Sumos (USA) | 41 | 9.2% | 1448 | BG0 35%, BG1 90.6%, BG3 72.3%, OBJ 100% | 0% | ok |
-| Toukon Heat (Japan) | 5 | 1.1% | 1356 | BG0 100% |  | ok |
+| Adventures of Jimmy Neutron Boy Genius, The - Attack of the Twonkies (USA, Europe) | 8 | 1.8% | 843 | BG0 88.3%, BG1 81%, OBJ 94.5% | 0% | ok |
+| Aero the Acro-Bat (USA) | 16 | 3.6% | 1019 | BG2 37.5% |  | ok |
+| Agassi Tennis Generation (USA) | 102 | 22.9% | 11 | BG0 91.8%, BG1 97.2%, OBJ 99.5% | 0% | ok |
+| All-Star Baseball 2003 (USA) | 136 | 30.8% | 1247 | BG2 69.5%, OBJ 95.9% | 0% | ok |
+| All-Star Baseball 2004 Featuring Derek Jeter (USA) | 67 | 15.2% | 1523 | BG2 79.7%, OBJ 85.8% | 0% | ok |
+| American Tail, An - Fievel's Gold Rush (USA) (En,Es) | 110 | 28.6% | 963 | BG0 98.9%, BG1 15.2%, BG2 80.9%, BG3 75.4%, OBJ 100% | 0% | ok |
+| Animal Yokochou - Doki Doki Kyuushutsu Daisakusen! no Maki (Japan) | 7 | 1.6% | 723 | BG3 36.5%, OBJ 100% | 0% | ok |
+| Antz - Extreme Racing (USA) | 107 | 24% | 7 | BG0 91.2%, BG1 87.4%, BG2 100%, OBJ 100% | 0% | ok |
+| Azumanga Daiou Advance (Japan) | 4 | 1% | 879 | BG3 58.6%, OBJ 100% | 0% | ok |
+| Back to Stone (USA) (En,Fr) | 445 | 99.8% | 11 | BG0 65.9%, BG2 100%, OBJ 94.1% | 0% | ok |
+| Ballistic - Ecks vs. Sever (USA) | 38 | 8.5% | 243 | BG0 65.8%, BG2 99.8%, OBJ 100% | 0% | ok |
+| Boku wa Koukuu Kanseikan (Japan) (Rev 1) | 12 | 2.7% | 243 | BG0 65.5%, BG1 81.7%, BG2 66%, OBJ 99% | 0% | ok |
+| Boukyaku no Senritsu (Japan) | 11 | 2.5% | 635 | BG0 65.7%, BG1 80.3%, BG2 75.1%, BG3 2.5%, OBJ 99% | 0% | ok |
+| Care Bears - The Care Quest (USA) (En,Fr,Es) | 29 | 6.5% | 387 | BG0 82.6%, BG1 80.3%, BG2 35.7%, BG3 38.9%, OBJ 99.5% | 0% | ok |
+| Castlevania - Aria of Sorrow (USA) | 27 | 6.1% | 1103 | BG1 97.7%, BG2 77.3%, BG3 8.8%, OBJ 100% | 0% | ok |
+| CIMA - The Enemy (USA) | 7 | 1.6% | 531 |  |  | ok |
+| Crushed Baseball (USA) | 18 | 4% | 727 | BG0 63.7%, BG1 100%, BG2 58.3%, OBJ 61.6% | 0% | ok |
+| Dan Doh!! Xi (Japan) | 13 | 2.9% | 503 | BG0 99.8%, BG2 88.8%, BG3 78.5%, OBJ 100% | 0% | ok |
+| Double Dragon Advance (USA) | 10 | 2.2% | 607 | BG0 100%, BG1 84.8%, OBJ 92.4% | 0% | ok |
+| Dr. Muto (Europe) (En,Fr,De,Es,It) | 13 | 2.9% | 1207 | BG2 98%, OBJ 100% | 0% | ok |
+| Eyeshield 21 - DevilBats DevilDays (Japan) | 2 | 0.4% | 7 |  |  | ok |
+| Fairly OddParents!, The - Breakin' da Rules (USA) | 361 | 80.8% | 347 | BG0 99.2%, BG1 96.5%, BG2 28.7%, BG3 29.7%, OBJ 100% | 0% | ok |
+| Fairly OddParents!, The - Enter the Cleft (USA) | 71 | 15.9% | 11 | BG0 97.2%, BG1 99.9%, OBJ 100% | 0% | ok |
+| Gachasute! Dino Device - Blue (Japan) | 16 | 3.6% | 843 | BG0 100%, BG2 99.8%, BG3 95.5%, OBJ 96.6% | 0% | ok |
+| Gachasute! Dino Device - Red (Japan) | 16 | 3.6% | 843 | BG0 100%, BG2 99.8%, BG3 95.5%, OBJ 96.6% | 0% | ok |
+| Gakkou o Tsukurou!! Advance (Japan) | 40 | 8.9% | 483 | BG0 94.6%, BG1 75.4%, OBJ 100% | 0% | ok |
+| Game & Watch Gallery 4 (USA) | 304 | 68.2% | 275 | BG0 63.3%, BG1 82%, BG2 71.7%, BG3 25.7%, OBJ 94.9% | 0% | ok |
+| Ghost Trap (Japan) | 49 | 11% | 1003 | BG0 99.9%, BG1 100% |  | ok |
+| Hamtaro - Ham-Ham Heartbreak (USA) | 28 | 6.7% | 843 | BG0 41.3%, BG1 100%, BG2 96.3%, BG3 76.1%, OBJ 88% | 0% | ok |
+| Hardcore Pool (Europe) (En,De,Es,It) | 60 | 13.7% | 35 | BG1 87.4%, BG2 49.1%, BG3 100%, OBJ 100% | 0% | ok |
+| Harvest Moon - Friends of Mineral Town (USA) | 8 | 1.8% | 455 | BG1 100%, BG2 93.8% |  | ok |
+| Harvest Moon - More Friends of Mineral Town (USA) | 8 | 1.8% | 455 | BG1 100%, BG2 94.2% |  | ok |
+| Hey Arnold! - The Movie (USA) | 78 | 17.5% | 11 | BG0 100% |  | ok |
+| Hikaru no Go 2 (Japan) | 24 | 5.4% | 1615 | BG0 96.6%, BG1 76.6%, BG2 99.5%, OBJ 100% | 0% | ok |
+| Hot Wheels - All Out (USA) | 117 | 26.2% | 275 | BG0 84.3%, BG1 97.4%, BG3 94.2%, OBJ 99.1% | 0% | ok |
+| Justice League - Chronicles (USA) | 7 | 1.6% | 1671 | BG0 95.8%, BG1 99%, BG2 69%, OBJ 100% | 0% | ok |
+| Klonoa - Empire of Dreams (USA) | 70 | 15.7% | 983 | BG0 37.2%, BG1 69.8%, BG2 56.4%, BG3 66.9%, OBJ 100% | 0% | ok |
+| Klonoa 2 - Dream Champ Tournament (USA) | 29 | 6.5% | 1343 | BG0 73.9%, BG1 88.2%, BG2 65.6%, OBJ 100% | 0% | ok |
+| Koinu-chan no Hajimete no Osanpo - Koinu no Kokoro Ikusei Game (Japan) | 51 | 11.4% | 159 | BG1 81.4%, BG2 74%, OBJ 96.6% | 0% | ok |
+| Koukou Juken Advance Series Eigo Koubun Hen - 26 Units Shuuroku (Japan) | 7 | 1.6% | 243 | BG0 96.3%, OBJ 100% | 0% | ok |
+| Koukou Juken Advance Series Eijukugo Hen - 650 Phrases Shuuroku (Japan) | 18 | 4% | 243 | BG0 89.7%, BG2 100%, BG3 0%, OBJ 100% | 0% | ok |
+| Koukou Juken Advance Series Eitango Hen - 2000 Words Shuuroku (Japan) | 18 | 4% | 243 | BG0 89.5%, BG2 100%, BG3 0%, OBJ 100% | 0% | ok |
+| Kurukuru Kururin (Europe) | 125 | 28% | 607 | BG0 57.1%, BG1 92.5%, BG2 53.3%, OBJ 98.8% | 0% | ok |
+| Kururin Paradise (Japan) | 3 | 0.7% | 7 |  |  | ok |
+| LEGO Bionicle (USA) (En,Fr) | 21 | 4.7% | 1707 | BG0 100% |  | ok |
+| Looney Tunes - Back in Action (USA, Europe) (En,Fr,De,Es,It) | 28 | 6.3% | 1323 | BG0 93.8%, BG1 100%, BG2 100%, BG3 100%, OBJ 90.2% | 0% | ok |
+| Madagascar (USA) | 15 | 3.4% | 1083 | BG2 91.8%, OBJ 100% | 0% | ok |
+| Madden NFL 06 (USA) | 77 | 17.2% | 1483 | BG2 100% |  | ok |
+| Madden NFL 07 (USA) | 137 | 30.6% | 1243 | BG2 99.9%, OBJ 100% | 0% | ok |
+| Mario Kart - Super Circuit (USA) | 75 | 17.4% | 1095 | BG0 99.3%, BG1 29.6%, BG2 60.3%, OBJ 65.6% | 0% | ok |
+| Mat Hoffman's Pro BMX (USA, Europe) | 23 | 5.2% | 787 | BG0 46.4%, BG1 85.6%, BG2 79.1%, BG3 56.2%, OBJ 100% | 0% | ok |
+| Matantei Loki Ragnarok - Gensou no Labyrinth (Japan) (Rev 1) | 15 | 3.4% | 623 | BG0 100% |  | ok |
+| Midway's Greatest Arcade Hits (USA, Europe) | 434 | 97.5% | 55 | BG0 99.9%, BG1 100%, OBJ 100% | 0% | ok |
+| Minami no Umi no Odyssey (Japan) | 18 | 4% | 995 | BG1 86.6%, OBJ 100% | 0% | ok |
+| Minna no Soft Series - Hyokkori Hyoutan-jima - Don Gabacho Daikatsuyaku no Maki (Japan) | 16 | 3.6% | 1727 | BG0 78.9%, BG1 51.9%, OBJ 100% | 0% | ok |
+| Monster Force (USA) | 4 | 0.9% | 887 | BG0 28.5%, BG3 100%, OBJ 95.2% | 0% | ok |
+| Monster Summoner (Japan) | 7 | 1.6% | 487 | BG0 100%, BG1 95.8%, BG2 13.5% |  | ok |
+| Moorhen 3 - The Chicken Chase! (Europe) (En,Fr,De,Es,It) | 8 | 1.8% | 1523 | BG2 100% |  | ok |
+| Mutsu - Water Looper Mutsu (Japan) | 4 | 0.9% | 267 | BG0 100%, BG1 62.4%, OBJ 57.8% | 0% | ok |
+| Nicktoons - Freeze Frame Frenzy (USA) | 67 | 15% | 19 | BG0 100%, BG1 97.1%, BG3 98.4%, OBJ 100% | 0% | ok |
+| Onmyou Taisenki - Zeroshiki (Japan) | 4 | 0.9% | 499 | BG0 22.1%, BG1 79.3%, BG2 100%, OBJ 96.8% | 0% | ok |
+| Oshaberi Inko Club (Japan) | 7 | 1.6% | 143 | BG0 92.7%, OBJ 100% | 0% | ok |
+| Pinky and the Brain - The Master Plan (Europe) (En,Fr,De,Es,It) | 3 | 0.7% | 1251 | BG0 100%, BG3 96.6%, OBJ 100% | 0% | ok |
+| Pocky & Rocky with Becky (USA) | 94 | 21.1% | 15 | BG0 100%, BG1 85.9%, BG2 90.8%, BG3 100%, OBJ 100% | 0% | ok |
+| Powerpuff Girls, The - Mojo Jojo A-Go-Go (USA) (En,Fr,De,Es,It,Nl) | 16 | 3.6% | 1235 | BG0 92.8%, BG1 10%, BG2 62.8%, BG3 100% |  | ok |
+| Prehistorik Man (USA, Europe) (En,Fr,De,Es,It,Nl) | 131 | 29.3% | 1267 | BG0 53.1%, BG1 54.6%, BG2 51.6%, BG3 73.9%, OBJ 54.8% | 0% | ok |
+| RPG Tsukuru Advance (Japan) | 4 | 0.9% | 743 | BG1 100%, BG2 77.3%, OBJ 100% | 0% | ok |
+| Sabre Wulf (USA) | 267 | 59.9% | 723 | BG0 67.7%, BG1 50.2%, BG2 92.6%, BG3 69%, OBJ 96.6% | 0% | ok |
+| Samurai Evolution - Oukoku Geist (Japan) | 33 | 7.4% | 691 | BG3 98.1%, OBJ 100% | 0% | ok |
+| Sanrio Puroland - All Characters (Japan) | 49 | 11.1% | 255 | BG0 100%, BG1 88.2%, BG2 93.4%, BG3 48.8%, OBJ 100% | 0% | ok |
+| Scurge - Hive (USA) (En,Fr,Es) | 27 | 6.1% | 15 | BG0 67.4%, BG1 82.7%, BG2 72.4%, OBJ 98.7% | 0% | ok |
+| Shaun Palmer's Pro Snowboarder (USA, Europe) | 300 | 68% | 27 | BG0 58.8%, BG1 94.7%, BG2 94.5%, BG3 14%, OBJ 95.7% | 0% | ok |
+| Sheep (Europe) (En,Fr,De,Es,It) | 11 | 2.5% | 487 | BG2 98.1%, OBJ 100% | 0% | ok |
+| Shin Megami Tensei (Japan) | 149 | 33.5% | 1195 | BG0 95.5%, BG2 80.5%, BG3 26.6%, OBJ 95.2% | 0% | ok |
+| Shrek 2 (USA, Europe) | 11 | 2.5% | 1083 | BG2 95.2%, OBJ 100% | 0% | ok |
+| Shrek 2 - Beg for Mercy (USA, Europe) | 13 | 2.9% | 1323 | BG2 94.5%, OBJ 100% | 0% | ok |
+| Slime Morimori Dragon Quest - Shougeki no Shippo Dan (Japan) | 6 | 1.4% | 1367 | BG0 100%, BG1 76.4%, OBJ 100% | 0% | ok |
+| Spider-Man 3 (USA) | 6 | 1.4% | 963 | BG0 100%, BG1 92.5%, BG2 87.7%, OBJ 100% | 0% | ok |
+| SpongeBob SquarePants - SuperSponge (USA, Europe) | 91 | 20.4% | 1363 | BG0 100%, BG1 95.5%, BG3 66.3%, OBJ 100% | 0% | ok |
+| SpongeBob SquarePants Movie, The (USA) | 30 | 6.7% | 1095 | BG0 94.1%, BG1 29.7%, BG2 73.8%, BG3 100%, OBJ 96.6% | 0% | ok |
+| Stuart Little 2 (USA, Europe) | 11 | 2.5% | 1335 | BG0 79.2%, BG1 42.7%, BG2 44.3%, BG3 34.6%, OBJ 58.3% | 0% | ok |
+| Stuntman (USA) (En,Fr,Es) | 243 | 54.7% | 31 | BG2 64%, OBJ 61.6% | 0% | ok |
+| Sugar Sugar Rune - Heart Ga Ippai! Moegi Gakuen (Japan) | 15 | 3.4% | 247 | BG0 100%, BG1 100%, BG2 76.5%, OBJ 100% | 0% | ok |
+| Super Bust-A-Move (USA) (En,Fr,Es) | 90 | 20.4% | 27 | BG0 99.2%, OBJ 100% | 0% | ok |
+| Super Duper Sumos (USA) | 42 | 9.4% | 1447 | BG0 34.9%, BG1 90.5%, OBJ 100% | 0% | ok |
+| Super Ghouls'n Ghosts (USA, Europe) | 50 | 11.2% | 859 | BG1 100% |  | ok |
+| Super Mario Advance (USA, Europe) | 173 | 39.2% | 11 | BG0 96.9%, BG1 99.6%, BG2 61.5%, BG3 53.2%, OBJ 98.8% | 0% | ok |
+| Super Mario Advance 2 - Super Mario World (USA, Australia) | 24 | 5.4% | 623 | BG1 96%, BG2 53%, BG3 99%, OBJ 100% | 0% | ok |
+| Tekken Advance (USA) | 1 | 0.2% | 7 |  |  | ok |
+| Thunderbirds - International Rescue (Europe) | 185 | 41.4% | 3 | BG2 100% |  | ok |
+| Tom Clancy's Splinter Cell (USA) (En,Fr,Es) | 365 | 82.8% | 331 | BG0 90%, BG1 46.6%, BG2 92.5%, BG3 52.3%, OBJ 100% | 0% | ok |
+| Top Spin 2 (USA) (En,Fr,De,Es,It) | 20 | 4.5% | 507 | BG2 100% |  | ok |
+| Toukon Heat (Japan) | 6 | 1.3% | 1355 | BG0 100% |  | ok |
+| Trick Star (Europe) (En,Fr,De,Es,It) | 78 | 17.4% | 1479 | BG3 94.5%, OBJ 100% | 0% | ok |
+| Tron 2.0 - Killer App (USA) | 61 | 13.6% | 171 | BG0 100%, BG1 100% |  | ok |
+| Ui-Ire - World Soccer Winning Eleven (Japan) | 4 | 0.9% | 771 | BG0 100%, BG2 100%, BG3 80.4%, OBJ 100% | 0% | ok |
+| V-Master Cross (Japan) | 447 | 100% | 3 | BG0 99.9%, BG1 85.1%, BG2 71.2%, BG3 58%, OBJ 94.3% | 0% | ok |
+| V-Rally 3 (USA) (En,Fr,Es) | 143 | 32% | 35 | BG2 99.8%, OBJ 100% | 0% | ok |
+| Woody Woodpecker in Crazy Castle 5 (USA) | 52 | 11.6% | 27 | BG0 98.8%, BG1 93.9%, BG2 26.4%, BG3 57.5%, OBJ 100% | 0% | ok |
+| xXx (USA, Europe) | 12 | 2.7% | 1383 | BG2 100% |  | ok |
+| Zen-Nihon Shounen Soccer Taikai 2 - Mezase Nihon-ichi! (Japan) | 208 | 46.6% | 959 | BG0 58.1%, BG1 72.5%, BG2 61.6%, BG3 82.4%, OBJ 100% | 0% | ok |
+
+## BG mode 3 bitmap
+
+103 games.
+
+| Title | Frames | Share | From frame | Shown | Holes | Status |
+|---|---|---|---|---|---|---|
+| 2006 FIFA World Cup - Germany 2006 (USA, Europe) (En,Fr,De,Es,It) | 398 | 89% | 3 | BG2 99.5%, OBJ 100% | 0% | ok |
+| 3 Games in One! - Breakout + Centipede + Warlords (USA) | 446 | 100% | 7 | BG2 95.8%, OBJ 100% | 0% | ok |
+| 3 Games in One! - Yars' Revenge + Asteroids + Pong (USA) | 136 | 30.4% | 7 | BG2 99.8%, OBJ 100% | 0% | ok |
+| Action Man - Robot Atak (Europe) (En,Fr,De,Es,It) | 276 | 62.2% | 495 | BG2 97.7%, OBJ 100% | 0% | ok |
+| Adventures of Jimmy Neutron Boy Genius, The - Attack of the Twonkies (USA, Europe) | 142 | 31.8% | 1223 | BG2 74.4%, OBJ 100% | 0% | ok |
+| Animal Mania - Dokidoki Aishou Check (Japan) | 40 | 9.1% | 15 | BG2 100% |  | ok |
+| Animal Snap - Rescue Them 2 by 2 (USA) | 288 | 64.4% | 639 | BG2 95.8%, OBJ 100% | 0% | ok |
+| Baldur's Gate - Dark Alliance (USA) | 315 | 70.6% | 531 | BG2 91.6%, OBJ 100% | 0% | ok |
+| Big Mutha Truckers (USA) | 240 | 54.3% | 23 | BG2 99.9%, OBJ 100% | 0% | ok |
+| Blades of Thunder (USA) | 177 | 39.9% | 575 | BG2 100% |  | ok |
+| Bouken Yuuki Pluster World - Densetsu no Plust Gate (Japan) | 3 | 0.7% | 3 | BG2 100% |  | ok |
+| Bouken Yuuki Pluster World - Densetsu no Plust Gate EX (Japan) | 6 | 1.3% | 3 | BG2 100% |  | ok |
+| Bratz (USA) (En,Fr,Es) | 447 | 100% | 3 | BG2 98%, OBJ 100% | 0% | ok |
+| Bratz - Babyz (USA) | 3 | 0.7% | 503 | BG2 99.3%, OBJ 100% | 0% | ok |
+| Brother Bear (USA) | 34 | 7.6% | 243 | BG2 100% |  | ok |
+| Car Battler Joe (USA) | 74 | 16.6% | 507 | BG2 97.5%, OBJ 100% | 0% | ok |
+| Catwoman (USA, Europe) (En,Fr,De,Es,It,Nl) | 86 | 19.3% | 515 | BG2 98.7%, OBJ 100% | 0% | ok |
+| Cinderella - Magical Dreams (USA) (En,Fr,De,Es,It) | 445 | 99.6% | 11 | BG2 91.2%, OBJ 100% | 0% | ok |
+| Cocoto - Platform Jumper (Europe) (En,Fr,De,Es,It) | 163 | 36.6% | 735 | BG2 98.4%, OBJ 100% | 0% | ok |
+| Dragon Ball Z - Collectible Card Game (USA) | 439 | 100% | 35 | BG2 100% |  | ok |
+| Driv3r (USA) | 213 | 48.1% | 59 | BG2 79.2%, OBJ 100% | 0% | ok |
+| Elf - The Movie (USA) (En,Fr,De,Es,It) | 368 | 82.3% | 3 | BG2 100% |  | ok |
+| Fairly OddParents!, The - Shadow Showdown (USA) | 30 | 6.7% | 1343 | BG2 100% |  | ok |
+| Fear Factor - Unleashed (USA) | 436 | 97.5% | 47 | BG2 95.5%, OBJ 100% | 0% | ok |
+| FIFA Soccer 06 (USA, Europe) (En,Fr,De,Es,It,Nl) | 447 | 100% | 3 | BG2 100%, OBJ 100% | 0% | ok |
+| FIFA Soccer 07 (USA, Europe) (En,Fr,De,Es) | 447 | 100% | 3 | BG2 100%, OBJ 100% | 0% | ok |
+| FIFA Soccer 2004 (USA, Europe) (En,Fr,De,Es,It) | 446 | 100% | 7 | BG2 99.4%, OBJ 100% | 0% | ok |
+| FIFA Soccer 2005 (USA, Europe) (En,Fr,De,Es,It,Nl) | 447 | 100% | 3 | BG2 99.9%, OBJ 100% | 0% | ok |
+| Flintstones, The - Big Trouble in Bedrock (USA) | 45 | 10.1% | 11 | BG2 100% |  | ok |
+| Gensou Suikoden - Card Stories (Japan) | 1 | 0.2% | 3 | BG2 100% |  | ok |
+| Ghost Rider (USA, Europe) (En,Fr,De,Es,It,Nl) | 28 | 6.3% | 515 | BG2 100% |  | ok |
+| Global Star - Sudoku Fever (USA) | 283 | 63.5% | 7 | BG2 96.7%, OBJ 100% | 0% | ok |
+| Harry Potter - Quidditch World Cup (USA, Europe) (En,Fr,De,Es,It,Nl,Da) | 92 | 20.6% | 731 | BG2 84.4%, OBJ 100% | 0% | ok |
+| Hime Kishi Monogatari - Princess Blue (Japan) | 10 | 2.2% | 7 | BG2 100% |  | ok |
+| Hugo - The Evil Mirror (USA) (En,Fr,Es) | 41 | 11.1% | 919 | BG2 100% |  | ok |
+| Ignition Collection - Volume 1 (Europe) | 289 | 64.8% | 635 | BG2 95.8%, OBJ 100% | 0% | ok |
+| Incredibles, The (USA, Europe) | 65 | 14.5% | 723 | BG2 98.5%, BG3 0%, OBJ 100% | 0% | ok |
+| It's Mr. Pants (USA, Europe) | 30 | 7.5% | 979 | BG2 30.5%, OBJ 100% | 0% | ok |
+| J.League Pocket 2 (Japan) | 185 | 41.7% | 15 | BG2 97.6%, OBJ 100% | 0% | ok |
+| Jungle Book, The (USA) (En,Fr,De,Es,It,Nl) | 23 | 5.1% | 1235 | BG2 100% |  | ok |
+| KAO the Kangaroo (USA) (En,Fr,De,Es,It,Nl) | 88 | 19.7% | 343 | BG2 100% |  | ok |
+| Kelly Slater's Pro Surfer (USA, Europe) | 350 | 78.8% | 387 | BG2 72%, OBJ 100% | 0% | ok |
+| Kid's Cards (USA) | 211 | 47.2% | 247 | BG2 97.4%, OBJ 100% | 0% | ok |
+| Kim Possible - Revenge of Monkey Fist (USA) | 49 | 11% | 427 | BG2 100% |  | ok |
+| Kim Possible 2 - Drakken's Demise (USA) (En,Fr) | 21 | 4.7% | 399 | BG2 100% |  | ok |
+| Kim Possible 3 - Team Possible (USA) (En,Fr) | 52 | 11.9% | 519 | BG2 100% |  | ok |
+| Kingdom Hearts - Chain of Memories (USA) | 148 | 33.3% | 1199 | BG2 100% |  | ok |
+| Legends of Wrestling II (USA, Europe) | 3 | 0.7% | 11 | BG2 100% |  | ok |
+| Lilo & Stitch (USA) | 38 | 8.5% | 467 | BG2 100% |  | ok |
+| Madden NFL 06 (USA) | 409 | 91.5% | 15 | BG2 100% |  | ok |
+| Madden NFL 07 (USA) | 409 | 91.5% | 15 | BG2 100%, OBJ 100% | 0% | ok |
+| Madden NFL 2005 (USA) | 405 | 90.6% | 19 | BG2 100% |  | ok |
+| Majesco's Sports Pack (USA) | 30 | 6.7% | 7 | BG2 100% |  | ok |
+| Mech Platoon (USA) | 55 | 12.3% | 3 | BG2 100% |  | ok |
+| Medal of Honor - Infiltrator (USA, Europe) (En,Fr,De) | 87 | 19.5% | 135 | BG2 100% |  | ok |
+| Medal of Honor - Underground (USA) | 289 | 64.7% | 3 | BG2 99.8%, OBJ 100% | 0% | ok |
+| Midnight Club - Street Racing (USA) | 447 | 100% | 3 | BG2 92.6%, OBJ 100% | 0% | ok |
+| Mighty Beanz - Pocket Puzzles (USA) | 164 | 36.7% | 3 | BG2 100% |  | ok |
+| Minna no Soft Series - Tetris Advance (Japan) (Rev 1) | 30 | 6.7% | 739 | BG2 100% |  | ok |
+| Monster Trucks (USA, Europe) | 115 | 25.7% | 1331 | BG2 96%, OBJ 100% | 0% | ok |
+| Music Recorder MP3 (Japan) | 86 | 19.2% | 3 | BG2 100% |  | ok |
+| MX 2002 Featuring Ricky Carmichael (USA, Europe) | 58 | 13% | 499 | BG2 79.7%, OBJ 100% | 0% | ok |
+| My Animal Centre in Africa (Europe) (En,Fr,De,Es,It) | 240 | 54.1% | 43 | BG2 100% |  | ok |
+| Nancy Drew - Message in a Haunted Mansion (USA) | 446 | 100% | 7 | BG2 99.8%, OBJ 100% | 0% | ok |
+| NFL Blitz 2002 (USA) | 186 | 41.6% | 707 | BG2 85.6%, OBJ 100% | 0% | ok |
+| NFL Blitz 2003 (USA) | 91 | 20.4% | 1103 | BG0 49%, BG2 68.1%, OBJ 100% | 0% | ok |
+| Operation Armored Liberty (USA) | 376 | 84.1% | 3 | BG2 99.7%, OBJ 100% | 0% | ok |
+| Pitfall - The Mayan Adventure (USA, Europe) | 52 | 16% | 43 | BG2 100% |  | ok |
+| Play Novel - Silent Hill (Japan) | 67 | 15% | 3 | BG2 100% |  | ok |
+| Prehistorik Man (USA, Europe) (En,Fr,De,Es,It,Nl) | 68 | 15.2% | 995 | BG2 99.6%, OBJ 100% | 0% | ok |
+| PukuPuku Tennen Kairanban (Japan) | 9 | 2% | 3 | BG2 100% |  | ok |
+| PukuPuku Tennen Kairanban - Koi no Cupid Daisakusen (Japan) | 1 | 0.2% | 3 | BG2 100% |  | ok |
+| PukuPuku Tennen Kairanban - Youkoso! Illusion Land he (Japan) | 1 | 0.2% | 3 | BG2 100% |  | ok |
+| Quad Desert Fury (USA, Europe) | 165 | 37.2% | 1131 | BG2 94.1%, OBJ 100% | 0% | ok |
+| Ratatouille (USA) | 90 | 20.1% | 1343 | BG0 99.1%, BG1 1.2%, BG2 98.7%, BG3 0%, OBJ 100% | 0% | ok |
+| Rayman - Hoodlum's Revenge (USA) (En,Fr,Es) | 47 | 10.8% | 1603 | BG2 98.3%, OBJ 100% | 0% | ok |
+| Santa Claus Jr. Advance (Europe) | 365 | 81.7% | 171 | BG2 69.7%, OBJ 100% | 0% | ok |
+| Secret Agent Barbie - Royal Jewels Mission (USA) | 90 | 20.2% | 1099 | BG2 95.9%, OBJ 100% | 0% | ok |
+| Shin Megami Tensei - Devil Children - Messiah Riser (Japan) | 6 | 1.3% | 3 | BG2 100% |  | ok |
+| Soccer Mania (USA, Europe) (En,Fr,De,Es,It,Nl,Sv,Da) | 58 | 13% | 919 | BG2 100% |  | ok |
+| Space Hexcite - Maetel Legend EX (Japan) | 413 | 92.4% | 139 | BG2 96.7%, OBJ 100% | 0% | ok |
+| Spider-Man 2 (USA, Europe) | 15 | 3.4% | 903 | BG2 100% |  | ok |
+| Spirits & Spells (USA) | 184 | 41.3% | 859 | BG2 96.8%, OBJ 100% | 0% | ok |
+| SpongeBob SquarePants - Revenge of the Flying Dutchman (USA, Europe) | 43 | 9.6% | 319 | BG2 100% |  | ok |
+| SSX Tricky (USA, Europe) (En,Fr,De) | 24 | 5.4% | 627 | BG2 100% |  | ok |
+| Star Wars - Episode II - Attack of the Clones (USA) | 394 | 88.3% | 7 | BG2 98.9%, OBJ 100% | 0% | ok |
+| Star Wars - The New Droid Army (USA) | 27 | 6.1% | 631 | BG2 99.9%, OBJ 100% | 0% | ok |
+| Strawberry Shortcake - Summertime Adventure - Special Edition (USA) | 93 | 20.8% | 7 | BG2 100% |  | ok |
+| Street Racing Syndicate (USA) | 340 | 76.9% | 23 | BG2 99%, OBJ 100% | 0% | ok |
+| Tarzan - Return to the Jungle (USA, Europe) | 23 | 5.2% | 771 | BG2 100% |  | ok |
+| Taxi 3 (France) | 27 | 6% | 739 | BG2 100% |  | ok |
+| Texas Hold 'em Poker (USA) | 356 | 79.6% | 367 | BG2 95.1%, OBJ 100% | 0% | ok |
+| Tiny Toon Adventures - Wacky Stackers (USA) | 119 | 26.6% | 7 | BG2 98.6%, OBJ 100% | 0% | ok |
+| Totally Spies! (USA) | 6 | 1.3% | 699 | BG2 100% |  | ok |
+| Treasure Planet (USA) | 215 | 48.1% | 3 | BG2 96%, OBJ 100% | 0% | ok |
+| Turbo Turtle Adventure (USA) | 43 | 9.6% | 1619 | BG2 83.2%, OBJ 100% | 0% | ok |
+| Ultimate Card Games (USA) (Rev 2) | 438 | 100% | 39 | BG2 97.5%, OBJ 100% | 0% | ok |
+| Ultimate Spider-Man (USA) | 25 | 5.6% | 267 | BG2 100% |  | ok |
+| Urban Yeti! (USA, Europe) | 54 | 12.1% | 771 | BG2 99%, OBJ 100% | 0% | ok |
+| VeggieTales - LarryBoy and the Bad Apple (USA) | 445 | 99.6% | 11 | BG2 97.2%, OBJ 100% | 0% | ok |
+| Virtual Kasparov (USA) (En,Fr,De,Es,It) | 30 | 6.7% | 1355 | BG2 99.7%, OBJ 100% | 0% | ok |
+| WinX Club (USA) | 330 | 73.8% | 19 | BG2 99.5%, OBJ 100% | 0% | ok |
+| X-Bladez - Inline Skater (USA) | 159 | 37.3% | 87 | BG2 99.4%, OBJ 100% | 0% | ok |
 
 ## window 1
 
-33 games.
+196 games.
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| 2 Games in One! - Gauntlet + Rampart (USA) | 51 | 11.4% | 1120 | BG3 100% |  | ok |
-| Advance Wars 2 - Black Hole Rising (USA) | 126 | 29% | 388 | BG0 91.7%, BG2 86.3%, BG3 38.9%, OBJ 92.5% | 0% | ok |
-| Animal Yokochou - Doki Doki Kyuushutsu Daisakusen! no Maki (Japan) | 18 | 4% | 516 | BG1 71.1%, BG2 59.6%, BG3 55.6%, OBJ 63.5% | 0% | ok |
-| Banjo-Pilot (USA) | 16 | 3.6% | 1132 | BG1 32.3%, OBJ 64.7% | 0% | ok |
-| Boboboubo Boubobo - 9 Kyoku Senshi Gag Yuugou (Japan) | 357 | 80% | 364 | BG0 49.3%, BG1 19.5%, BG2 79.5%, BG3 65.9%, OBJ 92.8% | 0% | ok |
-| Boktai 2 - Solar Boy Django (USA) | 447 | 100% | 4 | BG0 96.8%, BG2 91.3%, OBJ 100% | 0% | ok |
-| Castlevania - Harmony of Dissonance (USA) | 34 | 7.7% | 852 | BG1 68.4%, BG3 82%, OBJ 100% | 0% | ok |
-| Driv3r (USA) | 287 | 64.6% | 56 | BG2 65.8%, OBJ 72.4% | 0% | ok |
-| Hamster Monogatari 3EX 4 Special (Japan) | 43 | 10.9% | 24 | BG3 97.7%, OBJ 100% | 0% | ok |
-| Higanbana (Japan) (Rev 1) | 31 | 6.9% | 208 | BG1 0%, BG2 99.4%, OBJ 100% | 0% | ok |
-| Hikaru no Go 2 (Japan) | 18 | 4% | 472 | OBJ 83.6% | 0% | ok |
-| Iridion II (USA) | 180 | 40.3% | 760 | BG0 79.2%, BG1 82.8%, BG2 36%, BG3 68.2%, OBJ 100% | 0% | ok |
-| Jinsei Game Advance (Japan) | 154 | 34.5% | 1176 | BG1 100%, BG2 100%, BG3 69.4%, OBJ 99.3% | 0% | ok |
-| Legend of Dynamic - Goushouden - Houkai no Rondo (Japan) | 69 | 15.4% | 160 | OBJ 100% | 0% | ok |
-| LEGO Racers 2 (USA) (En,Fr) | 38 | 8.5% | 1464 | BG0 86.3%, BG1 91.4%, OBJ 100% | 0% | ok |
-| Magical Quest 3 Starring Mickey & Donald (USA) (En,Fr,De) | 54 | 12.1% | 1004 | BG0 100%, BG1 72.3%, OBJ 68.5% | 0% | ok |
-| Mahou Sensei Negima! - Private Lesson 2 - Ojamashimasuu Parasite de Chuu (Japan) | 66 | 14.8% | 292 | BG0 95.3%, BG3 61.5%, OBJ 78.5% | 0% | ok |
-| Ninja Five-0 (USA) | 45 | 10.1% | 872 | BG2 61.3%, BG3 61.8%, OBJ 100% | 0% | ok |
-| One Piece (USA) | 27 | 6% | 276 | BG1 100%, BG2 30.7%, OBJ 100% | 0% | ok |
-| Oshare Princess 2 + Doubutsu Kyaranabi Uranai (Japan) | 47 | 11.2% | 44 | BG3 93.7%, OBJ 100% | 0% | ok |
-| Pac-Man World 2 (USA) | 26 | 5.8% | 1208 | BG0 44.8%, BG1 51.3%, BG2 74.1%, BG3 21.9%, OBJ 51.3% | 0% | ok |
-| Sabre Wulf (USA) | 121 | 27.1% | 1308 | BG0 67.4%, OBJ 91.9% | 0% | ok |
-| Scooby-Doo! - Mystery Mayhem (USA) (En,Fr) | 81 | 18.2% | 1468 | BG0 81.2%, BG1 84.7%, BG2 49.6%, BG3 58.2%, OBJ 100% | 0% | ok |
-| Scurge - Hive (USA) (En,Fr,Es) | 133 | 29.9% | 880 | BG0 68.4%, BG1 72.8%, BG2 51%, BG3 100%, OBJ 98% | 0% | ok |
-| Sonic Advance (USA) (En,Ja) | 113 | 25.3% | 8 | BG0 90.3%, BG1 71.6%, OBJ 100% | 0% | ok |
-| Sports Illustrated for Kids - Baseball (USA) | 26 | 5.8% | 500 | BG0 100%, BG2 94.1% |  | ok |
-| Starsky & Hutch (USA) | 7 | 1.6% | 1424 | BG0 100%, BG1 94.1%, BG2 71.8%, BG3 41.1% |  | ok |
-| Super Duper Sumos (USA) | 32 | 7.2% | 28 | BG0 0%, BG1 0%, BG2 0%, BG3 100% |  | ok |
-| Super Mario Advance 3 - Yoshi's Island (USA) | 203 | 45.6% | 980 | BG0 100%, BG1 34.8%, BG2 68.3%, BG3 50.3%, OBJ 58.7% | 0% | ok |
-| TMNT (USA) (En,Fr,Es) | 47 | 10.9% | 172 | BG2 100% |  | ok |
-| Tom Clancy's Splinter Cell - Pandora Tomorrow (USA) (En,Fr,Es) | 293 | 67.5% | 620 | BG0 94.4%, BG2 100%, BG3 13.8%, OBJ 100% | 0% | ok |
-| Twin Series 5 - Mahou no Kuni no Cake-ya-san Monogatari + Wanwan Meitantei EX (Japan) | 386 | 87.9% | 248 | BG3 100% |  | ok |
-| Winning Post for Game Boy Advance (Japan) (Rev 2) | 14 | 3.1% | 1052 | BG0 16.7%, BG1 36%, BG2 22.3%, BG3 96.3%, OBJ 23.9% | 0% | ok |
+| 2 Games in One! - Dr. Mario + Puzzle League (USA) | 15 | 3.4% | 955 | BG0 80.9%, BG1 50.2%, BG2 91.3%, BG3 47.3%, OBJ 97.8% | 0% | ok |
+| 2 Games in One! - Gauntlet + Rampart (USA) | 52 | 11.6% | 1119 | BG0 0%, BG3 100% |  | ok |
+| Advance Wars 2 - Black Hole Rising (USA) | 125 | 28.9% | 391 | BG0 92%, BG2 86.5%, BG3 39.3%, OBJ 91.8% | 0% | ok |
+| Adventure of Tokyo Disney Sea (Japan) | 102 | 23.1% | 675 | BG0 100%, BG2 86.6%, BG3 75.7% |  | ok |
+| Aladdin (USA) (En,Fr,De,Es) | 4 | 0.9% | 1683 | BG0 85.7%, BG1 26.3%, BG2 34.1%, OBJ 99.5% | 0% | ok |
+| All-Star Baseball 2003 (USA) | 10 | 2.3% | 1287 | BG2 40.7%, OBJ 40.9% | 0% | ok |
+| All-Star Baseball 2004 Featuring Derek Jeter (USA) | 11 | 2.5% | 1579 | BG2 47.8%, OBJ 33% | 0% | ok |
+| American Bass Challenge (USA) | 226 | 53.4% | 831 | BG0 100%, BG1 97.4%, BG3 57.1%, OBJ 100% | 0% | ok |
+| Animal Yokochou - Doki Doki Kyuushutsu Daisakusen! no Maki (Japan) | 18 | 4% | 515 | BG1 70.3%, BG2 60.6%, BG3 54.6%, OBJ 66.2% | 0% | ok |
+| Army Men - Turf Wars (USA) | 336 | 75.2% | 439 | BG0 89.1%, BG1 7.4%, BG2 15.8%, BG3 47.8%, OBJ 100% | 0% | ok |
+| Avatar - The Last Airbender - The Burning Earth (USA) | 23 | 5.1% | 1127 | BG0 76.2%, BG1 72.8%, BG2 100%, OBJ 84.7% | 0% | ok |
+| Backyard Skateboarding (USA) | 41 | 9.2% | 863 | BG0 67.9%, BG1 76.9%, BG2 96.7%, OBJ 82.7% | 0% | ok |
+| Banjo-Pilot (USA) | 16 | 3.6% | 1131 | BG1 31.3%, BG2 51.2%, OBJ 67.1% | 0% | ok |
+| Batman - Rise of Sin Tzu (USA) (En,Fr,Es) | 156 | 35% | 563 | BG0 27.8%, BG1 76.1%, BG2 98.3%, BG3 49.7%, OBJ 100% | 0% | ok |
+| bit Generations - Digidrive (Japan) (En) | 83 | 18.6% | 1459 | BG0 99.3%, BG1 83%, BG2 43.1%, OBJ 45.6% | 0% | ok |
+| Boboboubo Boubobo - 9 Kyoku Senshi Gag Yuugou (Japan) | 356 | 79.8% | 367 | BG0 49.4%, BG1 19.5%, BG2 79.4%, BG3 65.9%, OBJ 92.8% | 0% | ok |
+| Boboboubo Boubobo - Bakutou Hajike Taisen (Japan) | 353 | 79.1% | 379 | BG0 52.4%, BG2 80.8%, BG3 60.9%, OBJ 95.8% | 0% | ok |
+| Boboboubo Boubobo - Maji de!! Shinken Battle (Japan) | 263 | 59% | 739 | BG0 44.6%, BG1 22.8%, BG2 79.3%, OBJ 93.3% | 0% | ok |
+| Boboboubo Boubobo - Ougi 87.5 Bakuretsu Hanage Shinken (Japan) | 256 | 57.4% | 751 | BG0 87%, BG1 44.4%, BG2 67.2%, BG3 83.2%, OBJ 100% | 0% | ok |
+| Boktai - The Sun Is in Your Hand (USA) | 438 | 100% | 39 | BG0 88.3%, BG2 89.7%, BG3 99.2%, OBJ 100% | 0% | ok |
+| Boktai 2 - Solar Boy Django (USA) | 447 | 100% | 3 | BG0 96.8%, BG2 91.2%, OBJ 100% | 0% | ok |
+| Boulder Dash EX (USA) | 197 | 44.6% | 1003 | BG0 17.7%, BG1 90.8%, BG2 52.6%, OBJ 45% | 0% | ok |
+| Broken Sword - The Shadow of the Templars (USA) (En,Fr,De,Es,It) | 447 | 100% | 3 | BG0 98.4%, BG3 99.4%, OBJ 100% | 0% | ok |
+| Castlevania - Aria of Sorrow (USA) | 33 | 7.4% | 855 | BG1 100%, BG2 80.4%, BG3 74.4%, OBJ 100% | 0% | ok |
+| Castlevania - Harmony of Dissonance (USA) | 33 | 7.4% | 855 | BG1 70.2%, BG3 81.3%, OBJ 100% | 0% | ok |
+| Chocobo Land - A Game of Dice (Japan) | 353 | 79.1% | 171 | BG0 52.9%, BG1 91.5%, BG2 100%, BG3 99.4%, OBJ 100% | 0% | ok |
+| Chronicles of Narnia, The - The Lion, the Witch and the Wardrobe (USA, Europe) (En,Fr,De,Es,It,Nl,Sv,Da) | 57 | 12.8% | 1131 | BG1 83.4%, BG2 7.9%, BG3 91.8%, OBJ 100% | 0% | ok |
+| Classic NES Series - Castlevania (USA) | 364 | 81.8% | 335 | BG1 17.3%, BG2 41.6%, BG3 98.1%, OBJ 100% | 0% | ok |
+| Crazy Chase (USA) | 225 | 52% | 891 | BG0 27.1%, BG2 82.8%, BG3 0%, OBJ 99.9% | 0% | ok |
+| Crouching Tiger, Hidden Dragon (USA) (En,Fr,Es) | 318 | 71.3% | 371 | BG0 0%, BG1 24.6%, BG2 54.2%, BG3 54.5% |  | ok |
+| Densetsu no Stafy 2 (Japan) | 131 | 29.8% | 1251 | BG0 62.2%, BG1 100%, BG2 41.2%, BG3 17.2%, OBJ 80.8% | 0% | ok |
+| Densetsu no Stafy 3 (Japan) (Rev 1) | 224 | 50.9% | 895 | BG0 91.3%, BG1 32%, BG2 31.8%, BG3 13.3%, OBJ 96.2% | 0% | ok |
+| Di Gi Charat - DigiCommunication (Japan) | 218 | 49.9% | 527 | BG0 63.3%, BG1 99.9%, BG2 93.7%, BG3 84.2%, OBJ 100% | 0% | ok |
+| Digimon - Battle Spirit (USA) | 76 | 17% | 843 | BG0 54.6%, BG1 49.1%, BG3 100%, OBJ 90.1% | 0% | ok |
+| Digimon - Battle Spirit 2 (USA) (En,Fr,De,Es,It) | 77 | 17.2% | 843 | BG0 71.8%, BG1 51.4%, BG2 93.3%, BG3 100%, OBJ 92.4% | 0% | ok |
+| Disney Sports - Soccer (USA) | 48 | 10.8% | 387 | BG0 79.4%, OBJ 100% | 0% | ok |
+| Dokidoki Cooking Series 2 - Gourmet Kitchen - Suteki na Obentou (Japan) | 152 | 34.4% | 159 | BG0 90.5%, BG1 51.4%, BG2 17.1%, BG3 39.9%, OBJ 95.5% | 0% | ok |
+| Don-chan Puzzle - Hanabi de Doon! Advance (Japan) | 156 | 34.9% | 195 | BG0 81.9%, BG3 59.1%, OBJ 98.7% | 0% | ok |
+| Donkey Kong Country (USA) | 48 | 11.2% | 1135 | BG0 18%, BG1 14.2%, OBJ 45.3% | 0% | ok |
+| Donkey Kong Country 2 (USA) | 69 | 16.9% | 167 | BG0 13.6%, BG1 5.9%, BG2 18.3%, BG3 6.9%, OBJ 60.9% | 0% | ok |
+| Donkey Kong Country 3 (USA) | 11 | 2.6% | 1683 | BG0 23%, BG1 33.3%, BG2 48.3%, BG3 21.1%, OBJ 46.6% | 0% | ok |
+| Dragon Ball - Advanced Adventure (USA) | 82 | 19.5% | 1463 | BG0 99.2%, BG2 86.9%, BG3 31.6%, OBJ 98.1% | 0% | ok |
+| Dragon Quest Characters - Torneko no Daibouken 3 Advance - Fushigi no Dungeon (Japan) | 445 | 100% | 11 | BG0 100%, BG1 44.4%, BG2 100%, BG3 92.9%, OBJ 100% | 0% | ok |
+| Driv3r (USA) | 286 | 64.6% | 59 | BG2 66.2%, OBJ 72.7% | 0% | ok |
+| Elemix! (Japan) | 38 | 8.5% | 243 | BG0 44.9%, BG1 84.8%, BG2 100%, BG3 81.2%, OBJ 100% | 0% | ok |
+| ESPN International Winter Sports 2002 (USA) | 27 | 6.1% | 615 | BG0 98.1%, BG1 25.6%, BG2 5.7%, BG3 7.7%, OBJ 100% | 0% | ok |
+| F-Zero - Climax (Japan) | 77 | 17.2% | 715 | BG1 90.7%, BG2 91.1%, BG3 75.3%, OBJ 100% | 0% | ok |
+| Fantastic Maerchen - Cake-ya-san Monogatari + Doubutsu Chara Navi Uranai - Kosei Shinri Gaku (Japan) | 48 | 11.7% | 43 | BG3 93.7%, OBJ 100% | 0% | ok |
+| Final Fantasy I & II - Dawn of Souls (USA) | 21 | 4.7% | 639 | BG1 0.2%, BG2 0%, BG3 0% |  | ok |
+| Final Fantasy Tactics Advance (USA) | 101 | 22.6% | 507 | BG0 84.4%, BG1 37.1%, BG2 100%, OBJ 91.1% | 0% | ok |
+| Fire Pro Wrestling (USA, Europe) | 151 | 33.9% | 623 | BG0 87.7%, BG1 73.7%, BG2 42.4%, BG3 100%, OBJ 83.8% | 0% | ok |
+| Fire Pro Wrestling 2 (USA) | 139 | 31.2% | 1115 | BG0 80.6%, BG1 78.2%, BG2 41.6%, BG3 100%, OBJ 84% | 0% | ok |
+| Futari wa Pretty Cure - Arienaai! Yume no Sono wa Daimeikyuu (Japan) | 15 | 3.4% | 243 | BG1 61.7%, BG2 41.6%, OBJ 84.7% | 0% | ok |
+| Futari wa Pretty Cure Max Heart - Maji Maji! Fight de IN Janai (Japan) | 42 | 9.4% | 363 | BG0 23%, BG1 50.2%, BG2 52.7%, BG3 29.1%, OBJ 61.8% | 0% | ok |
+| Gachinko Pro Yakyuu (Japan) | 80 | 18.8% | 1363 | BG0 42.9%, BG1 80.2%, BG2 98.2%, BG3 42.4%, OBJ 76.8% | 0% | ok |
+| Gakkou no Kaidan - Hyakuyoubako no Fuuin (Japan) | 447 | 100% | 3 | BG0 25.4%, BG1 68.1%, BG2 100%, BG3 36.8%, OBJ 100% | 0% | ok |
+| Game & Watch Gallery 4 (USA) | 241 | 54% | 827 | BG0 55.4%, BG1 90.9%, BG2 74.8%, BG3 26.7%, OBJ 97.4% | 0% | ok |
+| Game Boy Wars Advance 1+2 (Japan) | 28 | 6.4% | 267 | BG0 54.2%, BG1 48.6%, OBJ 81.1% | 0% | ok |
+| Genseishin Justirisers - Souchaku! Hoshi no Senshi-tachi (Japan) | 21 | 4.7% | 519 | BG0 100% |  | ok |
+| Get Ride! Amdriver - Senkou no Hero Tanjou! (Japan) | 127 | 28.5% | 499 | BG0 26%, BG1 0%, BG2 85.4%, BG3 0%, OBJ 100% | 0% | ok |
+| GetBackers Dakkanya - Jigoku no Scaramouche (Japan) | 347 | 77.8% | 403 | BG0 100%, BG1 97.8%, BG2 94.5%, BG3 28.3%, OBJ 81% | 0% | ok |
+| Goemon - New Age Shutsudou! (Japan) | 58 | 14% | 1243 | BG1 100%, OBJ 100% | 0% | ok |
+| Golden Sun (USA, Europe) | 16 | 3.6% | 1159 | BG1 39.4%, BG2 43.7%, BG3 25.6%, OBJ 83.7% | 0% | ok |
+| Grim Adventures of Billy & Mandy, The (USA) | 70 | 15.7% | 1347 | BG0 72.4%, BG1 45.5%, BG3 26.9%, OBJ 97% | 0% | ok |
+| Guranbo (Japan) | 20 | 4.5% | 175 | BG1 80%, BG2 0%, BG3 61.2%, OBJ 88.1% | 0% | ok |
+| Hamster Monogatari 3 GBA (Japan) | 39 | 9.8% | 43 | BG3 96.1%, OBJ 100% | 0% | ok |
+| Hamster Monogatari 3EX 4 Special (Japan) | 44 | 10.3% | 23 | BG3 97.7%, OBJ 100% | 0% | ok |
+| Hamster Monogatari Collection (Japan) | 45 | 13.2% | 963 | BG0 100%, BG3 96.2%, OBJ 100% | 0% | ok |
+| Hanabi Hyakkei Advance (Japan) | 101 | 22.7% | 399 | BG0 99.6%, BG1 32.2%, BG2 76.3%, BG3 95.4%, OBJ 100% | 0% | ok |
+| Hanafuda Trump Mahjong - Depachika Wayouchuu (Japan) | 48 | 10.8% | 1599 | BG0 67.9%, BG1 94.4%, OBJ 100% | 0% | ok |
+| Hatena Satena (Japan) | 239 | 54.6% | 819 | BG0 51.2%, BG1 2%, BG2 75.8%, BG3 36%, OBJ 100% | 0% | ok |
+| Higanbana (Japan) (Rev 1) | 30 | 6.7% | 211 | BG1 0%, BG2 99.6%, OBJ 100% | 0% | ok |
+| Hikaru no Go 2 (Japan) | 18 | 4% | 475 | OBJ 85.3% | 0% | ok |
+| International Superstar Soccer Advance (Europe) | 118 | 26.5% | 863 | BG1 93%, BG2 99.2%, BG3 63.7%, OBJ 96.6% | 0% | ok |
+| Iridion II (USA) | 180 | 40.4% | 759 | BG0 79.5%, BG1 82.3%, BG2 36.1%, BG3 68.2%, OBJ 100% | 0% | ok |
+| Island Xtreme Stunts (USA, Europe) (En,Fr,De,Es,It,Nl,Sv,Da) | 127 | 28.4% | 915 | BG2 88.3%, OBJ 82.5% | 0% | ok |
+| J.League Pro Soccer Club o Tsukurou! Advance (Japan) | 22 | 4.9% | 787 | BG0 74.9%, BG1 82.8%, BG2 59.6%, OBJ 54.7% | 0% | ok |
+| James Pond - Codename Robocod (USA) (En,Fr,Es,Pt) | 263 | 59% | 739 | BG0 93%, OBJ 100% | 0% | ok |
+| Jinsei Game Advance (Japan) | 154 | 34.5% | 1175 | BG1 100%, BG2 100%, BG3 69.4%, OBJ 99.3% | 0% | ok |
+| KAO the Kangaroo (USA) (En,Fr,De,Es,It,Nl) | 9 | 2% | 1315 | BG0 64.8%, BG1 80%, BG2 100%, BG3 35.1%, OBJ 38.8% | 0% | ok |
+| King of Fighters EX 2, The - Howling Blood (USA) | 229 | 51.5% | 875 | BG0 39.8%, BG1 56.8%, BG2 61.9%, BG3 42%, OBJ 90.4% | 0% | ok |
+| Klonoa - Empire of Dreams (USA) | 160 | 35.9% | 791 | BG0 52.8%, BG1 54.3%, BG2 50.6%, OBJ 44.9% | 0% | ok |
+| Klonoa 2 - Dream Champ Tournament (USA) | 91 | 20.4% | 1407 | BG0 75%, BG1 18.9%, BG2 72.3%, OBJ 88.8% | 0% | ok |
+| Klonoa Heroes - Densetsu no Star Medal (Japan) | 164 | 36.9% | 15 | BG0 100%, BG1 94.6%, BG2 99.8%, OBJ 100% | 0% | ok |
+| Koinu to Issho - Aijou Monogatari (Japan) | 44 | 11.2% | 23 | BG3 100% |  | ok |
+| Koinu to Issho 2 (Japan) | 47 | 12.8% | 395 | BG0 100%, BG1 100%, BG2 84.3%, BG3 95.7%, OBJ 99.6% | 0% | ok |
+| Konchuu no Mori no Daibouken - Fushigi na Sekai no Juunin-tachi (Japan) | 24 | 5.8% | 295 | BG1 100%, BG2 88.4%, BG3 25.7%, OBJ 100% | 0% | ok |
+| Kong - The 8th Wonder of the World (USA) (En,Fr,Es) | 51 | 11.8% | 1543 | BG0 100% |  | ok |
+| Konjiki no Gashbell!! - Unare! Yuujou no Zakeru 2 (Japan) | 28 | 6.3% | 307 | BG0 54.8%, BG1 0%, BG2 83.4%, BG3 38.5%, OBJ 92.8% | 0% | ok |
+| Konjiki no Gashbell!! Yuujou no Zakeru - Dream Tag Tournament (Japan) | 27 | 6.1% | 263 | BG0 28%, BG1 84.9%, BG2 33%, BG3 44.6% |  | ok |
+| Kururin Paradise (Japan) | 23 | 5.2% | 1111 | BG0 34.3%, BG1 99.6%, OBJ 83.3% | 0% | ok |
+| Legend of Dynamic - Goushouden - Houkai no Rondo (Japan) | 69 | 15.4% | 159 | OBJ 100% | 0% | ok |
+| LEGO Racers 2 (USA) (En,Fr) | 39 | 8.7% | 1463 | BG0 85.1%, BG1 91.5%, OBJ 100% | 0% | ok |
+| Lufia - The Ruins of Lore (USA) | 184 | 41.3% | 795 | BG0 100%, BG1 100%, BG3 98.1% |  | ok |
+| Magical Quest 3 Starring Mickey & Donald (USA) (En,Fr,De) | 54 | 12.1% | 1003 | BG0 100%, BG1 71.9%, OBJ 69.2% | 0% | ok |
+| Magical Quest Starring Mickey & Minnie (USA) | 103 | 23.1% | 7 | BG1 100% |  | ok |
+| Mahou Sensei Negima! - Private Lesson - Damedesuu Toshokan-jima (Japan) | 26 | 5.9% | 295 | BG0 95.4%, BG3 96.3%, OBJ 100% | 0% | ok |
+| Mahou Sensei Negima! - Private Lesson 2 - Ojamashimasuu Parasite de Chuu (Japan) | 66 | 14.9% | 291 | BG0 95.3%, BG3 61.6%, OBJ 78.7% | 0% | ok |
+| Mario & Luigi - Superstar Saga (USA) | 8 | 1.8% | 1123 | BG0 57.7%, BG2 42.1%, BG3 74.8%, OBJ 100% | 0% | ok |
+| Mario Kart - Super Circuit (USA) | 32 | 7.4% | 255 | BG0 100%, BG1 21.5%, BG2 86.8%, BG3 33.9%, OBJ 70.5% | 0% | ok |
+| Megaman & Bass (USA) | 71 | 15.9% | 723 | BG0 27.2%, BG1 52.7%, BG2 15.6%, OBJ 81.9% | 0% | ok |
+| Megaman Zero (USA, Europe) | 175 | 39.2% | 1091 | BG0 100%, BG1 69.9%, BG2 98.9%, OBJ 76.6% | 0% | ok |
+| Megaman Zero 3 (USA) | 124 | 27.8% | 379 | BG0 100%, BG1 99.6%, BG2 100%, BG3 20.1%, OBJ 100% | 0% | ok |
+| Metroid - Zero Mission (USA) | 107 | 24.3% | 967 | BG0 100%, BG1 99.5%, BG3 67.8%, OBJ 96.6% | 0% | ok |
+| Mezase! Koushien (Japan) | 151 | 33.9% | 499 | BG0 56.4%, BG1 99.4%, OBJ 89.8% | 0% | ok |
+| Mike Tyson Boxing (USA) (En,Fr,De,Es,It) | 18 | 4% | 559 | BG0 92.3%, OBJ 100% | 0% | ok |
+| Mini Moni. - Mika no Happy Morning Chatty (Japan) | 352 | 78.7% | 383 | BG0 73.8%, BG1 55.1%, BG2 75.5%, BG3 85.1% |  | ok |
+| Mission Impossible - Operation Surma (USA) (En,Fr,Es) | 172 | 38.5% | 623 | BG0 99.1%, BG1 10.3%, BG2 100%, OBJ 100% | 0% | ok |
+| Monster Force (USA) | 30 | 6.7% | 603 | BG0 79.6%, BG1 79.6%, BG3 100%, OBJ 86.3% | 0% | ok |
+| Monster Gate (Japan) (Rev 1) | 98 | 22% | 1399 | BG0 100%, BG2 89.9%, BG3 61.5%, OBJ 89.4% | 0% | ok |
+| Monster Summoner (Japan) | 87 | 19.5% | 275 | BG0 100%, BG1 81.3%, BG2 88.2%, BG3 62.6%, OBJ 78.1% | 0% | ok |
+| Mummy, The (USA) (En,Fr,De,Es,It) | 281 | 62.9% | 663 | BG0 93.9%, BG1 59.1%, BG2 81.9%, BG3 100%, OBJ 99.4% | 0% | ok |
+| Naruto - Ninja Council (USA) | 66 | 14.9% | 183 | BG0 98.2%, BG1 72%, BG2 50.8%, BG3 19.8%, OBJ 99.8% | 0% | ok |
+| Ninja Five-0 (USA) | 45 | 10.1% | 871 | BG2 61.4%, BG3 61.4%, OBJ 100% | 0% | ok |
+| Nobunaga no Yabou (Japan) | 280 | 63.1% | 671 | BG0 63.8%, BG2 92.6%, BG3 100%, OBJ 100% | 0% | ok |
+| Ochaken no Heya (Japan) | 14 | 3.1% | 547 | BG0 87.6%, BG1 28.4%, BG2 100%, OBJ 100% | 0% | ok |
+| Okumanchouja Game - Nottori Daisakusen! (Japan) | 90 | 20.2% | 1123 | BG0 51.3%, BG1 84.8%, BG2 87.3%, BG3 70.8%, OBJ 100% | 0% | ok |
+| One Piece (USA) | 27 | 6.1% | 275 | BG1 100%, BG2 30.4%, OBJ 100% | 0% | ok |
+| One Piece - Dragon Dream (Japan) | 18 | 4% | 651 | BG0 0%, BG1 39.9%, BG2 70% |  | ok |
+| One Piece - Going Baseball - Kaizoku Yakyuu (Japan) | 94 | 21% | 399 | BG1 72.9%, BG2 33.1%, BG3 70.7%, OBJ 100% | 0% | ok |
+| Oshare Princess (Japan) | 23 | 5.5% | 1699 | BG0 100%, BG2 95.4%, BG3 56.9%, OBJ 65% | 0% | ok |
+| Oshare Princess 2 + Doubutsu Kyaranabi Uranai (Japan) | 47 | 11.4% | 47 | BG3 93.7%, OBJ 100% | 0% | ok |
+| Oshare Princess 3 (Japan) | 44 | 10.6% | 23 | BG3 100% |  | ok |
+| Oshare Princess 5 (Japan) | 44 | 10.3% | 23 | BG0 100%, BG2 98% |  | ok |
+| Pac-Man World (USA) | 9 | 2% | 1227 | BG0 62.6%, BG1 60.1%, BG2 52.8%, OBJ 84% | 0% | ok |
+| Pac-Man World 2 (USA) | 25 | 5.6% | 1211 | BG0 44.9%, BG1 49.5%, BG2 71.7%, BG3 21.3%, OBJ 51.2% | 0% | ok |
+| Pocket Dogs (USA) | 19 | 4.4% | 763 | BG0 95.6%, BG2 100%, OBJ 32.7% | 0% | ok |
+| Pokemon - FireRed Version (USA, Europe) (Rev 1) | 11 | 2.5% | 199 | BG3 56.3%, OBJ 100% | 0% | ok |
+| Pokemon - LeafGreen Version (USA, Europe) (Rev 1) | 11 | 2.5% | 199 | BG3 56.3%, OBJ 100% | 0% | ok |
+| Pokemon Mystery Dungeon - Red Rescue Team (USA, Australia) | 445 | 100% | 11 | BG0 100%, BG2 99.2%, BG3 99%, OBJ 100% | 0% | ok |
+| PukuPuku Tennen Kairanban - Youkoso! Illusion Land he (Japan) | 56 | 12.5% | 559 | BG0 100%, BG1 99.6%, BG2 48.9%, BG3 61% |  | ok |
+| Riviera - The Promised Land (USA) | 84 | 18.9% | 383 | BG0 100%, BG1 62.4%, BG3 91.9% |  | ok |
+| Sabre Wulf (USA) | 121 | 27.1% | 1307 | BG0 67.4%, OBJ 91.9% | 0% | ok |
+| Sabrina the Teenage Witch - Potion Commotion (USA) (En,Fr,Es) | 323 | 72.4% | 7 | BG2 99%, OBJ 77.4% | 0% | ok |
+| Saibara Rieko no Dendou Mahjong (Japan) | 65 | 14.6% | 631 | BG0 94.6%, BG1 3.8%, BG3 68.9%, OBJ 100% | 0% | ok |
+| Scooby-Doo! - Mystery Mayhem (USA) (En,Fr) | 81 | 18.2% | 1467 | BG0 81.2%, BG1 84.8%, BG2 49.6%, BG3 58.3%, OBJ 100% | 0% | ok |
+| Scurge - Hive (USA) (En,Fr,Es) | 132 | 29.7% | 883 | BG0 68.9%, BG1 73.3%, BG2 51.9%, BG3 100%, OBJ 98% | 0% | ok |
+| Serious Sam Advance (USA) (En,Fr,De) | 42 | 9.4% | 1623 | BG0 64.1%, BG2 21.3%, OBJ 100% | 0% | ok |
+| Shaman King - Legacy of the Spirits - Soaring Hawk (USA) | 129 | 28.9% | 1111 | BG0 100%, BG1 95.6%, BG2 83.3%, OBJ 100% | 0% | ok |
+| Shaman King - Legacy of the Spirits - Sprinting Wolf (USA) | 129 | 28.9% | 1111 | BG0 100%, BG1 95.6%, BG2 83.3%, OBJ 100% | 0% | ok |
+| Shaman King Card Game - Chou Senjiryakketsu 2 (Japan) | 337 | 76.4% | 443 | BG0 69.9%, BG2 97.6%, BG3 50%, OBJ 100% | 0% | ok |
+| Shaman King Card Game - Chou Senjiryakketsu 3 (Japan) | 367 | 83.2% | 323 | BG0 73.8%, BG2 96.5%, BG3 50%, OBJ 100% | 0% | ok |
+| Shifting Gears - Road Trip (USA) | 25 | 5.6% | 759 | BG3 60% |  | ok |
+| Shin Bokura no Taiyou - Gyakushuu no Sabata (Japan) | 447 | 100% | 3 | BG0 93.1%, BG2 68.6%, BG3 88.7%, OBJ 100% | 0% | ok |
+| Shin Megami Tensei (Japan) | 319 | 71.7% | 483 | BG0 95.5%, BG1 71.1%, BG2 73.1%, BG3 21.2%, OBJ 95.6% | 0% | ok |
+| Shin Megami Tensei II (Japan) | 444 | 100% | 15 | BG0 94.9%, BG1 19.4%, BG2 49.7%, BG3 46.4%, OBJ 77.9% | 0% | ok |
+| Shrek - Swamp Kart Speedway (USA) (En,Fr,De,Es,It,Nl) (Rev 1) | 96 | 21.6% | 603 | BG0 37.8%, BG1 36.1%, BG2 68.4%, OBJ 47.9% | 0% | ok |
+| Sims 2, The (USA, Europe) (En,Fr,De,Es,It,Nl) | 15 | 3.5% | 1139 | BG0 49%, BG1 43.4%, BG2 24.6%, BG3 76.7%, OBJ 100% | 0% | ok |
+| Sims, The - Bustin' Out (USA) (En,Fr,De,Es,It,Nl) (Rev 1) | 15 | 3.4% | 1019 | BG0 96.8%, BG1 86.5%, BG2 26.1%, BG3 58%, OBJ 99.8% | 0% | ok |
+| Sister Princess - RePure (Japan) | 10 | 2.2% | 323 | BG0 93.5%, BG1 100%, OBJ 99.7% | 0% | ok |
+| Slot! Pro 2 Advance - GoGo Juggler & New Tairyou (Japan) | 170 | 38.1% | 1111 | BG0 84.6%, BG1 100%, BG3 100%, OBJ 71.1% | 0% | ok |
+| Sonic Advance (USA) (En,Ja) | 113 | 25.3% | 7 | BG0 90.3%, BG1 71.7%, OBJ 100% | 0% | ok |
+| Sonic Advance 3 (USA) (En,Ja,Fr,De,Es,It) | 417 | 93.5% | 123 | BG0 36.3%, BG1 50%, OBJ 100% | 0% | ok |
+| Sound of Thunder, A (USA) (En,Fr,De,Es,It) | 106 | 23.7% | 1367 | BG0 99.7%, BG1 85.5%, BG2 78.9%, BG3 0%, OBJ 88.6% | 0% | ok |
+| Sports Illustrated for Kids - Baseball (USA) | 25 | 5.6% | 503 | BG0 100%, BG2 94.1% |  | ok |
+| Sports Illustrated for Kids - Football (USA) | 26 | 5.8% | 499 | BG0 100%, BG2 94.1% |  | ok |
+| Spyro - Attack of the Rhynocs (USA) | 70 | 15.7% | 1511 | BG0 7.9%, BG1 61%, BG2 93.4%, BG3 99.6%, OBJ 100% | 0% | ok |
+| Spyro 2 - Season of Flame (USA) | 62 | 13.9% | 1379 | BG0 14.5%, BG1 70.3%, BG2 95.1%, BG3 68.6%, OBJ 100% | 0% | ok |
+| Starsky & Hutch (USA) | 7 | 1.6% | 1423 | BG0 100%, BG1 94.1%, BG2 71.8%, BG3 41.1% |  | ok |
+| Stuntman (USA) (En,Fr,Es) | 167 | 37.6% | 643 | BG2 54.9%, OBJ 59% | 0% | ok |
+| Super Duper Sumos (USA) | 32 | 7.2% | 27 | BG0 0%, BG1 0%, BG2 0%, BG3 100% |  | ok |
+| Super Ghouls'n Ghosts (USA, Europe) | 5 | 1.1% | 3 |  |  | ok |
+| Super Mario Advance (USA, Europe) | 89 | 20.2% | 1203 | BG0 22.4%, BG2 48.4%, BG3 100%, OBJ 96% | 0% | ok |
+| Super Mario Advance 3 - Yoshi's Island (USA) | 203 | 45.7% | 979 | BG0 100%, BG1 34.8%, BG2 68.3%, BG3 50.1%, OBJ 58.9% | 0% | ok |
+| Super Puzzle Fighter II (USA) (Rev 1) | 378 | 84.9% | 279 | BG0 100%, BG1 48.4%, BG2 55.5%, BG3 75.3%, OBJ 99.4% | 0% | ok |
+| Surf's Up (USA) (En,Fr,Es) | 26 | 6% | 139 | BG2 100% |  | ok |
+| Tales of Phantasia (USA, Australia) | 64 | 14.5% | 543 | BG0 26.1%, BG1 21%, BG3 21.5%, OBJ 23% | 0% | ok |
+| Tantei Gakuen Q - Meitantei wa Kimi da! (Japan) | 31 | 7.1% | 639 | BG0 30%, BG1 70% |  | ok |
+| Tennis Masters Series 2003 (Europe) (En,Fr,De,Es,It,Pt) | 204 | 45.7% | 975 | BG0 96.3%, BG1 87.7%, BG2 53.1%, BG3 29.5%, OBJ 98.8% | 0% | ok |
+| Tennis no Ouji-sama - Aim at the Victory! (Japan) | 228 | 51% | 879 | BG0 97.9%, BG2 88.9%, BG3 23.2% |  | ok |
+| Tennis no Ouji-sama 2003 - Cool Blue (Japan) | 43 | 9.6% | 443 | BG0 100%, BG1 57.4%, BG2 100%, BG3 32.9%, OBJ 100% | 0% | ok |
+| Tennis no Ouji-sama 2003 - Passion Red (Japan) | 43 | 9.6% | 443 | BG0 100%, BG1 57.4%, BG2 100%, BG3 32.9%, OBJ 100% | 0% | ok |
+| Tennis no Ouji-sama 2004 - Glorious Gold (Japan) | 8 | 1.8% | 923 | BG0 63.8%, BG2 100%, BG3 79.2%, OBJ 100% | 0% | ok |
+| Tennis no Ouji-sama 2004 - Stylish Silver (Japan) | 8 | 1.8% | 923 | BG0 63.8%, BG2 100%, BG3 79.2%, OBJ 100% | 0% | ok |
+| Tetris Worlds (USA) | 80 | 18.2% | 1123 | BG0 81.5%, BG2 100%, BG3 99.6%, OBJ 99.9% | 0% | ok |
+| TMNT (USA) (En,Fr,Es) | 48 | 11.1% | 171 | BG2 100% |  | ok |
+| Tom Clancy's Splinter Cell (USA) (En,Fr,Es) | 295 | 66.9% | 611 | BG0 92.2%, BG1 60.1%, BG2 100%, BG3 14%, OBJ 100% | 0% | ok |
+| Tom Clancy's Splinter Cell - Pandora Tomorrow (USA) (En,Fr,Es) | 293 | 67.5% | 619 | BG0 94.4%, BG2 100%, BG3 13.8%, OBJ 100% | 0% | ok |
+| Top Gear Rally (USA) | 7 | 1.6% | 471 | BG3 65.5%, OBJ 99.5% | 0% | ok |
+| Touhai Densetsu Akagi - Yami ni Mai Orita Tensai (Japan) | 58 | 13.5% | 283 | BG1 49.3%, BG3 88.4%, OBJ 68.8% | 0% | ok |
+| Tron 2.0 - Killer App (USA) | 16 | 3.6% | 1727 | BG0 100%, BG1 0%, BG3 100% |  | ok |
+| Twin Series 1 - Mezase Debut! - Fashion Designer Monogatari + Kawaii Pet Game Gallery 2 (Japan) | 45 | 10.5% | 23 | BG0 100%, BG3 97.1% |  | ok |
+| Twin Series 2 - Oshare Princess 4 + Renai Uranai Daisakusen! + Renai Party Game - Sweet Heart (Japan) | 43 | 10.2% | 23 | BG0 100%, BG2 97.8% |  | ok |
+| Twin Series 3 - Konchuu Monster - Ouja Ketteisen + Super Chinese Labyrinth (Japan) | 48 | 11.3% | 247 | BG0 100%, BG3 98.8% |  | ok |
+| Twin Series 4 - Hamu Hamu Monster EX - Hamster Monogatari RPG + Fantasy Puzzle - Hamster Monogatari - Mahou no Meikyuu 1.2.3 (Japan) | 216 | 56% | 251 | BG0 100%, BG3 91.8%, OBJ 100% | 0% | ok |
+| Twin Series 5 - Mahou no Kuni no Cake-ya-san Monogatari + Wanwan Meitantei EX (Japan) | 47 | 11% | 247 | BG0 100%, BG3 97.1% |  | ok |
+| Twin Series 6 - Wannyan Idol Gakuen + Koinu to Issho Special (Japan) | 47 | 11.1% | 247 | BG0 100%, BG3 98.3% |  | ok |
+| Twin Series 7 - Twin Puzzle - Kisekae Wanko EX + Nyaa to Chuu no Rainbow Magic 2 (Japan) | 283 | 69.5% | 135 | BG0 100%, BG3 92.6%, OBJ 100% | 0% | ok |
+| Ueki no Housoku - Jingi Sakuretsu! Nouryokusha Battle (Japan) | 445 | 100% | 11 | BG0 99.8%, BG1 0%, BG2 66.8%, BG3 54.9%, OBJ 79% | 0% | ok |
+| Ultimate Muscle - The Kinnikuman Legacy - The Path of the Superhero (USA) | 29 | 6.5% | 791 | BG0 14.7%, BG1 59.3%, BG2 77.6%, BG3 79.8% |  | ok |
+| Urbz, The - Sims in the City (USA, Europe) (En,Fr,De,Es,It,Nl) | 14 | 3.2% | 1047 | BG0 99.2%, BG1 88.4%, BG2 89.4%, BG3 56.7%, OBJ 97.7% | 0% | ok |
+| Wario Land 4 (USA, Europe) | 135 | 30.6% | 363 | BG0 100%, BG1 93.3%, BG2 76.7%, OBJ 100% | 0% | ok |
+| Winning Post for Game Boy Advance (Japan) (Rev 2) | 13 | 2.9% | 1051 | BG0 3.6%, BG1 31.4%, BG2 20.5%, BG3 96.2%, OBJ 19.7% | 0% | ok |
+| Zettaizetsumei Dangerous Jiisan 3 - Hateshinaki Mamonogatari (Japan) | 1 | 0.2% | 1335 | BG0 100%, BG1 100%, BG2 4.4%, BG3 75% |  | ok |
+| Zoids - Legacy (USA) | 120 | 26.9% | 707 | BG0 54%, BG1 59.5%, BG2 2.1%, OBJ 97.1% | 0% | ok |
+| Zoids Saga - Fuzors (Japan) | 19 | 4.3% | 503 | BG2 43.4%, BG3 16.3%, OBJ 45% | 0% | ok |
 
 ## BG mode 1
 
-45 games.
+242 games.
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| Final Fantasy V Advance (USA) | 41 | 9.2% | 636 | BG0 100%, BG2 83%, OBJ 100% | 0% | fails: black |
-| Megaman - Battle Network 4 - Blue Moon (USA) | 1 | 0.2% | 152 | BG1 0%, BG2 100% |  | flagged: layer-missing (layer-missing: BG0) |
-| 007 - Everything or Nothing (USA, Europe) (En,Fr,De) | 168 | 37.8% | 156 | BG0 100%, BG2 5.4% |  | ok |
-| Ace Lightning (Europe) | 31 | 7% | 740 | BG1 100%, BG2 100% |  | ok |
-| ATV - Quad Power Racing (USA, Europe) | 109 | 24.4% | 1356 | BG1 89.4%, BG2 100%, BG3 88.9%, OBJ 100% | 0% | ok |
-| Bakuten Shoot Beyblade 2002 - Gekisen! Team Battle!! Seiryuu no Shou - Takao Hen (Japan) | 97 | 21.7% | 248 | BG0 39.6%, BG1 66.9%, BG2 67.5%, OBJ 100% | 0% | ok |
-| Barbie Horse Adventures - Blue Ribbon Race (USA) | 97 | 21.7% | 852 | BG0 69.3%, BG1 49.9%, BG2 35.5%, OBJ 100% | 0% | ok |
-| Bionicle (USA) | 27 | 6% | 988 | BG0 98.9%, BG1 95%, BG2 22.1%, OBJ 100% | 0% | ok |
-| bit Generations - Soundvoyager (Japan) (En) | 221 | 49.4% | 908 | BG2 83.1%, OBJ 100% | 0% | ok |
-| Custom Robo GX (Japan) | 139 | 31% | 20 | BG0 100%, OBJ 100% | 0% | ok |
-| Disney Sports - Skateboarding (USA) | 24 | 5.4% | 88 | BG1 100% |  | ok |
-| Dynasty Warriors Advance (USA) | 352 | 78.7% | 276 | BG0 15.6%, BG1 85.3%, BG2 84.9%, OBJ 100% | 0% | ok |
-| Fairly OddParents!, The - Enter the Cleft (USA) | 50 | 11.2% | 1068 | BG0 87.9%, BG1 13.5%, BG2 98.6%, OBJ 100% | 0% | ok |
-| Fire Emblem (USA, Australia) | 136 | 30.6% | 384 | BG0 64.6%, BG2 74.4%, OBJ 100% | 0% | ok |
-| Games Explosion! (USA) | 5 | 1.1% | 24 |  |  | ok |
-| GT Advance - Championship Racing (USA, Europe) | 228 | 51% | 756 | BG0 93.6%, BG1 24.5%, BG2 98.6%, OBJ 100% | 0% | ok |
-| Hajime no Ippo - The Fighting! (Japan) | 295 | 65.8% | 612 | BG0 98.9%, BG1 55.2%, BG2 61.1%, OBJ 91.3% | 0% | ok |
-| Harry Potter and the Chamber of Secrets (USA, Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da) | 25 | 5.6% | 1124 | BG0 14.7%, BG2 50.4%, OBJ 100% | 0% | ok |
-| Iridion II (USA) | 65 | 14.5% | 496 | BG0 100%, BG1 77.6%, BG2 100%, OBJ 89.9% | 0% | ok |
-| Kessaku Sen! - Ganbare Goemon 1, 2 - Yuki Hime to Magginesu (Japan) | 143 | 32.1% | 396 | BG0 66.5%, BG2 78.1%, OBJ 97.9% | 0% | ok |
-| Kidou Senshi Gundam Seed - Tomo to Kimi to Koko de. (Japan) | 146 | 32.7% | 156 | BG0 77.8%, BG2 100%, OBJ 100% | 0% | ok |
-| Looney Tunes - Back in Action (USA, Europe) (En,Fr,De,Es,It) | 296 | 66.4% | 12 | BG0 100% |  | ok |
-| Mario Golf - Advance Tour (USA) | 31 | 6.9% | 240 | BG1 100% |  | ok |
-| Max Payne (USA) | 49 | 11% | 916 | BG0 100%, BG1 95.1%, BG2 26.4%, OBJ 59% | 0% | ok |
-| Medabots - Metabee (USA) | 78 | 17.4% | 484 | BG0 71.4%, BG1 73.2%, BG2 86%, OBJ 100% | 0% | ok |
-| Meitantei Conan - Akatsuki no Monument (Japan) | 93 | 20.9% | 144 | BG0 47.9%, OBJ 100% | 0% | ok |
-| Mighty Beanz - Pocket Puzzles (USA) | 108 | 24.2% | 656 | BG0 97.7%, BG1 88.1%, OBJ 100% | 0% | ok |
-| Motocross Maniacs Advance (USA) (En,Es) | 147 | 32.9% | 548 | BG0 99.7%, BG1 84.4%, BG2 25.7%, OBJ 100% | 0% | ok |
-| Phantasy Star Collection (USA) | 229 | 51.2% | 632 | BG0 100%, BG1 88.9%, BG2 100%, OBJ 73.2% | 0% | ok |
-| Pokemon - Sapphire Version (USA, Europe) (Rev 2) | 63 | 14.1% | 252 | BG0 76.7%, BG1 76.7%, BG2 100%, OBJ 100% | 0% | ok |
-| Power Rangers - Dino Thunder (USA, Europe) | 92 | 20.5% | 780 | BG0 65.2%, BG2 91%, OBJ 100% | 0% | ok |
-| Rampage - Puzzle Attack (USA, Europe) | 50 | 11.2% | 676 | BG0 37.5%, BG1 50.4%, BG2 98.8%, OBJ 96.1% | 0% | ok |
-| Ready 2 Rumble Boxing - Round 2 (USA) | 23 | 5.2% | 1700 | BG1 65%, BG2 95.4%, OBJ 100% | 0% | ok |
-| SEGA Arcade Gallery (USA) | 29 | 6.5% | 1356 | BG0 100%, BG1 10.4%, BG2 100% |  | ok |
-| Slime Morimori Dragon Quest - Shougeki no Shippo Dan (Japan) | 159 | 35.8% | 100 | BG0 90.9%, BG1 14.7%, BG2 71.1%, OBJ 100% | 0% | ok |
-| Snap Kid's (Japan) | 73 | 16.5% | 136 | BG0 100%, BG1 66.3%, BG2 64.3%, OBJ 100% | 0% | ok |
-| Sonic Advance (USA) (En,Ja) | 102 | 22.9% | 964 | BG0 58.9%, BG2 100%, OBJ 100% | 0% | ok |
-| Starsky & Hutch (USA) | 7 | 1.6% | 1424 | BG0 100%, BG1 94.1%, BG2 71.8%, BG3 41.1% |  | ok |
-| Super Mario Advance 3 - Yoshi's Island (USA) | 116 | 26.1% | 492 | BG0 99.1%, BG1 100%, BG2 39.1%, BG3 47.1%, OBJ 57.7% | 0% | ok |
-| Tarzan - Return to the Jungle (USA, Europe) | 38 | 8.5% | 620 | BG1 84.5%, BG2 100%, OBJ 73.9% | 0% | ok |
-| Tom Clancy's Splinter Cell - Pandora Tomorrow (USA) (En,Fr,Es) | 28 | 6.5% | 372 | BG0 100%, BG2 100% |  | ok |
-| Tony Hawk's Pro Skater 2 (USA, Europe) | 317 | 71.1% | 524 | BG0 68.2%, BG1 98.9%, BG2 92.8%, OBJ 100% | 0% | ok |
-| Uchuu Daisakusen Choco Vader - Uchuu kara no Shinryakusha (Japan) | 90 | 20.2% | 304 | BG0 72.8%, BG1 67.9%, BG2 100%, OBJ 100% | 0% | ok |
-| Wanko de Kururin! Wancle (Japan) | 73 | 16.4% | 160 | BG0 78.7%, BG1 97.9%, BG2 74.1%, OBJ 100% | 0% | ok |
-| WarioWare - Twisted! (USA, Australia) | 160 | 35.8% | 336 | BG0 50.9%, BG1 29.8%, BG2 75.4%, OBJ 93.2% | 0% | ok |
+| 007 - Everything or Nothing (USA, Europe) (En,Fr,De) | 168 | 37.8% | 155 | BG0 100%, BG2 3.8% |  | ok |
+| 3 Games in One! - Super Breakout + Millipede + Lunar Lander (USA) | 3 | 0.7% | 795 |  |  | ok |
+| Ace Lightning (Europe) | 31 | 7% | 743 | BG1 100%, BG2 100% |  | ok |
+| Adventures of Jimmy Neutron Boy Genius vs. Jimmy Negatron, The (USA, Europe) | 143 | 32.1% | 811 | BG0 100%, BG1 0%, BG2 67.8%, OBJ 79.2% | 0% | ok |
+| Adventures of Jimmy Neutron Boy Genius, The - Attack of the Twonkies (USA, Europe) | 135 | 30.2% | 683 | BG0 80.4%, BG1 72.3%, BG2 86.8%, OBJ 92.9% | 0% | ok |
+| Aladdin (USA) (En,Fr,De,Es) | 40 | 8.9% | 1055 | BG2 100%, OBJ 88.8% | 0% | ok |
+| American Idol (USA) | 122 | 27.3% | 667 | BG0 57.6%, BG2 100%, OBJ 93.1% | 0% | ok |
+| Atari Anniversary Advance (USA) | 61 | 13.6% | 603 | BG0 100%, BG1 86.1%, BG2 72%, OBJ 100% | 0% | ok |
+| ATV - Quad Power Racing (USA, Europe) | 109 | 24.4% | 1355 | BG1 89.3%, BG2 100%, BG3 88.9%, OBJ 100% | 0% | ok |
+| Bakuten Shoot Beyblade - Gekitou! Saikyou Blader (Japan) | 100 | 22.4% | 239 | BG0 70.3%, BG1 100%, BG2 100%, OBJ 100% | 0% | ok |
+| Bakuten Shoot Beyblade 2002 - Gekisen! Team Battle!! Kouryuu no Shou - Daichi Hen (Japan) | 97 | 21.7% | 247 | BG0 39.7%, BG1 66.5%, BG2 67.2%, OBJ 100% | 0% | ok |
+| Bakuten Shoot Beyblade 2002 - Gekisen! Team Battle!! Seiryuu no Shou - Takao Hen (Japan) | 97 | 21.7% | 247 | BG0 39.7%, BG1 66.5%, BG2 67.2%, OBJ 100% | 0% | ok |
+| Bakuten Shoot Beyblade 2002 - Ikuze! Bakutou! Chou Jiryoku Battle!! (Japan) | 97 | 21.7% | 247 | BG0 70.2%, BG1 72.3%, BG2 100%, OBJ 99.8% | 0% | ok |
+| Barbie Horse Adventures - Blue Ribbon Race (USA) | 97 | 21.7% | 851 | BG0 69.3%, BG1 49.9%, BG2 35.5%, OBJ 100% | 0% | ok |
+| Baseball Advance (USA) | 55 | 12.3% | 567 | BG0 98.4%, OBJ 100% | 0% | ok |
+| Bionicle (USA) | 28 | 6.3% | 987 | BG0 98.7%, BG1 95%, BG2 24.2%, OBJ 100% | 0% | ok |
+| bit Generations - Digidrive (Japan) (En) | 447 | 100% | 3 | BG0 99.9%, BG1 33.3%, BG2 45.6%, OBJ 35.2% | 0% | ok |
+| bit Generations - Soundvoyager (Japan) (En) | 221 | 49.4% | 907 | BG2 83.5%, OBJ 100% | 0% | ok |
+| Boboboubo Boubobo - Maji de!! Shinken Battle (Japan) | 64 | 14.3% | 483 | BG1 88.7%, BG2 100%, OBJ 100% | 0% | ok |
+| Boboboubo Boubobo - Ougi 87.5 Bakuretsu Hanage Shinken (Japan) | 66 | 14.8% | 483 | BG1 100%, BG2 100% |  | ok |
+| Bomberman Jetters - Densetsu no Bomberman (Japan) | 75 | 16.8% | 11 | BG0 100% |  | ok |
+| Bomberman Tournament (USA, Europe) | 213 | 47.7% | 39 | BG0 100% |  | ok |
+| Boulder Dash EX (USA) | 292 | 66.1% | 623 | BG0 32.5%, BG1 88.1%, BG2 52.9%, OBJ 45.1% | 0% | ok |
+| Bubble Bobble - Old & New (USA) | 35 | 7.8% | 571 | BG0 100%, BG3 75.7%, OBJ 100% | 0% | ok |
+| Car Battler Joe (USA) | 3 | 0.7% | 11 | BG2 87.8%, OBJ 100% | 0% | ok |
+| Card Party (Japan) | 102 | 22.9% | 7 | BG0 99.4%, BG1 73%, OBJ 100% | 0% | ok |
+| Cardcaptor Sakura - Sakura Card de Mini Game (Japan) | 104 | 23.3% | 559 | BG0 99.8%, BG1 56.3%, BG2 61.3%, OBJ 97.9% | 0% | ok |
+| Care Bears - The Care Quest (USA) (En,Fr,Es) | 60 | 13.5% | 483 | BG0 82.1%, BG1 78.4%, OBJ 100% | 0% | ok |
+| Cartoon Network Speedway (USA) | 57 | 12.8% | 1563 | BG0 97%, BG1 77.3%, BG2 75.7%, BG3 58.2%, OBJ 99.2% | 0% | ok |
+| Castlevania - Aria of Sorrow (USA) | 61 | 13.7% | 271 | BG0 59.1%, BG1 100%, BG2 67.2%, OBJ 67.3% | 0% | ok |
+| Cat in the Hat, The (USA) | 22 | 5% | 663 | BG0 100%, BG2 96.2%, BG3 4.9% |  | ok |
+| Catz (USA, Europe) | 180 | 42.6% | 99 | BG0 100%, BG1 73.5%, BG2 86%, BG3 100%, OBJ 100% | 0% | ok |
+| Charlie and the Chocolate Factory (USA) (En,Fr,Es,Nl) | 98 | 22% | 371 | BG0 100%, BG1 89.5%, BG2 74.1%, OBJ 70% | 0% | ok |
+| Columns Crown (USA) | 444 | 100% | 15 | BG0 82.5%, OBJ 100% | 0% | ok |
+| Comix Zone (Europe) (En,Fr,De,Es,It) | 109 | 24.4% | 7 | BG0 97.8%, BG1 100%, BG2 100% |  | ok |
+| Crash Bandicoot - The Huge Adventure (USA) | 239 | 53.5% | 235 | BG0 41.6%, BG1 72.5%, BG2 88.2%, OBJ 96.9% | 0% | ok |
+| Crazy Frog Racer (Europe) (En,Fr,De,Nl) | 58 | 13% | 867 | BG0 99.3%, BG1 89.3%, BG2 100% |  | ok |
+| Crushed Baseball (USA) | 97 | 21.7% | 491 | BG0 73%, BG1 100%, BG2 69.6%, OBJ 65.4% | 0% | ok |
+| Custom Robo GX (Japan) | 140 | 31.3% | 19 | BG0 100%, OBJ 100% | 0% | ok |
+| Cyberdrive Zoids - Kijuu no Senshi Hyuu (Japan) | 125 | 28.1% | 123 | BG0 85.9%, BG1 46%, BG2 22.2%, OBJ 96.6% | 0% | ok |
+| Densetsu no Stafy 2 (Japan) | 32 | 7.3% | 75 | BG1 78.5%, BG2 100%, OBJ 100% | 0% | ok |
+| Dexter's Laboratory - Deesaster Strikes! (USA) (En,Fr,De,Es,It) (Rev 1) | 25 | 5.6% | 871 | BG0 100%, BG1 54.6%, OBJ 96.5% | 0% | ok |
+| Di Gi Charat - DigiCommunication (Japan) | 96 | 22% | 43 | BG0 81.8%, BG1 100%, BG2 100% |  | ok |
+| Disney Sports - Basketball (USA) | 379 | 85% | 275 | BG0 77.7%, BG1 61.3%, BG2 79.4%, OBJ 100% | 0% | ok |
+| Disney Sports - Motocross (USA) | 292 | 65.5% | 623 | BG0 90.9%, BG1 52.4%, BG2 67.1%, OBJ 100% | 0% | ok |
+| Disney Sports - Skateboarding (USA) | 24 | 5.4% | 87 | BG1 100% |  | ok |
+| Disney Sports - Snowboarding (USA) | 298 | 66.8% | 263 | BG0 75.9%, BG1 61%, BG2 81.1%, OBJ 100% | 0% | ok |
+| Disney Sports - Soccer (USA) | 6 | 1.3% | 883 | BG1 61.1%, BG2 100%, OBJ 100% | 0% | ok |
+| Don-chan Puzzle - Hanabi de Doon! Advance (Japan) | 77 | 17.2% | 247 | BG0 53.4%, BG1 100%, BG2 100%, OBJ 86.6% | 0% | ok |
+| Doraemon - Midori no Wakusei Dokidoki Daikyuushutsu! (Japan) | 257 | 57.5% | 551 | BG0 0%, BG1 41.9%, BG2 71.4%, OBJ 99.7% | 0% | ok |
+| Dr. Muto (Europe) (En,Fr,De,Es,It) | 126 | 28.3% | 467 | BG0 100%, BG1 90.7%, BG2 100%, OBJ 67.4% | 0% | ok |
+| Dragon Ball Z - Supersonic Warriors (USA) | 137 | 30.6% | 275 | BG0 67.3%, BG1 71.1%, BG2 66.3%, OBJ 100% | 0% | ok |
+| Drill Dozer (USA) | 38 | 8.5% | 611 | BG0 97.7%, BG1 100%, BG2 100%, OBJ 96.7% | 0% | ok |
+| Driven (USA) (En,Fr,De,Es,It) | 24 | 5.5% | 523 | BG0 100%, BG1 81.8%, OBJ 100% | 0% | ok |
+| Driver 2 Advance (USA) | 55 | 12.3% | 1571 | BG0 100%, BG1 78.1%, BG2 70.3%, OBJ 99.5% | 0% | ok |
+| Droopy's Tennis Open (Europe) (En,Fr,De,Es,It,Nl) | 114 | 25.7% | 1335 | BG0 23.2%, BG2 77.9%, OBJ 100% | 0% | ok |
+| Dynasty Warriors Advance (USA) | 352 | 78.7% | 275 | BG0 15.6%, BG1 85.3%, BG2 85.1%, OBJ 100% | 0% | ok |
+| ESPN Winter X-Games Snowboarding 2002 (USA) | 278 | 62.3% | 7 | BG0 98.6%, BG1 98.7%, BG3 100%, OBJ 100% | 0% | ok |
+| F-14 Tomcat (USA, Europe) | 422 | 95.7% | 27 | BG0 97.3%, BG1 100%, BG2 99.6% |  | ok |
+| F24 Stealth Fighter (USA) | 297 | 67.3% | 27 | BG0 100%, BG1 92.2%, BG2 100%, OBJ 0% | 0% | ok |
+| Fairly OddParents!, The - Enter the Cleft (USA) | 50 | 11.2% | 1067 | BG0 88.4%, BG1 13.5%, BG2 98.6%, OBJ 100% | 0% | ok |
+| Famista Advance (Japan) | 82 | 18.4% | 387 | BG0 100%, BG1 70.5%, OBJ 100% | 0% | ok |
+| Final Fantasy IV Advance (USA) | 119 | 26.6% | 639 | BG0 100%, BG1 39.1%, BG2 99.2%, OBJ 99.8% | 0% | ok |
+| Final Fantasy V Advance (USA) | 41 | 9.2% | 635 | BG0 99.5%, BG2 82.1%, OBJ 100% | 0% | ok |
+| Fire Emblem (USA, Australia) | 136 | 30.6% | 383 | BG0 64.7%, BG2 74.5%, OBJ 100% | 0% | ok |
+| Fire Emblem - Fuuin no Tsurugi (Japan) | 106 | 23.9% | 263 | BG0 57.2%, BG2 69.3%, OBJ 100% | 0% | ok |
+| Fire Emblem - The Sacred Stones (USA, Australia) | 81 | 18.2% | 1167 | BG0 97.7%, BG2 100% |  | ok |
+| Formation Soccer 2002 (Japan) | 198 | 45.2% | 999 | BG0 100%, BG2 87.4%, OBJ 98.1% | 0% | ok |
+| Fortress (USA, Europe) | 130 | 29.1% | 843 | BG0 71.7%, BG1 98.8%, BG2 100%, OBJ 97.2% | 0% | ok |
+| Franklin the Turtle (USA) (En,Fr,De,Es,It,Sv,No,Da,Fi) | 90 | 20.4% | 27 | BG0 100%, BG1 67.9%, BG2 100%, OBJ 100% | 0% | ok |
+| From TV Animation One Piece - Mezase! King of Berry (Japan) | 74 | 16.6% | 427 | BG0 100%, BG1 86.7%, BG2 81.2%, OBJ 71.7% | 0% | ok |
+| Galidor - Defenders of the Outer Dimension (USA) (En,Fr,De,Es,It,Nl,Sv,Da) | 102 | 23.1% | 623 | BG0 92.1%, BG1 93.4%, BG2 100%, OBJ 58.1% | 0% | ok |
+| Games Explosion! (USA) | 4 | 0.9% | 27 |  |  | ok |
+| Gensou Suikoden - Card Stories (Japan) | 89 | 19.9% | 7 | BG0 99.8%, OBJ 100% | 0% | ok |
+| Get Ride! Amdriver - Senkou no Hero Tanjou! (Japan) | 21 | 4.7% | 555 | BG0 60.5%, BG1 0%, BG2 50%, OBJ 100% | 0% | ok |
+| Get Ride! Amdriver - Shutsugeki! Battle Party (Japan) | 39 | 8.7% | 467 | BG0 80.8%, BG2 100%, OBJ 57.6% | 0% | ok |
+| Grand Theft Auto (USA) | 34 | 7.6% | 1579 | BG0 100%, BG1 100%, BG2 98.4% |  | ok |
+| Groove Adventure Rave - Hikari to Yami no Daikessen (Japan) | 22 | 4.9% | 363 | BG0 42.3%, BG2 100% |  | ok |
+| GT Advance - Championship Racing (USA, Europe) | 229 | 51.3% | 755 | BG0 93.6%, BG1 24.4%, BG2 98.6%, OBJ 100% | 0% | ok |
+| Gunstar Super Heroes (USA) | 133 | 29.8% | 859 | BG0 47.1%, BG1 20.3%, BG2 68.1%, OBJ 100% | 0% | ok |
+| Guru Logic Champ (Japan) | 70 | 15.7% | 7 | BG0 93.3%, BG2 97.6%, OBJ 100% | 0% | ok |
+| Hajime no Ippo - The Fighting! (Japan) | 294 | 65.8% | 615 | BG0 98.9%, BG1 55.2%, BG2 60.9%, OBJ 91.3% | 0% | ok |
+| Hardcore Pool (Europe) (En,De,Es,It) | 80 | 18.3% | 639 | BG1 94.8%, BG2 2.6%, OBJ 100% | 0% | ok |
+| Harry Potter and the Chamber of Secrets (USA, Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da) | 24 | 5.4% | 1127 | BG0 14.7%, BG2 50.4%, OBJ 100% | 0% | ok |
+| Herbie - Fully Loaded (USA) | 213 | 47.7% | 639 | BG0 84.3%, BG1 91%, BG2 77.1%, OBJ 99.7% | 0% | ok |
+| Hot Wheels - Burnin' Rubber (USA) | 442 | 99.1% | 11 | BG0 93.4%, BG1 44.4%, OBJ 100% | 0% | ok |
+| Iridion 3D (USA, Europe) | 253 | 56.6% | 459 | BG0 76%, BG1 43.5%, BG2 100%, OBJ 74.1% | 0% | ok |
+| Iridion II (USA) | 65 | 14.6% | 495 | BG0 100%, BG1 77.5%, BG2 100%, OBJ 89.9% | 0% | ok |
+| K-1 Pocket Grand Prix (Japan) | 229 | 51.3% | 875 | BG0 100%, BG2 30.2%, BG3 82.3%, OBJ 100% | 0% | ok |
+| K-1 Pocket Grand Prix 2 (Japan) | 90 | 20.2% | 275 | BG0 64.1%, BG1 98.2%, BG2 80.4%, OBJ 100% | 0% | ok |
+| Kawa no Nushi Tsuri 5 - Fushigi no Mori kara (Japan) | 89 | 21.1% | 71 | BG0 67.3%, BG1 100%, BG2 53.2%, OBJ 100% | 0% | ok |
+| Keitai Denjuu Telefang 2 - Power (Japan) | 79 | 17.7% | 499 | BG0 96.8%, BG1 43.1%, BG2 100%, OBJ 87.9% | 0% | ok |
+| Keitai Denjuu Telefang 2 - Speed (Japan) | 79 | 17.7% | 499 | BG0 96.8%, BG1 43.1%, BG2 100%, OBJ 87.9% | 0% | ok |
+| Kessaku Sen! - Ganbare Goemon 1, 2 - Yuki Hime to Magginesu (Japan) | 144 | 32.2% | 399 | BG0 66.3%, BG2 77.7%, OBJ 97.9% | 0% | ok |
+| Kidou Senshi Gundam - Seed Destiny (Japan) | 16 | 3.6% | 279 | BG1 100%, BG2 100% |  | ok |
+| Kidou Senshi Gundam Seed - Tomo to Kimi to Koko de. (Japan) | 147 | 32.9% | 155 | BG0 77.7%, BG2 99.9%, OBJ 100% | 0% | ok |
+| Kidou Tenshi Angelic Layer - Misaki to Yume no Tenshi-tachi (Japan) | 104 | 23.3% | 163 | BG0 75.2%, BG1 80.3%, BG2 100%, OBJ 100% | 0% | ok |
+| Kim Possible - Revenge of Monkey Fist (USA) | 29 | 6.5% | 311 | BG1 81.1%, BG2 100%, OBJ 85.4% | 0% | ok |
+| Kingdom Hearts - Chain of Memories (USA) | 111 | 24.9% | 611 | BG0 100%, BG1 90.4%, BG2 100%, OBJ 100% | 0% | ok |
+| Klonoa - Empire of Dreams (USA) | 242 | 54.3% | 7 | BG0 49.7%, BG1 55.2%, BG2 52%, OBJ 62.9% | 0% | ok |
+| Klonoa 2 - Dream Champ Tournament (USA) | 103 | 23.1% | 7 | BG0 100% |  | ok |
+| Klonoa Heroes - Densetsu no Star Medal (Japan) | 159 | 35.8% | 671 | BG0 99.9%, BG2 43.8%, OBJ 70.9% | 0% | ok |
+| Koala Brothers - Outback Adventures (USA) (En,Fr,De,Es,It,Nl,Pt,Da) | 284 | 63.7% | 375 | BG1 86.7%, BG2 84.5%, OBJ 100% | 0% | ok |
+| Konami Krazy Racers (USA) | 30 | 6.7% | 279 | BG0 96.7%, OBJ 100% | 0% | ok |
+| Konjiki no Gashbell!! Yuujou no Zakeru - Dream Tag Tournament (Japan) | 32 | 7.2% | 375 | BG1 60.5%, BG2 76.3%, OBJ 100% | 0% | ok |
+| Kouchuu Ouja Mushiking - Greatest Champion e no Michi (Japan) | 23 | 5.1% | 339 | BG0 39.2%, BG1 85.3%, BG2 100%, OBJ 42.5% | 0% | ok |
+| Kurukuru Kururin (Europe) | 238 | 53.2% | 155 | BG0 57.1%, BG1 85.6%, BG2 52.3%, OBJ 99.8% | 0% | ok |
+| Kururin Paradise (Japan) | 180 | 40.4% | 387 | BG0 81.8%, BG1 87.6%, BG2 59.4%, OBJ 97% | 0% | ok |
+| Legend of Zelda, The - The Minish Cap (USA) | 73 | 16.3% | 223 | BG0 81.3%, BG1 77.2%, BG2 76.5%, OBJ 100% | 0% | ok |
+| Licca-chan no Oshare Nikki (Japan) | 1 | 0.2% | 3 |  |  | ok |
+| Little Buster Q (Japan) | 237 | 53.1% | 843 | BG0 100%, BG1 27.2%, BG2 100%, OBJ 58.1% | 0% | ok |
+| Little Patissier - Cake no Oshiro (Japan) | 82 | 18.4% | 167 | BG0 42.9%, BG2 100%, OBJ 91.4% | 0% | ok |
+| Lizzie McGuire - On the Go! (USA) | 42 | 9.4% | 259 | BG1 84.7%, BG2 100%, OBJ 73.7% | 0% | ok |
+| Looney Tunes - Back in Action (USA, Europe) (En,Fr,De,Es,It) | 294 | 65.9% | 15 | BG0 100% |  | ok |
+| Madden NFL 2002 (USA) | 49 | 11% | 1495 | BG0 100%, BG1 96.1%, BG2 72.9%, OBJ 100% | 0% | ok |
+| Madden NFL 2003 (USA) | 31 | 6.9% | 1443 | BG0 100%, BG1 96.1%, BG2 66.2% |  | ok |
+| Madden NFL 2004 (USA) | 32 | 7.2% | 1443 | BG0 100%, BG1 94.4%, BG2 66% |  | ok |
+| Mail de Cute (Japan) | 4 | 0.9% | 1751 |  |  | ok |
+| Mario & Luigi - Superstar Saga (USA) | 89 | 20.2% | 383 | BG0 98.6%, BG1 76.2%, BG2 100%, OBJ 99.9% | 0% | ok |
+| Mario Golf - Advance Tour (USA) | 30 | 6.7% | 243 | BG1 100% |  | ok |
+| Mario Kart - Super Circuit (USA) | 345 | 80.2% | 411 | BG0 44.2%, BG1 32.7%, BG2 60%, BG3 31.8%, OBJ 87.8% | 0% | ok |
+| Mary-Kate and Ashley - Girls Night Out (USA, Europe) | 120 | 26.8% | 371 | BG0 100%, BG1 82.6%, OBJ 100% | 0% | ok |
+| Max Payne (USA) | 49 | 11% | 919 | BG0 100%, BG1 95%, BG2 26.3%, OBJ 59.8% | 0% | ok |
+| Maya the Bee - Sweet Gold (Europe) (En,Fr,De,Es,It) | 143 | 32.7% | 43 | BG1 75.9%, BG2 97.8%, OBJ 97.6% | 0% | ok |
+| Maya the Bee - The Great Adventure (Europe) (En,Fr,De,Es,It) | 101 | 22.7% | 683 | BG0 85.1%, BG1 61.8%, BG2 97.9%, OBJ 79.5% | 0% | ok |
+| Medabots - Metabee (USA) | 78 | 17.4% | 483 | BG0 71%, BG1 73.2%, BG2 86%, OBJ 100% | 0% | ok |
+| Medabots - Rokusho (USA) | 78 | 17.4% | 483 | BG0 70.9%, BG1 73.2%, BG2 86%, OBJ 100% | 0% | ok |
+| Medarot Navi - Kabuto (Japan) | 25 | 5.7% | 23 | BG0 100% |  | ok |
+| Medarot Navi - Kuwagata (Japan) | 25 | 5.7% | 23 | BG0 100% |  | ok |
+| Meitantei Conan - Akatsuki no Monument (Japan) | 93 | 20.9% | 143 | BG0 47.9%, OBJ 100% | 0% | ok |
+| Mighty Beanz - Pocket Puzzles (USA) | 107 | 23.9% | 659 | BG0 97.8%, BG1 87.9%, OBJ 100% | 0% | ok |
+| Mike Tyson Boxing (USA) (En,Fr,De,Es,It) | 30 | 6.7% | 971 | BG0 100%, BG1 81.3%, BG2 92.4%, OBJ 100% | 0% | ok |
+| Mini Moni. - Mika no Happy Morning Chatty (Japan) | 123 | 27.5% | 383 | BG0 73.8%, BG1 75.5%, BG2 69.7% |  | ok |
+| Mirakuru! Panzou - 7-tsu no Hoshi no Uchuu Kaizoku (Japan) | 158 | 35.4% | 999 | BG0 96.2%, BG1 67.7%, BG2 67.3%, OBJ 98.4% | 0% | ok |
+| Mobile Suit Gundam Seed - Battle Assault (USA) | 16 | 3.6% | 283 | BG1 100%, BG2 96.9% |  | ok |
+| Momotarou Matsuri (Japan) (Rev 1) | 218 | 49% | 323 | BG0 100%, BG1 48.6%, BG2 100%, OBJ 89.7% | 0% | ok |
+| Monster Guardians (Japan) | 5 | 1.1% | 7 |  |  | ok |
+| Monster Summoner (Japan) | 69 | 15.5% | 375 | BG0 100%, BG1 90.3%, BG2 14.9% |  | ok |
+| Moto Racer Advance (USA) (En,Fr,De,Es,It) | 257 | 57.8% | 751 | BG0 63.6%, BG2 53.3%, OBJ 99.8% | 0% | ok |
+| Motocross Maniacs Advance (USA) (En,Es) | 147 | 32.9% | 547 | BG0 99.7%, BG1 84.3%, BG2 25.7%, OBJ 100% | 0% | ok |
+| MotoGP (USA) (En,Fr,De,Es,It) | 125 | 28% | 1291 | BG0 68.9%, BG1 69%, BG2 72.8%, OBJ 100% | 0% | ok |
+| Mucha Lucha! - Mascaritas of the Lost Code (USA) (En,Fr,Es) | 55 | 12.4% | 415 | BG0 100%, BG1 87.8%, BG2 100%, OBJ 70.4% | 0% | ok |
+| Muppet Pinball Mayhem (USA) | 158 | 35.3% | 1159 | BG0 31.6%, BG1 68.5%, BG2 75.4%, OBJ 98.9% | 0% | ok |
+| Nakayoshi Pet Advance Series 1 - Kawaii Hamster (Japan) | 103 | 23.1% | 11 | BG0 62.3%, BG1 98.1%, BG2 79.9%, OBJ 90.2% | 0% | ok |
+| Nakayoshi Pet Advance Series 4 - Kawaii Koinu Mini - Wanko to Asobou!! Kogata-ken (Japan) | 80 | 18% | 123 | BG0 46.6%, BG1 69.3%, BG2 100%, OBJ 100% | 0% | ok |
+| Namco Museum (USA) | 66 | 15.2% | 1115 | BG0 100%, OBJ 100% | 0% | ok |
+| Namco Museum - 50th Anniversary (USA) | 203 | 45.4% | 379 | BG0 100%, BG1 94.5%, BG2 100%, OBJ 78.5% | 0% | ok |
+| Napoleon (Japan) | 17 | 3.8% | 175 | BG0 60.4%, BG1 79.2%, BG2 100% |  | ok |
+| NHL 2002 (USA) | 87 | 19.5% | 31 | BG2 100%, OBJ 100% | 0% | ok |
+| Nicktoons Racing (USA) | 98 | 22.3% | 1399 | BG0 29%, BG1 99.7%, BG2 85.3%, OBJ 95.4% | 0% | ok |
+| No No No Puzzle Chailien (Japan) | 124 | 29.5% | 635 | BG0 61.3%, BG1 0%, BG2 100%, OBJ 99.8% | 0% | ok |
+| Nobunaga Ibun (Japan) | 58 | 13.2% | 143 | BG0 70.5%, BG1 100%, BG2 100%, OBJ 48.5% | 0% | ok |
+| Nyan Nyan Nyanko no NyanCollection (Japan) | 54 | 12.1% | 159 | BG0 55.7%, BG1 99.8%, BG2 100%, OBJ 100% | 0% | ok |
+| Ochaken no Bouken-jima - Honwaka Yume no Island (Japan) | 56 | 12.6% | 363 | BG0 37%, BG2 99.6%, OBJ 96.4% | 0% | ok |
+| Ochaken no Heya (Japan) | 82 | 18.3% | 3 | BG0 95%, BG1 28.4%, BG2 100%, OBJ 100% | 0% | ok |
+| Oriental Blue - Ao no Tengai (Japan) | 30 | 6.8% | 507 | BG0 5.6%, BG1 5.6%, BG2 100% |  | ok |
+| Oshaberi Inko Club (Japan) | 90 | 20.4% | 263 | BG0 47.6%, BG2 87.7%, OBJ 96.8% | 0% | ok |
+| Ozzy & Drix (USA) | 263 | 58.8% | 615 | BG0 98%, OBJ 100% | 0% | ok |
+| Phantasy Star Collection (USA) | 228 | 51% | 631 | BG0 100%, BG1 89%, BG2 100%, OBJ 73.4% | 0% | ok |
+| Pink Panther - Pinkadelic Pursuit (USA) | 172 | 38.5% | 503 | BG0 100%, BG1 67.3%, BG2 81.4%, OBJ 100% | 0% | ok |
+| Play Novel - Silent Hill (Japan) | 58 | 13% | 1091 | BG0 66.7%, BG1 100% |  | ok |
+| Pocket Dogs (USA) | 263 | 60.9% | 739 | BG0 73%, BG1 86.2%, BG2 100%, OBJ 92.2% | 0% | ok |
+| Pokemon - Emerald Version (USA, Europe) | 63 | 14.2% | 251 | BG0 76.6%, BG1 88.3%, BG2 100%, OBJ 100% | 0% | ok |
+| Pokemon - FireRed Version (USA, Europe) (Rev 1) | 288 | 64.9% | 639 | BG0 99%, BG1 70.4%, OBJ 100% | 0% | ok |
+| Pokemon - LeafGreen Version (USA, Europe) (Rev 1) | 290 | 65.3% | 631 | BG0 99%, BG1 70.3%, OBJ 100% | 0% | ok |
+| Pokemon - Ruby Version (USA, Europe) (Rev 2) | 63 | 14.1% | 251 | BG0 78.4%, BG1 78.4%, BG2 100%, OBJ 100% | 0% | ok |
+| Pokemon - Sapphire Version (USA, Europe) (Rev 2) | 63 | 14.1% | 251 | BG0 76.7%, BG1 76.7%, BG2 100%, OBJ 100% | 0% | ok |
+| Power Rangers - Dino Thunder (USA, Europe) | 92 | 20.6% | 779 | BG0 65.2%, BG2 91.2%, OBJ 100% | 0% | ok |
+| Premier Action Soccer (Europe) (En,Fr,De,Es,It) | 16 | 3.6% | 31 | BG1 100%, BG2 95% |  | ok |
+| Puyo Pop (USA) (En,Ja) | 116 | 26% | 563 | BG1 76%, BG2 100%, OBJ 100% | 0% | ok |
+| R-Type III - The Third Lightning (USA) | 56 | 12.5% | 739 | BG0 93.9%, BG1 99.1%, BG2 100% |  | ok |
+| Rampage - Puzzle Attack (USA, Europe) | 50 | 11.2% | 675 | BG0 37.5%, BG1 50.4%, BG2 98.8%, OBJ 96.2% | 0% | ok |
+| Ready 2 Rumble Boxing - Round 2 (USA) | 23 | 5.2% | 1699 | BG1 64.3%, BG2 95.2%, OBJ 100% | 0% | ok |
+| Recca no Honoo - The Game (Japan) | 89 | 20.1% | 239 | BG0 98.9%, BG2 100%, OBJ 51.2% | 0% | ok |
+| Revenge of Shinobi, The (USA) | 59 | 13.2% | 871 | BG0 65%, BG2 100%, BG3 90.7%, OBJ 100% | 0% | ok |
+| Road Rash - Jailbreak (USA) | 104 | 23.3% | 1375 | BG0 54.7%, BG1 59.5%, BG2 66.9%, OBJ 100% | 0% | ok |
+| Robots (USA) | 112 | 25.2% | 1343 | BG0 100%, BG1 39.7%, BG2 65.4%, OBJ 59.8% | 0% | ok |
+| Rock 'N Roll Racing (USA) | 30 | 6.7% | 875 | BG0 73.6%, BG1 100%, BG2 100%, OBJ 99.7% | 0% | ok |
+| Rocket Power - Dream Scheme (USA, Europe) | 219 | 49.3% | 15 | BG0 98.4%, BG2 94.6%, OBJ 100% | 0% | ok |
+| Rockman EXE 4.5 - Real Operation (Japan) | 31 | 7% | 143 | BG1 74.9%, OBJ 63.9% | 0% | ok |
+| Samurai Deeper Kyo (USA) | 248 | 55.5% | 307 | BG0 78.8%, BG1 100%, BG2 97.2%, OBJ 60.9% | 0% | ok |
+| Scan Hunter - Sennen Kaigyo o Oe! (Japan) | 50 | 11.2% | 319 | BG0 100%, BG1 34.6%, BG2 28.8%, OBJ 94.1% | 0% | ok |
+| Scooby-Doo and the Cyber Chase (USA, Europe) | 171 | 38.3% | 1071 | BG0 96%, BG1 87.3%, BG2 48% |  | ok |
+| SEGA Arcade Gallery (USA) | 29 | 6.5% | 1355 | BG0 100%, BG1 10.1%, BG2 100% |  | ok |
+| SEGA Rally Championship (USA) | 275 | 61.5% | 7 | BG0 98.5%, BG1 100%, OBJ 100% | 0% | ok |
+| Sengoku Kakumei Gaiden (Japan) | 42 | 9.4% | 11 | BG0 100% |  | ok |
+| Serious Sam Advance (USA) (En,Fr,De) | 220 | 49.2% | 743 | BG0 81.5%, OBJ 100% | 0% | ok |
+| Shaman King Card Game - Chou Senjiryakketsu 3 (Japan) | 74 | 16.8% | 27 | BG0 94%, BG1 98.9%, BG2 100%, OBJ 100% | 0% | ok |
+| Shin Kisekae Monogatari (Japan) | 1 | 0.2% | 3 |  |  | ok |
+| Shin Megami Tensei (Japan) | 60 | 13.5% | 243 | BG2 100% |  | ok |
+| Shrek - Swamp Kart Speedway (USA) (En,Fr,De,Es,It,Nl) (Rev 1) | 120 | 27% | 651 | BG0 90%, BG1 54.8%, BG2 95.4%, OBJ 89.4% | 0% | ok |
+| Slime Morimori Dragon Quest - Shougeki no Shippo Dan (Japan) | 158 | 35.7% | 99 | BG0 90.8%, BG1 14.7%, BG2 71.1%, OBJ 100% | 0% | ok |
+| Snap Kid's (Japan) | 73 | 16.5% | 135 | BG0 100%, BG1 66.3%, BG2 64.3%, OBJ 100% | 0% | ok |
+| Snood (USA) | 206 | 46.1% | 967 | BG0 93.2%, BG1 32.3%, BG2 37.1%, OBJ 88.1% | 0% | ok |
+| Soccer Mania (USA, Europe) (En,Fr,De,Es,It,Nl,Sv,Da) | 184 | 41.3% | 7 | BG0 100% |  | ok |
+| Sonic Advance (USA) (En,Ja) | 102 | 22.9% | 963 | BG0 59.8%, BG2 100%, OBJ 100% | 0% | ok |
+| Sonic Advance 3 (USA) (En,Ja,Fr,De,Es,It) | 29 | 6.5% | 7 | BG0 26.3%, BG1 46.1%, OBJ 100% | 0% | ok |
+| Sonic Battle (USA) (En,Ja,Fr,De,Es,It) | 40 | 9.2% | 291 | BG0 100%, BG2 73.6% |  | ok |
+| Spider-Man 2 (USA, Europe) | 21 | 4.7% | 819 | BG1 80.7%, BG2 100%, OBJ 96.9% | 0% | ok |
+| SpongeBob SquarePants - Creature from the Krusty Krab (USA) | 166 | 37.2% | 783 | BG0 98.7%, BG1 88.7%, BG2 83.2%, OBJ 100% | 0% | ok |
+| Spy Hunter (USA) (En,Ja,Fr,De,Es) | 255 | 57.2% | 771 | BG0 61.5%, BG1 98.4%, BG2 67.8%, OBJ 53.1% | 0% | ok |
+| Spy Kids 3-D - Game Over (USA) | 38 | 8.5% | 619 | BG1 84.7%, BG2 100%, OBJ 73.7% | 0% | ok |
+| Star Wars - Episode II - Attack of the Clones (USA) | 3 | 0.7% | 1779 | BG1 32.4%, BG2 75%, OBJ 100% | 0% | ok |
+| Star Wars - The New Droid Army (USA) | 54 | 12.2% | 1027 | BG0 90.3%, BG2 95%, OBJ 100% | 0% | ok |
+| Starsky & Hutch (USA) | 7 | 1.6% | 1423 | BG0 100%, BG1 94.1%, BG2 71.8%, BG3 41.1% |  | ok |
+| Super Hornet FA 18F (USA, Europe) | 381 | 86.4% | 27 | BG0 97%, BG1 100%, BG2 95.1%, OBJ 39.7% | 0% | ok |
+| Super Mario Advance (USA, Europe) | 39 | 8.8% | 807 | BG0 99.8%, OBJ 100% | 0% | ok |
+| Super Mario Advance 3 - Yoshi's Island (USA) | 117 | 26.4% | 491 | BG0 99%, BG1 100%, BG2 39%, BG3 46.9%, OBJ 57.3% | 0% | ok |
+| Super Monkey Ball Jr. (USA) | 209 | 46.9% | 7 | BG0 99.4%, BG1 99% |  | ok |
+| Tantei Gakuen Q - Meitantei wa Kimi da! (Japan) | 28 | 6.4% | 763 | BG0 66.7%, BG1 100%, BG2 73%, OBJ 100% | 0% | ok |
+| Tarzan - Return to the Jungle (USA, Europe) | 38 | 8.5% | 619 | BG1 84.8%, BG2 100%, OBJ 73.9% | 0% | ok |
+| Tekken Advance (USA) | 311 | 69.6% | 547 | BG0 45.5%, BG1 5.9%, BG2 82.8%, OBJ 100% | 0% | ok |
+| Tennis no Ouji-sama 2003 - Cool Blue (Japan) | 44 | 9.9% | 1615 | BG0 100%, BG1 38.8%, BG2 39.5%, OBJ 100% | 0% | ok |
+| Tennis no Ouji-sama 2003 - Passion Red (Japan) | 37 | 8.3% | 1643 | BG0 100%, BG1 38.9%, BG2 39.4%, OBJ 100% | 0% | ok |
+| Tennis no Ouji-sama 2004 - Glorious Gold (Japan) | 28 | 6.3% | 1487 | BG0 41.6%, BG1 61.6%, BG2 100%, OBJ 99.8% | 0% | ok |
+| Tennis no Ouji-sama 2004 - Stylish Silver (Japan) | 28 | 6.3% | 1487 | BG0 41.6%, BG1 61.6%, BG2 100%, OBJ 99.8% | 0% | ok |
+| Three-in-One Pack - Risk + Battleship + Clue (USA) (Rev 1) | 4 | 0.9% | 915 |  |  | ok |
+| Thunder Alley (USA) | 146 | 32.7% | 1207 | BG0 100%, BG1 95.9%, BG2 72.6%, OBJ 100% | 0% | ok |
+| Tiger Woods PGA Tour 2004 (USA, Europe) | 86 | 19.6% | 39 | BG0 71.6%, BG1 100%, BG2 30.4%, OBJ 100% | 0% | ok |
+| Tiger Woods PGA Tour Golf (USA, Europe) | 100 | 22.4% | 7 | BG0 100%, BG1 35.1%, BG2 83.9%, OBJ 100% | 0% | ok |
+| TOCA World Touring Cars (Europe) | 35 | 7.9% | 1651 | BG0 9%, BG1 99.6%, BG2 56.4%, BG3 27.8%, OBJ 84.7% | 0% | ok |
+| Tom Clancy's Splinter Cell (USA) (En,Fr,Es) | 75 | 17% | 183 | BG0 93.1%, BG2 100% |  | ok |
+| Tom Clancy's Splinter Cell - Pandora Tomorrow (USA) (En,Fr,Es) | 28 | 6.5% | 371 | BG0 100%, BG2 100% |  | ok |
+| Tony Hawk's Pro Skater 2 (USA, Europe) | 317 | 71.1% | 523 | BG0 68.2%, BG1 98.9%, BG2 92.8%, OBJ 100% | 0% | ok |
+| Treasure Planet (USA) | 61 | 13.6% | 487 | BG0 88.9%, BG1 99%, BG2 59.6% |  | ok |
+| Uchuu Daisakusen Choco Vader - Uchuu kara no Shinryakusha (Japan) | 90 | 20.2% | 303 | BG0 72.8%, BG1 67.7%, BG2 100%, OBJ 100% | 0% | ok |
+| Wanko de Kururin! Wancle (Japan) | 72 | 16.2% | 163 | BG0 78.5%, BG1 97.8%, BG2 80.1%, OBJ 100% | 0% | ok |
+| Wario Land 4 (USA, Europe) | 24 | 5.4% | 27 | BG0 99.9%, BG2 100% |  | ok |
+| WarioWare - Twisted! (USA, Australia) | 161 | 36% | 335 | BG0 51.7%, BG1 29.6%, BG2 75.6%, OBJ 93.3% | 0% | ok |
+| Whistle! - Dai-37-kai Tokyo-to Chuugakkou Sougou Taiiku Soccer Taikai (Japan) | 16 | 3.6% | 495 | BG0 33.7%, BG1 46.2%, BG2 100% |  | ok |
+| Wild Thornberrys, The - Chimp Chase (USA, Europe) | 190 | 42.5% | 3 | BG2 99.1%, OBJ 100% | 0% | ok |
+| Wing Commander - Prophecy (USA) | 61 | 13.6% | 503 | BG0 96.7%, BG1 100%, OBJ 98.5% | 0% | ok |
+| Word Safari - The Friendship Totems (USA) | 4 | 0.9% | 39 |  |  | ok |
+| WTA Tour Tennis (USA) | 42 | 9.4% | 415 | BG0 99.9%, BG1 23.1%, BG2 88.7% |  | ok |
+| WWF - Road to WrestleMania (USA, Europe) | 179 | 40% | 267 | BG0 100%, BG1 0%, OBJ 100% | 0% | ok |
+| XS Moto (USA) | 117 | 26.2% | 1323 | BG0 98.6%, BG1 88.3%, BG2 78.7%, BG3 41.9%, OBJ 91.2% | 0% | ok |
+| Yu-Gi-Oh! - World Championship Tournament 2004 (USA) (En,Ja,Fr,De,Es,It) | 119 | 26.7% | 627 | BG0 100%, BG1 73.3%, BG2 100%, OBJ 76.4% | 0% | ok |
+| Yu-Gi-Oh! Duel Monsters 6 Expert 2 (Japan) | 6 | 1.4% | 467 | BG1 71%, BG2 100%, OBJ 100% | 0% | ok |
+| Yuureiyashiki no Nijuuyojikan (Japan) | 104 | 23.3% | 7 | BG1 90.4%, OBJ 100% | 0% | ok |
+| Zen-Nihon Shounen Soccer Taikai 2 - Mezase Nihon-ichi! (Japan) | 108 | 24.2% | 995 | BG0 54%, BG1 74.1%, BG2 59.8%, OBJ 100% | 0% | ok |
+| Zero One (Japan) | 114 | 25.5% | 727 | BG2 100%, OBJ 100% | 0% | ok |
+| Zero-Tours (Japan) | 48 | 11.2% | 563 | BG0 100%, BG1 92.3%, BG2 98.6%, OBJ 100% | 0% | ok |
 
 ## window hides OBJ
 
-49 games.
+246 games.
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| 2 Games in One! - Gauntlet + Rampart (USA) | 168 | 37.6% | 1120 | BG0 56.1%, BG2 93.8%, BG3 100%, OBJ 100% | 0% | ok |
-| Advance Wars 2 - Black Hole Rising (USA) | 175 | 40.2% | 376 | BG0 21.7%, BG2 64.2%, BG3 37.8%, OBJ 88.4% | 0% | ok |
-| Aero the Acro-Bat (USA) | 131 | 29.3% | 1268 | BG2 92.2%, OBJ 85.4% | 0% | ok |
-| Animal Yokochou - Doki Doki Kyuushutsu Daisakusen! no Maki (Japan) | 5 | 1.1% | 516 | BG3 23.3% |  | ok |
-| Backyard Basketball (USA) | 24 | 5.4% | 1152 | BG2 93.5%, OBJ 82.1% | 0% | ok |
-| Banjo-Pilot (USA) | 42 | 9.4% | 1132 | BG0 77.1%, BG1 54.5%, BG2 100%, OBJ 43.6% | 0% | ok |
-| Bionicle (USA) | 155 | 34.7% | 1096 | BG0 100%, OBJ 100% | 0% | ok |
-| Boboboubo Boubobo - 9 Kyoku Senshi Gag Yuugou (Japan) | 188 | 42.2% | 516 | BG0 82.6%, BG1 18.8%, BG2 64%, BG3 64.8%, OBJ 86.5% | 0% | ok |
-| CIMA - The Enemy (USA) | 22 | 4.9% | 156 | BG0 95.2%, BG1 100%, BG2 81.9% |  | ok |
-| Driv3r (USA) | 50 | 11.3% | 680 | BG2 10.3%, OBJ 9.2% | 0% | ok |
-| EZ-Talk - Shokyuu Hen 5 (Japan) | 7 | 1.6% | 364 | BG2 46.7%, BG3 0% |  | ok |
-| Frogger's Adventures - Temple of the Frog (USA) (En,Fr,De,Es,It) | 12 | 2.7% | 1744 | BG0 98.2%, BG3 100%, OBJ 100% | 0% | ok |
-| GetBackers Dakkanya - Jagan Fuuin! (Japan) | 1 | 0.2% | 408 |  |  | ok |
-| Harry Potter and the Chamber of Secrets (USA, Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da) | 13 | 2.9% | 856 | BG1 34.5%, OBJ 89.5% | 0% | ok |
-| Higanbana (Japan) (Rev 1) | 9 | 2% | 488 | BG1 100%, BG2 67.4%, OBJ 95.2% | 0% | ok |
-| Hikaru no Go 2 (Japan) | 20 | 4.5% | 464 | OBJ 82.9% | 0% | ok |
-| Iridion II (USA) | 47 | 10.5% | 1404 | BG0 1.7%, BG1 31.3%, BG2 19.2%, BG3 16.3%, OBJ 56.5% | 0% | ok |
-| Jinsei Game Advance (Japan) | 19 | 4.3% | 640 | BG3 42.7%, OBJ 77.3% | 0% | ok |
-| Jurassic Park III - Island Attack (USA) | 80 | 17.9% | 1472 | BG0 89.7%, BG1 81.4%, BG2 45.3%, BG3 46.2%, OBJ 74.9% | 0% | ok |
-| Kessaku Sen! - Ganbare Goemon 1, 2 - Yuki Hime to Magginesu (Japan) | 89 | 20% | 1236 | BG2 52.1%, OBJ 85.9% | 0% | ok |
-| Konjiki no Gashbell!! The Card Battle for GBA (Japan) | 12 | 2.7% | 1084 | BG0 0%, BG1 5.4%, BG2 3.2%, BG3 0%, OBJ 0% |  | ok |
-| Lunar Legend (USA) | 30 | 6.9% | 28 | BG0 0%, BG1 0%, BG2 0%, OBJ 0% |  | ok |
-| Magical Quest 3 Starring Mickey & Donald (USA) (En,Fr,De) | 54 | 12.1% | 1004 | BG0 100%, BG1 72.3%, OBJ 68.5% | 0% | ok |
-| Mahou Sensei Negima! - Private Lesson 2 - Ojamashimasuu Parasite de Chuu (Japan) | 36 | 8.1% | 640 | BG3 47.4%, OBJ 27.4% | 0% | ok |
-| Megaman - Battle Chip Challenge (USA) | 150 | 33.6% | 988 | BG1 94.2%, BG3 100%, OBJ 92.9% | 0% | ok |
-| Nicktoons - Battle for Volcano Island (USA) | 93 | 20.8% | 1420 | BG0 65%, BG2 29.6%, OBJ 99.8% | 0% | ok |
-| Ninja Five-0 (USA) | 26 | 5.8% | 992 | BG0 5.1%, BG1 41.2%, BG2 52.5%, BG3 18.5%, OBJ 72.2% | 0% | ok |
-| Open Season (USA) (En,Fr,Es) | 15 | 3.5% | 56 | BG0 0%, BG1 0%, BG2 0%, OBJ 0% |  | ok |
-| Over the Hedge - Hammy Goes Nuts! (USA) | 57 | 13.1% | 984 | BG1 7.3%, BG2 36.4%, BG3 42.7%, OBJ 98.7% | 0% | ok |
-| Pac-Man World 2 (USA) | 26 | 5.8% | 1208 | BG0 44.8%, BG1 51.3%, BG2 74.1%, BG3 21.9%, OBJ 51.3% | 0% | ok |
-| Pokemon - Sapphire Version (USA, Europe) (Rev 2) | 7 | 1.6% | 504 | BG1 100% |  | ok |
-| Power Rangers - Dino Thunder (USA, Europe) | 8 | 1.8% | 724 | BG0 55.9%, BG1 44.1% |  | ok |
-| Punch King - Arcade Boxing (USA) | 2 | 0.4% | 708 | BG0 23.1%, BG1 100%, BG2 69.1%, BG3 64.8%, OBJ 63.2% | 0% | ok |
-| Rescue Heroes - Billy Blazes! (USA) | 19 | 4.3% | 968 | BG0 51.6% |  | ok |
-| Rocky (USA) (En,Fr,De,Es,It) | 7 | 1.6% | 1324 | BG0 34.5%, BG1 36.6%, BG2 85.2% |  | ok |
-| Sabre Wulf (USA) | 121 | 27.1% | 1308 | BG0 67.4%, OBJ 91.9% | 0% | ok |
-| Scurge - Hive (USA) (En,Fr,Es) | 89 | 20% | 1028 | BG0 66.6%, BG1 76%, BG2 39.8%, BG3 100%, OBJ 91.2% | 0% | ok |
-| Shining Soul II (USA) | 59 | 13.3% | 844 | BG0 0%, BG1 0%, BG2 0%, BG3 0%, OBJ 0% |  | ok |
-| Snap Kid's (Japan) | 227 | 51.4% | 604 | BG0 94.5%, BG1 68.8%, OBJ 77.3% | 0% | ok |
-| Spider-Man 3 (USA) | 4 | 0.9% | 860 | BG0 19%, BG1 5.6%, BG2 33.8%, BG3 0.7%, OBJ 15.3% | 0% | ok |
-| Spy Muppets - License to Croak (USA) (En,Fr,De,Es,It,Nl) | 16 | 3.6% | 1020 | BG0 6.3%, OBJ 0% |  | ok |
-| Stuart Little 2 (USA, Europe) | 109 | 24.4% | 1332 | BG0 72.1%, BG1 39.3%, BG2 31.1%, BG3 33.9%, OBJ 81.7% | 0% | ok |
-| Super Mario Advance 3 - Yoshi's Island (USA) | 55 | 12.4% | 476 | BG0 85.3%, BG1 14.9%, BG2 57.6%, BG3 81.1%, OBJ 6.7% | 0% | ok |
-| Teenage Mutant Ninja Turtles 2 - Battle Nexus (USA) | 16 | 3.6% | 1636 | BG0 93.5% |  | ok |
-| Tiny Toon Adventures - Scary Dreams (USA) | 6 | 1.3% | 1016 | BG0 36%, BG2 63.1%, BG3 39.5%, OBJ 78.3% | 0% | ok |
-| TMNT (USA) (En,Fr,Es) | 67 | 15.5% | 64 | BG0 0%, BG1 0%, BG2 85.5%, OBJ 0% |  | ok |
-| Tom Clancy's Splinter Cell - Pandora Tomorrow (USA) (En,Fr,Es) | 7 | 1.6% | 484 | BG0 0%, BG2 0%, BG3 0% |  | ok |
-| Uno 52 (USA) | 263 | 59% | 732 | BG0 14.6%, BG1 45.5%, BG2 87.5%, BG3 37.4%, OBJ 100% | 0% | ok |
-| Winning Post for Game Boy Advance (Japan) (Rev 2) | 13 | 2.9% | 1052 | BG0 0%, BG1 29.9%, BG2 22.3%, BG3 96.5%, OBJ 10.3% | 0% | ok |
+| 2 Game Pack! - Uno + Skip-Bo (USA) | 232 | 52.1% | 851 | BG0 22.5%, BG1 47%, BG2 85.7%, BG3 38.9%, OBJ 100% | 0% | ok |
+| 2 Games in One! - Dr. Mario + Puzzle League (USA) | 1 | 0.2% | 951 | BG0 0%, BG1 0%, BG2 0%, BG3 0%, OBJ 0% |  | ok |
+| 2 Games in One! - Gauntlet + Rampart (USA) | 168 | 37.6% | 1119 | BG0 55.4%, BG2 93.8%, BG3 100%, OBJ 100% | 0% | ok |
+| Advance Wars (USA) (Rev 1) | 8 | 1.8% | 363 | BG2 26.7%, BG3 24.9%, OBJ 49.5% | 0% | ok |
+| Advance Wars 2 - Black Hole Rising (USA) | 175 | 40.4% | 375 | BG0 17.2%, BG2 64.3%, BG3 37.9%, OBJ 87.8% | 0% | ok |
+| Adventures of Jimmy Neutron Boy Genius, The - Attack of the Twonkies (USA, Europe) | 15 | 3.4% | 723 | BG0 0.1%, BG1 4%, BG2 86.7%, OBJ 4.8% | 0% | ok |
+| Aero the Acro-Bat (USA) | 131 | 29.3% | 1267 | BG2 92.2%, OBJ 85.1% | 0% | ok |
+| All-Star Baseball 2003 (USA) | 15 | 3.4% | 1279 | BG2 27.3%, OBJ 40.8% | 0% | ok |
+| All-Star Baseball 2004 Featuring Derek Jeter (USA) | 25 | 5.7% | 1523 | BG2 40.8%, OBJ 33% | 0% | ok |
+| American Bass Challenge (USA) | 226 | 53.4% | 831 | BG0 100%, BG1 97.4%, BG3 57.1%, OBJ 100% | 0% | ok |
+| American Dragon - Jake Long - Rise of the Huntsclan (USA, Europe) (En,Fr,De,Es,It) | 27 | 6.1% | 1683 | BG0 17%, BG1 2.8%, BG2 0%, BG3 23.1%, OBJ 24.5% | 0% | ok |
+| Animal Yokochou - Doki Doki Kyuushutsu Daisakusen! no Maki (Japan) | 6 | 1.3% | 515 | BG3 32.3% |  | ok |
+| Ashita no Joe - Makka ni Moeagare! (Japan) | 1 | 0.2% | 371 | BG0 40%, BG1 49.9%, OBJ 72.9% | 0% | ok |
+| Avatar - The Last Airbender - The Burning Earth (USA) | 23 | 5.1% | 1127 | BG0 76.2%, BG1 72.8%, BG2 100%, OBJ 84.7% | 0% | ok |
+| Back to Stone (USA) (En,Fr) | 165 | 37% | 7 | BG0 66.2%, BG2 100%, OBJ 38.1% | 0% | ok |
+| Backyard Basketball (USA) | 25 | 5.6% | 1151 | BG2 93.5%, OBJ 82.4% | 0% | ok |
+| Backyard Skateboarding (USA) | 33 | 7.4% | 863 | BG0 67.8%, OBJ 80.7% | 0% | ok |
+| Backyard Sports - Basketball 2007 (USA) | 24 | 5.4% | 911 | BG2 93.4%, OBJ 82.5% | 0% | ok |
+| Banjo-Pilot (USA) | 43 | 9.6% | 1131 | BG0 76.6%, BG1 55.4%, BG2 92.8%, OBJ 43% | 0% | ok |
+| Batman - Rise of Sin Tzu (USA) (En,Fr,Es) | 28 | 6.3% | 555 | BG0 0.6%, BG1 0%, BG2 0.1%, BG3 0% |  | ok |
+| Bionicle (USA) | 154 | 34.5% | 1099 | BG0 100%, OBJ 100% | 0% | ok |
+| bit Generations - Digidrive (Japan) (En) | 27 | 6% | 1683 | BG0 99.4%, BG1 80.7%, BG2 44.1%, OBJ 45.3% | 0% | ok |
+| Black Belt Challenge (Europe) | 18 | 4% | 871 | BG1 30.1%, BG3 34.9%, OBJ 44.1% | 0% | ok |
+| Boboboubo Boubobo - 9 Kyoku Senshi Gag Yuugou (Japan) | 189 | 42.4% | 515 | BG0 82.4%, BG1 18.7%, BG2 64.4%, BG3 64.8%, OBJ 86.6% | 0% | ok |
+| Boboboubo Boubobo - Bakutou Hajike Taisen (Japan) | 121 | 27.1% | 1083 | BG0 88.4%, BG2 64.9%, BG3 69.1%, OBJ 87.7% | 0% | ok |
+| Boboboubo Boubobo - Maji de!! Shinken Battle (Japan) | 76 | 17% | 775 | BG0 91.5%, BG1 14.5%, BG2 63.1%, OBJ 79.7% | 0% | ok |
+| Boboboubo Boubobo - Ougi 87.5 Bakuretsu Hanage Shinken (Japan) | 126 | 28.3% | 835 | BG0 87.4%, BG1 11.8%, BG2 58.5%, BG3 82.2%, OBJ 100% | 0% | ok |
+| Boukyaku no Senritsu (Japan) | 8 | 1.8% | 843 | BG1 5.8%, BG3 34.7%, OBJ 20.5% | 0% | ok |
+| Boulder Dash EX (USA) | 139 | 31.4% | 1235 | BG0 16.4%, BG1 90.8%, BG2 51.7%, OBJ 45% | 0% | ok |
+| Broken Sword - The Shadow of the Templars (USA) (En,Fr,De,Es,It) | 1 | 0.2% | 3 |  |  | ok |
+| Buffy the Vampire Slayer - Wrath of the Darkhul King (USA, Europe) | 29 | 6.5% | 1627 | BG2 78.9%, OBJ 37.5% | 0% | ok |
+| Care Bears - The Care Quest (USA) (En,Fr,Es) | 15 | 3.4% | 387 | BG2 52.8%, BG3 47.6%, OBJ 89.6% | 0% | ok |
+| Cars - Mater-National Championship (USA) (En,Fr) | 40 | 8.9% | 171 | BG3 81.2% |  | ok |
+| Chocobo Land - A Game of Dice (Japan) | 9 | 2% | 1719 | BG0 42.3%, OBJ 35.2% | 0% | ok |
+| CIMA - The Enemy (USA) | 22 | 4.9% | 155 | BG0 95.2%, BG1 100%, BG2 81.9% |  | ok |
+| Cinnamon Game Series 2 - Yume no Daibouken (Japan) | 30 | 6.7% | 1323 | BG0 6.8%, BG1 0%, BG2 7.5%, OBJ 16.2% | 0% | ok |
+| Cinnamon Game Series 3 - Fuwafuwa Daisakusen (Japan) | 30 | 6.7% | 1323 | BG0 4.6%, BG1 0%, OBJ 18.3% | 0% | ok |
+| Cocoto - Platform Jumper (Europe) (En,Fr,De,Es,It) | 18 | 4% | 1411 | BG0 15.2%, BG1 22%, BG2 25.7%, BG3 16.4%, OBJ 56.1% | 0% | ok |
+| Crayon Shin-chan - Densetsu o Yobu Omake no Miyako Shockgaan! (Japan) | 7 | 1.6% | 1727 | BG1 70.5%, BG2 93.6%, BG3 22.2%, OBJ 99.2% | 0% | ok |
+| Croket! Great - Toki no Boukensha (Japan) | 20 | 4.5% | 783 | BG0 73.9%, BG1 91.5% |  | ok |
+| Defender of the Crown (USA) | 52 | 11.7% | 1583 | BG0 94%, BG1 81.4%, OBJ 100% | 0% | ok |
+| Densetsu no Stafy 2 (Japan) | 14 | 3.2% | 1251 | BG0 35.3%, BG2 17.6%, BG3 0%, OBJ 30.7% | 0% | ok |
+| Densetsu no Stafy 3 (Japan) (Rev 1) | 11 | 2.5% | 895 | BG0 46.3%, BG1 16.9%, BG2 4.1%, BG3 6.7%, OBJ 70.4% | 0% | ok |
+| Di Gi Charat - DigiCommunication (Japan) | 15 | 3.4% | 1099 | BG0 68.2%, BG2 44%, BG3 56.9% |  | ok |
+| Digimon - Battle Spirit 2 (USA) (En,Fr,De,Es,It) | 15 | 3.4% | 843 | BG0 63.1%, BG1 41.6%, BG2 93.3%, BG3 100%, OBJ 53.3% | 0% | ok |
+| Dokidoki Cooking Series 2 - Gourmet Kitchen - Suteki na Obentou (Japan) | 19 | 4.3% | 175 | BG0 38.6%, BG1 42.1%, BG2 7.9%, BG3 10.6%, OBJ 44% | 0% | ok |
+| Don-chan Puzzle - Hanabi de Doon! Advance (Japan) | 18 | 4% | 195 | BG0 14.3%, OBJ 0% |  | ok |
+| Donkey Kong Country (USA) | 48 | 11.2% | 1135 | BG0 18%, BG1 14.2%, OBJ 45.3% | 0% | ok |
+| Donkey Kong Country 2 (USA) | 63 | 15.4% | 167 | BG0 9.1%, BG1 3.7%, BG2 11.8%, BG3 2.4%, OBJ 54.4% | 0% | ok |
+| Donkey Kong Country 3 (USA) | 9 | 2.1% | 1687 | BG0 6.3%, BG1 0%, BG2 25.3%, BG3 11.3%, OBJ 26.6% | 0% | ok |
+| Doraemon - Midori no Wakusei Dokidoki Daikyuushutsu! (Japan) | 74 | 16.6% | 331 | BG0 0%, BG1 30.7%, BG2 29.2%, OBJ 0% |  | ok |
+| Double Dragon Advance (USA) | 106 | 23.8% | 743 | BG0 100%, BG1 74.7%, OBJ 86.8% | 0% | ok |
+| Dragon Ball - Advanced Adventure (USA) | 75 | 17.9% | 383 | BG0 47.2%, BG1 100%, BG2 84.6%, BG3 33.4%, OBJ 100% | 0% | ok |
+| Driv3r (USA) | 50 | 11.3% | 679 | BG2 10.5%, OBJ 9.2% | 0% | ok |
+| EX Monopoly (Japan) (Rev 1) | 9 | 2% | 123 | BG3 28.6%, OBJ 16.2% | 0% | ok |
+| EZ-Talk - Shokyuu Hen 2 (Japan) | 8 | 1.8% | 363 | BG2 50%, BG3 0% |  | ok |
+| EZ-Talk - Shokyuu Hen 3 (Japan) | 8 | 1.8% | 363 | BG2 50%, BG3 0% |  | ok |
+| EZ-Talk - Shokyuu Hen 4 (Japan) | 8 | 1.8% | 363 | BG2 50%, BG3 0% |  | ok |
+| EZ-Talk - Shokyuu Hen 5 (Japan) | 8 | 1.8% | 363 | BG2 50%, BG3 0% |  | ok |
+| EZ-Talk - Shokyuu Hen 6 (Japan) | 8 | 1.8% | 363 | BG2 50%, BG3 0% |  | ok |
+| Field of Nine - Digital Edition 2001 (Japan) | 62 | 13.9% | 787 | BG0 99.8%, BG1 100%, BG3 88.1%, OBJ 99.5% | 0% | ok |
+| Final Fantasy Tactics Advance (USA) | 101 | 22.6% | 507 | BG0 84.4%, BG1 37.1%, BG2 100%, OBJ 91.1% | 0% | ok |
+| Fire Pro Wrestling (USA, Europe) | 118 | 26.5% | 1239 | BG0 95.3%, BG1 75.7%, BG2 40.7%, BG3 100%, OBJ 84.6% | 0% | ok |
+| Fire Pro Wrestling 2 (USA) | 120 | 26.9% | 1115 | BG0 94.1%, BG1 74.7%, BG2 41.4%, BG3 100%, OBJ 83.7% | 0% | ok |
+| Frogger's Adventures - Temple of the Frog (USA) (En,Fr,De,Es,It) | 12 | 2.7% | 1743 | BG0 98.1%, BG3 100%, OBJ 100% | 0% | ok |
+| From TV Animation One Piece - Mezase! King of Berry (Japan) | 61 | 13.6% | 23 | BG0 82.5%, BG1 53.1%, BG2 24.5%, BG3 18.6% |  | ok |
+| Futari wa Pretty Cure - Arienaai! Yume no Sono wa Daimeikyuu (Japan) | 8 | 1.8% | 243 | BG1 61.7%, BG2 18.8%, OBJ 84.7% | 0% | ok |
+| Futari wa Pretty Cure Max Heart - Maji Maji! Fight de IN Janai (Japan) | 55 | 12.3% | 363 | BG0 34%, BG1 59.9%, BG2 55.7%, BG3 33.4%, OBJ 69.4% | 0% | ok |
+| Gachinko Pro Yakyuu (Japan) | 80 | 18.8% | 1363 | BG0 42.9%, BG1 80.2%, BG2 98.2%, BG3 42.4%, OBJ 76.8% | 0% | ok |
+| Galidor - Defenders of the Outer Dimension (USA) (En,Fr,De,Es,It,Nl,Sv,Da) | 26 | 5.9% | 1687 | BG0 56.6%, BG1 0.1%, BG2 0.2%, BG3 0.9%, OBJ 85.4% | 0% | ok |
+| Game & Watch Gallery 4 (USA) | 132 | 29.6% | 767 | BG0 87.5%, BG1 82.3%, BG2 65.6%, BG3 21%, OBJ 87.7% | 0% | ok |
+| Game Boy Wars Advance 1+2 (Japan) | 22 | 5% | 243 | BG0 17.8%, BG1 14.7%, BG2 28.4%, BG3 34.2%, OBJ 28.7% | 0% | ok |
+| Genseishin Justirisers - Souchaku! Hoshi no Senshi-tachi (Japan) | 45 | 10.2% | 723 | BG2 98.7%, OBJ 38.3% | 0% | ok |
+| Get Ride! Amdriver - Senkou no Hero Tanjou! (Japan) | 4 | 0.9% | 491 | BG0 67%, BG1 0%, BG2 0%, BG3 0% |  | ok |
+| GetBackers Dakkanya - Jagan Fuuin! (Japan) | 1 | 0.2% | 483 | BG1 0% |  | ok |
+| GetBackers Dakkanya - Jigoku no Scaramouche (Japan) | 347 | 77.8% | 403 | BG0 100%, BG1 97.8%, BG2 94.5%, BG3 28.3%, OBJ 81% | 0% | ok |
+| GetBackers Dakkanya - Metropolis Dakkan Sakusen! (Japan) | 4 | 0.9% | 723 | BG1 0% |  | ok |
+| Glucoboy (Australia) | 40 | 8.9% | 43 | BG0 81.2% |  | ok |
+| Go! Go! Beckham! - Adventure on Soccer Island (Europe) (En,Fr,De,Es,It) | 187 | 41.9% | 747 | BG0 98.6%, BG2 81.9%, BG3 69.6%, OBJ 100% | 0% | ok |
+| Golden Sun (USA, Europe) | 15 | 3.4% | 1163 | BG1 39.4%, BG2 43.7%, BG3 25.6%, OBJ 83.7% | 0% | ok |
+| Grim Adventures of Billy & Mandy, The (USA) | 9 | 2% | 1347 | BG0 69%, BG1 34.3%, BG3 20.8%, OBJ 69.3% | 0% | ok |
+| Gunstar Super Heroes (USA) | 15 | 3.4% | 1731 | BG0 39.8%, BG1 99.2%, BG2 66.8%, BG3 31.6%, OBJ 98.7% | 0% | ok |
+| Guranbo (Japan) | 95 | 21.3% | 175 | BG0 62.5%, BG1 80%, BG2 63%, BG3 55.5%, OBJ 92.5% | 0% | ok |
+| Guru Logic Champ (Japan) | 69 | 15.5% | 1455 | BG0 10.2%, BG1 27.9%, BG2 22.2%, OBJ 37.8% | 0% | ok |
+| Hachiemon (Japan) | 49 | 11% | 1131 | BG0 22.2%, BG1 30.1%, BG2 26%, BG3 7.3%, OBJ 46.9% | 0% | ok |
+| Hamster Monogatari Collection (Japan) | 3 | 0.9% | 1779 | BG0 100%, BG3 91.6% |  | ok |
+| Harry Potter and the Chamber of Secrets (USA, Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da) | 12 | 2.7% | 855 | BG1 31.4%, OBJ 86.9% | 0% | ok |
+| Harry Potter and the Sorcerer's Stone (USA, Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da) | 115 | 25.7% | 1207 | BG1 62.4%, BG2 0%, BG3 100% |  | ok |
+| Higanbana (Japan) (Rev 1) | 8 | 1.8% | 491 | BG1 100%, BG2 67.7%, OBJ 100% | 0% | ok |
+| High Heat Major League Baseball 2002 (USA, Europe) | 30 | 6.7% | 739 | BG0 80.9%, BG1 80.9%, OBJ 50.4% | 0% | ok |
+| Hikaru no Go (Japan) (Rev 1) | 12 | 2.7% | 1463 | BG1 32.8%, OBJ 80% | 0% | ok |
+| Hikaru no Go 2 (Japan) | 20 | 4.5% | 467 | OBJ 84.9% | 0% | ok |
+| Hugo - Bukkazoom! (Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da,Fi,Pl) | 61 | 13.8% | 375 | BG0 47.1%, BG1 100%, OBJ 62.8% | 0% | ok |
+| Hunter X Hunter - Minna Tomodachi Daisakusen!! (Japan) (Rev 1) | 4 | 0.9% | 487 | BG0 50.1%, BG1 48.5%, BG2 36.5%, BG3 48.9% |  | ok |
+| Incredibles, The (USA, Europe) | 150 | 33.6% | 1191 | BG0 64.8%, BG2 66.4%, OBJ 99.5% | 0% | ok |
+| International Superstar Soccer Advance (Europe) | 78 | 17.5% | 731 | BG0 0%, BG1 86.4%, BG2 96.4%, BG3 69.9%, OBJ 84.2% | 0% | ok |
+| Iridion 3D (USA, Europe) | 33 | 7.4% | 1359 | BG2 27.4%, OBJ 74.5% | 0% | ok |
+| Iridion II (USA) | 48 | 10.8% | 1403 | BG0 2.2%, BG1 32.9%, BG2 21.7%, BG3 19.1%, OBJ 56.7% | 0% | ok |
+| Island Xtreme Stunts (USA, Europe) (En,Fr,De,Es,It,Nl,Sv,Da) | 176 | 39.4% | 287 | BG2 87%, OBJ 82.3% | 0% | ok |
+| Isseki Hatchou - Kore 1ppon de 8shurui! (Japan) | 53 | 11.9% | 243 | BG0 22.2%, BG1 13.4%, BG2 15.4%, BG3 1.5%, OBJ 51% | 0% | ok |
+| J.League Pro Soccer Club o Tsukurou! Advance (Japan) | 22 | 4.9% | 787 | BG0 74.9%, BG1 82.8%, BG2 59.6%, OBJ 54.7% | 0% | ok |
+| Jinsei Game Advance (Japan) | 18 | 4% | 643 | BG3 42.4%, OBJ 74.5% | 0% | ok |
+| Jissen Pachi-Slot Hisshouhou! - Juuou Advance (Japan) | 12 | 2.7% | 843 | BG1 12.6%, BG2 13.1%, BG3 11.4%, OBJ 28.8% | 0% | ok |
+| Jurassic Park III - Island Attack (USA) | 80 | 17.9% | 1471 | BG0 89.7%, BG1 81.3%, BG2 45.5%, BG3 46.3%, OBJ 74.4% | 0% | ok |
+| Kami no Kijutsu - Illusion of the Evil Eyes (Japan) | 56 | 12.6% | 279 | BG1 70% |  | ok |
+| Kessaku Sen! - Ganbare Goemon 1, 2 - Yuki Hime to Magginesu (Japan) | 89 | 19.9% | 1235 | BG2 52.1%, OBJ 86% | 0% | ok |
+| King of Fighters EX 2, The - Howling Blood (USA) | 12 | 2.7% | 1587 | BG0 54.5%, BG1 67.8%, BG2 8.7%, BG3 43.9%, OBJ 54.2% | 0% | ok |
+| Kirby - Nightmare in Dream Land (USA) | 27 | 6.2% | 751 | BG0 100%, BG2 38.6%, BG3 26.5%, OBJ 96.2% | 0% | ok |
+| Klonoa - Empire of Dreams (USA) | 105 | 23.5% | 1359 | BG0 42.9%, BG1 40.8%, BG2 41.5%, BG3 20.2%, OBJ 62.8% | 0% | ok |
+| Klonoa 2 - Dream Champ Tournament (USA) | 24 | 5.4% | 1407 | BG2 58.3%, OBJ 62.2% | 0% | ok |
+| Koinu to Issho 2 (Japan) | 7 | 1.9% | 1643 | BG1 100%, BG2 84.3%, BG3 42.3%, OBJ 99.6% | 0% | ok |
+| Kong - The 8th Wonder of the World (USA) (En,Fr,Es) | 23 | 5.3% | 523 | BG0 12.3%, BG1 0%, BG2 6.4%, BG3 0%, OBJ 0% |  | ok |
+| Konjiki no Gashbell!! - Unare! Yuujou no Zakeru 2 (Japan) | 23 | 5.1% | 311 | BG0 56.7%, BG1 0%, BG2 88%, BG3 46.1%, OBJ 89.4% | 0% | ok |
+| Konjiki no Gashbell!! The Card Battle for GBA (Japan) | 12 | 2.7% | 1087 | BG0 0.9%, BG1 2.6%, BG3 0%, OBJ 7.2% | 0% | ok |
+| Konjiki no Gashbell!! Yuujou no Zakeru - Dream Tag Tournament (Japan) | 27 | 6.1% | 263 | BG0 28%, BG1 84.9%, BG2 33%, BG3 44.6% |  | ok |
+| Kurukuru Kururin (Europe) | 9 | 2% | 1087 | BG0 59.5%, BG1 46.7%, BG2 18.8%, BG3 33.4%, OBJ 55.4% | 0% | ok |
+| Kururin Paradise (Japan) | 53 | 11.9% | 363 | BG0 35.5%, BG1 75.5%, BG2 28.2%, BG3 29.1%, OBJ 50.7% | 0% | ok |
+| Land Before Time, The - Into the Mysterious Beyond (USA) (En,Fr,Es) | 21 | 4.7% | 519 | BG3 95.9%, OBJ 94.5% | 0% | ok |
+| Legend of Spyro, The - A New Beginning (USA) | 5 | 1.1% | 1459 | BG0 6.2%, OBJ 64.6% | 0% | ok |
+| Legend of Zelda, The - A Link to the Past & Four Swords (USA) | 3 | 0.7% | 495 | BG1 57.7%, BG2 41.8%, BG3 93.1%, OBJ 48.6% | 0% | ok |
+| LEGO Star Wars - The Video Game (USA, Europe) (En,Fr,De,Es,It,Nl,Da) | 2 | 0.4% | 1399 | BG1 84.8%, BG2 16.7% |  | ok |
+| Lilliput Oukoku - Lillimoni to Issho Puni! (Japan) | 1 | 0.2% | 1603 | BG0 0%, BG1 0%, BG2 0%, BG3 0% |  | ok |
+| Lode Runner (Japan) | 32 | 7.2% | 387 | BG2 70% |  | ok |
+| Looney Tunes Double Pack (USA) | 17 | 3.8% | 619 | BG0 46.1%, OBJ 56.8% | 0% | ok |
+| Love Hina Advance - Shukufuku no Kane wa Naru Kana (Japan) | 3 | 0.7% | 843 | BG0 70.5%, BG1 74.6%, OBJ 91.7% | 0% | ok |
+| Lunar Legend (USA) | 30 | 6.9% | 27 | BG0 0%, BG1 0%, BG2 0%, OBJ 0% |  | ok |
+| Magical Quest 2 Starring Mickey & Minnie (USA) (En,Fr,De) | 56 | 12.5% | 1235 | BG0 100%, BG2 30.1%, BG3 42.9%, OBJ 0% |  | ok |
+| Magical Quest 3 Starring Mickey & Donald (USA) (En,Fr,De) | 54 | 12.1% | 1003 | BG0 100%, BG1 71.9%, OBJ 69.2% | 0% | ok |
+| Mahou Sensei Negima! - Private Lesson 2 - Ojamashimasuu Parasite de Chuu (Japan) | 36 | 8.1% | 643 | BG3 47.5%, OBJ 23.9% | 0% | ok |
+| Mario & Luigi - Superstar Saga (USA) | 17 | 3.9% | 703 | BG0 58.6%, BG1 63.7%, BG2 51%, BG3 74.8%, OBJ 99.5% | 0% | ok |
+| Mario Kart - Super Circuit (USA) | 101 | 23.5% | 255 | BG0 100%, BG1 76.8%, BG2 74.8%, BG3 33.8%, OBJ 86.7% | 0% | ok |
+| Maya the Bee - Sweet Gold (Europe) (En,Fr,De,Es,It) | 15 | 3.4% | 563 | BG1 27.2%, BG2 97%, OBJ 28.5% | 0% | ok |
+| Maya the Bee - The Great Adventure (Europe) (En,Fr,De,Es,It) | 21 | 4.7% | 683 | BG0 30%, BG1 18.9%, BG2 96.5%, OBJ 9.8% | 0% | ok |
+| Megaman - Battle Chip Challenge (USA) | 151 | 33.9% | 987 | BG1 94.2%, BG3 100%, OBJ 92.9% | 0% | ok |
+| Megaman Zero (USA, Europe) | 6 | 1.3% | 1767 | BG0 100%, BG1 29.5%, BG2 80.8%, OBJ 83.9% | 0% | ok |
+| Mezase! Koushien (Japan) | 151 | 33.9% | 499 | BG0 56.4%, BG1 99.4%, OBJ 89.8% | 0% | ok |
+| Minna no Shiiku Series 1 - Boku no Kabutomushi (Japan) | 1 | 0.2% | 679 |  |  | ok |
+| Monster Force (USA) | 36 | 8.1% | 603 | BG0 74.2%, BG1 79.6%, BG3 100%, OBJ 99.3% | 0% | ok |
+| Monster Guardians (Japan) | 14 | 3.1% | 555 | BG0 97%, BG2 96.6%, BG3 100%, OBJ 46.3% | 0% | ok |
+| Monster Summoner (Japan) | 60 | 13.5% | 651 | BG0 100%, BG1 81.3%, BG3 63.8%, OBJ 78.1% | 0% | ok |
+| Mummy, The (USA) (En,Fr,De,Es,It) | 270 | 60.4% | 687 | BG0 93.5%, BG1 57.8%, BG2 81.2%, BG3 100%, OBJ 99.4% | 0% | ok |
+| Naruto - Ninja Council (USA) | 56 | 12.6% | 1227 | BG0 97.8%, BG1 72.1%, BG2 49.8%, BG3 20.4%, OBJ 99.7% | 0% | ok |
+| NBA Jam 2002 (USA, Europe) | 81 | 18.2% | 1467 | BG0 73.2%, BG1 89%, BG3 99.4%, OBJ 99.7% | 0% | ok |
+| Next Generation Tennis (Europe) (En,Fr,De,Es,It,Pt) | 53 | 12% | 979 | BG0 79.6%, BG1 64.2%, BG2 28%, BG3 65.9%, OBJ 94.1% | 0% | ok |
+| Nicktoons - Battle for Volcano Island (USA) | 93 | 20.8% | 1419 | BG0 65%, BG2 29.7%, OBJ 99.8% | 0% | ok |
+| Ninja Five-0 (USA) | 27 | 6.1% | 991 | BG0 0.3%, BG1 38.8%, BG2 49.2%, BG3 20.3%, OBJ 72.5% | 0% | ok |
+| No No No Puzzle Chailien (Japan) | 27 | 6.4% | 639 | BG0 35.5%, BG1 0%, OBJ 99.3% | 0% | ok |
+| Nobunaga Ibun (Japan) | 21 | 4.8% | 159 | BG0 99.7%, BG1 100%, OBJ 1.7% | 0% | ok |
+| One Piece - Dragon Dream (Japan) | 10 | 2.2% | 651 | BG0 0.1%, BG1 58.3%, BG2 47.3% |  | ok |
+| Onmyou Taisenki - Zeroshiki (Japan) | 15 | 3.4% | 251 | BG2 78%, OBJ 56.6% | 0% | ok |
+| Open Season (USA) (En,Fr,Es) | 14 | 3.2% | 59 | BG0 0%, BG1 0%, BG2 0%, BG3 0% |  | ok |
+| Oshaberi Inko Club (Japan) | 9 | 2% | 603 | BG0 81.2%, BG1 9%, BG2 36%, BG3 17.6%, OBJ 32.5% | 0% | ok |
+| Oshare Princess (Japan) | 13 | 3.1% | 1687 | BG2 100%, BG3 14.5%, OBJ 17.4% | 0% | ok |
+| Over the Hedge - Hammy Goes Nuts! (USA) | 57 | 13.2% | 983 | BG1 6.8%, BG2 38.2%, BG3 42.4%, OBJ 98.7% | 0% | ok |
+| Pac-Man World (USA) | 9 | 2% | 1227 | BG0 62.6%, BG1 60.1%, BG2 52.8%, OBJ 84% | 0% | ok |
+| Pac-Man World 2 (USA) | 25 | 5.6% | 1211 | BG0 44.9%, BG1 49.5%, BG2 71.7%, BG3 21.3%, OBJ 51.2% | 0% | ok |
+| Pocket Dogs (USA) | 18 | 4.2% | 763 | BG0 96.1%, BG2 100%, OBJ 28.8% | 0% | ok |
+| Pokemon - Emerald Version (USA, Europe) | 5 | 1.1% | 507 |  |  | ok |
+| Pokemon - FireRed Version (USA, Europe) (Rev 1) | 16 | 3.6% | 199 | BG3 56.3%, OBJ 98.8% | 0% | ok |
+| Pokemon - LeafGreen Version (USA, Europe) (Rev 1) | 15 | 3.4% | 199 | BG3 56.3%, OBJ 100% | 0% | ok |
+| Pokemon - Ruby Version (USA, Europe) (Rev 2) | 7 | 1.6% | 503 |  |  | ok |
+| Pokemon - Sapphire Version (USA, Europe) (Rev 2) | 7 | 1.6% | 503 |  |  | ok |
+| Power Rangers - Dino Thunder (USA, Europe) | 8 | 1.8% | 723 | BG0 52.7%, BG1 47.3% |  | ok |
+| Power Rangers S.P.D. (USA, Europe) | 64 | 14.3% | 1495 | BG2 97.9%, BG3 69.3%, OBJ 100% | 0% | ok |
+| Prehistorik Man (USA, Europe) (En,Fr,De,Es,It,Nl) | 40 | 8.9% | 1443 | BG0 9.4%, BG1 22.9%, BG2 17.1%, BG3 32%, OBJ 34.3% | 0% | ok |
+| Premier Action Soccer (Europe) (En,Fr,De,Es,It) | 1 | 0.2% | 1787 | BG1 100%, BG2 95% |  | ok |
+| Prince of Persia - The Sands of Time (USA) (En,Fr,Es) (Rev 1) | 3 | 0.7% | 1475 | BG1 0% |  | ok |
+| Punch King - Arcade Boxing (USA) | 2 | 0.4% | 711 | BG0 23.1%, BG1 100%, BG2 69.1%, BG3 64.8%, OBJ 63.2% | 0% | ok |
+| Puyo Pop Fever (Europe) (En,Fr,De,Es,It) | 48 | 10.7% | 1095 | BG0 8%, BG1 2.1%, BG2 16.9%, OBJ 15.6% | 0% | ok |
+| Rayman 3 (USA) (En,Fr,Es) | 14 | 3.2% | 1235 | BG0 12.5%, BG1 15.3%, BG2 48.5%, BG3 48%, OBJ 54.4% | 0% | ok |
+| Recca no Honoo - The Game (Japan) | 88 | 19.9% | 243 | BG0 98.9%, BG2 100%, OBJ 51.2% | 0% | ok |
+| Rescue Heroes - Billy Blazes! (USA) | 19 | 4.3% | 967 | BG0 52.9% |  | ok |
+| Riviera - The Promised Land (USA) | 13 | 2.9% | 1203 | BG0 39.4%, BG1 36.6%, BG2 37.6%, BG3 41.4% |  | ok |
+| Rocky (USA) (En,Fr,De,Es,It) | 7 | 1.6% | 1323 | BG0 38.6%, BG1 40.3%, BG2 83.7% |  | ok |
+| Sabre Wulf (USA) | 121 | 27.1% | 1307 | BG0 67.4%, OBJ 91.9% | 0% | ok |
+| Sabrina the Teenage Witch - Potion Commotion (USA) (En,Fr,Es) | 323 | 72.4% | 7 | BG2 99%, OBJ 77.4% | 0% | ok |
+| Saibara Rieko no Dendou Mahjong (Japan) | 65 | 14.6% | 631 | BG0 94.6%, BG1 3.8%, BG3 68.9%, OBJ 100% | 0% | ok |
+| Scooby-Doo (USA) | 35 | 7.8% | 1651 | BG2 88.4%, OBJ 95.3% | 0% | ok |
+| Scooby-Doo 2 - Monsters Unleashed (USA, Europe) | 40 | 9% | 1443 | BG0 50%, BG3 44.5% |  | ok |
+| Scooby-Doo and the Cyber Chase (USA, Europe) | 8 | 1.8% | 1531 | BG0 63%, BG1 35.8%, BG2 33.2% |  | ok |
+| Scurge - Hive (USA) (En,Fr,Es) | 89 | 20% | 1027 | BG0 66.6%, BG1 75.9%, BG2 40%, BG3 100%, OBJ 91.1% | 0% | ok |
+| Sennen Kazoku (Japan) (Rev 1) | 19 | 4.4% | 635 | BG2 42.4%, BG3 13.5%, OBJ 69.7% | 0% | ok |
+| Shaman King - Legacy of the Spirits - Soaring Hawk (USA) | 39 | 8.7% | 751 | BG0 98.2%, BG1 0%, OBJ 95.5% | 0% | ok |
+| Shaman King - Legacy of the Spirits - Sprinting Wolf (USA) | 39 | 8.7% | 751 | BG0 98.2%, BG1 0%, OBJ 95.5% | 0% | ok |
+| Shining Soul II (USA) | 60 | 13.5% | 843 | BG0 0%, BG1 0%, BG2 0%, BG3 0%, OBJ 0% |  | ok |
+| Shrek - Swamp Kart Speedway (USA) (En,Fr,De,Es,It,Nl) (Rev 1) | 92 | 20.7% | 603 | BG0 36.2%, BG1 34.7%, BG2 66.4%, OBJ 46% | 0% | ok |
+| Shrek the Third (USA) | 20 | 4.6% | 1575 | BG2 40%, OBJ 74.1% | 0% | ok |
+| Sims 2, The (USA, Europe) (En,Fr,De,Es,It,Nl) | 15 | 3.5% | 1139 | BG0 49%, BG1 43.4%, BG2 24.6%, BG3 76.7%, OBJ 100% | 0% | ok |
+| Sister Princess - RePure (Japan) | 10 | 2.2% | 323 | BG0 93.5%, BG1 100%, OBJ 99.7% | 0% | ok |
+| Slot! Pro 2 Advance - GoGo Juggler & New Tairyou (Japan) | 297 | 66.6% | 603 | BG0 76.4%, BG1 100%, BG2 39.3%, BG3 100%, OBJ 71.3% | 0% | ok |
+| Snap Kid's (Japan) | 218 | 49.3% | 607 | BG0 94.4%, BG1 68.4%, OBJ 77% | 0% | ok |
+| Space Hexcite - Maetel Legend EX (Japan) | 39 | 8.7% | 1591 | BG2 87.3%, OBJ 100% | 0% | ok |
+| Spider-Man 3 (USA) | 5 | 1.1% | 859 | BG0 25.8%, BG1 10.3%, BG2 40%, BG3 1.7%, OBJ 26.7% | 0% | ok |
+| Spirits & Spells (USA) | 15 | 3.4% | 383 | BG0 36.2%, BG1 0%, BG2 10.3%, BG3 6.7%, OBJ 29.1% | 0% | ok |
+| Spy Muppets - License to Croak (USA) (En,Fr,De,Es,It,Nl) | 16 | 3.6% | 1019 | BG0 6.3%, OBJ 0% |  | ok |
+| Spyro 2 - Season of Flame (USA) | 20 | 4.5% | 1547 | BG0 6.2%, BG1 45.2%, BG2 54.3%, BG3 42.4%, OBJ 75.5% | 0% | ok |
+| Star Wars - Episode III - Revenge of the Sith (USA) (En,Fr,Es) | 7 | 1.6% | 531 | BG0 0%, BG1 0%, BG2 0%, BG3 0% |  | ok |
+| Star Wars - The New Droid Army (USA) | 5 | 1.1% | 1223 | BG0 25.9%, BG2 41.6% |  | ok |
+| Star Wars Trilogy - Apprentice of the Force (USA) (En,Fr,Es) | 8 | 1.8% | 543 | BG0 0%, BG1 0%, BG2 0%, BG3 0% |  | ok |
+| Stuart Little 2 (USA, Europe) | 110 | 24.7% | 1331 | BG0 72.3%, BG1 39.5%, BG2 31.3%, BG3 34.3%, OBJ 81.7% | 0% | ok |
+| Stuntman (USA) (En,Fr,Es) | 87 | 19.6% | 643 | BG2 14.6%, OBJ 22% | 0% | ok |
+| Super Mario Advance (USA, Europe) | 5 | 1.1% | 1203 | BG0 64.4%, BG2 73.6%, BG3 100%, OBJ 28.2% | 0% | ok |
+| Super Mario Advance 2 - Super Mario World (USA, Australia) | 203 | 45.7% | 391 | BG0 46.7%, BG1 75.6%, BG2 20.5%, BG3 97.7%, OBJ 96% | 0% | ok |
+| Super Mario Advance 3 - Yoshi's Island (USA) | 54 | 12.2% | 479 | BG0 87.5%, BG1 15.1%, BG2 57.7%, BG3 80.6%, OBJ 7.7% | 0% | ok |
+| Super Monkey Ball Jr. (USA) | 4 | 0.9% | 843 | BG2 0% |  | ok |
+| Super Robot Taisen J (Japan) | 1 | 0.2% | 179 | BG1 0%, BG3 0% |  | ok |
+| Surf's Up (USA) (En,Fr,Es) | 47 | 10.8% | 55 | BG0 0%, BG1 0%, BG2 81.1%, OBJ 0% |  | ok |
+| Tales of Phantasia (USA, Australia) | 64 | 14.5% | 543 | BG0 26.1%, BG1 21%, BG3 21.5%, OBJ 23% | 0% | ok |
+| Teenage Mutant Ninja Turtles (USA) | 20 | 4.5% | 431 | BG0 93.3%, BG1 2.6%, BG2 41.2%, BG3 37.6%, OBJ 68.5% | 0% | ok |
+| Teenage Mutant Ninja Turtles 2 - Battle Nexus (USA) | 16 | 3.6% | 1635 | BG0 93.5% |  | ok |
+| Tekken Advance (USA) | 76 | 17% | 243 | BG2 88.3%, BG3 100%, OBJ 66.5% | 0% | ok |
+| Tennis Masters Series 2003 (Europe) (En,Fr,De,Es,It,Pt) | 210 | 47.1% | 847 | BG0 96.3%, BG1 88%, BG2 53.5%, BG3 29.5%, OBJ 97.9% | 0% | ok |
+| Tennis no Ouji-sama 2003 - Cool Blue (Japan) | 10 | 2.2% | 279 | BG0 0.8%, BG1 27.5%, BG2 0.8%, BG3 12.1%, OBJ 27.5% | 0% | ok |
+| Tennis no Ouji-sama 2003 - Passion Red (Japan) | 9 | 2% | 279 | BG0 0.8%, BG1 23.9%, BG2 0.8%, BG3 12.1%, OBJ 27.6% | 0% | ok |
+| Tennis no Ouji-sama 2004 - Glorious Gold (Japan) | 2 | 0.4% | 647 | BG0 7.7%, OBJ 27.6% | 0% | ok |
+| Tennis no Ouji-sama 2004 - Stylish Silver (Japan) | 2 | 0.4% | 647 | BG0 7.7%, OBJ 27.6% | 0% | ok |
+| Tiny Toon Adventures - Scary Dreams (USA) | 6 | 1.3% | 1015 | BG0 32.3%, BG2 58.6%, BG3 36.3%, OBJ 73.7% | 0% | ok |
+| Tir et But - Edition Champions du Monde (France) | 50 | 11.2% | 1179 | BG0 5.5%, BG1 3.2%, BG2 63.8%, OBJ 55.4% | 0% | ok |
+| TMNT (USA) (En,Fr,Es) | 65 | 15% | 63 | BG0 0%, BG1 0%, BG2 89.8% |  | ok |
+| TOCA World Touring Cars (Europe) | 31 | 7% | 1651 | BG0 9.1%, BG1 100%, BG2 53.3%, BG3 28.8%, OBJ 81.4% | 0% | ok |
+| Tom Clancy's Splinter Cell (USA) (En,Fr,Es) | 4 | 0.9% | 483 | BG0 0%, BG1 0%, BG2 0%, BG3 0% |  | ok |
+| Tom Clancy's Splinter Cell - Pandora Tomorrow (USA) (En,Fr,Es) | 8 | 1.8% | 483 | BG0 0%, BG1 0%, BG2 0%, BG3 0% |  | ok |
+| Top Gear Rally (USA) | 7 | 1.6% | 471 | BG3 65.5%, OBJ 99.5% | 0% | ok |
+| Touhai Densetsu Akagi - Yami ni Mai Orita Tensai (Japan) | 44 | 10.3% | 283 | BG1 87.7%, BG3 88%, OBJ 1.8% | 0% | ok |
+| Treasure Planet (USA) | 34 | 7.6% | 487 | BG0 18.9%, BG1 34.3%, BG2 23.6%, BG3 100%, OBJ 45.7% | 0% | ok |
+| Trick Star (Europe) (En,Fr,De,Es,It) | 118 | 26.4% | 563 | BG2 35%, BG3 21.9%, OBJ 28% | 0% | ok |
+| Twin Series 4 - Hamu Hamu Monster EX - Hamster Monogatari RPG + Fantasy Puzzle - Hamster Monogatari - Mahou no Meikyuu 1.2.3 (Japan) | 128 | 33.2% | 1279 | BG0 100%, BG3 93.9% |  | ok |
+| Twin Series 7 - Twin Puzzle - Kisekae Wanko EX + Nyaa to Chuu no Rainbow Magic 2 (Japan) | 208 | 51.1% | 959 | BG0 100%, BG3 91.8%, OBJ 100% | 0% | ok |
+| Ty the Tasmanian Tiger 2 - Bush Rescue (USA, Europe) (En,Fr,De) | 10 | 2.2% | 1459 | BG0 12.6%, BG1 6%, BG2 1.1%, BG3 4%, OBJ 83.5% | 0% | ok |
+| Ty the Tasmanian Tiger 3 - Night of the Quinkan (USA) | 10 | 2.2% | 1459 | BG0 15.7%, BG1 6.5%, BG2 0%, BG3 10.8%, OBJ 83.5% | 0% | ok |
+| Ueki no Housoku - Jingi Sakuretsu! Nouryokusha Battle (Japan) | 48 | 10.8% | 535 | BG0 96.3%, BG3 71%, OBJ 98.1% | 0% | ok |
+| Ultimate Arcade Games (USA) | 20 | 4.6% | 611 | BG0 51.3%, BG1 81.2%, OBJ 54.9% | 0% | ok |
+| Ultimate Muscle - The Kinnikuman Legacy - The Path of the Superhero (USA) | 59 | 13.2% | 191 | BG1 82.3%, OBJ 75% | 0% | ok |
+| Uno - Free Fall (USA) | 265 | 59.6% | 731 | BG0 100%, BG1 51.6%, BG2 87.4%, BG3 57.9%, OBJ 100% | 0% | ok |
+| Uno 52 (USA) | 264 | 59.3% | 731 | BG0 15.1%, BG1 46.1%, BG2 87.3%, BG3 37.4%, OBJ 100% | 0% | ok |
+| Urbz, The - Sims in the City (USA, Europe) (En,Fr,De,Es,It,Nl) | 7 | 1.6% | 1047 | BG0 97.2%, BG1 78.2%, BG3 75.9%, OBJ 92.8% | 0% | ok |
+| W.i.t.c.h. (Europe) (En,Fr,De,Es,It) | 50 | 11.5% | 1499 | BG0 0%, BG1 56.6%, BG2 63.1%, BG3 92.7%, OBJ 92.5% | 0% | ok |
+| Wade Hixton's Counter Punch (USA, Europe) | 33 | 7.4% | 967 | BG2 73.5%, BG3 33.3%, OBJ 51.1% | 0% | ok |
+| Winning Post for Game Boy Advance (Japan) (Rev 2) | 13 | 2.9% | 1051 | BG0 3.6%, BG1 31.4%, BG2 20.5%, BG3 96.2%, OBJ 19.7% | 0% | ok |
+| Worms - World Party (USA) (En,Fr,De,Es,It) | 27 | 6% | 1683 | BG2 93%, OBJ 51.5% | 0% | ok |
+| WWF - Road to WrestleMania (USA, Europe) | 21 | 4.7% | 1707 | BG0 100%, BG1 74.5% |  | ok |
+| Yu-Gi-Oh! - Worldwide Edition - Stairway to the Destined Duel (USA) (En,Ja,Fr,De,Es,It) | 9 | 2% | 859 | BG0 69%, BG3 66.6%, OBJ 0% |  | ok |
+| Yu-Gi-Oh! Duel Monsters 6 Expert 2 (Japan) | 8 | 1.8% | 639 | BG0 71.2%, BG3 69.9% |  | ok |
+| Zettaizetsumei Dangerous Jiisan Tsuu - Ikari no Oshioki Blues (Japan) | 1 | 0.2% | 1163 | BG0 0%, BG3 0% |  | ok |
+| Zoids - Legacy (USA) | 53 | 11.9% | 707 | BG0 73.6%, BG1 53.5%, BG2 6.1%, OBJ 81.3% | 0% | ok |
+| Zoids Saga - Fuzors (Japan) | 19 | 4.3% | 503 | BG2 43.4%, BG3 16.3%, OBJ 45% | 0% | ok |
 
 ## BG mode 4 bitmap
 
-75 games.
+357 games.
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| Babar to the Rescue (USA) (En,Fr,Es) | 74 | 16.6% | 1168 | BG2 99%, OBJ 100% | 0% | fails: black |
-| Pirates of the Caribbean - The Curse of the Black Pearl (USA) (En,Fr,De,Es,It) | 437 | 98% | 44 | BG2 98.6%, OBJ 100% | 0% | fails: black |
-| Aero the Acro-Bat (USA) | 447 | 100% | 4 | BG2 94%, OBJ 89% | 0% | ok |
-| Alienators - Evolution Continues (USA, Europe) | 446 | 100% | 8 | BG2 99.5%, OBJ 100% | 0% | ok |
-| Amazing Virtual Sea-Monkeys, The (USA) | 445 | 100% | 12 | BG2 93.5%, OBJ 100% | 0% | ok |
-| Army Men Advance (USA, Europe) (En,Fr,De,Es,It) | 447 | 100% | 4 | BG2 98.9%, OBJ 100% | 0% | ok |
-| Asterix & Obelix XXL (Europe) (En,Fr,De,Es,It,Nl) | 384 | 86.5% | 36 | BG2 97.7%, OBJ 100% | 0% | ok |
-| Backyard Basketball (USA) | 351 | 78.5% | 68 | BG2 99%, OBJ 90.3% | 0% | ok |
-| Blades of Thunder (USA) | 169 | 38.1% | 16 | BG2 100%, OBJ 100% | 0% | ok |
-| Boboboubo Boubobo - 9 Kyoku Senshi Gag Yuugou (Japan) | 75 | 16.8% | 4 | BG2 100% |  | ok |
-| Bruce Lee - Return of the Legend (USA) | 363 | 81.2% | 12 | BG2 97.3%, OBJ 100% | 0% | ok |
-| Cabela's Big Game Hunter (USA) | 417 | 93.3% | 4 | BG2 100% |  | ok |
-| Capcom Classics Mini Mix (USA) | 270 | 60.4% | 4 | BG2 99.9%, OBJ 100% | 0% | ok |
-| Colin McRae Rally 2.0 (USA) (En,Fr,De) | 30 | 6.7% | 516 | BG2 100% |  | ok |
-| Corvette (USA) (En,Fr,De,Es,It) | 387 | 86.4% | 76 | BG2 99.1%, OBJ 70.6% | 0% | ok |
-| Crazy Taxi - Catch a Ride (USA) | 184 | 41.5% | 20 | BG2 100% |  | ok |
-| CT Special Forces (USA) (En,Fr,De,Es,It,Nl) | 446 | 99.8% | 8 | BG2 97.1%, OBJ 100% | 0% | ok |
-| Donald Duck Advance (USA) | 446 | 100% | 8 | BG2 100% |  | ok |
-| Doom II (USA) | 201 | 44.9% | 0 | BG2 88.2%, OBJ 100% | 0% | ok |
-| Dragon Ball GT - Transformation (USA) | 411 | 94.1% | 44 | BG0 100%, BG2 99.9%, BG3 64.7%, OBJ 81.7% | 0% | ok |
-| Dragon Ball Z - The Legacy of Goku (USA) | 269 | 60.4% | 4 | BG2 100% |  | ok |
-| Driv3r (USA) | 147 | 33.1% | 680 | BG2 62.4%, OBJ 72.4% | 0% | ok |
-| Ed, Edd n Eddy - Jawbreakers! (USA) (Rev 1) | 250 | 55.9% | 12 | BG2 100% |  | ok |
-| European Super League (Europe) (En,Fr,De,Es,It) | 196 | 43.8% | 4 | BG2 100% |  | ok |
-| Family Feud (USA) | 445 | 100% | 12 | BG2 95.2%, OBJ 100% | 0% | ok |
-| FightBox (Europe) | 61 | 13.7% | 512 | BG2 100% |  | ok |
-| Flintstones, The - Big Trouble in Bedrock (USA) | 395 | 88.6% | 196 | BG2 99.5%, OBJ 100% | 0% | ok |
-| Frogger's Adventures - Temple of the Frog (USA) (En,Fr,De,Es,It) | 11 | 2.5% | 440 | BG2 100% |  | ok |
-| Gadget Racers (USA) | 111 | 24.8% | 176 | BG2 100% |  | ok |
-| Games Explosion! (USA) | 332 | 75.1% | 44 | BG2 91.8%, OBJ 100% | 0% | ok |
-| Golden Nugget Casino (USA, Europe) | 210 | 47% | 936 | BG2 99.5%, OBJ 100% | 0% | ok |
-| Hardcore Pinball (USA, Europe) | 447 | 100% | 4 | BG2 98.6%, OBJ 100% | 0% | ok |
-| Hot Potato! (USA) | 258 | 57.7% | 8 | BG2 100% |  | ok |
-| Hot Wheels - World Race (USA) | 186 | 41.8% | 12 | BG2 100% |  | ok |
-| IK+ (USA) | 26 | 5.8% | 396 | BG2 100% |  | ok |
-| Inspector Gadget - Advance Mission (USA) | 446 | 100% | 8 | BG2 96.3%, OBJ 100% | 0% | ok |
-| Iridion II (USA) | 33 | 7.4% | 364 | BG2 100% |  | ok |
-| Karnaaj Rally (USA, Europe) | 192 | 43% | 412 | BG2 100%, OBJ 100% | 0% | ok |
-| LEGO Racers 2 (USA) (En,Fr) | 402 | 89.9% | 32 | BG2 98.5%, OBJ 100% | 0% | ok |
-| Let's Ride! - Friends Forever (USA) | 66 | 14.8% | 8 | BG2 90.4%, OBJ 100% | 0% | ok |
-| Lord of the Rings, The - The Two Towers (USA, Europe) (En,Fr,De,Es,It,Nl) | 32 | 7.2% | 1476 | BG2 100% |  | ok |
-| Mat Hoffman's Pro BMX (USA, Europe) | 138 | 31.2% | 20 | BG0 100%, BG2 100%, BG3 0% |  | ok |
-| Max Payne (USA) | 153 | 34.2% | 588 | BG2 70.1%, OBJ 100% | 0% | ok |
-| Medal of Honor - Underground (USA) | 159 | 35.6% | 1156 | BG2 92.5%, OBJ 100% | 0% | ok |
-| Minna no Soft Series - Happy Trump 20 (Japan) | 52 | 11.6% | 308 | BG2 93.8%, OBJ 44% | 0% | ok |
-| Monster! Bass Fishing (USA) | 445 | 99.8% | 12 | BG2 100% |  | ok |
-| Muppets, The - On with the Show! (USA, Europe) (En,Fr,De,Es,It,Nl) | 149 | 33.3% | 12 | BG2 100%, OBJ 100% | 0% | ok |
-| Narikiri Jockey Game - Yuushun Rhapsody (Japan) | 31 | 7.5% | 144 | BG2 100% |  | ok |
-| NASCAR Heat 2002 (USA) | 58 | 13.3% | 268 | BG2 100% |  | ok |
-| Need for Speed - Porsche Unleashed (USA) | 446 | 99.8% | 8 | BG2 95.9%, OBJ 100% | 0% | ok |
-| Open Season (USA) (En,Fr,Es) | 123 | 28.3% | 56 | BG2 95.8% |  | ok |
-| Over the Hedge - Hammy Goes Nuts! (USA) | 241 | 55.5% | 56 | BG2 86.8%, OBJ 100% | 0% | ok |
-| Polly Pocket! - Super Splash Island (USA) (DSI) | 394 | 88.3% | 8 | BG2 98.9%, OBJ 100% | 0% | ok |
-| Powerpuff Girls, The - Him and Seek (USA) | 63 | 14.1% | 8 | BG2 100% |  | ok |
-| Premier Manager 2004-2005 (Europe) (En,Fr,De,It) | 171 | 38.4% | 12 | BG2 100% |  | ok |
-| Shark Tale (USA, Europe) | 241 | 54.4% | 20 | BG2 91.3%, OBJ 100% | 0% | ok |
-| Speedball 2 (Europe) (En,Fr,De,Es,It) | 447 | 100% | 4 | BG2 96.1%, OBJ 100% | 0% | ok |
-| Spider-Man 3 (USA) | 268 | 60.4% | 16 | BG2 94.3%, OBJ 100% | 0% | ok |
-| Sports Illustrated for Kids - Baseball (USA) | 90 | 20.1% | 4 | BG2 100%, OBJ 100% | 0% | ok |
-| Spy Muppets - License to Croak (USA) (En,Fr,De,Es,It,Nl) | 34 | 7.6% | 12 | BG2 100% |  | ok |
-| SSX 3 (USA, Europe) | 409 | 91.3% | 92 | BG2 99.9%, OBJ 100% | 0% | ok |
-| Star Wars - Flight of the Falcon (USA) | 446 | 100% | 8 | BG2 96.4%, OBJ 100% | 0% | ok |
-| Stuart Little 2 (USA, Europe) | 1 | 0.2% | 8 | BG2 100% |  | ok |
-| Tarzan - Return to the Jungle (USA, Europe) | 220 | 49.3% | 8 | BG2 97.2%, OBJ 100% | 0% | ok |
-| Teenage Mutant Ninja Turtles 2 - Battle Nexus (USA) | 51 | 11.4% | 736 | BG2 98.2%, OBJ 100% | 0% | ok |
-| Three Stooges, The (USA) | 147 | 33% | 8 | BG2 95.8%, OBJ 100% | 0% | ok |
-| TMNT (USA) (En,Fr,Es) | 179 | 41.4% | 164 | BG2 95%, OBJ 98.1% | 0% | ok |
-| Tom Clancy's Splinter Cell - Pandora Tomorrow (USA) (En,Fr,Es) | 79 | 18.2% | 56 | BG2 100% |  | ok |
-| Tony Hawk's Pro Skater 2 (USA, Europe) | 129 | 28.9% | 8 | BG2 100% |  | ok |
-| Total Soccer 2002 (Europe) (En,Fr,De,Es,It,Nl) | 270 | 60.4% | 16 | BG2 99.6%, OBJ 100% | 0% | ok |
-| Ultimate Beach Soccer (USA) | 63 | 14.1% | 8 | BG2 100% |  | ok |
-| Ultimate Spider-Man (USA) | 335 | 75.5% | 16 | BG2 96%, OBJ 100% | 0% | ok |
-| Who Wants to Be a Millionaire - 2nd Edition (Europe) | 448 | 100% | 0 | BG2 100% |  | ok |
-| Wolfenstein 3D (USA, Europe) | 444 | 100% | 16 | BG2 100% |  | ok |
-| World Poker Tour (USA) | 447 | 100% | 4 | BG2 100% |  | ok |
+| 007 - NightFire (USA, Europe) (En,Fr,De) | 447 | 100% | 3 | BG2 100%, OBJ 100% | 0% | ok |
+| 2 Game Pack! - Matchbox Missions - Emergency Response + Air, Land and Sea Rescue (USA) | 437 | 98.2% | 11 | BG2 100% |  | ok |
+| 2 Games in One! - Marble Madness + Klax (USA) | 55 | 12.3% | 1203 | BG2 100% |  | ok |
+| 2 Games in One! - Paperboy + Rampage (USA) | 53 | 11.9% | 1211 | BG2 100% |  | ok |
+| 3 Game Pack! - Ker Plunk! + Toss Across + Tip It (USA) | 210 | 47.1% | 7 | BG2 100% |  | ok |
+| 3 Game Pack! - Mouse Trap + Simon + Operation (USA) | 179 | 40% | 7 | BG2 100%, OBJ 100% | 0% | ok |
+| 3 Games in One! - Super Breakout + Millipede + Lunar Lander (USA) | 440 | 98.9% | 11 | BG2 99.7%, OBJ 100% | 0% | ok |
+| Ace Combat Advance (USA, Europe) | 444 | 99.3% | 15 | BG2 96.4%, OBJ 100% | 0% | ok |
+| Action Man - Robot Atak (Europe) (En,Fr,De,Es,It) | 169 | 38.1% | 15 | BG2 99.6%, OBJ 100% | 0% | ok |
+| Activision Anthology (USA) | 117 | 26.3% | 1323 | BG2 93.6%, OBJ 100% | 0% | ok |
+| Advance Wars (USA) (Rev 1) | 82 | 18.9% | 51 | BG2 80.2%, OBJ 96.3% | 0% | ok |
+| Aero the Acro-Bat (USA) | 447 | 100% | 3 | BG2 94%, OBJ 88.8% | 0% | ok |
+| Alienators - Evolution Continues (USA, Europe) | 446 | 100% | 7 | BG2 99.5%, OBJ 100% | 0% | ok |
+| All-Star Baseball 2003 (USA) | 442 | 100% | 23 | BG2 88.3%, OBJ 95.9% | 0% | ok |
+| All-Star Baseball 2004 Featuring Derek Jeter (USA) | 441 | 100% | 27 | BG2 95.2%, OBJ 79.2% | 0% | ok |
+| Amazing Virtual Sea-Monkeys, The (USA) | 444 | 100% | 15 | BG2 93.5%, OBJ 100% | 0% | ok |
+| American Tail, An - Fievel's Gold Rush (USA) (En,Es) | 143 | 37.2% | 15 | BG2 99.9%, OBJ 100% | 0% | ok |
+| Antz - Extreme Racing (USA) | 326 | 73.1% | 7 | BG2 98.6%, OBJ 100% | 0% | ok |
+| Archer Maclean's 3D Pool (USA) | 336 | 75.2% | 447 | BG2 100% |  | ok |
+| Arctic Tale (USA) | 367 | 82.7% | 15 | BG2 98.5%, OBJ 100% | 0% | ok |
+| Army Men - Operation Green (USA) (En,Fr,De,Es,It) | 263 | 59.9% | 35 | BG2 97.5%, OBJ 100% | 0% | ok |
+| Army Men Advance (USA, Europe) (En,Fr,De,Es,It) | 447 | 100% | 3 | BG2 98.9%, OBJ 100% | 0% | ok |
+| Arthur and the Invisibles (USA) (En,Fr,Es) | 406 | 91% | 63 | BG2 98.2%, OBJ 100% | 0% | ok |
+| Asterix & Obelix - Bash Them All! (Europe) (En,Fr,De,Es,It,Nl) | 220 | 49.4% | 19 | BG2 91.5%, OBJ 100% | 0% | ok |
+| Asterix & Obelix XXL (Europe) (En,Fr,De,Es,It,Nl) | 385 | 86.7% | 35 | BG2 97.8%, OBJ 100% | 0% | ok |
+| Atari Anniversary Advance (USA) | 236 | 52.8% | 847 | BG2 97.1%, OBJ 100% | 0% | ok |
+| ATV - Thunder Ridge Riders (USA) | 221 | 49.4% | 3 | BG2 96%, OBJ 100% | 0% | ok |
+| Babar to the Rescue (USA) (En,Fr,Es) | 74 | 16.6% | 1167 | BG2 99%, OBJ 100% | 0% | ok |
+| Back Track (USA, Europe) | 447 | 100% | 3 | BG2 100% |  | ok |
+| Backyard Basketball (USA) | 351 | 78.7% | 67 | BG2 99%, OBJ 90.2% | 0% | ok |
+| Backyard Hockey (USA) | 240 | 53.8% | 39 | BG2 91.3%, OBJ 100% | 0% | ok |
+| Backyard Sports - Basketball 2007 (USA) | 288 | 64.6% | 79 | BG2 98.8%, OBJ 90.4% | 0% | ok |
+| Baldur's Gate - Dark Alliance (USA) | 131 | 29.4% | 7 | BG2 100% |  | ok |
+| Ballistic - Ecks vs. Sever (USA) | 63 | 14.1% | 3 | BG2 91.2%, OBJ 100% | 0% | ok |
+| Banjo-Kazooie - Grunty's Revenge (USA, Europe) | 226 | 50.6% | 11 | BG2 100%, OBJ 100% | 0% | ok |
+| Barbie Software - Groovy Games (USA) | 446 | 100% | 7 | BG2 98%, OBJ 100% | 0% | ok |
+| Batman - Rise of Sin Tzu (USA) (En,Fr,Es) | 205 | 46% | 7 | BG2 100%, OBJ 100% | 0% | ok |
+| Batman - Vengeance (USA) (En,Fr,Es) | 363 | 81.4% | 7 | BG2 100% |  | ok |
+| Batman Begins (USA, Europe) (En,Fr,De,Es,It,Nl) | 360 | 81.1% | 15 | BG2 97%, OBJ 100% | 0% | ok |
+| BattleBots - Beyond the BattleBox (USA) | 273 | 61.2% | 7 | BG2 99.3%, OBJ 100% | 0% | ok |
+| Bee Game, The (USA) | 177 | 40% | 155 | BG2 100% |  | ok |
+| Big Mutha Truckers (USA) | 60 | 13.6% | 1103 | BG2 83.3%, OBJ 100% | 0% | ok |
+| bit Generations - Dotstream (Japan) (En) | 163 | 36.5% | 1139 | BG2 93.7%, OBJ 100% | 0% | ok |
+| Black Belt Challenge (Europe) | 160 | 35.8% | 7 | BG2 100% |  | ok |
+| Blades of Thunder (USA) | 170 | 38.3% | 15 | BG2 100%, OBJ 100% | 0% | ok |
+| BMX Trick Racer (USA) | 446 | 100% | 7 | BG2 82.3%, OBJ 100% | 0% | ok |
+| Boboboubo Boubobo - 9 Kyoku Senshi Gag Yuugou (Japan) | 75 | 16.8% | 3 | BG2 100% |  | ok |
+| Boboboubo Boubobo - Bakutou Hajike Taisen (Japan) | 75 | 16.8% | 3 | BG2 100% |  | ok |
+| Boboboubo Boubobo - Maji de!! Shinken Battle (Japan) | 75 | 16.8% | 3 | BG2 100% |  | ok |
+| Boboboubo Boubobo - Ougi 87.5 Bakuretsu Hanage Shinken (Japan) | 75 | 16.8% | 3 | BG2 100% |  | ok |
+| Brother Bear (USA) | 309 | 69.1% | 3 | BG2 93.5%, OBJ 100% | 0% | ok |
+| Bruce Lee - Return of the Legend (USA) | 363 | 81.2% | 11 | BG2 97.3%, OBJ 100% | 0% | ok |
+| Buffy the Vampire Slayer - Wrath of the Darkhul King (USA, Europe) | 417 | 93.3% | 3 | BG2 95.3%, OBJ 100% | 0% | ok |
+| Butt-Ugly Martians - B.K.M. Battles (USA) | 87 | 19.5% | 1443 | BG2 97.7%, OBJ 100% | 0% | ok |
+| Cabela's Big Game Hunter (USA) | 417 | 93.3% | 3 | BG2 100% |  | ok |
+| Caesars Palace Advance - Millennium Gold Edition (USA, Europe) | 210 | 47% | 939 | BG2 99.6%, OBJ 100% | 0% | ok |
+| Calciobit (Japan) | 19 | 4.3% | 655 | BG2 100% |  | ok |
+| Capcom Classics Mini Mix (USA) | 271 | 60.6% | 3 | BG2 99.9%, OBJ 100% | 0% | ok |
+| Care Bears - The Care Quest (USA) (En,Fr,Es) | 186 | 41.7% | 27 | BG2 91.3%, OBJ 100% | 0% | ok |
+| Cartoon Network Speedway (USA) | 121 | 27.1% | 23 | BG2 100% |  | ok |
+| Catwoman (USA, Europe) (En,Fr,De,Es,It,Nl) | 360 | 80.7% | 7 | BG2 97.5%, OBJ 100% | 0% | ok |
+| Charlie and the Chocolate Factory (USA) (En,Fr,Es,Nl) | 25 | 5.6% | 151 | BG2 100% |  | ok |
+| Cocoto - Platform Jumper (Europe) (En,Fr,De,Es,It) | 60 | 13.5% | 195 | BG2 95%, OBJ 100% | 0% | ok |
+| Codename - Kids Next Door - Operation S.O.D.A. (USA) | 246 | 55.2% | 7 | BG0 2.8%, BG1 10.5%, BG2 98.1%, BG3 100%, OBJ 100% | 0% | ok |
+| Colin McRae Rally 2.0 (USA) (En,Fr,De) | 30 | 6.7% | 515 | BG2 100% |  | ok |
+| Comix Zone (Europe) (En,Fr,De,Es,It) | 17 | 3.8% | 723 | BG2 100%, OBJ 100% | 0% | ok |
+| Contra Advance - The Alien Wars EX (USA) | 142 | 31.8% | 375 | BG2 98.4%, OBJ 100% | 0% | ok |
+| Corvette (USA) (En,Fr,De,Es,It) | 389 | 87% | 75 | BG2 99.1%, OBJ 70.2% | 0% | ok |
+| Crash Bandicoot - The Huge Adventure (USA) | 145 | 32.4% | 11 | BG2 96.2%, OBJ 100% | 0% | ok |
+| Crash Bandicoot 2 - N-Tranced (USA) | 178 | 39.8% | 11 | BG2 99.5%, OBJ 100% | 0% | ok |
+| Crash Bandicoot Purple - Ripto's Rampage (USA) (Rev 1) | 295 | 67.8% | 51 | BG2 95.5%, OBJ 100% | 0% | ok |
+| Crash Nitro Kart (USA) | 211 | 47.2% | 7 | BG2 100% |  | ok |
+| Crazy Taxi - Catch a Ride (USA) | 184 | 41.5% | 19 | BG2 100% |  | ok |
+| Creatures (Europe) (En,Es,It) | 439 | 100% | 35 | BG2 93.4%, OBJ 100% | 0% | ok |
+| Crouching Tiger, Hidden Dragon (USA) (En,Fr,Es) | 122 | 27.4% | 7 | BG2 96.7%, OBJ 100% | 0% | ok |
+| Cruis'n Velocity (USA, Europe) | 447 | 100% | 3 | BG2 100%, OBJ 100% | 0% | ok |
+| Crushed Baseball (USA) | 44 | 9.8% | 1615 | BG2 100% |  | ok |
+| CT Special Forces (USA) (En,Fr,De,Es,It,Nl) | 444 | 99.6% | 7 | BG2 97.1%, OBJ 100% | 0% | ok |
+| CT Special Forces 2 - Back in the Trenches (USA) (En,Fr,De,Es,It,Nl) | 446 | 100% | 7 | BG2 99%, OBJ 100% | 0% | ok |
+| CT Special Forces 3 - Bioterror (Europe) (En,Fr,De,Es,It,Nl) | 446 | 100% | 7 | BG2 98.7%, OBJ 100% | 0% | ok |
+| Dai-mahjong. (Japan) | 446 | 100% | 7 | BG2 99.8%, OBJ 100% | 0% | ok |
+| Daisenryaku for Game Boy Advance (Japan) | 433 | 100% | 59 | BG2 86%, OBJ 72.8% | 0% | ok |
+| Darius R (Japan) (En) | 122 | 27.4% | 15 | BG2 100% |  | ok |
+| Dark Arena (USA, Europe) | 447 | 100% | 3 | BG2 95.2%, OBJ 100% | 0% | ok |
+| David Beckham Soccer (USA) (En,Es) | 447 | 100% | 3 | BG2 100%, OBJ 100% | 0% | ok |
+| Deal or No Deal (USA) | 428 | 96% | 19 | BG2 100% |  | ok |
+| Demon Driver - Time to Burn Rubber! (USA) | 446 | 100% | 7 | BG2 99.6%, OBJ 100% | 0% | ok |
+| Disney Sports - Soccer (USA) | 28 | 6.3% | 275 | BG2 100% |  | ok |
+| Donald Duck Advance (USA) | 446 | 100% | 7 | BG2 100% |  | ok |
+| Donkey Kong Country 2 (USA) | 40 | 9.8% | 1207 | BG2 61.3%, OBJ 77% | 0% | ok |
+| Doom (USA, Europe) | 447 | 100% | 3 | BG2 100% |  | ok |
+| Doom II (USA) | 200 | 44.7% | 3 | BG2 88.6%, OBJ 100% | 0% | ok |
+| Double Dragon Advance (USA) | 30 | 6.7% | 159 | BG2 100% |  | ok |
+| Dr. Muto (Europe) (En,Fr,De,Es,It) | 319 | 71.7% | 11 | BG2 93%, OBJ 100% | 0% | ok |
+| Dragon Ball GT - Transformation (USA) | 410 | 94% | 47 | BG2 99.9%, OBJ 81.7% | 0% | ok |
+| Dragon Ball Z - The Legacy of Goku (USA) | 270 | 60.7% | 3 | BG2 100% |  | ok |
+| Driv3r (USA) | 147 | 33.2% | 679 | BG2 62.8%, OBJ 72.7% | 0% | ok |
+| Driven (USA) (En,Fr,De,Es,It) | 70 | 16.1% | 243 | BG2 100% |  | ok |
+| Drome Racers (USA) | 45 | 10.1% | 411 | BG2 97.8%, OBJ 100% | 0% | ok |
+| Duel Masters - Kaijudo Showdown (USA) | 85 | 19.1% | 31 | BG2 100% |  | ok |
+| Duel Masters - Sempai Legends (USA) | 238 | 53.4% | 39 | BG2 98.9%, OBJ 100% | 0% | ok |
+| Duel Masters - Shadow of the Code (USA) | 152 | 34.1% | 27 | BG2 99.3%, OBJ 100% | 0% | ok |
+| E.T. - The Extra-Terrestrial (USA) | 325 | 72.7% | 11 | BG2 98.6%, OBJ 100% | 0% | ok |
+| Earthworm Jim 2 (USA) | 330 | 74% | 7 | BG2 97.9%, OBJ 100% | 0% | ok |
+| Ecks vs Sever (USA) (En,Fr,De,Es,It) | 2 | 0.4% | 3 | BG2 100% |  | ok |
+| Ed, Edd n Eddy - Jawbreakers! (USA) (Rev 1) | 250 | 56.1% | 11 | BG2 100% |  | ok |
+| European Super League (Europe) (En,Fr,De,Es,It) | 196 | 43.8% | 3 | BG2 100% |  | ok |
+| Extreme Ghostbusters - Code Ecto-1 (USA) | 446 | 100% | 7 | BG2 96.2%, OBJ 100% | 0% | ok |
+| F1 2002 (USA, Europe) | 446 | 100% | 7 | BG2 97.2%, OBJ 100% | 0% | ok |
+| Family Feud (USA) | 445 | 100% | 11 | BG2 95.2%, OBJ 100% | 0% | ok |
+| FIFA Soccer 2003 (USA, Europe) (En,Fr,De,Es,It) | 446 | 99.8% | 7 | BG2 99.9%, OBJ 100% | 0% | ok |
+| FightBox (Europe) | 62 | 13.9% | 511 | BG2 100% |  | ok |
+| Final Fantasy VI Advance (USA) | 65 | 14.6% | 15 | BG2 87.7%, OBJ 100% | 0% | ok |
+| Finding Nemo (USA, Europe) | 244 | 54.8% | 11 | BG2 76%, OBJ 100% | 0% | ok |
+| Fire Emblem - Fuuin no Tsurugi (Japan) | 57 | 12.8% | 1035 | BG2 86.8%, OBJ 100% | 0% | ok |
+| Flintstones, The - Big Trouble in Bedrock (USA) | 394 | 88.5% | 195 | BG2 99.5%, OBJ 100% | 0% | ok |
+| Ford Racing 3 (USA) | 378 | 84.6% | 87 | BG2 98.4%, OBJ 77% | 0% | ok |
+| Fortress (USA, Europe) | 318 | 71.1% | 3 | BG0 56.3%, BG1 100%, BG2 99.1%, OBJ 97.1% | 0% | ok |
+| Frogger's Adventures - Temple of the Frog (USA) (En,Fr,De,Es,It) | 11 | 2.5% | 439 | BG2 100% |  | ok |
+| Futari wa Pretty Cure - Arienaai! Yume no Sono wa Daimeikyuu (Japan) | 378 | 84.8% | 279 | BG2 99.4%, OBJ 100% | 0% | ok |
+| Futari wa Pretty Cure Max Heart - Maji Maji! Fight de IN Janai (Japan) | 57 | 12.8% | 163 | BG2 92.6%, OBJ 93.1% | 0% | ok |
+| Gadget Racers (USA) | 111 | 24.9% | 175 | BG2 100% |  | ok |
+| Game Boy Wars Advance 1+2 (Japan) | 47 | 10.8% | 431 | BG2 87.1%, OBJ 89.9% | 0% | ok |
+| Games Explosion! (USA) | 332 | 75.3% | 43 | BG2 91.8%, OBJ 100% | 0% | ok |
+| Garfield - The Search for Pooky (USA) (En,Fr,De,Es,It) | 271 | 61.5% | 23 | BG2 100% |  | ok |
+| Garfield and His Nine Lives (USA) (En,Fr,Es) | 202 | 45.3% | 7 | BG2 98.5%, BG3 84.8%, OBJ 99.5% | 0% | ok |
+| Gauntlet - Dark Legacy (USA) | 426 | 100% | 87 | BG2 98.4%, OBJ 100% | 0% | ok |
+| Gekido Advance - Kintaro's Revenge (USA) | 271 | 60.6% | 3 | BG2 100% |  | ok |
+| Gem Smashers (USA) | 344 | 77.1% | 7 | BG2 100% |  | ok |
+| Ghost Rider (USA, Europe) (En,Fr,De,Es,It,Nl) | 144 | 32.3% | 403 | BG2 100% |  | ok |
+| Golden Nugget Casino (USA, Europe) | 209 | 46.8% | 935 | BG2 99.5%, OBJ 100% | 0% | ok |
+| Grand Theft Auto (USA) | 37 | 8.3% | 247 | BG0 97.2%, BG2 100% |  | ok |
+| Gremlins - Stripe vs Gizmo (USA) | 306 | 68.6% | 7 | BG2 93.6%, OBJ 100% | 0% | ok |
+| GT Racers (Europe) (En,Fr,De,Es,It) | 443 | 100% | 19 | BG2 86.4%, OBJ 100% | 0% | ok |
+| Hardcore Pinball (USA, Europe) | 446 | 100% | 7 | BG2 98.6%, OBJ 100% | 0% | ok |
+| Hardcore Pool (Europe) (En,De,Es,It) | 124 | 28.3% | 31 | BG2 100% |  | ok |
+| Harry Potter - Quidditch World Cup (USA, Europe) (En,Fr,De,Es,It,Nl,Da) | 181 | 40.6% | 7 | BG2 100% |  | ok |
+| Harry Potter and the Goblet of Fire (USA, Europe) (En,Fr,De,Es,It,Nl,Da) | 446 | 100% | 7 | BG2 96%, OBJ 100% | 0% | ok |
+| Harry Potter and the Order of the Phoenix (USA, Europe) (En,Fr,De,Es,It,Nl,Da) | 1 | 0.2% | 67 |  |  | ok |
+| Harry Potter and the Prisoner of Azkaban (USA, Europe) (En,Fr,De,Es,It,Nl,Da) | 1 | 0.2% | 19 |  |  | ok |
+| Harry Potter and the Sorcerer's Stone (USA, Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da) | 1 | 0.2% | 3 |  |  | ok |
+| Hot Potato! (USA) | 258 | 57.8% | 7 | BG2 100% |  | ok |
+| Hot Wheels - All Out (USA) | 67 | 15% | 7 | BG2 90.4%, OBJ 100% | 0% | ok |
+| Hot Wheels - Stunt Track Challenge (USA, Europe) | 48 | 10.7% | 1599 | BG2 92.4%, OBJ 56.9% | 0% | ok |
+| Hot Wheels - World Race (USA) | 186 | 41.8% | 11 | BG2 100% |  | ok |
+| Hugo - The Evil Mirror (USA) (En,Fr,Es) | 8 | 2.2% | 887 |  |  | ok |
+| Ice Age (USA) (En,Fr,Es) | 220 | 49.8% | 859 | BG2 100% |  | ok |
+| Ice Nine (USA, Europe) (En,Fr,De,Es,It) | 87 | 19.5% | 3 | BG2 79.9%, OBJ 100% | 0% | ok |
+| IK+ (USA) | 27 | 6.1% | 395 | BG2 100% |  | ok |
+| Inspector Gadget - Advance Mission (USA) | 446 | 100% | 7 | BG2 96.3%, OBJ 100% | 0% | ok |
+| Invader (Europe) | 312 | 69.8% | 3 | BG0 86.6%, BG1 100%, BG2 95.1%, OBJ 100% | 0% | ok |
+| Iridion 3D (USA, Europe) | 147 | 32.9% | 3 | BG2 74.1%, OBJ 74.5% | 0% | ok |
+| Iridion II (USA) | 33 | 7.4% | 363 | BG2 100% |  | ok |
+| Island Xtreme Stunts (USA, Europe) (En,Fr,De,Es,It,Nl,Sv,Da) | 395 | 88.4% | 3 | BG2 91.5%, OBJ 86.6% | 0% | ok |
+| Isseki Hatchou - Kore 1ppon de 8shurui! (Japan) | 82 | 18.4% | 1223 | BG2 87.2%, OBJ 95.1% | 0% | ok |
+| It's Mr. Pants (USA, Europe) | 213 | 53% | 431 | BG2 89.8%, OBJ 92.8% | 0% | ok |
+| J.League Pocket 2 (Japan) | 32 | 7.2% | 407 | BG2 100% |  | ok |
+| James Pond - Codename Robocod (USA) (En,Fr,Es,Pt) | 30 | 6.7% | 483 | BG2 100% |  | ok |
+| Jimmy Neutron - Boy Genius (USA) | 446 | 99.8% | 3 | BG2 100%, OBJ 100% | 0% | ok |
+| Jonny Moseley Mad Trix (USA, Europe) (En,Fr,De,Es,It) | 446 | 100% | 7 | BG2 97.2%, OBJ 100% | 0% | ok |
+| Juka and the Monophonic Menace (USA) (En,Fr,Es) | 341 | 77% | 427 | BG2 100%, OBJ 100% | 0% | ok |
+| Jurassic Park III - Park Builder (USA) | 98 | 22% | 7 | BG2 100% |  | ok |
+| Karnaaj Rally (USA, Europe) | 195 | 43.6% | 411 | BG2 100%, OBJ 100% | 0% | ok |
+| Kawa no Nushi Tsuri 3 & 4 (Japan) | 119 | 26.6% | 283 | BG2 97.2%, OBJ 100% | 0% | ok |
+| Kid Paddle (Europe) (Fr,Nl) | 157 | 35.2% | 63 | BG2 100% |  | ok |
+| Kill Switch (USA) | 341 | 76.3% | 127 | BG2 99.7%, OBJ 26.3% | 0% | ok |
+| Killer 3D Pool (USA) | 445 | 99.8% | 7 | BG2 97%, OBJ 100% | 0% | ok |
+| Koala Brothers - Outback Adventures (USA) (En,Fr,De,Es,It,Nl,Pt,Da) | 135 | 30.3% | 11 | BG2 100% |  | ok |
+| Kong - The 8th Wonder of the World (USA) (En,Fr,Es) | 118 | 27.2% | 55 | BG2 100% |  | ok |
+| Land Before Time, The - Into the Mysterious Beyond (USA) (En,Fr,Es) | 228 | 51.2% | 47 | BG2 91.6%, OBJ 100% | 0% | ok |
+| LEGO Island 2 - The Brickster's Revenge (USA) (En,Fr) | 269 | 60.3% | 7 | BG2 99.3%, OBJ 100% | 0% | ok |
+| LEGO Racers 2 (USA) (En,Fr) | 401 | 89.7% | 31 | BG2 98.5%, OBJ 100% | 0% | ok |
+| Let's Ride! - Friends Forever (USA) | 65 | 14.6% | 11 | BG2 90.4%, OBJ 100% | 0% | ok |
+| Lion King 1 1-2, The (USA) | 335 | 74.9% | 3 | BG2 94.2%, OBJ 100% | 0% | ok |
+| Lord of the Rings, The - The Fellowship of the Ring (USA) (Rev 1) | 211 | 47.5% | 15 | BG2 100%, OBJ 100% | 0% | ok |
+| Lord of the Rings, The - The Return of the King (USA, Europe) (En,Fr,De,Es,It) | 1 | 0.2% | 7 |  |  | ok |
+| Lord of the Rings, The - The Two Towers (USA, Europe) (En,Fr,De,Es,It,Nl) | 32 | 7.2% | 1475 | BG2 100% |  | ok |
+| Lucky Luke - Wanted! (Europe) (En,Fr,De,Es,It,Nl) | 197 | 44.1% | 123 | BG2 100% |  | ok |
+| M&M's - Break' Em (USA) (Rev 1) | 84 | 18.9% | 11 | BG0 100%, BG2 90.5%, OBJ 100% | 0% | ok |
+| Madagascar (USA) | 299 | 67.8% | 27 | BG2 91.9%, OBJ 100% | 0% | ok |
+| Madagascar - Operation Penguin (USA) | 247 | 55.9% | 23 | BG2 93.5%, OBJ 100% | 0% | ok |
+| Magical Houshin (Japan) | 77 | 17.3% | 43 | BG2 100% |  | ok |
+| Mat Hoffman's Pro BMX (USA, Europe) | 137 | 31% | 23 | BG2 100% |  | ok |
+| Mat Hoffman's Pro BMX 2 (USA, Europe) | 180 | 40.7% | 23 | BG0 100%, BG2 99.3%, BG3 0%, OBJ 100% | 0% | ok |
+| Max Payne (USA) | 152 | 34% | 587 | BG2 70%, OBJ 100% | 0% | ok |
+| Mazes of Fate (USA) (En,Fr,De,Es,It) | 445 | 100% | 11 | BG2 99.8%, OBJ 100% | 0% | ok |
+| Medal of Honor - Underground (USA) | 159 | 35.6% | 1155 | BG2 92.5%, OBJ 100% | 0% | ok |
+| Men in Black - The Series (USA) | 447 | 100% | 3 | BG2 100%, OBJ 100% | 0% | ok |
+| Micro Machines (Europe) (En,Fr,De,Es,It) | 57 | 12.8% | 619 | BG2 100% |  | ok |
+| Minna no Soft Series - Happy Trump 20 (Japan) | 52 | 11.6% | 307 | BG2 93.8%, OBJ 44% | 0% | ok |
+| Minna no Soft Series - Shanghai (Japan) (Rev 1) | 90 | 20.2% | 1431 | BG2 98.7%, OBJ 100% | 0% | ok |
+| Momotarou Dentetsu G - Gold Deck o Tsukure! (Japan) | 77 | 17.2% | 3 | BG2 100% |  | ok |
+| Monster Trucks (USA, Europe) | 332 | 74.3% | 3 | BG2 99.6%, OBJ 100% | 0% | ok |
+| Monster! Bass Fishing (USA) | 445 | 100% | 11 | BG2 100% |  | ok |
+| Moorhen 3 - The Chicken Chase! (Europe) (En,Fr,De,Es,It) | 443 | 100% | 19 | BG2 99%, OBJ 100% | 0% | ok |
+| Mortal Kombat Advance (USA) | 52 | 11.7% | 1143 | BG2 100% |  | ok |
+| Moto Racer Advance (USA) (En,Fr,De,Es,It) | 179 | 40.2% | 35 | BG2 100%, OBJ 100% | 0% | ok |
+| Mr Nutz (Europe) (En,Fr,De,Es,It) | 207 | 46.3% | 3 | BG2 100% |  | ok |
+| Mucha Lucha! - Mascaritas of the Lost Code (USA) (En,Fr,Es) | 100 | 22.5% | 15 | BG2 100% |  | ok |
+| Muppets, The - On with the Show! (USA, Europe) (En,Fr,De,Es,It,Nl) | 148 | 33.1% | 11 | BG0 100%, BG2 100%, OBJ 100% | 0% | ok |
+| My Animal Centre in Africa (Europe) (En,Fr,De,Es,It) | 156 | 35.1% | 275 | BG2 100% |  | ok |
+| Namco Museum - 50th Anniversary (USA) | 35 | 7.8% | 739 | BG2 100% |  | ok |
+| Narikiri Jockey Game - Yuushun Rhapsody (Japan) | 31 | 7.6% | 143 | BG2 100% |  | ok |
+| NASCAR Heat 2002 (USA) | 57 | 13.1% | 271 | BG2 100% |  | ok |
+| Need for Speed - Carbon - Own the City (USA, Europe) (En,Fr,De,Es,It) | 446 | 99.8% | 7 | BG2 100% |  | ok |
+| Need for Speed - Most Wanted (USA, Europe) (En,Fr,De,It) | 446 | 99.8% | 7 | BG2 100% |  | ok |
+| Need for Speed - Porsche Unleashed (USA) | 446 | 99.8% | 7 | BG2 95.9%, OBJ 100% | 0% | ok |
+| Need for Speed - Underground (USA, Europe) (En,Fr,De,It) | 446 | 99.8% | 7 | BG2 100% |  | ok |
+| Need for Speed - Underground 2 (USA, Europe) (En,Fr,De,It) | 446 | 99.8% | 7 | BG2 100% |  | ok |
+| Next Generation Tennis (Europe) (En,Fr,De,Es,It,Pt) | 153 | 34.7% | 11 | BG2 100% |  | ok |
+| NHL Hitz 2003 (USA) | 446 | 99.8% | 7 | BG2 100% |  | ok |
+| Nihon Pro Mahjong Renmei Kounin - Tetsuman Advance - Menkyo Kaiden Series (Japan) | 446 | 100% | 7 | BG2 100% |  | ok |
+| Onimusha Tactics (USA) | 68 | 15.2% | 155 | BG2 91.8%, OBJ 100% | 0% | ok |
+| Open Season (USA) (En,Fr,Es) | 122 | 28.2% | 59 | BG2 95.9% |  | ok |
+| Over the Hedge (USA) | 65 | 14.6% | 11 | BG2 100% |  | ok |
+| Over the Hedge - Hammy Goes Nuts! (USA) | 240 | 55.4% | 59 | BG2 86.8%, OBJ 100% | 0% | ok |
+| Ozzy & Drix (USA) | 153 | 34.2% | 3 | BG2 100% |  | ok |
+| Pac-Man Pinball Advance (USA) | 308 | 68.9% | 3 | BG2 96.8%, OBJ 100% | 0% | ok |
+| Payback (Europe) (En,Fr,De,Es,It) | 445 | 100% | 11 | BG2 100%, OBJ 100% | 0% | ok |
+| Pinball Challenge Deluxe (Europe) | 186 | 42% | 871 | BG2 92.2%, OBJ 100% | 0% | ok |
+| Pinball Tycoon (USA) | 445 | 99.8% | 11 | BG0 86.2%, BG1 100%, BG2 100%, OBJ 100% | 0% | ok |
+| Pink Panther - Pinkadelic Pursuit (USA) | 156 | 34.9% | 3 | BG2 100% |  | ok |
+| Pirates of the Caribbean - The Curse of the Black Pearl (USA) (En,Fr,De,Es,It) | 436 | 97.8% | 47 | BG2 98.6%, OBJ 100% | 0% | ok |
+| Pocket Music (Europe) (En,Fr,De,Es,It) | 89 | 20.1% | 19 | BG2 100% |  | ok |
+| Pocket Professor - Kwik Notes - Volume One (USA) | 447 | 100% | 3 | BG2 99.1%, OBJ 100% | 0% | ok |
+| Polly Pocket! - Super Splash Island (USA) (DSI) | 395 | 88.6% | 7 | BG2 98.9%, OBJ 100% | 0% | ok |
+| Popeye - Rush for Spinach (USA, Europe) (En,Fr,De,Es,It) | 172 | 38.7% | 15 | BG2 97.3%, OBJ 100% | 0% | ok |
+| Power Rangers - Time Force (USA, Europe) | 312 | 69.8% | 11 | BG2 99.4%, OBJ 100% | 0% | ok |
+| Power Rangers - Wild Force (USA, Europe) | 229 | 51.8% | 23 | BG2 99%, OBJ 100% | 0% | ok |
+| Powerpuff Girls, The - Him and Seek (USA) | 63 | 14.1% | 7 | BG2 100% |  | ok |
+| Premier Action Soccer (Europe) (En,Fr,De,Es,It) | 126 | 28.6% | 171 | BG2 100% |  | ok |
+| Premier Manager 2003-04 (Europe) (En,Fr,De,It) (Rev 1) | 171 | 38.7% | 23 | BG2 100% |  | ok |
+| Premier Manager 2004-2005 (Europe) (En,Fr,De,It) | 171 | 38.5% | 15 | BG2 100% |  | ok |
+| Premier Manager 2005-2006 (Europe) (En,Fr,De,It) | 171 | 38.5% | 15 | BG2 100% |  | ok |
+| Prince of Persia - The Sands of Time (USA) (En,Fr,Es) (Rev 1) | 34 | 7.7% | 19 | BG2 100% |  | ok |
+| Princess Natasha - Student, Secret Agent, Princess (USA) | 66 | 14.8% | 11 | BG2 90.4%, OBJ 100% | 0% | ok |
+| Quad Desert Fury (USA, Europe) | 279 | 62.8% | 3 | BG2 98.9%, OBJ 100% | 0% | ok |
+| R-Type III - The Third Lightning (USA) | 184 | 41.2% | 3 | BG2 99.9%, OBJ 100% | 0% | ok |
+| Racing Fever (Europe) (En,De,Es,It) | 327 | 73.3% | 11 | BG2 99.1%, OBJ 100% | 0% | ok |
+| Racing Gears Advance (USA) | 447 | 100% | 3 | BG2 93.7%, OBJ 100% | 0% | ok |
+| Rayman - 10th Anniversary (USA) (En,Fr,De,Es,It) | 181 | 40.6% | 7 | BG2 100%, OBJ 100% | 0% | ok |
+| Rayman - Raving Rabbids (USA) (En,Fr,Es) | 155 | 34.7% | 111 | BG2 100% |  | ok |
+| Rayman 3 (USA) (En,Fr,Es) | 28 | 6.3% | 483 | BG2 96.9%, OBJ 100% | 0% | ok |
+| Rayman Advance (USA) (En,Fr,De,Es,It) | 89 | 20.1% | 19 | BG2 100% |  | ok |
+| Razor Freestyle Scooter (USA) | 164 | 36.8% | 35 | BG2 100% |  | ok |
+| Road Rash - Jailbreak (USA) | 286 | 64.1% | 7 | BG2 92.4%, OBJ 100% | 0% | ok |
+| Robopon 2 - Cross Version (USA) | 365 | 81.8% | 43 | BG2 100% |  | ok |
+| Robopon 2 - Ring Version (USA) | 365 | 81.8% | 43 | BG2 100% |  | ok |
+| Robots (USA) | 1 | 0.2% | 15 | BG3 100% |  | ok |
+| Rugrats - Castle Capers (USA, Europe) | 1 | 0.2% | 7 |  |  | ok |
+| Sabrina the Teenage Witch - Potion Commotion (USA) (En,Fr,Es) | 356 | 79.8% | 7 | BG2 99%, OBJ 77.4% | 0% | ok |
+| Santa Claus Jr. Advance (Europe) | 70 | 15.7% | 3 | BG2 100% |  | ok |
+| Scrabble (Europe) (En,Fr,De,Es) | 120 | 26.8% | 171 | BG2 100% |  | ok |
+| Scrabble Blast! (USA) | 408 | 91.3% | 87 | BG2 100%, OBJ 12.1% | 0% | ok |
+| SEGA Smash Pack (USA) | 444 | 99.3% | 3 | BG2 100% |  | ok |
+| Serious Sam Advance (USA) (En,Fr,De) | 185 | 41.4% | 3 | BG2 100% |  | ok |
+| Shanghai Advance (Japan) | 410 | 99.8% | 23 | BG2 94.6%, OBJ 100% | 0% | ok |
+| Shark Tale (USA, Europe) | 241 | 54.4% | 19 | BG2 91.3%, OBJ 100% | 0% | ok |
+| Sheep (Europe) (En,Fr,De,Es,It) | 438 | 98% | 39 | BG2 86.3%, OBJ 100% | 0% | ok |
+| Shrek 2 (USA, Europe) | 302 | 68.2% | 19 | BG0 9.3%, BG1 17.1%, BG2 95.9%, BG3 91.5%, OBJ 100% | 0% | ok |
+| Shrek 2 - Beg for Mercy (USA, Europe) | 361 | 81.7% | 23 | BG2 96.8%, OBJ 100% | 0% | ok |
+| Shrek the Third (USA) | 263 | 60.7% | 59 | BG2 91.3%, OBJ 95% | 0% | ok |
+| Sitting Ducks (USA) (En,Fr,De,Es,It,Nl) | 347 | 77.8% | 7 | BG2 100% |  | ok |
+| Sky Dancers - They Magically Fly! (USA) | 373 | 83.6% | 7 | BG2 100% |  | ok |
+| Smashing Drive (USA) | 446 | 100% | 7 | BG2 92.2%, OBJ 100% | 0% | ok |
+| Snood 2 - On Vacation (USA) | 366 | 81.9% | 27 | BG2 97.1%, OBJ 100% | 0% | ok |
+| Sound of Thunder, A (USA) (En,Fr,De,Es,It) | 63 | 14.1% | 1115 | BG2 100% |  | ok |
+| Speedball 2 (Europe) (En,Fr,De,Es,It) | 447 | 100% | 3 | BG2 96.1%, OBJ 100% | 0% | ok |
+| Spider-Man (USA, Europe) | 144 | 32.3% | 283 | BG2 99.9%, OBJ 100% | 0% | ok |
+| Spider-Man - Battle for New York (USA) | 179 | 40.4% | 19 | BG2 90.8%, OBJ 100% | 0% | ok |
+| Spider-Man - Mysterio's Menace (USA, Europe) | 142 | 31.8% | 7 | BG2 97.5%, OBJ 100% | 0% | ok |
+| Spider-Man 3 (USA) | 269 | 60.6% | 15 | BG0 0.9%, BG1 35.7%, BG2 94.4%, BG3 11.8%, OBJ 100% | 0% | ok |
+| Spirit - Stallion of the Cimarron - Search for Homeland (USA) | 368 | 82.3% | 3 | BG2 99.2%, OBJ 100% | 0% | ok |
+| Spirits & Spells (USA) | 93 | 20.9% | 7 | BG2 99.8%, OBJ 100% | 0% | ok |
+| SpongeBob SquarePants - Battle for Bikini Bottom (USA) | 185 | 41.4% | 3 | BG2 97%, OBJ 100% | 0% | ok |
+| Sports Illustrated for Kids - Baseball (USA) | 90 | 20.1% | 3 | BG2 100% |  | ok |
+| Sports Illustrated for Kids - Football (USA) | 90 | 20.1% | 3 | BG2 100% |  | ok |
+| Spy Muppets - License to Croak (USA) (En,Fr,De,Es,It,Nl) | 34 | 7.6% | 11 | BG2 100% |  | ok |
+| Spyro Orange - The Cortex Conspiracy (USA) (Rev 1) | 435 | 100% | 51 | BG2 96.2%, OBJ 100% | 0% | ok |
+| SSX 3 (USA, Europe) | 410 | 91.7% | 91 | BG2 99.9%, OBJ 100% | 0% | ok |
+| SSX Tricky (USA, Europe) (En,Fr,De) | 371 | 83% | 75 | BG2 98.9%, OBJ 69.1% | 0% | ok |
+| Stadium Games (USA) | 446 | 100% | 7 | BG2 99.6%, OBJ 100% | 0% | ok |
+| Star Wars - Episode III - Revenge of the Sith (USA) (En,Fr,Es) | 118 | 27.3% | 59 | BG2 100% |  | ok |
+| Star Wars - Flight of the Falcon (USA) | 445 | 100% | 11 | BG2 97%, OBJ 100% | 0% | ok |
+| Star Wars - Jedi Power Battles (USA) | 446 | 99.8% | 7 | BG2 99.5%, OBJ 100% | 0% | ok |
+| Star Wars Trilogy - Apprentice of the Force (USA) (En,Fr,Es) | 123 | 28.3% | 55 | BG2 100% |  | ok |
+| Star X (USA) (En,Fr,De,Es,It,Nl) | 444 | 100% | 15 | BG2 96.9%, OBJ 100% | 0% | ok |
+| Stuart Little 2 (USA, Europe) | 1 | 0.2% | 7 | BG2 100% |  | ok |
+| Stuntman (USA) (En,Fr,Es) | 408 | 91.9% | 31 | BG2 81.4%, OBJ 72.4% | 0% | ok |
+| Super Collapse! II (USA) | 447 | 100% | 3 | BG2 99.8%, OBJ 100% | 0% | ok |
+| Super Monkey Ball Jr. (USA) | 237 | 53.1% | 843 | BG2 87.9%, OBJ 100% | 0% | ok |
+| Super Puzzle Fighter II (USA) (Rev 1) | 31 | 7% | 11 | BG2 100% |  | ok |
+| Superman - Countdown to Apokolips (USA) | 269 | 60.2% | 23 | BG2 98.3%, OBJ 100% | 0% | ok |
+| Surf's Up (USA) (En,Fr,Es) | 150 | 34.6% | 55 | BG2 95.9% |  | ok |
+| Tarzan - Return to the Jungle (USA, Europe) | 220 | 49.3% | 7 | BG2 97.1%, OBJ 100% | 0% | ok |
+| Taxi 3 (France) | 382 | 85.5% | 71 | BG2 99.2%, OBJ 82.4% | 0% | ok |
+| Teenage Mutant Ninja Turtles 2 - Battle Nexus (USA) | 51 | 11.5% | 735 | BG2 97.1%, OBJ 100% | 0% | ok |
+| That's So Raven (USA) | 330 | 74.5% | 19 | BG2 95.8%, OBJ 100% | 0% | ok |
+| Three Stooges, The (USA) | 146 | 32.7% | 11 | BG2 95.8%, OBJ 100% | 0% | ok |
+| Three-in-One Pack - Connect Four + Perfection + Trouble (USA) | 325 | 72.9% | 7 | BG2 100% |  | ok |
+| Three-in-One Pack - Risk + Battleship + Clue (USA) (Rev 1) | 416 | 94.8% | 35 | BG2 99.9%, OBJ 100% | 0% | ok |
+| Three-in-One Pack - Sorry! + Aggravation + Scrabble Junior (USA) | 265 | 59.4% | 7 | BG2 100% |  | ok |
+| Thunderbirds - International Rescue (Europe) | 180 | 40.3% | 7 | BG2 100% |  | ok |
+| Tiger Woods PGA Tour Golf (USA, Europe) | 215 | 48.1% | 931 | BG2 90%, OBJ 100% | 0% | ok |
+| Titeuf - Mega Compet (France) | 17 | 3.8% | 431 | BG2 100% |  | ok |
+| Titeuf - Ze Gag Machine (France) | 445 | 100% | 7 | BG2 99.8%, OBJ 100% | 0% | ok |
+| TMNT (USA) (En,Fr,Es) | 179 | 41.4% | 163 | BG2 96.1%, OBJ 100% | 0% | ok |
+| Tokyo Xtreme Racer Advance (USA) | 438 | 98.2% | 7 | BG2 100%, OBJ 100% | 0% | ok |
+| Tom and Jerry Tales (USA) (En,Fr,Es) | 341 | 76.3% | 7 | BG2 95.9%, OBJ 100% | 0% | ok |
+| Tom Clancy's Splinter Cell - Pandora Tomorrow (USA) (En,Fr,Es) | 79 | 18.2% | 55 | BG2 100% |  | ok |
+| Tony Hawk's American Sk8land (USA) | 48 | 11.7% | 279 | BG2 100% |  | ok |
+| Tony Hawk's Downhill Jam (USA) | 393 | 87.9% | 127 | BG2 99.1%, OBJ 100% | 0% | ok |
+| Tony Hawk's Pro Skater 2 (USA, Europe) | 129 | 28.9% | 7 | BG2 100% |  | ok |
+| Tony Hawk's Underground (USA, Europe) | 45 | 10.4% | 371 | BG2 100% |  | ok |
+| Tony Hawk's Underground 2 (USA, Europe) | 28 | 6.8% | 499 | BG2 100% |  | ok |
+| Top Gun - Firestorm Advance (USA, Europe) (En,Fr,De,Es,It) | 445 | 100% | 11 | BG2 99.1%, OBJ 100% | 0% | ok |
+| Top Spin 2 (USA) (En,Fr,De,Es,It) | 446 | 100% | 7 | BG2 85.2%, OBJ 100% | 0% | ok |
+| Total Soccer 2002 (Europe) (En,Fr,De,Es,It,Nl) | 271 | 60.6% | 15 | BG0 91.5%, BG1 100%, BG2 99.6%, OBJ 100% | 0% | ok |
+| Totally Spies! (USA) | 236 | 52.9% | 55 | BG2 99.1%, OBJ 100% | 0% | ok |
+| Totally Spies! 2 - Undercover (USA) (En,Fr) | 217 | 48.7% | 147 | BG2 100% |  | ok |
+| Tower SP, The (USA) | 91 | 20.5% | 15 | BG2 100% |  | ok |
+| Toy Robo Force (Japan) | 300 | 67.3% | 7 | BG2 89.2%, OBJ 100% | 0% | ok |
+| Turbo Turtle Adventure (USA) | 281 | 62.9% | 3 | BG2 99.3%, OBJ 100% | 0% | ok |
+| Ultimate Beach Soccer (USA) | 63 | 14.1% | 7 | BG2 100% |  | ok |
+| Ultimate Puzzle Games (USA) | 218 | 48.9% | 7 | BG2 97.3%, OBJ 100% | 0% | ok |
+| Ultimate Spider-Man (USA) | 335 | 75.5% | 15 | BG2 96%, OBJ 100% | 0% | ok |
+| Ultimate Winter Games (USA) | 442 | 100% | 23 | BG2 99.7%, OBJ 100% | 0% | ok |
+| Urban Yeti! (USA, Europe) | 278 | 62.2% | 51 | BG0 0%, BG1 0%, BG2 98%, OBJ 100% | 0% | ok |
+| V-Rally 3 (USA) (En,Fr,Es) | 417 | 93.3% | 35 | BG2 99.9%, OBJ 100% | 0% | ok |
+| Wade Hixton's Counter Punch (USA, Europe) | 122 | 27.3% | 3 | BG2 97.8%, OBJ 79.1% | 0% | ok |
+| Who Wants to Be a Millionaire (Europe) | 447 | 100% | 3 | BG2 100% |  | ok |
+| Who Wants to Be a Millionaire - 2nd Edition (Europe) | 447 | 100% | 3 | BG2 100% |  | ok |
+| Who Wants to Be a Millionaire Junior (Europe) | 447 | 100% | 3 | BG2 100% |  | ok |
+| Wing Commander - Prophecy (USA) | 358 | 80.1% | 3 | BG2 98%, OBJ 100% | 0% | ok |
+| Wings (USA) | 265 | 59.3% | 3 | BG2 99.7%, OBJ 100% | 0% | ok |
+| Winter Sports (Europe) (En,Fr,De,Es,It) | 446 | 100% | 7 | BG2 100%, OBJ 100% | 0% | ok |
+| Wolfenstein 3D (USA, Europe) | 444 | 100% | 15 | BG2 100% |  | ok |
+| World Championship Poker (USA) | 101 | 22.6% | 3 | BG2 100% |  | ok |
+| World Poker Tour (USA) | 447 | 100% | 3 | BG2 100% |  | ok |
+| Worms - World Party (USA) (En,Fr,De,Es,It) | 336 | 75.2% | 3 | BG0 0%, BG1 100%, BG2 98.8%, OBJ 60.5% | 0% | ok |
+| Worms Blast (Europe) (En,Fr,De,Es,It) | 446 | 100% | 7 | BG2 93.9%, OBJ 95.7% | 0% | ok |
+| WWE - Survivor Series (USA, Europe) | 16 | 3.6% | 35 | BG2 100% |  | ok |
+| X2 - Wolverine's Revenge (USA, Europe) | 327 | 73.2% | 11 | BG2 96.3%, OBJ 100% | 0% | ok |
+| XS Moto (USA) | 95 | 21.3% | 19 | BG2 100% |  | ok |
+| xXx (USA, Europe) | 445 | 100% | 11 | BG2 98.5%, OBJ 100% | 0% | ok |
+| Yu Yu Hakusho - Ghostfiles - Spirit Detective (USA) | 447 | 100% | 3 | BG2 99.2%, OBJ 100% | 0% | ok |
+| Yu Yu Hakusho - Ghostfiles - Tournament Tactics (USA, Europe) | 198 | 44.4% | 7 | BG2 100% |  | ok |
+| Yu-Gi-Oh! - 7 Trials to Glory - World Championship Tournament 2005 (USA) (En,Ja,Fr,De,Es,It) | 77 | 17.3% | 171 | BG2 100% |  | ok |
+| Yu-Gi-Oh! - The Eternal Duelist Soul (USA) | 231 | 51.7% | 867 | BG2 99.4%, OBJ 100% | 0% | ok |
+| Yu-Gi-Oh! - Ultimate Masters - World Championship Tournament 2006 (USA) (En,Ja,Fr,De,Es,It) | 38 | 8.5% | 171 | BG2 100% |  | ok |
+| Yu-Gi-Oh! - World Championship Tournament 2004 (USA) (En,Ja,Fr,De,Es,It) | 77 | 17.3% | 167 | BG2 100% |  | ok |
+| Yu-Gi-Oh! Double Pack 2 (USA) (En,Fr,De,Es,It) | 35 | 7.9% | 499 | BG2 100% |  | ok |
+| Yu-Gi-Oh! Duel Monsters 6 Expert 2 (Japan) | 147 | 33.3% | 23 | BG1 0%, BG2 99.1%, OBJ 100% | 0% | ok |
+| Yu-Gi-Oh! GX - Duel Academy (USA) | 39 | 8.8% | 167 | BG0 100%, BG2 100% |  | ok |
+| Zapper - One Wicked Cricket! (USA) | 54 | 12.1% | 3 | BG2 100% |  | ok |
+| Zidane - Football Generation 2002 (Europe) (En,Fr,De,Es,It) | 297 | 66.4% | 3 | BG2 95.9%, OBJ 100% | 0% | ok |
+| ZooCube (USA) | 247 | 55.4% | 7 | BG2 99.6%, OBJ 100% | 0% | ok |
 
 ## window 0
 
-86 games.
+443 games.
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| Pirates of the Caribbean - The Curse of the Black Pearl (USA) (En,Fr,De,Es,It) | 4 | 0.9% | 28 |  |  | fails: black |
-| 2 Games in One! - Gauntlet + Rampart (USA) | 168 | 37.6% | 1120 | BG0 56.1%, BG2 93.8%, BG3 100%, OBJ 100% | 0% | ok |
-| Advance Wars 2 - Black Hole Rising (USA) | 64 | 14.7% | 376 | BG0 0.1%, BG2 1%, BG3 27.5%, OBJ 28.6% | 0% | ok |
-| Aero the Acro-Bat (USA) | 447 | 100% | 4 | BG2 94%, OBJ 89% | 0% | ok |
-| Animal Yokochou - Doki Doki Kyuushutsu Daisakusen! no Maki (Japan) | 11 | 2.5% | 516 | BG1 77.6%, BG2 42.2%, BG3 51%, OBJ 71.6% | 0% | ok |
-| Backyard Basketball (USA) | 38 | 8.5% | 1152 | BG2 92.9%, OBJ 88.7% | 0% | ok |
-| Banjo-Pilot (USA) | 50 | 11.2% | 1132 | BG0 80.6%, BG1 56.2%, BG2 100%, OBJ 52.6% | 0% | ok |
-| Bass Tsuri Shiyouze! - Tournament wa Senryaku da! (Japan) | 288 | 64.4% | 640 | BG2 100%, BG3 99.7%, OBJ 100% | 0% | ok |
-| Bionicle (USA) | 155 | 34.7% | 1096 | BG0 100%, OBJ 100% | 0% | ok |
-| bit Generations - Coloris (Japan) (En) | 30 | 6.9% | 876 | BG1 99.2%, BG2 100%, BG3 8.3%, OBJ 100% | 0% | ok |
-| Boboboubo Boubobo - 9 Kyoku Senshi Gag Yuugou (Japan) | 357 | 80% | 364 | BG0 49.3%, BG1 19.5%, BG2 79.5%, BG3 65.9%, OBJ 92.8% | 0% | ok |
-| Boktai 2 - Solar Boy Django (USA) | 447 | 100% | 4 | BG0 96.8%, BG2 91.3%, OBJ 100% | 0% | ok |
-| Castlevania - Harmony of Dissonance (USA) | 38 | 8.6% | 588 | BG0 100%, BG1 69.2%, BG3 82.3%, OBJ 100% | 0% | ok |
-| CIMA - The Enemy (USA) | 59 | 13.2% | 156 | BG0 85%, BG1 100%, BG2 30.5%, BG3 99.5%, OBJ 100% | 0% | ok |
-| Corvette (USA) (En,Fr,De,Es,It) | 45 | 10% | 996 | BG2 100%, OBJ 72.7% | 0% | ok |
-| Dave Mirra Freestyle BMX 3 (USA, Europe) | 60 | 13.5% | 1096 | BG0 85.5%, BG2 92.8%, OBJ 100% | 0% | ok |
-| Doraemon - Dokodemo Walker (Japan) | 55 | 12.3% | 640 | BG0 100%, BG1 89%, BG2 100%, BG3 35.9% |  | ok |
-| Downforce (Europe) (En,Fr,De,Es,It) | 404 | 90.4% | 16 | BG0 76.7%, BG1 100%, BG2 62%, BG3 22.3%, OBJ 100% | 0% | ok |
-| Driv3r (USA) | 287 | 64.6% | 56 | BG2 65.8%, OBJ 72.4% | 0% | ok |
-| Dynasty Warriors Advance (USA) | 49 | 11% | 1596 | BG0 15.6%, BG1 93%, BG2 69.1%, OBJ 100% | 0% | ok |
-| EZ-Talk - Shokyuu Hen 5 (Japan) | 57 | 12.7% | 168 | BG2 83.1%, BG3 56.3%, OBJ 100% | 0% | ok |
-| Family Feud (USA) | 445 | 100% | 12 | BG2 95.2%, OBJ 100% | 0% | ok |
-| Frogger's Adventures - Temple of the Frog (USA) (En,Fr,De,Es,It) | 42 | 9.4% | 828 | BG0 79.9%, BG1 68.6%, BG2 75%, BG3 100%, OBJ 100% | 0% | ok |
-| Gadget Racers (USA) | 45 | 10.1% | 904 | BG1 85%, BG2 42.4%, BG3 13.3%, OBJ 100% | 0% | ok |
-| Galaxy Angel Game Boy Advance - Moridakusan Tenshi no Full-Course - Okawari Jiyuu (Japan) | 205 | 46% | 972 | BG0 32.8%, BG1 93.8%, BG2 100%, BG3 82.3%, OBJ 100% | 0% | ok |
-| GetBackers Dakkanya - Jagan Fuuin! (Japan) | 19 | 4.3% | 408 | BG1 99.2%, BG2 100%, BG3 46.4% |  | ok |
-| Hamster Monogatari 3EX 4 Special (Japan) | 43 | 10.9% | 24 | BG3 97.7%, OBJ 100% | 0% | ok |
-| Harry Potter and the Chamber of Secrets (USA, Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da) | 15 | 3.4% | 848 | BG1 34.5%, OBJ 89.5% | 0% | ok |
-| Higanbana (Japan) (Rev 1) | 40 | 8.9% | 208 | BG1 45.9%, BG2 91.6%, OBJ 96.3% | 0% | ok |
-| Hikaru no Go 2 (Japan) | 53 | 11.8% | 464 | BG0 84.5%, BG1 98.5%, BG2 100%, OBJ 98% | 0% | ok |
-| Iridion II (USA) | 78 | 17.4% | 1404 | BG0 66.2%, BG1 0%, BG2 0%, OBJ 77.4% | 0% | ok |
-| Jinsei Game Advance (Japan) | 72 | 16.1% | 640 | BG2 100%, BG3 63.6%, OBJ 94.7% | 0% | ok |
-| Jurassic Park III - Island Attack (USA) | 80 | 17.9% | 1472 | BG0 89.7%, BG1 81.4%, BG2 45.3%, BG3 46.2%, OBJ 74.9% | 0% | ok |
-| Kaiketsu Zorori to Mahou no Yuuenchi - Ohimesama o Sukue! (Japan) | 89 | 19.9% | 1208 | BG0 74.4%, BG1 98.2%, BG2 46.6%, BG3 77.7%, OBJ 100% | 0% | ok |
-| Kessaku Sen! - Ganbare Goemon 1, 2 - Yuki Hime to Magginesu (Japan) | 179 | 40.1% | 876 | BG2 56.7%, OBJ 98% | 0% | ok |
-| Kidou Senshi Gundam Seed - Tomo to Kimi to Koko de. (Japan) | 81 | 18.1% | 748 | BG0 72.9%, BG1 75%, BG2 75.7% |  | ok |
-| Konjiki no Gashbell!! The Card Battle for GBA (Japan) | 177 | 39.6% | 1084 | BG0 38.9%, BG1 65.9%, BG2 98.3%, BG3 0%, OBJ 91.5% | 0% | ok |
-| Legend of Dynamic - Goushouden - Houkai no Rondo (Japan) | 69 | 15.4% | 160 | OBJ 100% | 0% | ok |
-| Legends of Wrestling II (USA, Europe) | 87 | 19.6% | 500 | BG0 61.7%, BG2 99.7%, OBJ 100% | 0% | ok |
-| LEGO Racers 2 (USA) (En,Fr) | 38 | 8.5% | 1464 | BG0 86.3%, BG1 91.4%, OBJ 100% | 0% | ok |
-| Lunar Legend (USA) | 432 | 100% | 28 | BG0 93.2%, BG1 0%, BG2 82.6%, OBJ 91.1% | 0% | ok |
-| Mahou Sensei Negima! - Private Lesson 2 - Ojamashimasuu Parasite de Chuu (Japan) | 66 | 14.8% | 292 | BG0 95.3%, BG3 61.5%, OBJ 78.5% | 0% | ok |
-| Mario Golf - Advance Tour (USA) | 4 | 0.9% | 240 |  |  | ok |
-| Megaman - Battle Chip Challenge (USA) | 446 | 100% | 8 | BG1 90.1%, BG2 49.7%, BG3 100%, OBJ 99% | 0% | ok |
-| Monopoly (USA) | 1 | 0.2% | 1788 | BG2 96.3%, BG3 37.5%, OBJ 100% | 0% | ok |
-| Mortal Kombat - Tournament Edition (USA) (En,Fr,De,Es,It) | 31 | 7.2% | 624 | BG0 96.6%, BG2 87% |  | ok |
-| Nicktoons - Battle for Volcano Island (USA) | 93 | 20.8% | 1420 | BG0 65%, BG2 29.6%, OBJ 99.8% | 0% | ok |
-| Ninja Five-0 (USA) | 15 | 3.4% | 1204 | BG0 39.6%, BG1 62.6%, BG2 67.4%, BG3 12.3%, OBJ 48.4% | 0% | ok |
-| Noddy - A Day in Toyland (USA) (En,Fr,Es) | 109 | 24.4% | 1356 | BG0 100%, BG1 80% |  | ok |
-| Open Season (USA) (En,Fr,Es) | 28 | 6.5% | 56 | BG0 56.3%, BG1 47%, BG2 25.7%, OBJ 0% |  | ok |
-| Oshare Princess 2 + Doubutsu Kyaranabi Uranai (Japan) | 47 | 11.2% | 44 | BG3 93.7%, OBJ 100% | 0% | ok |
-| Over the Hedge - Hammy Goes Nuts! (USA) | 295 | 68% | 612 | BG1 78.3%, BG2 76%, BG3 59.5%, OBJ 99.8% | 0% | ok |
-| Pac-Man World 2 (USA) | 74 | 16.6% | 876 | BG0 80%, BG1 51.3%, BG2 74.1%, BG3 21.9%, OBJ 51.3% | 0% | ok |
-| Pocky & Rocky with Becky (USA) | 83 | 18.6% | 1200 | BG0 100%, BG1 78.5%, BG2 57%, OBJ 100% | 0% | ok |
-| Pokemon - Sapphire Version (USA, Europe) (Rev 2) | 58 | 13% | 252 | BG0 100%, BG1 100%, BG2 100% |  | ok |
-| Power Rangers - Dino Thunder (USA, Europe) | 8 | 1.8% | 724 | BG0 55.9%, BG1 44.1% |  | ok |
-| Punch King - Arcade Boxing (USA) | 162 | 36.2% | 664 | BG0 70.6%, BG1 96.9%, BG2 76.6%, BG3 68.8%, OBJ 99.7% | 0% | ok |
-| Pyuu to Fuku! Jaguar - Byoo to Deru! Megane-kun (Japan) | 19 | 4.3% | 664 | BG0 0%, BG1 100% |  | ok |
-| Rampage - Puzzle Attack (USA, Europe) | 66 | 14.8% | 1344 | BG0 55.6%, BG1 72.6%, BG2 31.4%, OBJ 100% | 0% | ok |
-| Rayman - Hoodlum's Revenge (USA) (En,Fr,Es) | 150 | 34.5% | 1004 | BG0 40.8%, BG1 42.4%, BG2 36.3%, BG3 93.4%, OBJ 86.4% | 0% | ok |
-| Rescue Heroes - Billy Blazes! (USA) | 19 | 4.3% | 968 | BG0 51.6% |  | ok |
-| Rocky (USA) (En,Fr,De,Es,It) | 22 | 4.9% | 1116 | BG0 62.2%, BG1 61%, BG2 78.4% |  | ok |
-| Sabre Wulf (USA) | 311 | 69.6% | 4 | BG0 70.8%, BG1 50.6%, BG2 79.2%, BG3 63.4%, OBJ 92.6% | 0% | ok |
-| Scooby-Doo! - Mystery Mayhem (USA) (En,Fr) | 22 | 4.9% | 1704 | BG0 81.5%, BG1 78.7%, BG2 37.6%, BG3 55.8%, OBJ 100% | 0% | ok |
-| SEGA Arcade Gallery (USA) | 29 | 6.5% | 1356 | BG0 100%, BG1 10.4%, BG2 100% |  | ok |
-| Shaman King - Master of Spirits 2 (USA) | 15 | 3.4% | 1380 | BG0 100%, BG1 89.8%, BG2 38.4%, BG3 36.5%, OBJ 94.9% | 0% | ok |
-| Shining Soul II (USA) | 59 | 13.3% | 844 | BG0 0%, BG1 0%, BG2 0%, BG3 0%, OBJ 0% |  | ok |
-| Slime Morimori Dragon Quest - Shougeki no Shippo Dan (Japan) | 142 | 32% | 524 | BG0 99.9%, BG1 22.6%, BG2 77.5%, BG3 39.6%, OBJ 62.3% | 0% | ok |
-| Snap Kid's (Japan) | 338 | 76.5% | 440 | BG0 94.3%, BG1 72.8%, OBJ 81.2% | 0% | ok |
-| Sonic Advance (USA) (En,Ja) | 105 | 23.5% | 1372 | BG1 67.5%, BG2 75.2%, BG3 40.9%, OBJ 100% | 0% | ok |
-| Spider-Man 3 (USA) | 32 | 7.2% | 860 | BG0 68.1%, BG1 64.6%, BG2 80.6%, BG3 0.7%, OBJ 84.2% | 0% | ok |
-| Spy Muppets - License to Croak (USA) (En,Fr,De,Es,It,Nl) | 16 | 3.6% | 1020 | BG0 6.3%, OBJ 0% |  | ok |
-| Starsky & Hutch (USA) | 233 | 52.1% | 520 | BG0 93.1%, BG1 98.4%, BG2 71.8%, BG3 41.1%, OBJ 100% | 0% | ok |
-| Stuart Little 2 (USA, Europe) | 326 | 73.1% | 12 | BG0 98.4%, BG1 40.9%, BG2 32.4%, BG3 35.3%, OBJ 83.7% | 0% | ok |
-| Super Duper Sumos (USA) | 32 | 7.2% | 28 | BG0 0%, BG1 0%, BG2 0%, BG3 100% |  | ok |
-| Super Mario Advance 3 - Yoshi's Island (USA) | 323 | 72.6% | 476 | BG0 97.8%, BG1 40.8%, BG2 55.4%, BG3 48.5%, OBJ 56.1% | 0% | ok |
-| Teenage Mutant Ninja Turtles 2 - Battle Nexus (USA) | 16 | 3.6% | 1636 | BG0 93.5% |  | ok |
-| Tiny Toon Adventures - Scary Dreams (USA) | 6 | 1.3% | 1016 | BG0 36%, BG2 63.1%, BG3 39.5%, OBJ 78.3% | 0% | ok |
-| TMNT (USA) (En,Fr,Es) | 20 | 4.6% | 64 | BG0 0%, BG1 0%, BG2 0%, OBJ 0% |  | ok |
-| Tom Clancy's Splinter Cell - Pandora Tomorrow (USA) (En,Fr,Es) | 300 | 69.1% | 484 | BG0 94%, BG2 98.6%, BG3 13.3%, OBJ 100% | 0% | ok |
-| Top Gear GT Championship (USA) | 108 | 24.3% | 528 | BG0 88.2%, BG1 100%, OBJ 100% | 0% | ok |
-| Twin Series 5 - Mahou no Kuni no Cake-ya-san Monogatari + Wanwan Meitantei EX (Japan) | 386 | 87.9% | 248 | BG3 100% |  | ok |
-| Uno 52 (USA) | 263 | 59% | 732 | BG0 14.6%, BG1 45.5%, BG2 87.5%, BG3 37.4%, OBJ 100% | 0% | ok |
-| Wanko de Kururin! Wancle (Japan) | 102 | 22.9% | 1276 | BG0 96.7%, BG1 74.1%, OBJ 94.7% | 0% | ok |
-| WarioWare - Twisted! (USA, Australia) | 71 | 15.9% | 1184 | BG1 46.7%, BG2 60.9%, OBJ 92.9% | 0% | ok |
-| Winning Post for Game Boy Advance (Japan) (Rev 2) | 41 | 9.2% | 632 | BG0 8.6%, BG1 95.4%, BG2 82.1%, BG3 96.3%, OBJ 23.9% | 0% | ok |
+| 2 Game Pack! - Uno + Skip-Bo (USA) | 232 | 52.1% | 851 | BG0 22.5%, BG1 47%, BG2 85.7%, BG3 38.9%, OBJ 100% | 0% | ok |
+| 2 Games in One! - Dr. Mario + Puzzle League (USA) | 15 | 3.4% | 955 | BG0 80.9%, BG1 50.2%, BG2 91.3%, BG3 47.3%, OBJ 97.8% | 0% | ok |
+| 2 Games in One! - Gauntlet + Rampart (USA) | 168 | 37.6% | 1119 | BG0 55.4%, BG2 93.8%, BG3 100%, OBJ 100% | 0% | ok |
+| Advance Wars (USA) (Rev 1) | 8 | 1.8% | 363 | BG2 26.7%, BG3 24.9%, OBJ 49.5% | 0% | ok |
+| Advance Wars 2 - Black Hole Rising (USA) | 64 | 14.8% | 375 | BG0 0.1%, BG2 1.4%, BG3 27.3%, OBJ 28.1% | 0% | ok |
+| Adventure of Tokyo Disney Sea (Japan) | 205 | 46.4% | 275 | BG0 97.9%, BG2 81.2%, BG3 54.1%, OBJ 100% | 0% | ok |
+| Adventures of Jimmy Neutron Boy Genius, The - Attack of the Twonkies (USA, Europe) | 237 | 53% | 699 | BG0 80.2%, BG1 69.6%, BG2 74.6%, OBJ 98.1% | 0% | ok |
+| Adventures of Jimmy Neutron Boy Genius, The - Jet Fusion (USA, Europe) | 172 | 38.5% | 1099 | BG0 81.2%, OBJ 100% | 0% | ok |
+| Aero the Acro-Bat (USA) | 447 | 100% | 3 | BG2 94%, OBJ 88.8% | 0% | ok |
+| Aggressive Inline (USA) | 44 | 9.9% | 1615 | BG0 91.2%, BG3 100%, OBJ 100% | 0% | ok |
+| All Grown Up! - Express Yourself (USA, Europe) | 38 | 8.5% | 1051 | BG1 75.2%, BG2 96.8%, BG3 61.5%, OBJ 100% | 0% | ok |
+| All-Star Baseball 2003 (USA) | 23 | 5.2% | 1247 | BG2 26.4%, OBJ 40.8% | 0% | ok |
+| All-Star Baseball 2004 Featuring Derek Jeter (USA) | 25 | 5.7% | 1523 | BG2 40.8%, OBJ 33% | 0% | ok |
+| American Dragon - Jake Long - Rise of the Huntsclan (USA, Europe) (En,Fr,De,Es,It) | 27 | 6.1% | 1683 | BG0 17%, BG1 2.8%, BG2 0%, BG3 23.1%, OBJ 24.5% | 0% | ok |
+| Angelique (Japan) | 53 | 11.9% | 1579 | BG0 66.1%, BG1 96.3%, BG2 57.8%, BG3 77.1%, OBJ 100% | 0% | ok |
+| Animal Yokochou - Doki Doki Kyuushutsu Daisakusen! no Maki (Japan) | 11 | 2.5% | 515 | BG1 75%, BG2 46%, BG3 49.3%, OBJ 69.8% | 0% | ok |
+| Arctic Tale (USA) | 444 | 100% | 15 | BG0 100%, BG1 62.8%, BG2 97.9%, BG3 67.6%, OBJ 91.9% | 0% | ok |
+| Army Men - Turf Wars (USA) | 336 | 75.2% | 439 | BG0 89.1%, BG1 7.4%, BG2 15.8%, BG3 47.8%, OBJ 100% | 0% | ok |
+| Ashita no Joe - Makka ni Moeagare! (Japan) | 73 | 16.4% | 331 | BG0 51.1%, BG1 65.4%, BG2 79.7%, BG3 100%, OBJ 86.1% | 0% | ok |
+| Azumanga Daiou Advance (Japan) | 269 | 65.9% | 55 | BG0 100%, BG1 27.4%, BG2 100%, BG3 81.1%, OBJ 100% | 0% | ok |
+| Back to Stone (USA) (En,Fr) | 446 | 100% | 7 | BG0 65.9%, BG2 100%, OBJ 94.1% | 0% | ok |
+| Backyard Basketball (USA) | 38 | 8.5% | 1151 | BG2 93%, OBJ 88.4% | 0% | ok |
+| Backyard Skateboarding (USA) | 41 | 9.2% | 863 | BG0 67.9%, BG1 76.9%, BG2 96.7%, OBJ 82.7% | 0% | ok |
+| Backyard Sports - Basketball 2007 (USA) | 37 | 8.3% | 911 | BG2 92.8%, OBJ 88.7% | 0% | ok |
+| Banjo-Pilot (USA) | 52 | 11.6% | 1131 | BG0 80.3%, BG1 57.1%, BG2 93%, OBJ 53% | 0% | ok |
+| Bass Tsuri Shiyouze! - Tournament wa Senryaku da! (Japan) | 288 | 64.4% | 639 | BG2 100%, BG3 99.7%, OBJ 100% | 0% | ok |
+| Batman - Rise of Sin Tzu (USA) (En,Fr,Es) | 28 | 6.3% | 555 | BG0 0.6%, BG1 0%, BG2 0.1%, BG3 0% |  | ok |
+| Bionicle (USA) | 154 | 34.5% | 1099 | BG0 100%, OBJ 100% | 0% | ok |
+| bit Generations - Coloris (Japan) (En) | 31 | 7.1% | 875 | BG1 99.2%, BG2 100%, BG3 8.3%, OBJ 100% | 0% | ok |
+| bit Generations - Digidrive (Japan) (En) | 72 | 16.1% | 675 | BG0 99.3%, BG1 83%, BG2 62.7%, OBJ 33.9% | 0% | ok |
+| Black Belt Challenge (Europe) | 91 | 20.4% | 871 | BG1 54.2%, BG3 27.1%, OBJ 86% | 0% | ok |
+| Boboboubo Boubobo - 9 Kyoku Senshi Gag Yuugou (Japan) | 356 | 79.8% | 367 | BG0 49.4%, BG1 19.5%, BG2 79.4%, BG3 65.9%, OBJ 92.8% | 0% | ok |
+| Boboboubo Boubobo - Bakutou Hajike Taisen (Japan) | 353 | 79.1% | 379 | BG0 52.4%, BG2 80.8%, BG3 60.9%, OBJ 95.8% | 0% | ok |
+| Boboboubo Boubobo - Maji de!! Shinken Battle (Japan) | 263 | 59% | 739 | BG0 44.6%, BG1 22.8%, BG2 79.3%, OBJ 93.3% | 0% | ok |
+| Boboboubo Boubobo - Ougi 87.5 Bakuretsu Hanage Shinken (Japan) | 256 | 57.4% | 751 | BG0 87%, BG1 44.4%, BG2 67.2%, BG3 83.2%, OBJ 100% | 0% | ok |
+| Boktai - The Sun Is in Your Hand (USA) | 438 | 100% | 39 | BG0 88.3%, BG2 89.7%, BG3 99.2%, OBJ 100% | 0% | ok |
+| Boktai 2 - Solar Boy Django (USA) | 447 | 100% | 3 | BG0 96.8%, BG2 91.2%, OBJ 100% | 0% | ok |
+| Bookworm (USA) | 324 | 72.8% | 495 | BG0 18.4%, BG1 71.5%, BG2 76.2%, BG3 99.2%, OBJ 100% | 0% | ok |
+| Boukyaku no Senritsu (Japan) | 8 | 1.8% | 843 | BG1 5.8%, BG3 34.7%, OBJ 20.5% | 0% | ok |
+| Boulder Dash EX (USA) | 197 | 44.6% | 1003 | BG0 17.7%, BG1 90.8%, BG2 52.6%, OBJ 45% | 0% | ok |
+| Broken Sword - The Shadow of the Templars (USA) (En,Fr,De,Es,It) | 447 | 100% | 3 | BG0 98.4%, BG3 99.4%, OBJ 100% | 0% | ok |
+| Buffy the Vampire Slayer - Wrath of the Darkhul King (USA, Europe) | 29 | 6.5% | 1627 | BG2 78.9%, OBJ 37.5% | 0% | ok |
+| Care Bears - The Care Quest (USA) (En,Fr,Es) | 24 | 5.4% | 387 | BG2 69.3%, BG3 54.2%, OBJ 97.3% | 0% | ok |
+| Cars - Mater-National Championship (USA) (En,Fr) | 240 | 53.7% | 171 | BG3 96.9% |  | ok |
+| Castlevania - Aria of Sorrow (USA) | 160 | 36% | 855 | BG0 100%, BG1 93%, BG2 67.2%, BG3 20.5%, OBJ 99.9% | 0% | ok |
+| Castlevania - Harmony of Dissonance (USA) | 36 | 8.1% | 591 | BG0 100%, BG1 70.8%, BG3 81.6%, OBJ 100% | 0% | ok |
+| Catz (USA, Europe) | 173 | 40.9% | 887 | BG0 100%, BG1 39.9%, BG3 98.2%, OBJ 100% | 0% | ok |
+| Charlie and the Chocolate Factory (USA) (En,Fr,Es,Nl) | 60 | 13.5% | 867 | BG1 98.5%, BG2 10.7%, OBJ 100% | 0% | ok |
+| Chocobo Land - A Game of Dice (Japan) | 11 | 2.5% | 1719 | BG0 52.3%, OBJ 46.6% | 0% | ok |
+| CIMA - The Enemy (USA) | 59 | 13.2% | 155 | BG0 85%, BG1 100%, BG2 30.5%, BG3 99.5%, OBJ 100% | 0% | ok |
+| Cinnamon Game Series 2 - Yume no Daibouken (Japan) | 30 | 6.7% | 1323 | BG0 6.8%, BG1 0%, BG2 7.5%, OBJ 16.2% | 0% | ok |
+| Cinnamon Game Series 3 - Fuwafuwa Daisakusen (Japan) | 30 | 6.7% | 1323 | BG0 4.6%, BG1 0%, OBJ 18.3% | 0% | ok |
+| Classic NES Series - Castlevania (USA) | 364 | 81.8% | 335 | BG1 17.3%, BG2 41.6%, BG3 98.1%, OBJ 100% | 0% | ok |
+| Corvette (USA) (En,Fr,De,Es,It) | 45 | 10.1% | 999 | BG2 100%, OBJ 72.1% | 0% | ok |
+| Crayon Shin-chan - Densetsu o Yobu Omake no Miyako Shockgaan! (Japan) | 8 | 1.8% | 1723 | BG1 73.3%, BG2 93.6%, BG3 24.6%, OBJ 99.3% | 0% | ok |
+| Crazy Chase (USA) | 245 | 56.6% | 643 | BG0 49.3%, BG1 33.4%, BG2 82.8%, BG3 0%, OBJ 99.9% | 0% | ok |
+| Croket! Great - Toki no Boukensha (Japan) | 20 | 4.5% | 783 | BG0 73.9%, BG1 91.5% |  | ok |
+| Crouching Tiger, Hidden Dragon (USA) (En,Fr,Es) | 318 | 71.3% | 371 | BG0 0%, BG1 24.6%, BG2 54.2%, BG3 54.5% |  | ok |
+| Crushed Baseball (USA) | 183 | 40.9% | 883 | BG0 99.2%, BG1 66.6%, BG2 61.7%, BG3 53.7%, OBJ 94.8% | 0% | ok |
+| Cyberdrive Zoids - Kijuu no Senshi Hyuu (Japan) | 118 | 26.5% | 147 | BG0 84.6%, BG1 47.5%, BG2 23.6%, OBJ 96.6% | 0% | ok |
+| Dave Mirra Freestyle BMX 3 (USA, Europe) | 60 | 13.5% | 1099 | BG0 85.5%, BG2 92.2%, OBJ 100% | 0% | ok |
+| Davis Cup (USA) (En,Fr,De,Es,It) | 202 | 45.4% | 827 | BG0 100%, BG1 92.8%, BG2 77.3%, BG3 79.5%, OBJ 68.8% | 0% | ok |
+| Defender of the Crown (USA) | 113 | 25.4% | 1339 | BG0 92.3%, BG1 77.6%, OBJ 100% | 0% | ok |
+| Densetsu no Stafy (Japan) | 48 | 10.7% | 323 | BG1 94.2%, BG2 29.3%, OBJ 100% | 0% | ok |
+| Densetsu no Stafy 2 (Japan) | 131 | 29.8% | 1251 | BG0 62.2%, BG1 100%, BG2 41.2%, BG3 17.2%, OBJ 80.8% | 0% | ok |
+| Densetsu no Stafy 3 (Japan) (Rev 1) | 279 | 63.4% | 167 | BG0 92.2%, BG1 46%, BG2 30.6%, BG3 12.2%, OBJ 91.4% | 0% | ok |
+| Di Gi Charat - DigiCommunication (Japan) | 218 | 49.9% | 527 | BG0 63.3%, BG1 99.9%, BG2 93.7%, BG3 84.2%, OBJ 100% | 0% | ok |
+| Diadroids World - Evil Teikoku no Yabou (Japan) | 11 | 2.6% | 1083 | BG1 95.7%, BG2 65.2%, OBJ 100% | 0% | ok |
+| Digimon - Battle Spirit (USA) | 447 | 100% | 3 | BG0 70.2%, BG1 72.4%, BG2 100%, BG3 100%, OBJ 96.4% | 0% | ok |
+| Digimon - Battle Spirit 2 (USA) (En,Fr,De,Es,It) | 3 | 0.7% | 3 |  |  | ok |
+| Disney Sports - Motocross (USA) | 14 | 3.1% | 447 | BG0 0%, BG2 100%, BG3 100% |  | ok |
+| Disney Sports - Soccer (USA) | 339 | 76% | 387 | BG0 82.3%, BG1 78.6%, BG2 71.5%, OBJ 100% | 0% | ok |
+| Disney's Game + TV Episode - Lizzie McGuire 2 - Lizzie Diaries (USA) (En,Fr) | 83 | 18.6% | 1231 | BG1 78.1%, BG2 99.9%, BG3 48%, OBJ 100% | 0% | ok |
+| Dokapon - Monster Hunter (USA) | 60 | 13.5% | 603 | BG0 100%, BG3 12% |  | ok |
+| Dokidoki Cooking Series 2 - Gourmet Kitchen - Suteki na Obentou (Japan) | 152 | 34.4% | 159 | BG0 90.5%, BG1 51.4%, BG2 17.1%, BG3 39.9%, OBJ 95.5% | 0% | ok |
+| Domo-kun no Fushigi Television (Japan) | 2 | 0.5% | 47 | BG0 38.2%, BG3 100% |  | ok |
+| Don-chan Puzzle - Hanabi de Doon! Advance (Japan) | 153 | 34.2% | 11 | BG0 55.7%, BG1 100%, BG2 100%, BG3 100%, OBJ 82.1% | 0% | ok |
+| Doraemon - Dokodemo Walker (Japan) | 55 | 12.3% | 639 | BG0 100%, BG1 89%, BG2 100%, BG3 35.9% |  | ok |
+| Doraemon - Midori no Wakusei Dokidoki Daikyuushutsu! (Japan) | 446 | 99.8% | 7 | BG0 40.7%, BG1 65.8%, BG2 73.3%, BG3 100%, OBJ 99.7% | 0% | ok |
+| Double Dragon Advance (USA) | 106 | 23.8% | 743 | BG0 100%, BG1 74.7%, OBJ 86.8% | 0% | ok |
+| Downforce (Europe) (En,Fr,De,Es,It) | 403 | 90.2% | 15 | BG0 76.7%, BG1 100%, BG2 61.9%, BG3 22.3%, OBJ 100% | 0% | ok |
+| Dr. Seuss' The Cat in the Hat (USA) | 14 | 3.1% | 1627 | BG0 100%, BG1 98.3% |  | ok |
+| Dragon Ball - Advanced Adventure (USA) | 281 | 66.9% | 383 | BG0 92%, BG1 97.1%, BG2 87%, BG3 40.9%, OBJ 100% | 0% | ok |
+| Dragon Ball Z - Taiketsu (USA) | 24 | 5.5% | 395 | BG1 100%, BG2 56.3%, BG3 68.5% |  | ok |
+| Dragon Quest Characters - Torneko no Daibouken 3 Advance - Fushigi no Dungeon (Japan) | 445 | 100% | 11 | BG0 100%, BG1 44.4%, BG2 100%, BG3 92.9%, OBJ 100% | 0% | ok |
+| Drake & Josh (USA) (En,Fr) | 32 | 7.2% | 899 | BG0 59.5%, BG1 0%, BG2 0%, BG3 86%, OBJ 100% | 0% | ok |
+| Driv3r (USA) | 286 | 64.6% | 59 | BG2 66.2%, OBJ 72.7% | 0% | ok |
+| Dynasty Warriors Advance (USA) | 48 | 10.7% | 1599 | BG0 15.6%, BG1 93%, BG2 68.9%, OBJ 100% | 0% | ok |
+| Elemix! (Japan) | 38 | 8.5% | 243 | BG0 44.9%, BG1 84.8%, BG2 100%, BG3 81.2%, OBJ 100% | 0% | ok |
+| Enchanted - Once Upon Andalasia (USA) (En,Fr) | 30 | 6.8% | 1263 | BG0 50%, BG1 63.7%, BG2 42.6%, BG3 12.8%, OBJ 93.1% | 0% | ok |
+| ESPN International Winter Sports 2002 (USA) | 27 | 6.1% | 615 | BG0 98.1%, BG1 25.6%, BG2 5.7%, BG3 7.7%, OBJ 100% | 0% | ok |
+| EX Monopoly (Japan) (Rev 1) | 9 | 2% | 123 | BG3 28.6%, OBJ 16.2% | 0% | ok |
+| EZ-Talk - Shokyuu Hen 1 (Japan) | 247 | 55.3% | 167 | BG2 99.3%, BG3 84.6%, OBJ 100% | 0% | ok |
+| EZ-Talk - Shokyuu Hen 2 (Japan) | 57 | 12.8% | 167 | BG2 81.8%, BG3 56.3%, OBJ 100% | 0% | ok |
+| EZ-Talk - Shokyuu Hen 3 (Japan) | 57 | 12.8% | 167 | BG2 81.8%, BG3 56.3%, OBJ 100% | 0% | ok |
+| EZ-Talk - Shokyuu Hen 4 (Japan) | 57 | 12.8% | 167 | BG2 81.8%, BG3 56.3%, OBJ 100% | 0% | ok |
+| EZ-Talk - Shokyuu Hen 5 (Japan) | 57 | 12.8% | 167 | BG2 81.8%, BG3 56.3%, OBJ 100% | 0% | ok |
+| EZ-Talk - Shokyuu Hen 6 (Japan) | 57 | 12.8% | 167 | BG2 81.8%, BG3 56.3%, OBJ 100% | 0% | ok |
+| F-Zero - Climax (Japan) | 77 | 17.2% | 715 | BG1 90.7%, BG2 91.1%, BG3 75.3%, OBJ 100% | 0% | ok |
+| F-Zero - GP Legend (USA) | 42 | 9.4% | 1223 | BG0 96.7%, BG2 92.2%, BG3 100%, OBJ 100% | 0% | ok |
+| Fairly OddParents!, The - Breakin' da Rules (USA) | 94 | 21% | 1087 | BG0 98.9%, BG1 93.2%, BG2 14.2%, BG3 67.6%, OBJ 100% | 0% | ok |
+| Famicom Mini 26 - Famicom Mukashibanashi - Shin Onigashima - Zen, Kouhen (Japan) | 385 | 86.9% | 251 | BG2 52.1%, BG3 92%, OBJ 100% | 0% | ok |
+| Famicom Mini 27 - Famicom Tantei Club - Kieta Koukeisha - Zen, Kouhen (Japan) | 313 | 70.7% | 487 | BG2 31.4%, BG3 65.5%, OBJ 100% | 0% | ok |
+| Family Feud (USA) | 445 | 100% | 11 | BG2 95.2%, OBJ 100% | 0% | ok |
+| Fantastic Maerchen - Cake-ya-san Monogatari + Doubutsu Chara Navi Uranai - Kosei Shinri Gaku (Japan) | 48 | 11.7% | 43 | BG3 93.7%, OBJ 100% | 0% | ok |
+| Field of Nine - Digital Edition 2001 (Japan) | 62 | 13.9% | 787 | BG0 99.8%, BG1 100%, BG3 88.1%, OBJ 99.5% | 0% | ok |
+| Final Fantasy I & II - Dawn of Souls (USA) | 21 | 4.7% | 639 | BG1 0.2%, BG2 0%, BG3 0% |  | ok |
+| Final Fantasy Tactics Advance (USA) | 161 | 36% | 267 | BG0 85.3%, BG1 37.1%, BG2 96.4%, BG3 68.4%, OBJ 95.6% | 0% | ok |
+| Final Fantasy VI Advance (USA) | 186 | 41.9% | 763 | BG0 98.3%, BG1 84.9%, BG2 72.9%, BG3 75.9% |  | ok |
+| Fire Emblem - Fuuin no Tsurugi (Japan) | 103 | 23.2% | 1035 | BG0 98.9%, BG1 78.6%, BG2 100%, BG3 93.3%, OBJ 89.2% | 0% | ok |
+| Fire Emblem - The Sacred Stones (USA, Australia) | 6 | 1.4% | 1767 |  |  | ok |
+| Fire Pro Wrestling (USA, Europe) | 183 | 41% | 623 | BG0 87.4%, BG1 67.5%, BG2 43.4%, BG3 100%, OBJ 80.3% | 0% | ok |
+| Fire Pro Wrestling 2 (USA) | 169 | 37.9% | 995 | BG0 80.6%, BG1 72.6%, BG2 43.4%, BG3 100%, OBJ 80.7% | 0% | ok |
+| Formation Soccer 2002 (Japan) | 77 | 17.6% | 631 | BG1 77.5%, BG2 100%, BG3 64.5%, OBJ 100% | 0% | ok |
+| Freekstyle (USA) | 321 | 72% | 23 | BG0 89.1%, OBJ 100% | 0% | ok |
+| Frogger's Adventures - Temple of the Frog (USA) (En,Fr,De,Es,It) | 42 | 9.4% | 827 | BG0 79.9%, BG1 68.6%, BG2 75%, BG3 100%, OBJ 100% | 0% | ok |
+| From TV Animation One Piece - Mezase! King of Berry (Japan) | 61 | 13.6% | 23 | BG0 82.5%, BG1 53.1%, BG2 24.5%, BG3 18.6% |  | ok |
+| Futari wa Pretty Cure - Arienaai! Yume no Sono wa Daimeikyuu (Japan) | 329 | 73.8% | 331 | BG2 100%, OBJ 100% | 0% | ok |
+| Futari wa Pretty Cure Max Heart - Maji Maji! Fight de IN Janai (Japan) | 25 | 5.6% | 195 | BG0 50%, BG1 85.5%, BG2 98.4%, BG3 44.8%, OBJ 100% | 0% | ok |
+| Gachinko Pro Yakyuu (Japan) | 80 | 18.8% | 1363 | BG0 42.9%, BG1 80.2%, BG2 98.2%, BG3 42.4%, OBJ 76.8% | 0% | ok |
+| Gadget Racers (USA) | 45 | 10.1% | 903 | BG1 85%, BG2 42.4%, BG3 13.3%, OBJ 100% | 0% | ok |
+| Gakkou no Kaidan - Hyakuyoubako no Fuuin (Japan) | 447 | 100% | 3 | BG0 25.4%, BG1 68.1%, BG2 100%, BG3 36.8%, OBJ 100% | 0% | ok |
+| Galaxy Angel Game Boy Advance - Moridakusan Tenshi no Full-Course - Okawari Jiyuu (Japan) | 205 | 46% | 971 | BG0 32.8%, BG1 93.8%, BG2 100%, BG3 82.3%, OBJ 100% | 0% | ok |
+| Galidor - Defenders of the Outer Dimension (USA) (En,Fr,De,Es,It,Nl,Sv,Da) | 92 | 20.9% | 1303 | BG0 81.9%, BG1 24%, BG2 48.9%, BG3 7.3%, OBJ 91.7% | 0% | ok |
+| Game & Watch Gallery 4 (USA) | 241 | 54% | 827 | BG0 55.4%, BG1 90.9%, BG2 74.8%, BG3 26.7%, OBJ 97.4% | 0% | ok |
+| Game Boy Wars Advance 1+2 (Japan) | 22 | 5% | 243 | BG0 17.8%, BG1 14.7%, BG2 28.4%, BG3 34.2%, OBJ 28.7% | 0% | ok |
+| Gekitou Densetsu Noah - Dream Management (Japan) | 93 | 20.8% | 267 | BG0 64.3%, BG1 2.2%, OBJ 100% | 0% | ok |
+| Genseishin Justirisers - Souchaku! Hoshi no Senshi-tachi (Japan) | 106 | 23.9% | 519 | BG0 100%, BG1 71.3%, BG2 98.7%, OBJ 38.3% | 0% | ok |
+| Get Ride! Amdriver - Senkou no Hero Tanjou! (Japan) | 124 | 27.8% | 491 | BG0 3.3%, BG1 12.3%, BG2 97.3%, BG3 0%, OBJ 100% | 0% | ok |
+| Get Ride! Amdriver - Shutsugeki! Battle Party (Japan) | 445 | 99.6% | 11 | BG0 98.7%, BG1 100%, BG2 100%, BG3 32.9%, OBJ 84.8% | 0% | ok |
+| GetBackers Dakkanya - Jagan Fuuin! (Japan) | 19 | 4.3% | 411 | BG1 99.4%, BG2 100%, BG3 46.5% |  | ok |
+| GetBackers Dakkanya - Metropolis Dakkan Sakusen! (Japan) | 60 | 13.4% | 499 | BG0 85%, BG1 83.4% |  | ok |
+| Glucoboy (Australia) | 40 | 8.9% | 43 | BG0 81.2% |  | ok |
+| Go! Go! Beckham! - Adventure on Soccer Island (Europe) (En,Fr,De,Es,It) | 209 | 46.9% | 747 | BG0 98.6%, BG2 81.9%, BG3 71.9%, OBJ 100% | 0% | ok |
+| Goemon - New Age Shutsudou! (Japan) | 151 | 36.4% | 971 | BG1 95.4%, OBJ 100% | 0% | ok |
+| Golden Sun (USA, Europe) | 16 | 3.6% | 1159 | BG1 39.4%, BG2 43.7%, BG3 25.6%, OBJ 83.7% | 0% | ok |
+| Grim Adventures of Billy & Mandy, The (USA) | 9 | 2% | 1347 | BG0 69%, BG1 34.3%, BG3 20.8%, OBJ 69.3% | 0% | ok |
+| Gunstar Super Heroes (USA) | 141 | 31.5% | 887 | BG0 46.3%, BG1 21.4%, BG2 68%, BG3 31.6%, OBJ 99.9% | 0% | ok |
+| Guranbo (Japan) | 95 | 21.3% | 175 | BG0 62.5%, BG1 80%, BG2 63%, BG3 55.5%, OBJ 92.5% | 0% | ok |
+| Guru Logic Champ (Japan) | 84 | 18.8% | 1455 | BG0 22.7%, BG1 38.8%, BG2 26.7%, OBJ 48.2% | 0% | ok |
+| Hachiemon (Japan) | 50 | 11.2% | 1131 | BG0 22.2%, BG1 30.5%, BG2 27.3%, BG3 7.8%, OBJ 48.1% | 0% | ok |
+| Hamster Monogatari 3 GBA (Japan) | 39 | 9.8% | 43 | BG3 96.1%, OBJ 100% | 0% | ok |
+| Hamster Monogatari 3EX 4 Special (Japan) | 44 | 10.3% | 23 | BG3 97.7%, OBJ 100% | 0% | ok |
+| Hamster Monogatari Collection (Japan) | 133 | 39.1% | 479 | BG0 100%, BG3 95%, OBJ 100% | 0% | ok |
+| Hamtaro - Rainbow Rescue (Europe) (En,Fr,De,Es,It) | 8 | 1.8% | 491 | BG1 100%, BG2 49.1%, BG3 49.6% |  | ok |
+| Hanabi Hyakkei Advance (Japan) | 152 | 34.2% | 399 | BG0 96.6%, BG1 33.2%, BG2 79.6%, BG3 95.4%, OBJ 100% | 0% | ok |
+| Hanafuda Trump Mahjong - Depachika Wayouchuu (Japan) | 48 | 10.8% | 1599 | BG0 67.9%, BG1 94.4%, OBJ 100% | 0% | ok |
+| Harry Potter and the Chamber of Secrets (USA, Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da) | 16 | 3.6% | 847 | BG1 34.8%, OBJ 87.9% | 0% | ok |
+| Harry Potter and the Sorcerer's Stone (USA, Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da) | 115 | 25.7% | 1207 | BG1 62.4%, BG2 0%, BG3 100% |  | ok |
+| Hatena Satena (Japan) | 239 | 54.6% | 819 | BG0 51.2%, BG1 2%, BG2 75.8%, BG3 36%, OBJ 100% | 0% | ok |
+| Higanbana (Japan) (Rev 1) | 38 | 8.5% | 211 | BG1 43.3%, BG2 92.3%, OBJ 100% | 0% | ok |
+| High Heat Major League Baseball 2002 (USA, Europe) | 30 | 6.7% | 739 | BG0 80.9%, BG1 80.9%, OBJ 50.4% | 0% | ok |
+| Hikaru no Go (Japan) (Rev 1) | 82 | 18.3% | 1463 | BG1 90%, OBJ 97.1% | 0% | ok |
+| Hikaru no Go 2 (Japan) | 53 | 11.9% | 467 | BG0 84.7%, BG1 97.2%, BG2 100%, OBJ 98.1% | 0% | ok |
+| Home on the Range (USA) (En,Fr) | 23 | 5.2% | 1363 | BG0 70%, BG1 42.5%, BG2 75.4%, OBJ 100% | 0% | ok |
+| Hugo - Bukkazoom! (Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da,Fi,Pl) | 61 | 13.8% | 375 | BG0 47.1%, BG1 100%, OBJ 62.8% | 0% | ok |
+| Hunter X Hunter - Minna Tomodachi Daisakusen!! (Japan) (Rev 1) | 5 | 1.2% | 483 | BG0 60%, BG1 57%, BG2 46.5%, BG3 53.1% |  | ok |
+| Incredibles, The (USA, Europe) | 150 | 33.6% | 1191 | BG0 64.8%, BG2 66.4%, OBJ 99.5% | 0% | ok |
+| International Superstar Soccer Advance (Europe) | 215 | 48.2% | 387 | BG0 62.7%, BG1 46.8%, BG2 65.4%, BG3 82.7%, OBJ 91.9% | 0% | ok |
+| Iridion 3D (USA, Europe) | 33 | 7.4% | 1359 | BG2 27.4%, OBJ 74.5% | 0% | ok |
+| Iridion II (USA) | 78 | 17.5% | 1403 | BG0 53.4%, BG1 0%, BG2 0%, OBJ 77.6% | 0% | ok |
+| Island Xtreme Stunts (USA, Europe) (En,Fr,De,Es,It,Nl,Sv,Da) | 264 | 59.1% | 35 | BG0 100%, BG1 62.8%, BG2 86.1%, OBJ 85.3% | 0% | ok |
+| Isseki Hatchou - Kore 1ppon de 8shurui! (Japan) | 58 | 13% | 243 | BG0 26%, BG1 17.2%, BG2 20.1%, BG3 1.5%, OBJ 52.4% | 0% | ok |
+| J.League Pro Soccer Club o Tsukurou! Advance (Japan) | 22 | 4.9% | 787 | BG0 74.9%, BG1 82.8%, BG2 59.6%, OBJ 54.7% | 0% | ok |
+| James Pond - Codename Robocod (USA) (En,Fr,Es,Pt) | 263 | 59% | 739 | BG0 93%, OBJ 100% | 0% | ok |
+| Jinsei Game Advance (Japan) | 72 | 16.1% | 643 | BG2 100%, BG3 64.3%, OBJ 94.3% | 0% | ok |
+| Jissen Pachi-Slot Hisshouhou! - Juuou Advance (Japan) | 237 | 53.1% | 843 | BG1 95%, BG2 76.4%, BG3 23.4%, OBJ 40.4% | 0% | ok |
+| Jurassic Park III - Island Attack (USA) | 80 | 17.9% | 1471 | BG0 89.7%, BG1 81.3%, BG2 45.5%, BG3 46.3%, OBJ 74.4% | 0% | ok |
+| Jurassic Park III - Park Builder (USA) | 88 | 19.7% | 527 | BG2 100%, BG3 99.1%, OBJ 100% | 0% | ok |
+| Kaiketsu Zorori to Mahou no Yuuenchi - Ohimesama o Sukue! (Japan) | 89 | 19.9% | 1207 | BG0 74.7%, BG1 98.2%, BG2 46.6%, BG3 77.7%, OBJ 100% | 0% | ok |
+| Kami no Kijutsu - Illusion of the Evil Eyes (Japan) | 56 | 12.6% | 279 | BG1 70% |  | ok |
+| KAO the Kangaroo (USA) (En,Fr,De,Es,It,Nl) | 9 | 2% | 1315 | BG0 64.8%, BG1 80%, BG2 100%, BG3 35.1%, OBJ 38.8% | 0% | ok |
+| Keroro Gunsou - Taiketsu! Gekisou Keronprix Daisakusen de Arimasu!! (Japan) | 82 | 18.3% | 527 | BG0 8.9%, BG2 100%, BG3 62.8%, OBJ 100% | 0% | ok |
+| Kessaku Sen! - Ganbare Goemon 1, 2 - Yuki Hime to Magginesu (Japan) | 178 | 39.8% | 879 | BG2 56.6%, OBJ 97.9% | 0% | ok |
+| Kidou Senshi Gundam - Seed Destiny (Japan) | 81 | 18.2% | 343 | BG0 34.3%, BG1 39.6%, BG2 48.5%, BG3 73.8%, OBJ 100% | 0% | ok |
+| Kidou Senshi Gundam Seed - Tomo to Kimi to Koko de. (Japan) | 82 | 18.3% | 747 | BG0 72.9%, BG1 75%, BG2 75.2% |  | ok |
+| King of Fighters EX 2, The - Howling Blood (USA) | 229 | 51.5% | 875 | BG0 39.8%, BG1 56.8%, BG2 61.9%, BG3 42%, OBJ 90.4% | 0% | ok |
+| King of Fighters EX, The - NeoBlood (USA) (Rev 1) | 189 | 42.4% | 1035 | BG0 67.4%, BG1 96.4%, BG2 84.8%, BG3 57.7% |  | ok |
+| Kinniku Banzuke - Kongou-kun no Daibouken! (Japan) | 42 | 9.5% | 723 | BG2 87.1%, OBJ 90.8% | 0% | ok |
+| Kirby - Nightmare in Dream Land (USA) | 27 | 6.2% | 751 | BG0 100%, BG2 38.6%, BG3 26.5%, OBJ 96.2% | 0% | ok |
+| Klonoa - Empire of Dreams (USA) | 195 | 43.7% | 791 | BG0 44.3%, BG1 55.2%, BG2 51.4%, BG3 73.7%, OBJ 63.8% | 0% | ok |
+| Klonoa 2 - Dream Champ Tournament (USA) | 91 | 20.4% | 1407 | BG0 75%, BG1 18.9%, BG2 72.3%, OBJ 88.8% | 0% | ok |
+| Klonoa Heroes - Densetsu no Star Medal (Japan) | 164 | 36.9% | 15 | BG0 100%, BG1 94.6%, BG2 99.8%, OBJ 100% | 0% | ok |
+| Koinu to Issho - Aijou Monogatari (Japan) | 44 | 11.2% | 23 | BG3 100% |  | ok |
+| Koinu to Issho 2 (Japan) | 76 | 20.8% | 395 | BG0 100%, BG1 100%, BG2 84.3%, BG3 95.5%, OBJ 99.6% | 0% | ok |
+| Konami Krazy Racers (USA) | 258 | 57.7% | 759 | BG0 59.9%, BG1 63.3%, BG2 88.4%, OBJ 100% | 0% | ok |
+| Konchuu Monster - Battle Stadium (Japan) | 61 | 15.1% | 1547 | BG0 100%, BG3 96.3%, OBJ 100% | 0% | ok |
+| Konchuu no Mori no Daibouken - Fushigi na Sekai no Juunin-tachi (Japan) | 24 | 5.8% | 295 | BG1 100%, BG2 88.4%, BG3 25.7%, OBJ 100% | 0% | ok |
+| Kong - The 8th Wonder of the World (USA) (En,Fr,Es) | 23 | 5.3% | 523 | BG0 12.3%, BG1 0%, BG2 6.4%, BG3 0%, OBJ 0% |  | ok |
+| Konjiki no Gashbell!! - Unare! Yuujou no Zakeru 2 (Japan) | 28 | 6.3% | 307 | BG0 54.8%, BG1 0%, BG2 83.4%, BG3 38.5%, OBJ 92.8% | 0% | ok |
+| Konjiki no Gashbell!! The Card Battle for GBA (Japan) | 176 | 39.4% | 1087 | BG0 38.7%, BG1 66.3%, BG2 100%, BG3 0%, OBJ 91.4% | 0% | ok |
+| Korokoro Puzzle - Happy Panecchu! (Japan) | 117 | 26.7% | 163 | BG0 100%, BG1 84.8%, BG2 23.7%, BG3 43.7%, OBJ 78.7% | 0% | ok |
+| Kurohige no Golf Shiyouyo (Japan) | 27 | 6.1% | 1683 | BG1 100%, BG2 48.7%, BG3 23.6%, OBJ 75.6% | 0% | ok |
+| Kurukuru Kururin (Europe) | 197 | 44.1% | 75 | BG0 3%, BG1 84.1%, BG2 66.2%, BG3 52%, OBJ 99.9% | 0% | ok |
+| Kururin Paradise (Japan) | 31 | 7% | 363 | BG0 39%, BG1 41.3%, BG2 28.2%, BG3 29.1%, OBJ 42.3% | 0% | ok |
+| Legend of Dynamic - Goushouden - Houkai no Rondo (Japan) | 69 | 15.4% | 159 | OBJ 100% | 0% | ok |
+| Legend of Spyro, The - A New Beginning (USA) | 9 | 2% | 1443 | BG0 21.9%, OBJ 81% | 0% | ok |
+| Legend of Zelda, The - A Link to the Past & Four Swords (USA) | 10 | 2.2% | 419 | BG0 100%, BG1 63.2%, BG2 48.7%, BG3 79.7%, OBJ 90.4% | 0% | ok |
+| Legend of Zelda, The - The Minish Cap (USA) | 4 | 0.9% | 1775 | BG1 100%, BG2 100% |  | ok |
+| Legends of Wrestling II (USA, Europe) | 86 | 19.3% | 499 | BG0 61.6%, BG2 99.7%, OBJ 100% | 0% | ok |
+| LEGO Racers 2 (USA) (En,Fr) | 39 | 8.7% | 1463 | BG0 85.1%, BG1 91.5%, OBJ 100% | 0% | ok |
+| LEGO Star Wars - The Video Game (USA, Europe) (En,Fr,De,Es,It,Nl,Da) | 3 | 0.7% | 1399 | BG1 78.4%, BG2 44.3% |  | ok |
+| Lilliput Oukoku - Lillimoni to Issho Puni! (Japan) | 47 | 10.6% | 1603 | BG0 93.1%, BG1 85.7%, BG2 0%, BG3 81.6%, OBJ 100% | 0% | ok |
+| Lilo & Stitch (USA) | 34 | 7.6% | 755 | BG0 96.9%, BG1 35.4%, BG2 29.8%, OBJ 100% | 0% | ok |
+| Little Buster Q (Japan) | 279 | 62.6% | 675 | BG0 99.8%, BG1 29.6%, BG2 100%, OBJ 57.1% | 0% | ok |
+| Lode Runner (Japan) | 32 | 7.2% | 387 | BG2 70% |  | ok |
+| Looney Tunes Double Pack (USA) | 20 | 4.5% | 619 | BG0 53.8%, OBJ 63.3% | 0% | ok |
+| Love Hina Advance - Shukufuku no Kane wa Naru Kana (Japan) | 237 | 53.1% | 383 | BG0 73.4%, BG1 67.3%, BG2 99.9%, BG3 100%, OBJ 98.8% | 0% | ok |
+| Lufia - The Ruins of Lore (USA) | 168 | 37.7% | 1119 | BG0 100%, BG3 98.1% |  | ok |
+| Lunar Legend (USA) | 432 | 100% | 27 | BG0 93.2%, BG1 0%, BG2 83.1%, OBJ 89.5% | 0% | ok |
+| Madden NFL 2002 (USA) | 121 | 27.1% | 839 | BG0 100%, BG1 69.2%, BG2 90.2%, OBJ 100% | 0% | ok |
+| Madden NFL 2003 (USA) | 189 | 42.3% | 755 | BG0 100%, BG1 70.2%, BG2 87.2%, OBJ 100% | 0% | ok |
+| Madden NFL 2004 (USA) | 189 | 42.3% | 755 | BG0 100%, BG1 66.3%, BG2 86.5%, OBJ 100% | 0% | ok |
+| Magical Quest 2 Starring Mickey & Minnie (USA) (En,Fr,De) | 56 | 12.5% | 1235 | BG0 100%, BG2 30.1%, BG3 42.9%, OBJ 0% |  | ok |
+| Magical Quest Starring Mickey & Minnie (USA) | 103 | 23.1% | 7 | BG1 100% |  | ok |
+| Mahou Sensei Negima! - Private Lesson - Damedesuu Toshokan-jima (Japan) | 26 | 5.9% | 295 | BG0 95.4%, BG3 96.3%, OBJ 100% | 0% | ok |
+| Mahou Sensei Negima! - Private Lesson 2 - Ojamashimasuu Parasite de Chuu (Japan) | 66 | 14.9% | 291 | BG0 95.3%, BG3 61.6%, OBJ 78.7% | 0% | ok |
+| Mario & Luigi - Superstar Saga (USA) | 17 | 3.9% | 703 | BG0 58.6%, BG1 63.7%, BG2 51%, BG3 74.8%, OBJ 99.5% | 0% | ok |
+| Mario Golf - Advance Tour (USA) | 3 | 0.7% | 243 |  |  | ok |
+| Mario Kart - Super Circuit (USA) | 103 | 24% | 255 | BG0 100%, BG1 75.7%, BG2 73.8%, BG3 33.7%, OBJ 86.7% | 0% | ok |
+| Mary-Kate and Ashley - Sweet 16 - Licensed to Drive (USA, Europe) | 25 | 5.6% | 1399 | BG0 73.8%, OBJ 100% | 0% | ok |
+| Maya the Bee - Sweet Gold (Europe) (En,Fr,De,Es,It) | 61 | 14% | 563 | BG1 75.9%, BG2 97.8%, OBJ 89.1% | 0% | ok |
+| Maya the Bee - The Great Adventure (Europe) (En,Fr,De,Es,It) | 101 | 22.7% | 683 | BG0 85.1%, BG1 61.8%, BG2 97.9%, OBJ 79.5% | 0% | ok |
+| Medabots AX - Metabee Ver. (USA) | 279 | 62.4% | 599 | BG0 97.7%, BG1 96.4%, BG2 30.1%, BG3 40.9%, OBJ 90.9% | 0% | ok |
+| Medabots AX - Rokusho Ver. (USA) | 279 | 62.4% | 599 | BG0 97.7%, BG1 95.9%, BG2 30%, BG3 40.8%, OBJ 90.8% | 0% | ok |
+| Megaman & Bass (USA) | 130 | 29.1% | 723 | BG0 31.8%, BG1 72.5%, BG2 15.6%, BG3 3.7%, OBJ 81.9% | 0% | ok |
+| Megaman - Battle Chip Challenge (USA) | 446 | 100% | 7 | BG1 90%, BG2 49.7%, BG3 99.5%, OBJ 99% | 0% | ok |
+| Megaman Zero (USA, Europe) | 6 | 1.3% | 1767 | BG0 100%, BG1 29.5%, BG2 80.8%, OBJ 83.9% | 0% | ok |
+| Metroid - Zero Mission (USA) | 3 | 0.7% | 363 | BG1 100%, BG2 100%, BG3 95%, OBJ 100% | 0% | ok |
+| Mezase! Koushien (Japan) | 151 | 33.9% | 499 | BG0 56.4%, BG1 99.4%, OBJ 89.8% | 0% | ok |
+| Mike Tyson Boxing (USA) (En,Fr,De,Es,It) | 18 | 4% | 559 | BG0 92.3%, OBJ 100% | 0% | ok |
+| Mini Moni. - Mika no Happy Morning Chatty (Japan) | 222 | 49.7% | 903 | BG0 68.3%, BG1 47.1%, BG2 92%, BG3 76.5% |  | ok |
+| Minna no Shiiku Series 1 - Boku no Kabutomushi (Japan) | 278 | 62.2% | 679 | BG1 54.9%, BG2 99.6%, OBJ 100% | 0% | ok |
+| Minna no Shiiku Series 2 - Boku no Kuwagata (Japan) | 275 | 61.5% | 691 | BG0 86.2%, BG1 58.9%, BG2 99.6%, OBJ 100% | 0% | ok |
+| Mirakuru! Panzou - 7-tsu no Hoshi no Uchuu Kaizoku (Japan) | 158 | 35.4% | 999 | BG0 96.2%, BG1 67.7%, BG2 67.3%, OBJ 98.4% | 0% | ok |
+| Mission Impossible - Operation Surma (USA) (En,Fr,Es) | 172 | 38.5% | 623 | BG0 99.1%, BG1 10.3%, BG2 100%, OBJ 100% | 0% | ok |
+| Mobile Suit Gundam Seed - Battle Assault (USA) | 12 | 2.7% | 347 | BG1 22.1%, OBJ 100% | 0% | ok |
+| Momotarou Dentetsu G - Gold Deck o Tsukure! (Japan) | 60 | 13.4% | 311 | BG0 100%, BG1 70.8%, BG2 58%, BG3 32.9%, OBJ 96.7% | 0% | ok |
+| Monster Force (USA) | 36 | 8.1% | 603 | BG0 74.2%, BG1 79.6%, BG3 100%, OBJ 99.3% | 0% | ok |
+| Monster Guardians (Japan) | 14 | 3.1% | 555 | BG0 97%, BG2 96.6%, BG3 100%, OBJ 46.3% | 0% | ok |
+| Monster Maker 4 - Flash Card (Japan) | 353 | 79.1% | 379 | BG0 100%, BG1 96%, BG2 100%, OBJ 94.3% | 0% | ok |
+| Monster Maker 4 - Killer Dice (Japan) | 353 | 79.1% | 379 | BG0 100%, BG1 96%, BG2 100%, OBJ 94.3% | 0% | ok |
+| Monster Summoner (Japan) | 62 | 13.9% | 651 | BG0 100%, BG1 81.3%, BG3 63.8%, OBJ 78.1% | 0% | ok |
+| Mortal Kombat - Deadly Alliance (USA) (En,Fr,De,Es,It) | 31 | 7.2% | 623 | BG0 98.7%, BG2 69.7% |  | ok |
+| Mortal Kombat - Tournament Edition (USA) (En,Fr,De,Es,It) | 31 | 7.2% | 623 | BG0 97.1%, BG2 84.1% |  | ok |
+| Mummy, The (USA) (En,Fr,De,Es,It) | 281 | 62.9% | 663 | BG0 93.9%, BG1 59.1%, BG2 81.9%, BG3 100%, OBJ 99.4% | 0% | ok |
+| Napoleon (Japan) | 51 | 11.5% | 555 | OBJ 100% | 0% | ok |
+| Naruto - Ninja Council (USA) | 151 | 34% | 523 | BG0 91.6%, BG1 60.8%, BG2 55%, BG3 9.9%, OBJ 80.3% | 0% | ok |
+| NBA Jam 2002 (USA, Europe) | 81 | 18.2% | 1467 | BG0 73.2%, BG1 89%, BG3 99.4%, OBJ 99.7% | 0% | ok |
+| Next Generation Tennis (Europe) (En,Fr,De,Es,It,Pt) | 56 | 12.7% | 979 | BG0 81.2%, BG1 64.4%, BG2 27.6%, BG3 65.3%, OBJ 94.3% | 0% | ok |
+| Nicktoons - Battle for Volcano Island (USA) | 93 | 20.8% | 1419 | BG0 65%, BG2 29.7%, OBJ 99.8% | 0% | ok |
+| Ninja Five-0 (USA) | 15 | 3.4% | 1203 | BG0 36.6%, BG1 61.1%, BG2 65.2%, BG3 11.9%, OBJ 46.3% | 0% | ok |
+| No No No Puzzle Chailien (Japan) | 27 | 6.4% | 639 | BG0 35.5%, BG1 0%, OBJ 99.3% | 0% | ok |
+| Nobunaga Ibun (Japan) | 21 | 4.8% | 159 | BG0 99.7%, BG1 100%, OBJ 1.7% | 0% | ok |
+| Nobunaga no Yabou (Japan) | 275 | 61.9% | 679 | BG0 63.2%, BG2 93.2%, BG3 100%, OBJ 100% | 0% | ok |
+| Noddy - A Day in Toyland (USA) (En,Fr,Es) | 108 | 24.2% | 1359 | BG0 100%, BG1 80% |  | ok |
+| Ochaken no Heya (Japan) | 14 | 3.1% | 547 | BG0 87.6%, BG1 28.4%, BG2 100%, OBJ 100% | 0% | ok |
+| Oddworld - Munch's Oddysee (USA, Europe) | 29 | 6.8% | 859 | BG0 100%, BG3 92.7% |  | ok |
+| Okumanchouja Game - Nottori Daisakusen! (Japan) | 4 | 0.9% | 1579 | BG0 56.8%, BG1 80.1%, BG2 100%, BG3 99.7%, OBJ 100% | 0% | ok |
+| One Piece - Dragon Dream (Japan) | 18 | 4% | 651 | BG0 0%, BG1 39.9%, BG2 70% |  | ok |
+| One Piece - Going Baseball - Kaizoku Yakyuu (Japan) | 326 | 72.9% | 399 | BG0 83.6%, BG1 85.2%, BG2 75.7%, BG3 51.1%, OBJ 100% | 0% | ok |
+| Onimusha Tactics (USA) | 23 | 5.1% | 1463 | BG0 85.2%, BG1 100%, BG2 77.1%, OBJ 77.7% | 0% | ok |
+| Onmyou Taisenki - Zeroshiki (Japan) | 15 | 3.4% | 251 | BG2 78%, OBJ 56.6% | 0% | ok |
+| Open Season (USA) (En,Fr,Es) | 27 | 6.2% | 59 | BG0 54.2%, BG1 40.2%, BG2 24.3%, BG3 0% |  | ok |
+| Oshaberi Inko Club (Japan) | 297 | 67.2% | 603 | BG0 48.1%, BG1 87.6%, BG2 95.5%, BG3 56.8%, OBJ 98.6% | 0% | ok |
+| Oshare Princess (Japan) | 92 | 22.2% | 323 | BG0 100%, BG1 100%, BG2 92.4%, BG3 78.3%, OBJ 89.3% | 0% | ok |
+| Oshare Princess 2 + Doubutsu Kyaranabi Uranai (Japan) | 47 | 11.4% | 47 | BG3 93.7%, OBJ 100% | 0% | ok |
+| Oshare Princess 3 (Japan) | 50 | 12.1% | 23 | BG1 100%, BG2 85.1%, BG3 88.7%, OBJ 100% | 0% | ok |
+| Oshare Princess 5 (Japan) | 44 | 10.3% | 23 | BG0 100%, BG2 98% |  | ok |
+| Over the Hedge - Hammy Goes Nuts! (USA) | 295 | 68.1% | 611 | BG1 78%, BG2 76.1%, BG3 59.4%, OBJ 99.8% | 0% | ok |
+| Ozzy & Drix (USA) | 22 | 4.9% | 995 | BG0 88%, OBJ 100% | 0% | ok |
+| Pac-Man World (USA) | 55 | 12.3% | 879 | BG0 43.2%, BG1 48.9%, BG2 46.5%, OBJ 93.4% | 0% | ok |
+| Pac-Man World 2 (USA) | 73 | 16.4% | 875 | BG0 80.3%, BG1 49.5%, BG2 71.7%, BG3 21.3%, OBJ 51.2% | 0% | ok |
+| Pinobee - Wings of Adventure (USA, Europe) | 216 | 48.3% | 927 | BG0 71.1%, BG1 44%, BG2 10.5%, BG3 99.7%, OBJ 60.4% | 0% | ok |
+| Pirates of the Caribbean - The Curse of the Black Pearl (USA) (En,Fr,De,Es,It) | 5 | 1.1% | 27 |  |  | ok |
+| Pocket Dogs (USA) | 19 | 4.4% | 763 | BG0 95.6%, BG2 100%, OBJ 32.7% | 0% | ok |
+| Pocky & Rocky with Becky (USA) | 84 | 18.8% | 1199 | BG0 100%, BG1 78.4%, BG2 57%, OBJ 100% | 0% | ok |
+| Pokemon - Emerald Version (USA, Europe) | 73 | 16.4% | 251 | BG0 100%, BG2 100% |  | ok |
+| Pokemon - FireRed Version (USA, Europe) (Rev 1) | 92 | 20.7% | 619 | BG0 97.4%, BG1 77.1%, OBJ 99.9% | 0% | ok |
+| Pokemon - LeafGreen Version (USA, Europe) (Rev 1) | 91 | 20.5% | 615 | BG0 97.4%, BG1 77.1%, OBJ 100% | 0% | ok |
+| Pokemon - Ruby Version (USA, Europe) (Rev 2) | 59 | 13.2% | 251 | BG0 100%, BG2 100% |  | ok |
+| Pokemon - Sapphire Version (USA, Europe) (Rev 2) | 59 | 13.2% | 251 | BG0 100%, BG2 100% |  | ok |
+| Pokemon Mystery Dungeon - Red Rescue Team (USA, Australia) | 445 | 100% | 11 | BG0 100%, BG2 99.2%, BG3 99%, OBJ 100% | 0% | ok |
+| Power Rangers - Dino Thunder (USA, Europe) | 8 | 1.8% | 723 | BG0 52.7%, BG1 47.3% |  | ok |
+| Power Rangers S.P.D. (USA, Europe) | 64 | 14.3% | 1495 | BG2 97.9%, BG3 69.3%, OBJ 100% | 0% | ok |
+| Prehistorik Man (USA, Europe) (En,Fr,De,Es,It,Nl) | 40 | 8.9% | 1443 | BG0 9.4%, BG1 22.9%, BG2 17.1%, BG3 32%, OBJ 34.3% | 0% | ok |
+| Premier Action Soccer (Europe) (En,Fr,De,Es,It) | 1 | 0.2% | 1787 | BG1 100%, BG2 95% |  | ok |
+| Prince of Persia - The Sands of Time (USA) (En,Fr,Es) (Rev 1) | 3 | 0.7% | 1475 | BG1 0% |  | ok |
+| PukuPuku Tennen Kairanban - Youkoso! Illusion Land he (Japan) | 56 | 12.5% | 559 | BG0 100%, BG1 99.6%, BG2 48.9%, BG3 61% |  | ok |
+| Punch King - Arcade Boxing (USA) | 161 | 36% | 663 | BG0 70.5%, BG1 97.5%, BG2 75.6%, BG3 68.8%, OBJ 99.7% | 0% | ok |
+| Puyo Pop Fever (Europe) (En,Fr,De,Es,It) | 119 | 26.6% | 1095 | BG0 22.1%, BG1 48.3%, BG2 68%, BG3 100%, OBJ 89.9% | 0% | ok |
+| Pyuu to Fuku! Jaguar - Byoo to Deru! Megane-kun (Japan) | 18 | 4% | 667 | BG0 0%, BG1 100% |  | ok |
+| Rampage - Puzzle Attack (USA, Europe) | 66 | 14.8% | 1347 | BG0 55.5%, BG1 72.7%, BG2 31.4%, OBJ 100% | 0% | ok |
+| Rave Master - Special Attack Force! (USA) | 60 | 13.4% | 843 | BG0 76%, BG1 2.2%, OBJ 100% | 0% | ok |
+| Rayman - 10th Anniversary (USA) (En,Fr,De,Es,It) | 13 | 2.9% | 551 | BG0 86.7%, OBJ 100% | 0% | ok |
+| Rayman - Hoodlum's Revenge (USA) (En,Fr,Es) | 149 | 34.3% | 1007 | BG0 40.6%, BG1 43.1%, BG2 36.4%, BG3 93.3%, OBJ 87.1% | 0% | ok |
+| Rayman 3 (USA) (En,Fr,Es) | 15 | 3.4% | 1235 | BG0 13.8%, BG1 16.4%, BG2 52%, BG3 52.3%, OBJ 58.5% | 0% | ok |
+| Razor Freestyle Scooter (USA) | 30 | 6.7% | 1099 | BG0 87.2%, OBJ 100% | 0% | ok |
+| Recca no Honoo - The Game (Japan) | 88 | 19.9% | 243 | BG0 98.9%, BG2 100%, OBJ 51.2% | 0% | ok |
+| Rescue Heroes - Billy Blazes! (USA) | 19 | 4.3% | 967 | BG0 52.9% |  | ok |
+| Riviera - The Promised Land (USA) | 272 | 61.1% | 363 | BG0 98.5%, BG1 76%, BG2 91.6%, BG3 85.6%, OBJ 100% | 0% | ok |
+| Rocky (USA) (En,Fr,De,Es,It) | 22 | 4.9% | 1115 | BG0 60.3%, BG1 59.5%, BG2 79.5% |  | ok |
+| Sabre Wulf (USA) | 309 | 69.3% | 7 | BG0 70.9%, BG1 48.8%, BG2 79.2%, BG3 63.4%, OBJ 92.6% | 0% | ok |
+| Sabrina the Teenage Witch - Potion Commotion (USA) (En,Fr,Es) | 323 | 72.4% | 7 | BG2 99%, OBJ 77.4% | 0% | ok |
+| Saibara Rieko no Dendou Mahjong (Japan) | 74 | 16.6% | 359 | BG0 94.6%, BG1 3.8%, BG2 100%, BG3 66.9%, OBJ 100% | 0% | ok |
+| Samurai Deeper Kyo (USA) | 182 | 40.7% | 967 | BG0 53.2%, BG1 41.3%, BG2 35.8%, OBJ 84.2% | 0% | ok |
+| Scooby-Doo (USA) | 35 | 7.8% | 1651 | BG2 88.4%, OBJ 95.3% | 0% | ok |
+| Scooby-Doo 2 - Monsters Unleashed (USA, Europe) | 87 | 19.5% | 1443 | BG0 69.5%, BG1 54.8%, BG3 56.9%, OBJ 100% | 0% | ok |
+| Scooby-Doo and the Cyber Chase (USA, Europe) | 23 | 5.2% | 1055 | BG0 45.8%, BG1 8.9%, BG2 9% |  | ok |
+| Scooby-Doo! - Mystery Mayhem (USA) (En,Fr) | 22 | 4.9% | 1703 | BG0 81.5%, BG1 78.7%, BG2 37.6%, BG3 55.8%, OBJ 100% | 0% | ok |
+| SD Gundam G Generation Advance (Japan) | 201 | 45.4% | 987 | BG0 99.5%, BG1 93.6%, OBJ 100% | 0% | ok |
+| SEGA Arcade Gallery (USA) | 29 | 6.5% | 1355 | BG0 100%, BG1 10.1%, BG2 100% |  | ok |
+| SEGA Smash Pack (USA) | 444 | 99.3% | 3 | BG2 100% |  | ok |
+| Sennen Kazoku (Japan) (Rev 1) | 21 | 4.9% | 635 | BG2 47.5%, BG3 15.4%, OBJ 72.6% | 0% | ok |
+| Serious Sam Advance (USA) (En,Fr,De) | 42 | 9.4% | 1623 | BG0 64.1%, BG2 21.3%, OBJ 100% | 0% | ok |
+| Shaman King - Legacy of the Spirits - Soaring Hawk (USA) | 39 | 8.7% | 751 | BG0 98.2%, BG1 0%, OBJ 95.5% | 0% | ok |
+| Shaman King - Legacy of the Spirits - Sprinting Wolf (USA) | 39 | 8.7% | 751 | BG0 98.2%, BG1 0%, OBJ 95.5% | 0% | ok |
+| Shaman King - Master of Spirits (USA) | 60 | 13.5% | 1551 | BG1 98.1%, OBJ 100% | 0% | ok |
+| Shaman King - Master of Spirits 2 (USA) | 15 | 3.4% | 1383 | BG0 100%, BG1 88.9%, BG2 37%, BG3 35.7%, OBJ 94.7% | 0% | ok |
+| Shaun Palmer's Pro Snowboarder (USA, Europe) | 58 | 13.2% | 1091 | BG0 63.6%, BG1 87.5%, BG2 100%, BG3 14%, OBJ 100% | 0% | ok |
+| Sheep (Europe) (En,Fr,De,Es,It) | 437 | 97.8% | 39 | BG2 86.2%, OBJ 100% | 0% | ok |
+| Shifting Gears - Road Trip (USA) | 30 | 6.7% | 1203 | BG0 100%, BG1 100%, BG2 28.6%, BG3 67.7%, OBJ 100% | 0% | ok |
+| Shin Bokura no Taiyou - Gyakushuu no Sabata (Japan) | 447 | 100% | 3 | BG0 93.1%, BG2 68.6%, BG3 88.7%, OBJ 100% | 0% | ok |
+| Shin Megami Tensei (Japan) | 319 | 71.7% | 483 | BG0 95.5%, BG1 71.1%, BG2 73.1%, BG3 21.2%, OBJ 95.6% | 0% | ok |
+| Shin Megami Tensei II (Japan) | 444 | 100% | 15 | BG0 94.9%, BG1 19.4%, BG2 49.7%, BG3 46.4%, OBJ 77.9% | 0% | ok |
+| Shingata Medarot - Kabuto Version (Japan) | 75 | 16.8% | 371 | BG0 69.5%, BG1 100%, BG2 80.7%, BG3 47.9%, OBJ 100% | 0% | ok |
+| Shingata Medarot - Kuwagata Version (Japan) | 75 | 16.8% | 371 | BG0 67.2%, BG1 100%, BG2 80.7%, BG3 49%, OBJ 100% | 0% | ok |
+| Shining Soul II (USA) | 60 | 13.5% | 843 | BG0 0%, BG1 0%, BG2 0%, BG3 0%, OBJ 0% |  | ok |
+| Shrek - Swamp Kart Speedway (USA) (En,Fr,De,Es,It,Nl) (Rev 1) | 96 | 21.6% | 603 | BG0 37.8%, BG1 36.1%, BG2 68.4%, OBJ 47.9% | 0% | ok |
+| Shrek the Third (USA) | 79 | 18.2% | 1475 | BG2 79.4%, OBJ 91.1% | 0% | ok |
+| Silk to Cotton (Japan) | 34 | 7.6% | 467 | BG1 96.2%, BG2 18.8%, BG3 100% |  | ok |
+| SimCity 2000 (USA) (Rev 1) | 50 | 11.2% | 1319 | BG0 81.8%, OBJ 100% | 0% | ok |
+| Simple 2960 Tomodachi Series Vol. 4 - The Trump - Minna de Asoberu 12 Shurui no Trump Game (Japan) (Rev 1) | 177 | 40.6% | 1083 | BG0 46.6%, BG1 92.1%, BG3 100%, OBJ 100% | 0% | ok |
+| Sister Princess - RePure (Japan) | 10 | 2.2% | 323 | BG0 93.5%, BG1 100%, OBJ 99.7% | 0% | ok |
+| Slime Morimori Dragon Quest - Shougeki no Shippo Dan (Japan) | 141 | 31.8% | 523 | BG0 99.9%, BG1 22.4%, BG2 77.4%, BG3 39.5%, OBJ 57.5% | 0% | ok |
+| Slot! Pro 2 Advance - GoGo Juggler & New Tairyou (Japan) | 297 | 66.6% | 603 | BG0 76.4%, BG1 100%, BG2 39.3%, BG3 100%, OBJ 71.3% | 0% | ok |
+| Snap Kid's (Japan) | 337 | 76.2% | 443 | BG0 94.1%, BG1 73.1%, OBJ 81.6% | 0% | ok |
+| Snood (USA) | 210 | 47% | 3 | BG0 100%, BG1 96%, OBJ 100% | 0% | ok |
+| Sonic Advance (USA) (En,Ja) | 105 | 23.5% | 1371 | BG1 67.5%, BG2 74.8%, BG3 42.1%, OBJ 100% | 0% | ok |
+| Sonic Advance 2 (USA) (En,Ja,Fr,De,Es,It) | 446 | 100% | 7 | BG0 84.4%, BG1 51.3%, BG2 24.4%, OBJ 100% | 0% | ok |
+| Sonic Advance 3 (USA) (En,Ja,Fr,De,Es,It) | 417 | 93.5% | 123 | BG0 36.3%, BG1 50%, OBJ 100% | 0% | ok |
+| Sound of Thunder, A (USA) (En,Fr,De,Es,It) | 239 | 53.5% | 583 | BG0 98.2%, BG1 24.1%, BG2 66.8%, BG3 0%, OBJ 96.6% | 0% | ok |
+| Space Hexcite - Maetel Legend EX (Japan) | 263 | 58.8% | 139 | BG2 94.9%, OBJ 100% | 0% | ok |
+| Spider-Man 3 (USA) | 32 | 7.2% | 859 | BG0 68.8%, BG1 64.1%, BG2 79.9%, BG3 1.7%, OBJ 84.2% | 0% | ok |
+| Spirits & Spells (USA) | 47 | 10.5% | 383 | BG0 75.5%, BG1 0%, BG2 22.2%, BG3 64.9%, OBJ 86.1% | 0% | ok |
+| SpongeBob SquarePants - SuperSponge (USA, Europe) | 21 | 4.7% | 1239 | BG0 100%, BG1 63.7%, BG2 100%, BG3 74.4% |  | ok |
+| Spy Hunter (USA) (En,Ja,Fr,De,Es) | 255 | 57.2% | 771 | BG0 61.5%, BG1 98.4%, BG2 67.8%, OBJ 53.1% | 0% | ok |
+| Spy Muppets - License to Croak (USA) (En,Fr,De,Es,It,Nl) | 16 | 3.6% | 1019 | BG0 6.3%, OBJ 0% |  | ok |
+| Spyro - Season of Ice (USA) | 22 | 5% | 891 | BG2 70% |  | ok |
+| Spyro 2 - Season of Flame (USA) | 20 | 4.5% | 1547 | BG0 6.2%, BG1 45.2%, BG2 54.3%, BG3 42.4%, OBJ 75.5% | 0% | ok |
+| Star Wars - Episode III - Revenge of the Sith (USA) (En,Fr,Es) | 47 | 10.9% | 531 | BG0 6.8%, BG1 49%, BG2 0%, BG3 98.3%, OBJ 100% | 0% | ok |
+| Star Wars - The New Droid Army (USA) | 6 | 1.4% | 1219 | BG0 32.3%, BG2 51.3% |  | ok |
+| Star Wars Trilogy - Apprentice of the Force (USA) (En,Fr,Es) | 8 | 1.8% | 543 | BG0 0%, BG1 0%, BG2 0%, BG3 0% |  | ok |
+| Starsky & Hutch (USA) | 233 | 52.1% | 519 | BG0 93.1%, BG1 98.5%, BG2 71.8%, BG3 41.1%, OBJ 100% | 0% | ok |
+| Stuart Little 2 (USA, Europe) | 326 | 73.1% | 11 | BG0 98.4%, BG1 40.8%, BG2 32.4%, BG3 35.4%, OBJ 83.5% | 0% | ok |
+| Stuntman (USA) (En,Fr,Es) | 167 | 37.6% | 643 | BG2 54.9%, OBJ 59% | 0% | ok |
+| Summon Night - Swordcraft Story (USA) | 64 | 14.3% | 503 | BG1 100%, BG2 54.4% |  | ok |
+| Summon Night - Swordcraft Story 2 (USA) | 238 | 53.2% | 471 | BG0 100%, BG1 72.3%, BG2 64%, BG3 56.5%, OBJ 100% | 0% | ok |
+| Super Dodge Ball Advance (USA) (Rev 1) | 17 | 3.8% | 431 | BG0 42.5% |  | ok |
+| Super Duper Sumos (USA) | 32 | 7.2% | 27 | BG0 0%, BG1 0%, BG2 0%, BG3 100% |  | ok |
+| Super Ghouls'n Ghosts (USA, Europe) | 5 | 1.1% | 3 |  |  | ok |
+| Super Mario Advance (USA, Europe) | 89 | 20.2% | 1203 | BG0 22.4%, BG2 48.4%, BG3 100%, OBJ 96% | 0% | ok |
+| Super Mario Advance 2 - Super Mario World (USA, Australia) | 358 | 80.6% | 99 | BG0 83.8%, BG1 75.5%, BG2 32.6%, BG3 98.3%, OBJ 98.7% | 0% | ok |
+| Super Mario Advance 3 - Yoshi's Island (USA) | 323 | 72.7% | 479 | BG0 98.1%, BG1 40.8%, BG2 55.3%, BG3 48.3%, OBJ 56.3% | 0% | ok |
+| Super Mario Advance 4 - Super Mario Bros. 3 (USA, Australia) (Rev 1) | 34 | 7.6% | 1515 | BG0 100%, BG1 70.5%, BG3 92.8%, OBJ 100% | 0% | ok |
+| Super Monkey Ball Jr. (USA) | 5 | 1.1% | 39 | BG0 0%, BG2 0% |  | ok |
+| Super Puzzle Fighter II (USA) (Rev 1) | 409 | 91.9% | 11 | BG0 100%, BG1 48.4%, BG2 55.6%, BG3 75.3%, OBJ 99.4% | 0% | ok |
+| Super Robot Taisen J (Japan) | 21 | 4.7% | 179 | BG0 97.2%, BG1 40.8%, BG3 89.9% |  | ok |
+| Super Street Fighter II Turbo - Revival (USA) | 40 | 9% | 1143 | BG0 51.9%, BG1 75.7%, BG2 5.5%, BG3 75.8%, OBJ 100% | 0% | ok |
+| Superman - Countdown to Apokolips (USA) | 4 | 0.9% | 1147 | BG0 93%, BG2 45.2%, OBJ 100% | 0% | ok |
+| Surf's Up (USA) (En,Fr,Es) | 21 | 4.8% | 55 | BG0 0%, BG1 0%, BG2 0%, OBJ 0% |  | ok |
+| Tales of Phantasia (USA, Australia) | 47 | 10.7% | 543 | BG3 21.5% |  | ok |
+| Tales of the World - Narikiri Dungeon 2 (Japan) | 14 | 3.1% | 207 | OBJ 100% | 0% | ok |
+| Tales of the World - Summoner's Lineage (Japan) | 15 | 3.4% | 1383 | BG0 96.8%, BG1 100%, BG2 77%, OBJ 100% | 0% | ok |
+| Tantei Gakuen Q - Meitantei wa Kimi da! (Japan) | 258 | 59.3% | 639 | BG0 58.1%, BG1 81.2%, OBJ 100% | 0% | ok |
+| Teenage Mutant Ninja Turtles (USA) | 20 | 4.5% | 431 | BG0 93.3%, BG1 2.6%, BG2 41.2%, BG3 37.6%, OBJ 68.5% | 0% | ok |
+| Teenage Mutant Ninja Turtles 2 - Battle Nexus (USA) | 16 | 3.6% | 1635 | BG0 93.5% |  | ok |
+| Tekken Advance (USA) | 76 | 17% | 243 | BG2 88.3%, BG3 100%, OBJ 66.5% | 0% | ok |
+| Tennis Masters Series 2003 (Europe) (En,Fr,De,Es,It,Pt) | 236 | 52.9% | 847 | BG0 96.3%, BG1 87.9%, BG2 54.4%, BG3 29.5%, OBJ 98.2% | 0% | ok |
+| Tennis no Ouji-sama - Aim at the Victory! (Japan) | 254 | 56.8% | 739 | BG0 87.8%, BG1 94.9%, BG2 88.9%, BG3 23.2%, OBJ 100% | 0% | ok |
+| Tennis no Ouji-sama 2003 - Cool Blue (Japan) | 18 | 4% | 279 | BG0 58.1%, BG1 27.5%, BG2 54.6%, BG3 29.5%, OBJ 85% | 0% | ok |
+| Tennis no Ouji-sama 2003 - Passion Red (Japan) | 17 | 3.8% | 279 | BG0 58.1%, BG1 23.9%, BG2 54.6%, BG3 29.4%, OBJ 84.7% | 0% | ok |
+| Tennis no Ouji-sama 2004 - Glorious Gold (Japan) | 14 | 3.1% | 647 | BG0 55.8%, BG1 51.7%, BG2 81.7%, BG3 79.2%, OBJ 89.9% | 0% | ok |
+| Tennis no Ouji-sama 2004 - Stylish Silver (Japan) | 14 | 3.1% | 647 | BG0 55.8%, BG1 51.7%, BG2 81.7%, BG3 79.2%, OBJ 89.9% | 0% | ok |
+| Tetris Worlds (USA) | 80 | 18.2% | 1123 | BG0 81.5%, BG2 100%, BG3 99.6%, OBJ 99.9% | 0% | ok |
+| That's So Raven 2 - Supernatural Style (USA) (En,Fr) | 12 | 2.7% | 1395 | BG0 50%, BG1 70.5%, BG2 44.3%, BG3 0%, OBJ 96.6% | 0% | ok |
+| Tim Burton's The Nightmare Before Christmas - The Pumpkin King (USA, Europe) (En,Fr,De,Es,It) | 146 | 34.1% | 679 | BG0 80.7%, BG1 47.1%, BG2 36.1%, BG3 68.8%, OBJ 97.2% | 0% | ok |
+| Tiny Toon Adventures - Scary Dreams (USA) | 6 | 1.3% | 1015 | BG0 32.3%, BG2 58.6%, BG3 36.3%, OBJ 73.7% | 0% | ok |
+| Tir et But - Edition Champions du Monde (France) | 79 | 17.7% | 735 | BG0 4.3%, BG1 4%, BG2 56.9%, OBJ 73.8% | 0% | ok |
+| TMNT (USA) (En,Fr,Es) | 17 | 3.9% | 63 | BG0 0%, BG1 0%, BG2 0% |  | ok |
+| TOCA World Touring Cars (Europe) | 35 | 7.9% | 1651 | BG0 9%, BG1 99.6%, BG2 56.4%, BG3 27.8%, OBJ 84.7% | 0% | ok |
+| Tom Clancy's Splinter Cell (USA) (En,Fr,Es) | 299 | 67.8% | 483 | BG0 92%, BG1 59.9%, BG2 99.7%, BG3 13.8%, OBJ 100% | 0% | ok |
+| Tom Clancy's Splinter Cell - Pandora Tomorrow (USA) (En,Fr,Es) | 301 | 69.4% | 483 | BG0 94%, BG1 0%, BG2 97.2%, BG3 12.8%, OBJ 100% | 0% | ok |
+| Top Gear GT Championship (USA) | 109 | 24.5% | 527 | BG0 88.1%, BG1 100%, OBJ 100% | 0% | ok |
+| Top Gear Rally (USA) | 2 | 0.4% | 471 | BG3 65.7%, OBJ 99.1% | 0% | ok |
+| Touhai Densetsu Akagi - Yami ni Mai Orita Tensai (Japan) | 79 | 18.4% | 283 | BG1 84.5%, BG3 88.4%, OBJ 13% | 0% | ok |
+| Treasure Planet (USA) | 264 | 59.1% | 487 | BG0 72.1%, BG1 86.6%, BG2 69.4%, BG3 91%, OBJ 85.6% | 0% | ok |
+| Trick Star (Europe) (En,Fr,De,Es,It) | 243 | 54.4% | 563 | BG2 68.5%, BG3 53.3%, OBJ 63.3% | 0% | ok |
+| Twin Series 1 - Mezase Debut! - Fashion Designer Monogatari + Kawaii Pet Game Gallery 2 (Japan) | 45 | 10.5% | 23 | BG0 100%, BG3 97.1% |  | ok |
+| Twin Series 2 - Oshare Princess 4 + Renai Uranai Daisakusen! + Renai Party Game - Sweet Heart (Japan) | 47 | 11.2% | 23 | BG0 100%, BG1 100%, BG2 97.7%, BG3 39.5%, OBJ 100% | 0% | ok |
+| Twin Series 3 - Konchuu Monster - Ouja Ketteisen + Super Chinese Labyrinth (Japan) | 48 | 11.3% | 247 | BG0 100%, BG3 98.8% |  | ok |
+| Twin Series 4 - Hamu Hamu Monster EX - Hamster Monogatari RPG + Fantasy Puzzle - Hamster Monogatari - Mahou no Meikyuu 1.2.3 (Japan) | 274 | 71% | 251 | BG0 100%, BG3 88.1%, OBJ 100% | 0% | ok |
+| Twin Series 5 - Mahou no Kuni no Cake-ya-san Monogatari + Wanwan Meitantei EX (Japan) | 47 | 11% | 247 | BG0 100%, BG3 97.1% |  | ok |
+| Twin Series 6 - Wannyan Idol Gakuen + Koinu to Issho Special (Japan) | 47 | 11.1% | 247 | BG0 100%, BG3 98.3% |  | ok |
+| Twin Series 7 - Twin Puzzle - Kisekae Wanko EX + Nyaa to Chuu no Rainbow Magic 2 (Japan) | 283 | 69.5% | 135 | BG0 100%, BG3 92.6%, OBJ 100% | 0% | ok |
+| Ty the Tasmanian Tiger 2 - Bush Rescue (USA, Europe) (En,Fr,De) | 18 | 4% | 1443 | BG0 32.7%, BG1 20.8%, BG2 1.9%, BG3 14.3%, OBJ 90.6% | 0% | ok |
+| Ty the Tasmanian Tiger 3 - Night of the Quinkan (USA) | 17 | 3.8% | 1443 | BG0 37.7%, BG1 21.6%, BG2 0%, BG3 23.6%, OBJ 90.3% | 0% | ok |
+| Ueki no Housoku - Jingi Sakuretsu! Nouryokusha Battle (Japan) | 445 | 100% | 11 | BG0 99.8%, BG1 0%, BG2 66.8%, BG3 54.9%, OBJ 79% | 0% | ok |
+| Ultimate Arcade Games (USA) | 295 | 67.4% | 611 | BG0 67.6%, BG1 90.1%, BG2 100%, OBJ 95.7% | 0% | ok |
+| Ultimate Muscle - The Kinnikuman Legacy - The Path of the Superhero (USA) | 213 | 47.7% | 191 | BG0 56.8%, BG1 56.9%, BG2 78.6%, BG3 58.2%, OBJ 84.7% | 0% | ok |
+| Uno - Free Fall (USA) | 265 | 59.6% | 731 | BG0 100%, BG1 51.6%, BG2 87.4%, BG3 57.9%, OBJ 100% | 0% | ok |
+| Uno 52 (USA) | 264 | 59.3% | 731 | BG0 15.1%, BG1 46.1%, BG2 87.3%, BG3 37.4%, OBJ 100% | 0% | ok |
+| V-Master Cross (Japan) | 11 | 2.5% | 543 | BG1 54.3%, BG2 98%, BG3 89.6% |  | ok |
+| Vattroller X (Japan) | 8 | 1.8% | 843 | BG0 65.1%, BG1 100%, BG3 43% |  | ok |
+| W.i.t.c.h. (Europe) (En,Fr,De,Es,It) | 53 | 12.2% | 1491 | BG0 0%, BG1 56.7%, BG2 65.2%, BG3 92.7%, OBJ 92.9% | 0% | ok |
+| Wade Hixton's Counter Punch (USA, Europe) | 56 | 12.5% | 559 | BG2 81.1%, BG3 56.1%, OBJ 74.9% | 0% | ok |
+| Wagamama Fairy Mirumo de Pon! - Yume no Kakera (Japan) | 137 | 30.7% | 7 | BG3 100% |  | ok |
+| Wanko de Kururin! Wancle (Japan) | 102 | 22.9% | 1275 | BG0 96.7%, BG1 74.1%, OBJ 94.6% | 0% | ok |
+| Wanwan Meitantei (Japan) | 122 | 29.9% | 655 | BG0 100%, BG1 100%, BG2 100%, BG3 95.2%, OBJ 99.7% | 0% | ok |
+| WarioWare - Twisted! (USA, Australia) | 71 | 15.9% | 1183 | BG1 46.4%, BG2 60.9%, OBJ 93% | 0% | ok |
+| WarioWare, Inc. - Mega Microgame$! (USA) | 353 | 79% | 379 | BG0 89.1%, BG1 64%, BG2 62.8%, BG3 3.5%, OBJ 75.5% | 0% | ok |
+| Winning Post for Game Boy Advance (Japan) (Rev 2) | 40 | 9% | 631 | BG0 3.3%, BG1 95%, BG2 80.9%, BG3 96.2%, OBJ 19.7% | 0% | ok |
+| WinX Club - Quest for the Codex (USA) | 42 | 9.5% | 75 | BG3 100% |  | ok |
+| Woody Woodpecker in Crazy Castle 5 (USA) | 114 | 25.5% | 1227 | BG2 59.1%, BG3 55.6%, OBJ 100% | 0% | ok |
+| Worms - World Party (USA) (En,Fr,De,Es,It) | 79 | 17.7% | 1475 | BG2 92%, OBJ 60.5% | 0% | ok |
+| WWE - Survivor Series (USA, Europe) | 117 | 26.2% | 1031 | BG0 100%, BG1 90.5%, BG2 87.6%, BG3 76.2%, OBJ 87.2% | 0% | ok |
+| WWF - Road to WrestleMania (USA, Europe) | 21 | 4.7% | 1707 | BG0 100%, BG1 74.5% |  | ok |
+| Yu-Gi-Oh! - 7 Trials to Glory - World Championship Tournament 2005 (USA) (En,Ja,Fr,De,Es,It) | 27 | 6.1% | 503 | BG0 50.7%, BG1 83.3%, BG2 100%, BG3 17.8%, OBJ 92.1% | 0% | ok |
+| Yu-Gi-Oh! - Destiny Board Traveler (USA) | 65 | 14.5% | 771 | BG0 26.3%, BG1 81.1%, BG2 100%, BG3 51.8% |  | ok |
+| Yu-Gi-Oh! - Ultimate Masters - World Championship Tournament 2006 (USA) (En,Ja,Fr,De,Es,It) | 33 | 7.4% | 723 | BG0 100%, BG1 91.6%, BG2 72.8%, BG3 44.2%, OBJ 100% | 0% | ok |
+| Yu-Gi-Oh! - World Championship Tournament 2004 (USA) (En,Ja,Fr,De,Es,It) | 45 | 10.1% | 1391 | BG1 23.1%, BG2 72.5%, BG3 50.6%, OBJ 100% | 0% | ok |
+| Yu-Gi-Oh! - Worldwide Edition - Stairway to the Destined Duel (USA) (En,Ja,Fr,De,Es,It) | 10 | 2.2% | 859 | BG0 72.1%, BG3 68.8%, OBJ 0% |  | ok |
+| Yu-Gi-Oh! Double Pack 2 (USA) (En,Fr,De,Es,It) | 73 | 16.5% | 739 | BG0 25.8%, BG1 81.1%, BG2 100%, BG3 52.3% |  | ok |
+| Yu-Gi-Oh! Duel Monsters 6 Expert 2 (Japan) | 15 | 3.4% | 467 | BG0 74.4%, BG1 71%, BG2 100%, BG3 72%, OBJ 100% | 0% | ok |
+| Yuureiyashiki no Nijuuyojikan (Japan) | 40 | 9% | 443 | BG0 100%, BG1 36.7%, BG2 100%, OBJ 100% | 0% | ok |
+| Zapper - One Wicked Cricket! (USA) | 447 | 100% | 3 | BG0 99.1%, BG1 11.6%, BG2 17.2%, BG3 40.9%, OBJ 99.5% | 0% | ok |
+| Zettaizetsumei Dangerous Jiisan - Shijou Saikyou no Dogeza (Japan) | 4 | 0.9% | 447 | BG0 100%, BG1 70.4%, BG2 0%, BG3 100% |  | ok |
+| Zettaizetsumei Dangerous Jiisan 3 - Hateshinaki Mamonogatari (Japan) | 74 | 16.6% | 11 | BG0 79.6%, BG1 77.8%, BG2 82.9%, BG3 51.9%, OBJ 100% | 0% | ok |
+| Zettaizetsumei Dangerous Jiisan Tsuu - Ikari no Oshioki Blues (Japan) | 1 | 0.2% | 1163 | BG0 0%, BG3 0% |  | ok |
+| Zidane - Football Generation 2002 (Europe) (En,Fr,De,Es,It) | 52 | 11.6% | 1583 | BG0 92.4%, OBJ 100% | 0% | ok |
+| Zoids - Legacy (USA) | 150 | 33.6% | 707 | BG0 60.9%, BG1 59.5%, BG2 6%, OBJ 96.5% | 0% | ok |
+| Zoids Saga - Fuzors (Japan) | 19 | 4.3% | 503 | BG2 43.4%, BG3 16.3%, OBJ 45% | 0% | ok |
+| Zooo - Action Puzzle Game (Europe) (En,Fr,De,Es,It) | 223 | 50% | 899 | BG0 38.2%, BG1 50.6%, BG2 82.5%, BG3 52.2%, OBJ 98.3% | 0% | ok |
 
 ## semi-transparent OBJ
 
-89 games.
+505 games.
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| Final Fantasy V Advance (USA) | 33 | 7.4% | 156 | BG0 100%, BG1 0%, BG2 98.7%, OBJ 100% | 0% | fails: black |
-| Advance Wars 2 - Black Hole Rising (USA) | 66 | 15.2% | 132 | BG0 68.7%, BG3 94%, OBJ 98.4% | 0% | ok |
-| Aero the Acro-Bat (USA) | 165 | 36.9% | 1088 | BG2 91.7%, OBJ 89% | 0% | ok |
-| Asterix & Obelix XXL (Europe) (En,Fr,De,Es,It,Nl) | 48 | 10.8% | 1600 | BG2 98.3%, OBJ 100% | 0% | ok |
-| ATV - Quad Power Racing (USA, Europe) | 84 | 18.8% | 1456 | BG1 89.3%, BG2 100%, BG3 88.8%, OBJ 100% | 0% | ok |
-| Bakuten Shoot Beyblade 2002 - Gekisen! Team Battle!! Seiryuu no Shou - Takao Hen (Japan) | 110 | 24.6% | 444 | BG0 50.2%, BG1 84.2%, BG2 83.3%, BG3 96.7%, OBJ 100% | 0% | ok |
-| Barbie Horse Adventures - Blue Ribbon Race (USA) | 61 | 13.6% | 1344 | BG1 74%, BG2 42.9%, OBJ 100% | 0% | ok |
-| Bomberman Max 2 - Red Advance (USA) | 224 | 50.1% | 888 | BG0 89.2%, BG1 93.2%, BG2 94.4%, BG3 62.1%, OBJ 100% | 0% | ok |
-| Cardcaptor Sakura - Sakura Card Hen - Sakura to Card to Otomodachi (Japan) (Rev 1) | 70 | 16.3% | 388 | BG0 95%, BG1 73%, BG2 63%, BG3 51.5%, OBJ 100% | 0% | ok |
-| Crazy Taxi - Catch a Ride (USA) | 113 | 25.5% | 844 | BG0 94.8%, BG1 87.9%, OBJ 100% | 0% | ok |
-| Danny Phantom - Urban Jungle (USA) | 42 | 9.4% | 140 | BG3 87.2%, OBJ 100% | 0% | ok |
-| Disney Sports - Skateboarding (USA) | 28 | 6.3% | 372 | BG0 81.8%, BG1 81.4%, OBJ 100% | 0% | ok |
-| Dokidoki Cooking Series 1 - Komugi-chan no Happy Cake (Japan) | 20 | 4.5% | 780 | BG0 96%, BG1 78%, BG2 81%, OBJ 100% | 0% | ok |
-| Dual Blades (USA) | 44 | 9.8% | 164 | BG0 100%, OBJ 100% | 0% | ok |
-| Dynasty Warriors Advance (USA) | 46 | 10.3% | 548 | BG1 48.3%, BG2 100%, OBJ 100% | 0% | ok |
-| Ed, Edd n Eddy - Jawbreakers! (USA) (Rev 1) | 32 | 7.2% | 1052 | BG0 84.8%, OBJ 100% | 0% | ok |
-| Eyeshield 21 - DevilBats DevilDays (Japan) | 76 | 17% | 660 | BG0 72%, BG1 53.1%, BG2 16.6%, OBJ 100% | 0% | ok |
-| F-Zero - Maximum Velocity (USA, Europe) | 89 | 20% | 216 | BG1 84.3%, BG2 100%, OBJ 100% | 0% | ok |
-| FightBox (Europe) | 201 | 45.1% | 988 | BG1 95.4%, BG2 99.3%, BG3 52.1%, OBJ 95% | 0% | ok |
-| Fire Emblem (USA, Australia) | 62 | 13.9% | 352 | BG0 23.9%, BG1 88.9%, BG2 81.4%, BG3 35.7%, OBJ 87.9% | 0% | ok |
-| Gachasute! Dino Device - Blue (Japan) | 59 | 13.2% | 640 | BG0 100%, BG3 97.7%, OBJ 94.9% | 0% | ok |
-| Gadget Racers (USA) | 120 | 26.8% | 648 | BG0 95.3%, BG1 24.1%, BG2 22%, BG3 51.7%, OBJ 100% | 0% | ok |
-| GT Advance - Championship Racing (USA, Europe) | 159 | 35.6% | 912 | BG0 93.4%, BG1 28.9%, OBJ 100% | 0% | ok |
-| Hardcore Pinball (USA, Europe) | 27 | 6% | 1684 | BG2 93.8%, OBJ 100% | 0% | ok |
-| Harry Potter and the Chamber of Secrets (USA, Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da) | 123 | 27.6% | 20 | BG0 68.9%, BG1 83.1%, BG2 50.6%, OBJ 98.5% | 0% | ok |
-| Harvest Moon - Friends of Mineral Town (USA) | 326 | 73.9% | 488 | BG1 100%, BG2 89.2%, OBJ 79.5% | 0% | ok |
-| Higanbana (Japan) (Rev 1) | 62 | 13.9% | 280 | BG1 100%, BG2 65.5%, BG3 80.2%, OBJ 88.5% | 0% | ok |
-| Hikaru no Go 2 (Japan) | 98 | 21.9% | 964 | BG0 65.5%, BG1 81.7%, BG2 99.4%, OBJ 69.8% | 0% | ok |
-| Hudson Best Collection Vol. 5 - Shooting Collection (Japan) | 203 | 45.4% | 980 | BG0 97%, OBJ 100% | 0% | ok |
-| IK+ (USA) | 215 | 48.1% | 912 | BG0 67.8%, BG1 79.8%, BG2 100%, OBJ 99.1% | 0% | ok |
-| Inspector Gadget - Advance Mission (USA) | 182 | 40.8% | 908 | BG2 98.3%, OBJ 100% | 0% | ok |
-| Iridion II (USA) | 62 | 13.9% | 820 | BG0 76.6%, BG1 86.4%, BG2 11.2%, BG3 71.7%, OBJ 100% | 0% | ok |
-| Kaiketsu Zorori to Mahou no Yuuenchi - Ohimesama o Sukue! (Japan) | 19 | 4.3% | 848 | BG0 91.5%, BG1 94%, BG2 10.7%, BG3 68.4%, OBJ 100% | 0% | ok |
-| Karnaaj Rally (USA, Europe) | 37 | 8.3% | 180 | BG0 98.4%, BG1 94.5%, OBJ 100% | 0% | ok |
-| Kidou Senshi Gundam Seed - Tomo to Kimi to Koko de. (Japan) | 130 | 29.1% | 220 | BG0 77.9%, BG1 82.9%, BG2 100%, BG3 100%, OBJ 100% | 0% | ok |
-| Kiss x Kiss - Seirei Gakuen (Japan) | 152 | 34% | 376 | BG0 86.7%, BG1 100%, BG2 99.9%, BG3 76.9%, OBJ 94% | 0% | ok |
-| Knights' Kingdom (USA) | 111 | 24.8% | 1348 | BG1 77.1%, BG2 100%, BG3 57.7%, OBJ 98.5% | 0% | ok |
-| Konami Collector's Series - Arcade Advanced (USA) | 45 | 10% | 920 | BG0 100%, BG1 100%, BG2 100%, BG3 44.8%, OBJ 100% | 0% | ok |
-| Let's Ride! - Friends Forever (USA) | 64 | 14.3% | 16 | BG2 90.4%, OBJ 100% | 0% | ok |
-| Lilo & Stitch 2 - Haemsterviel Havoc (USA) | 30 | 6.9% | 564 | BG0 63.7%, BG1 90.7%, BG2 100%, OBJ 75.6% | 0% | ok |
-| Little Mermaid, The - Magic in Two Kingdoms (USA, Europe) (En,Fr,De,Es,It) | 68 | 15.2% | 336 | BG0 95.5%, OBJ 100% | 0% | ok |
-| Looney Tunes - Back in Action (USA, Europe) (En,Fr,De,Es,It) | 27 | 6.1% | 1592 | BG0 80.2%, BG1 100%, BG2 100%, OBJ 90.1% | 0% | ok |
-| Madden NFL 06 (USA) | 24 | 5.4% | 1388 | BG2 97.4%, BG3 80.4%, OBJ 100% | 0% | ok |
-| Madden NFL 2005 (USA) | 25 | 5.6% | 1412 | BG2 98.2%, BG3 79.3%, OBJ 100% | 0% | ok |
-| Mario vs. Donkey Kong (USA, Australia) | 50 | 11.2% | 696 | BG0 100%, BG1 98.8%, BG2 100%, BG3 64.7%, OBJ 100% | 0% | ok |
-| Max Payne (USA) | 45 | 10.1% | 916 | BG0 100%, BG1 95.1%, BG2 26.4%, OBJ 55.3% | 0% | ok |
-| Megaman - Battle Chip Challenge (USA) | 9 | 2% | 308 | BG2 82.4%, OBJ 100% | 0% | ok |
-| Meitantei Conan - Akatsuki no Monument (Japan) | 85 | 19.1% | 364 | BG0 47.5%, BG3 52.2%, OBJ 100% | 0% | ok |
-| Mermaid Melody - Pichi Pichi Pitch - Pichi Pichitto Live Start! (Japan) | 61 | 15.2% | 504 | BG0 100%, BG3 59.6%, OBJ 99.6% | 0% | ok |
-| Metroid Fusion (USA) | 165 | 37.2% | 244 | BG0 100%, BG1 100%, BG2 90.6%, BG3 51%, OBJ 98.2% | 0% | ok |
-| Minna no Soft Series - Tetris Advance (Japan) (Rev 1) | 72 | 16.1% | 1156 | BG0 28.4%, BG1 93.6%, BG3 100%, OBJ 100% | 0% | ok |
-| Mobile Pro Yakyuu - Kantoku no Saihai (Japan) | 67 | 15.1% | 1344 | BG0 78.6%, BG1 71.2%, BG2 73%, BG3 69%, OBJ 100% | 0% | ok |
-| Motocross Maniacs Advance (USA) (En,Es) | 127 | 28.4% | 1136 | BG0 58.8%, BG1 91.8%, BG2 60.2%, BG3 19.8%, OBJ 96.8% | 0% | ok |
-| Narikiri Jockey Game - Yuushun Rhapsody (Japan) | 12 | 2.9% | 324 | BG0 77.6%, BG1 71.6%, OBJ 100% | 0% | ok |
-| Need for Speed - Porsche Unleashed (USA) | 112 | 25.1% | 908 | BG2 97.3%, OBJ 100% | 0% | ok |
-| NFL Blitz 2002 (USA) | 169 | 37.8% | 980 | BG2 92.4%, OBJ 100% | 0% | ok |
-| Nicktoons - Battle for Volcano Island (USA) | 3 | 0.7% | 232 | BG0 100%, OBJ 100% | 0% | ok |
-| Ninja Five-0 (USA) | 57 | 12.8% | 1444 | BG0 100%, BG1 100%, BG2 93.7%, BG3 17.8%, OBJ 99.6% | 0% | ok |
-| Over the Hedge - Hammy Goes Nuts! (USA) | 131 | 30.2% | 1040 | BG1 93.3%, BG2 75.9%, BG3 75.6%, OBJ 99% | 0% | ok |
-| Pinball Advance (Europe) (En,Fr,De,Es,It) | 17 | 3.8% | 296 | BG0 95.7%, BG1 90.9%, BG2 100%, BG3 88%, OBJ 100% | 0% | ok |
-| Pocky & Rocky with Becky (USA) | 115 | 25.8% | 892 | BG0 100%, BG1 96%, BG2 48.9%, OBJ 100% | 0% | ok |
-| Pokemon - Sapphire Version (USA, Europe) (Rev 2) | 44 | 9.8% | 844 | BG1 100%, OBJ 100% | 0% | ok |
-| Powerpuff Girls, The - Him and Seek (USA) | 110 | 24.7% | 732 | BG0 88%, OBJ 100% | 0% | ok |
-| Pro Yakyuu Team o Tsukurou! Advance (Japan) | 79 | 17.8% | 1016 | BG0 86.2%, OBJ 100% | 0% | ok |
-| Pyuu to Fuku! Jaguar - Byoo to Deru! Megane-kun (Japan) | 18 | 4% | 772 | BG1 100%, BG2 93.8%, OBJ 100% | 0% | ok |
-| Rampage - Puzzle Attack (USA, Europe) | 43 | 9.6% | 1620 | BG0 36.1%, BG1 48.6%, BG2 86.1%, BG3 100%, OBJ 99.6% | 0% | ok |
-| Ready 2 Rumble Boxing - Round 2 (USA) | 18 | 4% | 1720 | BG1 61.1%, BG2 95.4%, OBJ 100% | 0% | ok |
-| Samsara Naga 1x2 (Japan) (Rev 2) | 30 | 6.7% | 244 | BG1 92.6%, OBJ 100% | 0% | ok |
-| Scurge - Hive (USA) (En,Fr,Es) | 173 | 38.9% | 16 | BG0 66.4%, BG1 100%, BG2 92.9%, OBJ 87.5% | 0% | ok |
-| Shaman King - Master of Spirits 2 (USA) | 21 | 4.7% | 640 | BG0 98.9%, OBJ 100% | 0% | ok |
-| Simple 2960 Tomodachi Series Vol. 2 - The Block Kuzushi (Japan) (Rev 1) | 167 | 37.4% | 1124 | BG0 45.5%, BG1 96.8%, BG2 100%, BG3 100%, OBJ 100% | 0% | ok |
-| Sonic Advance (USA) (En,Ja) | 71 | 15.9% | 1388 | BG1 67.8%, BG2 95.1%, BG3 46.8%, OBJ 100% | 0% | ok |
-| Spy Muppets - License to Croak (USA) (En,Fr,De,Es,It,Nl) | 23 | 5.1% | 1112 | BG0 100%, OBJ 100% | 0% | ok |
-| Star Wars - Flight of the Falcon (USA) | 144 | 32.3% | 632 | BG2 99.5%, OBJ 100% | 0% | ok |
-| Summon Night - Craft Sword Monogatari - Hajimari no Ishi (Japan) | 49 | 11% | 724 | BG0 100%, OBJ 100% | 0% | ok |
-| Super Bust-A-Move (USA) (En,Fr,Es) | 51 | 11.5% | 1120 | BG0 98.6%, OBJ 100% | 0% | ok |
-| Super Duper Sumos (USA) | 32 | 7.2% | 1664 | BG0 32.8%, BG1 81.4%, BG3 72.3%, OBJ 100% | 0% | ok |
-| Super Mario Advance 3 - Yoshi's Island (USA) | 45 | 10.1% | 780 | BG0 98.2%, BG2 31.2%, BG3 25%, OBJ 9.1% | 0% | ok |
-| Super Robot Taisen R (Japan) | 276 | 61.7% | 648 | BG1 100%, BG3 91.6%, OBJ 95.8% | 0% | ok |
-| Tak and the Power of Juju (USA) | 26 | 5.8% | 172 | BG1 100%, BG2 87.7%, BG3 98.6%, OBJ 100% | 0% | ok |
-| Tanbi Musou - Meine Liebe (Japan) | 178 | 39.7% | 696 | BG0 97.6%, BG1 70.3%, BG2 97.1%, BG3 55.6%, OBJ 100% | 0% | ok |
-| Tennis no Ouji-sama - Genius Boys Academy (Japan) | 85 | 19.1% | 316 | BG0 51.7%, BG2 87.4%, OBJ 100% | 0% | ok |
-| Thunderbirds (USA, Europe) | 262 | 58.6% | 744 | BG0 54.8%, BG3 99.5%, OBJ 89.3% | 0% | ok |
-| Tom and Jerry - The Magic Ring (USA) (En,Fr,De,Es,It) | 11 | 2.5% | 1748 | BG0 96.8%, OBJ 100% | 0% | ok |
-| Total Soccer 2002 (Europe) (En,Fr,De,Es,It,Nl) | 173 | 38.7% | 1100 | BG0 91.9%, BG1 100%, BG2 95.8%, OBJ 97.4% | 0% | ok |
-| Toukon Heat (Japan) | 45 | 10.1% | 304 | BG2 100%, BG3 100%, OBJ 95.7% | 0% | ok |
-| Wanko de Kururin! Wancle (Japan) | 24 | 5.4% | 472 | BG1 92.3%, BG2 26.9%, OBJ 100% | 0% | ok |
-| Wilden Fussball-Kerle, Die - Entscheidung im Teufelstopf (Germany) | 55 | 12.3% | 1572 | BG0 75.6%, BG1 93%, BG2 100%, OBJ 100% | 0% | ok |
-| Winning Post for Game Boy Advance (Japan) (Rev 2) | 151 | 33.9% | 1188 | BG0 99%, BG1 98.8%, BG3 85.2%, OBJ 78% | 0% | ok |
+| 2006 FIFA World Cup - Germany 2006 (USA, Europe) (En,Fr,De,Es,It) | 44 | 9.8% | 1491 | BG2 85.2%, BG3 84.6%, OBJ 100% | 0% | ok |
+| 3 Game Pack! - Mouse Trap + Simon + Operation (USA) | 64 | 14.3% | 587 | BG0 97.4%, BG1 30.7%, BG2 100%, OBJ 100% | 0% | ok |
+| 3 Games in One! - Breakout + Centipede + Warlords (USA) | 15 | 3.4% | 847 | BG2 95%, OBJ 100% | 0% | ok |
+| Action Man - Robot Atak (Europe) (En,Fr,De,Es,It) | 113 | 25.5% | 783 | BG2 96.9%, OBJ 100% | 0% | ok |
+| Activision Anthology (USA) | 27 | 6.1% | 495 | BG0 100%, BG1 96.5%, OBJ 100% | 0% | ok |
+| Advance Wars (USA) (Rev 1) | 15 | 3.4% | 315 | BG2 61.1%, OBJ 90.5% | 0% | ok |
+| Advance Wars 2 - Black Hole Rising (USA) | 65 | 15% | 135 | BG0 68.6%, BG3 94.2%, OBJ 98.4% | 0% | ok |
+| Adventures of Jimmy Neutron Boy Genius, The - Attack of the Twonkies (USA, Europe) | 74 | 16.6% | 767 | BG0 88.9%, BG1 78.7%, OBJ 95.2% | 0% | ok |
+| Adventures of Jimmy Neutron Boy Genius, The - Jet Fusion (USA, Europe) | 23 | 5.1% | 647 | BG0 99.4%, OBJ 100% | 0% | ok |
+| Aero the Acro-Bat (USA) | 165 | 36.9% | 1087 | BG2 91.7%, OBJ 88.8% | 0% | ok |
+| Agassi Tennis Generation (USA) | 48 | 10.8% | 1371 | BG0 92.4%, BG1 100%, OBJ 100% | 0% | ok |
+| Aggressive Inline (USA) | 24 | 5.4% | 1615 | BG0 91.7%, BG3 100%, OBJ 100% | 0% | ok |
+| All-Star Baseball 2004 Featuring Derek Jeter (USA) | 40 | 9.1% | 1287 | BG2 100%, OBJ 17% | 0% | ok |
+| American Idol (USA) | 160 | 35.8% | 683 | BG0 57.4%, BG1 81.2%, BG2 100%, OBJ 94.5% | 0% | ok |
+| American Tail, An - Fievel's Gold Rush (USA) (En,Es) | 46 | 12% | 1291 | BG0 99.7%, BG1 100%, OBJ 100% | 0% | ok |
+| Angel Collection 2 - Pichimo ni Narou (Japan) | 96 | 21.5% | 483 | BG0 92.1%, BG1 71.5%, BG2 78.4%, BG3 85.3%, OBJ 100% | 0% | ok |
+| Angelique (Japan) | 9 | 2% | 547 | BG1 98%, OBJ 100% | 0% | ok |
+| Animal Snap - Rescue Them 2 by 2 (USA) | 123 | 27.5% | 963 | BG2 96.6%, OBJ 100% | 0% | ok |
+| Animaniacs - Lights, Camera, Action! (Europe) (En,Fr,De,Es,It) | 63 | 14.1% | 1539 | BG0 51.1%, BG1 87.7%, BG3 100%, OBJ 83.5% | 0% | ok |
+| Antz - Extreme Racing (USA) | 118 | 26.5% | 1159 | BG0 82.9%, BG1 81.5%, BG2 90.7%, OBJ 100% | 0% | ok |
+| Arthur and the Invisibles (USA) (En,Fr,Es) | 203 | 45.5% | 131 | BG2 96.7%, OBJ 100% | 0% | ok |
+| Ashita no Joe - Makka ni Moeagare! (Japan) | 46 | 10.3% | 379 | BG0 37.8%, BG1 40.7%, BG2 78.3%, BG3 100%, OBJ 81.5% | 0% | ok |
+| Asterix & Obelix - Bash Them All! (Europe) (En,Fr,De,Es,It,Nl) | 16 | 3.6% | 575 | BG2 83.9%, OBJ 100% | 0% | ok |
+| Asterix & Obelix XXL (Europe) (En,Fr,De,Es,It,Nl) | 47 | 10.6% | 1603 | BG2 98.3%, OBJ 100% | 0% | ok |
+| Atlantis - The Lost Empire (USA, Europe) | 24 | 5.4% | 1415 | BG2 95.6%, BG3 64.6%, OBJ 58.9% | 0% | ok |
+| ATV - Quad Power Racing (USA, Europe) | 84 | 18.8% | 1455 | BG1 89.1%, BG2 100%, BG3 88.8%, OBJ 100% | 0% | ok |
+| ATV - Thunder Ridge Riders (USA) | 26 | 5.8% | 475 | BG2 97%, OBJ 100% | 0% | ok |
+| Avatar - The Last Airbender - The Burning Earth (USA) | 24 | 5.4% | 147 | BG0 100%, OBJ 100% | 0% | ok |
+| Backyard Football (USA) | 55 | 12.3% | 1463 | BG0 5%, BG1 19.5%, BG2 87%, OBJ 100% | 0% | ok |
+| Backyard Football 2006 (USA) | 21 | 4.7% | 1707 | BG0 74.8%, BG1 19%, BG2 83.5%, OBJ 100% | 0% | ok |
+| Backyard Skateboarding (USA) | 147 | 33% | 1203 | BG0 100%, BG1 65.7%, BG2 84.7%, BG3 99.1%, OBJ 83.1% | 0% | ok |
+| Backyard Sports - Basketball 2007 (USA) | 21 | 4.7% | 1539 | BG0 8.3%, BG1 26.2%, BG3 100%, OBJ 44.4% | 0% | ok |
+| Bakuten Shoot Beyblade - Gekitou! Saikyou Blader (Japan) | 64 | 14.3% | 379 | BG0 71.4%, BG2 100%, OBJ 100% | 0% | ok |
+| Bakuten Shoot Beyblade 2002 - Gekisen! Team Battle!! Kouryuu no Shou - Daichi Hen (Japan) | 110 | 24.6% | 443 | BG0 50.2%, BG1 84.2%, BG2 83.3%, BG3 96.7%, OBJ 100% | 0% | ok |
+| Bakuten Shoot Beyblade 2002 - Gekisen! Team Battle!! Seiryuu no Shou - Takao Hen (Japan) | 110 | 24.6% | 443 | BG0 50.2%, BG1 84.2%, BG2 83.3%, BG3 96.7%, OBJ 100% | 0% | ok |
+| Barbie - The Princess and the Pauper (USA) | 61 | 13.7% | 1039 | BG0 63.8%, BG1 59.7%, OBJ 100% | 0% | ok |
+| Barbie Horse Adventures - Blue Ribbon Race (USA) | 61 | 13.6% | 1343 | BG1 74%, BG2 42.9%, OBJ 100% | 0% | ok |
+| Best Play Pro Yakyuu (Japan) | 86 | 19.3% | 259 | BG0 83.5%, BG1 17.6%, BG3 10.7%, OBJ 100% | 0% | ok |
+| Bibi Blocksberg - Der Magische Hexenkreis (Germany) | 150 | 33.6% | 1091 | BG0 69.5%, BG1 89.5%, BG2 100%, BG3 82.8%, OBJ 89.1% | 0% | ok |
+| Bibi und Tina - Ferien auf dem Martinshof (Germany) (Rev 1) | 23 | 5.1% | 151 | BG0 100%, OBJ 100% | 0% | ok |
+| Big Mutha Truckers (USA) | 51 | 11.5% | 1047 | BG0 91.3%, OBJ 100% | 0% | ok |
+| bit Generations - Digidrive (Japan) (En) | 261 | 58.4% | 691 | BG0 99.7%, BG1 85.4%, BG2 62.4%, OBJ 35.2% | 0% | ok |
+| Black Belt Challenge (Europe) | 181 | 40.5% | 747 | BG0 72.7%, BG1 58.1%, BG3 22.1%, OBJ 91.9% | 0% | ok |
+| Black Matrix Zero (Japan) | 93 | 20.8% | 327 | BG1 100%, BG3 78.7%, OBJ 100% | 0% | ok |
+| Blender Bros. (USA) | 20 | 4.5% | 843 | BG1 97.4%, BG2 72.3%, BG3 7.4%, OBJ 100% | 0% | ok |
+| BMX Trick Racer (USA) | 176 | 39.5% | 623 | BG2 74.1%, OBJ 100% | 0% | ok |
+| Boboboubo Boubobo - Bakutou Hajike Taisen (Japan) | 56 | 12.6% | 1351 | BG0 81.5%, BG2 100%, BG3 69.5%, OBJ 100% | 0% | ok |
+| Boku wa Koukuu Kanseikan (Japan) (Rev 1) | 151 | 33.8% | 83 | BG0 43.8%, BG1 99.7%, OBJ 100% | 0% | ok |
+| Bomberman Jetters - Game Collection (Japan) | 15 | 3.4% | 287 | BG3 100%, OBJ 100% | 0% | ok |
+| Bomberman Max 2 - Blue Advance (USA) | 224 | 50.1% | 887 | BG0 90.4%, BG1 100%, BG2 95.7%, BG3 61.3%, OBJ 100% | 0% | ok |
+| Bomberman Max 2 - Red Advance (USA) | 224 | 50.1% | 887 | BG0 89.2%, BG1 100%, BG2 94.9%, BG3 61.9%, OBJ 100% | 0% | ok |
+| Boukyaku no Senritsu (Japan) | 25 | 5.7% | 427 | BG0 93.5%, BG1 100%, BG3 61.9%, OBJ 96.5% | 0% | ok |
+| Bratz - Rock Angelz (USA, Europe) | 56 | 12.5% | 1567 | BG3 87.4%, OBJ 100% | 0% | ok |
+| Camp Lazlo - Leaky Lake Games (USA) | 172 | 38.5% | 1103 | BG0 51.5%, BG1 98.1%, BG3 91.1%, OBJ 86.5% | 0% | ok |
+| Car Battler Joe (USA) | 214 | 48.1% | 935 | BG1 100%, BG2 42.2%, BG3 5%, OBJ 100% | 0% | ok |
+| Cardcaptor Sakura - Sakura Card de Mini Game (Japan) | 127 | 28.4% | 575 | BG0 99.8%, BG1 56.2%, BG2 67.1%, BG3 69.1%, OBJ 98.3% | 0% | ok |
+| Cardcaptor Sakura - Sakura Card Hen - Sakura to Card to Otomodachi (Japan) (Rev 1) | 70 | 16.3% | 387 | BG0 95%, BG1 73%, BG2 63%, BG3 51.5%, OBJ 100% | 0% | ok |
+| Care Bears - The Care Quest (USA) (En,Fr,Es) | 349 | 78.3% | 267 | BG0 98.6%, BG1 72.9%, BG2 79.2%, BG3 29.6%, OBJ 99.7% | 0% | ok |
+| Cartoon Network Speedway (USA) | 206 | 46.1% | 727 | BG0 87.3%, BG2 100%, OBJ 100% | 0% | ok |
+| Castlevania - Circle of the Moon (USA) | 89 | 20% | 339 | BG0 78.7%, BG1 100%, OBJ 100% | 0% | ok |
+| Catz (USA, Europe) | 11 | 2.6% | 843 | BG0 100%, BG1 83.6%, OBJ 100% | 0% | ok |
+| Chocobo Land - A Game of Dice (Japan) | 287 | 64.3% | 171 | BG0 52.3%, BG1 91.3%, BG2 100%, BG3 99%, OBJ 100% | 0% | ok |
+| Cinnamon Game Series 2 - Yume no Daibouken (Japan) | 74 | 16.6% | 343 | BG0 69.6%, BG1 100%, BG3 100%, OBJ 100% | 0% | ok |
+| Cinnamon Game Series 3 - Fuwafuwa Daisakusen (Japan) | 70 | 15.7% | 351 | BG0 59.7%, BG1 92.6%, BG3 100%, OBJ 100% | 0% | ok |
+| Cinnamoroll - Koko ni Iru yo (Japan) | 29 | 6.5% | 427 | BG2 100%, BG3 76.6%, OBJ 100% | 0% | ok |
+| Cocoto - Platform Jumper (Europe) (En,Fr,De,Es,It) | 96 | 21.6% | 203 | BG2 97.4%, OBJ 100% | 0% | ok |
+| Comix Zone (Europe) (En,Fr,De,Es,It) | 49 | 11% | 723 | BG0 82.2%, BG1 100%, BG2 100%, OBJ 100% | 0% | ok |
+| Crash Bandicoot - The Huge Adventure (USA) | 10 | 2.2% | 1507 | BG0 41.8%, BG1 77.1%, BG2 99.6%, OBJ 100% | 0% | ok |
+| Crash Nitro Kart (USA) | 228 | 51% | 859 | BG1 88.6%, BG2 32.2%, BG3 20.7%, OBJ 100% | 0% | ok |
+| Crazy Taxi - Catch a Ride (USA) | 115 | 26% | 843 | BG0 94.8%, BG1 88.1%, OBJ 100% | 0% | ok |
+| Croket! - Yume no Banker Survival! (Japan) | 62 | 13.9% | 755 | BG0 100%, OBJ 100% | 0% | ok |
+| Croket! 2 - Yami no Bank to Banqueen (Japan) | 73 | 16.4% | 687 | BG0 100%, OBJ 100% | 0% | ok |
+| Croket! Great - Toki no Boukensha (Japan) | 24 | 5.4% | 1695 | BG3 95.9%, OBJ 100% | 0% | ok |
+| Crushed Baseball (USA) | 95 | 21.3% | 935 | BG0 99.9%, BG1 51.1%, BG2 57.5%, BG3 42.1%, OBJ 93% | 0% | ok |
+| CT Special Forces 2 - Back in the Trenches (USA) (En,Fr,De,Es,It,Nl) | 67 | 15% | 1407 | BG2 93%, OBJ 100% | 0% | ok |
+| CT Special Forces 3 - Bioterror (Europe) (En,Fr,De,Es,It,Nl) | 114 | 25.6% | 1043 | BG2 94.9%, OBJ 100% | 0% | ok |
+| Cubix - Robots for Everyone - Clash 'N Bash (USA) | 28 | 6.3% | 1235 | BG0 90.6%, BG1 100%, OBJ 57.2% | 0% | ok |
+| Cyberdrive Zoids - Kijuu no Senshi Hyuu (Japan) | 16 | 3.6% | 363 | BG0 100%, BG1 72.7%, BG2 18.5%, OBJ 100% | 0% | ok |
+| Dancing Sword - Senkou (Japan) | 29 | 6.6% | 531 | BG0 100%, BG1 100%, BG2 94.5%, BG3 43.5%, OBJ 100% | 0% | ok |
+| Danny Phantom - Urban Jungle (USA) | 41 | 9.2% | 139 | BG3 87.8%, OBJ 100% | 0% | ok |
+| Dark Arena (USA, Europe) | 50 | 11.2% | 1147 | BG2 100%, OBJ 100% | 0% | ok |
+| David Beckham Soccer (USA) (En,Es) | 117 | 26.2% | 1083 | BG2 99.8%, OBJ 100% | 0% | ok |
+| Densetsu no Stafy (Japan) | 112 | 25.1% | 203 | BG0 93.6%, BG1 18.2%, BG2 5.2%, BG3 61.9%, OBJ 100% | 0% | ok |
+| Densetsu no Stafy 2 (Japan) | 34 | 7.7% | 203 | BG1 100%, BG2 51.6%, BG3 49.6%, OBJ 91.7% | 0% | ok |
+| Densetsu no Stafy 3 (Japan) (Rev 1) | 51 | 11.6% | 171 | BG0 100%, BG1 79.3%, BG2 24.9%, BG3 0%, OBJ 81.7% | 0% | ok |
+| Derby Stallion Advance (Japan) | 113 | 25.3% | 219 | BG0 100%, BG2 93%, BG3 80%, OBJ 100% | 0% | ok |
+| Di Gi Charat - DigiCommunication (Japan) | 190 | 43.5% | 527 | BG0 64.3%, BG1 99.9%, BG2 97.6%, BG3 84.6%, OBJ 100% | 0% | ok |
+| Digimon Racing (USA) (En,Fr,De,Es,It) | 39 | 9% | 1635 | BG0 100%, BG1 60.1%, BG3 68.8%, OBJ 100% | 0% | ok |
+| Disney Sports - Basketball (USA) | 190 | 42.6% | 283 | BG0 78.8%, OBJ 100% | 0% | ok |
+| Disney Sports - Football (USA) | 37 | 8.3% | 1415 | BG0 90.7%, OBJ 100% | 0% | ok |
+| Disney Sports - Skateboarding (USA) | 28 | 6.3% | 371 | BG0 81.8%, BG1 80.6%, OBJ 100% | 0% | ok |
+| Dogz (USA) | 86 | 19.5% | 1091 | BG0 86.8%, BG2 92%, BG3 63.7%, OBJ 82.4% | 0% | ok |
+| Dogz - Fashion (USA) | 288 | 64.9% | 639 | BG0 99.4%, BG2 98.9%, BG3 83.2%, OBJ 100% | 0% | ok |
+| Dogz 2 (USA) (Rev 1) | 82 | 18.6% | 1331 | BG0 97.6%, BG3 61.7%, OBJ 80.5% | 0% | ok |
+| Dokidoki Cooking Series 1 - Komugi-chan no Happy Cake (Japan) | 19 | 4.3% | 783 | BG0 95.2%, BG1 78%, BG2 81%, OBJ 100% | 0% | ok |
+| Dokidoki Cooking Series 2 - Gourmet Kitchen - Suteki na Obentou (Japan) | 4 | 0.9% | 1431 | BG0 98.4%, BG1 66.4%, BG2 10%, OBJ 100% | 0% | ok |
+| Don-chan Puzzle - Hanabi de Doon! Advance (Japan) | 135 | 30.2% | 615 | BG0 81.7%, BG3 60.6%, OBJ 99.5% | 0% | ok |
+| Donkey Kong Country (USA) | 74 | 17.2% | 391 | BG0 75.3%, BG1 25%, OBJ 100% | 0% | ok |
+| Donkey Kong Country 3 (USA) | 147 | 34.8% | 511 | BG0 91.3%, BG3 100%, OBJ 94% | 0% | ok |
+| Dora the Explorer - Super Star Adventures! (USA) | 9 | 2% | 1663 | BG2 82.6%, BG3 95.5%, OBJ 100% | 0% | ok |
+| Doraemon - Midori no Wakusei Dokidoki Daikyuushutsu! (Japan) | 59 | 13.2% | 727 | BG0 100%, BG1 80.8%, BG2 91.6%, BG3 100%, OBJ 100% | 0% | ok |
+| Dragon Ball Z - Taiketsu (USA) | 289 | 66.3% | 491 | BG0 87.9%, BG1 85.5%, BG2 47.7%, BG3 98.2%, OBJ 100% | 0% | ok |
+| Dragon Quest Characters - Torneko no Daibouken 2 Advance - Fushigi no Dungeon (Japan) | 80 | 17.9% | 575 | BG0 52.5%, BG3 99.7%, OBJ 42.4% | 0% | ok |
+| Drome Racers (USA) | 47 | 10.5% | 411 | BG2 97.8%, OBJ 100% | 0% | ok |
+| Droopy's Tennis Open (Europe) (En,Fr,De,Es,It,Nl) | 112 | 25.3% | 1343 | BG0 23.4%, BG2 77.6%, OBJ 100% | 0% | ok |
+| Dual Blades (USA) | 43 | 9.6% | 163 | BG0 100%, OBJ 100% | 0% | ok |
+| Duel Masters - Kaijudo Showdown (USA) | 60 | 13.5% | 1551 | BG0 99.5%, BG1 80.5%, BG2 56.9%, OBJ 66.1% | 0% | ok |
+| Duel Masters - Sempai Legends (USA) | 138 | 30.9% | 1067 | BG0 60.2%, BG1 79.6%, BG2 96.9%, BG3 91.4%, OBJ 99.1% | 0% | ok |
+| Duel Masters - Shadow of the Code (USA) | 65 | 14.6% | 811 | BG0 83.8%, BG1 78.5%, BG2 28.8%, OBJ 82.3% | 0% | ok |
+| Dynasty Warriors Advance (USA) | 46 | 10.3% | 551 | BG1 48.3%, BG2 99.9%, OBJ 100% | 0% | ok |
+| Ed, Edd n Eddy - Jawbreakers! (USA) (Rev 1) | 32 | 7.2% | 1051 | BG0 84.8%, OBJ 100% | 0% | ok |
+| ESPN International Winter Sports 2002 (USA) | 32 | 7.2% | 819 | BG0 100%, BG1 92.2%, BG2 66.2%, BG3 94.8%, OBJ 99.7% | 0% | ok |
+| ESPN X-Games Skateboarding (USA) | 81 | 18.1% | 287 | BG0 40.8%, BG1 89.5%, BG2 78.4%, BG3 42.5%, OBJ 100% | 0% | ok |
+| everGirl (USA) | 87 | 20% | 1223 | BG1 93.9%, BG2 70.1%, BG3 45.5%, OBJ 59.4% | 0% | ok |
+| EX Monopoly (Japan) (Rev 1) | 60 | 13.5% | 483 | BG1 67.1%, BG2 93.7%, BG3 63.6%, OBJ 100% | 0% | ok |
+| Extreme Ghostbusters - Code Ecto-1 (USA) | 182 | 40.8% | 759 | BG2 99%, OBJ 100% | 0% | ok |
+| Extreme Skate Adventure (USA) (Rev 1) | 101 | 22.7% | 867 | BG2 79.7%, BG3 84.4%, OBJ 100% | 0% | ok |
+| Eyeshield 21 - DevilBats DevilDays (Japan) | 77 | 17.3% | 659 | BG0 72%, BG1 53.1%, BG2 16.6%, OBJ 100% | 0% | ok |
+| F-Zero - Maximum Velocity (USA, Europe) | 89 | 20% | 215 | BG1 84.4%, BG2 100%, OBJ 100% | 0% | ok |
+| Fear Factor - Unleashed (USA) | 109 | 24.4% | 1143 | BG2 82%, OBJ 100% | 0% | ok |
+| Field of Nine - Digital Edition 2001 (Japan) | 24 | 5.4% | 587 | BG1 96.9%, BG2 90.7%, BG3 92.7%, OBJ 96% | 0% | ok |
+| FightBox (Europe) | 201 | 45.2% | 987 | BG1 95.4%, BG2 99.3%, BG3 52.2%, OBJ 95.1% | 0% | ok |
+| Final Fantasy I & II - Dawn of Souls (USA) | 30 | 6.7% | 723 | BG2 100%, BG3 88.2%, OBJ 100% | 0% | ok |
+| Final Fantasy IV Advance (USA) | 64 | 14.3% | 139 | BG0 100%, BG1 0%, BG2 98.7%, OBJ 100% | 0% | ok |
+| Final Fantasy Tactics Advance (USA) | 120 | 26.8% | 327 | BG0 84.9%, BG1 37.1%, BG2 95.4%, BG3 67.9%, OBJ 95.5% | 0% | ok |
+| Final Fantasy V Advance (USA) | 33 | 7.4% | 155 | BG0 100%, BG1 0%, BG2 98.7%, OBJ 100% | 0% | ok |
+| Final Fantasy VI Advance (USA) | 74 | 16.7% | 23 | BG0 98.5%, BG2 87.7%, OBJ 100% | 0% | ok |
+| Finding Nemo - The Continuing Adventures (USA, Europe) | 66 | 15% | 1527 | BG0 100%, BG3 80.5%, OBJ 100% | 0% | ok |
+| Fire Emblem (USA, Australia) | 62 | 14% | 351 | BG0 23.9%, BG1 88.9%, BG2 81.4%, BG3 35.7%, OBJ 87.8% | 0% | ok |
+| Fire Emblem - The Sacred Stones (USA, Australia) | 31 | 7% | 615 | BG0 48.9%, BG1 49.7%, OBJ 100% | 0% | ok |
+| Fire Pro Wrestling (USA, Europe) | 209 | 46.9% | 755 | BG0 78.9%, BG1 72.9%, BG2 40.8%, BG3 100%, OBJ 79.3% | 0% | ok |
+| Fire Pro Wrestling 2 (USA) | 211 | 47.3% | 635 | BG0 79.5%, BG1 71.9%, BG2 41.5%, BG3 100%, OBJ 79% | 0% | ok |
+| Flushed Away (USA) | 5 | 1.1% | 1771 | BG0 100%, OBJ 100% | 0% | ok |
+| Ford Racing 3 (USA) | 14 | 3.1% | 1283 | BG2 91.9%, OBJ 100% | 0% | ok |
+| Freekstyle (USA) | 39 | 8.7% | 1635 | BG0 93.1%, BG1 80%, BG2 85%, OBJ 100% | 0% | ok |
+| Frogger Advance - The Great Quest (USA) | 51 | 11.4% | 295 | BG0 95.7%, BG1 21.6%, BG2 50.9%, OBJ 100% | 0% | ok |
+| Frogger's Adventures 2 - The Lost Wand (USA) (En,Es) | 16 | 3.6% | 419 | BG2 100%, BG3 0%, OBJ 100% | 0% | ok |
+| From TV Animation One Piece - Mezase! King of Berry (Japan) | 53 | 11.9% | 1579 | BG0 99.4%, BG1 59.2%, BG2 4.2%, BG3 100%, OBJ 99.2% | 0% | ok |
+| Fushigi no Kuni no Alice (Japan) | 156 | 35.1% | 279 | BG0 100%, BG1 21.5%, BG2 100%, BG3 87.7%, OBJ 94.1% | 0% | ok |
+| Futari wa Pretty Cure - Arienaai! Yume no Sono wa Daimeikyuu (Japan) | 306 | 68.6% | 371 | BG2 100%, OBJ 100% | 0% | ok |
+| Gachasute! Dino Device - Blue (Japan) | 59 | 13.2% | 639 | BG0 100%, BG3 97.7%, OBJ 94.9% | 0% | ok |
+| Gachasute! Dino Device - Red (Japan) | 59 | 13.2% | 639 | BG0 100%, BG3 97.7%, OBJ 94.9% | 0% | ok |
+| Gachinko Pro Yakyuu (Japan) | 44 | 10.3% | 247 | BG1 100%, BG2 55.7%, BG3 53.5%, OBJ 64.8% | 0% | ok |
+| Gadget Racers (USA) | 120 | 26.9% | 647 | BG0 95.4%, BG1 24.1%, BG2 22%, BG3 51.7%, OBJ 100% | 0% | ok |
+| Gakuen Senki Muryou (Japan) | 8 | 1.8% | 387 | BG0 55.8%, BG1 86.6%, OBJ 100% | 0% | ok |
+| Galidor - Defenders of the Outer Dimension (USA) (En,Fr,De,Es,It,Nl,Sv,Da) | 32 | 7.3% | 751 | BG0 93.7%, BG1 93.7%, BG2 100%, OBJ 100% | 0% | ok |
+| Game & Watch Gallery 4 (USA) | 37 | 8.3% | 123 | BG0 100%, BG1 20.9%, BG2 57.3%, BG3 46.9%, OBJ 99.5% | 0% | ok |
+| Game Boy Wars Advance 1+2 (Japan) | 39 | 8.9% | 223 | BG0 51.4%, BG1 48.6%, OBJ 75.3% | 0% | ok |
+| Gekitou Densetsu Noah - Dream Management (Japan) | 39 | 8.7% | 483 | BG0 65.5%, BG1 1.8%, OBJ 100% | 0% | ok |
+| Gem Smashers (USA) | 102 | 22.9% | 1227 | BG0 50.8%, BG1 94.7%, BG2 100%, OBJ 100% | 0% | ok |
+| Genseishin Justirisers - Souchaku! Hoshi no Senshi-tachi (Japan) | 43 | 9.7% | 671 | BG2 98.6%, OBJ 49.4% | 0% | ok |
+| Get Ride! Amdriver - Senkou no Hero Tanjou! (Japan) | 52 | 11.7% | 675 | BG0 28.7%, BG1 0%, BG2 100%, BG3 0%, OBJ 100% | 0% | ok |
+| Get! - Boku no Mushi Tsukamaete (Japan) | 68 | 15.4% | 243 | BG2 87.2%, BG3 58%, OBJ 100% | 0% | ok |
+| Ghost Rider (USA, Europe) (En,Fr,De,Es,It,Nl) | 185 | 41.5% | 139 | BG0 86.4%, BG1 99.6%, OBJ 100% | 0% | ok |
+| Godzilla - Domination! (USA) | 90 | 20.1% | 1103 | BG0 70.1%, BG3 100%, OBJ 93.4% | 0% | ok |
+| Gremlins - Stripe vs Gizmo (USA) | 27 | 6.1% | 1271 | BG2 100%, OBJ 100% | 0% | ok |
+| Groove Adventure Rave - Hikari to Yami no Daikessen (Japan) | 44 | 9.8% | 1091 | BG0 100%, BG1 89.4%, BG2 7.6%, OBJ 100% | 0% | ok |
+| GT Advance - Championship Racing (USA, Europe) | 160 | 35.9% | 911 | BG0 93.4%, BG1 28.7%, OBJ 100% | 0% | ok |
+| GT Advance 2 - Rally Racing (USA) | 42 | 9.4% | 699 | BG0 84.5%, BG1 100%, OBJ 100% | 0% | ok |
+| Guilty Gear X - Advance Edition (USA) | 18 | 4% | 1467 | BG2 41.7%, BG3 100%, OBJ 41.3% | 0% | ok |
+| Guranbo (Japan) | 104 | 23.3% | 211 | BG1 80%, BG2 0%, BG3 98.1%, OBJ 97.7% | 0% | ok |
+| Gyakuten Saiban 3 (Japan) | 23 | 5.2% | 739 | BG0 39%, BG1 98.1%, BG3 50.8%, OBJ 79.9% | 0% | ok |
+| Hachiemon (Japan) | 145 | 32.4% | 503 | BG0 48.2%, BG1 55.5%, BG2 48.6%, BG3 17.7%, OBJ 100% | 0% | ok |
+| Hamtaro - Ham-Ham Games (Japan, USA) (En,Ja) | 12 | 2.7% | 103 | BG0 100%, BG1 52%, BG2 96.3%, BG3 4.6%, OBJ 93.9% | 0% | ok |
+| Hardcore Pinball (USA, Europe) | 27 | 6.1% | 1683 | BG2 93.8%, OBJ 100% | 0% | ok |
+| Harobots - Robo Hero Battling!! (Japan) | 30 | 6.7% | 483 | BG0 73.7%, OBJ 100% | 0% | ok |
+| Harry Potter and the Chamber of Secrets (USA, Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da) | 121 | 27.3% | 23 | BG0 69.4%, BG1 83.2%, BG2 50.4%, OBJ 98.2% | 0% | ok |
+| Harry Potter and the Goblet of Fire (USA, Europe) (En,Fr,De,Es,It,Nl,Da) | 201 | 45.1% | 183 | BG2 96.2%, OBJ 100% | 0% | ok |
+| Harry Potter and the Order of the Phoenix (USA, Europe) (En,Fr,De,Es,It,Nl,Da) | 65 | 14.5% | 379 | BG0 100%, BG2 93.2%, OBJ 100% | 0% | ok |
+| Harry Potter and the Prisoner of Azkaban (USA, Europe) (En,Fr,De,Es,It,Nl,Da) | 88 | 19.9% | 979 | BG0 39.2%, BG1 80.4%, BG2 100%, BG3 75.7%, OBJ 98.6% | 0% | ok |
+| Harry Potter and the Sorcerer's Stone (USA, Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da) | 1 | 0.2% | 1015 | BG0 100%, BG1 100%, BG2 80.9%, BG3 80.9%, OBJ 95.4% | 0% | ok |
+| Harvest Moon - Friends of Mineral Town (USA) | 326 | 74.1% | 487 | BG1 100%, BG2 89.2%, OBJ 79.5% | 0% | ok |
+| Harvest Moon - More Friends of Mineral Town (USA) | 326 | 74.1% | 487 | BG1 100%, BG2 89.4%, OBJ 79.5% | 0% | ok |
+| Heidi - The Game (Europe) (En,Fr,De,Es,It) | 100 | 22.4% | 1255 | BG2 93.3%, BG3 48.7%, OBJ 100% | 0% | ok |
+| Higanbana (Japan) (Rev 1) | 62 | 13.9% | 279 | BG1 100%, BG2 65.5%, BG3 80.3%, OBJ 88.9% | 0% | ok |
+| High Heat Major League Baseball 2002 (USA, Europe) | 229 | 51.2% | 875 | BG0 79.3%, OBJ 100% | 0% | ok |
+| High Heat Major League Baseball 2003 (USA) | 48 | 10.7% | 1599 | BG0 74.7%, OBJ 100% | 0% | ok |
+| Hikaru no Go (Japan) (Rev 1) | 59 | 13.2% | 891 | BG0 39.9%, BG1 78.4%, BG2 74.4%, OBJ 100% | 0% | ok |
+| Hikaru no Go 2 (Japan) | 99 | 22.1% | 963 | BG0 65.6%, BG1 81.8%, BG2 99.4%, OBJ 70.4% | 0% | ok |
+| Hime Kishi Monogatari - Princess Blue (Japan) | 89 | 20% | 487 | BG0 98.6%, OBJ 100% | 0% | ok |
+| Hot Wheels - All Out (USA) | 118 | 26.5% | 15 | BG0 76.8%, BG1 100%, BG2 90.4%, OBJ 100% | 0% | ok |
+| Hot Wheels - Burnin' Rubber (USA) | 28 | 6.3% | 851 | BG0 68.7%, BG1 100%, OBJ 100% | 0% | ok |
+| Hudson Best Collection Vol. 3 - Action Collection (Japan) | 76 | 17% | 1415 | BG0 99.6%, OBJ 100% | 0% | ok |
+| Hudson Best Collection Vol. 5 - Shooting Collection (Japan) | 203 | 45.4% | 979 | BG0 96.9%, OBJ 100% | 0% | ok |
+| Hugo - Bukkazoom! (Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da,Fi,Pl) | 352 | 79.5% | 375 | BG0 52.3%, BG1 100%, OBJ 92% | 0% | ok |
+| Hugo - The Evil Mirror (USA) (En,Fr,Es) | 12 | 3.2% | 823 | BG1 90.6%, OBJ 100% | 0% | ok |
+| Ice Nine (USA, Europe) (En,Fr,De,Es,It) | 58 | 13% | 755 | BG0 99.2%, BG2 95.4%, OBJ 100% | 0% | ok |
+| Ignition Collection - Volume 1 (Europe) | 163 | 36.5% | 439 | BG0 97%, BG2 96.6%, OBJ 100% | 0% | ok |
+| IK+ (USA) | 216 | 48.4% | 911 | BG0 67.8%, BG1 79.8%, BG2 100%, OBJ 99.1% | 0% | ok |
+| Incredible Hulk, The (USA) | 101 | 22.9% | 999 | BG0 99%, BG1 30.4%, OBJ 100% | 0% | ok |
+| Incredibles, The (USA, Europe) | 132 | 29.5% | 7 | BG1 51.9%, BG2 97.7%, OBJ 100% | 0% | ok |
+| Incredibles, The - Rise of the Underminer (USA, Europe) | 177 | 39.6% | 623 | BG0 86.1%, BG1 58.5%, BG2 74.2%, BG3 50.1%, OBJ 87.3% | 0% | ok |
+| Inspector Gadget - Advance Mission (USA) | 181 | 40.6% | 907 | BG2 98.3%, OBJ 100% | 0% | ok |
+| Inspector Gadget Racing (Europe) (En,Fr,De,Es,It,Nl) | 37 | 8.4% | 1643 | BG0 75.7%, BG2 69.9%, BG3 8.9%, OBJ 100% | 0% | ok |
+| International Superstar Soccer (Europe) | 28 | 6.3% | 931 | BG2 91.9%, BG3 27.7%, OBJ 100% | 0% | ok |
+| International Superstar Soccer Advance (Europe) | 84 | 18.8% | 243 | BG0 100%, BG1 85.4%, BG2 67.2%, BG3 77.3%, OBJ 96.7% | 0% | ok |
+| Inuyasha - Naraku no Wana! Mayoi no Mori no Shoutaijou (Japan) | 173 | 39.9% | 87 | BG0 5.4%, BG3 100%, OBJ 100% | 0% | ok |
+| Invader (Europe) | 283 | 63.3% | 623 | BG0 86.8%, BG1 71.7%, BG2 94.5%, BG3 100%, OBJ 100% | 0% | ok |
+| Invincible Iron Man, The (USA, Europe) | 86 | 19.3% | 1027 | BG0 86.8%, BG1 55.1%, OBJ 100% | 0% | ok |
+| Iridion II (USA) | 64 | 14.3% | 823 | BG0 76.8%, BG1 86.4%, BG2 11.1%, BG3 71.8%, OBJ 100% | 0% | ok |
+| Iron Kid (Korea) | 45 | 10.1% | 1099 | BG0 100%, OBJ 100% | 0% | ok |
+| Isseki Hatchou - Kore 1ppon de 8shurui! (Japan) | 1 | 0.2% | 263 | BG0 0%, OBJ 0% |  | ok |
+| J.League Winning Eleven Advance 2002 (Japan) | 315 | 71.3% | 531 | BG0 100%, BG1 96.7%, BG2 74.8%, BG3 36.9%, OBJ 70.6% | 0% | ok |
+| Jackie Chan Adventures - Legend of the Dark Hand (USA, Europe) | 26 | 5.8% | 1579 | BG1 87.4%, BG2 72.5%, BG3 4.5%, OBJ 100% | 0% | ok |
+| James Pond - Codename Robocod (USA) (En,Fr,Es,Pt) | 30 | 6.7% | 603 | BG0 89.7%, BG1 91.5%, OBJ 33.7% | 0% | ok |
+| Jazz Jackrabbit (USA, Europe) | 55 | 12.4% | 1571 | BG0 95.3%, BG1 72.8%, BG2 0%, OBJ 95.9% | 0% | ok |
+| Jet Grind Radio (USA) | 84 | 19% | 763 | BG2 96.5%, BG3 75.2%, OBJ 100% | 0% | ok |
+| Jimmy Neutron - Boy Genius (USA) | 27 | 6% | 1683 | BG2 100%, OBJ 100% | 0% | ok |
+| Jonny Moseley Mad Trix (USA, Europe) (En,Fr,De,Es,It) | 146 | 32.7% | 483 | BG2 99.1%, OBJ 100% | 0% | ok |
+| Jurassic Park III - The DNA Factor (USA) | 6 | 1.3% | 1179 | BG0 100%, BG1 100%, BG3 83.6%, OBJ 100% | 0% | ok |
+| Kaiketsu Zorori to Mahou no Yuuenchi - Ohimesama o Sukue! (Japan) | 21 | 4.7% | 847 | BG0 92.5%, BG1 94.1%, BG2 10.7%, BG3 68%, OBJ 100% | 0% | ok |
+| Kamaitachi no Yoru Advance (Japan) | 2 | 0.4% | 235 | BG0 97.9%, BG1 65.3%, OBJ 100% | 0% | ok |
+| Karnaaj Rally (USA, Europe) | 47 | 10.5% | 183 | BG0 98.5%, BG1 94.5%, OBJ 100% | 0% | ok |
+| Kawaii Pet Game Gallery 2 (Japan) | 42 | 10.4% | 523 | BG3 77.7%, OBJ 100% | 0% | ok |
+| Kelly Slater's Pro Surfer (USA, Europe) | 313 | 70.5% | 539 | BG2 69.4%, OBJ 100% | 0% | ok |
+| Kid Paddle (Europe) (Fr,Nl) | 55 | 12.3% | 731 | BG1 69%, BG2 100%, OBJ 100% | 0% | ok |
+| Kidou Gekidan Haro Ichiza - Haro no Puyo Puyo (Japan) | 90 | 20.2% | 363 | BG0 30.1%, BG1 60.8%, BG2 93.8%, BG3 10.6%, OBJ 91.7% | 0% | ok |
+| Kidou Senshi Gundam - Seed Destiny (Japan) | 77 | 17.3% | 567 | BG0 55.8%, BG1 80.6%, BG2 78.4%, BG3 53.1%, OBJ 99.2% | 0% | ok |
+| Kidou Senshi Gundam Seed - Tomo to Kimi to Koko de. (Japan) | 129 | 28.9% | 219 | BG0 77.9%, BG1 82.9%, BG2 100%, BG3 100%, OBJ 100% | 0% | ok |
+| Killer 3D Pool (USA) | 100 | 22.4% | 1091 | BG2 93.8%, OBJ 100% | 0% | ok |
+| Kim Possible 3 - Team Possible (USA) (En,Fr) | 119 | 27.3% | 1095 | BG0 100%, BG3 73%, OBJ 100% | 0% | ok |
+| Kiss x Kiss - Seirei Gakuen (Japan) | 151 | 33.9% | 379 | BG0 86.7%, BG1 100%, BG2 100%, BG3 77.1%, OBJ 93.9% | 0% | ok |
+| Kiwame Mahjong Deluxe - Mirai Senshi 21 (Japan) | 87 | 19.5% | 495 | BG0 100%, OBJ 100% | 0% | ok |
+| Knights' Kingdom (USA) | 111 | 24.8% | 1347 | BG1 77.1%, BG2 100%, BG3 58%, OBJ 98.5% | 0% | ok |
+| Koala Brothers - Outback Adventures (USA) (En,Fr,De,Es,It,Nl,Pt,Da) | 211 | 47.3% | 283 | BG1 86.2%, BG2 83.5%, BG3 98.1%, OBJ 100% | 0% | ok |
+| Koinu to Issho 2 (Japan) | 26 | 7.1% | 139 | BG1 100%, BG2 84.1%, BG3 36.8%, OBJ 100% | 0% | ok |
+| Koinu-chan no Hajimete no Osanpo - Koinu no Kokoro Ikusei Game (Japan) | 3 | 0.7% | 191 | BG2 100%, OBJ 100% | 0% | ok |
+| Konami Collector's Series - Arcade Advanced (USA) | 45 | 10.1% | 919 | BG0 100%, BG1 100%, BG2 100%, BG3 44.8%, OBJ 100% | 0% | ok |
+| Konami Krazy Racers (USA) | 296 | 66.2% | 603 | BG0 62.2%, BG1 63.3%, BG2 88.4%, BG3 48.1%, OBJ 100% | 0% | ok |
+| Kong - The Animated Series (USA) (En,Fr,De,Es,It,Nl) | 28 | 6.3% | 1679 | BG0 0%, BG1 52.3%, BG2 99.2%, OBJ 100% | 0% | ok |
+| Konjiki no Gashbell!! - Makai no Bookmark (Japan) | 128 | 28.6% | 659 | BG1 50.8%, BG3 99.7%, OBJ 100% | 0% | ok |
+| Korokoro Puzzle - Happy Panecchu! (Japan) | 279 | 63.6% | 675 | BG2 61.6%, BG3 7.7%, OBJ 97.1% | 0% | ok |
+| Kouchuu Ouja Mushiking - Greatest Champion e no Michi (Japan) | 283 | 63.3% | 611 | BG0 62.6%, BG1 91%, BG2 62.6%, OBJ 100% | 0% | ok |
+| Kurohige no Golf Shiyouyo (Japan) | 115 | 25.8% | 639 | BG0 100%, BG1 93%, BG2 70.5%, BG3 54.4%, OBJ 92.8% | 0% | ok |
+| Kurohige no Kurutto Jintori (Japan) | 55 | 12.4% | 347 | BG0 100%, BG1 53.7%, BG2 93.1%, BG3 100%, OBJ 100% | 0% | ok |
+| Kururin Paradise (Japan) | 51 | 11.4% | 1587 | BG0 82.1%, BG1 80.2%, BG2 35.3%, OBJ 100% | 0% | ok |
+| Land Before Time, The - Into the Mysterious Beyond (USA) (En,Fr,Es) | 52 | 11.7% | 427 | BG2 97.6%, BG3 98.2%, OBJ 100% | 0% | ok |
+| Lara Croft Tomb Raider - The Prophecy (USA) (En,Fr,De,Es,It) | 159 | 35.6% | 1155 | BG0 100%, BG1 98%, BG2 95.2%, BG3 95.7%, OBJ 97.6% | 0% | ok |
+| Legendz - Sign of Nekuromu (Japan) | 357 | 79.9% | 363 | BG0 99%, BG2 86%, BG3 45.2%, OBJ 73.1% | 0% | ok |
+| Legendz - Yomigaeru Shiren no Shima (Japan) | 327 | 73.2% | 483 | BG1 99%, BG2 90%, BG3 49.4%, OBJ 73.9% | 0% | ok |
+| Let's Ride! - Friends Forever (USA) | 64 | 14.3% | 15 | BG2 90.4%, OBJ 100% | 0% | ok |
+| Licca-chan no Oshare Nikki (Japan) | 20 | 4.5% | 459 | BG0 100%, BG1 97.5%, BG2 69.4%, OBJ 96.8% | 0% | ok |
+| Lilliput Oukoku - Lillimoni to Issho Puni! (Japan) | 1 | 0.2% | 479 | BG0 84.9%, OBJ 100% | 0% | ok |
+| Lilo & Stitch 2 - Haemsterviel Havoc (USA) | 30 | 6.9% | 563 | BG0 63.7%, BG1 90.7%, BG2 100%, OBJ 75.3% | 0% | ok |
+| Little League Baseball 2002 (USA) (En,Es) | 52 | 11.7% | 1583 | BG2 99%, BG3 72.8%, OBJ 100% | 0% | ok |
+| Little Mermaid, The - Magic in Two Kingdoms (USA, Europe) (En,Fr,De,Es,It) | 68 | 15.2% | 335 | BG0 95.5%, OBJ 100% | 0% | ok |
+| Looney Tunes - Back in Action (USA, Europe) (En,Fr,De,Es,It) | 27 | 6.1% | 1591 | BG0 80.3%, BG1 100%, BG2 100%, OBJ 89.8% | 0% | ok |
+| Looney Tunes Double Pack (USA) | 193 | 43.3% | 727 | BG0 94%, BG1 13.3%, BG2 93.6%, BG3 76.8%, OBJ 100% | 0% | ok |
+| Lord of the Rings, The - The Third Age (USA, Europe) (En,Fr,De,Es,It) | 148 | 33.2% | 31 | BG0 99.8%, BG1 99.9%, BG2 94%, BG3 48.7%, OBJ 100% | 0% | ok |
+| M&M's - Break' Em (USA) (Rev 1) | 172 | 38.7% | 15 | BG0 87.6%, BG2 89.7%, OBJ 100% | 0% | ok |
+| Madden NFL 2005 (USA) | 25 | 5.6% | 1411 | BG2 97.9%, BG3 80.7%, OBJ 100% | 0% | ok |
+| Magical Quest 2 Starring Mickey & Minnie (USA) (En,Fr,De) | 22 | 4.9% | 1703 | BG0 100%, OBJ 100% | 0% | ok |
+| Magical Vacation (Japan) | 8 | 1.8% | 331 | BG1 100%, OBJ 100% | 0% | ok |
+| Majesco's Sports Pack (USA) | 203 | 45.4% | 979 | BG2 95.8%, BG3 83.8%, OBJ 98.2% | 0% | ok |
+| Mario Kart - Super Circuit (USA) | 57 | 13.3% | 1099 | BG0 99.3%, BG1 26.2%, BG2 56%, OBJ 61.6% | 0% | ok |
+| Mario Party Advance (USA) | 4 | 0.9% | 819 | BG0 100%, BG2 63.7%, BG3 44.9%, OBJ 89.3% | 0% | ok |
+| Mario Pinball Land (USA, Australia) | 289 | 64.8% | 503 | BG0 73%, BG1 73.5%, BG3 100%, OBJ 99.6% | 0% | ok |
+| Mario vs. Donkey Kong (USA, Australia) | 50 | 11.2% | 695 | BG0 100%, BG1 98.8%, BG2 100%, BG3 64.6%, OBJ 100% | 0% | ok |
+| Mary-Kate and Ashley - Sweet 16 - Licensed to Drive (USA, Europe) | 18 | 4% | 1423 | BG0 70%, OBJ 100% | 0% | ok |
+| Mat Hoffman's Pro BMX (USA, Europe) | 24 | 5.4% | 1695 | BG0 100%, BG2 86.6%, BG3 42.2%, OBJ 96.9% | 0% | ok |
+| Max Payne (USA) | 45 | 10.1% | 919 | BG0 100%, BG1 95%, BG2 26.3%, OBJ 56.2% | 0% | ok |
+| Maya the Bee - Sweet Gold (Europe) (En,Fr,De,Es,It) | 29 | 6.6% | 1675 | BG0 100%, OBJ 100% | 0% | ok |
+| Medarot Navi - Kabuto (Japan) | 101 | 22.9% | 227 | BG3 90%, OBJ 100% | 0% | ok |
+| Medarot Navi - Kuwagata (Japan) | 101 | 22.9% | 227 | BG3 89.7%, OBJ 100% | 0% | ok |
+| Megaman - Battle Chip Challenge (USA) | 10 | 2.2% | 307 | BG2 82.5%, OBJ 100% | 0% | ok |
+| Megaman Zero 2 (USA) | 27 | 6.1% | 375 | OBJ 100% | 0% | ok |
+| Meitantei Conan - Akatsuki no Monument (Japan) | 85 | 19.1% | 363 | BG0 47.5%, BG3 52.2%, OBJ 100% | 0% | ok |
+| Meitantei Conan - Nerawareta Tantei (Japan) | 102 | 22.9% | 455 | BG1 22.8%, BG3 70%, OBJ 100% | 0% | ok |
+| Mermaid Melody - Pichi Pichi Pitch (Japan) | 62 | 16.4% | 499 | BG0 100%, BG3 59.6%, OBJ 99.6% | 0% | ok |
+| Mermaid Melody - Pichi Pichi Pitch - Pichi Pichitto Live Start! (Japan) | 61 | 15.3% | 503 | BG0 100%, BG3 59.6%, OBJ 99.6% | 0% | ok |
+| Metal Slug Advance (USA) | 40 | 8.9% | 335 | OBJ 100% | 0% | ok |
+| Metroid - Zero Mission (USA) | 2 | 0.5% | 363 | BG1 100%, BG2 100%, BG3 95%, OBJ 100% | 0% | ok |
+| Metroid Fusion (USA) | 166 | 37.5% | 243 | BG0 100%, BG1 100%, BG2 90.6%, BG3 51%, OBJ 98.2% | 0% | ok |
+| Mezase! Koushien (Japan) | 126 | 28.3% | 515 | BG0 55.8%, BG1 99.4%, OBJ 89.1% | 0% | ok |
+| Micro Machines (Europe) (En,Fr,De,Es,It) | 60 | 13.5% | 847 | BG0 97.3%, OBJ 100% | 0% | ok |
+| Minami no Umi no Odyssey (Japan) | 35 | 7.8% | 263 | BG0 77%, BG1 70.4%, BG2 89%, BG3 36.7%, OBJ 100% | 0% | ok |
+| Minna no Ouji-sama (Japan) | 37 | 8.3% | 675 | BG0 72.3%, BG1 100%, BG2 76.2%, BG3 43.4%, OBJ 87.9% | 0% | ok |
+| Minna no Shiiku Series - Boku no Kabuto, Kuwagata (Japan) | 22 | 4.9% | 703 | BG1 100%, BG2 21.3%, BG3 98.7%, OBJ 92% | 0% | ok |
+| Minna no Soft Series - Hyokkori Hyoutan-jima - Don Gabacho Daikatsuyaku no Maki (Japan) | 63 | 14.3% | 1335 | BG0 77.6%, BG1 57.8%, BG2 100%, OBJ 100% | 0% | ok |
+| Minna no Soft Series - Minna no Shougi (Japan) (Rev 1) | 28 | 6.3% | 131 | BG0 100%, OBJ 100% | 0% | ok |
+| Minna no Soft Series - Tetris Advance (Japan) (Rev 1) | 72 | 16.1% | 1155 | BG0 28.4%, BG1 93.6%, BG3 100%, OBJ 100% | 0% | ok |
+| Minority Report - Everybody Runs (USA, Europe) | 61 | 14.1% | 1087 | BG0 97.4%, BG1 98.5%, BG2 38.7%, OBJ 100% | 0% | ok |
+| Mission Impossible - Operation Surma (USA) (En,Fr,Es) | 56 | 12.5% | 1479 | BG1 92.9%, BG2 96.2%, OBJ 100% | 0% | ok |
+| MLB SlugFest 2004 (USA) | 199 | 44.7% | 975 | BG0 72.4%, BG2 81.1%, BG3 50.7%, OBJ 98.5% | 0% | ok |
+| Mobile Pro Yakyuu - Kantoku no Saihai (Japan) | 67 | 15.1% | 1347 | BG0 78.5%, BG1 71.2%, BG2 73%, BG3 68.9%, OBJ 100% | 0% | ok |
+| Mobile Suit Gundam Seed - Battle Assault (USA) | 154 | 34.5% | 567 | BG0 57.7%, BG1 58.8%, BG2 97.6%, BG3 70.5%, OBJ 100% | 0% | ok |
+| Moero!! Jaleco Collection (Japan) | 27 | 6% | 739 | BG0 100%, OBJ 100% | 0% | ok |
+| Monster Gate (Japan) (Rev 1) | 223 | 50% | 251 | BG0 98.6%, BG1 100%, BG2 87.9%, BG3 64.3%, OBJ 100% | 0% | ok |
+| Monster Gate - Ooinaru Dungeon - Fuuin no Orb (Japan) | 77 | 17.3% | 315 | BG0 87%, BG1 93.1%, BG2 46%, BG3 16.9%, OBJ 100% | 0% | ok |
+| Monster Trucks (USA, Europe) | 259 | 57.9% | 723 | BG2 97.7%, OBJ 100% | 0% | ok |
+| Monsters, Inc. (USA, Europe) | 42 | 9.5% | 791 | BG0 95.5%, OBJ 100% | 0% | ok |
+| Moto Racer Advance (USA) (En,Fr,De,Es,It) | 44 | 9.9% | 1615 | BG0 100%, BG2 83.3%, OBJ 98.4% | 0% | ok |
+| Motocross Maniacs Advance (USA) (En,Es) | 128 | 28.6% | 1135 | BG0 58.9%, BG1 91.8%, BG2 60.3%, BG3 19.9%, OBJ 96.8% | 0% | ok |
+| MotoGP (USA) (En,Fr,De,Es,It) | 130 | 29.1% | 855 | BG0 76.7%, BG1 69%, BG2 72.8%, OBJ 100% | 0% | ok |
+| Mr. Driller 2 (USA) | 56 | 12.7% | 275 | BG0 100%, BG1 100%, BG2 99.3%, BG3 59.5%, OBJ 91.7% | 0% | ok |
+| Mugenborg (Japan) | 222 | 49.8% | 903 | BG0 100%, BG1 89.3%, BG3 65.1%, OBJ 100% | 0% | ok |
+| Muppet Pinball Mayhem (USA) | 158 | 35.3% | 1159 | BG0 31.6%, BG1 68.5%, BG2 75.4%, OBJ 98.9% | 0% | ok |
+| Nakayoshi Pet Advance Series 1 - Kawaii Hamster (Japan) | 52 | 11.7% | 1115 | BG0 100%, BG1 32.7%, BG2 37.6%, OBJ 100% | 0% | ok |
+| Nakayoshi Pet Advance Series 2 - Kawaii Koinu (Japan) | 8 | 1.8% | 131 | BG0 73.3%, BG1 75.2%, BG2 100%, OBJ 100% | 0% | ok |
+| Napoleon (Japan) | 79 | 17.8% | 1219 | BG0 96.8%, BG2 60.4%, BG3 67.8%, OBJ 100% | 0% | ok |
+| Narikiri Jockey Game - Yuushun Rhapsody (Japan) | 12 | 2.9% | 323 | BG0 85.1%, BG1 70.6%, OBJ 100% | 0% | ok |
+| Naruto - Ninja Council (USA) | 65 | 14.6% | 987 | BG0 99%, BG1 71.7%, BG2 57.8%, BG3 25.8%, OBJ 99.7% | 0% | ok |
+| Natural 2 - Duo (Japan) | 42 | 9.4% | 795 | BG1 97.1%, OBJ 100% | 0% | ok |
+| NBA Jam 2002 (USA, Europe) | 26 | 5.8% | 1687 | BG0 66%, BG1 81%, BG3 100%, OBJ 99.7% | 0% | ok |
+| Need for Speed - Porsche Unleashed (USA) | 113 | 25.3% | 907 | BG2 97.4%, OBJ 100% | 0% | ok |
+| Neoromance Game - Harukanaru Toki no Naka de (Japan) (Rev 1) | 42 | 9.4% | 555 | BG1 100%, BG2 69.8%, OBJ 100% | 0% | ok |
+| Next Generation Tennis (Europe) (En,Fr,De,Es,It,Pt) | 4 | 0.9% | 1563 | BG0 100%, BG1 67%, BG2 21.3%, BG3 54%, OBJ 100% | 0% | ok |
+| NFL Blitz 2002 (USA) | 169 | 37.8% | 979 | BG2 92.4%, OBJ 100% | 0% | ok |
+| NFL Blitz 2003 (USA) | 145 | 32.5% | 1103 | BG0 13.6%, BG2 68.1%, OBJ 100% | 0% | ok |
+| Nicktoons - Battle for Volcano Island (USA) | 2 | 0.4% | 235 | BG0 100%, OBJ 100% | 0% | ok |
+| Ninja Five-0 (USA) | 57 | 12.8% | 1443 | BG0 100%, BG1 100%, BG2 93.7%, BG3 17.8%, OBJ 99.6% | 0% | ok |
+| No Rules - Get Phat (USA, Europe) (En,Fr,De,Es,It,Nl) | 33 | 7.4% | 939 | BG0 89.8%, BG2 96.3%, BG3 38.7%, OBJ 100% | 0% | ok |
+| Ochaken Kururin - Honwaka Puzzle de Hotto Shiyo (Japan) | 8 | 1.8% | 1727 | BG0 100%, BG1 75.3%, BG2 10%, OBJ 94% | 0% | ok |
+| One Piece - Going Baseball - Kaizoku Yakyuu (Japan) | 8 | 1.8% | 451 | BG3 95.7%, OBJ 100% | 0% | ok |
+| Onimusha Tactics (USA) | 68 | 15.2% | 155 | BG2 91.8%, OBJ 100% | 0% | ok |
+| Oriental Blue - Ao no Tengai (Japan) | 45 | 10.1% | 1439 | BG1 100%, BG2 84.2%, BG3 79.2%, OBJ 100% | 0% | ok |
+| Ottifanten Pinball (Germany) | 172 | 38.5% | 639 | BG1 90.5%, BG2 23.8%, BG3 0%, OBJ 100% | 0% | ok |
+| Over the Hedge (USA) | 380 | 85.4% | 271 | BG0 0.8%, BG1 100%, BG2 100%, BG3 76.8%, OBJ 69.4% | 0% | ok |
+| Over the Hedge - Hammy Goes Nuts! (USA) | 131 | 30.3% | 1039 | BG1 93.2%, BG2 76%, BG3 75.5%, OBJ 99% | 0% | ok |
+| Ozzy & Drix (USA) | 17 | 3.8% | 1723 | BG0 94%, OBJ 100% | 0% | ok |
+| Paws & Claws - Best Friends - Dogs & Cats (USA) | 5 | 1.1% | 119 | BG0 97.8%, OBJ 100% | 0% | ok |
+| Payback (Europe) (En,Fr,De,Es,It) | 293 | 65.8% | 111 | BG2 100%, OBJ 100% | 0% | ok |
+| Phil of the Future (USA) | 226 | 50.9% | 887 | BG0 100%, BG1 77.4%, BG2 86.7%, BG3 73.8%, OBJ 95.2% | 0% | ok |
+| Pinball Advance (Europe) (En,Fr,De,Es,It) | 17 | 3.8% | 295 | BG0 95.7%, BG1 91.1%, BG2 100%, BG3 88%, OBJ 100% | 0% | ok |
+| Play Novel - Silent Hill (Japan) | 33 | 7.4% | 859 | BG0 100%, OBJ 100% | 0% | ok |
+| Pocky & Rocky with Becky (USA) | 115 | 25.8% | 891 | BG0 100%, BG1 96.1%, BG2 48.4%, OBJ 100% | 0% | ok |
+| Pokemon - Emerald Version (USA, Europe) | 45 | 10.1% | 903 | BG1 100%, OBJ 100% | 0% | ok |
+| Pokemon - FireRed Version (USA, Europe) (Rev 1) | 96 | 21.6% | 1407 | BG0 97.4%, BG1 77%, OBJ 100% | 0% | ok |
+| Pokemon - LeafGreen Version (USA, Europe) (Rev 1) | 96 | 21.6% | 1407 | BG0 97.4%, BG1 77%, OBJ 100% | 0% | ok |
+| Pokemon - Ruby Version (USA, Europe) (Rev 2) | 44 | 9.9% | 843 | BG1 100%, OBJ 100% | 0% | ok |
+| Pokemon - Sapphire Version (USA, Europe) (Rev 2) | 44 | 9.9% | 843 | BG1 100%, OBJ 100% | 0% | ok |
+| Pokemon Pinball - Ruby & Sapphire (USA) | 200 | 45% | 515 | BG0 98.9%, BG1 88.1%, BG2 87.4%, BG3 73.4%, OBJ 99.1% | 0% | ok |
+| Polarium Advance (USA) | 55 | 13.3% | 263 | BG3 98.5%, OBJ 100% | 0% | ok |
+| Power Poke Dash (Japan) | 16 | 3.6% | 459 | BG2 61.3%, BG3 34.9%, OBJ 100% | 0% | ok |
+| Power Pro Kun Pocket 1, 2 (Japan) | 29 | 6.5% | 703 | BG0 23.9%, BG1 40.5%, BG2 68.1%, BG3 68.4%, OBJ 97.6% | 0% | ok |
+| Power Pro Kun Pocket 4 (Japan) (Rev 1) | 12 | 2.7% | 547 | BG0 54.6%, BG1 79.2%, BG2 100%, OBJ 100% | 0% | ok |
+| Power Pro Kun Pocket 5 (Japan) (Rev 1) | 21 | 4.7% | 479 | BG0 56.2%, BG1 71.8%, BG2 100%, BG3 100%, OBJ 100% | 0% | ok |
+| Power Pro Kun Pocket 6 (Japan) | 21 | 4.7% | 731 | BG0 39%, BG1 73.5%, BG2 79.9%, BG3 100%, OBJ 100% | 0% | ok |
+| Power Pro Kun Pocket 7 (Japan) | 16 | 3.6% | 583 | BG0 18.9%, BG1 73.5%, OBJ 100% | 0% | ok |
+| Power Rangers - Ninja Storm (USA) | 60 | 13.4% | 543 | BG0 94.1%, OBJ 100% | 0% | ok |
+| Powerpuff Girls, The - Him and Seek (USA) | 113 | 25.3% | 731 | BG0 88.3%, OBJ 100% | 0% | ok |
+| Prince of Persia - The Sands of Time (USA) (En,Fr,Es) (Rev 1) | 1 | 0.2% | 359 | BG0 94.8%, OBJ 100% | 0% | ok |
+| Princess Natasha - Student, Secret Agent, Princess (USA) | 183 | 41.1% | 15 | BG0 100%, BG1 43%, BG2 93.5%, OBJ 78.3% | 0% | ok |
+| Pro Yakyuu Team o Tsukurou! Advance (Japan) | 79 | 17.8% | 1015 | BG0 86.2%, OBJ 100% | 0% | ok |
+| Puyo Pop Fever (Europe) (En,Fr,De,Es,It) | 76 | 17% | 583 | BG0 31.2%, BG1 37.2%, BG2 97.8%, BG3 100%, OBJ 92.2% | 0% | ok |
+| Pyuu to Fuku! Jaguar - Byoo to Deru! Megane-kun (Japan) | 17 | 3.8% | 775 | BG1 100%, BG2 93.8%, OBJ 100% | 0% | ok |
+| Quad Desert Fury (USA, Europe) | 188 | 42.3% | 427 | BG2 94.5%, OBJ 100% | 0% | ok |
+| R-Type III - The Third Lightning (USA) | 69 | 15.4% | 963 | BG0 85.6%, BG1 95.2%, BG2 91.1%, BG3 100%, OBJ 95.8% | 0% | ok |
+| Rampage - Puzzle Attack (USA, Europe) | 43 | 9.6% | 1619 | BG0 36.2%, BG1 48.7%, BG2 86.1%, BG3 100%, OBJ 99.6% | 0% | ok |
+| Ratatouille (USA) | 82 | 18.3% | 11 | BG2 98.4%, OBJ 100% | 0% | ok |
+| Rayman - Raving Rabbids (USA) (En,Fr,Es) | 47 | 10.5% | 431 | BG0 91.8%, OBJ 100% | 0% | ok |
+| Ready 2 Rumble Boxing - Round 2 (USA) | 18 | 4% | 1719 | BG1 62.3%, BG2 95.2%, OBJ 100% | 0% | ok |
+| Recca no Honoo - The Game (Japan) | 56 | 12.6% | 943 | BG0 34.6%, BG2 95%, BG3 89.3%, OBJ 100% | 0% | ok |
+| Reign of Fire (USA) (En,Fr,De,Es,It) | 222 | 49.7% | 751 | BG0 74.4%, BG1 87.2%, OBJ 100% | 0% | ok |
+| Revenge of Shinobi, The (USA) | 171 | 38.3% | 1107 | BG0 94.8%, BG1 75.1%, BG2 56.7%, BG3 5.3%, OBJ 100% | 0% | ok |
+| Revenge of the Smurfs, The (Europe) (En,Fr,De,Es,It,Nl) | 123 | 27.8% | 619 | BG0 35.1%, BG1 47.6%, BG2 95.8%, OBJ 100% | 0% | ok |
+| Road Rash - Jailbreak (USA) | 7 | 1.6% | 631 | BG2 100%, OBJ 100% | 0% | ok |
+| Rocket Power - Beach Bandits (USA, Europe) | 169 | 37.8% | 963 | BG0 60%, BG1 2.9%, BG2 92.6%, OBJ 100% | 0% | ok |
+| Rocket Power - Dream Scheme (USA, Europe) | 110 | 24.8% | 1167 | BG0 94.9%, BG1 15.5%, BG2 23.5%, BG3 0%, OBJ 100% | 0% | ok |
+| Rocket Power - Zero Gravity Zone (USA) | 43 | 9.6% | 1059 | BG3 72.5%, OBJ 100% | 0% | ok |
+| RPG Tsukuru Advance (Japan) | 27 | 6.1% | 743 | BG0 100%, BG1 69.5%, BG2 54.1%, OBJ 100% | 0% | ok |
+| Saibara Rieko no Dendou Mahjong (Japan) | 349 | 78.3% | 395 | BG0 99.2%, BG1 3.8%, BG3 57.7%, OBJ 100% | 0% | ok |
+| Samsara Naga 1x2 (Japan) (Rev 2) | 30 | 6.7% | 243 | BG1 92.5%, OBJ 100% | 0% | ok |
+| Samurai Deeper Kyo (USA) | 120 | 26.8% | 1311 | BG0 53.6%, BG1 41.3%, BG2 27.7%, OBJ 100% | 0% | ok |
+| Scooby-Doo (USA) | 129 | 28.9% | 727 | BG1 89.5%, OBJ 100% | 0% | ok |
+| Scorpion King, The - Sword of Osiris (USA) | 31 | 6.9% | 847 | BG0 96.3%, BG1 59.1%, BG3 100%, OBJ 25.1% | 0% | ok |
+| Scurge - Hive (USA) (En,Fr,Es) | 173 | 38.9% | 15 | BG0 66.5%, BG1 100%, BG2 93.1%, OBJ 87.2% | 0% | ok |
+| SEGA Rally Championship (USA) | 13 | 2.9% | 719 | BG0 100%, OBJ 100% | 0% | ok |
+| Sennen Kazoku (Japan) (Rev 1) | 53 | 12.3% | 243 | BG0 99.2%, BG1 98.8%, BG2 91%, BG3 45.8%, OBJ 89.8% | 0% | ok |
+| Shaman King - Legacy of the Spirits - Soaring Hawk (USA) | 29 | 6.5% | 763 | BG0 98.2%, BG1 0%, OBJ 95.5% | 0% | ok |
+| Shaman King - Legacy of the Spirits - Sprinting Wolf (USA) | 29 | 6.5% | 763 | BG0 98.2%, BG1 0%, OBJ 95.5% | 0% | ok |
+| Shaman King - Master of Spirits (USA) | 21 | 4.7% | 759 | BG0 98.9%, OBJ 100% | 0% | ok |
+| Shaman King - Master of Spirits 2 (USA) | 21 | 4.7% | 639 | BG0 98.9%, OBJ 100% | 0% | ok |
+| Shaman King Card Game - Chou Senjiryakketsu 3 (Japan) | 20 | 4.5% | 243 | BG0 100%, BG1 100%, BG2 100%, OBJ 100% | 0% | ok |
+| Shaun Palmer's Pro Snowboarder (USA, Europe) | 129 | 29.3% | 783 | BG0 62.9%, BG1 96.6%, BG2 100%, OBJ 94.6% | 0% | ok |
+| Shin Kisekae Monogatari (Japan) | 20 | 4.5% | 387 | BG0 94.1%, BG1 100%, OBJ 85.8% | 0% | ok |
+| Shin Megami Tensei - Devil Children - Messiah Riser (Japan) | 63 | 14.1% | 371 | BG1 89.1%, BG2 86.6%, BG3 58.8%, OBJ 100% | 0% | ok |
+| Shingata Medarot - Kabuto Version (Japan) | 112 | 25.1% | 1343 | BG0 100%, BG1 60%, BG2 65.7%, BG3 37.2%, OBJ 59.2% | 0% | ok |
+| Shingata Medarot - Kuwagata Version (Japan) | 112 | 25.1% | 1343 | BG0 100%, BG1 60%, BG2 65.7%, BG3 37.2%, OBJ 59.2% | 0% | ok |
+| Shining Force - Resurrection of the Dark Dragon (USA) | 36 | 8.1% | 871 | BG2 77%, OBJ 100% | 0% | ok |
+| Shining Soul (USA) | 26 | 5.9% | 647 | BG2 100%, BG3 80.4%, OBJ 100% | 0% | ok |
+| Shiren Monsters - Netsal (Japan) | 339 | 77.2% | 435 | BG2 100%, OBJ 100% | 0% | ok |
+| Shrek - Reekin' Havoc (USA) (En,Fr,De,Es,It,Nl) | 184 | 41.2% | 495 | BG0 100%, BG2 100%, BG3 69.1%, OBJ 98.5% | 0% | ok |
+| Shrek - Smash n' Crash Racing (USA) | 182 | 40.7% | 1063 | BG0 34.9%, OBJ 100% | 0% | ok |
+| Shrek 2 (USA, Europe) | 28 | 6.3% | 999 | BG2 96.8%, OBJ 100% | 0% | ok |
+| Shrek 2 - Beg for Mercy (USA, Europe) | 29 | 6.6% | 1243 | BG2 94.6%, OBJ 100% | 0% | ok |
+| Shrek the Third (USA) | 35 | 8.1% | 1475 | BG2 77.1%, OBJ 88.3% | 0% | ok |
+| Simple 2960 Tomodachi Series Vol. 1 - The Table Game Collection - Mahjong, Shougi, Hanafuda, Reversi (Japan) | 109 | 24.4% | 675 | BG0 87.8%, BG1 83.5%, BG2 78.7%, BG3 61%, OBJ 90.4% | 0% | ok |
+| Simple 2960 Tomodachi Series Vol. 2 - The Block Kuzushi (Japan) (Rev 1) | 167 | 37.4% | 1123 | BG0 45.6%, BG1 96.8%, BG2 100%, BG3 100%, OBJ 100% | 0% | ok |
+| Simple 2960 Tomodachi Series Vol. 3 - The Itsudemo Puzzle - Massugu Soroete Straws (Japan) | 27 | 6% | 1683 | BG0 84.4%, BG3 53.7%, OBJ 100% | 0% | ok |
+| Simpsons, The - Road Rage (USA, Europe) | 217 | 48.5% | 839 | BG0 99.7%, BG1 74.8%, BG2 78.3%, BG3 54%, OBJ 86.9% | 0% | ok |
+| Sister Princess - RePure (Japan) | 111 | 24.9% | 483 | BG0 74.5%, BG1 100%, OBJ 90.2% | 0% | ok |
+| Sitting Ducks (USA) (En,Fr,De,Es,It,Nl) | 88 | 19.7% | 1411 | BG0 88.5%, BG1 70.5%, BG2 38.1%, OBJ 100% | 0% | ok |
+| Smuggler's Run (USA) | 75 | 16.9% | 1383 | BG0 54.3%, BG1 50.3%, BG2 51.1%, BG3 93%, OBJ 97.3% | 0% | ok |
+| Snood (USA) | 206 | 46.1% | 967 | BG0 93.2%, BG1 32.3%, BG2 37.1%, OBJ 88.1% | 0% | ok |
+| Snood 2 - On Vacation (USA) | 64 | 14.3% | 1303 | BG2 91.3%, OBJ 100% | 0% | ok |
+| Sonic Advance (USA) (En,Ja) | 70 | 15.7% | 1387 | BG1 67.9%, BG2 95.1%, BG3 46.8%, OBJ 100% | 0% | ok |
+| Sonic Advance 3 (USA) (En,Ja,Fr,De,Es,It) | 19 | 4.3% | 167 | BG0 35.5%, BG1 50.1%, OBJ 100% | 0% | ok |
+| Sonic Pinball Party (USA) (En,Ja,Fr,De,Es,It) | 127 | 28.9% | 567 | BG1 83.2%, BG2 92.9%, BG3 35.3%, OBJ 88.5% | 0% | ok |
+| Space Channel 5 - Ulala's Cosmic Attack (USA) | 21 | 4.7% | 1707 | BG0 100%, OBJ 100% | 0% | ok |
+| Space Invaders (USA, Europe) | 45 | 10.1% | 1171 | BG0 100%, BG1 45.3%, OBJ 100% | 0% | ok |
+| Spirits & Spells (USA) | 28 | 6.3% | 1039 | BG2 100%, OBJ 100% | 0% | ok |
+| SpongeBob SquarePants - Creature from the Krusty Krab (USA) | 161 | 36.1% | 1047 | BG0 96%, BG1 78.2%, BG2 74.6%, BG3 42.7%, OBJ 100% | 0% | ok |
+| SpongeBob's Atlantis SquarePantis (USA) | 15 | 3.4% | 79 | BG3 100%, OBJ 100% | 0% | ok |
+| Spy Hunter (USA) (En,Ja,Fr,De,Es) | 19 | 4.3% | 463 | BG0 30%, BG1 49.4%, OBJ 100% | 0% | ok |
+| Spy Muppets - License to Croak (USA) (En,Fr,De,Es,It,Nl) | 23 | 5.1% | 1111 | BG0 100%, OBJ 100% | 0% | ok |
+| Spyro - Attack of the Rhynocs (USA) | 69 | 15.5% | 1515 | BG0 8%, BG1 60.6%, BG2 93.2%, BG3 99.6%, OBJ 100% | 0% | ok |
+| Spyro - Season of Ice (USA) | 167 | 37.6% | 767 | BG0 100%, BG1 88.2%, BG2 86.7%, BG3 0.9%, OBJ 100% | 0% | ok |
+| Spyro 2 - Season of Flame (USA) | 61 | 13.7% | 1547 | BG0 11.2%, BG1 60.6%, BG2 72.7%, BG3 60%, OBJ 91.9% | 0% | ok |
+| SSX Tricky (USA, Europe) (En,Fr,De) | 35 | 7.8% | 527 | BG2 92.9%, OBJ 74.3% | 0% | ok |
+| Star Wars - Episode III - Revenge of the Sith (USA) (En,Fr,Es) | 24 | 5.5% | 1691 | BG0 6.5%, BG1 48%, BG3 100%, OBJ 100% | 0% | ok |
+| Star Wars - Flight of the Falcon (USA) | 175 | 39.3% | 631 | BG2 99.3%, OBJ 100% | 0% | ok |
+| Star X (USA) (En,Fr,De,Es,It,Nl) | 130 | 29.3% | 591 | BG2 93.9%, OBJ 100% | 0% | ok |
+| Street Jam Basketball (USA, Europe) | 24 | 5.4% | 507 | BG0 100%, OBJ 100% | 0% | ok |
+| Stuntman (USA) (En,Fr,Es) | 266 | 59.9% | 647 | BG2 72.4%, OBJ 72.4% | 0% | ok |
+| Summon Night - Craft Sword Monogatari - Hajimari no Ishi (Japan) | 49 | 11% | 723 | BG0 100%, OBJ 100% | 0% | ok |
+| Summon Night - Swordcraft Story (USA) | 48 | 10.8% | 771 | BG1 67.1%, BG2 47.9%, BG3 98.4%, OBJ 100% | 0% | ok |
+| Summon Night - Swordcraft Story 2 (USA) | 92 | 20.6% | 767 | BG0 100%, BG1 32.1%, BG2 61.9%, OBJ 100% | 0% | ok |
+| Super Bubble Pop (USA) | 87 | 19.7% | 1335 | BG0 88.3%, BG1 30.2%, BG2 94.4%, BG3 41.8%, OBJ 100% | 0% | ok |
+| Super Bust-A-Move (USA) (En,Fr,Es) | 50 | 11.3% | 1123 | BG0 98.6%, OBJ 100% | 0% | ok |
+| Super Duper Sumos (USA) | 32 | 7.2% | 1663 | BG0 32.7%, BG1 81.5%, OBJ 100% | 0% | ok |
+| Super Mario Advance (USA, Europe) | 67 | 15.2% | 335 | BG0 100%, BG1 98.2%, BG2 63.1%, BG3 44.5%, OBJ 100% | 0% | ok |
+| Super Mario Advance 2 - Super Mario World (USA, Australia) | 10 | 2.3% | 339 | BG0 5.4%, BG1 60.9%, BG2 64.5%, OBJ 100% | 0% | ok |
+| Super Mario Advance 3 - Yoshi's Island (USA) | 45 | 10.1% | 779 | BG0 98.2%, BG2 31.3%, BG3 25%, OBJ 9.1% | 0% | ok |
+| Super Mario Advance 4 - Super Mario Bros. 3 (USA, Australia) (Rev 1) | 63 | 14.1% | 751 | BG0 97.4%, BG1 59.1%, BG2 63.9%, BG3 0%, OBJ 97% | 0% | ok |
+| Super Puzzle Fighter II (USA) (Rev 1) | 52 | 11.7% | 1583 | BG1 86.5%, BG3 73.6%, OBJ 99.5% | 0% | ok |
+| Super Robot Taisen - Original Generation 2 (USA) | 5 | 1.1% | 927 | BG1 81.9%, BG2 77.3%, BG3 32.5%, OBJ 100% | 0% | ok |
+| Super Robot Taisen A (Japan) | 241 | 53.9% | 787 | BG0 100%, BG1 87.2%, BG2 100%, BG3 61.1%, OBJ 100% | 0% | ok |
+| Super Robot Taisen D (Japan) | 220 | 49.2% | 703 | BG0 100%, BG1 83.8%, BG3 26.2%, OBJ 97% | 0% | ok |
+| Super Robot Taisen R (Japan) | 274 | 61.3% | 651 | BG1 100%, BG3 91.6%, OBJ 95.8% | 0% | ok |
+| Super Street Fighter II Turbo - Revival (USA) | 18 | 4% | 899 | BG0 75.8%, BG1 72.1%, BG2 6.5%, BG3 76.3%, OBJ 100% | 0% | ok |
+| Superman - Countdown to Apokolips (USA) | 185 | 41.4% | 987 | BG0 76.3%, BG2 87.1%, OBJ 100% | 0% | ok |
+| Superman Returns - Fortress of Solitude (USA, Europe) (En,Fr,De,Es,It) | 196 | 43.9% | 23 | BG0 83.1%, BG1 95.9%, BG3 100%, OBJ 100% | 0% | ok |
+| Taiketsu! Ultra Hero (Japan) | 228 | 51.1% | 879 | BG0 76.5%, BG1 76.6%, BG2 43%, OBJ 100% | 0% | ok |
+| Tak and the Power of Juju (USA) | 26 | 5.8% | 171 | BG1 100%, BG2 87.7%, BG3 99%, OBJ 100% | 0% | ok |
+| Tanbi Musou - Meine Liebe (Japan) | 179 | 40% | 695 | BG0 97.7%, BG1 70.3%, BG2 97.1%, BG3 55.6%, OBJ 100% | 0% | ok |
+| Tantei Gakuen Q - Kyuukyoku Trick ni Idome! (Japan) | 42 | 9.5% | 619 | BG0 89.2%, BG1 77.2%, OBJ 100% | 0% | ok |
+| Tantei Jinguuji Saburou - Shiroi Kage no Shoujo (Japan) | 25 | 5.6% | 619 | BG3 100%, OBJ 100% | 0% | ok |
+| Taxi 3 (France) | 14 | 3.1% | 1735 | BG2 90.6%, OBJ 52.2% | 0% | ok |
+| Tekken Advance (USA) | 12 | 2.7% | 555 | BG0 97.1%, BG1 51.9%, BG2 54.4%, OBJ 100% | 0% | ok |
+| Tennis no Ouji-sama - Aim at the Victory! (Japan) | 7 | 1.6% | 847 | BG0 0%, BG1 92.8%, OBJ 100% | 0% | ok |
+| Tennis no Ouji-sama - Genius Boys Academy (Japan) | 84 | 18.9% | 319 | BG0 51.6%, BG2 87.3%, OBJ 100% | 0% | ok |
+| Tennis no Ouji-sama 2003 - Cool Blue (Japan) | 12 | 2.7% | 1251 | BG0 100%, BG1 91%, OBJ 100% | 0% | ok |
+| Tennis no Ouji-sama 2003 - Passion Red (Japan) | 13 | 2.9% | 1227 | BG0 100%, BG1 91.2%, OBJ 100% | 0% | ok |
+| Tetris Worlds (USA) | 83 | 18.9% | 1211 | BG0 79.7%, BG2 100%, BG3 85.5%, OBJ 99.9% | 0% | ok |
+| Three-in-One Pack - Risk + Battleship + Clue (USA) (Rev 1) | 43 | 9.8% | 1327 | BG2 99.2%, OBJ 100% | 0% | ok |
+| Thunder Alley (USA) | 4 | 0.9% | 1563 | BG1 99.1%, BG2 75.4%, OBJ 100% | 0% | ok |
+| Thunderbirds (USA, Europe) | 261 | 58.4% | 747 | BG0 54.7%, BG3 99.5%, OBJ 89.3% | 0% | ok |
+| Tiger Woods PGA Tour 2004 (USA, Europe) | 18 | 4.1% | 1719 | BG2 79%, BG3 45.2%, OBJ 100% | 0% | ok |
+| Tiger Woods PGA Tour Golf (USA, Europe) | 183 | 40.9% | 559 | BG1 99%, BG2 81.9%, OBJ 100% | 0% | ok |
+| Tim Burton's The Nightmare Before Christmas - The Pumpkin King (USA, Europe) (En,Fr,De,Es,It) | 83 | 19.4% | 723 | BG1 52.8%, BG2 63.3%, BG3 66.8%, OBJ 95.7% | 0% | ok |
+| Tir et But - Edition Champions du Monde (France) | 101 | 22.6% | 575 | BG0 13.9%, BG1 54.3%, BG2 82.2%, OBJ 98.7% | 0% | ok |
+| Titeuf - Ze Gag Machine (France) | 20 | 4.5% | 943 | BG2 97.5%, OBJ 100% | 0% | ok |
+| Tokyo Xtreme Racer Advance (USA) | 265 | 59.4% | 731 | BG2 100%, OBJ 100% | 0% | ok |
+| Tom and Jerry - The Magic Ring (USA) (En,Fr,De,Es,It) | 11 | 2.5% | 1747 | BG0 96.9%, OBJ 100% | 0% | ok |
+| Tony Hawk's American Sk8land (USA) | 49 | 12% | 1595 | BG2 100%, BG3 90.2%, OBJ 100% | 0% | ok |
+| Tony Hawk's Pro Skater 3 (USA, Europe) | 204 | 45.7% | 795 | BG0 64.1%, BG2 100%, BG3 94%, OBJ 100% | 0% | ok |
+| Tony Hawk's Pro Skater 4 (USA, Europe) | 296 | 66.8% | 335 | BG3 88.8%, OBJ 100% | 0% | ok |
+| Top Gear Rally (USA) | 93 | 20.8% | 471 | BG3 62%, OBJ 100% | 0% | ok |
+| Top Gun - Combat Zones (USA) (En,Fr,De,Es,It) | 210 | 47.1% | 799 | BG0 75.9%, BG1 87.9%, OBJ 100% | 0% | ok |
+| Top Gun - Firestorm Advance (USA, Europe) (En,Fr,De,Es,It) | 29 | 6.5% | 575 | BG2 85.5%, OBJ 100% | 0% | ok |
+| Top Spin 2 (USA) (En,Fr,De,Es,It) | 156 | 35% | 523 | BG2 88.4%, OBJ 100% | 0% | ok |
+| Total Soccer 2002 (Europe) (En,Fr,De,Es,It,Nl) | 173 | 38.7% | 1099 | BG0 91.9%, BG1 100%, BG2 95.9%, OBJ 97.4% | 0% | ok |
+| Totally Spies! (USA) | 141 | 31.6% | 1007 | BG0 49.1%, BG1 51.5%, BG2 80.8%, BG3 81.8%, OBJ 90.1% | 0% | ok |
+| Totally Spies! 2 - Undercover (USA) (En,Fr) | 86 | 19.3% | 1031 | BG0 66.7%, BG1 100%, OBJ 97.9% | 0% | ok |
+| Toukon Heat (Japan) | 44 | 9.8% | 307 | BG2 100%, BG3 100%, OBJ 95.7% | 0% | ok |
+| Tower SP, The (USA) | 33 | 7.4% | 359 | BG0 82.4%, BG1 24.5%, BG2 35.9%, OBJ 100% | 0% | ok |
+| Trick Star (Europe) (En,Fr,De,Es,It) | 50 | 11.2% | 563 | BG3 46.9%, OBJ 60% | 0% | ok |
+| Turbo Turtle Adventure (USA) | 173 | 38.7% | 1095 | BG2 94.6%, OBJ 100% | 0% | ok |
+| Ueki no Housoku - Jingi Sakuretsu! Nouryokusha Battle (Japan) | 12 | 2.7% | 727 | BG2 97.5%, BG3 40.1%, OBJ 67.1% | 0% | ok |
+| Ui-Ire - World Soccer Winning Eleven (Japan) | 214 | 48.4% | 771 | BG0 100%, BG1 94.2%, BG2 89.8%, BG3 59.7%, OBJ 77.6% | 0% | ok |
+| Ultimate Arcade Games (USA) | 34 | 7.8% | 611 | BG0 71.9%, BG1 93.3%, OBJ 75.7% | 0% | ok |
+| Ultimate Brain Games (USA, Europe) | 45 | 10.1% | 535 | BG0 88.4%, OBJ 100% | 0% | ok |
+| Ultimate Card Games (USA) (Rev 2) | 70 | 16% | 283 | BG2 96.5%, OBJ 100% | 0% | ok |
+| Urban Yeti! (USA, Europe) | 109 | 24.4% | 619 | BG2 95.9%, OBJ 100% | 0% | ok |
+| V-Master Cross (Japan) | 52 | 11.6% | 307 | BG0 99.9%, BG1 100%, BG2 96.3%, BG3 81.9%, OBJ 95.7% | 0% | ok |
+| W.i.t.c.h. (Europe) (En,Fr,De,Es,It) | 28 | 6.4% | 1227 | BG0 95.2%, BG2 100%, BG3 100%, OBJ 100% | 0% | ok |
+| Wanko de Kururin! Wancle (Japan) | 23 | 5.2% | 475 | BG1 91.9%, BG2 26.8%, OBJ 100% | 0% | ok |
+| Wild Thornberrys Movie, The (USA, Europe) | 317 | 71.1% | 523 | BG1 100%, BG2 81.5%, OBJ 99.6% | 0% | ok |
+| Wilden Fussball-Kerle, Die - Entscheidung im Teufelstopf (Germany) | 55 | 12.3% | 1571 | BG0 75.6%, BG1 93%, BG2 100%, OBJ 100% | 0% | ok |
+| Winning Post for Game Boy Advance (Japan) (Rev 2) | 151 | 33.9% | 1187 | BG0 98.8%, BG1 98.7%, BG3 85.2%, OBJ 77.8% | 0% | ok |
+| WinX Club (USA) | 64 | 14.3% | 1231 | BG0 47.5%, BG1 86.1%, BG2 91.2%, OBJ 100% | 0% | ok |
+| Wizardry Summoner (Japan) (Rev 1) | 55 | 12.3% | 739 | BG0 100%, OBJ 100% | 0% | ok |
+| Woody Woodpecker in Crazy Castle 5 (USA) | 77 | 17.2% | 1071 | BG2 85.1%, BG3 55%, OBJ 100% | 0% | ok |
+| World Tennis Stars (USA) | 70 | 16.4% | 791 | BG0 90.3%, OBJ 100% | 0% | ok |
+| Worms Blast (Europe) (En,Fr,De,Es,It) | 66 | 14.8% | 1155 | BG2 95.7%, OBJ 100% | 0% | ok |
+| WTA Tour Tennis (USA) | 258 | 58% | 599 | BG0 100%, BG1 95.1%, BG2 90.3%, BG3 36.9%, OBJ 75% | 0% | ok |
+| WWE - Survivor Series (USA, Europe) | 63 | 14.1% | 727 | BG2 100%, BG3 85.6%, OBJ 100% | 0% | ok |
+| WWF - Road to WrestleMania (USA, Europe) | 35 | 7.8% | 1047 | BG0 95.1%, BG1 16.3%, BG2 31.7%, OBJ 100% | 0% | ok |
+| X2 - Wolverine's Revenge (USA, Europe) | 83 | 18.6% | 1459 | BG0 9.1%, BG1 79.7%, BG2 98.1%, BG3 44.8%, OBJ 98.7% | 0% | ok |
+| XS Moto (USA) | 206 | 46.1% | 487 | BG0 91.4%, BG2 100%, OBJ 100% | 0% | ok |
+| Youkaidou (Japan) | 20 | 4.5% | 295 | BG0 67.1%, BG1 97.7%, OBJ 100% | 0% | ok |
+| Yu-Gi-Oh! - Reshef of Destruction (USA) | 288 | 64.7% | 635 | BG1 100%, BG2 79.9%, BG3 98.5%, OBJ 100% | 0% | ok |
+| Yu-Gi-Oh! - The Sacred Cards (USA) | 289 | 64.9% | 635 | BG1 100%, BG2 79.9%, BG3 98.5%, OBJ 100% | 0% | ok |
+| Yu-Gi-Oh! - Ultimate Masters - World Championship Tournament 2006 (USA) (En,Ja,Fr,De,Es,It) | 37 | 8.3% | 1443 | BG0 98.4%, BG2 98.7%, BG3 81.6%, OBJ 98% | 0% | ok |
+| Yu-Gi-Oh! Double Pack (USA) | 277 | 62.5% | 679 | BG1 100%, BG2 79.9%, BG3 98.5%, OBJ 100% | 0% | ok |
+| Yu-Gi-Oh! Duel Monsters 6 Expert 2 (Japan) | 18 | 4.1% | 531 | BG2 96.5%, OBJ 100% | 0% | ok |
+| Yuujou no Victory Goal 4v4 Arashi - Get the Goal!! (Japan) | 7 | 1.6% | 339 | BG0 97.2%, OBJ 100% | 0% | ok |
+| Yuureiyashiki no Nijuuyojikan (Japan) | 41 | 9.2% | 207 | BG1 86.3%, OBJ 100% | 0% | ok |
+| Zen-Nihon Shounen Soccer Taikai 2 - Mezase Nihon-ichi! (Japan) | 16 | 3.6% | 1547 | BG0 40.1%, BG1 56.2%, BG2 80%, BG3 72.8%, OBJ 100% | 0% | ok |
+| Zero One (Japan) | 31 | 6.9% | 755 | BG2 79.3%, OBJ 100% | 0% | ok |
+| Zero-Tours (Japan) | 114 | 26.5% | 827 | BG1 100%, BG3 86.3%, OBJ 100% | 0% | ok |
+| Zidane - Football Generation 2002 (Europe) (En,Fr,De,Es,It) | 98 | 21.9% | 967 | BG1 87.3%, BG2 84.2%, OBJ 98.4% | 0% | ok |
+| ZooCube (USA) | 55 | 12.3% | 1463 | BG0 97.6%, BG1 96%, BG2 83%, OBJ 100% | 0% | ok |
+| Zooo - Action Puzzle Game (Europe) (En,Fr,De,Es,It) | 26 | 5.8% | 635 | BG1 100%, BG2 50.6%, BG3 79.3%, OBJ 100% | 0% | ok |
 
 ## brightness up
 
-109 games.
+638 games.
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| Final Fantasy V Advance (USA) | 40 | 8.9% | 640 | BG0 100%, BG2 85.3%, OBJ 100% | 0% | fails: black |
-| Robot Wars - Advanced Destruction (USA) | 64 | 14.4% | 12 | BG0 100% |  | fails: black |
-| 007 - Everything or Nothing (USA, Europe) (En,Fr,De) | 1 | 0.2% | 12 | BG3 100% |  | ok |
-| 2 Games in One! - Gauntlet + Rampart (USA) | 50 | 11.2% | 220 | BG3 100% |  | ok |
-| Animal Yokochou - Doki Doki Kyuushutsu Daisakusen! no Maki (Japan) | 15 | 3.4% | 8 | BG3 100% |  | ok |
-| Ao-Zora to Nakama-tachi - Yume no Bouken (Japan) | 108 | 24.2% | 8 | BG1 96.3%, BG2 100%, BG3 8.9%, OBJ 100% | 0% | ok |
-| ATV - Quad Power Racing (USA, Europe) | 81 | 18.1% | 1340 | BG1 87.1%, BG2 100%, BG3 90.8%, OBJ 100% | 0% | ok |
-| Battle B-Daman - Fire Spirits! (USA) | 95 | 21.3% | 8 | BG0 100%, BG2 51.7%, BG3 80.5%, OBJ 100% | 0% | ok |
-| bit Generations - Coloris (Japan) (En) | 103 | 23.6% | 44 | BG0 92.6%, BG1 100% |  | ok |
-| bit Generations - Soundvoyager (Japan) (En) | 100 | 22.4% | 4 | BG0 93.8%, BG1 100% |  | ok |
-| Boboboubo Boubobo - 9 Kyoku Senshi Gag Yuugou (Japan) | 75 | 16.8% | 4 | BG2 100% |  | ok |
-| Bratz (USA) (En,Fr,Es) | 30 | 6.7% | 484 | BG2 69.6%, OBJ 100% | 0% | ok |
-| Capcom Classics Mini Mix (USA) | 1 | 0.2% | 1084 |  |  | ok |
-| Cardcaptor Sakura - Sakura Card Hen - Sakura to Card to Otomodachi (Japan) (Rev 1) | 91 | 21.2% | 12 | BG0 90.2%, BG1 98.4%, BG2 90.1%, OBJ 100% | 0% | ok |
-| Cartoon Network Block Party (USA) | 58 | 13% | 12 | BG0 100% |  | ok |
-| Castlevania - Harmony of Dissonance (USA) | 61 | 13.7% | 16 | BG0 100%, BG1 99.9%, BG3 84.5%, OBJ 100% | 0% | ok |
-| Chicken Shoot 2 (USA) | 404 | 90.6% | 48 | BG0 90%, OBJ 100% | 0% | ok |
-| Colin McRae Rally 2.0 (USA) (En,Fr,De) | 446 | 100% | 8 | BG0 95.7%, BG1 100%, BG2 100%, OBJ 100% | 0% | ok |
-| Crash of the Titans (USA) (En,Fr) | 52 | 11.7% | 8 | BG3 70.2%, OBJ 100% | 0% | ok |
-| Custom Robo GX (Japan) | 128 | 28.6% | 0 | BG0 100%, OBJ 100% | 0% | ok |
-| DigiCommunication Nyo - Datou! Black Gemagema Dan (Japan) | 10 | 2.2% | 52 | BG0 100%, BG1 100% |  | ok |
-| Disney Princess (USA, Europe) | 67 | 16.3% | 8 | BG0 87.8%, BG1 88%, BG2 88.5%, OBJ 100% | 0% | ok |
-| Disney Sports - Skateboarding (USA) | 202 | 45.3% | 88 | BG0 92.3%, BG1 98.6%, BG2 100%, OBJ 100% | 0% | ok |
-| DK - King of Swing (USA) | 42 | 9.4% | 36 | BG1 100% |  | ok |
-| Dokidoki Cooking Series 1 - Komugi-chan no Happy Cake (Japan) | 237 | 53.5% | 12 | BG0 94.8%, BG1 85.6%, BG2 28.3%, BG3 0%, OBJ 97.8% | 0% | ok |
-| Dragon Ball Z - The Legacy of Goku (USA) | 287 | 64.5% | 4 | BG0 100%, BG2 98.6%, BG3 74.1% |  | ok |
-| Duel Masters 2 - Invincible Advance (Japan) | 118 | 26.4% | 12 | BG0 100%, BG1 100%, BG2 67.5%, BG3 80.5%, OBJ 100% | 0% | ok |
-| ESPN Final Round Golf 2002 (USA) | 11 | 2.5% | 8 | BG3 100% |  | ok |
-| Eyeshield 21 - DevilBats DevilDays (Japan) | 32 | 7.2% | 496 | BG0 72.5%, BG1 43.6%, BG2 6.7%, OBJ 100% | 0% | ok |
-| FightBox (Europe) | 32 | 7.2% | 8 | BG0 100%, BG2 100% |  | ok |
-| Foster's Home for Imaginary Friends (USA) | 57 | 12.8% | 4 | BG0 100% |  | ok |
-| Frogger's Adventures - Temple of the Frog (USA) (En,Fr,De,Es,It) | 158 | 35.3% | 0 | BG0 98.3%, BG2 100%, BG3 100%, OBJ 100% | 0% | ok |
-| Gadget Racers (USA) | 52 | 11.6% | 1584 | BG0 100%, BG3 93.5%, OBJ 100% | 0% | ok |
-| GetBackers Dakkanya - Jagan Fuuin! (Japan) | 93 | 20.8% | 4 | BG2 100%, BG3 100% |  | ok |
-| GT Advance - Championship Racing (USA, Europe) | 180 | 40.3% | 4 | BG0 100% |  | ok |
-| Gyakuten Saiban 2 (Japan) | 2 | 0.4% | 1368 | BG1 100%, BG3 70.7%, OBJ 100% | 0% | ok |
-| Hamster Monogatari 3EX 4 Special (Japan) | 44 | 11.1% | 164 | BG0 99.9%, BG1 100%, BG3 86.3%, OBJ 100% | 0% | ok |
-| Hamtaro - Ham-Ham Heartbreak (USA) | 72 | 17.3% | 72 | BG0 53.4%, BG1 100%, BG3 80.4%, OBJ 89.2% | 0% | ok |
-| Harvest Moon - Friends of Mineral Town (USA) | 441 | 100% | 12 | BG0 40.4%, BG1 84.1%, BG2 88.7%, BG3 97.8%, OBJ 96.1% | 0% | ok |
-| Hikaru no Go 2 (Japan) | 56 | 12.5% | 484 | BG0 70.5%, BG1 100%, BG2 82.1%, OBJ 99.4% | 0% | ok |
-| Hot Potato! (USA) | 353 | 79% | 4 | BG0 82%, BG1 100%, BG2 100%, BG3 98.6%, OBJ 100% | 0% | ok |
-| Hot Wheels - World Race (USA) | 9 | 2% | 12 | BG2 100% |  | ok |
-| IK+ (USA) | 439 | 98.2% | 4 | BG0 85.3%, BG1 80.5%, BG2 100%, OBJ 99.3% | 0% | ok |
-| Inspector Gadget - Advance Mission (USA) | 17 | 3.8% | 412 | BG2 94.9%, OBJ 100% | 0% | ok |
-| Iridion II (USA) | 26 | 5.8% | 4 | BG0 100% |  | ok |
-| J.League Pocket (Japan) (Rev 1) | 23 | 5.2% | 32 | BG0 100% |  | ok |
-| Jinsei Game Advance (Japan) | 60 | 13.4% | 844 | BG0 100%, BG2 85.6%, BG3 38.1%, OBJ 100% | 0% | ok |
-| Jurassic Park III - Island Attack (USA) | 33 | 7.4% | 0 | BG1 100%, BG2 81.2%, BG3 100%, OBJ 94.1% | 0% | ok |
-| Kaiketsu Zorori to Mahou no Yuuenchi - Ohimesama o Sukue! (Japan) | 28 | 6.3% | 684 | BG0 100%, BG1 96.9%, BG2 71.6%, BG3 84.4%, OBJ 100% | 0% | ok |
-| Kidou Senshi Gundam Seed - Tomo to Kimi to Koko de. (Japan) | 34 | 7.6% | 12 | BG0 100% |  | ok |
-| Kinniku Banzuke - Kimero! Kiseki no Kanzen Seiha (Japan) | 431 | 99.1% | 12 | BG0 100%, BG1 46.3%, BG2 86.6%, OBJ 100% | 0% | ok |
-| Kong - King of Atlantis (USA) | 30 | 6.8% | 20 | BG1 100% |  | ok |
-| Konjiki no Gashbell!! The Card Battle for GBA (Japan) | 91 | 20.4% | 16 | BG0 99%, BG1 81.9%, BG2 67.2%, OBJ 100% | 0% | ok |
-| Koukou Juken Advance Series Eigo Koubun Hen - 26 Units Shuuroku (Japan) | 390 | 87.2% | 4 | BG0 61.5%, BG2 100%, BG3 83.1%, OBJ 100% | 0% | ok |
-| LEGO Racers 2 (USA) (En,Fr) | 4 | 0.9% | 4 |  |  | ok |
-| Let's Ride! - Friends Forever (USA) | 165 | 37% | 8 | BG0 100%, BG2 83.9%, OBJ 100% | 0% | ok |
-| Lilo & Stitch 2 - Haemsterviel Havoc (USA) | 139 | 32.1% | 60 | BG0 71.2%, BG1 54.2%, BG2 98.7%, BG3 89.7%, OBJ 99.5% | 0% | ok |
-| Little Mermaid, The - Magic in Two Kingdoms (USA, Europe) (En,Fr,De,Es,It) | 228 | 51% | 4 | BG0 99.3%, OBJ 100% | 0% | ok |
-| Lord of the Rings, The - The Two Towers (USA, Europe) (En,Fr,De,Es,It,Nl) | 89 | 20% | 8 | BG0 100%, BG2 98.7%, BG3 78.4%, OBJ 100% | 0% | ok |
-| Madden NFL 06 (USA) | 36 | 8% | 1344 | BG0 100%, BG2 98.3%, BG3 82.3%, OBJ 100% | 0% | ok |
-| Mario Golf - Advance Tour (USA) | 30 | 6.7% | 124 | BG2 100% |  | ok |
-| Mat Hoffman's Pro BMX (USA, Europe) | 5 | 1.1% | 20 | BG2 100% |  | ok |
-| Meitantei Conan - Akatsuki no Monument (Japan) | 160 | 35.9% | 244 | BG0 82.8%, BG2 100%, BG3 64.7%, OBJ 100% | 0% | ok |
-| Mermaid Melody - Pichi Pichi Pitch - Pichi Pichitto Live Start! (Japan) | 293 | 73.2% | 36 | BG0 82.2%, BG1 32.7%, BG2 88.9%, BG3 61.5%, OBJ 92.7% | 0% | ok |
-| Metroid Fusion (USA) | 39 | 8.8% | 240 | BG1 100%, BG3 66.9%, OBJ 100% | 0% | ok |
-| Mini Moni. - Onegai Ohoshi-sama! (Japan) | 297 | 66.4% | 604 | BG0 50.6%, BG1 99.3%, OBJ 100% | 0% | ok |
-| Mobile Pro Yakyuu - Kantoku no Saihai (Japan) | 193 | 43.5% | 16 | BG0 95.4%, BG1 2.3%, OBJ 100% | 0% | ok |
-| Monopoly (USA) | 6 | 1.3% | 1768 | BG2 96.3%, BG3 37.5%, OBJ 100% | 0% | ok |
-| Monster Rancher Advance 2 (USA) | 305 | 68.2% | 4 | BG0 91.6%, BG2 72.7%, BG3 95.6%, OBJ 100% | 0% | ok |
-| Mortal Kombat - Tournament Edition (USA) (En,Fr,De,Es,It) | 72 | 16.6% | 60 | BG0 72.5%, BG1 100% |  | ok |
-| Narikiri Jockey Game - Yuushun Rhapsody (Japan) | 62 | 15.1% | 24 | BG0 54.6%, BG1 83.9%, BG2 100%, BG3 99.9%, OBJ 100% | 0% | ok |
-| Nicktoons - Battle for Volcano Island (USA) | 90 | 20.1% | 4 | BG0 98.8%, OBJ 100% | 0% | ok |
-| Ochaken no Yume Bouken (Japan) | 48 | 10.8% | 8 | BG0 100%, BG1 0% |  | ok |
-| One Piece (USA) | 24 | 5.4% | 164 | BG1 99.5%, BG2 45.6%, OBJ 100% | 0% | ok |
-| Oshare Princess 2 + Doubutsu Kyaranabi Uranai (Japan) | 22 | 5.2% | 200 | BG0 99.4%, BG3 95.6%, OBJ 100% | 0% | ok |
-| Over the Hedge - Hammy Goes Nuts! (USA) | 90 | 20.7% | 624 | BG2 81.3%, OBJ 100% | 0% | ok |
-| Pinball Advance (Europe) (En,Fr,De,Es,It) | 43 | 9.6% | 8 | BG0 96.9%, BG1 83.1%, BG3 100%, OBJ 98.6% | 0% | ok |
-| Pokemon - Sapphire Version (USA, Europe) (Rev 2) | 27 | 6% | 252 | BG2 100% |  | ok |
-| Polly Pocket! - Super Splash Island (USA) (DSI) | 401 | 89.9% | 8 | BG0 100%, BG2 98.9%, OBJ 100% | 0% | ok |
-| Power Rangers - Dino Thunder (USA, Europe) | 8 | 1.8% | 0 |  |  | ok |
-| Powerpuff Girls, The - Him and Seek (USA) | 33 | 7.4% | 128 | BG2 100% |  | ok |
-| Pyuu to Fuku! Jaguar - Byoo to Deru! Megane-kun (Japan) | 91 | 20.4% | 88 | BG1 100%, BG2 100% |  | ok |
-| Rampage - Puzzle Attack (USA, Europe) | 8 | 1.8% | 724 | BG0 33.5%, BG1 37.6%, BG2 100%, OBJ 100% | 0% | ok |
-| Samsara Naga 1x2 (Japan) (Rev 2) | 29 | 6.5% | 4 | BG1 100% |  | ok |
-| Santa Clause 3, The - The Escape Clause (USA) | 390 | 89.9% | 56 | BG0 88.9%, BG1 43.2%, BG2 100%, BG3 89.1%, OBJ 99.8% | 0% | ok |
-| Sentouin Yamada Hajime (Japan) | 103 | 23.1% | 32 | BG0 100%, BG1 94.1%, BG2 93.1%, BG3 100%, OBJ 100% | 0% | ok |
-| Shikakui Atama o Maruku Suru. Advance - Kokugo, Sansuu, Shakai, Rika (Japan) | 81 | 19.9% | 8 | BG0 100% |  | ok |
-| Shin Nihon Pro Wrestling - Toukon Retsuden Advance (Japan) | 27 | 6.1% | 252 | BG1 94%, OBJ 100% | 0% | ok |
-| Shrek - Super Slam (USA) | 8 | 1.8% | 48 | BG0 84.8%, BG1 100% |  | ok |
-| Sims 2, The - Pets (USA, Europe) | 16 | 3.6% | 672 | BG0 0%, BG1 77.4%, BG2 98.3%, OBJ 100% | 0% | ok |
-| Slime Morimori Dragon Quest - Shougeki no Shippo Dan (Japan) | 79 | 17.8% | 0 | BG0 90.7%, BG2 67.2%, OBJ 100% | 0% | ok |
-| Sonic Advance (USA) (En,Ja) | 113 | 25.3% | 964 | BG0 62.8%, BG1 65.1%, BG2 100%, OBJ 100% | 0% | ok |
-| Sonic The Hedgehog - Genesis (USA) | 379 | 86.7% | 44 | BG0 98.5%, BG1 3.3%, BG2 63.8%, BG3 49.9%, OBJ 98.9% | 0% | ok |
-| Stuart Little 2 (USA, Europe) | 1 | 0.2% | 8 | BG2 100% |  | ok |
-| Super Robot Taisen - Original Generation (USA) | 10 | 2.2% | 688 | BG2 95.7%, OBJ 100% | 0% | ok |
-| Sutakomi - Star Communicator (Japan) | 60 | 13.4% | 240 | BG0 100%, BG1 99.8%, OBJ 100% | 0% | ok |
-| Tanbi Musou - Meine Liebe (Japan) | 82 | 18.3% | 368 | BG0 94.2%, BG1 86.5%, OBJ 100% | 0% | ok |
-| Tennis no Ouji-sama - Genius Boys Academy (Japan) | 28 | 6.3% | 12 | BG0 100% |  | ok |
-| Terminator 3 - Rise of the Machines (USA) | 269 | 60.3% | 8 | BG0 100% |  | ok |
-| TMNT (USA) (En,Fr,Es) | 49 | 11.3% | 164 | BG2 97.6% |  | ok |
-| Tony Hawk's Pro Skater 2 (USA, Europe) | 30 | 6.7% | 8 | BG2 100% |  | ok |
-| Toukon Heat (Japan) | 23 | 5.1% | 8 | BG0 100% |  | ok |
-| Tringo (USA) | 45 | 10.1% | 260 | BG2 99%, OBJ 100% | 0% | ok |
-| Tweety and the Magic Gems (USA) | 143 | 32.5% | 4 | BG0 100%, BG1 74.4%, BG2 22.7%, BG3 39.2%, OBJ 98.4% | 0% | ok |
-| Twin Series 5 - Mahou no Kuni no Cake-ya-san Monogatari + Wanwan Meitantei EX (Japan) | 22 | 5% | 20 | BG2 100%, BG3 97.2% |  | ok |
-| Wagamama Fairy Mirumo de Pon! - Nazo no Kagi to Shinjitsu no Tobira (Japan) | 372 | 83.2% | 4 | BG0 97.6%, BG1 96.5%, BG2 82.6%, BG3 36.9%, OBJ 100% | 0% | ok |
-| Wanko de Kururin! Wancle (Japan) | 91 | 20.4% | 12 | BG0 92.7%, BG1 76.7%, BG2 31.3%, OBJ 100% | 0% | ok |
-| Winning Post for Game Boy Advance (Japan) (Rev 2) | 63 | 14.1% | 12 | BG3 100% |  | ok |
-| WWE - Road to WrestleMania X8 (USA, Europe) | 4 | 0.9% | 4 |  |  | ok |
+| 007 - Everything or Nothing (USA, Europe) (En,Fr,De) | 1 | 0.2% | 11 | BG3 100% |  | ok |
+| 2 Games in One! - Dr. Mario + Puzzle League (USA) | 144 | 32.9% | 7 | BG0 100% |  | ok |
+| 2 Games in One! - Gauntlet + Rampart (USA) | 51 | 11.4% | 219 | BG3 100% |  | ok |
+| 2006 FIFA World Cup - Germany 2006 (USA, Europe) (En,Fr,De,Es,It) | 42 | 9.4% | 1491 | BG2 84.1%, BG3 84.6%, OBJ 100% | 0% | ok |
+| 3 Games in One! - Breakout + Centipede + Warlords (USA) | 34 | 7.6% | 223 | BG2 100% |  | ok |
+| Ace Combat Advance (USA, Europe) | 308 | 68.9% | 3 | BG2 100% |  | ok |
+| Adventure of Tokyo Disney Sea (Japan) | 237 | 53.6% | 7 | BG0 100%, BG1 56.2%, BG2 82.2%, BG3 23.3%, OBJ 100% | 0% | ok |
+| Adventures of Jimmy Neutron Boy Genius, The - Attack of the Twonkies (USA, Europe) | 169 | 37.8% | 23 | BG1 100%, BG3 100% |  | ok |
+| Aggressive Inline (USA) | 44 | 9.9% | 1615 | BG0 91.2%, BG3 100%, OBJ 100% | 0% | ok |
+| Aladdin (USA) (En,Fr,De,Es) | 8 | 1.8% | 1151 | BG2 100%, OBJ 77.7% | 0% | ok |
+| Angel Collection 2 - Pichimo ni Narou (Japan) | 38 | 8.5% | 7 | BG2 100%, BG3 0% |  | ok |
+| Animal Mania - Dokidoki Aishou Check (Japan) | 30 | 6.8% | 15 | BG1 89.1%, BG2 90.3%, BG3 75.3%, OBJ 100% | 0% | ok |
+| Animal Yokochou - Doki Doki Kyuushutsu Daisakusen! no Maki (Japan) | 15 | 3.4% | 7 | BG3 100% |  | ok |
+| Antz - Extreme Racing (USA) | 38 | 8.5% | 931 | BG2 99.7%, OBJ 100% | 0% | ok |
+| Ao-Zora to Nakama-tachi - Yume no Bouken (Japan) | 110 | 24.7% | 7 | BG1 96.6%, BG2 100%, BG3 6.9%, OBJ 100% | 0% | ok |
+| Army Men - Operation Green (USA) (En,Fr,De,Es,It) | 60 | 13.7% | 35 | BG2 100% |  | ok |
+| Asterix & Obelix - Bash Them All! (Europe) (En,Fr,De,Es,It,Nl) | 137 | 30.8% | 15 | BG1 87.4%, BG2 96.2%, OBJ 100% | 0% | ok |
+| ATV - Quad Power Racing (USA, Europe) | 81 | 18.1% | 1339 | BG1 87.1%, BG2 100%, BG3 90.8%, OBJ 100% | 0% | ok |
+| Avatar - The Last Airbender (USA) | 31 | 6.9% | 3 | BG0 100% |  | ok |
+| Avatar - The Last Airbender - The Burning Earth (USA) | 56 | 12.5% | 3 | BG0 98.4%, OBJ 100% | 0% | ok |
+| Azumanga Daiou Advance (Japan) | 95 | 23.3% | 55 | BG0 100%, BG1 28%, BG2 100%, BG3 87.3%, OBJ 99.9% | 0% | ok |
+| Barbie Software - Groovy Games (USA) | 446 | 100% | 7 | BG2 98%, OBJ 100% | 0% | ok |
+| Barnyard (USA) | 80 | 17.9% | 3 | BG0 100% |  | ok |
+| Baseball Advance (USA) | 203 | 45.5% | 7 | BG0 98.3%, OBJ 100% | 0% | ok |
+| Battle B-Daman (USA) | 101 | 22.6% | 7 | BG0 100%, BG2 55.6%, BG3 87.6%, OBJ 100% | 0% | ok |
+| Battle B-Daman - Fire Spirits! (USA) | 95 | 21.3% | 7 | BG0 100%, BG2 51.7%, BG3 80.5%, OBJ 100% | 0% | ok |
+| BattleBots - Beyond the BattleBox (USA) | 384 | 86.1% | 7 | BG1 78.6%, BG2 99.4%, OBJ 100% | 0% | ok |
+| BattleBots - Design & Destroy (USA) | 337 | 75.4% | 163 | BG1 97.9%, OBJ 54.4% | 0% | ok |
+| Best Play Pro Yakyuu (Japan) | 94 | 21.1% | 7 | BG0 100%, BG1 89.4%, BG3 12.5%, OBJ 100% | 0% | ok |
+| Bionicle - Matoran Adventures (USA, Europe) (En,Fr,De,Es,It,Nl,Sv,Da) | 154 | 34.8% | 123 | BG0 93.7%, OBJ 100% | 0% | ok |
+| Bionicle Heroes (USA) (En,Fr,De,Es,It,Da) | 1 | 0.2% | 7 |  |  | ok |
+| bit Generations - Boundish (Japan) (En) | 101 | 22.6% | 3 | BG0 93.9%, BG1 100% |  | ok |
+| bit Generations - Coloris (Japan) (En) | 104 | 23.8% | 43 | BG0 92.6%, BG1 100% |  | ok |
+| bit Generations - Dialhex (Japan) (En) | 89 | 19.9% | 3 | BG0 93.2%, BG1 100% |  | ok |
+| bit Generations - Digidrive (Japan) (En) | 55 | 12.3% | 7 | BG0 100%, BG1 0%, BG2 18.6% |  | ok |
+| bit Generations - Dotstream (Japan) (En) | 89 | 19.9% | 3 | BG0 93.2%, BG1 100% |  | ok |
+| bit Generations - Orbital (Japan) (En) | 110 | 24.7% | 11 | BG0 91.8%, BG1 100%, BG2 0%, OBJ 100% | 0% | ok |
+| bit Generations - Soundvoyager (Japan) (En) | 100 | 22.4% | 3 | BG0 93.9%, BG1 100% |  | ok |
+| Boboboubo Boubobo - 9 Kyoku Senshi Gag Yuugou (Japan) | 75 | 16.8% | 3 | BG2 100% |  | ok |
+| Boboboubo Boubobo - Bakutou Hajike Taisen (Japan) | 75 | 16.8% | 3 | BG2 100% |  | ok |
+| Boboboubo Boubobo - Maji de!! Shinken Battle (Japan) | 108 | 24.2% | 3 | BG1 100%, BG2 100%, BG3 100% |  | ok |
+| Boboboubo Boubobo - Ougi 87.5 Bakuretsu Hanage Shinken (Japan) | 83 | 18.6% | 3 | BG0 100%, BG1 50.2%, BG2 100% |  | ok |
+| Bomberman Jetters - Densetsu no Bomberman (Japan) | 267 | 59.7% | 39 | BG0 100%, BG1 100%, BG2 84.4%, BG3 92%, OBJ 100% | 0% | ok |
+| Bomberman Tournament (USA, Europe) | 30 | 6.7% | 963 | BG1 100%, BG3 94.7% |  | ok |
+| Bouken-ou Beet - Busters Road (Japan) | 393 | 91.4% | 7 | BG0 100%, BG1 46.9%, BG2 66.7%, BG3 63%, OBJ 74.6% | 0% | ok |
+| Boukyaku no Senritsu (Japan) | 47 | 10.7% | 35 | BG0 100% |  | ok |
+| Boxing Fever (USA, Europe) | 180 | 41.8% | 67 | BG0 99.9%, BG3 3.8%, OBJ 100% | 0% | ok |
+| Bratz (USA) (En,Fr,Es) | 30 | 6.7% | 483 | BG2 69.6%, OBJ 100% | 0% | ok |
+| Bratz - Babyz (USA) | 57 | 12.8% | 843 | BG0 95.6%, OBJ 100% | 0% | ok |
+| Bratz - Rock Angelz (USA, Europe) | 120 | 26.8% | 963 | BG0 17.7%, BG1 94.3%, BG2 0%, BG3 0%, OBJ 51.8% | 0% | ok |
+| Bratz - The Movie (USA) | 20 | 4.5% | 15 | BG0 78.7%, BG1 99.7%, OBJ 100% | 0% | ok |
+| Breath of Fire II (USA) | 86 | 19.4% | 19 | BG0 100%, BG1 82.2%, BG2 94.3%, BG3 0% |  | ok |
+| Britney's Dance Beat (USA) | 62 | 14.1% | 11 | BG0 99.3%, BG1 92.1%, OBJ 100% | 0% | ok |
+| Bubble Bobble - Old & New (USA) | 74 | 16.6% | 7 | BG1 100% |  | ok |
+| Butt-Ugly Martians - B.K.M. Battles (USA) | 150 | 33.6% | 3 | BG0 100% |  | ok |
+| Cabbage Patch Kids - The Patch Puppy Rescue (USA) | 418 | 95.9% | 47 | BG0 89.4%, BG1 0.1%, BG2 13.9%, BG3 81.5%, OBJ 100% | 0% | ok |
+| Captain Tsubasa - Eikou no Kiseki (Japan) | 353 | 83.6% | 55 | BG1 78.9%, BG2 89%, BG3 52.6%, OBJ 89.7% | 0% | ok |
+| Car Battler Joe (USA) | 16 | 3.6% | 15 | BG1 100% |  | ok |
+| Card Party (Japan) | 149 | 33.4% | 7 | BG0 74.9%, BG1 73.3%, OBJ 100% | 0% | ok |
+| Cardcaptor Sakura - Sakura Card de Mini Game (Japan) | 132 | 29.5% | 7 | BG1 100%, BG3 88.5%, OBJ 97.9% | 0% | ok |
+| Cardcaptor Sakura - Sakura Card Hen - Sakura to Card to Otomodachi (Japan) (Rev 1) | 91 | 21.2% | 11 | BG0 89.3%, BG1 98.4%, BG2 91.2%, OBJ 100% | 0% | ok |
+| Cars - Mater-National Championship (USA) (En,Fr) | 228 | 51% | 171 | BG3 96.7% |  | ok |
+| Cartoon Network Block Party (USA) | 58 | 13% | 11 | BG0 100% |  | ok |
+| Cartoon Network Speedway (USA) | 180 | 40.3% | 7 | BG2 99.7%, OBJ 100% | 0% | ok |
+| Casper (USA) (En,Fr,Es) | 56 | 12.6% | 7 | BG0 86.6%, BG1 100%, BG2 100% |  | ok |
+| Castlevania - Aria of Sorrow (USA) | 57 | 12.8% | 15 | BG0 100% |  | ok |
+| Castlevania - Circle of the Moon (USA) | 36 | 8.1% | 11 | BG0 100% |  | ok |
+| Castlevania - Harmony of Dissonance (USA) | 60 | 13.5% | 15 | BG0 100%, BG1 99.9%, BG3 84.5%, OBJ 100% | 0% | ok |
+| Catwoman (USA, Europe) (En,Fr,De,Es,It,Nl) | 98 | 22% | 1051 | BG2 99.3%, OBJ 100% | 0% | ok |
+| Catz (USA, Europe) | 123 | 29.1% | 99 | BG0 100%, BG1 68.6%, BG2 88.9%, OBJ 100% | 0% | ok |
+| Charlie and the Chocolate Factory (USA) (En,Fr,Es,Nl) | 60 | 13.5% | 867 | BG1 98.5%, BG2 10.7%, OBJ 100% | 0% | ok |
+| Cheetah Girls, The (USA) | 447 | 100% | 3 | BG0 89.3%, BG2 100%, BG3 56.4%, OBJ 94.7% | 0% | ok |
+| Chicken Little (USA, Europe) (En,Fr,De,Es,It,Nl) | 32 | 7.3% | 407 | BG0 100%, BG3 56.7%, OBJ 100% | 0% | ok |
+| Chicken Shoot (USA) | 403 | 90.4% | 51 | BG0 90%, OBJ 100% | 0% | ok |
+| Chicken Shoot 2 (USA) | 403 | 90.4% | 51 | BG0 90%, OBJ 100% | 0% | ok |
+| Cinderella - Magical Dreams (USA) (En,Fr,De,Es,It) | 101 | 22.6% | 27 | BG2 100% |  | ok |
+| Cinnamon Game Series 2 - Yume no Daibouken (Japan) | 306 | 68.5% | 7 | BG0 47.4%, BG1 56.4%, BG2 69.5%, BG3 80.9%, OBJ 52.7% | 0% | ok |
+| Cinnamon Game Series 3 - Fuwafuwa Daisakusen (Japan) | 301 | 67.3% | 7 | BG0 49.7%, BG1 58.2%, BG2 95.1%, BG3 81.2%, OBJ 79.8% | 0% | ok |
+| Cocoto - Platform Jumper (Europe) (En,Fr,De,Es,It) | 47 | 10.6% | 163 | BG2 93.6%, OBJ 100% | 0% | ok |
+| Colin McRae Rally 2.0 (USA) (En,Fr,De) | 446 | 100% | 7 | BG0 95.6%, BG1 100%, BG2 100%, OBJ 100% | 0% | ok |
+| Combat Choro Q - Advance Daisakusen (Japan) | 88 | 19.7% | 11 | BG0 99.5%, OBJ 100% | 0% | ok |
+| Crash of the Titans (USA) (En,Fr) | 52 | 11.7% | 7 | BG3 70.4%, OBJ 100% | 0% | ok |
+| Crazy Chase (USA) | 17 | 3.9% | 599 | BG0 100%, BG1 0% |  | ok |
+| Croket! Great - Toki no Boukensha (Japan) | 5 | 1.1% | 843 | BG0 74.2%, BG1 90.9% |  | ok |
+| Cruis'n Velocity (USA, Europe) | 8 | 1.8% | 3 |  |  | ok |
+| Crushed Baseball (USA) | 67 | 15% | 3 | BG0 100%, BG2 79.1% |  | ok |
+| Custom Robo GX (Japan) | 127 | 28.4% | 3 | BG0 100%, OBJ 100% | 0% | ok |
+| Cyberdrive Zoids - Kijuu no Senshi Hyuu (Japan) | 85 | 19.1% | 11 | BG0 96.7%, BG1 34.8%, BG2 26.5%, OBJ 92.7% | 0% | ok |
+| Dai-mahjong. (Japan) | 441 | 98.9% | 27 | BG2 99.8%, OBJ 100% | 0% | ok |
+| Daisenryaku for Game Boy Advance (Japan) | 58 | 13.4% | 59 | BG2 100% |  | ok |
+| Dan Doh!! Tobase Shouri no Smile Shot (Japan) | 67 | 15% | 3 | BG0 88.9%, BG2 100%, BG3 100% |  | ok |
+| Dan Doh!! Xi (Japan) | 4 | 0.9% | 3 | BG0 100%, BG1 0%, BG2 0%, BG3 70.4%, OBJ 100% | 0% | ok |
+| Dancing Sword - Senkou (Japan) | 64 | 14.5% | 31 | BG0 99.6%, BG2 100% |  | ok |
+| Daredevil (USA, Europe) | 90 | 20.1% | 3 | BG0 100%, BG3 85.6% |  | ok |
+| Dark Arena (USA, Europe) | 8 | 1.8% | 3 |  |  | ok |
+| Davis Cup (USA) (En,Fr,De,Es,It) | 50 | 11.2% | 847 | BG0 100%, BG1 96.6%, BG2 100%, BG3 65.5%, OBJ 100% | 0% | ok |
+| Densetsu no Stafy (Japan) | 98 | 21.9% | 3 | BG0 100%, BG1 93.5%, BG2 32.5%, BG3 60.4%, OBJ 100% | 0% | ok |
+| Densetsu no Stafy 2 (Japan) | 12 | 2.7% | 155 | BG1 99.2%, BG2 100%, OBJ 100% | 0% | ok |
+| Diadroids World - Evil Teikoku no Yabou (Japan) | 425 | 100% | 15 | BG0 98.3%, BG1 90.5%, BG2 65.1%, OBJ 100% | 0% | ok |
+| DigiCommunication Nyo - Datou! Black Gemagema Dan (Japan) | 11 | 2.5% | 51 | BG0 100%, BG1 100% |  | ok |
+| Digimon - Battle Spirit (USA) | 46 | 10.3% | 363 | BG0 98.5%, BG1 94%, BG3 100%, OBJ 99.7% | 0% | ok |
+| Digimon - Battle Spirit 2 (USA) (En,Fr,De,Es,It) | 36 | 8.1% | 11 | BG1 73.3%, BG3 100%, OBJ 100% | 0% | ok |
+| Digimon Racing (USA) (En,Fr,De,Es,It) | 96 | 22.2% | 63 | BG0 100%, BG3 87%, OBJ 100% | 0% | ok |
+| Disney Princess (USA, Europe) | 65 | 15.9% | 11 | BG0 87.5%, BG1 89.1%, BG2 88.5%, OBJ 100% | 0% | ok |
+| Disney Sports - Basketball (USA) | 67 | 15% | 7 | BG0 100% |  | ok |
+| Disney Sports - Football (USA) | 114 | 25.6% | 67 | BG0 96.7%, BG1 100%, OBJ 100% | 0% | ok |
+| Disney Sports - Skateboarding (USA) | 202 | 45.3% | 87 | BG0 92.5%, BG1 100%, OBJ 100% | 0% | ok |
+| Disney Sports - Snowboarding (USA) | 148 | 33.2% | 7 | BG0 87.3%, OBJ 100% | 0% | ok |
+| Disney Sports - Soccer (USA) | 95 | 21.3% | 7 | BG0 100%, BG2 100% |  | ok |
+| DK - King of Swing (USA) | 43 | 9.6% | 35 | BG1 100% |  | ok |
+| Dogz (USA) | 165 | 37.5% | 11 | BG0 99.8%, BG3 70.1%, OBJ 81.2% | 0% | ok |
+| Dogz - Fashion (USA) | 58 | 13.1% | 15 | BG2 99.9%, BG3 56.9%, OBJ 100% | 0% | ok |
+| Dogz 2 (USA) (Rev 1) | 259 | 58.9% | 11 | BG0 100%, BG3 70.1%, OBJ 78.9% | 0% | ok |
+| Dokapon - Monster Hunter (USA) | 6 | 1.3% | 135 | BG0 100%, BG2 100% |  | ok |
+| Dokidoki Cooking Series 1 - Komugi-chan no Happy Cake (Japan) | 237 | 53.5% | 11 | BG0 94.8%, BG1 85.6%, BG2 18.3%, BG3 0%, OBJ 97.9% | 0% | ok |
+| Dokidoki Cooking Series 2 - Gourmet Kitchen - Suteki na Obentou (Japan) | 117 | 26.5% | 11 | BG0 97.2%, BG1 96%, BG2 13.1%, BG3 33.9%, OBJ 87.8% | 0% | ok |
+| Dokodemo Taikyoku - Yakuman Advance (Japan) (Rev 1) | 52 | 11.7% | 7 | BG0 82.4%, BG1 100%, BG2 100%, BG3 69%, OBJ 100% | 0% | ok |
+| Domo-kun no Fushigi Television (Japan) | 6 | 1.4% | 31 | BG0 38.2%, BG3 100% |  | ok |
+| Don-chan Puzzle - Hanabi de Doon! Advance (Japan) | 85 | 19% | 307 | BG0 55.4%, BG1 100%, BG2 100%, OBJ 97.4% | 0% | ok |
+| Doraemon - Midori no Wakusei Dokidoki Daikyuushutsu! (Japan) | 14 | 3.1% | 547 | BG1 77.7%, BG2 95.4%, OBJ 100% | 0% | ok |
+| Doubutsu-jima no Chobigurumi (Japan) (Rev 1) | 297 | 66.4% | 603 | BG0 99.7%, BG1 74.7%, BG2 94%, BG3 74.1%, OBJ 99.7% | 0% | ok |
+| Doubutsu-jima no Chobigurumi 2 - Tama-chan Monogatari (Japan) | 277 | 62% | 7 | BG0 98.8%, BG3 74.6%, OBJ 100% | 0% | ok |
+| Dr. Sudoku (USA) | 48 | 10.8% | 203 | BG0 100%, BG1 100% |  | ok |
+| Dragon Ball - Advanced Adventure (USA) | 16 | 3.8% | 483 | BG0 100%, BG3 62.3%, OBJ 100% | 0% | ok |
+| Dragon Ball Z - Supersonic Warriors (USA) | 111 | 24.8% | 363 | BG0 66.4%, BG1 71.1%, BG2 59.9%, OBJ 100% | 0% | ok |
+| Dragon Ball Z - Taiketsu (USA) | 81 | 18.6% | 419 | BG0 100%, BG1 94.6%, BG2 83.5%, BG3 89.8%, OBJ 100% | 0% | ok |
+| Dragon Ball Z - The Legacy of Goku (USA) | 287 | 64.5% | 3 | BG0 100%, BG2 98.6%, BG3 74.1% |  | ok |
+| Dragon Drive - World D Break (Japan) | 30 | 6.8% | 19 | BG3 100% |  | ok |
+| Drill Dozer (USA) | 119 | 26.7% | 7 | BG0 100% |  | ok |
+| Duel Masters (Japan) | 98 | 21.9% | 11 | BG0 100%, BG1 95.3%, BG2 3.3%, BG3 66.5%, OBJ 100% | 0% | ok |
+| Duel Masters - Kaijudo Showdown (USA) | 52 | 11.7% | 31 | BG0 100%, BG1 81.5%, BG2 67.7%, OBJ 88.5% | 0% | ok |
+| Duel Masters - Sempai Legends (USA) | 9 | 2% | 991 | BG0 74.8%, BG1 69.8%, BG2 100% |  | ok |
+| Duel Masters - Shadow of the Code (USA) | 6 | 1.3% | 783 | BG0 100%, BG1 85.6%, BG2 31.2% |  | ok |
+| Duel Masters 2 - Invincible Advance (Japan) | 119 | 26.6% | 11 | BG0 100%, BG1 100%, BG2 67.4%, BG3 81.8%, OBJ 100% | 0% | ok |
+| Duel Masters 2 - Kirifuda Shoubu Ver. (Japan) | 119 | 26.6% | 11 | BG0 100%, BG1 100%, BG2 64.5%, BG3 81.8%, OBJ 100% | 0% | ok |
+| Duel Masters 3 (Japan) (Rev 1) | 56 | 12.5% | 19 | BG0 100% |  | ok |
+| Duke Nukem Advance (USA) | 55 | 12.3% | 3 | BG0 100% |  | ok |
+| Dungeons & Dragons - Eye of the Beholder (USA) | 33 | 7.4% | 167 | BG3 100% |  | ok |
+| Earthworm Jim (USA, Europe) | 8 | 1.8% | 595 | BG0 100% |  | ok |
+| Elevator Action - Old & New (Japan) | 30 | 6.7% | 7 | BG1 100% |  | ok |
+| Eragon (USA) | 6 | 1.4% | 31 | BG0 100% |  | ok |
+| ESPN Final Round Golf 2002 (USA) | 12 | 2.7% | 7 | BG3 100% |  | ok |
+| ESPN Great Outdoor Games - Bass 2002 (USA) | 8 | 1.8% | 723 | BG2 100%, BG3 95.9% |  | ok |
+| ESPN International Winter Sports 2002 (USA) | 221 | 49.6% | 7 | BG0 99.8%, BG1 25.9%, BG2 38.9%, BG3 7.7%, OBJ 100% | 0% | ok |
+| ESPN X-Games Skateboarding (USA) | 14 | 3.1% | 723 | BG0 100%, OBJ 100% | 0% | ok |
+| Extreme Ghostbusters - Code Ecto-1 (USA) | 44 | 9.9% | 139 | BG2 98.8%, OBJ 100% | 0% | ok |
+| Eyeshield 21 - DevilBats DevilDays (Japan) | 33 | 7.4% | 495 | BG0 71.9%, BG1 43.7%, BG2 6.7%, OBJ 100% | 0% | ok |
+| EZ-Talk - Shokyuu Hen 1 (Japan) | 34 | 7.6% | 1303 | BG2 99.2%, BG3 98.5%, OBJ 100% | 0% | ok |
+| Fairly OddParents!, The - Breakin' da Rules (USA) | 360 | 80.5% | 3 | BG0 98.9%, BG1 97.1%, BG2 2.2%, BG3 41.1%, OBJ 100% | 0% | ok |
+| Fairly OddParents!, The - Clash with the Anti-World (USA) | 76 | 17.4% | 43 | BG0 82.1%, BG1 34.2%, BG2 90.4%, BG3 100%, OBJ 97.5% | 0% | ok |
+| Fairly OddParents!, The - Shadow Showdown (USA) | 42 | 9.4% | 3 | BG0 100% |  | ok |
+| Famista Advance (Japan) | 62 | 13.9% | 7 | BG0 100%, BG1 59.1%, OBJ 100% | 0% | ok |
+| Fantastic Maerchen - Cake-ya-san Monogatari + Doubutsu Chara Navi Uranai - Kosei Shinri Gaku (Japan) | 33 | 8% | 203 | BG0 99.5%, BG2 98.2%, BG3 94.4%, OBJ 100% | 0% | ok |
+| Fear Factor - Unleashed (USA) | 232 | 51.9% | 47 | BG2 100% |  | ok |
+| FightBox (Europe) | 31 | 7% | 11 | BG0 100%, BG2 100% |  | ok |
+| FILA Decathlon (Europe) (En,Fr,De,Es,It,Sv) | 38 | 8.5% | 15 | BG0 100%, BG1 100%, BG2 100%, BG3 83.9%, OBJ 61.5% | 0% | ok |
+| Final Fantasy IV Advance (USA) | 167 | 37.4% | 1123 | BG2 82.9%, BG3 86%, OBJ 100% | 0% | ok |
+| Final Fantasy V Advance (USA) | 40 | 8.9% | 639 | BG0 99.2%, BG2 84.4%, OBJ 100% | 0% | ok |
+| Final Fantasy VI Advance (USA) | 30 | 6.8% | 23 | BG2 79.6%, OBJ 100% | 0% | ok |
+| Finding Nemo - The Continuing Adventures (USA, Europe) | 33 | 7.5% | 1323 | BG1 0%, BG2 21.3%, BG3 89.8%, OBJ 100% | 0% | ok |
+| Fire Emblem - Fuuin no Tsurugi (Japan) | 10 | 2.3% | 1035 | BG2 100% |  | ok |
+| Fire Emblem - The Sacred Stones (USA, Australia) | 26 | 5.9% | 139 | BG0 100%, BG1 80% |  | ok |
+| Fire Pro Wrestling (USA, Europe) | 18 | 4% | 327 | BG0 100% |  | ok |
+| Fire Pro Wrestling 2 (USA) | 14 | 3.1% | 331 | BG0 100% |  | ok |
+| Foster's Home for Imaginary Friends (USA) | 56 | 12.6% | 7 | BG0 100% |  | ok |
+| Freekstyle (USA) | 325 | 72.9% | 7 | BG0 89.3%, OBJ 100% | 0% | ok |
+| Frogger's Adventures - Temple of the Frog (USA) (En,Fr,De,Es,It) | 157 | 35.1% | 3 | BG0 98.3%, BG2 100%, BG3 100%, OBJ 100% | 0% | ok |
+| From TV Animation One Piece - Mezase! King of Berry (Japan) | 105 | 23.5% | 27 | BG0 100%, BG1 99.1%, BG2 81%, OBJ 71.7% | 0% | ok |
+| Fushigi no Kuni no Alice (Japan) | 94 | 21.1% | 11 | BG0 100%, BG1 18.2%, BG2 100%, BG3 84.3%, OBJ 100% | 0% | ok |
+| Futari wa Pretty Cure - Arienaai! Yume no Sono wa Daimeikyuu (Japan) | 407 | 91.3% | 15 | BG0 100%, BG1 100%, BG2 98%, OBJ 100% | 0% | ok |
+| Futari wa Pretty Cure Max Heart - Maji Maji! Fight de IN Janai (Japan) | 59 | 13.2% | 19 | BG0 99.5%, BG1 79.3%, BG2 87.2%, OBJ 94.5% | 0% | ok |
+| Gachasute! Dino Device 2 - Dragon (Japan) | 207 | 46.3% | 963 | BG0 100%, BG1 100%, BG2 100%, BG3 59.3%, OBJ 88.4% | 0% | ok |
+| Gachasute! Dino Device 2 - Phoenix (Japan) | 207 | 46.3% | 963 | BG0 100%, BG1 100%, BG2 100%, BG3 59.3%, OBJ 88.4% | 0% | ok |
+| Gachinko Pro Yakyuu (Japan) | 40 | 9.4% | 87 | BG0 100% |  | ok |
+| Gadget Racers (USA) | 52 | 11.7% | 1583 | BG0 100%, BG3 99.2%, OBJ 100% | 0% | ok |
+| Gakkou no Kaidan - Hyakuyoubako no Fuuin (Japan) | 41 | 9.2% | 3 | BG2 100%, BG3 0% |  | ok |
+| Gakuen Alice - Dokidoki Fushigi Taiken (Japan) (Rev 1) | 58 | 13% | 11 | BG0 99.4%, BG1 100%, BG2 57.7%, OBJ 100% | 0% | ok |
+| Galidor - Defenders of the Outer Dimension (USA) (En,Fr,De,Es,It,Nl,Sv,Da) | 6 | 1.4% | 699 | BG2 100%, OBJ 17.4% | 0% | ok |
+| Gambler Densetsu Tetsuya - Yomigaeru Densetsu (Japan) | 24 | 5.4% | 7 | BG0 100% |  | ok |
+| Game & Watch Gallery 4 (USA) | 4 | 0.9% | 7 |  |  | ok |
+| Game Boy Wars Advance 1+2 (Japan) | 57 | 13.1% | 39 | BG0 77.9%, OBJ 100% | 0% | ok |
+| Gauntlet - Dark Legacy (USA) | 81 | 19% | 87 | BG2 100% |  | ok |
+| Gem Smashers (USA) | 294 | 65.9% | 7 | BG2 100% |  | ok |
+| Get Ride! Amdriver - Senkou no Hero Tanjou! (Japan) | 1 | 0.2% | 7 | BG0 100% |  | ok |
+| Get Ride! Amdriver - Shutsugeki! Battle Party (Japan) | 98 | 21.9% | 7 | BG0 100% |  | ok |
+| GetBackers Dakkanya - Jagan Fuuin! (Japan) | 92 | 20.6% | 7 | BG2 100%, BG3 100% |  | ok |
+| GetBackers Dakkanya - Jigoku no Scaramouche (Japan) | 41 | 9.2% | 7 | BG1 100% |  | ok |
+| GetBackers Dakkanya - Metropolis Dakkan Sakusen! (Japan) | 55 | 12.3% | 7 | BG3 100% |  | ok |
+| Golden Sun (USA, Europe) | 32 | 7.2% | 123 | BG2 100% |  | ok |
+| Golden Sun - The Lost Age (USA, Europe) | 32 | 7.2% | 123 | BG2 100% |  | ok |
+| Gradius Galaxies (USA) | 11 | 2.5% | 243 | BG1 69.8%, BG2 100% |  | ok |
+| Groove Adventure Rave - Hikari to Yami no Daikessen (Japan) | 91 | 20.4% | 335 | BG0 70.5%, BG1 13.1%, BG2 100%, BG3 52.9%, OBJ 100% | 0% | ok |
+| GT Advance - Championship Racing (USA, Europe) | 179 | 40.1% | 7 | BG0 100% |  | ok |
+| GT Advance 2 - Rally Racing (USA) | 163 | 36.5% | 7 | BG0 100% |  | ok |
+| GT Advance 3 - Pro Concept Racing (USA) | 8 | 1.8% | 11 | BG0 100% |  | ok |
+| Guilty Gear X - Advance Edition (USA) | 1 | 0.2% | 971 | BG1 99.7%, BG3 54.3%, OBJ 100% | 0% | ok |
+| Guru Logic Champ (Japan) | 105 | 23.5% | 7 | BG0 78.7%, BG1 85.6%, BG2 97.6%, OBJ 100% | 0% | ok |
+| Gyakuten Saiban 2 (Japan) | 3 | 0.7% | 1367 | BG1 98.4%, BG3 70.3%, OBJ 100% | 0% | ok |
+| Gyakuten Saiban 3 (Japan) | 35 | 7.8% | 1651 | BG3 95.7%, OBJ 100% | 0% | ok |
+| Hachiemon (Japan) | 102 | 22.8% | 3 | BG0 100%, BG1 100%, BG2 99.5%, BG3 59.6%, OBJ 100% | 0% | ok |
+| Hagane no Renkinjutsushi - Omoide no Sonata (Japan) | 29 | 6.5% | 7 | BG3 100% |  | ok |
+| Hamepane - Tokyo Mew Mew (Japan) | 160 | 36.1% | 19 | BG0 61.4%, BG1 99.5%, BG2 100%, BG3 100%, OBJ 100% | 0% | ok |
+| Hamster Monogatari 2 GBA (Japan) | 31 | 7.1% | 15 | BG0 100%, BG2 97.8%, BG3 83.3%, OBJ 100% | 0% | ok |
+| Hamster Monogatari 3 GBA (Japan) | 54 | 13.6% | 167 | BG0 99.8%, BG1 100%, BG3 93.3%, OBJ 100% | 0% | ok |
+| Hamster Monogatari 3EX 4 Special (Japan) | 44 | 10.3% | 167 | BG0 99.9%, BG1 100%, BG3 86.9%, OBJ 100% | 0% | ok |
+| Hamster Monogatari Collection (Japan) | 77 | 22.6% | 27 | BG0 100%, BG2 86.6%, BG3 75.9%, OBJ 100% | 0% | ok |
+| Hamster Paradise - Pure Heart (Japan) | 4 | 0.9% | 7 | BG0 73.8%, BG1 89%, OBJ 100% | 0% | ok |
+| Hamtaro - Ham-Ham Games (Japan, USA) (En,Ja) | 64 | 14.5% | 23 | BG0 100%, BG1 100%, OBJ 100% | 0% | ok |
+| Hamtaro - Ham-Ham Heartbreak (USA) | 76 | 18.1% | 71 | BG0 53.4%, BG1 100%, BG3 80.5%, OBJ 89% | 0% | ok |
+| Hanabi Hyakkei Advance (Japan) | 75 | 16.9% | 415 | BG0 94.6%, BG1 33.5%, BG2 80.7%, BG3 96.2%, OBJ 100% | 0% | ok |
+| Hanafuda Trump Mahjong - Depachika Wayouchuu (Japan) | 5 | 1.1% | 7 | BG1 100% |  | ok |
+| Harry Potter - Quidditch World Cup (USA, Europe) (En,Fr,De,Es,It,Nl,Da) | 29 | 6.5% | 1327 | BG2 59.2%, OBJ 100% | 0% | ok |
+| Harry Potter and the Order of the Phoenix (USA, Europe) (En,Fr,De,Es,It,Nl,Da) | 37 | 8.3% | 379 | BG2 88.4%, OBJ 100% | 0% | ok |
+| Harry Potter and the Prisoner of Azkaban (USA, Europe) (En,Fr,De,Es,It,Nl,Da) | 102 | 23% | 19 | BG1 100%, BG2 94.1%, BG3 65.4% |  | ok |
+| Harry Potter and the Sorcerer's Stone (USA, Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da) | 210 | 47% | 3 | BG1 94.1%, BG3 100%, OBJ 100% | 0% | ok |
+| Harvest Moon - Friends of Mineral Town (USA) | 440 | 100% | 15 | BG0 40.4%, BG1 84%, BG2 88.7%, BG3 97.8%, OBJ 96.1% | 0% | ok |
+| Harvest Moon - More Friends of Mineral Town (USA) | 440 | 100% | 15 | BG0 40.3%, BG1 83.7%, BG2 89%, BG3 97.8%, OBJ 96.1% | 0% | ok |
+| High School Musical - Livin' the Dream (USA) | 37 | 8.3% | 1059 | BG0 97.6%, BG3 100%, OBJ 100% | 0% | ok |
+| Hikaru no Go (Japan) (Rev 1) | 15 | 3.4% | 19 | BG0 100% |  | ok |
+| Hikaru no Go 2 (Japan) | 57 | 12.8% | 483 | BG0 69.2%, BG1 100%, BG2 82.1%, OBJ 99.5% | 0% | ok |
+| Hime Kishi Monogatari - Princess Blue (Japan) | 90 | 20.2% | 247 | BG0 100% |  | ok |
+| Hot Potato! (USA) | 352 | 78.9% | 7 | BG0 81.8%, BG1 100%, BG2 100%, BG3 98.6%, OBJ 100% | 0% | ok |
+| Hot Wheels - All Out (USA) | 38 | 8.5% | 15 | BG2 83.5%, OBJ 100% | 0% | ok |
+| Hot Wheels - World Race (USA) | 9 | 2% | 11 | BG2 100% |  | ok |
+| Hunter X Hunter - Minna Tomodachi Daisakusen!! (Japan) (Rev 1) | 329 | 76.2% | 35 | BG0 97.4%, BG1 94.4%, BG2 100%, BG3 72.1%, OBJ 89.4% | 0% | ok |
+| Ice Age 2 - The Meltdown (USA) | 3 | 0.7% | 43 | BG0 95.8%, BG1 100% |  | ok |
+| Ice Nine (USA, Europe) (En,Fr,De,Es,It) | 367 | 82.1% | 3 | BG0 97.7%, BG2 100%, OBJ 100% | 0% | ok |
+| IK+ (USA) | 437 | 98% | 7 | BG0 85.2%, BG1 80.5%, BG2 100%, OBJ 99.3% | 0% | ok |
+| Inspector Gadget - Advance Mission (USA) | 18 | 4% | 411 | BG2 95.2%, OBJ 100% | 0% | ok |
+| Inspector Gadget Racing (Europe) (En,Fr,De,Es,It,Nl) | 41 | 9.3% | 1627 | BG0 76.6%, BG2 70.6%, BG3 9.1%, OBJ 100% | 0% | ok |
+| International Karate Advanced (Europe) | 16 | 3.6% | 7 | BG0 100% |  | ok |
+| International Superstar Soccer (Europe) | 8 | 1.8% | 7 | BG0 100% |  | ok |
+| Iridion 3D (USA, Europe) | 230 | 51.5% | 3 | BG2 100%, OBJ 100% | 0% | ok |
+| Iridion II (USA) | 25 | 5.6% | 7 | BG0 100% |  | ok |
+| Isseki Hatchou - Kore 1ppon de 8shurui! (Japan) | 3 | 0.7% | 7 | BG0 100% |  | ok |
+| J.League Pocket (Japan) (Rev 1) | 23 | 5.2% | 31 | BG0 100% |  | ok |
+| J.League Pocket 2 (Japan) | 207 | 46.6% | 15 | BG2 98.1%, OBJ 100% | 0% | ok |
+| J.League Pro Soccer Club o Tsukurou! Advance (Japan) | 260 | 58.3% | 43 | BG0 99.7%, BG1 59.7%, OBJ 93.4% | 0% | ok |
+| Jinsei Game Advance (Japan) | 61 | 13.6% | 843 | BG0 100%, BG2 85.6%, BG3 38.1%, OBJ 100% | 0% | ok |
+| Jurassic Park III - Island Attack (USA) | 32 | 7.2% | 3 | BG1 100%, BG2 81.2%, BG3 100%, OBJ 94.1% | 0% | ok |
+| Kaiketsu Zorori to Mahou no Yuuenchi - Ohimesama o Sukue! (Japan) | 28 | 6.3% | 603 | BG0 100%, BG1 99.4%, BG2 71%, BG3 81.2%, OBJ 100% | 0% | ok |
+| Kami no Kijutsu - Illusion of the Evil Eyes (Japan) | 102 | 23% | 15 | BG1 98.3%, OBJ 100% | 0% | ok |
+| Kappa no Kai-kata - Kaatan Daibouken! (Japan) | 174 | 39% | 7 | BG0 99.9%, BG1 50.8%, BG2 60.1%, BG3 89.4%, OBJ 100% | 0% | ok |
+| Kawa no Nushi Tsuri 3 & 4 (Japan) | 389 | 87% | 3 | BG0 100%, BG2 77.5%, BG3 67.4%, OBJ 100% | 0% | ok |
+| Kawa no Nushi Tsuri 5 - Fushigi no Mori kara (Japan) | 52 | 12.4% | 243 | BG0 69.3%, BG1 91.4%, BG2 45.9%, BG3 37.3%, OBJ 100% | 0% | ok |
+| Kawaii Pet Game Gallery (Japan) | 52 | 13.3% | 163 | BG0 100%, BG1 91.9%, BG2 87.9%, BG3 60.3%, OBJ 100% | 0% | ok |
+| Kawaii Pet Game Gallery 2 (Japan) | 82 | 20.3% | 19 | BG0 99.8%, BG1 76.3%, BG2 85%, BG3 81.4%, OBJ 99.9% | 0% | ok |
+| Keitai Denjuu Telefang 2 - Power (Japan) | 93 | 20.9% | 11 | BG0 99.7%, BG1 41.5%, BG2 100%, OBJ 84.7% | 0% | ok |
+| Keitai Denjuu Telefang 2 - Speed (Japan) | 93 | 20.9% | 11 | BG0 99.7%, BG1 41.5%, BG2 100%, OBJ 84.7% | 0% | ok |
+| Kelly Slater's Pro Surfer (USA, Europe) | 20 | 4.5% | 407 | BG2 96.7%, OBJ 100% | 0% | ok |
+| Kidou Senshi Gundam - Seed Destiny (Japan) | 87 | 19.5% | 7 | BG0 99.2%, OBJ 100% | 0% | ok |
+| Kidou Senshi Gundam Seed - Tomo to Kimi to Koko de. (Japan) | 33 | 7.4% | 15 | BG0 100% |  | ok |
+| Kidou Tenshi Angelic Layer - Misaki to Yume no Tenshi-tachi (Japan) | 146 | 32.7% | 3 | BG0 75.8%, BG1 84.8%, BG2 100%, OBJ 100% | 0% | ok |
+| Kim Possible - Revenge of Monkey Fist (USA) | 34 | 7.6% | 7 | BG0 100% |  | ok |
+| King of Fighters EX 2, The - Howling Blood (USA) | 388 | 87.2% | 27 | BG0 36.6%, BG1 47.5%, BG2 99.3%, BG3 32.9%, OBJ 100% | 0% | ok |
+| King of Fighters EX, The - NeoBlood (USA) (Rev 1) | 125 | 28% | 7 | BG0 100% |  | ok |
+| Kinniku Banzuke - Kimero! Kiseki no Kanzen Seiha (Japan) | 431 | 99.1% | 11 | BG0 100%, BG1 46.4%, BG2 86.5%, OBJ 100% | 0% | ok |
+| Kirby & The Amazing Mirror (USA) | 145 | 32.5% | 7 | BG0 24.4%, BG1 89.2%, BG2 50.3%, OBJ 100% | 0% | ok |
+| Kisekko Gurumii - Chesty to Nuigurumi-tachi no Mahou no Bouken (Japan) | 445 | 100% | 11 | BG0 71%, BG1 97.6%, BG2 86.3%, BG3 87.4%, OBJ 100% | 0% | ok |
+| Kiwame Mahjong Deluxe - Mirai Senshi 21 (Japan) | 56 | 12.6% | 7 | BG0 100% |  | ok |
+| Klonoa - Empire of Dreams (USA) | 49 | 11% | 483 | BG0 16.6%, BG1 47.2%, BG2 70.4%, BG3 86%, OBJ 100% | 0% | ok |
+| Klonoa 2 - Dream Champ Tournament (USA) | 80 | 17.9% | 843 | BG0 75.4%, BG1 28.8%, BG2 73.6%, BG3 31.3%, OBJ 100% | 0% | ok |
+| Klonoa Heroes - Densetsu no Star Medal (Japan) | 74 | 16.7% | 15 | BG0 100%, BG1 100% |  | ok |
+| Koinu to Issho - Aijou Monogatari (Japan) | 61 | 15.5% | 167 | BG0 100%, BG1 88.9%, BG2 82.6%, BG3 61.6%, OBJ 100% | 0% | ok |
+| Koinu to Issho 2 (Japan) | 76 | 20.8% | 19 | BG0 100%, BG1 79%, BG2 80.5%, BG3 74.9%, OBJ 99.9% | 0% | ok |
+| Koinu-chan no Hajimete no Osanpo - Koinu no Kokoro Ikusei Game (Japan) | 36 | 8.1% | 15 | BG3 100% |  | ok |
+| Konami Krazy Racers (USA) | 146 | 32.7% | 3 | BG0 95.8%, BG1 92%, BG2 75.4%, BG3 52.6%, OBJ 100% | 0% | ok |
+| Konchuu Monster - Battle Master (Japan) | 46 | 11.1% | 23 | BG0 100%, BG1 95.5%, BG2 100%, BG3 85.5%, OBJ 99.9% | 0% | ok |
+| Konchuu Monster - Battle Stadium (Japan) | 56 | 13.9% | 23 | BG0 99.5%, BG1 95.6%, BG2 100%, BG3 89%, OBJ 100% | 0% | ok |
+| Konchuu no Mori no Daibouken - Fushigi na Sekai no Juunin-tachi (Japan) | 49 | 11.9% | 23 | BG0 99.5%, BG1 97%, BG2 90.9%, BG3 82.9%, OBJ 99.1% | 0% | ok |
+| Kong - King of Atlantis (USA) | 30 | 6.8% | 19 | BG1 100% |  | ok |
+| Konjiki no Gashbell!! - Unare! Yuujou no Zakeru 2 (Japan) | 9 | 2% | 307 | BG0 55.1%, BG1 0%, BG2 3.8%, BG3 78.3% |  | ok |
+| Konjiki no Gashbell!! The Card Battle for GBA (Japan) | 89 | 19.9% | 19 | BG0 99.1%, BG1 81.5%, OBJ 100% | 0% | ok |
+| Konjiki no Gashbell!! Yuujou no Zakeru - Dream Tag Tournament (Japan) | 31 | 7% | 103 | BG0 46.2%, BG1 89.4%, BG2 21.2%, BG3 23.7%, OBJ 100% | 0% | ok |
+| Korokoro Puzzle - Happy Panecchu! (Japan) | 307 | 69.9% | 123 | BG1 0%, BG2 61.5%, BG3 13.5%, OBJ 97.2% | 0% | ok |
+| Kotoba no Puzzle - Mojipittan Advance (Japan) | 3 | 0.7% | 11 |  |  | ok |
+| Kouchuu Ouja Mushiking - Greatest Champion e no Michi (Japan) | 120 | 26.8% | 31 | BG0 78.9%, BG1 62.3%, BG2 86%, OBJ 69.8% | 0% | ok |
+| Koukou Juken Advance Series Eigo Koubun Hen - 26 Units Shuuroku (Japan) | 389 | 87.2% | 7 | BG0 61.8%, BG2 100%, BG3 83.1%, OBJ 100% | 0% | ok |
+| Koukou Juken Advance Series Eijukugo Hen - 650 Phrases Shuuroku (Japan) | 446 | 100% | 7 | BG0 75.6%, BG2 100%, BG3 0%, OBJ 99.9% | 0% | ok |
+| Koukou Juken Advance Series Eitango Hen - 2000 Words Shuuroku (Japan) | 446 | 100% | 7 | BG0 75.5%, BG2 100%, BG3 0%, OBJ 99.9% | 0% | ok |
+| Kurohige no Golf Shiyouyo (Japan) | 93 | 20.9% | 171 | BG3 52.7%, OBJ 100% | 0% | ok |
+| Kurohige no Kurutto Jintori (Japan) | 48 | 10.9% | 251 | BG0 100%, BG1 53.9%, BG2 94.3%, BG3 83.1%, OBJ 100% | 0% | ok |
+| Kurukuru Kururin (Europe) | 26 | 5.8% | 171 | BG1 97.7%, BG2 55%, OBJ 100% | 0% | ok |
+| Land Before Time, The (USA) (En,Es) | 4 | 0.9% | 3 | BG0 100% |  | ok |
+| Legend of Spyro, The - A New Beginning (USA) | 61 | 13.6% | 3 | BG0 66.7%, OBJ 100% | 0% | ok |
+| Legend of Spyro, The - The Eternal Night (USA) (En,Fr) | 151 | 34.6% | 47 | BG0 78.7%, BG1 100%, BG2 100%, BG3 92.4%, OBJ 100% | 0% | ok |
+| Legendz - Sign of Nekuromu (Japan) | 33 | 7.4% | 11 | BG2 100%, BG3 100% |  | ok |
+| Legendz - Yomigaeru Shiren no Shima (Japan) | 18 | 4% | 11 | BG3 100% |  | ok |
+| LEGO Island 2 - The Brickster's Revenge (USA) (En,Fr) | 2 | 0.4% | 7 | BG2 100% |  | ok |
+| LEGO Racers 2 (USA) (En,Fr) | 4 | 0.9% | 3 |  |  | ok |
+| LEGO Star Wars - The Video Game (USA, Europe) (En,Fr,De,Es,It,Nl,Da) | 1 | 0.2% | 11 |  |  | ok |
+| LEGO Star Wars II - The Original Trilogy (USA) | 2 | 0.4% | 11 | BG0 96.3%, BG1 100% |  | ok |
+| Lemony Snicket's A Series of Unfortunate Events (USA, Europe) | 4 | 0.9% | 11 | BG0 84.5%, BG1 100% |  | ok |
+| Let's Ride! - Friends Forever (USA) | 165 | 37% | 7 | BG0 100%, BG2 83.5%, OBJ 100% | 0% | ok |
+| Lilo & Stitch (USA) | 68 | 15.2% | 7 | BG0 97.2%, BG1 35.4%, BG2 29.8%, OBJ 100% | 0% | ok |
+| Lilo & Stitch 2 - Haemsterviel Havoc (USA) | 140 | 32.4% | 63 | BG0 70.7%, BG1 54.3%, BG2 98.8%, BG3 89.7%, OBJ 99.5% | 0% | ok |
+| Little Einsteins (USA) | 38 | 8.6% | 15 | BG3 100% |  | ok |
+| Little Mermaid, The - Magic in Two Kingdoms (USA, Europe) (En,Fr,De,Es,It) | 228 | 51% | 3 | BG0 99.3%, OBJ 100% | 0% | ok |
+| Little Patissier - Cake no Oshiro (Japan) | 94 | 21.1% | 7 | BG0 99.1%, BG1 71.8%, BG2 50%, OBJ 99% | 0% | ok |
+| Lizzie McGuire 3 - Homecoming Havoc (USA) | 150 | 33.6% | 123 | BG0 89.4%, BG1 98.8%, OBJ 100% | 0% | ok |
+| Lord of the Rings, The - The Fellowship of the Ring (USA) (Rev 1) | 9 | 2% | 15 | BG2 100% |  | ok |
+| Lord of the Rings, The - The Return of the King (USA, Europe) (En,Fr,De,Es,It) | 89 | 20% | 7 | BG0 100%, BG2 96.9%, BG3 92.4%, OBJ 100% | 0% | ok |
+| Lord of the Rings, The - The Third Age (USA, Europe) (En,Fr,De,Es,It) | 364 | 81.6% | 7 | BG0 99.8%, BG1 99%, BG2 84.5%, BG3 64.5%, OBJ 100% | 0% | ok |
+| Lord of the Rings, The - The Two Towers (USA, Europe) (En,Fr,De,Es,It,Nl) | 89 | 20% | 7 | BG0 100%, BG2 98.7%, BG3 78.4%, OBJ 100% | 0% | ok |
+| Lufia - The Ruins of Lore (USA) | 111 | 24.9% | 23 | BG0 100%, BG1 100%, BG3 52.2% |  | ok |
+| M&M's - Break' Em (USA) (Rev 1) | 37 | 8.3% | 15 | BG2 83.5%, OBJ 100% | 0% | ok |
+| Madden NFL 06 (USA) | 37 | 8.3% | 1343 | BG2 99.1%, BG3 79%, OBJ 100% | 0% | ok |
+| Madden NFL 07 (USA) | 35 | 7.8% | 1107 | BG2 98.9%, BG3 81.9%, OBJ 100% | 0% | ok |
+| Madden NFL 2002 (USA) | 99 | 22.1% | 839 | BG0 100%, BG1 69.3%, BG2 89.9%, OBJ 100% | 0% | ok |
+| Madden NFL 2003 (USA) | 157 | 35.1% | 755 | BG0 100%, BG1 70.5%, BG2 86.8%, OBJ 100% | 0% | ok |
+| Madden NFL 2004 (USA) | 157 | 35.1% | 755 | BG0 100%, BG1 66.9%, BG2 86.5%, OBJ 100% | 0% | ok |
+| Magical Vacation (Japan) | 29 | 6.5% | 363 | BG1 68.2%, OBJ 100% | 0% | ok |
+| Mahjong Keiji (Japan) | 62 | 14.5% | 43 | BG0 100% |  | ok |
+| Mail de Cute (Japan) | 273 | 61.3% | 11 | BG0 100%, BG1 73.3%, BG2 80%, OBJ 100% | 0% | ok |
+| Majokko Cream-chan no Gokko Series 1 - Wannyan Idol Gakuen (Japan) | 45 | 11% | 43 | BG0 99.9%, BG1 100%, BG2 98.1%, BG3 85%, OBJ 100% | 0% | ok |
+| Majokko Cream-chan no Gokko Series 2 - Kisekae Angel (Japan) | 68 | 17.6% | 23 | BG0 100%, BG1 96.9%, BG2 95%, BG3 82.7%, OBJ 100% | 0% | ok |
+| Mario & Luigi - Superstar Saga (USA) | 142 | 32.2% | 27 | BG0 98%, BG1 76.2%, BG2 100%, OBJ 99.9% | 0% | ok |
+| Mario Golf - Advance Tour (USA) | 30 | 6.7% | 123 | BG2 100% |  | ok |
+| Mario Kart - Super Circuit (USA) | 60 | 14% | 71 | BG0 78.9%, BG1 10.9%, BG2 93.8%, BG3 65.4%, OBJ 86.6% | 0% | ok |
+| Mario Party Advance (USA) | 92 | 20.8% | 15 | BG0 91.7%, BG1 100% |  | ok |
+| Marvel - Ultimate Alliance (USA) | 8 | 1.9% | 143 | BG0 100% |  | ok |
+| Masters of the Universe - He-Man - Power of Grayskull (USA) | 378 | 84.8% | 7 | BG0 93.4%, BG1 100% |  | ok |
+| Mat Hoffman's Pro BMX (USA, Europe) | 4 | 0.9% | 23 | BG2 100% |  | ok |
+| Mat Hoffman's Pro BMX 2 (USA, Europe) | 11 | 2.5% | 23 | BG2 100% |  | ok |
+| Matchbox Cross Town Heroes (USA) | 16 | 3.6% | 1603 | BG2 97.5%, BG3 63.1%, OBJ 100% | 0% | ok |
+| Math Patrol - The Kleptoid Threat (USA) | 163 | 36.9% | 23 | BG0 100%, BG1 99.4%, BG2 100% |  | ok |
+| Maya the Bee - Sweet Gold (Europe) (En,Fr,De,Es,It) | 110 | 25.2% | 43 | BG0 100%, OBJ 99.1% | 0% | ok |
+| Maya the Bee - The Great Adventure (Europe) (En,Fr,De,Es,It) | 148 | 33.3% | 11 | BG0 100%, OBJ 86.7% | 0% | ok |
+| Medabots AX - Metabee Ver. (USA) | 59 | 13.2% | 727 | BG1 94.6%, BG2 48.3%, BG3 82.9%, OBJ 100% | 0% | ok |
+| Medabots AX - Rokusho Ver. (USA) | 59 | 13.2% | 727 | BG1 94.7%, BG2 48.7%, BG3 82.9%, OBJ 100% | 0% | ok |
+| Medarot Navi - Kabuto (Japan) | 36 | 8.1% | 23 | BG0 100% |  | ok |
+| Medarot Navi - Kuwagata (Japan) | 36 | 8.1% | 23 | BG0 100% |  | ok |
+| Meet the Robinsons (USA) | 83 | 18.8% | 27 | BG0 90.6%, BG1 100%, BG2 100%, BG3 89.4%, OBJ 94.3% | 0% | ok |
+| Megaman - Battle Network 2 (USA) | 27 | 6.1% | 15 | BG1 100% |  | ok |
+| Megaman - Battle Network 3 - Blue Version (USA) | 26 | 5.9% | 19 | BG2 100% |  | ok |
+| Megaman - Battle Network 3 - White Version (USA) | 26 | 5.9% | 19 | BG2 100% |  | ok |
+| Megaman Zero 4 (USA) | 51 | 11.4% | 519 | BG1 100%, BG2 100%, BG3 56.8% |  | ok |
+| Meitantei Conan - Akatsuki no Monument (Japan) | 160 | 36% | 243 | BG0 82.8%, BG2 100%, BG3 64.5%, OBJ 100% | 0% | ok |
+| Mermaid Melody - Pichi Pichi Pitch (Japan) | 308 | 81.7% | 35 | BG0 100%, BG1 65.1%, BG2 100%, BG3 57.3%, OBJ 99.4% | 0% | ok |
+| Mermaid Melody - Pichi Pichi Pitch - Pichi Pichi Party (Japan) | 196 | 44.5% | 63 | BG0 76.6%, OBJ 100% | 0% | ok |
+| Mermaid Melody - Pichi Pichi Pitch - Pichi Pichitto Live Start! (Japan) | 292 | 73.2% | 35 | BG0 82.2%, BG1 33%, BG2 89.3%, BG3 61.8%, OBJ 92.8% | 0% | ok |
+| Metalgun Slinger (Japan) | 29 | 6.5% | 367 | BG1 100%, OBJ 100% | 0% | ok |
+| Metroid - Zero Mission (USA) | 2 | 0.5% | 27 |  |  | ok |
+| Metroid Fusion (USA) | 38 | 8.6% | 243 | BG1 100%, BG3 66.8%, OBJ 100% | 0% | ok |
+| Minami no Umi no Odyssey (Japan) | 64 | 14.3% | 7 | BG0 69.6%, BG1 94.4%, BG2 100%, BG3 38.2%, OBJ 100% | 0% | ok |
+| Mini Moni. - Mika no Happy Morning Chatty (Japan) | 75 | 16.8% | 603 | BG0 100%, BG1 69.2%, BG2 18.7%, BG3 100% |  | ok |
+| Mini Moni. - Onegai Ohoshi-sama! (Japan) | 297 | 66.4% | 603 | BG0 50.4%, BG1 99.3%, OBJ 100% | 0% | ok |
+| Minna no Ouji-sama (Japan) | 79 | 17.7% | 7 | BG3 100% |  | ok |
+| Minna no Shiiku Series - Boku no Kabuto, Kuwagata (Japan) | 69 | 15.5% | 11 | BG0 92.1%, BG1 80.4%, BG2 45.8%, BG3 98.4%, OBJ 88.9% | 0% | ok |
+| Minna no Soft Series - Hyokkori Hyoutan-jima - Don Gabacho Daikatsuyaku no Maki (Japan) | 326 | 73.9% | 11 | BG0 92.6%, BG1 67.8%, BG2 94.5%, BG3 36.2%, OBJ 100% | 0% | ok |
+| Mirakuru! Panzou - 7-tsu no Hoshi no Uchuu Kaizoku (Japan) | 65 | 14.6% | 7 | BG0 100%, BG2 80.9%, BG3 46.9%, OBJ 61.8% | 0% | ok |
+| Mission Impossible - Operation Surma (USA) (En,Fr,Es) | 21 | 4.7% | 3 | BG0 100% |  | ok |
+| Mobile Pro Yakyuu - Kantoku no Saihai (Japan) | 194 | 43.7% | 15 | BG0 95.4%, BG1 2.4%, OBJ 100% | 0% | ok |
+| Mobile Suit Gundam Seed - Battle Assault (USA) | 87 | 19.5% | 7 | BG0 92.4%, BG1 100%, OBJ 100% | 0% | ok |
+| Momotarou Dentetsu G - Gold Deck o Tsukure! (Japan) | 77 | 17.2% | 3 | BG2 100% |  | ok |
+| Momotarou Matsuri (Japan) (Rev 1) | 60 | 13.5% | 483 | BG0 100%, BG1 59.8%, BG2 100%, OBJ 97.3% | 0% | ok |
+| Monopoly (USA) | 6 | 1.3% | 1767 | BG2 96.3%, BG3 37.5%, OBJ 100% | 0% | ok |
+| Monster Guardians (Japan) | 23 | 5.2% | 39 | BG1 100%, BG2 0%, BG3 95.5% |  | ok |
+| Monster Rancher Advance (USA) | 157 | 35.1% | 3 | BG0 93.8%, BG1 100%, BG2 63.1%, BG3 99.6%, OBJ 100% | 0% | ok |
+| Monster Rancher Advance 2 (USA) | 305 | 68.2% | 3 | BG0 91.7%, BG2 72.4%, BG3 95.6%, OBJ 100% | 0% | ok |
+| Monster Summoner (Japan) | 128 | 28.7% | 11 | BG0 100%, BG1 90.3%, BG2 15.2%, BG3 4.7%, OBJ 100% | 0% | ok |
+| Monster Truck Madness (USA, Europe) | 42 | 9.4% | 31 | BG3 100% |  | ok |
+| Mortal Kombat - Deadly Alliance (USA) (En,Fr,De,Es,It) | 72 | 16.6% | 59 | BG0 70.6%, BG1 100% |  | ok |
+| Mortal Kombat - Tournament Edition (USA) (En,Fr,De,Es,It) | 72 | 16.6% | 59 | BG0 72.5%, BG1 100% |  | ok |
+| Mother 1+2 (Japan) | 122 | 27.8% | 11 | BG0 86.6%, BG1 100%, BG2 59.3% |  | ok |
+| Moto Racer Advance (USA) (En,Fr,De,Es,It) | 12 | 2.7% | 1611 | BG0 100%, BG2 87%, OBJ 98% | 0% | ok |
+| Mr. Driller 2 (USA) | 62 | 14% | 1083 | BG0 17.6%, BG1 82.9%, BG2 24.6%, BG3 90.9%, OBJ 90% | 0% | ok |
+| Mugenborg (Japan) | 3 | 0.7% | 7 |  |  | ok |
+| MX 2002 Featuring Ricky Carmichael (USA, Europe) | 56 | 12.6% | 499 | BG2 79.8%, OBJ 100% | 0% | ok |
+| Nakayoshi Pet Advance Series 1 - Kawaii Hamster (Japan) | 88 | 19.8% | 11 | BG0 62.4%, BG1 98.1%, BG2 80.7%, OBJ 90.2% | 0% | ok |
+| Nakayoshi Pet Advance Series 2 - Kawaii Koinu (Japan) | 25 | 5.6% | 11 | BG0 90.3%, BG1 87.6%, BG2 100%, OBJ 100% | 0% | ok |
+| Nakayoshi Pet Advance Series 4 - Kawaii Koinu Mini - Wanko to Asobou!! Kogata-ken (Japan) | 79 | 17.8% | 11 | BG0 64.5%, BG1 72%, BG2 98.1%, OBJ 100% | 0% | ok |
+| Napoleon (Japan) | 42 | 9.4% | 11 | BG0 100%, BG1 100%, BG3 0% |  | ok |
+| Narikiri Jockey Game - Yuushun Rhapsody (Japan) | 56 | 13.7% | 23 | BG0 55%, BG1 83.9%, BG2 100%, BG3 99.9%, OBJ 100% | 0% | ok |
+| Naruto - Konoha Senki (Japan) (Rev 1) | 29 | 6.5% | 7 | BG0 100% |  | ok |
+| Naruto - Ninja Council 2 (USA) | 33 | 7.4% | 491 | BG0 70.7%, BG1 60.6%, BG2 20.6%, BG3 34.1%, OBJ 100% | 0% | ok |
+| Naruto RPG - Uketsugareshi Hi no Ishi (Japan) (Rev 1) | 59 | 13.2% | 7 | BG0 99%, BG1 99.7%, BG3 27.7%, OBJ 94.1% | 0% | ok |
+| Next Generation Tennis (Europe) (En,Fr,De,Es,It,Pt) | 38 | 8.6% | 11 | BG2 100% |  | ok |
+| NHL 2002 (USA) | 36 | 8.1% | 359 | BG1 18.3%, BG2 100%, OBJ 100% | 0% | ok |
+| Nicktoons - Attack of the Toybots (USA) | 104 | 23.6% | 31 | BG0 89.2%, BG1 87.2%, BG2 100%, BG3 100%, OBJ 100% | 0% | ok |
+| Nicktoons - Battle for Volcano Island (USA) | 87 | 19.5% | 3 | BG0 98.7%, OBJ 100% | 0% | ok |
+| Nicktoons Racing (USA) | 134 | 30.5% | 31 | BG0 73.1%, BG1 52.8%, BG2 81.2%, BG3 100%, OBJ 97.4% | 0% | ok |
+| Nicktoons Unite! (USA) | 127 | 29.1% | 43 | BG0 86%, BG1 90.3%, BG2 100%, BG3 94.6% |  | ok |
+| Nihon Pro Mahjong Renmei Kounin - Tetsuman Advance - Menkyo Kaiden Series (Japan) | 441 | 98.9% | 27 | BG2 100% |  | ok |
+| Nobunaga Ibun (Japan) | 45 | 10.3% | 15 | BG0 49.3%, BG2 100%, BG3 79.8%, OBJ 60.1% | 0% | ok |
+| Nobunaga no Yabou (Japan) | 51 | 11.5% | 19 | BG0 100% |  | ok |
+| Nyan Nyan Nyanko no NyanCollection (Japan) | 33 | 7.4% | 7 | BG0 67.6%, BG1 99.4%, BG2 89.7%, OBJ 100% | 0% | ok |
+| Ochaken Kururin - Honwaka Puzzle de Hotto Shiyo (Japan) | 50 | 11.2% | 11 | BG0 100%, BG1 93.8%, BG2 29.1%, BG3 89.8%, OBJ 100% | 0% | ok |
+| Ochaken no Bouken-jima - Honwaka Yume no Island (Japan) | 63 | 14.1% | 7 | BG0 75.8%, BG1 100%, BG2 37.8%, OBJ 0% | 0% | ok |
+| Ochaken no Heya (Japan) | 182 | 40.7% | 3 | BG0 80.6%, BG1 31.1%, BG2 36.4%, BG3 100%, OBJ 100% | 0% | ok |
+| Ochaken no Yume Bouken (Japan) | 50 | 11.2% | 7 | BG0 100%, BG1 0% |  | ok |
+| Oddworld - Munch's Oddysee (USA, Europe) | 102 | 24% | 7 | BG0 81.8%, BG1 96%, BG3 100%, OBJ 98.7% | 0% | ok |
+| Ohanaya-san Monogatari GBA - Iyashikei Ohanaya-san Ikusei Game (Japan) | 407 | 91.3% | 163 | BG0 92.6%, BG1 100%, OBJ 100% | 0% | ok |
+| Ojarumaru - Gekkouchou Sanpo de Ojaru (Japan) | 443 | 100% | 11 | BG0 85.5%, BG1 25.8%, BG2 84.8%, OBJ 100% | 0% | ok |
+| One Piece (USA) | 25 | 5.6% | 163 | BG1 99.3%, BG2 48.1%, OBJ 100% | 0% | ok |
+| One Piece - Dragon Dream (Japan) | 55 | 12.3% | 1571 | BG0 100% |  | ok |
+| One Piece - Going Baseball - Kaizoku Yakyuu (Japan) | 269 | 60.2% | 43 | BG0 79.9%, BG1 98.6%, BG2 61.7%, BG3 47.3%, OBJ 100% | 0% | ok |
+| Operation Armored Liberty (USA) | 159 | 35.6% | 3 | BG0 99.9%, BG1 41.9%, BG2 100%, OBJ 100% | 0% | ok |
+| Oshare Princess (Japan) | 140 | 33.7% | 27 | BG0 100%, BG1 100%, BG2 91%, BG3 76.8%, OBJ 89.4% | 0% | ok |
+| Oshare Princess 2 + Doubutsu Kyaranabi Uranai (Japan) | 32 | 7.8% | 203 | BG0 99.4%, BG2 98.2%, BG3 95.2%, OBJ 100% | 0% | ok |
+| Oshare Princess 3 (Japan) | 82 | 19.8% | 167 | BG0 100%, BG1 96.9%, BG2 89.4%, BG3 54.6%, OBJ 100% | 0% | ok |
+| Oshare Princess 5 (Japan) | 32 | 7.5% | 167 | BG0 100%, BG1 83%, BG2 83.7%, BG3 35.1%, OBJ 90.2% | 0% | ok |
+| Over the Hedge - Hammy Goes Nuts! (USA) | 90 | 20.8% | 623 | BG2 81.2%, OBJ 100% | 0% | ok |
+| Ozzy & Drix (USA) | 22 | 4.9% | 995 | BG0 88%, OBJ 100% | 0% | ok |
+| Piglet's Big Game (USA) | 120 | 26.8% | 3 | BG0 97.8%, BG1 98.8%, BG2 100%, OBJ 100% | 0% | ok |
+| Pinball Advance (Europe) (En,Fr,De,Es,It) | 44 | 9.9% | 7 | BG0 97%, BG1 83.1%, BG3 100%, OBJ 98.4% | 0% | ok |
+| Pinobee & Phoebee (Japan) | 36 | 8.1% | 11 | BG0 100% |  | ok |
+| Pinobee - Wings of Adventure (USA, Europe) | 70 | 15.7% | 3 | BG0 89.5%, BG1 98.8%, OBJ 100% | 0% | ok |
+| Pirates of the Caribbean - Dead Man's Chest (USA, Europe) (En,Fr,De,Es,It) | 1 | 0.2% | 7 |  |  | ok |
+| Pitfall - The Mayan Adventure (USA, Europe) | 125 | 38.6% | 43 | BG0 93.6%, BG1 67.3%, BG2 28%, BG3 100%, OBJ 100% | 0% | ok |
+| Pocket Dogs (USA) | 294 | 68.1% | 63 | BG0 98.5%, BG1 85.8%, BG2 100%, BG3 27.2%, OBJ 89.9% | 0% | ok |
+| Pokemon - Emerald Version (USA, Europe) | 28 | 6.3% | 251 | BG2 100% |  | ok |
+| Pokemon - FireRed Version (USA, Europe) (Rev 1) | 72 | 16.2% | 251 | BG0 100%, BG1 100%, BG2 75.8%, BG3 24.7%, OBJ 67.8% | 0% | ok |
+| Pokemon - LeafGreen Version (USA, Europe) (Rev 1) | 71 | 16% | 251 | BG0 100%, BG1 99.8%, BG2 79.8%, BG3 26.2%, OBJ 49.6% | 0% | ok |
+| Pokemon - Ruby Version (USA, Europe) (Rev 2) | 28 | 6.3% | 251 | BG2 100% |  | ok |
+| Pokemon - Sapphire Version (USA, Europe) (Rev 2) | 28 | 6.3% | 251 | BG2 100% |  | ok |
+| Pokemon Pinball - Ruby & Sapphire (USA) | 37 | 8.3% | 3 | BG0 100%, BG1 99.6%, BG2 63.3%, BG3 41.3%, OBJ 97.6% | 0% | ok |
+| Polar Express, The (USA, Europe) (En,Fr,De,Es,It) | 137 | 30.6% | 75 | BG0 83.4%, BG1 90.5%, BG2 86.7%, BG3 98.7%, OBJ 100% | 0% | ok |
+| Polarium Advance (USA) | 64 | 15.5% | 139 | BG1 86.4%, BG2 98.6%, BG3 100%, OBJ 100% | 0% | ok |
+| Polly Pocket! - Super Splash Island (USA) (DSI) | 401 | 89.9% | 7 | BG0 100%, BG2 98.9%, OBJ 100% | 0% | ok |
+| Power Poke Dash (Japan) | 13 | 2.9% | 15 | BG0 100% |  | ok |
+| Power Pro Kun Pocket 1, 2 (Japan) | 25 | 5.6% | 15 | BG0 76.4%, BG1 24%, BG2 66.7%, BG3 69.1%, OBJ 100% | 0% | ok |
+| Power Pro Kun Pocket 4 (Japan) (Rev 1) | 13 | 2.9% | 15 | BG0 100% |  | ok |
+| Power Pro Kun Pocket 5 (Japan) (Rev 1) | 24 | 5.4% | 15 | BG0 76.5%, BG1 71.8%, BG2 100% |  | ok |
+| Power Pro Kun Pocket 6 (Japan) | 25 | 5.6% | 15 | BG0 63.8%, BG1 73.5%, BG2 79.9%, OBJ 100% | 0% | ok |
+| Power Pro Kun Pocket 7 (Japan) | 25 | 5.6% | 15 | BG0 61%, BG1 66.5%, OBJ 100% | 0% | ok |
+| Power Rangers - Dino Thunder (USA, Europe) | 7 | 1.6% | 3 |  |  | ok |
+| Power Rangers - Ninja Storm (USA) | 7 | 1.6% | 3 |  |  | ok |
+| Power Rangers S.P.D. (USA, Europe) | 7 | 1.6% | 3 |  |  | ok |
+| Powerpuff Girls, The - Him and Seek (USA) | 32 | 7.2% | 131 | BG2 100% |  | ok |
+| Powerpuff Girls, The - Mojo Jojo A-Go-Go (USA) (En,Fr,De,Es,It,Nl) | 118 | 26.5% | 11 | BG0 100% |  | ok |
+| Prehistorik Man (USA, Europe) (En,Fr,De,Es,It,Nl) | 8 | 1.8% | 3 | OBJ 100% | 0% | ok |
+| Prince of Persia - The Sands of Time (USA) (En,Fr,Es) (Rev 1) | 87 | 19.6% | 363 | BG0 86.9%, BG1 73.8%, BG2 82.3%, BG3 84.7%, OBJ 100% | 0% | ok |
+| Princess Natasha - Student, Secret Agent, Princess (USA) | 37 | 8.3% | 15 | BG2 83.5%, OBJ 100% | 0% | ok |
+| Pro Mahjong Tsuwamono GBA (Japan) | 58 | 14.3% | 23 | BG0 99.4%, BG2 96%, BG3 72.3%, OBJ 100% | 0% | ok |
+| Proud Family, The (USA) | 447 | 100% | 3 | BG0 97.5%, BG1 96.8%, BG2 50.7%, BG3 98.4%, OBJ 100% | 0% | ok |
+| PukuPuku Tennen Kairanban - Koi no Cupid Daisakusen (Japan) | 43 | 9.6% | 671 | BG1 100%, BG2 100%, BG3 63.1%, OBJ 100% | 0% | ok |
+| PukuPuku Tennen Kairanban - Youkoso! Illusion Land he (Japan) | 16 | 3.6% | 723 | BG0 95.5%, BG1 93.8%, BG2 27.1%, BG3 99.7%, OBJ 100% | 0% | ok |
+| Puppy Luv - Spa and Resort (USA) | 200 | 44.8% | 43 | BG0 66.6%, BG1 56.5%, BG2 46.3%, BG3 45.1%, OBJ 100% | 0% | ok |
+| Puyo Pop (USA) (En,Ja) | 38 | 8.5% | 379 | BG2 100% |  | ok |
+| Puyo Pop Fever (Europe) (En,Fr,De,Es,It) | 151 | 33.8% | 303 | BG0 95.9%, BG1 81.4%, BG3 100%, OBJ 98.1% | 0% | ok |
+| Puzzle & Tantei Collection (Japan) | 64 | 16.4% | 23 | BG0 100%, BG2 100%, BG3 87.1%, OBJ 100% | 0% | ok |
+| Pyuu to Fuku! Jaguar - Byoo to Deru! Megane-kun (Japan) | 90 | 20.1% | 91 | BG1 100%, BG2 100% |  | ok |
+| Racing Gears Advance (USA) | 16 | 3.6% | 423 | BG2 63.4%, OBJ 100% | 0% | ok |
+| Rampage - Puzzle Attack (USA, Europe) | 8 | 1.8% | 723 | BG0 33.5%, BG1 37.6%, BG2 100%, OBJ 100% | 0% | ok |
+| Ratatouille (USA) | 28 | 6.3% | 11 | BG2 100%, OBJ 100% | 0% | ok |
+| Rave Master - Special Attack Force! (USA) | 20 | 4.5% | 779 | BG0 98.7%, BG1 7.8%, BG2 13.3%, BG3 57.9%, OBJ 100% | 0% | ok |
+| Rayman - 10th Anniversary (USA) (En,Fr,De,Es,It) | 13 | 2.9% | 551 | BG0 86.7%, OBJ 100% | 0% | ok |
+| Recca no Honoo - The Game (Japan) | 72 | 16.3% | 43 | BG0 83.9%, BG2 100%, OBJ 100% | 0% | ok |
+| Relaxuma na Mainichi (Japan) | 260 | 59.1% | 31 | BG0 100%, BG2 87.2%, BG3 90.7%, OBJ 100% | 0% | ok |
+| Revenge of Shinobi, The (USA) | 63 | 14.1% | 227 | BG0 97.1%, BG2 100%, OBJ 100% | 0% | ok |
+| Riviera - The Promised Land (USA) | 85 | 19.1% | 383 | BG0 100%, BG1 62.6%, BG3 91.9% |  | ok |
+| Robopon 2 - Cross Version (USA) | 17 | 3.8% | 1439 | BG2 100% |  | ok |
+| Robopon 2 - Ring Version (USA) | 17 | 3.8% | 1439 | BG2 100% |  | ok |
+| Robot Wars - Advanced Destruction (USA) | 64 | 14.4% | 11 | BG0 100% |  | ok |
+| Robotech - The Macross Saga (USA, Europe) (En,Fr,De,Es,It,Nl) | 49 | 11.2% | 47 | BG0 100% |  | ok |
+| Robots (USA) | 107 | 24.1% | 15 | BG1 100%, BG2 74.6%, BG3 72.1% |  | ok |
+| Rock 'N Roll Racing (USA) | 168 | 37.6% | 291 | BG0 79.7%, BG1 38.6%, BG2 100%, BG3 72.7%, OBJ 94.7% | 0% | ok |
+| Rocket Power - Zero Gravity Zone (USA) | 260 | 58.2% | 3 | BG2 71.8%, BG3 91.7%, OBJ 90.1% | 0% | ok |
+| Rockman EXE 4.5 - Real Operation (Japan) | 16 | 3.6% | 267 | BG2 6.2%, BG3 93.8%, OBJ 89.6% | 0% | ok |
+| Rugrats - Castle Capers (USA, Europe) | 1 | 0.2% | 7 |  |  | ok |
+| Saibara Rieko no Dendou Mahjong (Japan) | 89 | 20% | 7 | BG2 100%, BG3 90.9%, OBJ 100% | 0% | ok |
+| Samsara Naga 1x2 (Japan) (Rev 2) | 30 | 6.7% | 3 | BG1 100% |  | ok |
+| Samurai Deeper Kyo (USA) | 324 | 72.5% | 3 | BG0 78.8%, BG1 100%, BG2 96.2%, BG3 100%, OBJ 60.9% | 0% | ok |
+| Sangokushi (Japan) | 54 | 12.1% | 11 | BG0 100%, BG1 92.7%, BG2 92.2%, OBJ 100% | 0% | ok |
+| Sangokushi - Koumeiden (Japan) | 80 | 18% | 11 | BG1 100%, BG2 100%, BG3 91.9%, OBJ 100% | 0% | ok |
+| Sanrio Puroland - All Characters (Japan) | 357 | 81% | 91 | BG0 100%, BG1 83.8%, BG2 89.7%, BG3 56.6%, OBJ 100% | 0% | ok |
+| Santa Clause 3, The - The Escape Clause (USA) | 391 | 90.1% | 55 | BG0 89.1%, BG1 43.2%, BG2 100%, BG3 88.9%, OBJ 99.8% | 0% | ok |
+| Scan Hunter - Sennen Kaigyo o Oe! (Japan) | 32 | 7.2% | 7 | BG1 100% |  | ok |
+| Scooby-Doo 2 - Monsters Unleashed (USA, Europe) | 3 | 0.7% | 243 | BG0 100% |  | ok |
+| Scooby-Doo and the Cyber Chase (USA, Europe) | 188 | 42.2% | 7 | BG1 100% |  | ok |
+| Scrabble (Europe) (En,Fr,De,Es) | 184 | 41.2% | 3 | BG2 100% |  | ok |
+| SD Gundam G Generation Advance (Japan) | 31 | 7% | 555 | BG0 100%, BG1 0%, BG2 100%, BG3 70.5%, OBJ 82.2% | 0% | ok |
+| Secret Agent Barbie - Royal Jewels Mission (USA) | 326 | 73.3% | 11 | BG0 91.6%, BG1 62%, BG2 95.9%, BG3 87.4%, OBJ 100% | 0% | ok |
+| SEGA Rally Championship (USA) | 201 | 45% | 7 | BG0 100%, BG1 100% |  | ok |
+| SEGA Smash Pack (USA) | 17 | 3.8% | 3 | BG2 100% |  | ok |
+| Sennen Kazoku (Japan) (Rev 1) | 23 | 5.3% | 71 | BG0 100%, BG1 74.9%, BG2 61.9%, BG3 84.2%, OBJ 54% | 0% | ok |
+| Sentouin Yamada Hajime (Japan) | 102 | 22.9% | 31 | BG0 100%, BG1 94%, BG2 37.7%, BG3 100%, OBJ 100% | 0% | ok |
+| Shaman King - Legacy of the Spirits - Soaring Hawk (USA) | 120 | 26.8% | 207 | BG3 100% |  | ok |
+| Shaman King - Legacy of the Spirits - Sprinting Wolf (USA) | 120 | 26.8% | 207 | BG3 100% |  | ok |
+| Shanghai Advance (Japan) | 410 | 99.8% | 23 | BG2 94.6%, OBJ 100% | 0% | ok |
+| Sheep (Europe) (En,Fr,De,Es,It) | 112 | 25.1% | 43 | BG2 95.4%, OBJ 100% | 0% | ok |
+| Shifting Gears - Road Trip (USA) | 167 | 37.4% | 471 | BG0 100%, BG1 100%, BG2 28.6%, BG3 76.9%, OBJ 100% | 0% | ok |
+| Shikakui Atama o Maruku Suru. Advance - Kanji, Keisan (Japan) | 80 | 19.7% | 7 | BG0 100% |  | ok |
+| Shikakui Atama o Maruku Suru. Advance - Kokugo, Sansuu, Shakai, Rika (Japan) | 80 | 19.7% | 7 | BG0 100% |  | ok |
+| Shimura Ken no Baka Tonosama - Bakushou Tenka Touitsu Game (Japan) (Rev 1) | 42 | 9.4% | 7 | BG2 100%, BG3 100% |  | ok |
+| Shin Nihon Pro Wrestling - Toukon Retsuden Advance (Japan) | 28 | 6.3% | 251 | BG1 93.7%, OBJ 100% | 0% | ok |
+| Shingata Medarot - Kabuto Version (Japan) | 75 | 16.8% | 483 | BG0 100%, BG1 81.6%, BG2 89.2%, BG3 38.7%, OBJ 100% | 0% | ok |
+| Shingata Medarot - Kuwagata Version (Japan) | 75 | 16.8% | 483 | BG0 100%, BG1 81.6%, BG2 89.8%, BG3 39.8%, OBJ 100% | 0% | ok |
+| Shining Force - Resurrection of the Dark Dragon (USA) | 27 | 6% | 967 | BG2 77.4%, OBJ 100% | 0% | ok |
+| Shining Soul (USA) | 444 | 100% | 15 | BG0 100%, BG1 98.8%, BG2 88.2%, BG3 47.3%, OBJ 100% | 0% | ok |
+| Shrek - Super Slam (USA) | 7 | 1.6% | 51 | BG0 84.8%, BG1 100% |  | ok |
+| Shrek the Third (USA) | 23 | 5.3% | 1699 | BG2 90.6%, OBJ 100% | 0% | ok |
+| Silk to Cotton (Japan) | 114 | 25.6% | 11 | BG1 100%, BG2 18.8%, BG3 100% |  | ok |
+| SimCity 2000 (USA) (Rev 1) | 50 | 11.2% | 1319 | BG0 81.8%, OBJ 100% | 0% | ok |
+| Simple 2960 Tomodachi Series Vol. 1 - The Table Game Collection - Mahjong, Shougi, Hanafuda, Reversi (Japan) | 59 | 13.2% | 7 | BG1 100% |  | ok |
+| Simple 2960 Tomodachi Series Vol. 4 - The Trump - Minna de Asoberu 12 Shurui no Trump Game (Japan) (Rev 1) | 88 | 20.2% | 47 | BG0 100% |  | ok |
+| Sims 2, The (USA, Europe) (En,Fr,De,Es,It,Nl) | 77 | 17.7% | 55 | BG0 100%, BG3 96.5%, OBJ 100% | 0% | ok |
+| Sims 2, The - Pets (USA, Europe) | 16 | 3.6% | 671 | BG0 0%, BG1 77.4%, BG2 98.3%, OBJ 100% | 0% | ok |
+| Sims, The - Bustin' Out (USA) (En,Fr,De,Es,It,Nl) (Rev 1) | 80 | 18.1% | 19 | BG0 100%, BG3 96.2%, OBJ 100% | 0% | ok |
+| Sister Princess - RePure (Japan) | 13 | 2.9% | 243 | BG0 60.2%, BG1 64.2%, BG2 95.7%, OBJ 60.6% | 0% | ok |
+| Slime Morimori Dragon Quest - Shougeki no Shippo Dan (Japan) | 79 | 17.8% | 3 | BG0 90.4%, BG2 67.2%, OBJ 100% | 0% | ok |
+| Slot! Pro 2 Advance - GoGo Juggler & New Tairyou (Japan) | 1 | 0.2% | 7 |  |  | ok |
+| Smashing Drive (USA) | 10 | 2.2% | 727 | BG2 99%, OBJ 100% | 0% | ok |
+| Smuggler's Run (USA) | 23 | 5.2% | 15 | BG1 100% |  | ok |
+| Sonic Advance (USA) (En,Ja) | 113 | 25.3% | 963 | BG0 64.2%, BG1 65.2%, BG2 100%, OBJ 100% | 0% | ok |
+| Sonic The Hedgehog - Genesis (USA) | 378 | 86.7% | 47 | BG0 98.5%, BG1 3.4%, BG2 64.1%, BG3 50%, OBJ 98.9% | 0% | ok |
+| Space Channel 5 - Ulala's Cosmic Attack (USA) | 179 | 40.1% | 7 | BG0 100% |  | ok |
+| Space Hexcite - Maetel Legend EX (Japan) | 27 | 6% | 15 | BG1 100% |  | ok |
+| Spider-Man 2 (USA, Europe) | 6 | 1.3% | 795 | BG2 100%, BG3 0% |  | ok |
+| Spirits & Spells (USA) | 16 | 3.6% | 299 | BG2 99.3%, OBJ 100% | 0% | ok |
+| SpongeBob SquarePants - SuperSponge (USA, Europe) | 113 | 25.4% | 407 | BG0 100%, BG1 88.2%, BG2 100%, BG3 69.2%, OBJ 100% | 0% | ok |
+| Spy Hunter (USA) (En,Ja,Fr,De,Es) | 12 | 2.7% | 7 | BG0 100% |  | ok |
+| Spy Kids 3-D - Game Over (USA) | 102 | 22.9% | 11 | BG0 95.2%, BG1 33%, OBJ 100% | 0% | ok |
+| Spy Kids Challenger (USA) | 7 | 1.6% | 11 | BG0 100% |  | ok |
+| Spyro - Attack of the Rhynocs (USA) | 33 | 7.4% | 15 | BG0 100% |  | ok |
+| Spyro - Season of Ice (USA) | 27 | 6.1% | 15 | BG0 100%, BG1 87% |  | ok |
+| Spyro 2 - Season of Flame (USA) | 112 | 25.2% | 11 | BG0 99.5%, BG1 79.5%, BG2 45.7%, OBJ 100% | 0% | ok |
+| Star Wars - Episode II - Attack of the Clones (USA) | 8 | 1.8% | 7 | BG2 100% |  | ok |
+| Strawberry Shortcake - Ice Cream Island - Riding Camp (Europe) (En,Fr,De,Es,It,Nl,Pt,Da) (Rev 1) | 447 | 100% | 3 | BG0 98%, BG1 71.5%, OBJ 100% | 0% | ok |
+| Strawberry Shortcake - Summertime Adventure (USA) | 447 | 100% | 3 | BG0 98.8%, BG1 99%, BG2 96.4%, BG3 93.9%, OBJ 100% | 0% | ok |
+| Strawberry Shortcake - Summertime Adventure - Special Edition (USA) | 414 | 92.6% | 11 | BG0 98.7%, BG1 99.9%, BG2 100%, BG3 100%, OBJ 100% | 0% | ok |
+| Street Jam Basketball (USA, Europe) | 23 | 5.2% | 647 | BG0 100%, OBJ 100% | 0% | ok |
+| Stuart Little 2 (USA, Europe) | 1 | 0.2% | 7 | BG2 100% |  | ok |
+| Sugar Sugar Rune - Heart Ga Ippai! Moegi Gakuen (Japan) | 35 | 7.9% | 15 | BG0 99%, BG1 80.8%, BG2 63.9%, BG3 100%, OBJ 100% | 0% | ok |
+| Super Army War (USA) | 446 | 100% | 7 | BG0 96.1%, BG1 32.6%, BG2 17.9%, BG3 73.2%, OBJ 100% | 0% | ok |
+| Super Chinese 1, 2 Advance (Japan) | 32 | 7.4% | 167 | BG0 100%, BG1 98%, BG2 100%, BG3 77.8%, OBJ 100% | 0% | ok |
+| Super Dodge Ball Advance (USA) (Rev 1) | 145 | 32.7% | 7 | BG0 95.9%, BG1 82.6%, BG3 100%, OBJ 100% | 0% | ok |
+| Super Mario Advance 4 - Super Mario Bros. 3 (USA, Australia) (Rev 1) | 38 | 8.5% | 7 | BG0 100%, BG1 74%, BG2 33.4%, BG3 100%, OBJ 100% | 0% | ok |
+| Super Monkey Ball Jr. (USA) | 185 | 41.5% | 7 | BG2 90.2%, OBJ 100% | 0% | ok |
+| Super Robot Taisen - Original Generation (USA) | 10 | 2.2% | 687 | BG2 95.4%, OBJ 100% | 0% | ok |
+| Superman - Countdown to Apokolips (USA) | 56 | 12.5% | 739 | BG2 98.9%, OBJ 100% | 0% | ok |
+| Superman Returns - Fortress of Solitude (USA, Europe) (En,Fr,De,Es,It) | 24 | 5.4% | 1011 | BG0 58.2%, BG1 74.6%, BG3 100%, OBJ 100% | 0% | ok |
+| Surf's Up (USA) (En,Fr,Es) | 148 | 34.1% | 139 | BG2 95.9% |  | ok |
+| Sutakomi - Star Communicator (Japan) | 60 | 13.4% | 243 | BG0 100%, BG1 99.8%, OBJ 100% | 0% | ok |
+| Sweet Cookie Pie (Japan) | 43 | 10.2% | 23 | BG0 100%, BG1 88.9%, BG2 75.3%, BG3 57.1%, OBJ 98.6% | 0% | ok |
+| Taiketsu! Ultra Hero (Japan) | 45 | 10.1% | 243 | BG0 81.5%, BG1 78.9%, BG2 75.6%, BG3 44.1%, OBJ 100% | 0% | ok |
+| Tales of the World - Narikiri Dungeon 2 (Japan) | 49 | 11% | 203 | BG1 82.2%, OBJ 100% | 0% | ok |
+| Tales of the World - Summoner's Lineage (Japan) | 74 | 16.9% | 7 | BG0 100%, BG1 98.2%, BG2 69%, BG3 85.9%, OBJ 100% | 0% | ok |
+| Tanbi Musou - Meine Liebe (Japan) | 82 | 18.3% | 367 | BG0 94.8%, BG1 86.5%, OBJ 100% | 0% | ok |
+| Tang Tang (USA) | 125 | 28% | 3 | BG0 57.4%, BG1 94.1%, OBJ 100% | 0% | ok |
+| Tantei Gakuen Q - Kyuukyoku Trick ni Idome! (Japan) | 47 | 10.7% | 31 | BG0 100% |  | ok |
+| Tantei Gakuen Q - Meitantei wa Kimi da! (Japan) | 46 | 10.6% | 51 | BG0 100% |  | ok |
+| Tekken Advance (USA) | 26 | 5.8% | 687 | BG0 24.3%, BG1 74.2%, OBJ 100% | 0% | ok |
+| Tennis no Ouji-sama - Aim at the Victory! (Japan) | 42 | 9.4% | 3 | BG0 33.3%, BG1 94.9%, OBJ 100% | 0% | ok |
+| Tennis no Ouji-sama - Genius Boys Academy (Japan) | 28 | 6.3% | 11 | BG0 100% |  | ok |
+| Tennis no Ouji-sama 2003 - Cool Blue (Japan) | 261 | 58.5% | 7 | BG0 93.8%, BG1 34.9%, BG2 53.7%, BG3 38.6%, OBJ 99.8% | 0% | ok |
+| Tennis no Ouji-sama 2003 - Passion Red (Japan) | 267 | 59.9% | 7 | BG0 93.6%, BG1 34.7%, BG2 53.7%, BG3 39.4%, OBJ 99.8% | 0% | ok |
+| Tennis no Ouji-sama 2004 - Glorious Gold (Japan) | 320 | 71.7% | 7 | BG0 63.6%, BG1 94.6%, BG2 93%, BG3 79.3%, OBJ 99.8% | 0% | ok |
+| Tennis no Ouji-sama 2004 - Stylish Silver (Japan) | 320 | 71.7% | 7 | BG0 63.6%, BG1 94.6%, BG2 93%, BG3 79.3%, OBJ 99.8% | 0% | ok |
+| Terminator 3 - Rise of the Machines (USA) | 268 | 60.2% | 11 | BG0 100% |  | ok |
+| Tetris Worlds (USA) | 108 | 24.6% | 35 | BG0 86.5%, BG2 100%, BG3 100%, OBJ 99.9% | 0% | ok |
+| Thunderbirds - International Rescue (Europe) | 447 | 100% | 3 | BG0 71.7%, BG1 84.9%, BG2 100%, OBJ 100% | 0% | ok |
+| Tiger Woods PGA Tour 2004 (USA, Europe) | 1 | 0.2% | 39 |  |  | ok |
+| Tiger Woods PGA Tour Golf (USA, Europe) | 252 | 56.4% | 3 | BG0 100%, BG1 35.8%, BG2 95.4%, OBJ 100% | 0% | ok |
+| Titeuf - Ze Gag Machine (France) | 12 | 2.7% | 7 | BG2 100% |  | ok |
+| TMNT (USA) (En,Fr,Es) | 50 | 11.6% | 163 | BG2 97.7% |  | ok |
+| Tokimeki Yume Series 1 - Ohanaya-san ni Narou! (Japan) | 439 | 100% | 11 | BG0 85.4%, OBJ 100% | 0% | ok |
+| Tokyo Majin Gakuen - Fuju Houroku (Japan) | 53 | 11.9% | 7 | BG0 100% |  | ok |
+| Tomato Adventure (Japan) | 37 | 8.3% | 19 | BG0 99.9%, BG2 65%, OBJ 100% | 0% | ok |
+| Tony Hawk's Pro Skater 2 (USA, Europe) | 30 | 6.7% | 7 | BG2 100% |  | ok |
+| Top Gear Rally (USA) | 84 | 18.8% | 27 | BG3 100% |  | ok |
+| Touhai Densetsu Akagi - Yami ni Mai Orita Tensai (Japan) | 56 | 13.1% | 23 | BG1 90.7%, BG2 100%, BG3 93%, OBJ 0% | 0% | ok |
+| Toukon Heat (Japan) | 23 | 5.1% | 7 | BG0 100% |  | ok |
+| Tower SP, The (USA) | 413 | 93% | 15 | BG0 86.3%, BG1 22.9%, BG2 74.5%, BG3 68.3%, OBJ 100% | 0% | ok |
+| Toy Robo Force (Japan) | 38 | 8.5% | 499 | BG2 78.7%, OBJ 100% | 0% | ok |
+| Treasure Planet (USA) | 74 | 16.6% | 723 | BG0 54%, BG1 99.8%, BG2 98.1%, BG3 91.8%, OBJ 82.6% | 0% | ok |
+| Trick Star (Europe) (En,Fr,De,Es,It) | 116 | 26% | 19 | BG3 100% |  | ok |
+| Tringo (USA) | 44 | 9.9% | 259 | BG2 98.6%, OBJ 100% | 0% | ok |
+| Tron 2.0 - Killer App (USA) | 33 | 7.4% | 35 | BG0 100% |  | ok |
+| Turbo Turtle Adventure (USA) | 183 | 40.9% | 3 | BG2 95%, OBJ 100% | 0% | ok |
+| Tweety and the Magic Gems (USA) | 144 | 32.7% | 3 | BG0 100%, BG1 74.9%, BG2 21.9%, BG3 39.8%, OBJ 98.4% | 0% | ok |
+| Twin Series 1 - Mezase Debut! - Fashion Designer Monogatari + Kawaii Pet Game Gallery 2 (Japan) | 44 | 10.2% | 171 | BG0 100%, BG1 99.4%, BG2 76.4%, BG3 68.6%, OBJ 98.7% | 0% | ok |
+| Twin Series 2 - Oshare Princess 4 + Renai Uranai Daisakusen! + Renai Party Game - Sweet Heart (Japan) | 42 | 10% | 163 | BG0 100%, BG1 89.7%, BG2 82.4%, BG3 37.2%, OBJ 95.2% | 0% | ok |
+| Twin Series 3 - Konchuu Monster - Ouja Ketteisen + Super Chinese Labyrinth (Japan) | 74 | 17.5% | 19 | BG0 100%, BG1 96.2%, BG2 90.9%, BG3 92.9%, OBJ 99.2% | 0% | ok |
+| Twin Series 4 - Hamu Hamu Monster EX - Hamster Monogatari RPG + Fantasy Puzzle - Hamster Monogatari - Mahou no Meikyuu 1.2.3 (Japan) | 65 | 16.8% | 23 | BG0 99.8%, BG2 87.4%, BG3 77.8%, OBJ 100% | 0% | ok |
+| Twin Series 5 - Mahou no Kuni no Cake-ya-san Monogatari + Wanwan Meitantei EX (Japan) | 53 | 12.4% | 19 | BG0 100%, BG1 92.8%, BG2 100%, BG3 78.4%, OBJ 100% | 0% | ok |
+| Twin Series 6 - Wannyan Idol Gakuen + Koinu to Issho Special (Japan) | 55 | 13% | 19 | BG0 100%, BG1 95.2%, BG2 100%, BG3 90%, OBJ 100% | 0% | ok |
+| Twin Series 7 - Twin Puzzle - Kisekae Wanko EX + Nyaa to Chuu no Rainbow Magic 2 (Japan) | 279 | 68.6% | 19 | BG0 100%, BG2 100%, BG3 91.3%, OBJ 100% | 0% | ok |
+| Ty the Tasmanian Tiger 2 - Bush Rescue (USA, Europe) (En,Fr,De) | 62 | 13.9% | 79 | BG0 100%, BG1 89.1%, BG2 0% |  | ok |
+| Ty the Tasmanian Tiger 3 - Night of the Quinkan (USA) | 76 | 17% | 75 | BG0 100% |  | ok |
+| Ueki no Housoku - Jingi Sakuretsu! Nouryokusha Battle (Japan) | 21 | 4.7% | 43 | BG3 100% |  | ok |
+| Ultra Keibitai - Monster Attack (Japan) | 60 | 13.4% | 723 | BG0 99.8%, BG1 100%, BG3 71.6%, OBJ 100% | 0% | ok |
+| Urbz, The - Sims in the City (USA, Europe) (En,Fr,De,Es,It,Nl) | 73 | 16.8% | 55 | BG0 100%, BG3 96.5%, OBJ 100% | 0% | ok |
+| V-Master Cross (Japan) | 33 | 7.4% | 587 | BG1 100%, BG2 93.4%, BG3 88.7%, OBJ 93% | 0% | ok |
+| Vattroller X (Japan) | 10 | 2.2% | 103 | BG0 100%, BG1 100%, BG3 75.7% |  | ok |
+| VeggieTales - LarryBoy and the Bad Apple (USA) | 120 | 26.8% | 187 | BG2 100% |  | ok |
+| Virtua Tennis (USA) | 180 | 40.3% | 51 | BG1 100%, BG2 99.3%, BG3 99.7% |  | ok |
+| W.i.t.c.h. (Europe) (En,Fr,De,Es,It) | 138 | 31.7% | 47 | BG0 69.1%, BG1 54.4%, BG2 96.4%, BG3 90.9%, OBJ 100% | 0% | ok |
+| Wade Hixton's Counter Punch (USA, Europe) | 83 | 18.6% | 3 | BG0 100%, BG2 100%, BG3 79.2%, OBJ 100% | 0% | ok |
+| Wagamama Fairy Mirumo de Pon! - 8 Nin no Toki no Yousei (Japan) | 142 | 31.8% | 7 | BG0 100%, BG1 100%, BG2 100% |  | ok |
+| Wagamama Fairy Mirumo de Pon! - Dokidoki Memorial Panic (Japan) | 316 | 70.7% | 3 | BG0 98%, BG1 83%, BG2 69.7%, BG3 60.2%, OBJ 100% | 0% | ok |
+| Wagamama Fairy Mirumo de Pon! - Nazo no Kagi to Shinjitsu no Tobira (Japan) | 373 | 83.4% | 3 | BG0 97.8%, BG1 96.6%, BG2 82.7%, BG3 37.1%, OBJ 100% | 0% | ok |
+| Wagamama Fairy Mirumo de Pon! - Ougon Maracas no Densetsu (Japan) | 117 | 26.2% | 7 | BG0 95.5%, BG1 75%, BG3 100%, OBJ 100% | 0% | ok |
+| Wagamama Fairy Mirumo de Pon! - Taisen Mahoudama (Japan) | 35 | 7.8% | 603 | BG0 93.8%, BG1 91.9%, OBJ 100% | 0% | ok |
+| Wagamama Fairy Mirumo de Pon! - Yume no Kakera (Japan) | 173 | 38.8% | 7 | BG2 100%, BG3 99.7% |  | ok |
+| Wanko de Kururin! Wancle (Japan) | 91 | 20.4% | 11 | BG0 92.5%, BG1 76.7%, BG2 31.9%, OBJ 100% | 0% | ok |
+| Wanwan Meitantei (Japan) | 89 | 21.8% | 43 | BG0 100%, BG1 92.7%, BG2 67.2%, BG3 79.1%, OBJ 99.9% | 0% | ok |
+| Wario Land 4 (USA, Europe) | 15 | 3.4% | 1731 | BG1 100%, BG2 71.4%, BG3 11.1%, OBJ 80.8% | 0% | ok |
+| Whistle! - Dai-37-kai Tokyo-to Chuugakkou Sougou Taiiku Soccer Taikai (Japan) | 150 | 34.1% | 31 | BG0 76.3%, BG1 81.8%, BG2 99.8%, BG3 100%, OBJ 100% | 0% | ok |
+| Wild Thornberrys Movie, The (USA, Europe) | 18 | 4% | 7 | BG1 100%, BG2 0% |  | ok |
+| Wild, The (USA, Europe) (En,Fr,De,Es) | 81 | 19.7% | 143 | BG0 70.8%, BG1 56.5%, BG2 100%, BG3 91.9%, OBJ 100% | 0% | ok |
+| Winnie the Pooh's Rumbly Tumbly Adventure (USA) (En,Fr,Es) | 170 | 38% | 3 | BG0 99.6%, BG1 97.6%, BG2 100%, OBJ 100% | 0% | ok |
+| Winning Post for Game Boy Advance (Japan) (Rev 2) | 64 | 14.4% | 11 | BG0 100%, BG3 100% |  | ok |
+| WinX Club (USA) | 239 | 53.5% | 19 | BG2 100% |  | ok |
+| WinX Club - Quest for the Codex (USA) | 42 | 9.5% | 75 | BG3 100% |  | ok |
+| Wizardry Summoner (Japan) (Rev 1) | 54 | 12.1% | 507 | BG0 77.5%, OBJ 100% | 0% | ok |
+| Woody Woodpecker in Crazy Castle 5 (USA) | 6 | 1.3% | 23 | OBJ 100% | 0% | ok |
+| Word Safari - The Friendship Totems (USA) | 194 | 44.3% | 59 | BG0 100%, BG2 95.7%, OBJ 100% | 0% | ok |
+| World Advance Soccer - Shouri e no Michi (Japan) | 445 | 100% | 11 | BG0 96.1%, BG1 44%, OBJ 100% | 0% | ok |
+| WTA Tour Tennis (USA) | 423 | 95.1% | 11 | BG0 100%, BG1 97.3%, BG2 90%, BG3 37.2%, OBJ 78.1% | 0% | ok |
+| WWE - Road to WrestleMania X8 (USA, Europe) | 4 | 0.9% | 3 |  |  | ok |
+| WWE - Survivor Series (USA, Europe) | 8 | 1.8% | 3 |  |  | ok |
+| X-Men - Reign of Apocalypse (USA, Europe) | 9 | 2% | 963 | BG0 100% |  | ok |
+| XS Moto (USA) | 121 | 27.1% | 3 | BG0 100%, BG2 99.9%, OBJ 100% | 0% | ok |
+| Yu-Gi-Oh! - 7 Trials to Glory - World Championship Tournament 2005 (USA) (En,Ja,Fr,De,Es,It) | 38 | 8.5% | 11 | BG0 100%, BG1 59.4%, BG2 53.6%, BG3 30.1%, OBJ 91.1% | 0% | ok |
+| Yu-Gi-Oh! - Destiny Board Traveler (USA) | 148 | 33.1% | 223 | BG0 100%, BG1 100%, BG2 59.7%, BG3 93.6%, OBJ 88.8% | 0% | ok |
+| Yu-Gi-Oh! - Dungeon Dice Monsters (USA) (En,Es) | 385 | 89.3% | 15 | BG0 97.8%, BG1 69.9%, BG2 100%, BG3 100%, OBJ 92.8% | 0% | ok |
+| Yu-Gi-Oh! - The Eternal Duelist Soul (USA) | 51 | 11.4% | 3 | BG0 100%, BG1 57.6%, BG2 41.3%, BG3 65.5%, OBJ 100% | 0% | ok |
+| Yu-Gi-Oh! - Ultimate Masters - World Championship Tournament 2006 (USA) (En,Ja,Fr,De,Es,It) | 14 | 3.1% | 11 | BG0 100%, BG2 100% |  | ok |
+| Yu-Gi-Oh! - World Championship Tournament 2004 (USA) (En,Ja,Fr,De,Es,It) | 37 | 8.3% | 7 | BG0 100%, BG1 100%, BG2 53.1%, BG3 30.1%, OBJ 0% | 0% | ok |
+| Yu-Gi-Oh! - Worldwide Edition - Stairway to the Destined Duel (USA) (En,Ja,Fr,De,Es,It) | 51 | 11.4% | 3 | BG0 99.6%, BG1 96.8%, BG2 100%, OBJ 100% | 0% | ok |
+| Yu-Gi-Oh! Double Pack 2 (USA) (En,Fr,De,Es,It) | 16 | 3.6% | 647 | BG0 100%, BG1 100%, BG2 59.6%, BG3 31%, OBJ 89.5% | 0% | ok |
+| Yu-Gi-Oh! Duel Monsters 6 Expert 2 (Japan) | 118 | 26.7% | 23 | BG1 68.4%, BG2 99.7%, OBJ 100% | 0% | ok |
+| Yu-Gi-Oh! GX - Duel Academy (USA) | 24 | 5.4% | 11 | BG0 100%, BG1 100%, BG2 100%, BG3 82.7%, OBJ 100% | 0% | ok |
+| Yuureiyashiki no Nijuuyojikan (Japan) | 14 | 3.1% | 7 | BG1 80.7%, OBJ 100% | 0% | ok |
+| Zero One (Japan) | 60 | 13.4% | 243 | BG1 0%, BG2 99.9%, BG3 0%, OBJ 100% | 0% | ok |
+| Zero One SP (Japan) | 303 | 67.8% | 283 | BG0 85.2%, BG1 60.1%, BG2 97.9%, OBJ 66.6% | 0% | ok |
+| Zero-Tours (Japan) | 39 | 9.1% | 11 | BG0 100%, BG1 90.1%, BG2 19.9%, BG3 81.9% |  | ok |
+| Zettaizetsumei Dangerous Jiisan - Naki no 1-kai - Zettaifukujuu Violence Kouchou - Wagahai ga 1-ban Erainjai!! (Japan) | 159 | 35.7% | 11 | BG1 100%, BG2 100%, BG3 82.8%, OBJ 100% | 0% | ok |
+| Zettaizetsumei Dangerous Jiisan - Shijou Saikyou no Dogeza (Japan) | 159 | 35.7% | 11 | BG0 100%, BG1 92.9%, BG2 99.6%, BG3 92%, OBJ 100% | 0% | ok |
+| Zettaizetsumei Dangerous Jiisan 3 - Hateshinaki Mamonogatari (Japan) | 227 | 50.9% | 723 | BG0 99.3%, BG1 99.2%, BG2 99%, BG3 56.4%, OBJ 100% | 0% | ok |
+| Zettaizetsumei Dangerous Jiisan Tsuu - Ikari no Oshioki Blues (Japan) | 28 | 6.3% | 11 | BG3 100% |  | ok |
+| Zoey 101 (USA) | 88 | 19.8% | 15 | BG0 50.1%, BG1 91.6%, BG2 99.9%, OBJ 100% | 0% | ok |
+| Zoids - Legacy (USA) | 53 | 11.9% | 7 | BG0 100% |  | ok |
+| Zoids Saga - Fuzors (Japan) | 22 | 4.9% | 7 | BG0 98.1%, OBJ 100% | 0% | ok |
+| Zone of the Enders - The Fist of Mars (USA) | 41 | 9.2% | 7 | BG0 100%, BG1 80.9%, OBJ 100% | 0% | ok |
+| Zooo - Action Puzzle Game (Europe) (En,Fr,De,Es,It) | 22 | 4.9% | 635 | BG1 100%, BG2 47.3%, BG3 76.4%, OBJ 100% | 0% | ok |
 
 ## alpha blending
 
-165 games.
+901 games.
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| My Little Pony - Crystal Princess - The Runaway Rainbow (USA) | 427 | 95.3% | 4 | BG0 100%, BG2 100%, BG3 97.7%, OBJ 100% | 0% | fails: black |
-| Pirates of the Caribbean - The Curse of the Black Pearl (USA) (En,Fr,De,Es,It) | 439 | 98.4% | 36 | BG2 98.6%, OBJ 100% | 0% | fails: black |
-| 007 - Everything or Nothing (USA, Europe) (En,Fr,De) | 92 | 20.7% | 1124 | BG0 49.3%, BG1 48%, BG2 53.5%, BG3 91.4%, OBJ 100% | 0% | ok |
-| 2K Sports - Major League Baseball 2K7 (USA) | 343 | 77.3% | 160 | BG0 95.7%, OBJ 100% | 0% | ok |
-| 3 Games in One - Darts + Roll-a-Ball + Shuffle Bowl (USA) | 36 | 8.1% | 576 | BG0 100%, BG1 100% |  | ok |
-| Advance Wars 2 - Black Hole Rising (USA) | 404 | 92.9% | 132 | BG0 69.5%, BG1 81.6%, BG2 37%, BG3 64%, OBJ 92.8% | 0% | ok |
-| Animal Yokochou - Doki Doki Kyuushutsu Daisakusen! no Maki (Japan) | 28 | 6.3% | 368 | BG3 100%, OBJ 100% | 0% | ok |
-| ATV - Quad Power Racing (USA, Europe) | 214 | 47.9% | 484 | BG2 71.3%, BG3 77.7%, OBJ 100% | 0% | ok |
-| Backyard Basketball (USA) | 66 | 14.8% | 1500 | BG0 16.4%, BG1 44.7%, BG3 100%, OBJ 39.2% | 0% | ok |
-| Bakuten Shoot Beyblade 2002 - Gekisen! Team Battle!! Seiryuu no Shou - Takao Hen (Japan) | 393 | 87.9% | 200 | BG0 44.8%, BG1 80.3%, BG2 77.6%, BG3 96.7%, OBJ 100% | 0% | ok |
-| Banjo-Pilot (USA) | 165 | 36.8% | 1132 | BG0 92.2%, BG1 69.8%, BG2 100%, OBJ 82.3% | 0% | ok |
-| Barbie Horse Adventures - Blue Ribbon Race (USA) | 235 | 52.6% | 852 | BG0 69.9%, BG1 73.4%, BG2 38.3%, OBJ 100% | 0% | ok |
-| Bass Tsuri Shiyouze! - Tournament wa Senryaku da! (Japan) | 288 | 64.4% | 640 | BG2 100%, BG3 99.7%, OBJ 100% | 0% | ok |
-| Battle B-Daman - Fire Spirits! (USA) | 272 | 60.9% | 704 | BG0 100%, BG1 83.1%, BG3 74.1%, OBJ 100% | 0% | ok |
-| Beyblade V-Force - Ultimate Blader Jam (USA) | 49 | 11% | 1596 | BG0 57%, BG1 59.4%, BG2 96.3%, OBJ 84.2% | 0% | ok |
-| Bionicle (USA) | 446 | 99.8% | 8 | BG0 99.7%, BG1 91.7%, BG2 24.1%, OBJ 100% | 0% | ok |
-| Bomberman Max 2 - Red Advance (USA) | 152 | 34% | 1184 | BG0 100%, BG2 94.6%, BG3 77.2%, OBJ 100% | 0% | ok |
-| Bratz (USA) (En,Fr,Es) | 297 | 66.4% | 604 | BG2 100%, OBJ 100% | 0% | ok |
-| Breath of Fire (USA) | 194 | 43.5% | 1016 | BG0 100%, BG1 100%, BG2 89.5%, BG3 93.3%, OBJ 89.9% | 0% | ok |
-| Bruce Lee - Return of the Legend (USA) | 11 | 2.5% | 704 | BG2 100%, OBJ 100% | 0% | ok |
-| Cardcaptor Sakura - Sakura Card Hen - Sakura to Card to Otomodachi (Japan) (Rev 1) | 84 | 19.5% | 972 | BG0 38.3%, BG1 96.3%, BG2 91.3%, OBJ 100% | 0% | ok |
-| Castlevania - Harmony of Dissonance (USA) | 312 | 70.3% | 336 | BG0 99.8%, BG1 92.7%, BG2 88.8%, BG3 29.8%, OBJ 5.9% | 0% | ok |
-| CIMA - The Enemy (USA) | 305 | 68.2% | 156 | BG0 80.8%, BG1 82.9%, BG2 65%, BG3 97.4%, OBJ 98.4% | 0% | ok |
-| Corvette (USA) (En,Fr,De,Es,It) | 21 | 4.7% | 1032 | BG2 100%, OBJ 69.1% | 0% | ok |
-| Crash of the Titans (USA) (En,Fr) | 19 | 4.3% | 48 | BG1 82.3%, BG3 73.4%, OBJ 100% | 0% | ok |
-| Crazy Taxi - Catch a Ride (USA) | 194 | 43.8% | 788 | BG0 90.1%, BG1 77.5%, OBJ 100% | 0% | ok |
-| Croket! 4 - Bank no Mori no Mamorigami (Japan) | 123 | 27.5% | 1284 | BG0 20.1%, BG1 88.4%, BG2 98.6%, OBJ 76.4% | 0% | ok |
-| Danny Phantom - Urban Jungle (USA) | 115 | 25.8% | 48 | BG3 80%, OBJ 100% | 0% | ok |
-| Defender (USA) | 206 | 46.1% | 776 | BG0 75%, BG1 76%, BG2 76.7%, OBJ 96% | 0% | ok |
-| Denki Blocks! (USA) (En,Es) | 374 | 84.4% | 284 | BG0 66.5%, BG1 70.8%, BG2 99.7%, OBJ 100% | 0% | ok |
-| Desert Strike Advance (USA) | 63 | 14.1% | 476 | BG0 100%, BG2 52.4%, BG3 100% |  | ok |
-| DigiCommunication Nyo - Datou! Black Gemagema Dan (Japan) | 425 | 95.5% | 92 | BG0 100%, BG1 70.3%, BG2 99.8%, OBJ 100% | 0% | ok |
-| Disney Princess (USA, Europe) | 343 | 83.7% | 24 | BG0 82.7%, BG1 88%, BG2 88.5%, OBJ 100% | 0% | ok |
-| Disney Sports - Skateboarding (USA) | 224 | 50.2% | 368 | BG0 76.4%, BG1 77.1%, OBJ 100% | 0% | ok |
-| DK - King of Swing (USA) | 22 | 4.9% | 156 | BG1 100%, OBJ 100% | 0% | ok |
-| Dokidoki Cooking Series 1 - Komugi-chan no Happy Cake (Japan) | 206 | 46.5% | 164 | BG0 80.8%, BG1 72%, BG2 43.7%, BG3 32.1%, OBJ 95.4% | 0% | ok |
-| Downforce (Europe) (En,Fr,De,Es,It) | 444 | 99.3% | 16 | BG0 76.7%, BG1 100%, BG2 62%, BG3 22.3%, OBJ 100% | 0% | ok |
-| Dragon Ball GT - Transformation (USA) | 27 | 6.2% | 1432 | BG0 100%, BG1 100%, BG2 100%, BG3 54.3% |  | ok |
-| Dragon Ball Z - The Legacy of Goku (USA) | 47 | 10.6% | 1200 | BG0 100%, BG2 80.1%, BG3 98.3%, OBJ 100% | 0% | ok |
-| Dragon Quest Monsters - Caravan Heart (Japan) | 116 | 26% | 1328 | BG1 100%, BG2 99.2% |  | ok |
-| Dual Blades (USA) | 107 | 23.9% | 808 | BG0 88.3%, BG1 42.4%, BG2 41.8%, BG3 48.6%, OBJ 96.6% | 0% | ok |
-| Duel Masters 2 - Invincible Advance (Japan) | 111 | 24.8% | 1348 | BG0 100%, BG1 98.5%, BG2 58%, BG3 61.2%, OBJ 75.3% | 0% | ok |
-| Dynasty Warriors Advance (USA) | 89 | 19.9% | 20 | BG0 100%, BG1 100%, BG2 100%, BG3 100% |  | ok |
-| Ed, Edd n Eddy - Jawbreakers! (USA) (Rev 1) | 30 | 6.7% | 1672 | BG0 78.9%, BG1 99.6%, BG2 100%, OBJ 100% | 0% | ok |
-| ESPN Final Round Golf 2002 (USA) | 166 | 37.2% | 796 | BG0 100%, BG2 51.5%, BG3 67.7%, OBJ 100% | 0% | ok |
-| Eyeshield 21 - DevilBats DevilDays (Japan) | 287 | 64.3% | 16 | BG0 84.8%, BG1 50.1%, BG2 91.7%, OBJ 100% | 0% | ok |
-| F-Zero - Maximum Velocity (USA, Europe) | 307 | 69.1% | 276 | BG1 91.1%, BG2 100%, OBJ 100% | 0% | ok |
-| Fairly OddParents!, The - Enter the Cleft (USA) | 129 | 28.9% | 1200 | BG0 62.7%, BG1 18.4%, BG2 61.5%, BG3 9.7%, OBJ 100% | 0% | ok |
-| Fantastic 4 - Flame On (USA) | 236 | 52.8% | 4 | BG0 100%, BG1 64.7%, OBJ 100% | 0% | ok |
-| FightBox (Europe) | 405 | 90.8% | 28 | BG0 100%, BG1 95.3%, BG2 99.5%, BG3 51.5%, OBJ 95% | 0% | ok |
-| Fire Emblem (USA, Australia) | 249 | 56% | 144 | BG0 64%, BG1 52.8%, BG2 82.9%, BG3 44.2%, OBJ 98.5% | 0% | ok |
-| Frogger's Adventures - Temple of the Frog (USA) (En,Fr,De,Es,It) | 290 | 64.7% | 484 | BG0 86.5%, BG1 82.4%, BG2 98.7%, BG3 100%, OBJ 100% | 0% | ok |
-| Gachasute! Dino Device - Blue (Japan) | 217 | 48.5% | 8 | BG0 100%, BG1 71.6%, BG3 98.5%, OBJ 95.3% | 0% | ok |
-| Gadget Racers (USA) | 109 | 24.4% | 648 | BG0 96%, BG1 24.1%, BG2 22%, BG3 50.2%, OBJ 96.6% | 0% | ok |
-| Galaxy Angel Game Boy Advance - Moridakusan Tenshi no Full-Course - Okawari Jiyuu (Japan) | 300 | 67.3% | 412 | BG0 56.6%, BG1 86.5%, BG2 100%, BG3 84.6%, OBJ 100% | 0% | ok |
-| Gensou Maden Saiyuuki - Hangyaku no Toushin-taishi (Japan) | 92 | 20.6% | 1424 | BG0 92.8%, BG1 97.5%, OBJ 100% | 0% | ok |
-| GetBackers Dakkanya - Jagan Fuuin! (Japan) | 52 | 11.6% | 516 | BG0 100%, BG1 100%, BG2 100%, BG3 100% |  | ok |
-| Green Eggs and Ham by Dr. Seuss (USA) | 431 | 96.9% | 68 | BG0 60%, BG1 83.8%, BG2 92.5%, BG3 100%, OBJ 100% | 0% | ok |
-| Gumby vs. the Astrobots (USA) | 447 | 100% | 4 | BG0 86.2%, OBJ 100% | 0% | ok |
-| Gyakuten Saiban 2 (Japan) | 326 | 72.9% | 24 | BG1 97.8%, BG3 97.2%, OBJ 100% | 0% | ok |
-| Hamster Monogatari 3EX 4 Special (Japan) | 35 | 8.8% | 24 | BG3 97.7%, OBJ 100% | 0% | ok |
-| Hamtaro - Ham-Ham Heartbreak (USA) | 33 | 7.9% | 552 | BG1 100%, BG3 59.6%, OBJ 100% | 0% | ok |
-| Harry Potter and the Chamber of Secrets (USA, Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da) | 216 | 48.5% | 12 | BG0 76.1%, BG1 100%, BG2 59.1%, BG3 76.6%, OBJ 99.1% | 0% | ok |
-| Higanbana (Japan) (Rev 1) | 113 | 25.3% | 208 | BG1 89.6%, BG2 78.1%, BG3 80.3%, OBJ 90.3% | 0% | ok |
-| Hikaru no Go 2 (Japan) | 214 | 47.8% | 128 | BG0 75.1%, BG1 95.1%, BG2 99.7%, OBJ 74.4% | 0% | ok |
-| Hot Potato! (USA) | 36 | 8.1% | 1648 | BG0 96%, BG1 100%, BG2 94.6%, BG3 100% |  | ok |
-| Hot Wheels - World Race (USA) | 59 | 13.3% | 1556 | BG0 69.2%, BG1 82.4%, BG2 56.3%, BG3 95.1%, OBJ 100% | 0% | ok |
-| Hudson Best Collection Vol. 5 - Shooting Collection (Japan) | 82 | 18.3% | 576 | BG2 100%, BG3 62.3%, OBJ 100% | 0% | ok |
-| Inspector Gadget - Advance Mission (USA) | 209 | 46.9% | 880 | BG2 98.3%, OBJ 100% | 0% | ok |
-| Iridion II (USA) | 302 | 67.6% | 108 | BG0 86.5%, BG1 94.6%, BG2 36.4%, BG3 68.6%, OBJ 82.2% | 0% | ok |
-| Jurassic Park III - Island Attack (USA) | 293 | 65.4% | 32 | BG0 89.7%, BG1 95.3%, BG2 68.9%, BG3 70%, OBJ 86.9% | 0% | ok |
-| Justice League - Injustice for All (USA) | 329 | 73.4% | 52 | BG0 98.6%, BG3 100%, OBJ 99.9% | 0% | ok |
-| Kaiketsu Zorori to Mahou no Yuuenchi - Ohimesama o Sukue! (Japan) | 310 | 69.4% | 192 | BG0 76.7%, BG1 96.3%, BG2 33.5%, BG3 61.5%, OBJ 100% | 0% | ok |
-| Karnaaj Rally (USA, Europe) | 309 | 69.1% | 176 | BG0 65.2%, BG1 83.5%, BG2 100%, OBJ 100% | 0% | ok |
-| Kidou Senshi Gundam Seed - Tomo to Kimi to Koko de. (Japan) | 278 | 62.2% | 148 | BG0 76.1%, BG1 80.9%, BG2 99.6%, BG3 100%, OBJ 100% | 0% | ok |
-| Kim Possible 2 - Drakken's Demise (USA) (En,Fr) | 322 | 72.2% | 280 | BG0 76.6%, BG1 74.3%, BG2 93.7%, OBJ 100% | 0% | ok |
-| Knights' Kingdom (USA) | 117 | 26.2% | 1324 | BG1 77.1%, BG2 100%, BG3 57.7%, OBJ 98.5% | 0% | ok |
-| Konami Collector's Series - Arcade Advanced (USA) | 8 | 1.8% | 696 | BG0 91.3%, BG1 92.1%, BG2 100%, BG3 30.9%, OBJ 100% | 0% | ok |
-| Konjiki no Gashbell!! The Card Battle for GBA (Japan) | 270 | 60.4% | 668 | BG0 52%, BG1 67%, BG2 92.5%, OBJ 94.1% | 0% | ok |
-| Lilo & Stitch 2 - Haemsterviel Havoc (USA) | 79 | 18.2% | 540 | BG0 60.9%, BG1 76.5%, BG2 100%, BG3 87.4%, OBJ 71.2% | 0% | ok |
-| Little Mermaid, The - Magic in Two Kingdoms (USA, Europe) (En,Fr,De,Es,It) | 162 | 36.2% | 28 | BG0 92.6%, OBJ 100% | 0% | ok |
-| Looney Tunes - Back in Action (USA, Europe) (En,Fr,De,Es,It) | 147 | 33% | 1204 | BG0 93.4%, BG1 95.8%, BG2 100%, BG3 71.9%, OBJ 90.6% | 0% | ok |
-| Lord of the Rings, The - The Two Towers (USA, Europe) (En,Fr,De,Es,It,Nl) | 8 | 1.8% | 1652 | BG0 87.3%, BG2 77%, BG3 100%, OBJ 91.2% | 0% | ok |
-| Lunar Legend (USA) | 133 | 30.8% | 460 | BG0 82.6%, BG2 82.6%, OBJ 91.4% | 0% | ok |
-| Madden NFL 2005 (USA) | 21 | 4.7% | 1420 | BG2 98.4%, BG3 79.4%, OBJ 100% | 0% | ok |
-| Mahou Sensei Negima! - Private Lesson 2 - Ojamashimasuu Parasite de Chuu (Japan) | 341 | 76.6% | 220 | BG0 90.7%, BG1 90.2%, BG2 95.7%, BG3 71.2%, OBJ 97.9% | 0% | ok |
-| Mario Golf - Advance Tour (USA) | 46 | 10.3% | 252 | BG1 100%, BG2 82.6%, OBJ 100% | 0% | ok |
-| Mario vs. Donkey Kong (USA, Australia) | 25 | 5.6% | 696 | BG0 100%, BG1 100%, BG2 100%, BG3 66.1%, OBJ 100% | 0% | ok |
-| Mat Hoffman's Pro BMX (USA, Europe) | 274 | 61.9% | 592 | BG0 81.2%, BG1 85.1%, BG2 82.8%, BG3 51.7%, OBJ 100% | 0% | ok |
-| Max Payne (USA) | 363 | 81.2% | 8 | BG0 99.4%, BG1 95.8%, BG2 57.5%, BG3 64.4%, OBJ 77.9% | 0% | ok |
-| Medabots - Metabee (USA) | 298 | 66.7% | 328 | BG0 94.2%, BG1 79.6%, BG2 75%, BG3 62%, OBJ 100% | 0% | ok |
-| Meitantei Conan - Akatsuki no Monument (Japan) | 8 | 1.8% | 364 | BG0 50.5%, OBJ 100% | 0% | ok |
-| Mermaid Melody - Pichi Pichi Pitch - Pichi Pichitto Live Start! (Japan) | 81 | 20.2% | 760 | BG0 100%, BG1 91.7%, BG2 93.7%, BG3 98.1%, OBJ 100% | 0% | ok |
-| Metroid Fusion (USA) | 152 | 34.3% | 864 | BG0 100%, BG1 100%, BG2 91%, BG3 46.2%, OBJ 98.2% | 0% | ok |
-| Mobile Pro Yakyuu - Kantoku no Saihai (Japan) | 111 | 25% | 1344 | BG0 78.9%, BG1 72.4%, BG2 69.7%, BG3 67.1%, OBJ 100% | 0% | ok |
-| Monopoly (USA) | 4 | 0.9% | 1752 | BG2 100%, BG3 98.3%, OBJ 100% | 0% | ok |
-| Monster House (USA) (En,Fr) | 101 | 23.2% | 760 | BG0 68.7%, BG1 49.6%, BG2 99.3%, BG3 100%, OBJ 100% | 0% | ok |
-| Motocross Maniacs Advance (USA) (En,Es) | 129 | 28.9% | 1136 | BG0 59.2%, BG1 90%, BG2 60.2%, BG3 20.1%, OBJ 96.8% | 0% | ok |
-| Muppets, The - On with the Show! (USA, Europe) (En,Fr,De,Es,It,Nl) | 69 | 15.4% | 1272 | BG2 100%, OBJ 100% | 0% | ok |
-| Narikiri Jockey Game - Yuushun Rhapsody (Japan) | 33 | 8% | 348 | BG0 76.2%, BG1 76.2%, OBJ 100% | 0% | ok |
-| NASCAR Heat 2002 (USA) | 435 | 100% | 52 | BG0 99.3%, BG2 90.3%, BG3 81.6%, OBJ 98.1% | 0% | ok |
-| Nicktoons - Battle for Volcano Island (USA) | 320 | 71.6% | 140 | BG0 90.2%, BG2 30.4%, OBJ 99.9% | 0% | ok |
-| Ninja Five-0 (USA) | 86 | 19.3% | 1220 | BG0 92.3%, BG1 95.2%, BG2 88.4%, BG3 17.1%, OBJ 95.2% | 0% | ok |
-| Oshare Princess 2 + Doubutsu Kyaranabi Uranai (Japan) | 39 | 9.3% | 44 | BG3 93.7%, OBJ 100% | 0% | ok |
-| Over the Hedge - Hammy Goes Nuts! (USA) | 193 | 44.5% | 1020 | BG1 78.3%, BG2 53%, BG3 59.5%, OBJ 99.7% | 0% | ok |
-| Pac-Man World 2 (USA) | 105 | 23.5% | 1372 | BG0 95.7%, BG1 72.3%, BG2 94.7%, BG3 27.6%, OBJ 97.6% | 0% | ok |
-| Phantasy Star Collection (USA) | 63 | 14.1% | 624 | BG0 100%, BG1 88.3%, BG2 100%, OBJ 73.2% | 0% | ok |
-| Pinball Advance (Europe) (En,Fr,De,Es,It) | 355 | 79.6% | 292 | BG0 88.1%, BG1 91.5%, BG2 94.4%, BG3 84.8%, OBJ 93.7% | 0% | ok |
-| Pinky and the Brain - The Master Plan (Europe) (En,Fr,De,Es,It) | 402 | 90.1% | 184 | BG0 96%, BG1 100%, BG2 78.3%, BG3 96.5%, OBJ 100% | 0% | ok |
-| Planet of the Apes (USA) (En,Fr,De,Es,It,Nl) | 183 | 40.9% | 36 | BG0 98.9%, BG2 99.2%, OBJ 100% | 0% | ok |
-| Pocky & Rocky with Becky (USA) | 106 | 23.8% | 892 | BG0 100%, BG1 95.5%, BG2 50.1%, OBJ 100% | 0% | ok |
-| Pokemon - Sapphire Version (USA, Europe) (Rev 2) | 273 | 61.1% | 360 | BG0 89.5%, BG1 81.3%, BG2 100%, OBJ 100% | 0% | ok |
-| Polly Pocket! - Super Splash Island (USA) (DSI) | 45 | 10.1% | 1612 | BG0 86.4%, OBJ 100% | 0% | ok |
-| Powerpuff Girls, The - Him and Seek (USA) | 105 | 23.5% | 728 | BG0 19.4%, BG1 4.6%, BG2 100%, BG3 67.2%, OBJ 100% | 0% | ok |
-| Premier Manager 2004-2005 (Europe) (En,Fr,De,It) | 274 | 61.6% | 696 | BG0 93.5%, BG1 67.4%, BG2 100%, OBJ 100% | 0% | ok |
-| Pro Yakyuu Team o Tsukurou! Advance (Japan) | 179 | 40.3% | 36 | BG0 89.8%, BG2 20.9%, BG3 100% |  | ok |
-| Punch King - Arcade Boxing (USA) | 119 | 26.6% | 976 | BG0 35.1%, BG1 97.8%, BG2 95.2%, BG3 84.9%, OBJ 100% | 0% | ok |
-| Pyuu to Fuku! Jaguar - Byoo to Deru! Megane-kun (Japan) | 22 | 4.9% | 772 | BG1 100%, BG2 93.8%, BG3 70%, OBJ 100% | 0% | ok |
-| Rampage - Puzzle Attack (USA, Europe) | 66 | 14.8% | 1344 | BG0 55.6%, BG1 72.6%, BG2 31.4%, OBJ 100% | 0% | ok |
-| Rayman - Hoodlum's Revenge (USA) (En,Fr,Es) | 281 | 64.6% | 52 | BG0 39.3%, BG1 42.2%, BG2 81.4%, BG3 98.3%, OBJ 84.7% | 0% | ok |
-| Ready 2 Rumble Boxing - Round 2 (USA) | 117 | 26.2% | 1008 | BG0 84.3%, BG1 81.8%, BG2 98.2%, OBJ 100% | 0% | ok |
-| Rescue Heroes - Billy Blazes! (USA) | 290 | 64.9% | 68 | BG0 85.9%, BG1 100%, OBJ 100% | 0% | ok |
-| Rock'em Sock'em Robots (USA) | 70 | 15.7% | 1512 | BG0 63.2%, BG1 63.2%, BG2 99.1%, BG3 89.6%, OBJ 99.3% | 0% | ok |
-| Rocky (USA) (En,Fr,De,Es,It) | 30 | 6.7% | 992 | BG0 100%, BG1 98%, BG2 94.3%, BG3 1.9%, OBJ 88% | 0% | ok |
-| Sangokushi - Eiketsuden (Japan) | 53 | 12.2% | 600 | BG0 82.8%, BG1 97.4%, BG2 91.9%, BG3 74%, OBJ 100% | 0% | ok |
-| Scurge - Hive (USA) (En,Fr,Es) | 411 | 92.4% | 16 | BG0 79.7%, BG1 97.2%, BG2 93.6%, BG3 100%, OBJ 87.5% | 0% | ok |
-| Shaman King - Master of Spirits 2 (USA) | 21 | 4.7% | 640 | BG0 98.9%, OBJ 100% | 0% | ok |
-| Shin Megami Tensei - Devil Children - Honoo no Sho (Japan) | 4 | 0.9% | 536 | BG1 100%, BG2 86.4%, BG3 0.5% |  | ok |
-| Shining Soul II (USA) | 223 | 50.2% | 900 | BG0 93.4%, BG1 69.3%, BG2 67.6%, BG3 63%, OBJ 100% | 0% | ok |
-| Shrek - Super Slam (USA) | 93 | 21.3% | 880 | BG0 51.1%, BG2 100% |  | ok |
-| Sigma Star Saga (USA, Europe) | 447 | 100% | 4 | BG0 90.6%, BG1 72.3%, BG2 89.7%, BG3 18.9%, OBJ 98.1% | 0% | ok |
-| Sims 2, The - Pets (USA, Europe) | 45 | 10.1% | 72 | BG1 100%, BG2 100%, BG3 0% |  | ok |
-| Sonic The Hedgehog - Genesis (USA) | 11 | 2.5% | 200 | BG0 100%, BG1 20% |  | ok |
-| Spider-Man 3 (USA) | 177 | 39.9% | 864 | BG0 1.3%, BG1 82.5%, BG2 87.2%, BG3 74.3%, OBJ 96.9% | 0% | ok |
-| SpongeBob SquarePants - Lights, Camera, Pants! (USA) | 446 | 99.8% | 8 | BG0 97.2%, BG1 0%, BG3 100%, OBJ 99.9% | 0% | ok |
-| Spy Muppets - License to Croak (USA) (En,Fr,De,Es,It,Nl) | 23 | 5.1% | 1112 | BG0 100%, OBJ 100% | 0% | ok |
-| Star Wars - Flight of the Falcon (USA) | 446 | 100% | 8 | BG2 96.4%, OBJ 100% | 0% | ok |
-| Strawberry Shortcake - Sweet Dreams (USA) | 24 | 5.4% | 1696 | BG0 95.8%, BG1 85.6%, OBJ 100% | 0% | ok |
-| Stuart Little 2 (USA, Europe) | 115 | 25.8% | 1332 | BG0 73.5%, BG1 40.9%, BG2 32.4%, BG3 35.3%, OBJ 83% | 0% | ok |
-| Summon Night - Craft Sword Monogatari - Hajimari no Ishi (Japan) | 161 | 36% | 276 | BG0 79%, BG1 38%, BG2 100%, OBJ 100% | 0% | ok |
-| Super Bust-A-Move (USA) (En,Fr,Es) | 51 | 11.5% | 1120 | BG0 98.6%, OBJ 100% | 0% | ok |
-| Super Duper Sumos (USA) | 394 | 88.5% | 60 | BG0 20.8%, BG1 46.1%, BG2 0%, BG3 100%, OBJ 100% | 0% | ok |
-| Super Mario Advance 3 - Yoshi's Island (USA) | 90 | 20.2% | 268 | BG0 99.3%, BG1 80.6%, BG2 28.5%, BG3 64.1%, OBJ 95.5% | 0% | ok |
-| Super Robot Taisen R (Japan) | 379 | 84.8% | 276 | BG1 100%, BG2 45.7%, BG3 90%, OBJ 95.1% | 0% | ok |
-| Tak and the Power of Juju (USA) | 179 | 40.2% | 12 | BG0 99.9%, BG1 98.1%, BG2 81.1%, BG3 48.2%, OBJ 99.9% | 0% | ok |
-| Tanbi Musou - Meine Liebe (Japan) | 273 | 60.9% | 548 | BG0 98.8%, BG1 84.7%, BG2 97.1%, BG3 55.6%, OBJ 100% | 0% | ok |
-| Tarzan - Return to the Jungle (USA, Europe) | 65 | 14.6% | 620 | BG0 62.3%, BG1 84.5%, BG2 38.5%, BG3 96.2%, OBJ 89% | 0% | ok |
-| Tennis no Ouji-sama - Genius Boys Academy (Japan) | 28 | 6.3% | 1580 | BG0 93.2%, BG1 90.3%, BG2 98%, OBJ 100% | 0% | ok |
-| Thunderbirds (USA, Europe) | 281 | 62.9% | 512 | BG0 54.3%, BG1 99.9%, BG3 99.5%, OBJ 89.2% | 0% | ok |
-| Tiny Toon Adventures - Scary Dreams (USA) | 194 | 43.4% | 1016 | BG0 97.4%, BG2 94.1%, BG3 68.3%, OBJ 99.7% | 0% | ok |
-| TMNT (USA) (En,Fr,Es) | 316 | 73.1% | 68 | BG0 77.2%, BG1 77.2%, BG2 95%, OBJ 99.4% | 0% | ok |
-| Tom and Jerry - The Magic Ring (USA) (En,Fr,De,Es,It) | 97 | 21.7% | 1404 | BG0 98.4%, OBJ 100% | 0% | ok |
-| Tom Clancy's Splinter Cell - Pandora Tomorrow (USA) (En,Fr,Es) | 54 | 12.4% | 88 | BG0 97%, BG2 100%, BG3 13.8%, OBJ 100% | 0% | ok |
-| Top Gear GT Championship (USA) | 108 | 24.3% | 528 | BG0 88.2%, BG1 100%, OBJ 100% | 0% | ok |
-| Total Soccer 2002 (Europe) (En,Fr,De,Es,It,Nl) | 445 | 99.6% | 12 | BG0 92%, BG1 100%, BG2 99.6%, OBJ 97.7% | 0% | ok |
-| Toukon Heat (Japan) | 41 | 9.2% | 304 | BG2 100%, OBJ 95.6% | 0% | ok |
-| Twin Series 5 - Mahou no Kuni no Cake-ya-san Monogatari + Wanwan Meitantei EX (Japan) | 386 | 87.9% | 248 | BG3 100% |  | ok |
-| Uchuu Daisakusen Choco Vader - Uchuu kara no Shinryakusha (Japan) | 145 | 32.5% | 1212 | BG0 100%, BG1 69.4%, BG2 95.9%, OBJ 100% | 0% | ok |
-| Ultimate Spider-Man (USA) | 84 | 18.9% | 1456 | BG0 0%, BG1 5.3%, BG2 75%, BG3 80.8%, OBJ 100% | 0% | ok |
-| Uno 52 (USA) | 137 | 30.7% | 880 | BG0 30.6%, BG1 49%, BG2 87.6%, BG3 43.6%, OBJ 100% | 0% | ok |
-| Virtual Kasparov (USA) (En,Fr,De,Es,It) | 62 | 13.8% | 1544 | BG0 89.9%, BG1 94.3%, BG3 100%, OBJ 100% | 0% | ok |
-| Wanko de Kururin! Wancle (Japan) | 175 | 39.3% | 468 | BG0 89.8%, BG1 78.2%, BG2 28.4%, OBJ 100% | 0% | ok |
-| WarioWare - Twisted! (USA, Australia) | 81 | 18.1% | 8 | BG0 100%, BG1 100%, BG2 100% |  | ok |
-| Wilden Fussball-Kerle, Die - Entscheidung im Teufelstopf (Germany) | 171 | 38.3% | 1108 | BG0 92.1%, BG1 93%, BG2 100%, OBJ 100% | 0% | ok |
-| Winning Post for Game Boy Advance (Japan) (Rev 2) | 33 | 7.4% | 588 | BG0 1.6%, BG1 99.8%, BG2 89.8% |  | ok |
+| 007 - Everything or Nothing (USA, Europe) (En,Fr,De) | 90 | 20.2% | 1127 | BG0 49.3%, BG1 48%, BG2 53.4%, BG3 91%, OBJ 100% | 0% | ok |
+| 2 Game Pack! - Uno + Skip-Bo (USA) | 113 | 25.4% | 1111 | BG0 100%, BG1 43.5%, BG2 87.1%, BG3 42.7%, OBJ 100% | 0% | ok |
+| 2 Games in One! - Dr. Mario + Puzzle League (USA) | 45 | 10.3% | 583 | BG0 100%, BG1 94.3%, BG2 89%, OBJ 100% | 0% | ok |
+| 2 Games in One! - Spy Hunter + Super Sprint (USA) | 87 | 19.6% | 1203 | BG0 93.7%, BG1 98.3%, OBJ 100% | 0% | ok |
+| 2K Sports - Major League Baseball 2K7 (USA) | 342 | 77% | 163 | BG0 95.7%, OBJ 100% | 0% | ok |
+| 3 Game Pack! - Ker Plunk! + Toss Across + Tip It (USA) | 399 | 89.5% | 7 | BG0 100%, BG2 88.1%, BG3 79.2%, OBJ 100% | 0% | ok |
+| 3 Game Pack! - Mouse Trap + Simon + Operation (USA) | 430 | 96.2% | 3 | BG0 94.4%, BG1 42.5%, BG2 100%, OBJ 100% | 0% | ok |
+| 3 Games in One - Darts + Roll-a-Ball + Shuffle Bowl (USA) | 37 | 8.3% | 575 | BG0 100%, BG1 100% |  | ok |
+| Activision Anthology (USA) | 28 | 6.3% | 491 | BG0 100%, BG1 96.6%, OBJ 100% | 0% | ok |
+| Advance Guardian Heroes (USA) | 334 | 74.9% | 7 | BG0 97.2%, BG1 95%, BG2 82.9%, BG3 24.8%, OBJ 86% | 0% | ok |
+| Advance Wars (USA) (Rev 1) | 370 | 85.1% | 311 | BG0 100%, BG2 82.8%, BG3 36.1%, OBJ 98.8% | 0% | ok |
+| Advance Wars 2 - Black Hole Rising (USA) | 404 | 93.3% | 135 | BG0 68.5%, BG1 81.7%, BG2 37%, BG3 64.1%, OBJ 92.3% | 0% | ok |
+| Adventure of Tokyo Disney Sea (Japan) | 46 | 10.4% | 275 | BG2 100% |  | ok |
+| Adventures of Jimmy Neutron Boy Genius, The - Attack of the Twonkies (USA, Europe) | 230 | 51.5% | 699 | BG0 84.3%, BG1 72.1%, BG2 74.6%, OBJ 98.1% | 0% | ok |
+| Adventures of Jimmy Neutron Boy Genius, The - Jet Fusion (USA, Europe) | 52 | 11.6% | 471 | BG0 100%, OBJ 100% | 0% | ok |
+| Agassi Tennis Generation (USA) | 14 | 3.1% | 1387 | BG0 92.4%, BG1 100%, OBJ 100% | 0% | ok |
+| AirForce Delta Storm (USA) (En,Ja,Fr,De) | 415 | 92.8% | 131 | BG0 82.5%, BG1 63.4%, BG2 91.9%, BG3 71.3%, OBJ 96.7% | 0% | ok |
+| Aladdin (USA) (En,Fr,De,Es) | 51 | 11.4% | 1183 | BG0 100%, BG2 100%, OBJ 99.9% | 0% | ok |
+| All Grown Up! - Express Yourself (USA, Europe) | 46 | 10.3% | 931 | BG1 70.1%, BG2 96.2%, BG3 59.1%, OBJ 100% | 0% | ok |
+| All-Star Baseball 2004 Featuring Derek Jeter (USA) | 373 | 84.6% | 31 | BG2 100%, OBJ 17% | 0% | ok |
+| Altered Beast - Guardian of the Realms (USA) | 43 | 9.7% | 1619 | BG0 100%, BG1 82.1%, BG2 62.6%, BG3 50.2%, OBJ 100% | 0% | ok |
+| American Bass Challenge (USA) | 97 | 22.9% | 371 | BG1 100%, BG2 98.8%, BG3 99.1% |  | ok |
+| American Dragon - Jake Long - Rise of the Huntsclan (USA, Europe) (En,Fr,De,Es,It) | 446 | 100% | 7 | BG0 85.2%, BG1 15.5%, BG2 25.1%, BG3 83.4%, OBJ 97.7% | 0% | ok |
+| American Idol (USA) | 281 | 62.9% | 667 | BG0 64.1%, BG1 83.9%, BG2 39.3%, BG3 87.6%, OBJ 95% | 0% | ok |
+| American Tail, An - Fievel's Gold Rush (USA) (En,Es) | 181 | 47.1% | 963 | BG0 98.2%, BG1 13.7%, BG2 77.9%, BG3 78.8%, OBJ 100% | 0% | ok |
+| Angel Collection 2 - Pichimo ni Narou (Japan) | 131 | 29.4% | 483 | BG0 100%, BG1 76.4%, BG2 66.3%, BG3 68%, OBJ 100% | 0% | ok |
+| Angelique (Japan) | 53 | 11.9% | 1579 | BG0 66.1%, BG1 96.3%, BG2 57.8%, BG3 77.1%, OBJ 100% | 0% | ok |
+| Animal Yokochou - Doki Doki Kyuushutsu Daisakusen! no Maki (Japan) | 29 | 6.5% | 367 | BG3 100%, OBJ 100% | 0% | ok |
+| Animaniacs - Lights, Camera, Action! (Europe) (En,Fr,De,Es,It) | 63 | 14.1% | 1539 | BG0 51.1%, BG1 87.7%, BG3 100%, OBJ 83.5% | 0% | ok |
+| Ant Bully, The (USA) (En,Fr) | 290 | 66.4% | 623 | BG0 100%, BG1 77.1%, BG2 83.6%, BG3 87.8%, OBJ 94.6% | 0% | ok |
+| Arctic Tale (USA) | 80 | 18% | 147 | BG0 100%, BG1 65.5%, BG2 100%, BG3 65.4%, OBJ 87.6% | 0% | ok |
+| Army Men - Operation Green (USA) (En,Fr,De,Es,It) | 178 | 40.5% | 1079 | BG1 100%, BG2 65.8%, BG3 87.5%, OBJ 100% | 0% | ok |
+| Army Men - Turf Wars (USA) | 338 | 75.6% | 439 | BG0 89.1%, BG1 7.4%, BG2 15.8%, BG3 47.8%, OBJ 100% | 0% | ok |
+| Around the World in 80 Days (USA) | 280 | 62.6% | 515 | BG0 55.9%, BG1 67.1%, BG2 1.4%, BG3 96.7%, OBJ 84.7% | 0% | ok |
+| Arthur and the Invisibles (USA) (En,Fr,Es) | 415 | 93% | 131 | BG0 90.8%, BG1 36.1%, BG2 98.2%, OBJ 100% | 0% | ok |
+| Ashita no Joe - Makka ni Moeagare! (Japan) | 96 | 21.5% | 375 | BG0 51%, BG1 57.3%, BG2 79.7%, BG3 100%, OBJ 81.4% | 0% | ok |
+| Asterix & Obelix - Bash Them All! (Europe) (En,Fr,De,Es,It,Nl) | 110 | 24.7% | 11 | BG0 100%, BG1 91.2%, BG2 88.7%, BG3 93.4%, OBJ 100% | 0% | ok |
+| Atari Anniversary Advance (USA) | 297 | 66.4% | 603 | BG0 100%, BG1 86.1%, BG2 73%, OBJ 100% | 0% | ok |
+| Atlantis - The Lost Empire (USA, Europe) | 36 | 8.1% | 1375 | BG2 95.2%, BG3 79%, OBJ 69.5% | 0% | ok |
+| ATV - Quad Power Racing (USA, Europe) | 214 | 47.9% | 483 | BG2 71.6%, BG3 77.9%, OBJ 100% | 0% | ok |
+| Avatar - The Last Airbender (USA) | 397 | 88.8% | 63 | BG0 74.4%, BG1 99.7%, BG2 52%, BG3 84.8%, OBJ 98.3% | 0% | ok |
+| Avatar - The Last Airbender - The Burning Earth (USA) | 233 | 52.1% | 55 | BG0 98.1%, BG1 74.9%, BG2 100%, OBJ 98.8% | 0% | ok |
+| Back to Stone (USA) (En,Fr) | 445 | 99.8% | 11 | BG0 65.9%, BG2 100%, OBJ 94.1% | 0% | ok |
+| Backyard Basketball (USA) | 66 | 14.8% | 1499 | BG0 16.8%, BG1 45.1%, BG3 100%, OBJ 40.2% | 0% | ok |
+| Backyard Football (USA) | 445 | 99.8% | 11 | BG0 65.8%, BG1 77.5%, BG2 57.6%, BG3 84.5%, OBJ 100% | 0% | ok |
+| Backyard Football 2006 (USA) | 435 | 97.5% | 51 | BG0 92.7%, BG1 76.4%, BG2 40.9%, BG3 88.9%, OBJ 100% | 0% | ok |
+| Backyard Skateboarding (USA) | 139 | 31.2% | 1235 | BG0 100%, BG1 65%, BG2 83.9%, BG3 99.1%, OBJ 82.1% | 0% | ok |
+| Backyard Sports - Basketball 2007 (USA) | 112 | 25.1% | 1263 | BG0 10.2%, BG1 30.3%, BG3 100%, OBJ 42.4% | 0% | ok |
+| Backyard Sports - Football 2007 (USA) | 435 | 97.5% | 51 | BG0 81.9%, BG1 80.3%, BG2 50.2%, OBJ 100% | 0% | ok |
+| Bakuten Shoot Beyblade - Gekitou! Saikyou Blader (Japan) | 189 | 42.3% | 203 | BG0 71%, BG1 88.2%, BG2 100%, BG3 96.4%, OBJ 100% | 0% | ok |
+| Bakuten Shoot Beyblade 2002 - Gekisen! Team Battle!! Kouryuu no Shou - Daichi Hen (Japan) | 392 | 87.7% | 203 | BG0 44.9%, BG1 80.2%, BG2 77.5%, BG3 96.7%, OBJ 100% | 0% | ok |
+| Bakuten Shoot Beyblade 2002 - Gekisen! Team Battle!! Seiryuu no Shou - Takao Hen (Japan) | 392 | 87.7% | 203 | BG0 44.9%, BG1 80.2%, BG2 77.5%, BG3 96.7%, OBJ 100% | 0% | ok |
+| Bakuten Shoot Beyblade 2002 - Ikuze! Bakutou! Chou Jiryoku Battle!! (Japan) | 391 | 87.5% | 203 | BG0 72.6%, BG1 88%, BG2 100%, BG3 96.7%, OBJ 99.8% | 0% | ok |
+| Ballistic - Ecks vs. Sever (USA) | 188 | 42.1% | 323 | BG0 87.3%, BG1 94.9%, BG2 94.7%, OBJ 100% | 0% | ok |
+| Banjo-Kazooie - Grunty's Revenge (USA, Europe) | 32 | 7.2% | 963 | BG1 37.5%, BG2 58.9%, BG3 98.7%, OBJ 100% | 0% | ok |
+| Banjo-Pilot (USA) | 165 | 36.9% | 1131 | BG0 92.1%, BG1 69.6%, BG2 93%, OBJ 82.2% | 0% | ok |
+| Barbie - The Princess and the Pauper (USA) | 446 | 100% | 7 | BG0 92.5%, BG1 72.5%, BG2 6.9%, BG3 87.1%, OBJ 97.4% | 0% | ok |
+| Barbie and the Magic of Pegasus (USA) | 446 | 100% | 7 | BG0 70.3%, BG1 63.1%, BG2 22%, BG3 99.6%, OBJ 100% | 0% | ok |
+| Barbie Diaries, The - High School Mystery (USA) | 110 | 24.6% | 7 | BG0 75.9%, BG3 97.2%, OBJ 100% | 0% | ok |
+| Barbie Horse Adventures - Blue Ribbon Race (USA) | 235 | 52.6% | 851 | BG0 69.9%, BG1 73.3%, BG2 38.3%, OBJ 100% | 0% | ok |
+| Barbie in the 12 Dancing Princesses (USA) | 446 | 100% | 7 | BG0 82.6%, BG1 94.4%, BG3 100%, OBJ 99.9% | 0% | ok |
+| Barnyard (USA) | 318 | 71.1% | 131 | BG0 92.9%, BG1 62.6%, BG2 81.7%, BG3 91.2%, OBJ 100% | 0% | ok |
+| Baseball Advance (USA) | 7 | 1.6% | 819 | BG0 78%, BG1 94.1%, OBJ 100% | 0% | ok |
+| Bass Tsuri Shiyouze! - Tournament wa Senryaku da! (Japan) | 288 | 64.4% | 639 | BG2 100%, BG3 99.7%, OBJ 100% | 0% | ok |
+| Batman - Rise of Sin Tzu (USA) (En,Fr,Es) | 180 | 40.4% | 567 | BG0 31.1%, BG1 68.1%, BG2 98%, BG3 49.2%, OBJ 99.9% | 0% | ok |
+| Batman - Vengeance (USA) (En,Fr,Es) | 46 | 10.3% | 1483 | BG0 100%, BG1 92.3%, BG2 86.5%, BG3 33.5%, OBJ 93.7% | 0% | ok |
+| Batman Begins (USA, Europe) (En,Fr,De,Es,It,Nl) | 84 | 18.9% | 1455 | BG0 68.7%, BG1 52.3%, BG2 23.8%, BG3 60.8%, OBJ 100% | 0% | ok |
+| Battle B-Daman (USA) | 267 | 59.7% | 659 | BG0 100%, BG1 86.5%, BG3 85.2%, OBJ 100% | 0% | ok |
+| Battle B-Daman - Fire Spirits! (USA) | 272 | 60.9% | 703 | BG0 100%, BG1 83.1%, BG3 74.1%, OBJ 100% | 0% | ok |
+| Battle X Battle - Kyodai Gyo Densetsu (Japan) | 26 | 5.9% | 1007 | BG0 100%, BG1 100%, BG2 57.2%, BG3 83.5%, OBJ 100% | 0% | ok |
+| Bee Game, The (USA) | 32 | 7.2% | 27 | BG0 100% |  | ok |
+| Best Play Pro Yakyuu (Japan) | 4 | 0.9% | 363 | BG0 100%, BG1 100% |  | ok |
+| Beyblade V-Force - Ultimate Blader Jam (USA) | 49 | 11% | 1595 | BG0 57.2%, BG1 59.6%, BG2 96.4%, OBJ 84.2% | 0% | ok |
+| Bibi Blocksberg - Der Magische Hexenkreis (Germany) | 177 | 39.6% | 971 | BG0 74.7%, BG1 89.5%, BG2 100%, BG3 82.8%, OBJ 89.1% | 0% | ok |
+| Bibi und Tina - Ferien auf dem Martinshof (Germany) (Rev 1) | 23 | 5.1% | 151 | BG0 100%, OBJ 100% | 0% | ok |
+| Big Mutha Truckers (USA) | 191 | 43.2% | 1027 | BG0 86.9%, BG1 94.2%, BG2 85.1%, OBJ 100% | 0% | ok |
+| Bionicle (USA) | 446 | 99.8% | 7 | BG0 99.7%, BG1 91.9%, BG2 25.6%, OBJ 100% | 0% | ok |
+| Bionicle - Matoran Adventures (USA, Europe) (En,Fr,De,Es,It,Nl,Sv,Da) | 277 | 62.5% | 35 | BG0 95.3%, BG2 81.3%, BG3 98.9%, OBJ 100% | 0% | ok |
+| Bionicle - Maze of Shadows (USA) | 146 | 32.7% | 1207 | BG0 44.6%, BG1 57.3%, BG2 70.3%, BG3 52.5%, OBJ 100% | 0% | ok |
+| Bionicle Heroes (USA) (En,Fr,De,Es,It,Da) | 260 | 58.3% | 407 | BG0 61.1%, BG1 58.6%, BG2 71.9%, BG3 98.7%, OBJ 93.5% | 0% | ok |
+| bit Generations - Digidrive (Japan) (En) | 1 | 0.2% | 3 | BG0 100%, BG1 0%, BG2 50% |  | ok |
+| bit Generations - Orbital (Japan) (En) | 27 | 6.1% | 451 | BG0 95.4%, BG1 100%, BG2 73.6%, OBJ 100% | 0% | ok |
+| Black Belt Challenge (Europe) | 445 | 99.6% | 11 | BG0 84.4%, BG1 59.3%, BG2 100%, BG3 27.1%, OBJ 92.4% | 0% | ok |
+| Black Black - Bura Bura (Japan) | 288 | 64.6% | 639 | BG0 90.2%, BG2 81.3%, BG3 53%, OBJ 78.4% | 0% | ok |
+| Black Matrix Zero (Japan) | 366 | 81.9% | 327 | BG1 100%, BG3 82.9%, OBJ 100% | 0% | ok |
+| Blender Bros. (USA) | 322 | 72% | 503 | BG0 98.4%, BG1 91.4%, BG2 71%, BG3 14.3%, OBJ 86.2% | 0% | ok |
+| BMX Trick Racer (USA) | 292 | 65.5% | 623 | BG2 73.9%, OBJ 100% | 0% | ok |
+| Boboboubo Boubobo - Bakutou Hajike Taisen (Japan) | 7 | 1.6% | 335 | BG1 100% |  | ok |
+| Boku wa Koukuu Kanseikan (Japan) (Rev 1) | 416 | 93.1% | 83 | BG0 67.2%, BG1 78.7%, BG2 67.1%, OBJ 96.9% | 0% | ok |
+| Bomberman Max 2 - Blue Advance (USA) | 152 | 34% | 1183 | BG0 100%, BG2 95.8%, BG3 76%, OBJ 100% | 0% | ok |
+| Bomberman Max 2 - Red Advance (USA) | 152 | 34% | 1183 | BG0 100%, BG2 95.1%, BG3 76.8%, OBJ 100% | 0% | ok |
+| Bookworm (USA) | 324 | 72.8% | 495 | BG0 18.4%, BG1 71.5%, BG2 76.2%, BG3 99.2%, OBJ 100% | 0% | ok |
+| Bouken Yuuki Pluster World - Densetsu no Plust Gate (Japan) | 16 | 3.6% | 503 | BG1 100%, BG2 100%, BG3 88.4% |  | ok |
+| Bouken Yuuki Pluster World - Densetsu no Plust Gate EX (Japan) | 16 | 3.6% | 499 | BG1 98.6%, BG2 100%, BG3 89.7% |  | ok |
+| Boukyaku no Senritsu (Japan) | 218 | 49.7% | 427 | BG0 93.5%, BG1 95.4%, BG3 40.5%, OBJ 94% | 0% | ok |
+| Boulder Dash EX (USA) | 31 | 7% | 875 | BG0 100%, BG1 76.4%, OBJ 100% | 0% | ok |
+| Boxing Fever (USA, Europe) | 147 | 34.1% | 1203 | BG0 74.6%, BG1 71.4%, BG2 75.1%, BG3 35.3%, OBJ 100% | 0% | ok |
+| Bratz (USA) (En,Fr,Es) | 297 | 66.4% | 603 | BG2 100%, OBJ 100% | 0% | ok |
+| Bratz - Rock Angelz (USA, Europe) | 56 | 12.5% | 1567 | BG3 87.4%, OBJ 100% | 0% | ok |
+| Breath of Fire (USA) | 193 | 43.3% | 1019 | BG0 100%, BG1 100%, BG2 89.5%, BG3 93.2%, OBJ 89.9% | 0% | ok |
+| Breath of Fire II (USA) | 278 | 62.8% | 679 | BG0 100%, BG1 100%, BG2 91.2%, BG3 94.1%, OBJ 89.1% | 0% | ok |
+| Britney's Dance Beat (USA) | 377 | 85.9% | 27 | BG0 94.8%, BG1 83.2%, OBJ 100% | 0% | ok |
+| Bruce Lee - Return of the Legend (USA) | 13 | 2.9% | 703 | BG2 100%, OBJ 100% | 0% | ok |
+| Cabela's Big Game Hunter - 2005 Adventures (USA, Europe) | 248 | 55.5% | 3 | BG0 98.2%, OBJ 100% | 0% | ok |
+| Camp Lazlo - Leaky Lake Games (USA) | 172 | 38.5% | 1103 | BG0 51.5%, BG1 98.1%, BG3 91.1%, OBJ 86.5% | 0% | ok |
+| Captain Tsubasa - Eikou no Kiseki (Japan) | 16 | 3.8% | 207 | BG2 100%, BG3 100% |  | ok |
+| Card Party (Japan) | 189 | 42.4% | 1035 | BG0 36.4%, BG1 82.9%, BG2 89.9%, BG3 65.5%, OBJ 100% | 0% | ok |
+| Cardcaptor Sakura - Sakura Card de Mini Game (Japan) | 217 | 48.5% | 575 | BG0 99.8%, BG1 65.4%, BG2 67.1%, BG3 71.7%, OBJ 98.3% | 0% | ok |
+| Cardcaptor Sakura - Sakura Card Hen - Sakura to Card to Otomodachi (Japan) (Rev 1) | 84 | 19.5% | 971 | BG0 38.5%, BG1 96.6%, BG2 91.3%, OBJ 100% | 0% | ok |
+| Care Bears - The Care Quest (USA) (En,Fr,Es) | 16 | 3.6% | 723 | BG2 100%, OBJ 100% | 0% | ok |
+| Cars (USA, Europe) | 8 | 1.8% | 1759 | BG0 87.8%, BG1 68.9%, BG2 20.8%, OBJ 100% | 0% | ok |
+| Cartoon Network Speedway (USA) | 214 | 47.9% | 727 | BG0 87.4%, BG2 100%, OBJ 100% | 0% | ok |
+| Castlevania - Aria of Sorrow (USA) | 182 | 41% | 303 | BG0 61.8%, BG1 98.9%, BG2 74.4%, BG3 69.2%, OBJ 75.1% | 0% | ok |
+| Castlevania - Circle of the Moon (USA) | 180 | 40.4% | 155 | BG0 81.7%, BG1 100%, OBJ 100% | 0% | ok |
+| Castlevania - Harmony of Dissonance (USA) | 311 | 70% | 335 | BG0 99.8%, BG1 93.3%, BG2 88.8%, BG3 29.9%, OBJ 5.8% | 0% | ok |
+| Catwoman (USA, Europe) (En,Fr,De,Es,It,Nl) | 25 | 5.6% | 951 | BG2 95.4%, OBJ 100% | 0% | ok |
+| Catz (USA, Europe) | 81 | 19.1% | 571 | BG0 100%, BG1 87.5%, BG2 42.3%, BG3 66.1%, OBJ 100% | 0% | ok |
+| Charlie and the Chocolate Factory (USA) (En,Fr,Es,Nl) | 65 | 14.6% | 371 | BG0 100%, BG1 88.7%, BG2 100%, OBJ 69.7% | 0% | ok |
+| Chicken Little (USA, Europe) (En,Fr,De,Es,It,Nl) | 214 | 49.1% | 539 | BG0 8.3%, BG1 91.2%, BG2 80.8%, BG3 55.1%, OBJ 100% | 0% | ok |
+| Chobits for Game Boy Advance - Atashi Dake no Hito (Japan) | 409 | 91.5% | 79 | BG0 36.1%, BG1 77%, BG2 99.8%, OBJ 90.6% | 0% | ok |
+| Chocobo Land - A Game of Dice (Japan) | 118 | 26.5% | 847 | BG3 99.3%, OBJ 100% | 0% | ok |
+| Chronicles of Narnia, The - The Lion, the Witch and the Wardrobe (USA, Europe) (En,Fr,De,Es,It,Nl,Sv,Da) | 128 | 28.8% | 963 | BG0 65.4%, BG1 74.5%, BG2 62.6%, BG3 59.8%, OBJ 90.3% | 0% | ok |
+| CIMA - The Enemy (USA) | 306 | 68.5% | 155 | BG0 80.9%, BG1 83%, BG2 65.2%, BG3 97.4%, OBJ 98.4% | 0% | ok |
+| Cinnamon Game Series 2 - Yume no Daibouken (Japan) | 41 | 9.2% | 395 | BG0 84.6%, BG1 99.9%, BG2 100%, BG3 100%, OBJ 100% | 0% | ok |
+| Cinnamon Game Series 3 - Fuwafuwa Daisakusen (Japan) | 49 | 11% | 411 | BG0 73.1%, BG1 99.7%, BG2 74.5%, BG3 100%, OBJ 88.6% | 0% | ok |
+| Cinnamoroll - Koko ni Iru yo (Japan) | 318 | 71.1% | 287 | BG1 100%, BG2 99.7%, BG3 86.8%, OBJ 100% | 0% | ok |
+| Cocoto - Platform Jumper (Europe) (En,Fr,De,Es,It) | 119 | 26.7% | 11 | BG2 96.8%, OBJ 100% | 0% | ok |
+| Combat Choro Q - Advance Daisakusen (Japan) | 66 | 14.8% | 1099 | BG0 93.2%, OBJ 100% | 0% | ok |
+| Contra Advance - The Alien Wars EX (USA) | 206 | 46.1% | 939 | BG0 52%, BG1 100%, BG2 97.1%, OBJ 100% | 0% | ok |
+| Corvette (USA) (En,Fr,De,Es,It) | 21 | 4.7% | 1031 | BG2 100%, OBJ 69.1% | 0% | ok |
+| Crash Bandicoot - The Huge Adventure (USA) | 16 | 3.6% | 363 | BG0 100%, BG2 100% |  | ok |
+| Crash Bandicoot Purple - Ripto's Rampage (USA) (Rev 1) | 312 | 71.7% | 543 | BG0 77.6%, BG2 93.5%, BG3 76.9%, OBJ 100% | 0% | ok |
+| Crash Nitro Kart (USA) | 234 | 52.3% | 855 | BG1 88.8%, BG2 32.1%, BG3 20.7%, OBJ 100% | 0% | ok |
+| Crash of the Titans (USA) (En,Fr) | 19 | 4.3% | 47 | BG1 82.3%, BG3 73.4%, OBJ 100% | 0% | ok |
+| Crayon Shin-chan - Arashi o Yobu Cinemaland no Daibouken! (Japan) | 187 | 41.9% | 743 | BG1 70.2%, BG2 100%, BG3 100%, OBJ 100% | 0% | ok |
+| Crayon Shin-chan - Densetsu o Yobu Omake no Miyako Shockgaan! (Japan) | 177 | 39.7% | 767 | BG1 67.2%, BG2 100%, BG3 97.2%, OBJ 100% | 0% | ok |
+| Crazy Chase (USA) | 20 | 4.6% | 643 | BG0 99.6%, BG1 33.4%, OBJ 100% | 0% | ok |
+| Crazy Taxi - Catch a Ride (USA) | 195 | 44% | 787 | BG0 90.1%, BG1 77.2%, OBJ 100% | 0% | ok |
+| Croket! - Yume no Banker Survival! (Japan) | 158 | 35.4% | 755 | BG0 54.5%, BG1 25.2%, BG2 99%, BG3 96.1%, OBJ 100% | 0% | ok |
+| Croket! 2 - Yami no Bank to Banqueen (Japan) | 195 | 43.7% | 687 | BG0 74.3%, BG1 99.9%, BG2 100%, BG3 98.7%, OBJ 80% | 0% | ok |
+| Croket! 3 - Granu Oukoku no Nazo (Japan) | 125 | 28% | 1255 | BG0 56.7%, BG1 99%, BG2 100%, BG3 98.7%, OBJ 77.4% | 0% | ok |
+| Croket! 4 - Bank no Mori no Mamorigami (Japan) | 124 | 27.8% | 1283 | BG0 20.2%, BG1 88.5%, BG2 98.6%, OBJ 76.3% | 0% | ok |
+| Croket! Great - Toki no Boukensha (Japan) | 66 | 14.9% | 863 | BG0 93.3%, BG1 99.9%, BG2 21.3%, BG3 50.3%, OBJ 100% | 0% | ok |
+| Crouching Tiger, Hidden Dragon (USA) (En,Fr,Es) | 90 | 20.2% | 479 | BG0 0%, BG1 51.1%, BG2 100%, BG3 48.9% |  | ok |
+| Cruis'n Velocity (USA, Europe) | 383 | 85.7% | 35 | BG2 99.9%, OBJ 100% | 0% | ok |
+| Crushed Baseball (USA) | 188 | 42.1% | 919 | BG0 99.2%, BG1 63.2%, BG2 65%, BG3 51.1%, OBJ 94.8% | 0% | ok |
+| Cubix - Robots for Everyone - Clash 'N Bash (USA) | 139 | 31.1% | 1235 | BG0 88.6%, BG1 100%, BG2 96.2%, OBJ 57.2% | 0% | ok |
+| Curious George (USA) | 95 | 21.3% | 3 | BG0 100%, BG1 98.9%, OBJ 100% | 0% | ok |
+| Cyberdrive Zoids - Kijuu no Senshi Hyuu (Japan) | 64 | 14.4% | 231 | BG0 83.6%, BG1 58.6%, BG2 19.8%, OBJ 100% | 0% | ok |
+| Danny Phantom - The Ultimate Enemy (USA) | 230 | 51.6% | 691 | BG2 94.1%, BG3 68.4%, OBJ 100% | 0% | ok |
+| Danny Phantom - Urban Jungle (USA) | 113 | 25.3% | 51 | BG3 79.9%, OBJ 100% | 0% | ok |
+| Daredevil (USA, Europe) | 227 | 50.8% | 363 | BG0 99.5%, BG1 100%, BG2 99.7%, BG3 96.3%, OBJ 100% | 0% | ok |
+| Dark Arena (USA, Europe) | 242 | 54.1% | 71 | BG2 100%, OBJ 100% | 0% | ok |
+| Dave Mirra Freestyle BMX 2 (USA) | 52 | 11.6% | 1355 | BG0 70.1%, BG3 100%, OBJ 100% | 0% | ok |
+| Davis Cup (USA) (En,Fr,De,Es,It) | 383 | 86.1% | 39 | BG0 100%, BG1 98.6%, BG2 77%, BG3 80.7%, OBJ 68.4% | 0% | ok |
+| Dead to Rights (USA) | 447 | 100% | 3 | BG0 90.4%, BG1 100%, BG2 0%, BG3 95.6%, OBJ 100% | 0% | ok |
+| Defender (USA) | 206 | 46.1% | 775 | BG0 75.2%, BG1 76.1%, BG2 76.7%, OBJ 95.4% | 0% | ok |
+| DemiKids - Dark Version (USA) | 54 | 12.1% | 531 | BG0 100%, BG2 100%, BG3 97.5%, OBJ 100% | 0% | ok |
+| DemiKids - Light Version (USA) | 101 | 22.6% | 531 | BG0 100%, BG2 99.7%, BG3 92.8% |  | ok |
+| Denki Blocks! (USA) (En,Es) | 374 | 84.6% | 283 | BG0 66.5%, BG1 70.8%, BG2 99.8%, OBJ 100% | 0% | ok |
+| Densetsu no Stafy (Japan) | 275 | 61.5% | 203 | BG0 94.8%, BG1 31.8%, BG2 37%, BG3 59.4%, OBJ 99.2% | 0% | ok |
+| Densetsu no Stafy 2 (Japan) | 54 | 12.3% | 75 | BG1 86.7%, BG2 60.9%, BG3 49.6%, OBJ 92.7% | 0% | ok |
+| Densetsu no Stafy 3 (Japan) (Rev 1) | 102 | 23.2% | 167 | BG0 100%, BG1 75.2%, BG2 47.2%, BG3 48.8%, OBJ 85.7% | 0% | ok |
+| Derby Stallion Advance (Japan) | 104 | 23.3% | 219 | BG1 100%, BG3 76.3%, OBJ 100% | 0% | ok |
+| Desert Strike Advance (USA) | 63 | 14.1% | 475 | BG0 100%, BG2 52.4%, BG3 100% |  | ok |
+| Di Gi Charat - DigiCommunication (Japan) | 77 | 17.6% | 303 | BG0 85%, BG1 97%, BG2 52.9%, BG3 99.8%, OBJ 100% | 0% | ok |
+| DigiCommunication Nyo - Datou! Black Gemagema Dan (Japan) | 424 | 95.3% | 95 | BG0 100%, BG1 70.3%, BG2 99.8%, OBJ 100% | 0% | ok |
+| Digimon - Battle Spirit 2 (USA) (En,Fr,De,Es,It) | 227 | 50.8% | 883 | BG0 80.4%, BG1 59.8%, BG2 94.4%, BG3 100%, OBJ 99.9% | 0% | ok |
+| Digimon Racing (USA) (En,Fr,De,Es,It) | 327 | 75.7% | 483 | BG0 84.1%, BG1 60.1%, BG2 83.9%, BG3 76.8%, OBJ 100% | 0% | ok |
+| Dinotopia - The Timestone Pirates (USA, Europe) (En,Fr,De,Es,It,Nl) | 119 | 26.9% | 691 | BG0 93.2%, OBJ 100% | 0% | ok |
+| Disney Princess (USA, Europe) | 345 | 84.1% | 23 | BG0 82.8%, BG1 88%, BG2 88.5%, OBJ 100% | 0% | ok |
+| Disney Princess - Royal Adventure (USA) | 197 | 45.6% | 1003 | BG0 87.8%, BG2 100%, BG3 70.2%, OBJ 100% | 0% | ok |
+| Disney Sports - Basketball (USA) | 161 | 36.1% | 1147 | BG0 72.3%, BG1 61.3%, BG2 79.4%, OBJ 100% | 0% | ok |
+| Disney Sports - Football (USA) | 314 | 70.4% | 83 | BG0 80.4%, BG1 78.7%, OBJ 100% | 0% | ok |
+| Disney Sports - Motocross (USA) | 306 | 68.6% | 447 | BG0 85%, BG1 52.4%, BG2 73.1%, BG3 100%, OBJ 100% | 0% | ok |
+| Disney Sports - Skateboarding (USA) | 224 | 50.2% | 367 | BG0 76.4%, BG1 77.1%, OBJ 100% | 0% | ok |
+| Disney Sports - Snowboarding (USA) | 281 | 63% | 667 | BG0 75.9%, BG1 61%, BG2 81.1%, OBJ 100% | 0% | ok |
+| Disney Sports - Soccer (USA) | 290 | 65% | 607 | BG0 84.2%, BG1 79.6%, BG2 70.6%, OBJ 100% | 0% | ok |
+| Disney's Game + TV Episode - Lizzie McGuire 2 - Lizzie Diaries (USA) (En,Fr) | 153 | 34.3% | 743 | BG0 95.3%, BG1 80.1%, BG2 94.9%, BG3 61.8%, OBJ 100% | 0% | ok |
+| Disney's Party (USA, Europe) (En,Fr,De,Es,It) | 20 | 4.5% | 1563 | BG0 72.2%, BG1 27%, BG2 33%, BG3 70%, OBJ 100% | 0% | ok |
+| DK - King of Swing (USA) | 22 | 4.9% | 155 | BG1 100%, OBJ 100% | 0% | ok |
+| Dogz (USA) | 266 | 60.5% | 599 | BG0 90.4%, BG1 72.9%, BG2 64.5%, BG3 69.6%, OBJ 87.7% | 0% | ok |
+| Dogz 2 (USA) (Rev 1) | 132 | 30% | 975 | BG0 97.6%, BG2 97%, BG3 79.1%, OBJ 81.4% | 0% | ok |
+| Dokidoki Cooking Series 1 - Komugi-chan no Happy Cake (Japan) | 206 | 46.5% | 163 | BG0 81.5%, BG1 72.2%, BG2 43.9%, BG3 32.2%, OBJ 95.3% | 0% | ok |
+| Dokidoki Cooking Series 2 - Gourmet Kitchen - Suteki na Obentou (Japan) | 296 | 67% | 287 | BG0 76.4%, BG1 61.9%, BG2 41.3%, BG3 42.1%, OBJ 100% | 0% | ok |
+| Domo-kun no Fushigi Television (Japan) | 83 | 18.7% | 311 | BG0 100%, BG1 65.8%, OBJ 99.4% | 0% | ok |
+| Don-chan Puzzle - Hanabi de Doon! Advance (Japan) | 159 | 35.6% | 843 | BG0 83%, BG3 65.7%, OBJ 100% | 0% | ok |
+| Donkey Kong Country (USA) | 17 | 4% | 1723 | BG0 87.1%, BG1 100%, OBJ 80% | 0% | ok |
+| Donkey Kong Country 2 (USA) | 29 | 7.1% | 1675 | BG0 74.9%, OBJ 89.9% | 0% | ok |
+| Donkey Kong Country 3 (USA) | 42 | 9.9% | 1115 | BG0 50%, BG1 79.9%, BG2 54.6%, BG3 44.2%, OBJ 98.3% | 0% | ok |
+| Dora the Explorer - Super Spies (USA) | 34 | 7.7% | 591 | BG0 99.5%, BG1 98.3%, OBJ 100% | 0% | ok |
+| Doraemon - Midori no Wakusei Dokidoki Daikyuushutsu! (Japan) | 200 | 44.7% | 331 | BG0 100%, BG1 63.7%, BG2 71.8%, BG3 100%, OBJ 100% | 0% | ok |
+| Double Dragon Advance (USA) | 8 | 1.8% | 311 | BG2 100%, BG3 100% |  | ok |
+| Doubutsu-jima no Chobigurumi (Japan) (Rev 1) | 130 | 29.1% | 7 | BG0 100%, BG2 82.6%, BG3 89.7%, OBJ 99.8% | 0% | ok |
+| Downforce (Europe) (En,Fr,De,Es,It) | 444 | 99.3% | 15 | BG0 76.7%, BG1 100%, BG2 61.9%, BG3 22.3%, OBJ 100% | 0% | ok |
+| Dr. Muto (Europe) (En,Fr,De,Es,It) | 126 | 28.3% | 463 | BG0 100%, BG1 90.7%, BG2 100%, OBJ 67.4% | 0% | ok |
+| Dragon Ball - Advanced Adventure (USA) | 26 | 6.2% | 527 | BG0 100%, BG3 97.6%, OBJ 100% | 0% | ok |
+| Dragon Ball GT - Transformation (USA) | 26 | 6% | 1431 | BG0 100%, BG1 98.6%, BG3 53.3% |  | ok |
+| Dragon Ball Z - Buu's Fury (USA) | 335 | 75.6% | 19 | BG1 100%, BG2 100%, BG3 92.5%, OBJ 100% | 0% | ok |
+| Dragon Ball Z - Taiketsu (USA) | 80 | 18.3% | 1243 | BG0 69.1%, BG1 81.3%, BG2 45.7%, OBJ 100% | 0% | ok |
+| Dragon Ball Z - The Legacy of Goku (USA) | 46 | 10.3% | 1203 | BG0 100%, BG2 80.1%, BG3 98.2%, OBJ 100% | 0% | ok |
+| Dragon Ball Z - The Legacy of Goku II (USA) | 441 | 99.5% | 19 | BG0 76%, BG1 100%, BG2 100%, BG3 100%, OBJ 99.6% | 0% | ok |
+| Dragon Drive - World D Break (Japan) | 169 | 38.1% | 195 | BG0 100%, BG2 82.5%, BG3 50.7%, OBJ 87.8% | 0% | ok |
+| Dragon Quest Characters - Torneko no Daibouken 2 Advance - Fushigi no Dungeon (Japan) | 446 | 100% | 7 | BG0 79.1%, BG3 99.9%, OBJ 69.5% | 0% | ok |
+| Dragon Quest Characters - Torneko no Daibouken 3 Advance - Fushigi no Dungeon (Japan) | 445 | 100% | 11 | BG0 100%, BG1 44.4%, BG2 100%, BG3 92.9%, OBJ 100% | 0% | ok |
+| Dragon Quest Monsters - Caravan Heart (Japan) | 116 | 26% | 1327 | BG1 100%, BG2 99.2% |  | ok |
+| Dragon Tales - Dragon Adventures (USA) | 390 | 87.8% | 63 | BG0 100%, BG1 90.3%, BG2 85.8%, BG3 62.4%, OBJ 100% | 0% | ok |
+| Drake & Josh (USA) (En,Fr) | 53 | 11.9% | 1351 | BG1 86.7%, BG2 97.8%, BG3 77.2%, OBJ 100% | 0% | ok |
+| Driven (USA) (En,Fr,De,Es,It) | 434 | 100% | 55 | BG0 100%, BG1 85.6%, BG2 74%, BG3 64.1%, OBJ 94% | 0% | ok |
+| Driver 2 Advance (USA) | 75 | 16.8% | 639 | BG0 100%, BG1 100% |  | ok |
+| Drome Racers (USA) | 442 | 98.9% | 7 | BG0 89.6%, BG1 48.3%, BG2 34.6%, BG3 26.9%, OBJ 100% | 0% | ok |
+| Droopy's Tennis Open (Europe) (En,Fr,De,Es,It,Nl) | 110 | 24.8% | 1351 | BG0 23.5%, BG2 77.7%, OBJ 100% | 0% | ok |
+| Dual Blades (USA) | 107 | 23.9% | 807 | BG0 88.3%, BG1 40.5%, BG2 41.9%, BG3 48.6%, OBJ 96.6% | 0% | ok |
+| Duel Masters - Kaijudo Showdown (USA) | 60 | 13.5% | 1551 | BG0 99.5%, BG1 80.5%, BG2 56.9%, OBJ 66.1% | 0% | ok |
+| Duel Masters - Sempai Legends (USA) | 160 | 35.9% | 1067 | BG0 58.7%, BG1 78.2%, BG2 97.9%, BG3 100%, OBJ 98% | 0% | ok |
+| Duel Masters - Shadow of the Code (USA) | 246 | 55.2% | 807 | BG0 89.5%, BG1 80.8%, BG2 65.2%, BG3 77.8%, OBJ 86.1% | 0% | ok |
+| Duel Masters 2 - Invincible Advance (Japan) | 110 | 24.6% | 1351 | BG0 100%, BG1 98.5%, BG2 58%, BG3 61.1%, OBJ 75.3% | 0% | ok |
+| Duel Masters 3 (Japan) (Rev 1) | 86 | 19.2% | 531 | BG0 100%, BG1 92.7%, BG2 80.5%, BG3 58.3%, OBJ 49.2% | 0% | ok |
+| Dynasty Warriors Advance (USA) | 91 | 20.4% | 19 | BG0 100%, BG1 100%, BG2 98.8%, BG3 100% |  | ok |
+| Earthworm Jim 2 (USA) | 446 | 100% | 7 | BG0 92.3%, BG1 56%, BG2 91.6%, BG3 27.3%, OBJ 99.8% | 0% | ok |
+| Ed, Edd n Eddy - Jawbreakers! (USA) (Rev 1) | 29 | 6.5% | 1675 | BG0 78.9%, BG1 100%, BG2 100%, OBJ 100% | 0% | ok |
+| Egg Mania (USA) (En,Fr,Es) | 44 | 9.9% | 1615 | BG1 71.8%, OBJ 100% | 0% | ok |
+| Elemix! (Japan) | 132 | 29.6% | 151 | BG0 74.7%, BG1 90%, BG2 100%, BG3 85.3%, OBJ 100% | 0% | ok |
+| Elevator Action - Old & New (Japan) | 351 | 78.7% | 383 | BG0 92.8%, BG1 47.4%, BG2 89.6%, BG3 92.9%, OBJ 98.6% | 0% | ok |
+| Enchanted - Once Upon Andalasia (USA) (En,Fr) | 58 | 13.1% | 143 | BG0 50%, BG1 66.1%, BG2 90.7%, BG3 3.4%, OBJ 93.1% | 0% | ok |
+| Eragon (USA) | 193 | 43.9% | 939 | BG0 57.7%, BG1 96%, BG3 100%, OBJ 98.8% | 0% | ok |
+| Erementar Gerad - Tozasareshi Uta (Japan) | 243 | 54.6% | 355 | BG0 98.1%, BG1 100%, BG2 18.6%, BG3 79.2%, OBJ 100% | 0% | ok |
+| ESPN Final Round Golf 2002 (USA) | 170 | 38.1% | 795 | BG0 100%, BG2 52%, BG3 67.9%, OBJ 100% | 0% | ok |
+| ESPN Great Outdoor Games - Bass 2002 (USA) | 220 | 49.2% | 47 | BG0 97.8%, BG1 24.4%, BG2 70.2%, BG3 19.4%, OBJ 100% | 0% | ok |
+| ESPN International Winter Sports 2002 (USA) | 138 | 30.9% | 819 | BG0 96.2%, BG1 91.2%, BG2 79.1%, BG3 94.2%, OBJ 99.8% | 0% | ok |
+| ESPN Winter X-Games Snowboarding 2002 (USA) | 51 | 11.4% | 1135 | BG0 59.3%, BG1 55.7%, BG2 97.4%, BG3 86.4%, OBJ 100% | 0% | ok |
+| ESPN X-Games Skateboarding (USA) | 145 | 32.4% | 807 | BG0 71.5%, BG1 91.4%, BG2 85.6%, BG3 51.3%, OBJ 100% | 0% | ok |
+| everGirl (USA) | 142 | 32.6% | 1223 | BG1 96.3%, BG2 72.6%, BG3 44.8%, OBJ 63.7% | 0% | ok |
+| EX Monopoly (Japan) (Rev 1) | 133 | 30% | 311 | BG0 75.9%, BG1 71%, BG2 93.6%, BG3 66%, OBJ 100% | 0% | ok |
+| Extreme Ghostbusters - Code Ecto-1 (USA) | 197 | 44.2% | 883 | BG2 99.6%, OBJ 100% | 0% | ok |
+| Extreme Skate Adventure (USA) (Rev 1) | 379 | 85.2% | 263 | BG2 79.7%, BG3 87%, OBJ 100% | 0% | ok |
+| Eyeshield 21 - DevilBats DevilDays (Japan) | 286 | 64.1% | 15 | BG0 84.8%, BG1 50.1%, BG2 91.7%, OBJ 100% | 0% | ok |
+| F-Zero - Climax (Japan) | 86 | 19.2% | 739 | BG1 87.4%, BG2 91.1%, BG3 90.6%, OBJ 100% | 0% | ok |
+| F-Zero - GP Legend (USA) | 333 | 74.5% | 423 | BG0 91.1%, BG1 99.9%, BG2 96.6%, BG3 100%, OBJ 100% | 0% | ok |
+| F-Zero - Maximum Velocity (USA, Europe) | 307 | 69.1% | 275 | BG1 91.1%, BG2 100%, OBJ 100% | 0% | ok |
+| Fairly OddParents!, The - Clash with the Anti-World (USA) | 66 | 15.1% | 999 | BG0 100%, BG1 84.1%, BG2 100%, BG3 100% |  | ok |
+| Fairly OddParents!, The - Enter the Cleft (USA) | 127 | 28.5% | 1203 | BG0 62.6%, BG1 18.3%, BG2 61.3%, BG3 9.7%, OBJ 100% | 0% | ok |
+| Fantastic 4 (USA) | 441 | 98.7% | 3 | BG0 98.8%, BG1 70.8%, BG2 12.2%, OBJ 99.7% | 0% | ok |
+| Fantastic 4 - Flame On (USA) | 236 | 52.8% | 3 | BG0 100%, BG1 64.7%, OBJ 100% | 0% | ok |
+| Fantastic Children (Japan) | 111 | 24.9% | 431 | BG0 100%, BG1 100%, BG2 100%, BG3 90.6% |  | ok |
+| Fantastic Maerchen - Cake-ya-san Monogatari + Doubutsu Chara Navi Uranai - Kosei Shinri Gaku (Japan) | 40 | 9.7% | 43 | BG3 93.7%, OBJ 100% | 0% | ok |
+| Fear Factor - Unleashed (USA) | 109 | 24.4% | 1131 | BG2 84.9%, OBJ 100% | 0% | ok |
+| Field of Nine - Digital Edition 2001 (Japan) | 47 | 10.5% | 575 | BG1 93.9%, BG2 92.7%, BG3 92.9%, OBJ 96.3% | 0% | ok |
+| FIFA Soccer 2004 (USA, Europe) (En,Fr,De,Es,It) | 446 | 100% | 7 | BG2 99.4%, OBJ 100% | 0% | ok |
+| FightBox (Europe) | 405 | 91% | 27 | BG0 100%, BG1 95.3%, BG2 99.5%, BG3 51.5%, OBJ 95.1% | 0% | ok |
+| Final Fantasy I & II - Dawn of Souls (USA) | 86 | 19.2% | 227 | BG0 68.1%, BG1 82.6%, BG2 79.4%, BG3 90.3%, OBJ 97.6% | 0% | ok |
+| Final Fantasy IV Advance (USA) | 39 | 8.7% | 643 | BG0 100%, BG1 39.1%, BG2 99.7%, OBJ 100% | 0% | ok |
+| Final Fantasy Tactics Advance (USA) | 160 | 35.8% | 267 | BG0 85.3%, BG1 37.1%, BG2 96.4%, BG3 68.4%, OBJ 95.6% | 0% | ok |
+| Final Fantasy VI Advance (USA) | 177 | 39.9% | 831 | BG0 94.5%, BG1 93.4%, BG2 71.1%, BG3 64.5% |  | ok |
+| Finding Nemo (USA, Europe) | 200 | 44.9% | 879 | BG0 51%, BG1 11.1%, BG2 85.2%, BG3 77.1%, OBJ 98.7% | 0% | ok |
+| Finding Nemo - The Continuing Adventures (USA, Europe) | 66 | 15% | 1527 | BG0 100%, BG3 80.5%, OBJ 100% | 0% | ok |
+| Fire Emblem (USA, Australia) | 248 | 55.9% | 143 | BG0 64%, BG1 52.8%, BG2 83%, BG3 44.2%, OBJ 98.5% | 0% | ok |
+| Fire Emblem - Fuuin no Tsurugi (Japan) | 282 | 63.5% | 147 | BG0 61.3%, BG1 62.2%, BG2 69.1%, BG3 92.1%, OBJ 99.9% | 0% | ok |
+| Fire Emblem - The Sacred Stones (USA, Australia) | 244 | 55% | 495 | BG0 71.4%, BG1 67.4%, BG2 63.3%, BG3 48.4%, OBJ 100% | 0% | ok |
+| Fire Pro Wrestling (USA, Europe) | 285 | 63.9% | 399 | BG0 85.4%, BG1 76%, BG2 43%, BG3 100%, OBJ 78.8% | 0% | ok |
+| Fire Pro Wrestling 2 (USA) | 254 | 57% | 387 | BG0 82.5%, BG1 75.6%, BG2 44.1%, BG3 100%, OBJ 79% | 0% | ok |
+| Flushed Away (USA) | 143 | 32% | 99 | BG0 83.7%, BG1 100%, BG3 100%, OBJ 100% | 0% | ok |
+| Ford Racing 3 (USA) | 11 | 2.5% | 1279 | BG2 100%, OBJ 100% | 0% | ok |
+| Formation Soccer 2002 (Japan) | 218 | 49.8% | 275 | BG0 82.9%, BG1 36.7%, BG2 87.6%, BG3 40.1%, OBJ 99.1% | 0% | ok |
+| Fortress (USA, Europe) | 1 | 0.2% | 531 |  |  | ok |
+| Freekstyle (USA) | 32 | 7.2% | 1663 | BG0 93.1%, BG1 79.2%, BG2 84.1%, OBJ 100% | 0% | ok |
+| Frogger Advance - The Great Quest (USA) | 143 | 32% | 291 | BG0 92.9%, BG1 8.8%, BG2 41.4%, BG3 100%, OBJ 99.4% | 0% | ok |
+| Frogger's Adventures - Temple of the Frog (USA) (En,Fr,De,Es,It) | 290 | 64.9% | 483 | BG0 86.5%, BG1 82.5%, BG2 98.7%, BG3 100%, OBJ 100% | 0% | ok |
+| Frogger's Adventures 2 - The Lost Wand (USA) (En,Es) | 17 | 3.8% | 1091 | BG2 100%, BG3 100% |  | ok |
+| Frogger's Journey - The Forgotten Relic (USA) | 171 | 38.3% | 847 | BG0 100%, BG1 100%, BG2 86.2%, BG3 87.8%, OBJ 100% | 0% | ok |
+| Fushigi no Kuni no Alice (Japan) | 147 | 33% | 47 | BG0 100%, BG1 21.2%, BG2 100%, BG3 99.7%, OBJ 100% | 0% | ok |
+| Fushigi no Kuni no Angelique (Japan) | 216 | 48.3% | 803 | BG0 100%, BG1 100%, BG2 70%, BG3 85%, OBJ 100% | 0% | ok |
+| Futari wa Pretty Cure Max Heart - Maji Maji! Fight de IN Janai (Japan) | 122 | 27.4% | 399 | BG0 34%, BG1 84.5%, BG2 76.5%, BG3 34.5%, OBJ 90.7% | 0% | ok |
+| Gachasute! Dino Device - Blue (Japan) | 216 | 48.3% | 11 | BG0 100%, BG1 75%, BG3 98.5%, OBJ 95.4% | 0% | ok |
+| Gachasute! Dino Device - Red (Japan) | 216 | 48.3% | 11 | BG0 100%, BG1 75%, BG3 98.5%, OBJ 95.4% | 0% | ok |
+| Gachinko Pro Yakyuu (Japan) | 381 | 89.4% | 247 | BG0 63.4%, BG1 73.9%, BG2 66%, BG3 56.7%, OBJ 85.9% | 0% | ok |
+| Gadget Racers (USA) | 109 | 24.4% | 647 | BG0 96%, BG1 24.1%, BG2 22%, BG3 51%, OBJ 100% | 0% | ok |
+| Gakkou no Kaidan - Hyakuyoubako no Fuuin (Japan) | 77 | 17.2% | 535 | BG2 100%, BG3 99.9%, OBJ 100% | 0% | ok |
+| Gakuen Alice - Dokidoki Fushigi Taiken (Japan) (Rev 1) | 30 | 6.7% | 243 | BG0 100%, BG1 100%, BG2 57.7% |  | ok |
+| Gakuen Senki Muryou (Japan) | 78 | 17.5% | 307 | BG0 64.5%, BG1 80.7%, OBJ 100% | 0% | ok |
+| Galaxy Angel Game Boy Advance - Moridakusan Tenshi no Full-Course - Okawari Jiyuu (Japan) | 301 | 67.5% | 411 | BG0 56.8%, BG1 86.5%, BG2 100%, BG3 84.7%, OBJ 100% | 0% | ok |
+| Galidor - Defenders of the Outer Dimension (USA) (En,Fr,De,Es,It,Nl,Sv,Da) | 220 | 49.9% | 303 | BG0 88.2%, BG1 61.4%, BG2 54.3%, BG3 6.2%, OBJ 95.4% | 0% | ok |
+| Gambler Densetsu Tetsuya - Yomigaeru Densetsu (Japan) | 321 | 72% | 307 | BG0 0%, BG1 65.7%, BG2 91.2%, BG3 67.6%, OBJ 100% | 0% | ok |
+| Game Boy Wars Advance 1+2 (Japan) | 28 | 6.4% | 267 | BG0 54.2%, BG1 48.6%, OBJ 81.1% | 0% | ok |
+| Garfield - The Search for Pooky (USA) (En,Fr,De,Es,It) | 27 | 6.1% | 1335 | BG0 77.3%, OBJ 100% | 0% | ok |
+| Garfield and His Nine Lives (USA) (En,Fr,Es) | 32 | 7.2% | 1575 | BG0 88.4%, BG2 100%, BG3 54.2%, OBJ 94.4% | 0% | ok |
+| Gekido Advance - Kintaro's Revenge (USA) | 173 | 38.7% | 1099 | BG0 91.5%, BG1 85.9%, BG2 53.9%, OBJ 100% | 0% | ok |
+| Gekitou Densetsu Noah - Dream Management (Japan) | 288 | 64.4% | 639 | BG2 100%, OBJ 100% | 0% | ok |
+| Gem Smashers (USA) | 40 | 9% | 1227 | BG0 98.2%, BG1 98.7%, BG2 100%, OBJ 100% | 0% | ok |
+| Genseishin Justirisers - Souchaku! Hoshi no Senshi-tachi (Japan) | 62 | 14% | 671 | BG0 100%, BG1 70.8%, BG2 98.6%, OBJ 49.4% | 0% | ok |
+| Gensou Maden Saiyuuki - Hangyaku no Toushin-taishi (Japan) | 91 | 20.4% | 1427 | BG0 92.9%, BG1 97.5%, OBJ 100% | 0% | ok |
+| Get Ride! Amdriver - Senkou no Hero Tanjou! (Japan) | 209 | 46.9% | 555 | BG0 45.6%, BG1 6.5%, BG2 93.5%, BG3 36.2%, OBJ 100% | 0% | ok |
+| Get Ride! Amdriver - Shutsugeki! Battle Party (Japan) | 36 | 8.1% | 1647 | BG0 98.8%, BG1 100%, BG2 100% |  | ok |
+| Get! - Boku no Mushi Tsukamaete (Japan) | 276 | 62.4% | 55 | BG0 100%, BG1 100%, BG2 71.9%, BG3 7.2%, OBJ 100% | 0% | ok |
+| GetBackers Dakkanya - Jagan Fuuin! (Japan) | 52 | 11.6% | 515 | BG0 100%, BG1 100%, BG2 100%, BG3 100% |  | ok |
+| GetBackers Dakkanya - Metropolis Dakkan Sakusen! (Japan) | 53 | 11.9% | 227 | BG0 100%, BG1 100%, BG2 100%, BG3 100% |  | ok |
+| Ghost Rider (USA, Europe) (En,Fr,De,Es,It,Nl) | 270 | 60.5% | 15 | BG0 88%, BG1 99.3%, OBJ 100% | 0% | ok |
+| Ghost Trap (Japan) | 65 | 14.6% | 1183 | BG0 78.5%, BG1 100%, OBJ 100% | 0% | ok |
+| Go! Go! Beckham! - Adventure on Soccer Island (Europe) (En,Fr,De,Es,It) | 51 | 11.4% | 1587 | BG0 100%, BG1 84.4%, BG2 93.8%, BG3 79.9%, OBJ 100% | 0% | ok |
+| Godzilla - Domination! (USA) | 361 | 80.8% | 67 | BG0 75.9%, BG1 70.5%, BG3 100%, OBJ 95.6% | 0% | ok |
+| Goemon - New Age Shutsudou! (Japan) | 58 | 14% | 1243 | BG1 100%, OBJ 100% | 0% | ok |
+| Golden Sun (USA, Europe) | 321 | 71.8% | 415 | BG0 85.2%, BG1 89.9%, BG2 90.5%, BG3 60.8%, OBJ 99.6% | 0% | ok |
+| Golden Sun - The Lost Age (USA, Europe) | 212 | 47.4% | 423 | BG0 91.1%, BG1 100%, BG2 98.4%, BG3 97.1%, OBJ 99.9% | 0% | ok |
+| Gradius Galaxies (USA) | 360 | 80.7% | 195 | BG0 91.9%, BG1 72.8%, BG2 91.7%, BG3 87.9%, OBJ 100% | 0% | ok |
+| Green Eggs and Ham by Dr. Seuss (USA) | 430 | 96.6% | 71 | BG0 60%, BG1 83.9%, BG2 92.4%, BG3 100%, OBJ 100% | 0% | ok |
+| Gremlins - Stripe vs Gizmo (USA) | 40 | 9% | 1243 | BG2 100%, OBJ 100% | 0% | ok |
+| Groove Adventure Rave - Hikari to Yami no Daikessen (Japan) | 183 | 40.9% | 107 | BG0 100%, BG1 88.7%, BG2 9.1%, OBJ 100% | 0% | ok |
+| Guilty Gear X - Advance Edition (USA) | 73 | 16.4% | 1467 | BG0 83.6%, BG1 99.2%, BG2 48.5%, BG3 100%, OBJ 56.7% | 0% | ok |
+| Gumby vs. the Astrobots (USA) | 447 | 100% | 3 | BG0 86.3%, OBJ 100% | 0% | ok |
+| Gunstar Super Heroes (USA) | 159 | 35.6% | 499 | BG0 66.1%, BG1 21.4%, BG2 39.2%, OBJ 100% | 0% | ok |
+| Guranbo (Japan) | 282 | 63.2% | 171 | BG0 98.1%, BG1 80%, BG2 41.2%, BG3 84.1%, OBJ 98.2% | 0% | ok |
+| Gyakuten Saiban (Japan) (Rev 1) | 352 | 78.9% | 23 | BG1 97.9%, BG3 97.3%, OBJ 100% | 0% | ok |
+| Gyakuten Saiban 2 (Japan) | 323 | 72.4% | 23 | BG1 97.8%, BG3 97.3%, OBJ 100% | 0% | ok |
+| Gyakuten Saiban 3 (Japan) | 287 | 64.3% | 23 | BG0 38.7%, BG1 97.3%, BG3 91.9%, OBJ 99.3% | 0% | ok |
+| Hachiemon (Japan) | 31 | 6.9% | 467 | BG0 58.3%, BG1 98.8%, BG2 61.6%, BG3 33.1%, OBJ 100% | 0% | ok |
+| Hagane no Renkinjutsushi - Omoide no Sonata (Japan) | 92 | 20.6% | 123 | BG0 56%, BG1 100%, BG2 100%, BG3 59.1%, OBJ 100% | 0% | ok |
+| Hamster Monogatari 3 GBA (Japan) | 31 | 7.8% | 43 | BG3 96.1%, OBJ 100% | 0% | ok |
+| Hamster Monogatari 3EX 4 Special (Japan) | 36 | 8.5% | 23 | BG3 97.7%, OBJ 100% | 0% | ok |
+| Hamster Paradise - Pure Heart (Japan) | 91 | 20.4% | 23 | BG0 69.8%, BG1 79.9%, BG2 96.6%, BG3 100%, OBJ 99.9% | 0% | ok |
+| Hamster Paradise Advanchu (Japan) | 7 | 1.6% | 1151 | BG0 100%, BG1 65%, OBJ 100% | 0% | ok |
+| Hamtaro - Ham-Ham Games (Japan, USA) (En,Ja) | 127 | 28.7% | 103 | BG0 98.9%, BG1 52%, BG2 96.3%, BG3 93.9%, OBJ 98.3% | 0% | ok |
+| Hamtaro - Ham-Ham Heartbreak (USA) | 32 | 7.6% | 555 | BG1 100%, BG3 59.6%, OBJ 100% | 0% | ok |
+| Hamtaro - Rainbow Rescue (Europe) (En,Fr,De,Es,It) | 255 | 57.2% | 771 | BG0 77.1%, BG1 100%, BG2 91.8%, BG3 79.3%, OBJ 100% | 0% | ok |
+| Hanafuda Trump Mahjong - Depachika Wayouchuu (Japan) | 67 | 15% | 175 | BG0 68.4%, BG1 100%, BG3 86.2%, OBJ 100% | 0% | ok |
+| Happy Feet (USA) (En,Fr) | 56 | 12.6% | 151 | BG1 100%, BG2 100%, BG3 0% |  | ok |
+| Hardcore Pool (Europe) (En,De,Es,It) | 77 | 17.6% | 651 | BG1 94.8%, BG2 2.6%, OBJ 100% | 0% | ok |
+| Harlem Globetrotters - World Tour (USA) | 130 | 29.1% | 1271 | BG0 75.5%, BG1 74.5%, BG2 8.6%, BG3 83.4%, OBJ 99.4% | 0% | ok |
+| Harry Potter and the Chamber of Secrets (USA, Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da) | 215 | 48.4% | 15 | BG0 76.1%, BG1 100%, BG2 59.4%, BG3 77.1%, OBJ 99% | 0% | ok |
+| Harry Potter and the Order of the Phoenix (USA, Europe) (En,Fr,De,Es,It,Nl,Da) | 42 | 9.4% | 499 | BG0 100%, BG2 100%, OBJ 100% | 0% | ok |
+| Harry Potter and the Prisoner of Azkaban (USA, Europe) (En,Fr,De,Es,It,Nl,Da) | 342 | 77.2% | 423 | BG0 76.3%, BG1 84.3%, BG2 100%, BG3 89.5%, OBJ 98.6% | 0% | ok |
+| Harry Potter and the Sorcerer's Stone (USA, Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da) | 57 | 12.8% | 879 | BG0 100%, BG1 100%, BG2 82.1%, BG3 82.1%, OBJ 95.4% | 0% | ok |
+| Hatena Satena (Japan) | 239 | 54.6% | 819 | BG0 51.2%, BG1 2%, BG2 75.8%, BG3 36%, OBJ 100% | 0% | ok |
+| Heidi - The Game (Europe) (En,Fr,De,Es,It) | 100 | 22.4% | 1255 | BG2 93.3%, BG3 48.7%, OBJ 100% | 0% | ok |
+| Hello Kitty - Happy Party Pals (USA) | 387 | 86.8% | 7 | BG0 66.7%, BG1 96.2%, BG2 93.7%, BG3 76.3%, OBJ 100% | 0% | ok |
+| Herbie - Fully Loaded (USA) | 440 | 98.4% | 31 | BG0 86.4%, BG1 96%, BG2 79.2%, OBJ 99.8% | 0% | ok |
+| Hey Arnold! - The Movie (USA) | 122 | 27.4% | 1107 | BG0 72.5%, OBJ 100% | 0% | ok |
+| Hi Hi Puffy AmiYumi - Kaznapped! (USA) | 35 | 7.8% | 1327 | BG0 100%, BG1 74.3%, BG2 0%, OBJ 100% | 0% | ok |
+| Higanbana (Japan) (Rev 1) | 112 | 25.1% | 211 | BG1 89.7%, BG2 78.3%, BG3 80.3%, OBJ 90.6% | 0% | ok |
+| High Heat Major League Baseball 2002 (USA, Europe) | 447 | 100% | 3 | BG0 85.7%, BG1 80.9%, OBJ 94.8% | 0% | ok |
+| High Heat Major League Baseball 2003 (USA) | 446 | 99.8% | 7 | BG0 96.1%, BG1 100%, OBJ 76.2% | 0% | ok |
+| High School Musical - Livin' the Dream (USA) | 19 | 4.3% | 1203 | BG0 100%, BG3 100% |  | ok |
+| Hikaru no Go (Japan) (Rev 1) | 71 | 15.9% | 951 | BG0 31.3%, BG1 77.1%, BG2 74.8%, OBJ 100% | 0% | ok |
+| Hikaru no Go 2 (Japan) | 214 | 47.9% | 127 | BG0 75.5%, BG1 95.1%, BG2 99.7%, OBJ 74.6% | 0% | ok |
+| Hime Kishi Monogatari - Princess Blue (Japan) | 89 | 20% | 487 | BG0 98.6%, OBJ 100% | 0% | ok |
+| Hot Potato! (USA) | 36 | 8.1% | 1647 | BG0 96%, BG1 100%, BG2 94.6%, BG3 100% |  | ok |
+| Hot Wheels - Burnin' Rubber (USA) | 43 | 9.6% | 759 | BG0 79.6%, BG1 100%, OBJ 100% | 0% | ok |
+| Hot Wheels - Stunt Track Challenge (USA, Europe) | 442 | 98.9% | 7 | BG0 100%, BG2 85.5%, OBJ 92.5% | 0% | ok |
+| Hot Wheels - Velocity X (USA) | 221 | 49.6% | 907 | BG0 64.7%, BG1 86.5%, BG2 93.9%, BG3 99.7%, OBJ 100% | 0% | ok |
+| Hot Wheels - World Race (USA) | 58 | 13% | 1559 | BG0 68.8%, BG1 82.5%, BG2 56.4%, BG3 95%, OBJ 100% | 0% | ok |
+| Hudson Best Collection Vol. 1 - Bomberman Collection (Japan) | 82 | 18.3% | 575 | BG2 100%, BG3 64.4%, OBJ 100% | 0% | ok |
+| Hudson Best Collection Vol. 2 - Lode Runner Collection (Japan) | 36 | 8.1% | 759 | BG2 100%, BG3 63.4%, OBJ 100% | 0% | ok |
+| Hudson Best Collection Vol. 3 - Action Collection (Japan) | 82 | 18.3% | 575 | BG2 100%, BG3 64.5%, OBJ 100% | 0% | ok |
+| Hudson Best Collection Vol. 4 - Nazotoki Collection (Japan) | 82 | 18.3% | 575 | BG2 100%, BG3 64.6%, OBJ 100% | 0% | ok |
+| Hudson Best Collection Vol. 5 - Shooting Collection (Japan) | 82 | 18.3% | 575 | BG2 100%, BG3 62.5%, OBJ 100% | 0% | ok |
+| Hudson Best Collection Vol. 6 - Bouken-jima Collection (Japan) | 82 | 18.3% | 575 | BG2 100%, BG3 63.3%, OBJ 100% | 0% | ok |
+| Hunter X Hunter - Minna Tomodachi Daisakusen!! (Japan) (Rev 1) | 8 | 1.9% | 187 | BG2 100%, BG3 100% |  | ok |
+| Ice Age 2 - The Meltdown (USA) | 41 | 9.4% | 1627 | BG0 47.8%, BG1 47.8%, BG2 100%, OBJ 100% | 0% | ok |
+| Ice Nine (USA, Europe) (En,Fr,De,Es,It) | 80 | 17.9% | 1471 | BG2 79.5%, OBJ 100% | 0% | ok |
+| Incredible Hulk, The (USA) | 118 | 26.7% | 995 | BG0 99.2%, BG1 30.4%, OBJ 100% | 0% | ok |
+| Incredibles, The (USA, Europe) | 318 | 71.1% | 3 | BG0 65.9%, BG1 65.2%, BG2 80.8%, OBJ 99.8% | 0% | ok |
+| Incredibles, The - Rise of the Underminer (USA, Europe) | 377 | 84.3% | 7 | BG0 89.8%, BG1 64.4%, BG2 90.7%, BG3 62.8%, OBJ 88.5% | 0% | ok |
+| Initial D - Another Stage (Japan) | 358 | 80.3% | 39 | BG0 99.8%, BG2 100%, BG3 99.4%, OBJ 100% | 0% | ok |
+| Inspector Gadget - Advance Mission (USA) | 208 | 46.6% | 883 | BG2 98.3%, OBJ 100% | 0% | ok |
+| Inspector Gadget Racing (Europe) (En,Fr,De,Es,It,Nl) | 41 | 9.3% | 1627 | BG0 76.6%, BG2 70.6%, BG3 9.1%, OBJ 100% | 0% | ok |
+| International Superstar Soccer (Europe) | 291 | 65.2% | 507 | BG0 100%, BG1 93.3%, BG2 93%, BG3 54.3%, OBJ 100% | 0% | ok |
+| International Superstar Soccer Advance (Europe) | 314 | 70.4% | 451 | BG0 96.7%, BG1 92.6%, BG2 79.8%, BG3 75.7%, OBJ 94.6% | 0% | ok |
+| Inuyasha - Naraku no Wana! Mayoi no Mori no Shoutaijou (Japan) | 282 | 65% | 87 | BG0 28%, BG3 100%, OBJ 100% | 0% | ok |
+| Invader (Europe) | 301 | 67.3% | 587 | BG0 88.1%, BG1 77%, BG2 94.5%, BG3 100%, OBJ 100% | 0% | ok |
+| Invincible Iron Man, The (USA, Europe) | 446 | 100% | 7 | BG0 82.6%, BG1 66.5%, BG2 0%, OBJ 100% | 0% | ok |
+| Iridion 3D (USA, Europe) | 136 | 30.4% | 995 | BG0 78.2%, BG1 51.4%, BG2 100%, OBJ 77.6% | 0% | ok |
+| Iridion II (USA) | 302 | 67.7% | 107 | BG0 86.5%, BG1 94.4%, BG2 36.4%, BG3 68.6%, OBJ 82.4% | 0% | ok |
+| Iron Kid (Korea) | 139 | 31.2% | 915 | BG0 86.7%, OBJ 100% | 0% | ok |
+| J.League Pocket 2 (Japan) | 228 | 51.4% | 879 | BG1 87.1%, BG2 100%, BG3 83.7%, OBJ 100% | 0% | ok |
+| J.League Winning Eleven Advance 2002 (Japan) | 315 | 71.3% | 531 | BG0 100%, BG1 96.7%, BG2 74.8%, BG3 36.9%, OBJ 70.6% | 0% | ok |
+| Jackie Chan Adventures - Legend of the Dark Hand (USA, Europe) | 71 | 15.9% | 1507 | BG0 100%, BG1 22.3%, BG2 73.5%, BG3 4.6%, OBJ 100% | 0% | ok |
+| James Pond - Codename Robocod (USA) (En,Fr,Es,Pt) | 34 | 7.6% | 603 | BG0 89.7%, BG1 91.5%, OBJ 33.7% | 0% | ok |
+| Jazz Jackrabbit (USA, Europe) | 220 | 49.5% | 507 | BG0 97.4%, BG1 76.8%, BG2 65.4%, BG3 3.9%, OBJ 96.7% | 0% | ok |
+| Jet Grind Radio (USA) | 85 | 19.2% | 759 | BG2 95.8%, BG3 74.7%, OBJ 100% | 0% | ok |
+| Jimmy Neutron - Boy Genius (USA) | 63 | 14.1% | 1539 | BG2 100%, OBJ 100% | 0% | ok |
+| Jonny Moseley Mad Trix (USA, Europe) (En,Fr,De,Es,It) | 445 | 99.8% | 11 | BG2 97.2%, OBJ 100% | 0% | ok |
+| Jurassic Park III - Island Attack (USA) | 295 | 66% | 31 | BG0 89.7%, BG1 95.3%, BG2 69.1%, BG3 70.2%, OBJ 87% | 0% | ok |
+| Jurassic Park III - Park Builder (USA) | 135 | 30.3% | 527 | BG0 100%, BG2 96.8%, BG3 87.8%, OBJ 94% | 0% | ok |
+| Jurassic Park III - The DNA Factor (USA) | 7 | 1.6% | 1175 | BG0 100%, BG1 100%, BG3 83.6%, OBJ 100% | 0% | ok |
+| Justice League - Chronicles (USA) | 30 | 6.7% | 1671 | BG0 94.8%, BG1 84.5%, BG2 68.5%, OBJ 100% | 0% | ok |
+| Justice League - Injustice for All (USA) | 329 | 73.6% | 51 | BG0 98.6%, BG3 100%, OBJ 99.9% | 0% | ok |
+| Justice League Heroes - The Flash (USA) | 445 | 99.8% | 11 | BG0 78.4%, BG1 100%, BG3 12.6%, OBJ 93.6% | 0% | ok |
+| K-1 Pocket Grand Prix (Japan) | 13 | 2.9% | 671 | BG0 18%, BG1 96.7%, BG2 69.9%, OBJ 100% | 0% | ok |
+| K-1 Pocket Grand Prix 2 (Japan) | 14 | 3.1% | 667 | BG0 78.8%, BG1 61.5%, BG2 66.3%, BG3 44.6%, OBJ 94.8% | 0% | ok |
+| Kaeru B Back (Japan) | 312 | 69.8% | 543 | BG3 100% |  | ok |
+| Kaiketsu Zorori to Mahou no Yuuenchi - Ohimesama o Sukue! (Japan) | 310 | 69.4% | 191 | BG0 77.1%, BG1 96.3%, BG2 33.5%, BG3 61.5%, OBJ 100% | 0% | ok |
+| Kamaitachi no Yoru Advance (Japan) | 443 | 99.3% | 19 | BG0 89.8%, BG1 85.7%, OBJ 100% | 0% | ok |
+| KAO the Kangaroo (USA) (En,Fr,De,Es,It,Nl) | 8 | 1.8% | 1759 | BG0 98.8%, BG3 39.7%, OBJ 100% | 0% | ok |
+| Kappa no Kai-kata - Kaatan Daibouken! (Japan) | 36 | 8.1% | 759 | BG0 88.6%, BG1 86.9%, BG2 45.1%, BG3 100%, OBJ 100% | 0% | ok |
+| Karnaaj Rally (USA, Europe) | 309 | 69.1% | 175 | BG0 65.7%, BG1 83.6%, BG2 100%, OBJ 100% | 0% | ok |
+| Kawa no Nushi Tsuri 3 & 4 (Japan) | 58 | 13% | 371 | BG2 100%, OBJ 100% | 0% | ok |
+| Kawa no Nushi Tsuri 5 - Fushigi no Mori kara (Japan) | 30 | 7.1% | 275 | BG0 66.6%, BG2 63.6%, OBJ 100% | 0% | ok |
+| Keitai Denjuu Telefang 2 - Power (Japan) | 65 | 14.6% | 139 | BG0 100%, BG1 100% |  | ok |
+| Keitai Denjuu Telefang 2 - Speed (Japan) | 65 | 14.6% | 139 | BG0 100%, BG1 100% |  | ok |
+| Kelly Slater's Pro Surfer (USA, Europe) | 315 | 70.9% | 531 | BG2 69.4%, OBJ 100% | 0% | ok |
+| Kid Paddle (Europe) (Fr,Nl) | 400 | 89.7% | 67 | BG0 98.2%, BG1 58.6%, BG2 84.3%, OBJ 98.9% | 0% | ok |
+| Kidou Gekidan Haro Ichiza - Haro no Puyo Puyo (Japan) | 190 | 42.6% | 31 | BG0 47%, BG1 63.3%, BG2 96.1%, BG3 9.1%, OBJ 91.9% | 0% | ok |
+| Kidou Senshi Gundam - Seed Destiny (Japan) | 354 | 79.4% | 283 | BG0 66.5%, BG1 70.6%, BG2 65.3%, BG3 65%, OBJ 99.7% | 0% | ok |
+| Kidou Senshi Gundam Seed - Tomo to Kimi to Koko de. (Japan) | 278 | 62.2% | 147 | BG0 76%, BG1 80.9%, BG2 99.5%, BG3 100%, OBJ 100% | 0% | ok |
+| Kill Switch (USA) | 6 | 1.3% | 819 | BG2 100%, OBJ 100% | 0% | ok |
+| Kim Possible - Revenge of Monkey Fist (USA) | 21 | 4.7% | 311 | BG1 81.1%, BG2 100%, OBJ 85.4% | 0% | ok |
+| Kim Possible 2 - Drakken's Demise (USA) (En,Fr) | 321 | 72% | 283 | BG0 76%, BG1 73.9%, BG2 93.9%, OBJ 100% | 0% | ok |
+| Kim Possible 3 - Team Possible (USA) (En,Fr) | 204 | 46.8% | 975 | BG0 100%, BG3 68.4%, OBJ 100% | 0% | ok |
+| King of Fighters EX 2, The - Howling Blood (USA) | 53 | 11.9% | 1579 | BG0 53.4%, BG1 85.9%, BG2 24%, BG3 28%, OBJ 72.9% | 0% | ok |
+| Kingdom Hearts - Chain of Memories (USA) | 51 | 11.5% | 723 | BG0 100%, BG1 88.5%, OBJ 100% | 0% | ok |
+| Kinniku Banzuke - Kongou-kun no Daibouken! (Japan) | 64 | 14.4% | 955 | BG2 100%, BG3 100% |  | ok |
+| Kirby & The Amazing Mirror (USA) | 20 | 4.5% | 163 | BG0 99.8%, BG1 99.8%, BG2 56.1%, OBJ 100% | 0% | ok |
+| Kirby - Nightmare in Dream Land (USA) | 64 | 14.7% | 483 | BG0 86.7%, BG1 64.6%, BG2 65.2%, BG3 38.4%, OBJ 93.1% | 0% | ok |
+| Kiwame Mahjong Deluxe - Mirai Senshi 21 (Japan) | 9 | 2% | 327 | BG0 100%, BG1 99.3%, BG2 77.3% |  | ok |
+| Klonoa - Empire of Dreams (USA) | 87 | 19.5% | 791 | BG0 13%, BG1 72.7%, BG2 58.3%, BG3 85.5%, OBJ 100% | 0% | ok |
+| Klonoa 2 - Dream Champ Tournament (USA) | 16 | 3.6% | 1727 | BG0 73.4%, BG1 29.5%, BG2 95.3%, OBJ 100% | 0% | ok |
+| Klonoa Heroes - Densetsu no Star Medal (Japan) | 163 | 36.7% | 387 | BG0 100%, BG1 71.3%, BG2 99.8%, OBJ 98.3% | 0% | ok |
+| Knights' Kingdom (USA) | 116 | 26% | 1327 | BG1 77.1%, BG2 100%, BG3 58%, OBJ 98.5% | 0% | ok |
+| Koinu to Issho - Aijou Monogatari (Japan) | 36 | 9.2% | 23 | BG3 100% |  | ok |
+| Koinu to Issho 2 (Japan) | 32 | 8.7% | 395 | BG0 100%, BG3 99.2% |  | ok |
+| Koinu-chan no Hajimete no Osanpo - Koinu no Kokoro Ikusei Game (Japan) | 58 | 13% | 191 | BG2 73.4%, OBJ 100% | 0% | ok |
+| Konami Collector's Series - Arcade Advanced (USA) | 10 | 2.2% | 695 | BG0 91.3%, BG1 92.3%, BG2 100%, BG3 30.9%, OBJ 100% | 0% | ok |
+| Konami Krazy Racers (USA) | 284 | 63.5% | 123 | BG0 61.1%, BG1 70.2%, BG2 88.6%, OBJ 100% | 0% | ok |
+| Kong - The 8th Wonder of the World (USA) (En,Fr,Es) | 128 | 29.5% | 87 | BG0 73.3%, BG1 21.7%, BG2 95.4%, BG3 68.8%, OBJ 97.2% | 0% | ok |
+| Konjiki no Gashbell!! - Makai no Bookmark (Japan) | 62 | 13.9% | 31 | BG0 99.6%, OBJ 100% | 0% | ok |
+| Konjiki no Gashbell!! The Card Battle for GBA (Japan) | 270 | 60.4% | 667 | BG0 51.7%, BG1 67.1%, BG2 92.6%, OBJ 94% | 0% | ok |
+| Korokoro Puzzle - Happy Panecchu! (Japan) | 101 | 23% | 195 | BG0 100%, BG1 86.3%, BG2 24.5%, BG3 39.7%, OBJ 78.6% | 0% | ok |
+| Kouchuu Ouja Mushiking - Greatest Champion e no Michi (Japan) | 217 | 48.5% | 923 | BG1 97.8%, BG2 62.5%, OBJ 100% | 0% | ok |
+| Kurohige no Golf Shiyouyo (Japan) | 15 | 3.4% | 1563 | BG0 100%, BG2 73.9%, BG3 37%, OBJ 100% | 0% | ok |
+| Kurohige no Kurutto Jintori (Japan) | 54 | 12.2% | 347 | BG0 100%, BG1 53.8%, BG2 93.2%, BG3 100%, OBJ 100% | 0% | ok |
+| Kururin Paradise (Japan) | 204 | 45.7% | 875 | BG0 72.2%, BG1 80.2%, BG2 46.8%, BG3 65.7%, OBJ 93.9% | 0% | ok |
+| Land Before Time, The - Into the Mysterious Beyond (USA) (En,Fr,Es) | 55 | 12.4% | 415 | BG2 97.6%, BG3 98.3%, OBJ 100% | 0% | ok |
+| Lara Croft Tomb Raider - Legend (USA) (En,Fr,De,Es,It) | 233 | 52.2% | 55 | BG0 100%, BG1 96.7%, BG2 98.8%, OBJ 100% | 0% | ok |
+| Lara Croft Tomb Raider - The Prophecy (USA) (En,Fr,De,Es,It) | 160 | 35.8% | 1151 | BG0 100%, BG1 98%, BG2 95.3%, BG3 95.7%, OBJ 97.6% | 0% | ok |
+| Legend of Spyro, The - A New Beginning (USA) | 324 | 72.5% | 187 | BG0 59.7%, BG1 18.5%, OBJ 99.3% | 0% | ok |
+| Legend of Spyro, The - The Eternal Night (USA) (En,Fr) | 148 | 33.9% | 651 | BG0 100%, BG1 100%, BG3 100% |  | ok |
+| Legend of Zelda, The - A Link to the Past & Four Swords (USA) | 257 | 57.8% | 331 | BG0 82.6%, BG1 36%, BG2 74.3%, BG3 71.2%, OBJ 89% | 0% | ok |
+| Legend of Zelda, The - The Minish Cap (USA) | 380 | 85% | 223 | BG0 89.3%, BG1 78.2%, BG2 81.6%, BG3 75%, OBJ 99.9% | 0% | ok |
+| Legendz - Sign of Nekuromu (Japan) | 360 | 80.5% | 275 | BG0 99%, BG1 100%, BG2 86.1%, BG3 45.2%, OBJ 73.2% | 0% | ok |
+| Legendz - Yomigaeru Shiren no Shima (Japan) | 391 | 87.5% | 155 | BG1 99%, BG2 90.1%, BG3 57.1%, OBJ 74.3% | 0% | ok |
+| LEGO Bionicle (USA) (En,Fr) | 439 | 98.2% | 35 | BG0 97%, BG3 100%, OBJ 100% | 0% | ok |
+| Lemony Snicket's A Series of Unfortunate Events (USA, Europe) | 21 | 4.7% | 1707 | BG0 85%, BG1 85.3%, BG2 99.5%, BG3 100%, OBJ 100% | 0% | ok |
+| Licca-chan no Oshare Nikki (Japan) | 60 | 13.4% | 11 | BG0 100%, BG1 99.6%, BG2 78.9%, OBJ 96.8% | 0% | ok |
+| Lilliput Oukoku - Lillimoni to Issho Puni! (Japan) | 160 | 36.2% | 27 | BG0 95.8%, BG1 100%, BG3 82.2%, OBJ 100% | 0% | ok |
+| Lilo & Stitch 2 - Haemsterviel Havoc (USA) | 79 | 18.3% | 539 | BG0 60.9%, BG1 76.5%, BG2 100%, BG3 87.4%, OBJ 70.9% | 0% | ok |
+| Little Buster Q (Japan) | 54 | 12.1% | 403 | BG1 91.5%, BG2 100%, BG3 42.7% |  | ok |
+| Little Einsteins (USA) | 186 | 41.9% | 1047 | BG0 99.8%, BG1 44.4%, BG2 100%, OBJ 100% | 0% | ok |
+| Little Mermaid, The - Magic in Two Kingdoms (USA, Europe) (En,Fr,De,Es,It) | 162 | 36.2% | 27 | BG0 92.6%, OBJ 100% | 0% | ok |
+| Little Patissier - Cake no Oshiro (Japan) | 91 | 20.4% | 707 | BG0 100%, BG1 100% |  | ok |
+| Lizzie McGuire - On the Go! (USA) | 432 | 96.6% | 3 | BG0 100%, BG1 92.9%, BG2 99.1%, BG3 48.9%, OBJ 89.1% | 0% | ok |
+| Lizzie McGuire 3 - Homecoming Havoc (USA) | 221 | 49.4% | 419 | BG0 87.2%, BG1 99.4%, OBJ 100% | 0% | ok |
+| Lode Runner (Japan) | 57 | 12.8% | 555 | BG0 100%, BG1 98.5%, BG2 95.3%, BG3 70.8%, OBJ 100% | 0% | ok |
+| Looney Tunes - Back in Action (USA, Europe) (En,Fr,De,Es,It) | 147 | 33% | 1203 | BG0 93.4%, BG1 95.8%, BG2 100%, BG3 72.1%, OBJ 90.3% | 0% | ok |
+| Looney Tunes Double Pack (USA) | 446 | 100% | 7 | BG0 94.8%, BG1 12.6%, BG2 94.2%, BG3 76%, OBJ 99.2% | 0% | ok |
+| Lord of the Rings, The - The Fellowship of the Ring (USA) (Rev 1) | 229 | 51.6% | 875 | BG1 99.4%, BG2 80%, BG3 83.9%, OBJ 100% | 0% | ok |
+| Lord of the Rings, The - The Return of the King (USA, Europe) (En,Fr,De,Es,It) | 151 | 33.9% | 427 | BG0 99.5%, BG1 99.1%, OBJ 100% | 0% | ok |
+| Lord of the Rings, The - The Two Towers (USA, Europe) (En,Fr,De,Es,It,Nl) | 8 | 1.8% | 1651 | BG0 87.4%, BG2 77%, BG3 100%, OBJ 91.2% | 0% | ok |
+| Lucky Luke - Wanted! (Europe) (En,Fr,De,Es,It,Nl) | 40 | 8.9% | 923 | BG0 100%, BG1 70.9%, BG2 51.4%, BG3 100% |  | ok |
+| Lufia - The Ruins of Lore (USA) | 12 | 2.7% | 795 | BG0 100%, BG1 100%, BG3 59.8% |  | ok |
+| Lunar Legend (USA) | 133 | 30.8% | 463 | BG0 83.1%, BG1 0%, BG2 83.1%, OBJ 89.5% | 0% | ok |
+| Madden NFL 2005 (USA) | 21 | 4.7% | 1419 | BG2 98%, BG3 80.8%, OBJ 100% | 0% | ok |
+| MAER Heaven - Knockin' on Heaven's Door (Japan) | 150 | 33.9% | 523 | BG0 92.9%, BG1 86%, OBJ 100% | 0% | ok |
+| Magical Quest 2 Starring Mickey & Minnie (USA) (En,Fr,De) | 11 | 2.5% | 1655 | BG1 100%, BG2 100%, BG3 44.8%, OBJ 100% | 0% | ok |
+| Magical Quest Starring Mickey & Minnie (USA) | 16 | 3.6% | 531 | BG1 98.2%, BG2 100%, OBJ 100% | 0% | ok |
+| Magical Vacation (Japan) | 8 | 1.8% | 331 | BG1 100%, OBJ 100% | 0% | ok |
+| Mahjong Keiji (Japan) | 52 | 12.1% | 403 | BG0 52.1%, BG1 65.9%, BG2 75.5%, BG3 100%, OBJ 100% | 0% | ok |
+| Mahou Sensei Negima! - Private Lesson - Damedesuu Toshokan-jima (Japan) | 303 | 68.2% | 235 | BG0 89.7%, BG1 93.3%, BG2 95.7%, BG3 52.1%, OBJ 100% | 0% | ok |
+| Mahou Sensei Negima! - Private Lesson 2 - Ojamashimasuu Parasite de Chuu (Japan) | 342 | 77% | 219 | BG0 90.7%, BG1 90.4%, BG2 95.7%, BG3 71.4%, OBJ 97.9% | 0% | ok |
+| Mail de Cute (Japan) | 5 | 1.1% | 103 | BG0 100%, BG1 100% |  | ok |
+| Majesco's Sports Pack (USA) | 305 | 68.2% | 507 | BG0 100%, BG1 96.6%, BG2 95.8%, BG3 83.5%, OBJ 98.3% | 0% | ok |
+| Manic Miner (Europe) (En,Fr,De,Es,It) | 4 | 0.9% | 203 | BG0 100%, BG1 100% |  | ok |
+| March of the Penguins (USA) | 370 | 83% | 23 | BG0 92.6%, OBJ 100% | 0% | ok |
+| Marie, Elie & Anis no Atelier - Soyokaze kara no Dengon (Japan) | 55 | 12.3% | 23 | BG2 100%, BG3 100% |  | ok |
+| Mario Golf - Advance Tour (USA) | 44 | 9.8% | 255 | BG1 100%, BG2 82.6%, OBJ 100% | 0% | ok |
+| Mario Kart - Super Circuit (USA) | 336 | 78.1% | 227 | BG0 41%, BG1 32.9%, BG2 61%, BG3 36.1%, OBJ 87.2% | 0% | ok |
+| Mario Party Advance (USA) | 31 | 7% | 135 | BG0 100%, BG1 100%, BG2 63.7%, BG3 44.9%, OBJ 89.3% | 0% | ok |
+| Mario vs. Donkey Kong (USA, Australia) | 24 | 5.4% | 695 | BG0 100%, BG1 100%, BG2 100%, BG3 66.2%, OBJ 100% | 0% | ok |
+| Marvel - Ultimate Alliance (USA) | 102 | 24.8% | 639 | BG0 97.4%, BG1 97%, OBJ 100% | 0% | ok |
+| Mat Hoffman's Pro BMX (USA, Europe) | 273 | 61.8% | 595 | BG0 81.1%, BG1 85%, BG2 82.8%, BG3 51.6%, OBJ 99.8% | 0% | ok |
+| Mat Hoffman's Pro BMX 2 (USA, Europe) | 30 | 6.8% | 603 | BG2 97.3%, OBJ 100% | 0% | ok |
+| Matantei Loki Ragnarok - Gensou no Labyrinth (Japan) (Rev 1) | 341 | 76.5% | 427 | BG0 87.7%, BG2 100%, BG3 99.9%, OBJ 100% | 0% | ok |
+| Max Payne (USA) | 363 | 81.2% | 7 | BG0 99.4%, BG1 95.8%, BG2 57.7%, BG3 64.3%, OBJ 78.2% | 0% | ok |
+| Maya the Bee - Sweet Gold (Europe) (En,Fr,De,Es,It) | 29 | 6.6% | 1675 | BG0 100%, OBJ 100% | 0% | ok |
+| Maya the Bee - The Great Adventure (Europe) (En,Fr,De,Es,It) | 39 | 8.8% | 1571 | BG0 93.3%, BG1 59.4%, BG2 41.8%, BG3 25.7%, OBJ 100% | 0% | ok |
+| Mazes of Fate (USA) (En,Fr,De,Es,It) | 445 | 100% | 11 | BG2 99.8%, OBJ 100% | 0% | ok |
+| Medabots - Metabee (USA) | 298 | 66.7% | 327 | BG0 94.2%, BG1 79.8%, BG2 75.1%, BG3 62%, OBJ 100% | 0% | ok |
+| Medabots - Rokusho (USA) | 298 | 66.7% | 327 | BG0 94.2%, BG1 79.8%, BG2 75.1%, BG3 62%, OBJ 100% | 0% | ok |
+| Medabots AX - Metabee Ver. (USA) | 12 | 2.7% | 1047 | BG0 99.9%, BG1 99%, BG2 32.5%, BG3 77.1%, OBJ 89.9% | 0% | ok |
+| Medabots AX - Rokusho Ver. (USA) | 12 | 2.7% | 1047 | BG0 99.9%, BG1 98.7%, BG2 32.4%, BG3 76.9%, OBJ 89.7% | 0% | ok |
+| Medal of Honor - Infiltrator (USA, Europe) (En,Fr,De) | 55 | 12.3% | 1571 | BG0 58.6%, BG1 100%, BG2 100%, BG3 91%, OBJ 100% | 0% | ok |
+| Megaman & Bass (USA) | 59 | 13.2% | 1463 | BG0 100%, BG1 96%, BG3 3.7% |  | ok |
+| Megaman Zero (USA, Europe) | 175 | 39.2% | 1091 | BG0 100%, BG1 69.9%, BG2 98.9%, OBJ 76.6% | 0% | ok |
+| Megaman Zero 2 (USA) | 212 | 47.5% | 943 | BG0 100%, BG1 94.4%, BG2 98%, BG3 59.9%, OBJ 94.4% | 0% | ok |
+| Megaman Zero 3 (USA) | 124 | 27.8% | 379 | BG0 100%, BG1 99.6%, BG2 100%, BG3 20.1%, OBJ 100% | 0% | ok |
+| Megaman Zero 4 (USA) | 51 | 11.4% | 999 | BG3 100% |  | ok |
+| Meitantei Conan - Akatsuki no Monument (Japan) | 8 | 1.8% | 363 | BG0 50.5%, OBJ 100% | 0% | ok |
+| Meitantei Conan - Nerawareta Tantei (Japan) | 97 | 21.7% | 455 | BG1 22.8%, BG3 70.1%, OBJ 100% | 0% | ok |
+| Mermaid Melody - Pichi Pichi Pitch (Japan) | 20 | 5.3% | 1563 | BG3 77.4%, OBJ 93.1% | 0% | ok |
+| Mermaid Melody - Pichi Pichi Pitch - Pichi Pichi Party (Japan) | 236 | 53.6% | 847 | BG0 46.5%, BG1 74.5%, BG2 100%, BG3 100%, OBJ 91.8% | 0% | ok |
+| Mermaid Melody - Pichi Pichi Pitch - Pichi Pichitto Live Start! (Japan) | 81 | 20.3% | 759 | BG0 100%, BG1 90.6%, BG2 93.7%, BG3 97.8%, OBJ 100% | 0% | ok |
+| Metalgun Slinger (Japan) | 45 | 10.1% | 783 | BG0 100%, BG1 100% |  | ok |
+| Metroid - Zero Mission (USA) | 255 | 57.8% | 131 | BG0 100%, BG1 100%, BG2 100%, BG3 78.3%, OBJ 96.9% | 0% | ok |
+| Metroid Fusion (USA) | 151 | 34.1% | 867 | BG0 100%, BG1 100%, BG2 91%, BG3 46.2%, OBJ 98.2% | 0% | ok |
+| Mezase! Koushien (Japan) | 126 | 28.3% | 515 | BG0 55.8%, BG1 99.4%, OBJ 89.1% | 0% | ok |
+| Micro Machines (Europe) (En,Fr,De,Es,It) | 293 | 65.7% | 619 | BG0 61.8%, BG2 100%, OBJ 100% | 0% | ok |
+| Minami no Umi no Odyssey (Japan) | 341 | 76.5% | 263 | BG0 98.2%, BG1 73%, BG2 89%, BG3 80.1%, OBJ 95.2% | 0% | ok |
+| Mini Moni. - Mika no Happy Morning Chatty (Japan) | 23 | 5.1% | 435 | BG0 100%, BG1 82%, BG2 75.2% |  | ok |
+| Minna no Ouji-sama (Japan) | 71 | 15.9% | 915 | BG0 100%, BG1 95.8%, BG2 100%, BG3 100%, OBJ 100% | 0% | ok |
+| Minna no Shiiku Series - Boku no Kabuto, Kuwagata (Japan) | 210 | 47.2% | 699 | BG1 100%, BG2 21.3%, BG3 94.5%, OBJ 82.1% | 0% | ok |
+| Minna no Shiiku Series 1 - Boku no Kabutomushi (Japan) | 278 | 62.2% | 679 | BG1 54.9%, BG2 99.6%, OBJ 100% | 0% | ok |
+| Minna no Shiiku Series 2 - Boku no Kuwagata (Japan) | 275 | 61.5% | 691 | BG0 86.2%, BG1 58.9%, BG2 99.6%, OBJ 100% | 0% | ok |
+| Minna no Soft Series - Hyokkori Hyoutan-jima - Don Gabacho Daikatsuyaku no Maki (Japan) | 115 | 26.1% | 1331 | BG0 80%, BG1 53.6%, BG2 100%, OBJ 100% | 0% | ok |
+| Minority Report - Everybody Runs (USA, Europe) | 433 | 100% | 59 | BG0 99.7%, BG1 74.1%, BG2 54.6%, OBJ 100% | 0% | ok |
+| Mirakuru! Panzou - 7-tsu no Hoshi no Uchuu Kaizoku (Japan) | 301 | 67.5% | 587 | BG0 98%, BG1 67.7%, BG2 67.3%, BG3 64%, OBJ 79.5% | 0% | ok |
+| Mobile Pro Yakyuu - Kantoku no Saihai (Japan) | 110 | 24.8% | 1347 | BG0 78.8%, BG1 72.4%, BG2 69.6%, BG3 66.9%, OBJ 100% | 0% | ok |
+| Mobile Suit Gundam Seed - Battle Assault (USA) | 355 | 79.6% | 283 | BG0 62.7%, BG1 65.2%, BG2 88.3%, BG3 70.3%, OBJ 100% | 0% | ok |
+| Moero!! Jaleco Collection (Japan) | 14 | 3.1% | 71 | BG0 100%, BG3 73.1%, OBJ 100% | 0% | ok |
+| Monopoly (USA) | 3 | 0.7% | 1755 | BG2 100%, BG3 97.7%, OBJ 100% | 0% | ok |
+| Monster Force (USA) | 162 | 36.2% | 391 | BG0 85.2%, BG1 81.1%, BG3 100%, OBJ 99.9% | 0% | ok |
+| Monster Gate (Japan) (Rev 1) | 211 | 47.3% | 447 | BG0 95.2%, BG1 100%, BG2 87.9%, BG3 64.3%, OBJ 100% | 0% | ok |
+| Monster Gate - Ooinaru Dungeon - Fuuin no Orb (Japan) | 327 | 73.3% | 163 | BG0 54.1%, BG1 96.7%, BG2 68.4%, BG3 58.8%, OBJ 98.9% | 0% | ok |
+| Monster Guardians (Japan) | 415 | 93% | 131 | BG0 97.2%, BG2 92.8%, BG3 100%, OBJ 97.9% | 0% | ok |
+| Monster House (USA) (En,Fr) | 100 | 23% | 763 | BG0 68.7%, BG1 49.6%, BG2 99.3%, BG3 100%, OBJ 100% | 0% | ok |
+| Monster Jam - Maximum Destruction (USA) | 165 | 39.1% | 555 | BG2 100%, BG3 100% |  | ok |
+| Monster Summoner (Japan) | 229 | 51.3% | 307 | BG0 100%, BG2 95.7%, OBJ 97.7% | 0% | ok |
+| Monster Trucks Mayhem (USA) | 368 | 82.5% | 23 | BG0 94.9%, OBJ 100% | 0% | ok |
+| Monsters, Inc. (USA, Europe) | 250 | 56.6% | 791 | BG0 95.7%, BG3 98.9%, OBJ 100% | 0% | ok |
+| Mortal Kombat Advance (USA) | 163 | 36.7% | 1139 | BG0 95.7%, BG1 88%, BG2 100%, OBJ 100% | 0% | ok |
+| Mother 3 (Japan) | 28 | 6.5% | 163 | BG0 100%, OBJ 100% | 0% | ok |
+| Motocross Maniacs Advance (USA) (En,Es) | 130 | 29.1% | 1135 | BG0 59.3%, BG1 90%, BG2 60.3%, BG3 20.3%, OBJ 96.9% | 0% | ok |
+| Mr. Driller 2 (USA) | 121 | 27.4% | 15 | BG0 100%, BG1 100%, BG2 99.9%, BG3 59.5%, OBJ 91.8% | 0% | ok |
+| Mr. Driller A - Fushigi na Pacteria (Japan) | 405 | 91.6% | 19 | BG0 82.8%, BG1 55%, BG2 78.5%, BG3 49.2%, OBJ 100% | 0% | ok |
+| Mucha Lucha! - Mascaritas of the Lost Code (USA) (En,Fr,Es) | 55 | 12.4% | 411 | BG0 100%, BG1 87.8%, BG2 100%, OBJ 70.4% | 0% | ok |
+| Mummy, The (USA) (En,Fr,De,Es,It) | 282 | 63.1% | 663 | BG0 93.9%, BG1 59.4%, BG2 81.9%, BG3 100%, OBJ 99.4% | 0% | ok |
+| Muppets, The - On with the Show! (USA, Europe) (En,Fr,De,Es,It,Nl) | 69 | 15.4% | 1271 | BG2 100%, OBJ 100% | 0% | ok |
+| Mutsu - Water Looper Mutsu (Japan) | 381 | 85.4% | 267 | BG0 100%, BG1 62.5%, OBJ 57% | 0% | ok |
+| MX 2002 Featuring Ricky Carmichael (USA, Europe) | 59 | 13.2% | 1555 | BG0 69.6%, BG1 1.8%, BG2 99.5%, BG3 63.7%, OBJ 88% | 0% | ok |
+| My Animal Centre in Africa (Europe) (En,Fr,De,Es,It) | 38 | 8.6% | 123 | BG0 100% |  | ok |
+| My Little Pony - Crystal Princess - The Runaway Rainbow (USA) | 428 | 95.7% | 3 | BG0 100%, BG1 0%, BG2 100%, BG3 97.4%, OBJ 100% | 0% | ok |
+| Nakayoshi Pet Advance Series 2 - Kawaii Koinu (Japan) | 397 | 89.2% | 111 | BG0 84.8%, BG1 96.6%, BG2 51.7%, BG3 81.4%, OBJ 100% | 0% | ok |
+| Nakayoshi Pet Advance Series 4 - Kawaii Koinu Mini - Wanko to Asobou!! Kogata-ken (Japan) | 335 | 75.3% | 327 | BG0 82%, BG1 95%, BG2 48.2%, BG3 78.4%, OBJ 100% | 0% | ok |
+| Namco Museum - 50th Anniversary (USA) | 219 | 49% | 3 | BG1 98.3%, BG2 100%, OBJ 77.8% | 0% | ok |
+| Napoleon (Japan) | 94 | 21.1% | 183 | BG0 65.8%, BG1 74.9%, BG2 100%, OBJ 100% | 0% | ok |
+| Narikiri Jockey Game - Yuushun Rhapsody (Japan) | 33 | 8.1% | 351 | BG0 76%, BG1 76%, OBJ 100% | 0% | ok |
+| Naruto - Konoha Senki (Japan) (Rev 1) | 4 | 0.9% | 175 | BG0 100%, BG1 100%, BG2 73.9% |  | ok |
+| Naruto - Ninja Council (USA) | 333 | 75% | 15 | BG0 92%, BG1 65.3%, BG2 62.3%, BG3 21.6%, OBJ 84.3% | 0% | ok |
+| NASCAR Heat 2002 (USA) | 434 | 100% | 55 | BG0 99.3%, BG2 90.3%, BG3 81.6%, OBJ 98.1% | 0% | ok |
+| Natural 2 - Duo (Japan) | 110 | 24.7% | 1351 | BG1 100%, BG2 97.1%, OBJ 98% | 0% | ok |
+| NBA Jam 2002 (USA, Europe) | 445 | 100% | 11 | BG0 93.5%, BG1 89%, BG3 99.4%, OBJ 99.7% | 0% | ok |
+| Next Generation Tennis (Europe) (En,Fr,De,Es,It,Pt) | 4 | 0.9% | 963 | BG0 100%, BG2 100%, BG3 100% |  | ok |
+| Nicktoons - Battle for Volcano Island (USA) | 324 | 72.5% | 139 | BG0 90.3%, BG2 30.2%, OBJ 99.9% | 0% | ok |
+| Nicktoons - Freeze Frame Frenzy (USA) | 16 | 3.6% | 1267 | BG0 100%, BG2 100%, BG3 75.2% |  | ok |
+| Nicktoons Unite! (USA) | 21 | 4.8% | 763 | BG0 49.6%, BG1 57.3%, BG2 100%, BG3 94.8% |  | ok |
+| Ninja Five-0 (USA) | 86 | 19.3% | 1219 | BG0 91.9%, BG1 95%, BG2 88.1%, BG3 17.1%, OBJ 95% | 0% | ok |
+| Nobunaga Ibun (Japan) | 120 | 27.3% | 543 | BG1 100%, BG3 100%, OBJ 100% | 0% | ok |
+| Ochaken Kururin - Honwaka Puzzle de Hotto Shiyo (Japan) | 279 | 62.7% | 591 | BG0 100%, BG1 72.8%, BG2 10.2%, OBJ 99.5% | 0% | ok |
+| Ochaken no Heya (Japan) | 148 | 33.1% | 731 | BG0 95.5%, BG1 100%, BG2 100%, OBJ 100% | 0% | ok |
+| Oddworld - Munch's Oddysee (USA, Europe) | 323 | 76% | 23 | BG0 83.1%, BG1 93.3%, BG2 100%, BG3 94.6%, OBJ 98.7% | 0% | ok |
+| Okumanchouja Game - Nottori Daisakusen! (Japan) | 176 | 39.6% | 463 | BG0 46%, BG1 72.3%, BG2 87.5%, BG3 90.2%, OBJ 100% | 0% | ok |
+| One Piece - Dragon Dream (Japan) | 280 | 62.8% | 447 | BG0 86.7%, BG1 63.4%, BG2 86.3%, OBJ 100% | 0% | ok |
+| One Piece - Going Baseball - Kaizoku Yakyuu (Japan) | 21 | 4.7% | 1359 | BG0 100%, BG1 99.7%, BG2 83.9%, BG3 0%, OBJ 100% | 0% | ok |
+| Onimusha Tactics (USA) | 149 | 33.3% | 1055 | BG0 87.9%, BG1 92.1%, BG2 86.8%, BG3 100%, OBJ 95.8% | 0% | ok |
+| Oriental Blue - Ao no Tengai (Japan) | 363 | 81.8% | 339 | BG0 19.8%, BG1 39.2%, BG2 87.1%, BG3 77.5%, OBJ 100% | 0% | ok |
+| Oshaberi Inko Club (Japan) | 292 | 66.1% | 623 | BG0 47.6%, BG1 87.6%, BG2 99%, BG3 56.8%, OBJ 99% | 0% | ok |
+| Oshare Princess 2 + Doubutsu Kyaranabi Uranai (Japan) | 39 | 9.5% | 47 | BG3 93.7%, OBJ 100% | 0% | ok |
+| Oshare Princess 3 (Japan) | 36 | 8.7% | 23 | BG3 100% |  | ok |
+| Oshare Princess 5 (Japan) | 36 | 8.4% | 23 | BG0 100%, BG2 98.1% |  | ok |
+| Over the Hedge (USA) | 380 | 85.4% | 271 | BG0 0.8%, BG1 100%, BG2 100%, BG3 76.8%, OBJ 69.4% | 0% | ok |
+| Over the Hedge - Hammy Goes Nuts! (USA) | 192 | 44.3% | 1023 | BG1 84.5%, BG2 76%, BG3 59.7%, OBJ 99.7% | 0% | ok |
+| Pac-Man Pinball Advance (USA) | 14 | 3.1% | 1735 | BG0 100%, BG2 84.2%, BG3 76.9%, OBJ 99.5% | 0% | ok |
+| Pac-Man World (USA) | 141 | 31.6% | 1227 | BG0 91.7%, BG1 90.9%, BG2 76.9%, OBJ 99% | 0% | ok |
+| Pac-Man World 2 (USA) | 105 | 23.5% | 1371 | BG0 95.5%, BG1 72.1%, BG2 94.5%, BG3 27.6%, OBJ 97.5% | 0% | ok |
+| Payback (Europe) (En,Fr,De,Es,It) | 420 | 94.4% | 111 | BG2 100%, OBJ 100% | 0% | ok |
+| Peter Pan - The Motion Picture Event (USA) | 248 | 55.5% | 755 | BG0 53.9%, BG1 48.6%, BG3 99.5%, OBJ 82.9% | 0% | ok |
+| Petz - Hamsterz Life 2 (USA) | 35 | 7.9% | 163 | BG1 100%, BG3 100% |  | ok |
+| Petz Vet (USA) | 228 | 53.1% | 863 | BG0 67.7%, BG1 37.3%, BG2 58.6%, BG3 99.1%, OBJ 98.8% | 0% | ok |
+| Phantasy Star Collection (USA) | 63 | 14.1% | 623 | BG0 100%, BG1 88.3%, BG2 100%, OBJ 73.4% | 0% | ok |
+| Phil of the Future (USA) | 365 | 82.2% | 107 | BG0 94.6%, BG1 77.4%, BG2 84.7%, BG3 71.5%, OBJ 97.9% | 0% | ok |
+| Pia Carrot e Youkoso!! 3.3 (Japan) | 40 | 8.9% | 1595 | BG0 100%, BG2 100% |  | ok |
+| Pinball Advance (Europe) (En,Fr,De,Es,It) | 354 | 79.4% | 291 | BG0 88.3%, BG1 91.6%, BG2 94.3%, BG3 84.8%, OBJ 94.2% | 0% | ok |
+| Pink Panther - Pinkadelic Pursuit (USA) | 145 | 32.4% | 527 | BG0 100%, BG1 87.9%, BG2 55.7%, BG3 52.4%, OBJ 100% | 0% | ok |
+| Pinky and the Brain - The Master Plan (Europe) (En,Fr,De,Es,It) | 401 | 89.9% | 187 | BG0 96.2%, BG1 100%, BG2 78.1%, BG3 96.5%, OBJ 100% | 0% | ok |
+| Pinky Monkey Town (Japan) | 123 | 28.5% | 387 | BG0 99.5%, BG1 69.5%, BG2 77.5%, BG3 12.3%, OBJ 78.8% | 0% | ok |
+| Pinobee - Wings of Adventure (USA, Europe) | 16 | 3.6% | 451 | BG0 100%, BG1 100% |  | ok |
+| Pirates of the Caribbean - Dead Man's Chest (USA, Europe) (En,Fr,De,Es,It) | 224 | 50.2% | 163 | BG0 100%, BG1 100%, BG2 100% |  | ok |
+| Pirates of the Caribbean - The Curse of the Black Pearl (USA) (En,Fr,De,Es,It) | 439 | 98.4% | 35 | BG2 98.6%, OBJ 100% | 0% | ok |
+| Pitfall - The Lost Expedition (USA) | 447 | 100% | 3 | BG0 95.9%, BG1 71.7%, BG2 23.1%, BG3 89%, OBJ 93.8% | 0% | ok |
+| Planet of the Apes (USA) (En,Fr,De,Es,It,Nl) | 182 | 40.8% | 39 | BG0 98.9%, BG2 99.2%, OBJ 100% | 0% | ok |
+| Play Novel - Silent Hill (Japan) | 27 | 6% | 855 | BG0 100%, OBJ 100% | 0% | ok |
+| Pocket Dogs (USA) | 97 | 22.5% | 759 | BG0 65.2%, BG1 96.2%, BG2 100%, OBJ 94.4% | 0% | ok |
+| Pocket Music (Europe) (En,Fr,De,Es,It) | 4 | 0.9% | 391 | BG0 100%, BG1 100% |  | ok |
+| Pocky & Rocky with Becky (USA) | 107 | 24% | 891 | BG0 100%, BG1 95.5%, BG2 50.3%, OBJ 100% | 0% | ok |
+| Pokemon - Emerald Version (USA, Europe) | 258 | 58.1% | 363 | BG0 89.2%, BG1 81.9%, BG2 100%, OBJ 100% | 0% | ok |
+| Pokemon - FireRed Version (USA, Europe) (Rev 1) | 6 | 1.4% | 1563 | BG0 97.5%, BG1 89.1%, OBJ 100% | 0% | ok |
+| Pokemon - LeafGreen Version (USA, Europe) (Rev 1) | 6 | 1.4% | 1563 | BG0 97.5%, BG1 89.1%, OBJ 100% | 0% | ok |
+| Pokemon - Ruby Version (USA, Europe) (Rev 2) | 272 | 61% | 363 | BG0 90.3%, BG1 81.5%, BG2 100%, OBJ 100% | 0% | ok |
+| Pokemon - Sapphire Version (USA, Europe) (Rev 2) | 272 | 61% | 363 | BG0 89.5%, BG1 81.3%, BG2 100%, OBJ 100% | 0% | ok |
+| Pokemon Mystery Dungeon - Red Rescue Team (USA, Australia) | 445 | 100% | 11 | BG0 100%, BG2 99.2%, BG3 99%, OBJ 100% | 0% | ok |
+| Pokemon Pinball - Ruby & Sapphire (USA) | 120 | 27% | 659 | BG0 98.8%, BG1 66.9%, BG2 88.9%, OBJ 100% | 0% | ok |
+| Polar Express, The (USA, Europe) (En,Fr,De,Es,It) | 292 | 65.3% | 623 | BG0 77.5%, BG1 41%, BG2 78.9%, BG3 91.5%, OBJ 100% | 0% | ok |
+| Polarium Advance (USA) | 158 | 38.3% | 171 | BG1 51.3%, BG2 47.2%, BG3 100%, OBJ 100% | 0% | ok |
+| Polly Pocket! - Super Splash Island (USA) (DSI) | 45 | 10.1% | 1611 | BG0 86.6%, OBJ 100% | 0% | ok |
+| Postman Pat and the Greendale Rocket (Europe) (En,No,Da) | 43 | 9.7% | 223 | BG3 100%, OBJ 100% | 0% | ok |
+| Power Pro Kun Pocket 1, 2 (Japan) | 197 | 44.4% | 963 | BG0 90.4%, BG1 16.1%, BG2 99.1%, BG3 95.5%, OBJ 98.4% | 0% | ok |
+| Power Pro Kun Pocket 5 (Japan) (Rev 1) | 30 | 6.8% | 843 | BG0 49.2%, BG3 100%, OBJ 100% | 0% | ok |
+| Power Pro Kun Pocket 6 (Japan) | 30 | 6.8% | 1083 | BG0 48.3%, BG3 100%, OBJ 100% | 0% | ok |
+| Power Rangers - Ninja Storm (USA) | 113 | 25.3% | 539 | BG0 94.2%, BG1 100%, BG2 86.3%, BG3 86.5%, OBJ 100% | 0% | ok |
+| Power Rangers - Time Force (USA, Europe) | 130 | 29.1% | 883 | BG0 73.9%, BG1 0%, BG2 95.3%, BG3 100%, OBJ 98.8% | 0% | ok |
+| Power Rangers - Wild Force (USA, Europe) | 15 | 3.4% | 1343 | BG0 98.1%, BG1 98.2%, OBJ 100% | 0% | ok |
+| Powerpuff Girls, The - Him and Seek (USA) | 104 | 23.3% | 731 | BG0 18.9%, BG1 4.6%, BG2 100%, BG3 67.2%, OBJ 100% | 0% | ok |
+| Prehistorik Man (USA, Europe) (En,Fr,De,Es,It,Nl) | 78 | 17.4% | 315 | BG0 48.9%, BG1 63.6%, BG2 50.2%, BG3 73.3%, OBJ 62.1% | 0% | ok |
+| Premier Action Soccer (Europe) (En,Fr,De,Es,It) | 268 | 60.9% | 75 | BG0 89.1%, BG1 83.9%, BG2 99.8%, BG3 94.2%, OBJ 100% | 0% | ok |
+| Premier Manager 2003-04 (Europe) (En,Fr,De,It) (Rev 1) | 271 | 61.3% | 707 | BG0 89%, BG1 87%, BG2 100%, OBJ 100% | 0% | ok |
+| Premier Manager 2004-2005 (Europe) (En,Fr,De,It) | 273 | 61.5% | 699 | BG0 93.5%, BG1 67.4%, BG2 100%, OBJ 100% | 0% | ok |
+| Premier Manager 2005-2006 (Europe) (En,Fr,De,It) | 273 | 61.5% | 699 | BG0 93.4%, BG1 67.8%, BG2 100%, OBJ 100% | 0% | ok |
+| Prince of Persia - The Sands of Time (USA) (En,Fr,Es) (Rev 1) | 305 | 68.8% | 19 | BG0 80.7%, BG1 96.8%, BG2 100%, BG3 100%, OBJ 100% | 0% | ok |
+| Pro Yakyuu Team o Tsukurou! Advance (Japan) | 179 | 40.3% | 35 | BG0 89.8%, BG2 20.9%, BG3 100% |  | ok |
+| PukuPuku Tennen Kairanban - Koi no Cupid Daisakusen (Japan) | 271 | 60.6% | 59 | BG0 99.2%, BG1 76.6%, BG2 46.9%, BG3 63.4%, OBJ 85.7% | 0% | ok |
+| Punch King - Arcade Boxing (USA) | 121 | 27.1% | 975 | BG0 35.4%, BG1 97.8%, BG2 95.2%, BG3 84.9%, OBJ 100% | 0% | ok |
+| Puppy Luv - Spa and Resort (USA) | 59 | 13.2% | 603 | BG1 25.4%, BG2 76.3%, BG3 50.8% |  | ok |
+| Puyo Pop (USA) (En,Ja) | 29 | 6.5% | 1087 | BG2 100%, BG3 100%, OBJ 84.9% | 0% | ok |
+| Puyo Pop Fever (Europe) (En,Fr,De,Es,It) | 85 | 19% | 579 | BG0 32.8%, BG1 41.7%, BG2 98%, BG3 100%, OBJ 92.4% | 0% | ok |
+| Pyuu to Fuku! Jaguar - Byoo to Deru! Megane-kun (Japan) | 20 | 4.5% | 775 | BG0 100%, BG1 100%, BG2 93.8%, OBJ 99.8% | 0% | ok |
+| R-Type III - The Third Lightning (USA) | 198 | 44.3% | 963 | BG0 85.7%, BG1 87.5%, BG2 95.4%, BG3 100%, OBJ 97% | 0% | ok |
+| Racing Fever (Europe) (En,De,Es,It) | 117 | 26.2% | 1323 | BG0 95.3%, BG1 83.9%, BG2 36.9%, OBJ 100% | 0% | ok |
+| Racing Gears Advance (USA) | 10 | 2.2% | 551 | BG2 100%, OBJ 100% | 0% | ok |
+| Rampage - Puzzle Attack (USA, Europe) | 65 | 14.5% | 1347 | BG0 55.3%, BG1 72.2%, BG2 31.9%, OBJ 100% | 0% | ok |
+| Rapala Pro Fishing (USA, Europe) | 447 | 100% | 3 | BG0 89.7%, OBJ 100% | 0% | ok |
+| Ratatouille (USA) | 55 | 12.3% | 1463 | BG2 98.9%, OBJ 100% | 0% | ok |
+| Rave Master - Special Attack Force! (USA) | 19 | 4.3% | 1487 | BG2 6.2%, BG3 58.2%, OBJ 100% | 0% | ok |
+| Rayman - Hoodlum's Revenge (USA) (En,Fr,Es) | 281 | 64.6% | 51 | BG0 39.5%, BG1 42.4%, BG2 81.3%, BG3 98.3%, OBJ 84.9% | 0% | ok |
+| Rayman - Raving Rabbids (USA) (En,Fr,Es) | 20 | 4.5% | 523 | BG0 100%, OBJ 100% | 0% | ok |
+| Rayman 3 (USA) (En,Fr,Es) | 98 | 22.2% | 91 | BG0 56.6%, BG1 83.5%, BG2 100%, BG3 89.7%, OBJ 100% | 0% | ok |
+| Razor Freestyle Scooter (USA) | 27 | 6.1% | 1263 | BG0 59.7%, BG1 91%, BG2 95%, BG3 99.9%, OBJ 100% | 0% | ok |
+| Ready 2 Rumble Boxing - Round 2 (USA) | 117 | 26.2% | 1007 | BG0 84.5%, BG1 82%, BG2 98.2%, OBJ 100% | 0% | ok |
+| Rebelstar - Tactical Command (USA) | 260 | 58.3% | 499 | BG0 100%, BG1 82%, BG2 65.9%, BG3 79.9%, OBJ 93.2% | 0% | ok |
+| Recca no Honoo - The Game (Japan) | 41 | 9.3% | 483 | BG0 90.2%, BG1 100%, BG2 100%, BG3 100%, OBJ 100% | 0% | ok |
+| Reign of Fire (USA) (En,Fr,De,Es,It) | 260 | 58.2% | 751 | BG0 74.9%, BG1 87.2%, OBJ 100% | 0% | ok |
+| Rescue Heroes - Billy Blazes! (USA) | 290 | 64.9% | 67 | BG0 86%, BG1 100%, OBJ 100% | 0% | ok |
+| Revenge of Shinobi, The (USA) | 170 | 38.1% | 1111 | BG0 94.9%, BG1 75.1%, BG2 56.6%, BG3 5.2%, OBJ 100% | 0% | ok |
+| Revenge of the Smurfs, The (Europe) (En,Fr,De,Es,It,Nl) | 114 | 25.7% | 1335 | BG0 9.2%, BG1 37.8%, BG2 89%, OBJ 100% | 0% | ok |
+| Ripping Friends, The - The World's Most Manly Men! (USA, Europe) | 89 | 20% | 1383 | BG0 96.3%, BG1 54.3%, BG2 70%, OBJ 92.6% | 0% | ok |
+| Robots (USA) | 337 | 75.9% | 443 | BG0 95.2%, BG1 40.3%, BG2 85.3%, BG3 96.4%, OBJ 62.1% | 0% | ok |
+| Rock'em Sock'em Robots (USA) | 70 | 15.7% | 1511 | BG0 63.4%, BG1 63.4%, BG2 99.1%, BG3 89.6%, OBJ 99.3% | 0% | ok |
+| Rocket Power - Beach Bandits (USA, Europe) | 189 | 42.3% | 923 | BG0 63.9%, BG1 3.7%, BG2 92.6%, OBJ 100% | 0% | ok |
+| Rocket Power - Dream Scheme (USA, Europe) | 351 | 79.1% | 63 | BG0 94.9%, BG1 44.3%, BG2 70.4%, BG3 54.9%, OBJ 100% | 0% | ok |
+| Rocket Power - Zero Gravity Zone (USA) | 109 | 24.4% | 1055 | BG0 83.4%, BG2 80.8%, BG3 73.6%, OBJ 100% | 0% | ok |
+| Rockman EXE 4.5 - Real Operation (Japan) | 173 | 39.1% | 143 | BG1 90.3%, BG2 99.8%, BG3 50.1%, OBJ 68.1% | 0% | ok |
+| Rocky (USA) (En,Fr,De,Es,It) | 31 | 6.9% | 991 | BG0 100%, BG1 98%, BG2 92.4%, BG3 2.2%, OBJ 88% | 0% | ok |
+| RPG Tsukuru Advance (Japan) | 96 | 21.5% | 507 | BG0 90.2%, BG1 69.8%, BG2 61.8%, BG3 100%, OBJ 100% | 0% | ok |
+| Sabrina the Teenage Witch - Potion Commotion (USA) (En,Fr,Es) | 85 | 19.1% | 483 | BG0 72.5%, BG1 50.8%, BG2 99.2%, BG3 99.9%, OBJ 100% | 0% | ok |
+| Sakura Momoko no UkiUki Carnival (Japan) | 86 | 19.2% | 39 | BG0 100%, BG1 80.4%, BG3 80% |  | ok |
+| Samurai Deeper Kyo (USA) | 7 | 1.6% | 1583 | BG0 56.2%, BG1 45.1%, BG2 27.7%, OBJ 100% | 0% | ok |
+| Sangokushi - Eiketsuden (Japan) | 52 | 12% | 603 | BG0 76.9%, BG1 97.4%, BG2 91.8%, BG3 75.2%, OBJ 100% | 0% | ok |
+| Sangokushi - Koumeiden (Japan) | 221 | 49.7% | 899 | BG0 99.8%, BG1 73.8%, BG3 71.4%, OBJ 74.2% | 0% | ok |
+| Sanrio Puroland - All Characters (Japan) | 64 | 14.5% | 627 | BG1 100%, BG2 61.4%, BG3 61.4%, OBJ 100% | 0% | ok |
+| Scooby-Doo (USA) | 242 | 54.1% | 7 | BG0 100%, BG1 89.2%, BG2 88.5%, OBJ 99.9% | 0% | ok |
+| Scooby-Doo 2 - Monsters Unleashed (USA, Europe) | 339 | 76% | 39 | BG0 93.6%, BG1 56%, BG3 58.9%, OBJ 100% | 0% | ok |
+| Scorpion King, The - Sword of Osiris (USA) | 306 | 68.5% | 67 | BG0 58.7%, BG1 84.7%, BG2 13%, BG3 84.4%, OBJ 56.4% | 0% | ok |
+| Scrabble (Europe) (En,Fr,De,Es) | 93 | 20.8% | 1419 | BG0 100%, BG1 85.4%, BG2 79.6%, BG3 10.5%, OBJ 100% | 0% | ok |
+| Scurge - Hive (USA) (En,Fr,Es) | 411 | 92.4% | 15 | BG0 79.5%, BG1 97.4%, BG2 93.9%, BG3 100%, OBJ 87.3% | 0% | ok |
+| SD Gundam Force (USA) | 70 | 15.7% | 583 | BG0 97%, BG1 100%, BG2 62.8%, BG3 41%, OBJ 100% | 0% | ok |
+| Secret Agent Barbie - Royal Jewels Mission (USA) | 119 | 26.7% | 907 | BG0 42.7%, BG1 55.6%, BG2 94.7%, BG3 91.2%, OBJ 100% | 0% | ok |
+| SEGA Rally Championship (USA) | 107 | 23.9% | 867 | BG0 77.2%, BG1 73.3%, BG2 100%, BG3 99.5%, OBJ 100% | 0% | ok |
+| Sennen Kazoku (Japan) (Rev 1) | 73 | 17% | 163 | BG0 99.5%, BG1 99.3%, BG2 88.4%, BG3 55.3%, OBJ 87.1% | 0% | ok |
+| Serious Sam Advance (USA) (En,Fr,De) | 27 | 6% | 1683 | BG0 57.1%, BG2 22.3%, OBJ 100% | 0% | ok |
+| Shaman King - Master of Spirits (USA) | 21 | 4.7% | 759 | BG0 98.9%, OBJ 100% | 0% | ok |
+| Shaman King - Master of Spirits 2 (USA) | 21 | 4.7% | 639 | BG0 98.9%, OBJ 100% | 0% | ok |
+| Shaman King Card Game - Chou Senjiryakketsu 2 (Japan) | 425 | 96.4% | 91 | BG0 72%, BG1 95.4%, BG2 97.6%, BG3 84.6%, OBJ 99.7% | 0% | ok |
+| Shaman King Card Game - Chou Senjiryakketsu 3 (Japan) | 440 | 99.8% | 31 | BG0 75.9%, BG1 98.9%, BG2 96.7%, BG3 50%, OBJ 100% | 0% | ok |
+| Shamu's Deep Sea Adventures (USA) | 212 | 47.5% | 943 | BG0 37.6%, BG1 94.4%, BG2 97.4%, BG3 97.9%, OBJ 100% | 0% | ok |
+| Shaun Palmer's Pro Snowboarder (USA, Europe) | 61 | 13.8% | 1091 | BG0 63.9%, BG1 87.9%, BG2 100%, BG3 14%, OBJ 100% | 0% | ok |
+| Shimura Ken no Baka Tonosama - Bakushou Tenka Touitsu Game (Japan) (Rev 1) | 26 | 5.8% | 863 | BG2 100%, BG3 99.6%, OBJ 100% | 0% | ok |
+| Shin Kisekae Monogatari (Japan) | 80 | 17.9% | 11 | BG0 94.1%, BG1 100%, BG2 95.9%, OBJ 85.8% | 0% | ok |
+| Shin Megami Tensei (Japan) | 175 | 39.3% | 723 | BG0 95.5%, BG2 82.2%, BG3 27.2%, OBJ 95.2% | 0% | ok |
+| Shin Megami Tensei - Devil Children - Honoo no Sho (Japan) | 4 | 0.9% | 535 | BG1 100%, BG2 86.5%, BG3 0.7% |  | ok |
+| Shin Megami Tensei - Devil Children - Koori no Sho (Japan) | 4 | 0.9% | 535 | BG0 100%, BG1 100%, BG2 83%, BG3 1.7% |  | ok |
+| Shin Megami Tensei - Devil Children - Messiah Riser (Japan) | 277 | 62% | 683 | BG0 100%, BG3 95.9%, OBJ 93.3% | 0% | ok |
+| Shin Megami Tensei II (Japan) | 444 | 100% | 15 | BG0 94.9%, BG1 19.4%, BG2 49.7%, BG3 46.4%, OBJ 77.9% | 0% | ok |
+| Shingata Medarot - Kabuto Version (Japan) | 170 | 38% | 915 | BG0 100%, BG1 72%, BG2 68.4%, BG3 50.3%, OBJ 59.2% | 0% | ok |
+| Shingata Medarot - Kuwagata Version (Japan) | 170 | 38% | 915 | BG0 100%, BG1 72%, BG2 68.4%, BG3 50.3%, OBJ 59.2% | 0% | ok |
+| Shining Force - Resurrection of the Dark Dragon (USA) | 18 | 4% | 871 | BG2 91.9%, OBJ 100% | 0% | ok |
+| Shining Soul II (USA) | 223 | 50.2% | 899 | BG0 92.9%, BG1 69.2%, BG2 67.6%, BG3 62.7%, OBJ 100% | 0% | ok |
+| Shrek - Hassle at the Castle (USA) (En,Fr,De,Es,It,Nl) | 229 | 51.2% | 447 | BG1 100%, BG2 100%, BG3 98.9%, OBJ 99.2% | 0% | ok |
+| Shrek - Reekin' Havoc (USA) (En,Fr,De,Es,It,Nl) | 264 | 59.1% | 735 | BG0 100%, BG2 100%, BG3 67%, OBJ 97% | 0% | ok |
+| Shrek - Smash n' Crash Racing (USA) | 218 | 48.8% | 3 | BG0 100% |  | ok |
+| Shrek - Super Slam (USA) | 93 | 21.4% | 879 | BG0 51%, BG2 100% |  | ok |
+| Shrek - Swamp Kart Speedway (USA) (En,Fr,De,Es,It,Nl) (Rev 1) | 32 | 7.2% | 523 | BG0 69%, BG1 62.3%, OBJ 77.2% | 0% | ok |
+| Shrek 2 - Beg for Mercy (USA, Europe) | 81 | 18.3% | 1467 | BG0 37.4%, BG2 68.8%, BG3 86%, OBJ 100% | 0% | ok |
+| Sigma Star Saga (USA, Europe) | 446 | 100% | 7 | BG0 90.6%, BG1 71.9%, BG2 89.8%, BG3 22.5%, OBJ 98.1% | 0% | ok |
+| Silk to Cotton (Japan) | 34 | 7.6% | 467 | BG1 96.2%, BG2 18.8%, BG3 100% |  | ok |
+| SimCity 2000 (USA) (Rev 1) | 57 | 12.8% | 1563 | BG0 99.2%, BG1 37.3%, BG2 37.3%, OBJ 100% | 0% | ok |
+| Simple 2960 Tomodachi Series Vol. 1 - The Table Game Collection - Mahjong, Shougi, Hanafuda, Reversi (Japan) | 137 | 30.7% | 459 | BG0 92.3%, BG1 82.8%, BG2 87.9%, BG3 69.6%, OBJ 92% | 0% | ok |
+| Simpsons, The - Road Rage (USA, Europe) | 216 | 48.3% | 67 | BG0 99.7%, BG1 74.8%, BG2 75.6%, BG3 62.3%, OBJ 85.4% | 0% | ok |
+| Sims 2, The - Pets (USA, Europe) | 46 | 10.3% | 71 | BG1 100%, BG2 100%, BG3 0% |  | ok |
+| Sister Princess - RePure (Japan) | 322 | 72.2% | 199 | BG0 69.5%, BG1 98%, BG2 98%, BG3 93.2%, OBJ 98.3% | 0% | ok |
+| Sitting Ducks (USA) (En,Fr,De,Es,It,Nl) | 29 | 6.5% | 1603 | BG1 64.8%, BG2 64.8%, OBJ 100% | 0% | ok |
+| Sky Dancers - They Magically Fly! (USA) | 135 | 30.3% | 1251 | BG0 93.1%, BG1 51.3%, BG2 66.2%, OBJ 100% | 0% | ok |
+| Slot! Pro 2 Advance - GoGo Juggler & New Tairyou (Japan) | 161 | 36.1% | 1147 | BG0 84.5%, BG1 100%, BG3 100%, OBJ 71.2% | 0% | ok |
+| Slot! Pro Advance - Takarabune & Ooedo Sakurafubuki 2 (Japan) | 157 | 35.2% | 1163 | BG0 91.8%, BG1 97.7%, BG2 40.1%, OBJ 54.1% | 0% | ok |
+| Smashing Drive (USA) | 84 | 18.8% | 1455 | BG2 92.4%, OBJ 100% | 0% | ok |
+| Smuggler's Run (USA) | 107 | 24.1% | 1363 | BG0 76.2%, BG1 50.2%, BG2 51.4%, BG3 93.1%, OBJ 97.5% | 0% | ok |
+| Snood (USA) | 240 | 53.7% | 3 | BG0 100%, BG1 96.5%, OBJ 100% | 0% | ok |
+| Snood 2 - On Vacation (USA) | 245 | 54.8% | 811 | BG0 79%, BG1 100%, BG2 94.5%, OBJ 100% | 0% | ok |
+| Soccer Kid (USA, Europe) | 292 | 65.9% | 623 | BG0 96.6%, BG1 43.8%, OBJ 100% | 0% | ok |
+| Sonic Battle (USA) (En,Ja,Fr,De,Es,It) | 321 | 73.5% | 43 | BG0 93%, BG1 71%, BG2 71.1%, BG3 47.7%, OBJ 97.2% | 0% | ok |
+| Sonic Pinball Party (USA) (En,Ja,Fr,De,Es,It) | 292 | 66.5% | 27 | BG0 100%, BG1 96.2%, BG2 94.1%, BG3 47.8%, OBJ 88.9% | 0% | ok |
+| Sonic The Hedgehog - Genesis (USA) | 11 | 2.5% | 199 | BG0 100%, BG1 20% |  | ok |
+| Sound of Thunder, A (USA) (En,Fr,De,Es,It) | 239 | 53.5% | 583 | BG0 98.2%, BG1 24.1%, BG2 66.8%, BG3 0%, OBJ 96.6% | 0% | ok |
+| Space Hexcite - Maetel Legend EX (Japan) | 78 | 17.4% | 315 | BG2 100%, OBJ 100% | 0% | ok |
+| Space Invaders (USA, Europe) | 155 | 34.7% | 1171 | BG0 89.5%, BG1 54.1%, OBJ 100% | 0% | ok |
+| Spider-Man - Mysterio's Menace (USA, Europe) | 65 | 14.5% | 287 | BG0 89.9%, BG1 51.6%, BG2 24.8%, BG3 24.8%, OBJ 100% | 0% | ok |
+| Spider-Man 2 (USA, Europe) | 200 | 44.7% | 819 | BG0 100%, BG1 90.5%, BG2 86.6%, BG3 79.7%, OBJ 99.5% | 0% | ok |
+| Spider-Man 3 (USA) | 177 | 39.9% | 863 | BG0 1.3%, BG1 74.4%, BG2 86.7%, BG3 74.3%, OBJ 96.9% | 0% | ok |
+| Spirits & Spells (USA) | 46 | 10.3% | 1607 | BG0 75.5%, BG1 0%, BG2 22.2%, BG3 64.9%, OBJ 86.1% | 0% | ok |
+| SpongeBob SquarePants - Creature from the Krusty Krab (USA) | 446 | 100% | 7 | BG0 97.2%, BG1 81.1%, BG2 83.2%, BG3 42.7%, OBJ 100% | 0% | ok |
+| SpongeBob SquarePants - Lights, Camera, Pants! (USA) | 446 | 100% | 7 | BG0 97.2%, BG1 0%, BG3 100%, OBJ 100% | 0% | ok |
+| SpongeBob SquarePants - Revenge of the Flying Dutchman (USA, Europe) | 98 | 21.9% | 251 | BG0 86%, BG1 7%, BG2 20%, OBJ 100% | 0% | ok |
+| SpongeBob SquarePants - SuperSponge (USA, Europe) | 21 | 4.7% | 1239 | BG0 100%, BG1 63.7%, BG2 100%, BG3 74.4% |  | ok |
+| SpongeBob SquarePants Movie, The (USA) | 446 | 100% | 7 | BG0 97.1%, BG1 31.1%, BG2 70.1%, BG3 78.7%, OBJ 98.9% | 0% | ok |
+| SpongeBob's Atlantis SquarePantis (USA) | 148 | 33.1% | 43 | BG0 100%, BG2 78.2%, BG3 84.9%, OBJ 100% | 0% | ok |
+| Spy Hunter (USA) (En,Ja,Fr,De,Es) | 5 | 1.1% | 463 | BG1 100%, OBJ 100% | 0% | ok |
+| Spy Kids 3-D - Game Over (USA) | 34 | 7.6% | 619 | BG1 84.7%, BG2 100%, OBJ 73.7% | 0% | ok |
+| Spy Kids Challenger (USA) | 225 | 50.6% | 783 | BG0 100%, BG1 90.1%, BG2 54.6%, BG3 63.8%, OBJ 99.6% | 0% | ok |
+| Spy Muppets - License to Croak (USA) (En,Fr,De,Es,It,Nl) | 23 | 5.1% | 1111 | BG0 100%, OBJ 100% | 0% | ok |
+| Spyro - Attack of the Rhynocs (USA) | 219 | 49.1% | 147 | BG0 100%, BG1 100%, BG2 79.5%, BG3 79.5% |  | ok |
+| Spyro - Season of Ice (USA) | 239 | 53.8% | 363 | BG0 100%, BG1 88.2%, BG2 90.1%, BG3 5.2%, OBJ 100% | 0% | ok |
+| Spyro 2 - Season of Flame (USA) | 143 | 32.1% | 459 | BG0 99.9%, BG1 97.4%, BG2 69.8%, BG3 54.8%, OBJ 100% | 0% | ok |
+| SSX Tricky (USA, Europe) (En,Fr,De) | 21 | 4.7% | 1415 | BG2 87.2%, OBJ 73.7% | 0% | ok |
+| Star Wars - Episode III - Revenge of the Sith (USA) (En,Fr,Es) | 168 | 38.8% | 95 | BG0 53.3%, BG1 56%, BG2 99.7%, BG3 99.9%, OBJ 100% | 0% | ok |
+| Star Wars - Flight of the Falcon (USA) | 445 | 100% | 11 | BG2 97%, OBJ 100% | 0% | ok |
+| Star Wars - The New Droid Army (USA) | 183 | 41.3% | 19 | BG0 94.1%, BG1 85.3%, BG2 19.6%, BG3 100%, OBJ 100% | 0% | ok |
+| Star Wars Trilogy - Apprentice of the Force (USA) (En,Fr,Es) | 195 | 44.9% | 95 | BG0 71.4%, BG1 95.2%, BG2 100%, OBJ 99.2% | 0% | ok |
+| Star X (USA) (En,Fr,De,Es,It,Nl) | 444 | 100% | 15 | BG2 96.9%, OBJ 100% | 0% | ok |
+| Strawberry Shortcake - Sweet Dreams (USA) | 24 | 5.4% | 1695 | BG0 95.9%, BG1 85.6%, OBJ 100% | 0% | ok |
+| Street Fighter Alpha 3 (USA) | 132 | 30.3% | 883 | BG0 84.2%, BG2 50.4%, BG3 37%, OBJ 100% | 0% | ok |
+| Strike Force Hydra (USA) | 415 | 93% | 7 | BG0 98.9%, BG1 99.7%, OBJ 100% | 0% | ok |
+| Stuart Little 2 (USA, Europe) | 115 | 25.8% | 1331 | BG0 73.4%, BG1 40.8%, BG2 32.4%, BG3 35.4%, OBJ 82.8% | 0% | ok |
+| Suite Life of Zack & Cody, The - Tipton Caper (USA) (En,Fr) | 150 | 34.2% | 135 | BG0 100%, BG1 58.8%, BG2 70.8%, OBJ 100% | 0% | ok |
+| Summon Night - Craft Sword Monogatari - Hajimari no Ishi (Japan) | 161 | 36% | 275 | BG0 78.8%, BG1 37.9%, BG2 100%, OBJ 100% | 0% | ok |
+| Summon Night - Swordcraft Story (USA) | 136 | 30.5% | 655 | BG1 76.7%, BG2 70.9%, BG3 78.9%, OBJ 100% | 0% | ok |
+| Summon Night - Swordcraft Story 2 (USA) | 148 | 33.1% | 763 | BG0 100%, BG1 41.9%, BG2 64%, BG3 53.7%, OBJ 100% | 0% | ok |
+| Super Bubble Pop (USA) | 90 | 20.4% | 1323 | BG0 88.4%, BG1 30.2%, BG2 94.4%, BG3 42.3%, OBJ 100% | 0% | ok |
+| Super Bust-A-Move (USA) (En,Fr,Es) | 51 | 11.5% | 1119 | BG0 98.6%, OBJ 100% | 0% | ok |
+| Super Dodge Ball Advance (USA) (Rev 1) | 280 | 63.2% | 671 | BG0 100%, BG1 79.7%, BG2 88.2%, BG3 99% |  | ok |
+| Super Duper Sumos (USA) | 392 | 88.1% | 59 | BG0 20.9%, BG1 46.2%, BG2 0%, BG3 100%, OBJ 100% | 0% | ok |
+| Super Mario Advance (USA, Europe) | 118 | 26.8% | 11 | BG0 94.2%, BG1 89%, BG2 54.8%, BG3 51.1%, OBJ 98.7% | 0% | ok |
+| Super Mario Advance 2 - Super Mario World (USA, Australia) | 27 | 6.1% | 275 | BG0 40.7%, BG1 60.9%, BG2 59.8%, OBJ 100% | 0% | ok |
+| Super Mario Advance 3 - Yoshi's Island (USA) | 90 | 20.3% | 267 | BG0 99.3%, BG1 80.5%, BG2 29.2%, BG3 64.1%, OBJ 95.4% | 0% | ok |
+| Super Mario Advance 4 - Super Mario Bros. 3 (USA, Australia) (Rev 1) | 7 | 1.6% | 575 | BG0 100%, BG2 9.5%, BG3 7.9%, OBJ 72.4% | 0% | ok |
+| Super Monkey Ball Jr. (USA) | 64 | 14.3% | 259 | BG0 100%, BG1 100% |  | ok |
+| Super Real Mahjong Dousoukai (Japan) | 435 | 97.3% | 11 | BG0 100%, BG1 96%, BG2 100%, BG3 98.2%, OBJ 100% | 0% | ok |
+| Super Robot Taisen - Original Generation 2 (USA) | 420 | 94% | 11 | BG0 100%, BG1 90%, BG2 85%, BG3 43.6%, OBJ 100% | 0% | ok |
+| Super Robot Taisen A (Japan) | 256 | 57.3% | 767 | BG0 100%, BG1 87.4%, BG2 100%, BG3 61.5%, OBJ 100% | 0% | ok |
+| Super Robot Taisen D (Japan) | 302 | 67.6% | 275 | BG0 100%, BG1 85.7%, BG2 82.6%, BG3 29.2%, OBJ 96.5% | 0% | ok |
+| Super Robot Taisen J (Japan) | 430 | 96.2% | 31 | BG0 99.9%, BG1 63.3%, BG2 72.6%, BG3 36.7%, OBJ 99.5% | 0% | ok |
+| Super Robot Taisen R (Japan) | 379 | 84.8% | 275 | BG1 100%, BG2 45.7%, BG3 90%, OBJ 95.1% | 0% | ok |
+| Superman - Countdown to Apokolips (USA) | 24 | 5.4% | 987 | BG2 92.5%, OBJ 100% | 0% | ok |
+| Superman Returns - Fortress of Solitude (USA, Europe) (En,Fr,De,Es,It) | 286 | 64.1% | 23 | BG0 84.6%, BG1 99.3%, BG2 50.9%, BG3 100%, OBJ 100% | 0% | ok |
+| Sword of Mana (USA, Australia) | 69 | 15.4% | 243 | BG0 100%, BG1 86%, BG2 89.7%, BG3 85.8%, OBJ 100% | 0% | ok |
+| Sylvanian Families - Fashion Designer ni Naritai! - Kurumi-risu no Onnanoko (Japan) | 290 | 65% | 631 | BG0 100%, BG2 90.4%, BG3 93% |  | ok |
+| Sylvanian Families - Yousei no Stick to Fushigi no Ki - Marron-inu no Onnanoko (Japan) | 175 | 39.2% | 635 | BG0 100%, BG2 91.3%, BG3 93.6% |  | ok |
+| Tactics Ogre - The Knight of Lodis (USA) | 72 | 16.1% | 451 | BG0 75.5%, BG1 75.1%, BG2 100%, OBJ 100% | 0% | ok |
+| Taiketsu! Ultra Hero (Japan) | 237 | 53.1% | 135 | BG0 77.7%, BG1 78.4%, BG2 43%, OBJ 100% | 0% | ok |
+| Tak - The Great Juju Challenge (USA, Europe) | 446 | 100% | 7 | BG0 88%, BG1 92.8%, BG2 84.9%, OBJ 100% | 0% | ok |
+| Tak 2 - The Staff of Dreams (USA) | 384 | 86.1% | 255 | BG0 46.1%, BG1 32.3%, OBJ 99.6% | 0% | ok |
+| Tak and the Power of Juju (USA) | 180 | 40.4% | 11 | BG0 99.8%, BG1 97.1%, BG2 81.2%, BG3 47.8%, OBJ 99.9% | 0% | ok |
+| Tales of Phantasia (USA, Australia) | 45 | 10.2% | 63 | BG1 100%, BG2 100% |  | ok |
+| Tales of the World - Narikiri Dungeon 3 (Japan) | 214 | 48% | 935 | BG2 100%, OBJ 100% | 0% | ok |
+| Tales of the World - Summoner's Lineage (Japan) | 20 | 4.6% | 223 | BG0 96.8%, BG1 100%, BG2 77%, BG3 100%, OBJ 100% | 0% | ok |
+| Tanbi Musou - Meine Liebe (Japan) | 272 | 60.9% | 551 | BG0 98.7%, BG1 85%, BG2 97.1%, BG3 55.6%, OBJ 100% | 0% | ok |
+| Tantei Gakuen Q - Kyuukyoku Trick ni Idome! (Japan) | 16 | 3.6% | 719 | BG0 92.9%, OBJ 100% | 0% | ok |
+| Tantei Jinguuji Saburou - Shiroi Kage no Shoujo (Japan) | 446 | 99.8% | 7 | BG1 92.6%, BG2 94.9%, BG3 98.4%, OBJ 100% | 0% | ok |
+| Tarzan - Return to the Jungle (USA, Europe) | 65 | 14.6% | 619 | BG0 62.3%, BG1 84.8%, BG2 38.6%, BG3 96.2%, OBJ 88.8% | 0% | ok |
+| Taxi 3 (France) | 5 | 1.1% | 1771 | BG2 90.4%, OBJ 52.6% | 0% | ok |
+| Teen Titans (USA) (En,Fr) | 60 | 13.5% | 743 | BG0 100%, BG1 95.3%, BG2 76.9%, BG3 54.7%, OBJ 100% | 0% | ok |
+| Teen Titans 2 (USA) (En,Fr) | 59 | 13.3% | 139 | BG1 100%, BG2 95.9%, BG3 0%, OBJ 100% | 0% | ok |
+| Teenage Mutant Ninja Turtles (USA) | 13 | 2.9% | 431 | BG0 100%, BG1 0%, OBJ 85.7% | 0% | ok |
+| Tekken Advance (USA) | 27 | 6% | 555 | BG0 98.7%, BG1 52.4%, BG2 53.7%, OBJ 100% | 0% | ok |
+| Tennis Masters Series 2003 (Europe) (En,Fr,De,Es,It,Pt) | 10 | 2.2% | 683 | BG0 100%, BG1 100%, BG2 79.9% |  | ok |
+| Tennis no Ouji-sama - Aim at the Victory! (Japan) | 296 | 66.2% | 143 | BG0 95.3%, BG1 96.8%, BG2 88.9%, BG3 24.7%, OBJ 100% | 0% | ok |
+| Tennis no Ouji-sama - Genius Boys Academy (Japan) | 28 | 6.3% | 1579 | BG0 93.2%, BG1 90.3%, BG2 98%, OBJ 100% | 0% | ok |
+| Tennis no Ouji-sama 2003 - Cool Blue (Japan) | 16 | 3.6% | 1239 | BG0 100%, BG1 80.1%, OBJ 100% | 0% | ok |
+| Tennis no Ouji-sama 2003 - Passion Red (Japan) | 15 | 3.4% | 1219 | BG0 100%, BG1 83%, OBJ 100% | 0% | ok |
+| That's So Raven (USA) | 123 | 27.8% | 743 | BG0 28.9%, BG1 43%, BG2 91.8%, BG3 56.5%, OBJ 100% | 0% | ok |
+| That's So Raven 2 - Supernatural Style (USA) (En,Fr) | 77 | 17.5% | 1335 | BG1 88.8%, BG2 75.2%, BG3 0%, OBJ 100% | 0% | ok |
+| Three-in-One Pack - Connect Four + Perfection + Trouble (USA) | 117 | 26.2% | 1323 | BG0 60.2%, BG1 97%, OBJ 100% | 0% | ok |
+| Three-in-One Pack - Risk + Battleship + Clue (USA) (Rev 1) | 215 | 49% | 931 | BG2 99.8%, OBJ 100% | 0% | ok |
+| Three-in-One Pack - Sorry! + Aggravation + Scrabble Junior (USA) | 177 | 39.7% | 1083 | BG0 94.3%, BG1 90.9%, OBJ 100% | 0% | ok |
+| Thunderbirds (USA, Europe) | 279 | 62.4% | 515 | BG0 54.2%, BG1 99.9%, BG3 99.5%, OBJ 89.2% | 0% | ok |
+| Tim Burton's The Nightmare Before Christmas - The Pumpkin King (USA, Europe) (En,Fr,De,Es,It) | 186 | 43.5% | 679 | BG0 100%, BG1 62.5%, BG2 87.5%, BG3 61.3%, OBJ 96.9% | 0% | ok |
+| Tiny Toon Adventures - Scary Dreams (USA) | 194 | 43.4% | 1015 | BG0 97.3%, BG2 93.8%, BG3 68.2%, OBJ 99.6% | 0% | ok |
+| Tiny Toon Adventures - Wacky Stackers (USA) | 126 | 28.2% | 963 | BG0 97%, BG1 98.9%, BG2 97.1%, BG3 34%, OBJ 99.2% | 0% | ok |
+| Tir et But - Edition Champions du Monde (France) | 114 | 25.5% | 571 | BG0 17.7%, BG1 55.9%, BG2 83.5%, OBJ 98.8% | 0% | ok |
+| Titeuf - Mega Compet (France) | 187 | 41.8% | 763 | BG0 80.9%, BG3 98%, OBJ 100% | 0% | ok |
+| Titeuf - Ze Gag Machine (France) | 5 | 1.1% | 943 | BG2 98.1%, OBJ 100% | 0% | ok |
+| TMNT (USA) (En,Fr,Es) | 316 | 73.1% | 67 | BG0 77.6%, BG1 77.6%, BG2 96.3%, OBJ 100% | 0% | ok |
+| TOCA World Touring Cars (Europe) | 32 | 7.2% | 1663 | BG0 9.9%, BG1 99.6%, BG2 62.8%, BG3 27.8%, OBJ 84.7% | 0% | ok |
+| Tokyo Majin Gakuen - Fuju Houroku (Japan) | 101 | 22.6% | 983 | BG0 100%, BG1 59.2%, BG2 68%, OBJ 100% | 0% | ok |
+| Tokyo Xtreme Racer Advance (USA) | 266 | 59.6% | 727 | BG2 100%, OBJ 100% | 0% | ok |
+| Tom and Jerry - The Magic Ring (USA) (En,Fr,De,Es,It) | 97 | 21.7% | 1403 | BG0 98.4%, OBJ 100% | 0% | ok |
+| Tom and Jerry Tales (USA) (En,Fr,Es) | 28 | 6.3% | 131 | BG1 100%, OBJ 100% | 0% | ok |
+| Tom Clancy's Splinter Cell (USA) (En,Fr,Es) | 38 | 8.6% | 495 | BG0 59.4%, BG1 42.8%, BG2 69.2%, BG3 51.5%, OBJ 100% | 0% | ok |
+| Tom Clancy's Splinter Cell - Pandora Tomorrow (USA) (En,Fr,Es) | 54 | 12.4% | 91 | BG0 97.1%, BG2 100%, BG3 13.8%, OBJ 100% | 0% | ok |
+| Tomato Adventure (Japan) | 49 | 11% | 167 | BG0 98%, BG1 5.2%, BG2 63.1%, OBJ 100% | 0% | ok |
+| Tonka - On the Job (USA) | 417 | 93.3% | 123 | BG0 84.7%, BG1 78.1%, BG2 97%, BG3 85.9%, OBJ 99.7% | 0% | ok |
+| Tony Hawk's American Sk8land (USA) | 410 | 100% | 151 | BG0 75.3%, BG1 100%, BG2 91.2%, BG3 57.4%, OBJ 100% | 0% | ok |
+| Tony Hawk's Pro Skater 3 (USA, Europe) | 304 | 68.2% | 571 | BG0 65.1%, BG2 87%, BG3 91.5%, OBJ 100% | 0% | ok |
+| Tony Hawk's Pro Skater 4 (USA, Europe) | 360 | 81.3% | 215 | BG3 90.7%, OBJ 100% | 0% | ok |
+| Tony Hawk's Underground (USA, Europe) | 114 | 26.3% | 1335 | BG0 58.8%, BG1 91%, BG2 44.9%, BG3 23.4%, OBJ 100% | 0% | ok |
+| Tony Hawk's Underground 2 (USA, Europe) | 413 | 100% | 139 | BG0 64.4%, BG1 79.1%, BG2 49%, BG3 17.6%, OBJ 100% | 0% | ok |
+| Top Gear GT Championship (USA) | 109 | 24.5% | 527 | BG0 88.1%, BG1 100%, OBJ 100% | 0% | ok |
+| Top Gear Rally (USA) | 245 | 54.8% | 427 | BG2 86.6%, BG3 71.1%, OBJ 100% | 0% | ok |
+| Top Gun - Combat Zones (USA) (En,Fr,De,Es,It) | 21 | 4.7% | 879 | BG0 100%, BG1 100% |  | ok |
+| Top Gun - Firestorm Advance (USA, Europe) (En,Fr,De,Es,It) | 307 | 69% | 563 | BG2 98.6%, OBJ 100% | 0% | ok |
+| Top Spin 2 (USA) (En,Fr,De,Es,It) | 167 | 37.4% | 523 | BG2 89.1%, OBJ 100% | 0% | ok |
+| Total Soccer 2002 (Europe) (En,Fr,De,Es,It,Nl) | 445 | 99.6% | 11 | BG0 91.9%, BG1 100%, BG2 99.6%, OBJ 97.7% | 0% | ok |
+| Total Soccer Manager (Europe) (En,Fr,De,Es,It,Nl) | 444 | 99.3% | 15 | BG0 85.2%, BG1 66.8%, BG2 100%, BG3 51.8%, OBJ 100% | 0% | ok |
+| Totally Spies! (USA) | 357 | 80% | 59 | BG0 47.3%, BG1 53.5%, BG2 96.8%, BG3 83.4%, OBJ 88.8% | 0% | ok |
+| Totally Spies! 2 - Undercover (USA) (En,Fr) | 167 | 37.4% | 1123 | BG0 80%, BG1 97.6%, BG2 70.4%, OBJ 99.2% | 0% | ok |
+| Toukon Heat (Japan) | 41 | 9.2% | 307 | BG2 100%, OBJ 95.6% | 0% | ok |
+| Tower SP, The (USA) | 31 | 7% | 359 | BG0 83.3%, BG1 24.4%, BG2 36%, OBJ 100% | 0% | ok |
+| Toy Robo Force (Japan) | 26 | 5.8% | 395 | BG2 100%, OBJ 100% | 0% | ok |
+| Treasure Planet (USA) | 212 | 47.4% | 491 | BG0 74.2%, BG1 86.4%, BG2 65.6%, BG3 90.9%, OBJ 86.7% | 0% | ok |
+| Trick Star (Europe) (En,Fr,De,Es,It) | 194 | 43.4% | 579 | BG2 72.3%, BG3 52.7%, OBJ 62.5% | 0% | ok |
+| Tron 2.0 - Killer App (USA) | 261 | 58.4% | 167 | BG0 100%, BG1 97.8%, BG2 96.5%, BG3 100% |  | ok |
+| Turbo Turtle Adventure (USA) | 117 | 26.2% | 615 | BG0 78.6%, BG1 94.4%, BG2 56.6%, OBJ 100% | 0% | ok |
+| Turok - Evolution (USA) | 61 | 13.9% | 1059 | BG0 95.2%, BG1 98.4%, BG2 99.8%, OBJ 100% | 0% | ok |
+| Twin Series 1 - Mezase Debut! - Fashion Designer Monogatari + Kawaii Pet Game Gallery 2 (Japan) | 37 | 8.6% | 23 | BG0 100%, BG3 97.1% |  | ok |
+| Twin Series 3 - Konchuu Monster - Ouja Ketteisen + Super Chinese Labyrinth (Japan) | 40 | 9.5% | 247 | BG0 100%, BG3 98.8% |  | ok |
+| Twin Series 4 - Hamu Hamu Monster EX - Hamster Monogatari RPG + Fantasy Puzzle - Hamster Monogatari - Mahou no Meikyuu 1.2.3 (Japan) | 39 | 10.1% | 251 | BG0 100%, BG3 98.8% |  | ok |
+| Twin Series 5 - Mahou no Kuni no Cake-ya-san Monogatari + Wanwan Meitantei EX (Japan) | 39 | 9.1% | 247 | BG0 100%, BG3 97.1% |  | ok |
+| Twin Series 6 - Wannyan Idol Gakuen + Koinu to Issho Special (Japan) | 39 | 9.2% | 247 | BG0 100%, BG3 98.3% |  | ok |
+| Twin Series 7 - Twin Puzzle - Kisekae Wanko EX + Nyaa to Chuu no Rainbow Magic 2 (Japan) | 38 | 9.3% | 135 | BG0 100%, BG3 98.7% |  | ok |
+| Ty the Tasmanian Tiger 2 - Bush Rescue (USA, Europe) (En,Fr,De) | 318 | 71.1% | 3 | BG0 94.7%, BG1 82.7%, BG2 58.4%, BG3 34.2%, OBJ 97.3% | 0% | ok |
+| Ty the Tasmanian Tiger 3 - Night of the Quinkan (USA) | 327 | 73.2% | 3 | BG0 97.1%, BG1 68.1%, BG2 50.5%, BG3 44.5%, OBJ 97.9% | 0% | ok |
+| Uchuu Daisakusen Choco Vader - Uchuu kara no Shinryakusha (Japan) | 145 | 32.6% | 1211 | BG0 100%, BG1 69.4%, BG2 95.9%, OBJ 100% | 0% | ok |
+| Uchuu no Stellvia (Japan) | 444 | 99.6% | 15 | BG0 93.5%, BG1 100%, BG2 100%, BG3 98.9%, OBJ 100% | 0% | ok |
+| Ueki no Housoku - Jingi Sakuretsu! Nouryokusha Battle (Japan) | 8 | 1.8% | 743 | BG2 97.9%, BG3 39.8%, OBJ 67.1% | 0% | ok |
+| Ui-Ire - World Soccer Winning Eleven (Japan) | 60 | 13.6% | 1087 | BG1 89.2%, BG2 75.7%, BG3 78.2%, OBJ 59.3% | 0% | ok |
+| Ultimate Brain Games (USA, Europe) | 333 | 74.7% | 219 | BG0 61.1%, BG1 100%, BG2 53.4%, OBJ 85% | 0% | ok |
+| Ultimate Card Games (USA) (Rev 2) | 348 | 79.5% | 263 | BG2 97.1%, OBJ 100% | 0% | ok |
+| Ultimate Muscle - The Kinnikuman Legacy - The Path of the Superhero (USA) | 221 | 49.4% | 907 | BG0 99.5%, BG1 47%, BG2 89.7%, BG3 56.6%, OBJ 97.7% | 0% | ok |
+| Ultimate Spider-Man (USA) | 83 | 18.7% | 1459 | BG0 0%, BG1 5.3%, BG2 74.7%, BG3 80.6%, OBJ 100% | 0% | ok |
+| Unfabulous (USA) | 446 | 100% | 7 | BG0 79.2%, BG1 65.1%, BG2 24.8%, BG3 100%, OBJ 87.5% | 0% | ok |
+| Uno - Free Fall (USA) | 259 | 58.2% | 739 | BG0 100%, BG1 51.4%, BG2 87.1%, BG3 57.9%, OBJ 100% | 0% | ok |
+| Uno 52 (USA) | 136 | 30.6% | 879 | BG0 30.7%, BG1 48.9%, BG2 87.6%, BG3 43.6%, OBJ 100% | 0% | ok |
+| Urban Yeti! (USA, Europe) | 272 | 60.9% | 71 | BG0 0%, BG1 45.9%, BG2 96.9%, BG3 99.7%, OBJ 95.6% | 0% | ok |
+| V-Master Cross (Japan) | 66 | 14.8% | 307 | BG0 99.8%, BG1 100%, BG2 100%, BG3 99.5%, OBJ 96.5% | 0% | ok |
+| Van Helsing (USA) | 278 | 62.2% | 515 | BG0 60.7%, BG1 74.9%, BG3 100%, OBJ 86.1% | 0% | ok |
+| Vattroller X (Japan) | 68 | 15.2% | 251 | BG0 87.5%, BG1 96.6%, BG2 73%, BG3 71.5%, OBJ 100% | 0% | ok |
+| Virtua Tennis (USA) | 152 | 34% | 1055 | BG0 100%, BG1 38.3%, BG2 37.1%, BG3 71.6%, OBJ 100% | 0% | ok |
+| Virtual Kasparov (USA) (En,Fr,De,Es,It) | 62 | 13.9% | 1543 | BG0 89.9%, BG1 94.3%, BG3 100%, OBJ 100% | 0% | ok |
+| W.i.t.c.h. (Europe) (En,Fr,De,Es,It) | 32 | 7.3% | 779 | BG0 48.1%, BG1 62.8%, BG2 100%, BG3 88.7% |  | ok |
+| Wade Hixton's Counter Punch (USA, Europe) | 120 | 26.8% | 1311 | BG0 88.6%, BG1 82%, BG2 56.8%, BG3 41%, OBJ 100% | 0% | ok |
+| Wagamama Fairy Mirumo de Pon! - 8 Nin no Toki no Yousei (Japan) | 292 | 65.5% | 575 | BG0 100%, BG2 63.6%, BG3 99.9%, OBJ 100% | 0% | ok |
+| Wagamama Fairy Mirumo de Pon! - Ougon Maracas no Densetsu (Japan) | 329 | 73.8% | 299 | BG0 58.2%, BG1 100%, BG3 81.4%, OBJ 99.9% | 0% | ok |
+| Wagamama Fairy Mirumo de Pon! - Taisen Mahoudama (Japan) | 40 | 9% | 1631 | BG1 92.5%, BG2 88.5%, BG3 100%, OBJ 100% | 0% | ok |
+| Wanko de Kururin! Wancle (Japan) | 175 | 39.3% | 471 | BG0 89.8%, BG1 78.1%, BG2 28.4%, OBJ 100% | 0% | ok |
+| Wanko Mix Chiwanko World (Japan) | 406 | 91.4% | 167 | BG1 82.1%, BG2 100%, BG3 91.5%, OBJ 100% | 0% | ok |
+| Wanwan Meitantei (Japan) | 122 | 29.9% | 655 | BG0 100%, BG1 100%, BG2 100%, BG3 95.2%, OBJ 99.7% | 0% | ok |
+| Wario Land 4 (USA, Europe) | 207 | 46.9% | 123 | BG0 30.3%, BG1 97.2%, BG2 45.1%, BG3 10.7%, OBJ 80.8% | 0% | ok |
+| WarioWare - Twisted! (USA, Australia) | 81 | 18.1% | 7 | BG0 100%, BG1 100%, BG2 100% |  | ok |
+| WarioWare, Inc. - Mega Microgame$! (USA) | 368 | 82.3% | 223 | BG0 92.5%, BG1 64.6%, BG2 62.8%, BG3 3.5%, OBJ 75.6% | 0% | ok |
+| Wild Thornberrys Movie, The (USA, Europe) | 57 | 12.8% | 199 | BG1 100%, BG2 100% |  | ok |
+| Wild Thornberrys, The - Chimp Chase (USA, Europe) | 170 | 38% | 51 | BG2 100%, OBJ 100% | 0% | ok |
+| Wild, The (USA, Europe) (En,Fr,De,Es) | 31 | 7.5% | 751 | BG0 47.2%, BG1 49%, BG2 100%, BG3 91.1% |  | ok |
+| Wilden Fussball-Kerle, Die - Entscheidung im Teufelstopf (Germany) | 171 | 38.3% | 1107 | BG0 92.1%, BG1 93%, BG2 100%, OBJ 100% | 0% | ok |
+| Winning Post for Game Boy Advance (Japan) (Rev 2) | 34 | 7.6% | 587 | BG0 1.8%, BG1 99.7%, BG2 90% |  | ok |
+| WinX Club (USA) | 37 | 8.3% | 1643 | BG0 45.6%, BG1 84.8%, BG2 31.3%, OBJ 100% | 0% | ok |
+| Wizardry Summoner (Japan) (Rev 1) | 67 | 15% | 459 | BG0 100%, OBJ 100% | 0% | ok |
+| Woody Woodpecker in Crazy Castle 5 (USA) | 130 | 29.1% | 247 | BG1 99.9%, BG2 73.5%, BG3 52%, OBJ 100% | 0% | ok |
+| Worms Blast (Europe) (En,Fr,De,Es,It) | 38 | 8.5% | 607 | BG2 94.4%, OBJ 84.3% | 0% | ok |
+| WWE - Survivor Series (USA, Europe) | 169 | 37.8% | 511 | BG0 100%, BG1 90.5%, BG2 87.6%, BG3 76.8%, OBJ 94.1% | 0% | ok |
+| WWF - Road to WrestleMania (USA, Europe) | 69 | 15.4% | 1047 | BG0 95.5%, BG1 31.4%, BG2 36.8%, OBJ 100% | 0% | ok |
+| X-Men - Reign of Apocalypse (USA, Europe) | 198 | 44.3% | 983 | BG0 84.6%, BG3 51.8%, OBJ 100% | 0% | ok |
+| X-Men - The Official Game (USA) | 446 | 100% | 7 | BG0 91.8%, BG1 52.8%, BG2 99.9%, BG3 100%, OBJ 92.8% | 0% | ok |
+| X2 - Wolverine's Revenge (USA, Europe) | 70 | 15.7% | 519 | BG2 100%, OBJ 100% | 0% | ok |
+| XS Moto (USA) | 215 | 48.1% | 483 | BG0 91.5%, BG2 100%, OBJ 100% | 0% | ok |
+| Yggdra Union - We'll Never Fight Alone (USA) | 297 | 67.5% | 603 | BG0 100%, BG1 89.2%, BG2 100%, BG3 77%, OBJ 100% | 0% | ok |
+| Yoshi Topsy-Turvy (USA) | 6 | 1.3% | 99 | BG0 100%, BG1 100% |  | ok |
+| Youkaidou (Japan) | 101 | 22.6% | 299 | BG0 66.5%, BG1 97.7%, OBJ 100% | 0% | ok |
+| Yu Yu Hakusho - Ghostfiles - Tournament Tactics (USA, Europe) | 36 | 8.1% | 983 | BG0 100%, BG1 85.4%, BG2 92.6%, BG3 43.3%, OBJ 93.3% | 0% | ok |
+| Yu-Gi-Oh! - 7 Trials to Glory - World Championship Tournament 2005 (USA) (En,Ja,Fr,De,Es,It) | 200 | 44.9% | 635 | BG1 100%, BG2 10.1%, BG3 14%, OBJ 18.9% | 0% | ok |
+| Yu-Gi-Oh! - Destiny Board Traveler (USA) | 121 | 27.1% | 767 | BG0 26.3%, BG1 84.6%, BG2 97.7%, BG3 68.1%, OBJ 100% | 0% | ok |
+| Yu-Gi-Oh! - Dungeon Dice Monsters (USA) (En,Es) | 16 | 3.7% | 91 | BG0 100%, BG1 100%, BG2 100% |  | ok |
+| Yu-Gi-Oh! - Ultimate Masters - World Championship Tournament 2006 (USA) (En,Ja,Fr,De,Es,It) | 48 | 10.8% | 359 | BG0 100%, BG1 29.8%, BG2 98.9%, BG3 75.8%, OBJ 96.3% | 0% | ok |
+| Yu-Gi-Oh! - World Championship Tournament 2004 (USA) (En,Ja,Fr,De,Es,It) | 49 | 11% | 1139 | BG1 29.7%, BG2 71.4%, BG3 70.4%, OBJ 100% | 0% | ok |
+| Yu-Gi-Oh! Double Pack 2 (USA) (En,Fr,De,Es,It) | 144 | 32.5% | 663 | BG0 25.8%, BG1 84.4%, BG2 96.4%, BG3 69.2%, OBJ 100% | 0% | ok |
+| Yumemi-chan no Naritai Series 3 - Watashi no Makesalon (Japan) | 379 | 86.9% | 267 | BG0 81.4%, BG2 93.6%, BG3 100%, OBJ 100% | 0% | ok |
+| Yuujou no Victory Goal 4v4 Arashi - Get the Goal!! (Japan) | 41 | 9.2% | 339 | BG0 97.6%, OBJ 100% | 0% | ok |
+| Yuureiyashiki no Nijuuyojikan (Japan) | 59 | 13.2% | 207 | BG0 100%, BG1 90.5%, OBJ 100% | 0% | ok |
+| Zapper - One Wicked Cricket! (USA) | 251 | 56.2% | 787 | BG0 96.1%, BG1 34.2%, BG2 79.6%, BG3 64.1%, OBJ 99.5% | 0% | ok |
+| Zatchbell! - Electric Arena (USA) | 443 | 99.3% | 19 | BG0 91.5%, BG1 30.9%, BG2 88.5%, BG3 64.5%, OBJ 98.4% | 0% | ok |
+| Zen-Nihon Shounen Soccer Taikai 2 - Mezase Nihon-ichi! (Japan) | 29 | 6.5% | 1547 | BG0 63.7%, BG1 56.2%, BG2 80%, BG3 72.8%, OBJ 100% | 0% | ok |
+| Zero One (Japan) | 100 | 22.4% | 751 | BG2 100%, OBJ 100% | 0% | ok |
+| Zero-Tours (Japan) | 359 | 83.5% | 123 | BG0 100%, BG1 96.6%, BG2 99.5%, BG3 81.8%, OBJ 100% | 0% | ok |
+| Zoey 101 (USA) | 77 | 17.3% | 655 | BG0 87.4%, BG1 85%, BG2 99.7%, OBJ 100% | 0% | ok |
+| Zoids - Legacy (USA) | 112 | 25.1% | 1343 | BG0 78.9%, BG1 77.1%, BG2 0%, BG3 87.5%, OBJ 98.4% | 0% | ok |
+| Zone of the Enders - The Fist of Mars (USA) | 26 | 5.8% | 647 | BG0 100%, BG1 98.9%, OBJ 100% | 0% | ok |
+| ZooCube (USA) | 198 | 44.4% | 999 | BG0 84.2%, BG1 77.2%, BG2 69.2%, OBJ 100% | 0% | ok |
+| Zooo - Action Puzzle Game (Europe) (En,Fr,De,Es,It) | 140 | 31.4% | 467 | BG0 39.1%, BG1 47.3%, BG2 83.7%, BG3 66.6%, OBJ 98.9% | 0% | ok |
 
 ## brightness down
 
-178 games.
+965 games.
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| Babar to the Rescue (USA) (En,Fr,Es) | 45 | 10.1% | 12 | BG2 100%, BG3 100% |  | fails: black |
-| Robot Wars - Advanced Destruction (USA) | 381 | 85.6% | 268 | BG0 97.8%, BG1 100%, BG2 81.4%, BG3 83.4%, OBJ 100% | 0% | fails: black |
-| 007 - Everything or Nothing (USA, Europe) (En,Fr,De) | 352 | 79.1% | 16 | BG0 93.1%, BG1 10.2%, BG2 50.4%, BG3 97.5%, OBJ 100% | 0% | ok |
-| 2 Games in One! - Gauntlet + Rampart (USA) | 75 | 16.8% | 4 | BG3 97%, OBJ 100% | 0% | ok |
-| 2K Sports - Major League Baseball 2K7 (USA) | 101 | 22.7% | 16 | BG0 97.3%, OBJ 100% | 0% | ok |
-| 3 Games in One - Darts + Roll-a-Ball + Shuffle Bowl (USA) | 411 | 91.9% | 4 | BG0 95%, BG1 100% |  | ok |
-| Ace Lightning (Europe) | 443 | 100% | 20 | BG0 93.4%, BG1 100%, BG2 100%, OBJ 100% | 0% | ok |
-| Aero the Acro-Bat (USA) | 131 | 29.3% | 1268 | BG2 92.2%, OBJ 85.4% | 0% | ok |
-| Alienators - Evolution Continues (USA, Europe) | 446 | 100% | 8 | BG2 99.5%, OBJ 100% | 0% | ok |
-| Angel Collection - Mezase! Gakuen no Fashion Leader (Japan) | 34 | 7.6% | 8 | BG1 100%, BG2 65%, BG3 98.4%, OBJ 100% | 0% | ok |
-| Animal Yokochou - Doki Doki Kyuushutsu Daisakusen! no Maki (Japan) | 113 | 25.3% | 188 | BG1 76.2%, BG2 90.6%, BG3 85.6%, OBJ 99.9% | 0% | ok |
-| Army Men Advance (USA, Europe) (En,Fr,De,Es,It) | 446 | 99.8% | 8 | BG2 98.9%, OBJ 100% | 0% | ok |
-| Asterix & Obelix XXL (Europe) (En,Fr,De,Es,It,Nl) | 385 | 86.7% | 36 | BG2 97.7%, OBJ 100% | 0% | ok |
-| ATV - Quad Power Racing (USA, Europe) | 145 | 32.4% | 12 | BG1 94.9%, BG2 100%, BG3 95.1%, OBJ 100% | 0% | ok |
-| Backyard Basketball (USA) | 54 | 12.1% | 4 | BG0 84.8%, BG1 77.8%, BG2 100%, OBJ 100% | 0% | ok |
-| Battle B-Daman - Fire Spirits! (USA) | 9 | 2% | 288 | BG1 0%, BG2 100%, BG3 91.9% |  | ok |
-| bit Generations - Coloris (Japan) (En) | 273 | 62.6% | 460 | BG0 94.2%, BG1 99.2%, BG2 61.6%, BG3 54.8%, OBJ 98.4% | 0% | ok |
-| bit Generations - Soundvoyager (Japan) (En) | 153 | 34.2% | 404 | BG0 100%, BG2 93.7%, OBJ 100% | 0% | ok |
-| Boboboubo Boubobo - 9 Kyoku Senshi Gag Yuugou (Japan) | 361 | 80.9% | 316 | BG0 57.5%, BG1 19.5%, BG2 79.5%, BG3 65.9%, OBJ 92.8% | 0% | ok |
-| Bouken Yuuki Pluster World - Pluston GP (Japan) | 447 | 100% | 4 | BG0 100%, BG1 78.5%, BG2 65%, BG3 4.6%, OBJ 100% | 0% | ok |
-| Bratz (USA) (En,Fr,Es) | 120 | 26.8% | 4 | BG2 100% |  | ok |
-| Breath of Fire (USA) | 219 | 49.1% | 132 | BG0 88.7%, BG1 64.2%, BG2 5.7%, BG3 0%, OBJ 100% | 0% | ok |
-| Bruce Lee - Return of the Legend (USA) | 146 | 32.7% | 388 | BG2 93.5%, OBJ 100% | 0% | ok |
-| Capcom Classics Mini Mix (USA) | 300 | 67.1% | 4 | BG1 99.2%, BG2 99.7%, OBJ 100% | 0% | ok |
-| Cartoon Network Block Party (USA) | 387 | 87% | 244 | BG0 93.6%, OBJ 100% | 0% | ok |
-| Castlevania - Harmony of Dissonance (USA) | 71 | 16% | 244 | BG0 100%, BG1 71.8%, BG2 89.5%, BG3 22.5%, OBJ 3% | 0% | ok |
-| Charlotte's Web (USA) (En,Fr,De,Es,It) | 417 | 100% | 124 | BG1 95.4%, OBJ 100% | 0% | ok |
-| Chicken Shoot 2 (USA) | 42 | 9.4% | 8 | BG0 100% |  | ok |
-| Corvette (USA) (En,Fr,De,Es,It) | 380 | 84.8% | 72 | BG2 99.5%, OBJ 73.7% | 0% | ok |
-| Crash of the Titans (USA) (En,Fr) | 375 | 84.1% | 16 | BG0 75.2%, BG1 84.5%, BG2 100%, BG3 27.2%, OBJ 98.5% | 0% | ok |
-| Crazy Taxi - Catch a Ride (USA) | 245 | 55.3% | 36 | BG0 96.9%, BG1 63.2%, BG2 100%, OBJ 100% | 0% | ok |
-| CT Special Forces (USA) (En,Fr,De,Es,It,Nl) | 446 | 99.8% | 8 | BG2 97.1%, OBJ 100% | 0% | ok |
-| Custom Robo GX (Japan) | 26 | 5.8% | 204 | BG0 99.9%, OBJ 100% | 0% | ok |
-| Daisuki Teddy (Japan) | 446 | 99.8% | 8 | BG0 64.7%, BG1 57.2%, BG2 88.7%, BG3 87.2%, OBJ 99.2% | 0% | ok |
-| Danny Phantom - Urban Jungle (USA) | 331 | 74.2% | 8 | BG0 25%, BG1 33.4%, BG2 49.1%, BG3 91.9%, OBJ 100% | 0% | ok |
-| Dave Mirra Freestyle BMX 3 (USA, Europe) | 446 | 100% | 8 | BG0 89.9%, BG2 92.8%, OBJ 100% | 0% | ok |
-| Defender (USA) | 241 | 53.9% | 4 | BG0 100%, BG1 77.5%, OBJ 85.8% | 0% | ok |
-| Desert Strike Advance (USA) | 190 | 42.5% | 4 | BG0 100%, BG2 77.5%, BG3 99.9% |  | ok |
-| Donald Duck Advance (USA) | 50 | 11.2% | 8 | BG2 100% |  | ok |
-| Doraemon - Dokodemo Walker (Japan) | 55 | 12.3% | 640 | BG0 100%, BG1 89%, BG2 100%, BG3 35.9% |  | ok |
-| Duel Masters 2 - Invincible Advance (Japan) | 217 | 48.5% | 240 | BG0 99.9%, BG1 87.1%, BG2 81.9%, BG3 19.8%, OBJ 93.6% | 0% | ok |
-| Ed, Edd n Eddy - Jawbreakers! (USA) (Rev 1) | 379 | 84.8% | 12 | BG0 87.4%, BG1 87.7%, BG2 100%, OBJ 100% | 0% | ok |
-| Elf - The Movie (USA) (En,Fr,De,Es,It) | 447 | 100% | 4 | BG0 100%, BG1 99.8%, BG2 99.3%, BG3 31.2%, OBJ 25.2% | 0% | ok |
-| ESPN Final Round Golf 2002 (USA) | 80 | 17.9% | 236 | BG2 67.8%, BG3 83.8%, OBJ 100% | 0% | ok |
-| Eyeshield 21 - DevilBats DevilDays (Japan) | 15 | 3.4% | 364 | BG0 92.3%, BG1 36.3%, BG2 6.1%, OBJ 100% | 0% | ok |
-| EZ-Talk - Shokyuu Hen 5 (Japan) | 446 | 99.6% | 8 | BG0 100%, BG2 85.5%, BG3 16.2%, OBJ 86.2% | 0% | ok |
-| F-Zero - Maximum Velocity (USA, Europe) | 68 | 15.3% | 16 | BG0 100%, BG1 98.4%, OBJ 100% | 0% | ok |
-| Fairly OddParents!, The - Enter the Cleft (USA) | 316 | 70.9% | 12 | BG0 98.1%, BG1 51.1%, BG3 9.7%, OBJ 100% | 0% | ok |
-| FIFA Soccer 06 (USA, Europe) (En,Fr,De,Es,It,Nl) | 447 | 100% | 4 | BG2 100%, OBJ 100% | 0% | ok |
-| FightBox (Europe) | 11 | 2.5% | 960 | BG0 100%, BG1 97.8%, BG3 87.6%, OBJ 99.4% | 0% | ok |
-| Fire Emblem (USA, Australia) | 194 | 43.6% | 380 | BG0 64.7%, BG1 99.6%, BG2 85.6%, BG3 26.5%, OBJ 99.7% | 0% | ok |
-| Flintstones, The - Big Trouble in Bedrock (USA) | 60 | 13.5% | 568 | BG2 91%, OBJ 100% | 0% | ok |
-| Foster's Home for Imaginary Friends (USA) | 72 | 16.1% | 964 | BG0 95.6%, OBJ 100% | 0% | ok |
-| Gadget Racers (USA) | 243 | 54.4% | 4 | BG0 88.3%, BG1 85.9%, BG2 81.1%, BG3 50%, OBJ 99.3% | 0% | ok |
-| Galaxy Angel Game Boy Advance - Moridakusan Tenshi no Full-Course - Okawari Jiyuu (Japan) | 45 | 10.1% | 8 | BG0 93%, BG1 69.5%, BG2 100%, OBJ 100% | 0% | ok |
-| Gegege no Kitarou - Kikiippatsu! Youkai Rettou (Japan) | 303 | 67.8% | 4 | BG0 100%, BG1 95.6%, BG3 100%, OBJ 100% | 0% | ok |
-| Gensou Maden Saiyuuki - Hangyaku no Toushin-taishi (Japan) | 40 | 9% | 8 | BG0 95.8%, BG1 84.7%, BG3 99.7%, OBJ 100% | 0% | ok |
-| GetBackers Dakkanya - Jagan Fuuin! (Japan) | 201 | 45% | 376 | BG0 0%, BG1 100%, BG2 87.9%, BG3 70.8%, OBJ 96.1% | 0% | ok |
-| Global Star - Sudoku Fever (USA) | 446 | 100% | 8 | BG0 72.5%, BG1 79%, BG2 86.2%, BG3 46.5%, OBJ 100% | 0% | ok |
-| Green Eggs and Ham by Dr. Seuss (USA) | 12 | 2.7% | 20 | BG0 66.9%, BG1 67.7%, BG2 94.4%, OBJ 100% | 0% | ok |
-| GT Advance - Championship Racing (USA, Europe) | 267 | 59.7% | 724 | BG0 95%, BG1 21.2%, BG2 61%, BG3 0%, OBJ 100% | 0% | ok |
-| Gyakuten Saiban 2 (Japan) | 119 | 26.6% | 4 | BG1 97.3%, BG3 89.9%, OBJ 100% | 0% | ok |
-| Harry Potter and the Chamber of Secrets (USA, Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da) | 27 | 6.1% | 1116 | BG0 14.7%, BG2 50.4%, OBJ 100% | 0% | ok |
-| Hot Potato! (USA) | 58 | 13% | 776 | BG2 100% |  | ok |
-| Hot Wheels - World Race (USA) | 377 | 84.7% | 48 | BG0 88.6%, BG1 100%, BG2 100%, BG3 100%, OBJ 100% | 0% | ok |
-| Hudson Best Collection Vol. 5 - Shooting Collection (Japan) | 1 | 0.2% | 904 |  |  | ok |
-| IK+ (USA) | 8 | 1.8% | 484 | BG0 100% |  | ok |
-| Inspector Gadget - Advance Mission (USA) | 221 | 49.6% | 8 | BG2 93.6%, OBJ 100% | 0% | ok |
-| Inukko Club (Japan) | 36 | 8.1% | 8 | BG0 100% |  | ok |
-| Iridion II (USA) | 80 | 17.9% | 292 | BG0 38.6%, BG1 86.1%, BG2 91.9%, BG3 35.4%, OBJ 95.9% | 0% | ok |
-| J.League Pocket (Japan) (Rev 1) | 30 | 6.8% | 364 | BG0 97.5%, BG1 100%, BG2 100%, BG3 83.2%, OBJ 100% | 0% | ok |
-| Jajamaru Jr. Denshouki - Jalecolle mo Arisourou (Japan) | 445 | 99.6% | 12 | BG0 100%, BG1 0%, BG2 97.9%, BG3 76.4%, OBJ 100% | 0% | ok |
-| Jinsei Game Advance (Japan) | 355 | 79.4% | 4 | BG0 100%, BG1 32.6%, BG2 98.4%, BG3 65.8%, OBJ 98.1% | 0% | ok |
-| Jurassic Park III - Island Attack (USA) | 93 | 20.8% | 344 | BG0 72.7%, BG1 98.5%, BG2 86.6%, BG3 81.9%, OBJ 100% | 0% | ok |
-| Justice League - Injustice for All (USA) | 119 | 26.6% | 0 | BG0 98.2%, BG3 100%, OBJ 98.1% | 0% | ok |
-| Kaiketsu Zorori to Mahou no Yuuenchi - Ohimesama o Sukue! (Japan) | 93 | 20.8% | 8 | BG0 100%, BG1 99.8%, BG2 73.1%, BG3 66%, OBJ 100% | 0% | ok |
-| Kessaku Sen! - Ganbare Goemon 1, 2 - Yuki Hime to Magginesu (Japan) | 127 | 28.5% | 876 | BG2 55.2%, OBJ 98.2% | 0% | ok |
-| Kinniku Banzuke - Kimero! Kiseki no Kanzen Seiha (Japan) | 4 | 0.9% | 316 | BG0 100% |  | ok |
-| Konami Collector's Series - Arcade Advanced (USA) | 102 | 22.8% | 4 | BG0 78.9%, BG1 90%, BG2 83.2%, BG3 38.4%, OBJ 94.9% | 0% | ok |
-| Kong - King of Atlantis (USA) | 413 | 93.2% | 140 | BG0 87.4%, BG1 90.8%, BG2 24.4%, BG3 40%, OBJ 99.1% | 0% | ok |
-| Konjiki no Gashbell!! The Card Battle for GBA (Japan) | 31 | 6.9% | 4 | BG0 67.5%, BG1 22.9%, BG2 81.7%, BG3 0%, OBJ 85.5% | 0% | ok |
-| Koukou Juken Advance Series Eigo Koubun Hen - 26 Units Shuuroku (Japan) | 18 | 4% | 1564 | BG0 94.1%, BG2 100%, BG3 51.1%, OBJ 100% | 0% | ok |
-| Kunio-kun Nekketsu Collection 3 (Japan) | 45 | 10.1% | 8 | BG1 100%, BG2 100% |  | ok |
-| Lady Sia (USA) (En,Fr,De,Es,It,Nl) | 38 | 8.5% | 208 | BG0 100%, BG1 80.8%, BG2 2.8%, BG3 14.2% |  | ok |
-| Legend of Dynamic - Goushouden - Houkai no Rondo (Japan) | 390 | 87.2% | 4 | BG0 100%, BG2 88.7%, BG3 49.3%, OBJ 100% | 0% | ok |
-| Legends of Wrestling II (USA, Europe) | 445 | 100% | 12 | BG0 75.8%, BG2 99.7%, OBJ 100% | 0% | ok |
-| LEGO Racers 2 (USA) (En,Fr) | 443 | 99.1% | 20 | BG0 86.3%, BG1 91.4%, BG2 98.5%, OBJ 100% | 0% | ok |
-| Let's Ride! - Friends Forever (USA) | 255 | 57.2% | 772 | BG0 99.2%, BG1 94.5%, BG2 100%, BG3 100%, OBJ 100% | 0% | ok |
-| Lilo & Stitch 2 - Haemsterviel Havoc (USA) | 32 | 7.4% | 880 | BG0 100% |  | ok |
-| Little Mermaid, The - Magic in Two Kingdoms (USA, Europe) (En,Fr,De,Es,It) | 58 | 13% | 1560 | BG0 97.9%, BG1 93.9%, OBJ 100% | 0% | ok |
-| Lord of the Rings, The - The Two Towers (USA, Europe) (En,Fr,De,Es,It,Nl) | 349 | 78.3% | 364 | BG0 96.1%, BG1 85.4%, BG2 90.3%, BG3 96.4%, OBJ 34.1% | 0% | ok |
-| Madden NFL 06 (USA) | 408 | 91.1% | 16 | BG2 100% |  | ok |
-| Madden NFL 2005 (USA) | 424 | 94.6% | 16 | BG2 100%, BG3 79.7%, OBJ 100% | 0% | ok |
-| Mahou Sensei Negima! - Private Lesson 2 - Ojamashimasuu Parasite de Chuu (Japan) | 89 | 20% | 16 | BG0 98.6%, BG1 81.5%, BG2 0%, BG3 89.5%, OBJ 100% | 0% | ok |
-| Mario Golf - Advance Tour (USA) | 77 | 17.2% | 40 | BG1 100%, BG2 91.9% |  | ok |
-| Mario vs. Donkey Kong (USA, Australia) | 88 | 19.7% | 80 | BG0 100%, BG1 98.8%, BG2 100%, BG3 86.1%, OBJ 100% | 0% | ok |
-| Mat Hoffman's Pro BMX (USA, Europe) | 67 | 15.1% | 220 | BG0 96.2%, BG2 98.6%, BG3 46.7%, OBJ 100% | 0% | ok |
-| Max Payne (USA) | 77 | 17.2% | 588 | BG2 69.2%, OBJ 100% | 0% | ok |
-| Medabots - Metabee (USA) | 149 | 33.3% | 4 | BG0 98.7%, BG1 79.4%, BG3 60.2%, OBJ 100% | 0% | ok |
-| Medal of Honor - Underground (USA) | 77 | 17.2% | 132 | BG2 97%, OBJ 100% | 0% | ok |
-| Meitantei Conan - Akatsuki no Monument (Japan) | 277 | 62.1% | 12 | BG0 69.1%, BG2 100%, BG3 58.1%, OBJ 100% | 0% | ok |
-| Metroid Fusion (USA) | 252 | 56.9% | 20 | BG0 100%, BG1 85.5%, BG2 98.3%, BG3 65.5%, OBJ 91.2% | 0% | ok |
-| Mighty Beanz - Pocket Puzzles (USA) | 73 | 16.3% | 4 | BG2 100% |  | ok |
-| Mini Moni. - Onegai Ohoshi-sama! (Japan) | 149 | 33.3% | 8 | BG0 81%, BG1 79.3%, OBJ 100% | 0% | ok |
-| Minna no Soft Series - Tetris Advance (Japan) (Rev 1) | 285 | 63.9% | 16 | BG0 95.4%, BG1 92.6%, BG2 100%, BG3 100%, OBJ 100% | 0% | ok |
-| Mobile Pro Yakyuu - Kantoku no Saihai (Japan) | 138 | 31.1% | 588 | BG0 98.5%, BG1 15.9%, BG2 100%, BG3 81.7%, OBJ 100% | 0% | ok |
-| Monopoly (USA) | 436 | 97.8% | 8 | BG0 99.7%, BG3 100%, OBJ 100% | 0% | ok |
-| Monster Rancher Advance 2 (USA) | 112 | 25.1% | 1344 | BG1 100%, BG2 100%, BG3 89.6%, OBJ 100% | 0% | ok |
-| Monster! Bass Fishing (USA) | 445 | 99.8% | 12 | BG2 100% |  | ok |
-| Mortal Kombat - Tournament Edition (USA) (En,Fr,De,Es,It) | 62 | 14.3% | 348 | BG0 84.2%, BG1 84.1%, BG2 98.9%, BG3 18.9%, OBJ 49.2% | 0% | ok |
-| Motocross Maniacs Advance (USA) (En,Es) | 153 | 34.2% | 8 | BG0 99.6%, BG1 91.1%, BG2 28.6%, OBJ 100% | 0% | ok |
-| Ms. Pac-Man - Maze Madness (USA) | 371 | 83.2% | 308 | BG0 100%, OBJ 100% | 0% | ok |
-| Muppets, The - On with the Show! (USA, Europe) (En,Fr,De,Es,It,Nl) | 297 | 66.4% | 268 | BG0 93.8%, BG2 100%, BG3 90.1%, OBJ 100% | 0% | ok |
-| Nicktoons - Battle for Volcano Island (USA) | 38 | 8.5% | 1080 | BG0 98.4%, BG1 0%, BG2 38.2%, OBJ 100% | 0% | ok |
-| Ninja Five-0 (USA) | 132 | 29.6% | 8 | BG0 99.2%, BG1 100%, BG2 90.5%, BG3 34.6%, OBJ 99.8% | 0% | ok |
-| Noddy - A Day in Toyland (USA) (En,Fr,Es) | 76 | 17% | 20 | BG0 100%, BG1 80% |  | ok |
-| Ochaken no Yume Bouken (Japan) | 255 | 57.2% | 304 | BG0 88%, BG1 70.2%, BG2 2.5%, BG3 65.5%, OBJ 100% | 0% | ok |
-| One Piece (USA) | 93 | 20.8% | 8 | BG0 66.7%, BG1 93.7%, BG2 28.3%, OBJ 100% | 0% | ok |
-| Over the Hedge - Hammy Goes Nuts! (USA) | 2 | 0.5% | 316 | BG2 100% |  | ok |
-| Pac-Man World 2 (USA) | 228 | 51.1% | 308 | BG0 100%, OBJ 100% | 0% | ok |
-| Pinball Advance (Europe) (En,Fr,De,Es,It) | 12 | 2.7% | 244 | BG0 100%, BG1 100% |  | ok |
-| Pocky & Rocky with Becky (USA) | 339 | 76% | 12 | BG0 100%, BG1 90.6%, BG2 68.3%, BG3 100%, OBJ 100% | 0% | ok |
-| Pokemon - Sapphire Version (USA, Europe) (Rev 2) | 24 | 5.4% | 528 | BG0 100% |  | ok |
-| Power Pro Kun Pocket 3 (Japan) (Rev 1) | 82 | 18.5% | 16 | BG0 86.4%, BG1 67%, BG2 97.8%, BG3 100%, OBJ 85.3% | 0% | ok |
-| Power Rangers - Dino Thunder (USA, Europe) | 73 | 16.3% | 36 | BG0 5.9%, BG1 97.3%, BG2 100%, OBJ 100% | 0% | ok |
-| Powerpuff Girls, The - Him and Seek (USA) | 129 | 28.9% | 264 | BG0 86%, BG1 37.5%, BG2 100%, BG3 65.3%, OBJ 100% | 0% | ok |
-| Premier Manager 2004-2005 (Europe) (En,Fr,De,It) | 171 | 38.4% | 12 | BG2 100% |  | ok |
-| Pro Yakyuu Team o Tsukurou! Advance (Japan) | 30 | 6.8% | 20 | BG0 100% |  | ok |
-| Punch King - Arcade Boxing (USA) | 328 | 73.4% | 4 | BG0 85.3%, BG1 96.5%, BG2 75.3%, BG3 70.6%, OBJ 99.7% | 0% | ok |
-| Pyuu to Fuku! Jaguar - Byoo to Deru! Megane-kun (Japan) | 219 | 49% | 452 | BG0 22%, BG1 100%, BG2 97%, BG3 52.6%, OBJ 91.2% | 0% | ok |
-| Rampage - Puzzle Attack (USA, Europe) | 306 | 68.5% | 4 | BG0 33.8%, BG1 72.7%, BG2 85.5%, OBJ 98.8% | 0% | ok |
-| Rayman - Hoodlum's Revenge (USA) (En,Fr,Es) | 154 | 35.4% | 396 | BG0 50.8%, BG1 43.4%, BG2 94.9%, BG3 33.2%, OBJ 95.8% | 0% | ok |
-| Rescue Heroes - Billy Blazes! (USA) | 157 | 35.1% | 4 | BG0 99.7%, OBJ 100% | 0% | ok |
-| River City Ransom EX (USA) | 52 | 11.7% | 24 | BG0 100%, BG1 83.2%, BG2 0%, BG3 1.1%, OBJ 100% | 0% | ok |
-| Rock'em Sock'em Robots (USA) | 376 | 84.3% | 8 | BG0 99.9%, BG3 100%, OBJ 100% | 0% | ok |
-| Samsara Naga 1x2 (Japan) (Rev 2) | 315 | 70.5% | 120 | BG0 99.6%, BG1 92.6%, OBJ 100% | 0% | ok |
-| Santa Clause 3, The - The Escape Clause (USA) | 44 | 10.1% | 428 | BG3 100% |  | ok |
-| Scurge - Hive (USA) (En,Fr,Es) | 33 | 7.4% | 964 | BG0 77.1%, BG1 62.9%, BG2 38.1%, OBJ 100% | 0% | ok |
-| Sentouin Yamada Hajime (Japan) | 342 | 76.7% | 12 | BG0 100%, BG1 98.9%, BG3 81.1% |  | ok |
-| Shaman King - Master of Spirits 2 (USA) | 250 | 56.1% | 8 | BG0 100%, BG1 95.8%, BG2 34.2%, BG3 41.4%, OBJ 96% | 0% | ok |
-| Shin Nihon Pro Wrestling - Toukon Retsuden Advance (Japan) | 417 | 93.5% | 16 | BG0 98.6%, BG1 55.4%, BG2 74.2%, OBJ 92.8% | 0% | ok |
-| Shining Soul II (USA) | 221 | 49.8% | 16 | BG1 93.7%, BG2 0%, BG3 0%, OBJ 97.7% | 0% | ok |
-| Shrek - Super Slam (USA) | 335 | 76.8% | 80 | BG0 86.9%, BG1 100%, BG2 56.6%, OBJ 100% | 0% | ok |
-| Simple 2960 Tomodachi Series Vol. 2 - The Block Kuzushi (Japan) (Rev 1) | 228 | 51.1% | 8 | BG0 91.1%, BG1 98.9%, BG2 100%, BG3 100%, OBJ 100% | 0% | ok |
-| Slime Morimori Dragon Quest - Shougeki no Shippo Dan (Japan) | 194 | 43.7% | 524 | BG0 94.7%, BG1 60.2%, BG2 100%, BG3 39.6%, OBJ 23.8% | 0% | ok |
-| Sonic Advance (USA) (En,Ja) | 128 | 28.7% | 8 | BG0 81.6%, BG1 90.6%, BG2 79.6%, BG3 40.9%, OBJ 100% | 0% | ok |
-| Sonic The Hedgehog - Genesis (USA) | 47 | 10.8% | 1604 | BG0 100%, BG1 94.2%, BG2 74.5%, BG3 58.6%, OBJ 100% | 0% | ok |
-| Spider-Man 3 (USA) | 10 | 2.3% | 252 | BG0 1.3%, BG1 36%, BG2 98.8%, BG3 10.8%, OBJ 100% | 0% | ok |
-| Sports Illustrated for Kids - Baseball (USA) | 447 | 100% | 4 | BG0 100%, BG1 96%, BG2 75.6%, BG3 100%, OBJ 100% | 0% | ok |
-| Spy Muppets - License to Croak (USA) (En,Fr,De,Es,It,Nl) | 393 | 87.9% | 128 | BG0 64.3%, BG1 48.8%, BG2 64%, BG3 100%, OBJ 79.9% | 0% | ok |
-| SSX 3 (USA, Europe) | 429 | 95.8% | 76 | BG2 99.9%, OBJ 100% | 0% | ok |
-| Stuart Little 2 (USA, Europe) | 221 | 49.6% | 12 | BG0 99.1%, BG3 97.4%, OBJ 100% | 0% | ok |
-| Super Bust-A-Move (USA) (En,Fr,Es) | 391 | 88.5% | 24 | BG0 99.1%, OBJ 100% | 0% | ok |
-| Super Duper Sumos (USA) | 50 | 11.2% | 16 | BG0 4.4%, BG1 8.1%, BG2 0%, BG3 97.8%, OBJ 100% | 0% | ok |
-| Super Mario Advance 3 - Yoshi's Island (USA) | 129 | 29% | 72 | BG0 88.7%, BG1 34.4%, BG2 47%, BG3 66%, OBJ 35.1% | 0% | ok |
-| Super Robot Taisen - Original Generation (USA) | 342 | 76.7% | 12 | BG0 100%, BG1 95.2%, BG2 97.8%, BG3 69.4%, OBJ 94.3% | 0% | ok |
-| Sutakomi - Star Communicator (Japan) | 386 | 86.4% | 8 | BG0 98.9%, BG1 46.9%, BG2 100%, OBJ 95% | 0% | ok |
-| Tak and the Power of Juju (USA) | 6 | 1.3% | 144 | BG0 100%, BG3 99.4% |  | ok |
-| Tanbi Musou - Meine Liebe (Japan) | 91 | 20.3% | 4 | BG0 100%, BG1 76.9%, BG2 100% |  | ok |
-| Tarzan - Return to the Jungle (USA, Europe) | 382 | 85.7% | 8 | BG0 62.9%, BG1 100%, BG2 95.3%, BG3 96.2%, OBJ 100% | 0% | ok |
-| Teenage Mutant Ninja Turtles 2 - Battle Nexus (USA) | 227 | 50.9% | 16 | BG0 93.7%, BG1 70.5%, BG2 24.4%, BG3 40%, OBJ 68.2% | 0% | ok |
-| Tennis no Ouji-sama - Genius Boys Academy (Japan) | 353 | 79.3% | 124 | BG0 69%, BG1 63.3%, BG2 65.2%, BG3 62%, OBJ 100% | 0% | ok |
-| Terminator 3 - Rise of the Machines (USA) | 59 | 13.2% | 1084 | BG0 99.8%, BG1 14.7%, BG2 90.3%, BG3 28.6%, OBJ 100% | 0% | ok |
-| Thunderbirds (USA, Europe) | 166 | 37.1% | 8 | BG0 97.2%, BG1 98.6%, BG3 100%, OBJ 100% | 0% | ok |
-| Tom Clancy's Splinter Cell - Pandora Tomorrow (USA) (En,Fr,Es) | 34 | 7.8% | 60 | BG0 100%, BG2 100% |  | ok |
-| Tony Hawk's Pro Skater 2 (USA, Europe) | 416 | 93.3% | 128 | BG0 68.2%, BG1 98.9%, BG2 99.6%, OBJ 100% | 0% | ok |
-| Toukon Heat (Japan) | 322 | 72% | 100 | BG0 99.9%, BG2 92.1%, BG3 79.7%, OBJ 99.9% | 0% | ok |
-| Tringo (USA) | 27 | 6.1% | 12 | BG1 100%, BG2 93.2%, OBJ 100% | 0% | ok |
-| Ultimate Beach Soccer (USA) | 446 | 100% | 8 | BG0 81.5%, BG1 39.6%, BG2 100%, OBJ 100% | 0% | ok |
-| Ultimate Spider-Man (USA) | 37 | 8.3% | 268 | BG2 99.7%, OBJ 100% | 0% | ok |
-| Uno 52 (USA) | 309 | 69.3% | 8 | BG0 73.5%, BG1 40.9%, BG2 87.4%, BG3 32.6%, OBJ 100% | 0% | ok |
-| V.I.P. (Europe) (En,Fr,De,Es,It,Nl) | 382 | 85.8% | 248 | BG0 81.7%, BG1 84.1%, BG2 77.3%, BG3 99.3%, OBJ 94% | 0% | ok |
-| Virtual Kasparov (USA) (En,Fr,De,Es,It) | 118 | 26.3% | 12 | BG0 100%, BG1 100%, BG2 100% |  | ok |
-| Wagamama Fairy Mirumo de Pon! - Nazo no Kagi to Shinjitsu no Tobira (Japan) | 75 | 16.8% | 1492 | BG3 99.5%, OBJ 100% | 0% | ok |
-| Wanko de Kururin! Wancle (Japan) | 102 | 22.9% | 1272 | BG0 96.7%, BG1 74.2%, OBJ 94.7% | 0% | ok |
-| Wilden Fussball-Kerle, Die - Entscheidung im Teufelstopf (Germany) | 276 | 61.7% | 4 | BG0 94.7%, OBJ 100% | 0% | ok |
-| Winning Post for Game Boy Advance (Japan) (Rev 2) | 61 | 13.7% | 184 | BG0 61.8%, BG1 98.4%, BG2 90%, BG3 99.7%, OBJ 100% | 0% | ok |
-| WWE - Road to WrestleMania X8 (USA, Europe) | 59 | 13.2% | 20 | BG0 100%, BG1 100%, BG2 77.5%, BG3 69.8%, OBJ 74.4% | 0% | ok |
+| 007 - Everything or Nothing (USA, Europe) (En,Fr,De) | 354 | 79.6% | 15 | BG0 93%, BG1 10.5%, BG2 50.1%, BG3 97.5%, OBJ 100% | 0% | ok |
+| 007 - NightFire (USA, Europe) (En,Fr,De) | 447 | 100% | 3 | BG2 100%, OBJ 100% | 0% | ok |
+| 2 Game Pack! - Uno + Skip-Bo (USA) | 332 | 74.6% | 11 | BG0 81.5%, BG1 54.7%, BG2 84.3%, BG3 31.9%, OBJ 100% | 0% | ok |
+| 2 Games in One! - Dr. Mario + Puzzle League (USA) | 8 | 1.8% | 795 | BG0 100%, BG1 54.8%, BG2 76.9%, BG3 34.4%, OBJ 100% | 0% | ok |
+| 2 Games in One! - Gauntlet + Rampart (USA) | 77 | 17.2% | 3 | BG3 97.1%, OBJ 100% | 0% | ok |
+| 2 Games in One! - Marble Madness + Klax (USA) | 447 | 100% | 3 | BG0 99.8%, BG1 97.8%, BG2 100%, OBJ 98.3% | 0% | ok |
+| 2 Games in One! - Paperboy + Rampage (USA) | 445 | 100% | 11 | BG0 99.3%, BG2 100%, BG3 100%, OBJ 100% | 0% | ok |
+| 2 Games in One! - Spy Hunter + Super Sprint (USA) | 49 | 11% | 11 | BG0 99.4%, BG1 100%, OBJ 100% | 0% | ok |
+| 2006 FIFA World Cup - Germany 2006 (USA, Europe) (En,Fr,De,Es,It) | 405 | 90.6% | 3 | BG2 99.4%, BG3 66.1%, OBJ 100% | 0% | ok |
+| 2K Sports - Major League Baseball 2K7 (USA) | 102 | 23% | 15 | BG0 97.4%, OBJ 100% | 0% | ok |
+| 3 Game Pack! - Candy Land + Chutes and Ladders + Original Memory Game (USA) | 75 | 16.9% | 11 | BG0 70.8%, BG1 50.1%, BG2 96.7%, BG3 100%, OBJ 100% | 0% | ok |
+| 3 Game Pack! - Ker Plunk! + Toss Across + Tip It (USA) | 47 | 10.5% | 847 | BG0 98.8%, BG2 86%, BG3 0%, OBJ 100% | 0% | ok |
+| 3 Game Pack! - Mouse Trap + Simon + Operation (USA) | 16 | 3.6% | 1083 | BG0 100% |  | ok |
+| 3 Game Pack! - The Game of Life + Payday + Yahtzee (USA) | 66 | 14.8% | 11 | BG0 75.3%, BG1 52.6%, BG2 97.2%, BG3 100%, OBJ 100% | 0% | ok |
+| 3 Games in One - Darts + Roll-a-Ball + Shuffle Bowl (USA) | 410 | 91.7% | 3 | BG0 95.4%, BG1 100% |  | ok |
+| 3 Games in One! - Breakout + Centipede + Warlords (USA) | 68 | 15.2% | 7 | BG2 98.3%, OBJ 100% | 0% | ok |
+| 3 Games in One! - Yars' Revenge + Asteroids + Pong (USA) | 34 | 7.6% | 391 | BG2 99.2%, OBJ 100% | 0% | ok |
+| Ace Combat Advance (USA, Europe) | 139 | 31.1% | 1235 | BG2 90.3%, OBJ 100% | 0% | ok |
+| Ace Lightning (Europe) | 443 | 100% | 19 | BG0 93.2%, BG1 100%, BG2 100%, OBJ 100% | 0% | ok |
+| Action Man - Robot Atak (Europe) (En,Fr,De,Es,It) | 444 | 100% | 15 | BG2 98.4%, OBJ 100% | 0% | ok |
+| Activision Anthology (USA) | 87 | 19.6% | 1443 | BG2 91.8%, OBJ 100% | 0% | ok |
+| Advance Wars (USA) (Rev 1) | 18 | 4.1% | 51 | BG2 100% |  | ok |
+| Adventure of Tokyo Disney Sea (Japan) | 159 | 36% | 675 | BG0 97.9%, BG2 79.7%, BG3 54.1%, OBJ 100% | 0% | ok |
+| Adventures of Jimmy Neutron Boy Genius vs. Jimmy Negatron, The (USA, Europe) | 446 | 100% | 7 | BG0 100%, BG1 57.5%, BG2 66.4%, OBJ 66.5% | 0% | ok |
+| Adventures of Jimmy Neutron Boy Genius, The - Attack of the Twonkies (USA, Europe) | 39 | 8.7% | 1079 | BG0 100%, BG2 74.6%, OBJ 100% | 0% | ok |
+| Adventures of Jimmy Neutron Boy Genius, The - Jet Fusion (USA, Europe) | 395 | 88.4% | 3 | BG0 89.1%, BG1 49.8%, BG2 54.6%, BG3 40.9%, OBJ 96.3% | 0% | ok |
+| Aero the Acro-Bat (USA) | 131 | 29.3% | 1267 | BG2 92.2%, OBJ 85.1% | 0% | ok |
+| Agassi Tennis Generation (USA) | 431 | 96.9% | 11 | BG0 89%, BG1 99.4%, OBJ 99.9% | 0% | ok |
+| Agent Hugo - Roborumble (Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da,Fi) | 445 | 100% | 11 | BG0 78.8%, BG2 93.9%, BG3 82.9%, OBJ 100% | 0% | ok |
+| Aggressive Inline (USA) | 402 | 90.1% | 7 | BG0 93%, BG3 100%, OBJ 100% | 0% | ok |
+| Aladdin (USA) (En,Fr,De,Es) | 8 | 1.8% | 1119 |  |  | ok |
+| Aleck Bordon Adventure - Tower & Shaft Advance (Japan) | 446 | 100% | 7 | BG1 18.3%, BG2 86.8%, BG3 69.9%, OBJ 98.1% | 0% | ok |
+| Alien Hominid (Europe) (En,Fr,De,Es,It) | 444 | 99.8% | 11 | BG0 100%, BG1 97.2%, BG2 93.4%, BG3 44.6%, OBJ 100% | 0% | ok |
+| Alienators - Evolution Continues (USA, Europe) | 446 | 100% | 7 | BG2 99.5%, OBJ 100% | 0% | ok |
+| All Grown Up! - Express Yourself (USA, Europe) | 401 | 89.7% | 3 | BG0 100%, BG1 39%, BG2 20.8%, BG3 85.7%, OBJ 95.7% | 0% | ok |
+| All-Star Baseball 2003 (USA) | 442 | 100% | 23 | BG2 88.3%, OBJ 95.9% | 0% | ok |
+| All-Star Baseball 2004 Featuring Derek Jeter (USA) | 68 | 15.4% | 27 | BG2 79.7%, OBJ 85.8% | 0% | ok |
+| Altered Beast - Guardian of the Realms (USA) | 71 | 16% | 11 | BG0 99.9%, BG1 64.3%, BG2 58.1%, BG3 50.1%, OBJ 100% | 0% | ok |
+| Angel Collection - Mezase! Gakuen no Fashion Leader (Japan) | 35 | 7.8% | 7 | BG1 100%, BG2 65%, BG3 98.3%, OBJ 100% | 0% | ok |
+| Angel Collection 2 - Pichimo ni Narou (Japan) | 50 | 11.2% | 635 | BG0 92.3%, BG1 72.5%, BG2 39.6%, BG3 76.6%, OBJ 100% | 0% | ok |
+| Angelique (Japan) | 280 | 62.6% | 7 | BG1 98.4%, BG2 85.9%, BG3 86.3%, OBJ 100% | 0% | ok |
+| Animal Snap - Rescue Them 2 by 2 (USA) | 447 | 100% | 3 | BG0 99.6%, BG2 95.8%, OBJ 100% | 0% | ok |
+| Animal Yokochou - Doki Doki Kyuushutsu Daisakusen! no Maki (Japan) | 114 | 25.6% | 187 | BG1 77.3%, BG2 90.5%, BG3 84.3%, OBJ 99.9% | 0% | ok |
+| Animal Yokochou - Doki Doki Shinkyuu Shiken! no Maki (Japan) | 77 | 17.2% | 7 | BG0 97.3%, BG1 73.3%, BG2 62.1%, BG3 48.4%, OBJ 99.4% | 0% | ok |
+| Animaniacs - Lights, Camera, Action! (Europe) (En,Fr,De,Es,It) | 381 | 85.4% | 15 | BG0 77.4%, BG1 92.1%, BG3 100%, OBJ 99.9% | 0% | ok |
+| Antz - Extreme Racing (USA) | 268 | 60.1% | 7 | BG0 91.1%, BG1 87.3%, BG2 100%, OBJ 100% | 0% | ok |
+| Archer Maclean's 3D Pool (USA) | 447 | 100% | 3 | BG0 100%, BG2 100% |  | ok |
+| Army Men - Operation Green (USA) (En,Fr,De,Es,It) | 201 | 45.8% | 275 | BG2 96.7%, OBJ 100% | 0% | ok |
+| Army Men Advance (USA, Europe) (En,Fr,De,Es,It) | 446 | 99.8% | 7 | BG2 98.9%, OBJ 100% | 0% | ok |
+| Around the World in 80 Days (USA) | 167 | 37.4% | 3 | BG0 70.5%, BG1 94.4%, BG2 23.5%, BG3 87%, OBJ 99.3% | 0% | ok |
+| Arthur and the Invisibles (USA) (En,Fr,Es) | 31 | 7% | 7 | BG2 97.7%, OBJ 100% | 0% | ok |
+| Asterix & Obelix - Bash Them All! (Europe) (En,Fr,De,Es,It,Nl) | 79 | 17.8% | 631 | BG0 7.5%, BG1 71.7%, BG2 91.9%, BG3 99.7%, OBJ 100% | 0% | ok |
+| Asterix & Obelix XXL (Europe) (En,Fr,De,Es,It,Nl) | 385 | 86.7% | 35 | BG2 97.8%, OBJ 100% | 0% | ok |
+| Atlantis - The Lost Empire (USA, Europe) | 159 | 35.7% | 803 | BG0 69.6%, BG2 97.9%, BG3 76.7%, OBJ 99.9% | 0% | ok |
+| Atomic Betty (USA, Europe) | 393 | 89.1% | 27 | BG0 99.8%, OBJ 100% | 0% | ok |
+| ATV - Quad Power Racing (USA, Europe) | 144 | 32.2% | 15 | BG1 94.5%, BG2 100%, BG3 95.1%, OBJ 100% | 0% | ok |
+| ATV - Thunder Ridge Riders (USA) | 70 | 15.7% | 243 | BG0 100%, BG1 98.5%, BG2 100%, OBJ 100% | 0% | ok |
+| Avatar - The Last Airbender (USA) | 20 | 4.5% | 859 | BG0 62.9%, BG1 35.5%, BG2 65.7%, BG3 81.1% |  | ok |
+| Avatar - The Last Airbender - The Burning Earth (USA) | 16 | 3.6% | 1083 | BG0 99%, BG1 63.1%, BG2 100% |  | ok |
+| Babar to the Rescue (USA) (En,Fr,Es) | 44 | 9.9% | 11 | BG2 100%, BG3 100% |  | ok |
+| Backyard Basketball (USA) | 56 | 12.6% | 7 | BG0 85.9%, BG1 74.5%, BG2 100%, OBJ 100% | 0% | ok |
+| Backyard Hockey (USA) | 446 | 100% | 7 | BG0 36%, BG1 55.9%, BG2 93.1%, OBJ 76.4% | 0% | ok |
+| Backyard Skateboarding (USA) | 307 | 68.8% | 7 | BG0 91.2%, BG1 76.9%, BG2 96.7%, OBJ 95.7% | 0% | ok |
+| Backyard Sports - Basketball 2007 (USA) | 62 | 13.9% | 7 | BG0 42%, BG1 35.4%, BG2 100%, BG3 100%, OBJ 73% | 0% | ok |
+| Baldur's Gate - Dark Alliance (USA) | 150 | 33.6% | 7 | BG2 100%, OBJ 100% | 0% | ok |
+| Ballistic - Ecks vs. Sever (USA) | 198 | 44.3% | 7 | BG0 88.4%, BG2 92.7%, OBJ 100% | 0% | ok |
+| Banjo-Kazooie - Grunty's Revenge (USA, Europe) | 11 | 2.5% | 63 | BG1 100%, BG2 44.8%, BG3 94.2%, OBJ 100% | 0% | ok |
+| Barnyard (USA) | 50 | 11.2% | 843 | BG0 66.4%, BG1 80.6%, BG2 94.3%, BG3 100%, OBJ 96.8% | 0% | ok |
+| Baseball Advance (USA) | 236 | 52.9% | 847 | BG0 36.7%, BG1 62%, BG2 99.1%, BG3 62%, OBJ 85% | 0% | ok |
+| Batman - Rise of Sin Tzu (USA) (En,Fr,Es) | 234 | 52.5% | 7 | BG0 44%, BG2 99.8%, OBJ 100% | 0% | ok |
+| Batman - Vengeance (USA) (En,Fr,Es) | 157 | 35.2% | 7 | BG1 99.6%, BG2 98.1%, BG3 29.7%, OBJ 97.8% | 0% | ok |
+| Battle B-Daman (USA) | 9 | 2% | 291 | BG1 0%, BG2 100%, BG3 90.5% |  | ok |
+| Battle B-Daman - Fire Spirits! (USA) | 9 | 2% | 287 | BG1 0%, BG2 100%, BG3 91.9% |  | ok |
+| Battle X Battle - Kyodai Gyo Densetsu (Japan) | 10 | 2.3% | 743 | BG0 100%, BG1 100%, BG3 78.3% |  | ok |
+| BattleBots - Beyond the BattleBox (USA) | 63 | 14.1% | 7 | BG1 86.9%, BG2 99%, OBJ 100% | 0% | ok |
+| BattleBots - Design & Destroy (USA) | 110 | 24.6% | 3 | BG1 99.2%, OBJ 62.6% | 0% | ok |
+| BB Ball (Japan) | 446 | 99.8% | 7 | BG0 99.8%, BG1 83.4%, BG2 78.8%, BG3 79.4%, OBJ 100% | 0% | ok |
+| Beyblade G-Revolution (USA) | 365 | 82% | 331 | BG0 100% |  | ok |
+| Bibi Blocksberg - Der Magische Hexenkreis (Germany) | 270 | 60.4% | 3 | BG0 92%, BG1 99.3%, BG2 100%, BG3 100%, OBJ 100% | 0% | ok |
+| Bibi und Tina - Ferien auf dem Martinshof (Germany) (Rev 1) | 416 | 93.1% | 35 | BG0 90.6%, BG1 100%, BG2 100%, OBJ 99.4% | 0% | ok |
+| Big Mutha Truckers (USA) | 251 | 56.8% | 23 | BG2 99.9%, OBJ 100% | 0% | ok |
+| Bionicle - Matoran Adventures (USA, Europe) (En,Fr,De,Es,It,Nl,Sv,Da) | 12 | 2.7% | 19 | BG0 100%, BG2 61.8% |  | ok |
+| Bionicle Heroes (USA) (En,Fr,De,Es,It,Da) | 185 | 41.5% | 11 | BG0 71.8%, BG1 86.5%, BG2 76.4%, BG3 89.7%, OBJ 94% | 0% | ok |
+| bit Generations - Boundish (Japan) (En) | 18 | 4% | 407 | BG0 100% |  | ok |
+| bit Generations - Coloris (Japan) (En) | 273 | 62.5% | 459 | BG0 94.1%, BG1 99.2%, BG2 62%, BG3 54.8%, OBJ 98.4% | 0% | ok |
+| bit Generations - Dialhex (Japan) (En) | 53 | 11.9% | 359 | BG0 100%, OBJ 100% | 0% | ok |
+| bit Generations - Dotstream (Japan) (En) | 39 | 8.7% | 359 | BG0 92.8%, BG2 100%, OBJ 100% | 0% | ok |
+| bit Generations - Orbital (Japan) (En) | 308 | 69.2% | 483 | BG0 92.7%, BG1 100%, BG2 72%, OBJ 99.9% | 0% | ok |
+| bit Generations - Soundvoyager (Japan) (En) | 153 | 34.2% | 403 | BG0 100%, BG2 93.7%, OBJ 100% | 0% | ok |
+| Blackthorne (USA) | 446 | 99.8% | 7 | BG0 95.6%, BG1 55.9%, BG2 100%, BG3 96%, OBJ 74.4% | 0% | ok |
+| Board Game Classics (USA) | 50 | 11.2% | 11 | BG0 71.9%, BG1 76.3%, BG2 95.8%, BG3 100%, OBJ 100% | 0% | ok |
+| Boboboubo Boubobo - 9 Kyoku Senshi Gag Yuugou (Japan) | 360 | 80.7% | 319 | BG0 57.5%, BG1 19.5%, BG2 79.4%, BG3 65.9%, OBJ 92.8% | 0% | ok |
+| Boboboubo Boubobo - Bakutou Hajike Taisen (Japan) | 361 | 80.9% | 307 | BG0 52.4%, BG2 80.8%, BG3 60.9%, OBJ 95.8% | 0% | ok |
+| Boboboubo Boubobo - Maji de!! Shinken Battle (Japan) | 267 | 59.9% | 723 | BG0 44.6%, BG1 23.1%, BG2 79.3%, OBJ 93.4% | 0% | ok |
+| Boboboubo Boubobo - Ougi 87.5 Bakuretsu Hanage Shinken (Japan) | 189 | 42.4% | 307 | BG0 95.1%, BG1 21.1%, BG2 64.5%, BG3 83.7%, OBJ 100% | 0% | ok |
+| Boku wa Koukuu Kanseikan (Japan) (Rev 1) | 22 | 4.9% | 19 | BG0 99.5%, OBJ 100% | 0% | ok |
+| Bomberman Jetters - Densetsu no Bomberman (Japan) | 169 | 37.8% | 219 | BG0 100%, BG1 18.4%, BG2 90.2%, BG3 96.5%, OBJ 100% | 0% | ok |
+| Bomberman Jetters - Game Collection (Japan) | 24 | 5.4% | 543 | BG1 99.4%, BG2 72.6%, BG3 48.6%, OBJ 100% | 0% | ok |
+| Bomberman Tournament (USA, Europe) | 276 | 61.7% | 39 | BG0 94.7%, BG1 100%, BG2 99.8%, BG3 61.8%, OBJ 90.4% | 0% | ok |
+| Bookworm (USA) | 121 | 27.2% | 11 | BG0 93.6%, BG1 8.5%, BG2 0.1%, OBJ 98.2% | 0% | ok |
+| Bouken Yuuki Pluster World - Densetsu no Plust Gate (Japan) | 122 | 27.3% | 15 | BG0 100%, BG1 100%, BG3 100% |  | ok |
+| Bouken Yuuki Pluster World - Densetsu no Plust Gate EX (Japan) | 119 | 26.6% | 23 | BG0 100%, BG1 100%, BG2 100%, BG3 100% |  | ok |
+| Bouken Yuuki Pluster World - Pluston GP (Japan) | 446 | 100% | 7 | BG0 100%, BG1 78.6%, BG2 65%, BG3 4.6%, OBJ 100% | 0% | ok |
+| Bouken-ou Beet - Busters Road (Japan) | 37 | 8.6% | 575 | BG1 100% |  | ok |
+| Boukyaku no Senritsu (Japan) | 144 | 32.8% | 223 | BG0 92.8%, BG1 87.2%, BG2 78.3%, BG3 29.1%, OBJ 99.6% | 0% | ok |
+| Boxing Fever (USA, Europe) | 105 | 24.4% | 307 | BG0 100% |  | ok |
+| Bratz (USA) (En,Fr,Es) | 120 | 26.8% | 3 | BG2 100% |  | ok |
+| Bratz - Babyz (USA) | 92 | 20.7% | 11 | BG0 97.7%, BG2 99.3%, OBJ 100% | 0% | ok |
+| Bratz - Forever Diamondz (USA) | 109 | 24.5% | 15 | BG0 97.7%, OBJ 100% | 0% | ok |
+| Bratz - Rock Angelz (USA, Europe) | 271 | 60.6% | 3 | BG0 83.7%, BG1 17.5%, BG2 16.2%, BG3 21.4%, OBJ 89.1% | 0% | ok |
+| Bratz - The Movie (USA) | 136 | 30.6% | 243 | BG0 90%, BG1 99.6%, OBJ 100% | 0% | ok |
+| Breath of Fire (USA) | 219 | 49.1% | 135 | BG0 85.3%, BG1 65.7%, BG3 100%, OBJ 100% | 0% | ok |
+| Breath of Fire II (USA) | 79 | 17.8% | 363 | BG0 97%, BG1 78.6%, BG2 40.9%, BG3 85.5%, OBJ 99.4% | 0% | ok |
+| Broken Sword - The Shadow of the Templars (USA) (En,Fr,De,Es,It) | 69 | 15.4% | 15 | BG0 100%, BG3 7.6% |  | ok |
+| Brother Bear (USA) | 34 | 7.6% | 243 | BG2 100% |  | ok |
+| Bruce Lee - Return of the Legend (USA) | 146 | 32.7% | 387 | BG2 93.4%, OBJ 100% | 0% | ok |
+| Bubble Bobble - Old & New (USA) | 49 | 11% | 539 | BG0 100%, BG1 97.1%, BG2 93.2%, BG3 37.3%, OBJ 100% | 0% | ok |
+| Butt-Ugly Martians - B.K.M. Battles (USA) | 297 | 66.4% | 603 | BG0 45.4%, BG1 52.1%, BG2 98.7%, OBJ 100% | 0% | ok |
+| Cabbage Patch Kids - The Patch Puppy Rescue (USA) | 18 | 4.1% | 171 | BG3 100% |  | ok |
+| Camp Lazlo - Leaky Lake Games (USA) | 2 | 0.4% | 843 |  |  | ok |
+| Capcom Classics Mini Mix (USA) | 300 | 67.1% | 3 | BG1 99.2%, BG2 99.7%, OBJ 100% | 0% | ok |
+| Car Battler Joe (USA) | 84 | 18.9% | 159 | BG1 100%, BG2 88.4%, BG3 9.7%, OBJ 100% | 0% | ok |
+| Card Party (Japan) | 108 | 24.2% | 603 | BG0 56.8%, BG1 85.6%, BG3 48%, OBJ 100% | 0% | ok |
+| Cardcaptor Sakura - Sakura Card de Mini Game (Japan) | 58 | 13% | 531 | BG0 99.8%, BG1 63.2%, BG2 77.8%, BG3 72.2%, OBJ 98.7% | 0% | ok |
+| Care Bears - The Care Quest (USA) (En,Fr,Es) | 92 | 20.6% | 55 | BG0 100%, BG1 70.6%, BG2 92.2%, BG3 48%, OBJ 99.8% | 0% | ok |
+| Carrera Power Slide (Europe) (En,Fr,De,Es,It,Nl) | 444 | 100% | 15 | BG0 80.2%, BG1 68.7%, BG2 99.4%, OBJ 97.6% | 0% | ok |
+| Cars (USA, Europe) | 438 | 98% | 7 | BG0 86.9%, BG1 8.5%, BG2 69.5%, OBJ 100% | 0% | ok |
+| Cars - Mater-National Championship (USA) (En,Fr) | 209 | 46.8% | 43 | BG2 78.1%, BG3 50.7%, OBJ 100% | 0% | ok |
+| Cartoon Network Block Party (USA) | 387 | 87% | 243 | BG0 93.6%, OBJ 100% | 0% | ok |
+| Cartoon Network Speedway (USA) | 52 | 11.6% | 1583 | BG0 97%, BG1 77.3%, BG2 75.7%, BG3 58.2%, OBJ 99.2% | 0% | ok |
+| Casper (USA) (En,Fr,Es) | 67 | 15% | 963 | BG0 97.8%, BG1 89.3%, BG2 100%, OBJ 100% | 0% | ok |
+| Castlevania - Aria of Sorrow (USA) | 188 | 42.3% | 243 | BG0 97.1%, BG1 79.3%, BG2 68.3%, BG3 7%, OBJ 79.4% | 0% | ok |
+| Castlevania - Circle of the Moon (USA) | 177 | 39.8% | 243 | BG0 94.5%, BG1 100%, OBJ 100% | 0% | ok |
+| Castlevania - Harmony of Dissonance (USA) | 73 | 16.4% | 243 | BG0 100%, BG1 71.3%, BG2 90.1%, BG3 23.4%, OBJ 2.9% | 0% | ok |
+| Cat in the Hat, The (USA) | 443 | 100% | 19 | BG0 76.7%, BG1 93.3%, BG2 85.1%, BG3 5%, OBJ 100% | 0% | ok |
+| Catwoman (USA, Europe) (En,Fr,De,Es,It,Nl) | 323 | 72.4% | 7 | BG2 97.4%, OBJ 100% | 0% | ok |
+| Catz (USA, Europe) | 187 | 44.2% | 871 | BG0 100%, BG1 40.9%, BG2 0%, BG3 98.1%, OBJ 100% | 0% | ok |
+| Charlie and the Chocolate Factory (USA) (En,Fr,Es,Nl) | 320 | 71.9% | 11 | BG0 100%, BG1 91.9%, BG2 69.2%, OBJ 99% | 0% | ok |
+| Charlotte's Web (USA) (En,Fr,De,Es,It) | 417 | 100% | 123 | BG1 95.4%, OBJ 100% | 0% | ok |
+| Chicken Little (USA, Europe) (En,Fr,De,Es,It,Nl) | 11 | 2.5% | 363 | BG0 100%, BG1 100%, BG2 57.2%, BG3 57.7% |  | ok |
+| Chicken Shoot (USA) | 43 | 9.6% | 7 | BG0 100% |  | ok |
+| Chicken Shoot 2 (USA) | 43 | 9.6% | 7 | BG0 100% |  | ok |
+| Chobits for Game Boy Advance - Atashi Dake no Hito (Japan) | 19 | 4.3% | 447 | BG0 100%, BG1 89.3%, BG2 100%, OBJ 65.2% | 0% | ok |
+| Chocobo Land - A Game of Dice (Japan) | 271 | 60.8% | 11 | BG0 59.1%, BG1 91.5%, BG2 100%, BG3 99.9%, OBJ 100% | 0% | ok |
+| Chronicles of Narnia, The - The Lion, the Witch and the Wardrobe (USA, Europe) (En,Fr,De,Es,It,Nl,Sv,Da) | 317 | 71.2% | 11 | BG0 94%, BG1 84.9%, BG2 9%, BG3 68%, OBJ 99.9% | 0% | ok |
+| Cinderella - Magical Dreams (USA) (En,Fr,De,Es,It) | 300 | 67.1% | 431 | BG2 87%, OBJ 100% | 0% | ok |
+| Cocoto - Platform Jumper (Europe) (En,Fr,De,Es,It) | 106 | 23.8% | 391 | BG0 93.8%, BG1 67%, BG2 99.6%, BG3 67.7%, OBJ 100% | 0% | ok |
+| Combat Choro Q - Advance Daisakusen (Japan) | 216 | 48.4% | 363 | BG0 96.7%, OBJ 100% | 0% | ok |
+| Contra Advance - The Alien Wars EX (USA) | 242 | 54.1% | 3 | BG0 95%, BG1 100%, BG2 98.4%, OBJ 100% | 0% | ok |
+| Corvette (USA) (En,Fr,De,Es,It) | 381 | 85.2% | 71 | BG2 99.5%, OBJ 72.8% | 0% | ok |
+| Crash Bandicoot - The Huge Adventure (USA) | 214 | 47.9% | 3 | BG0 68.2%, BG1 64.9%, BG2 96.1%, OBJ 97.5% | 0% | ok |
+| Crash Bandicoot 2 - N-Tranced (USA) | 187 | 41.8% | 3 | BG0 86.9%, BG2 99.6%, OBJ 100% | 0% | ok |
+| Crash of the Titans (USA) (En,Fr) | 375 | 84.1% | 15 | BG0 75.4%, BG1 84.6%, BG2 100%, BG3 27.5%, OBJ 98.5% | 0% | ok |
+| Crazy Frog Racer (Europe) (En,Fr,De,Nl) | 447 | 100% | 3 | BG0 99.4%, BG1 94.9%, BG2 75.5%, BG3 66.9%, OBJ 99.5% | 0% | ok |
+| Crazy Taxi - Catch a Ride (USA) | 244 | 55.1% | 35 | BG0 97%, BG1 64.3%, BG2 100%, OBJ 100% | 0% | ok |
+| Croket! Great - Toki no Boukensha (Japan) | 373 | 84% | 15 | BG0 98.1%, BG1 98.9%, BG2 70.6%, BG3 56.8%, OBJ 100% | 0% | ok |
+| Crouching Tiger, Hidden Dragon (USA) (En,Fr,Es) | 75 | 16.8% | 7 | BG0 0%, BG1 6.4%, BG2 21.9%, BG3 91.9%, OBJ 100% | 0% | ok |
+| Cruis'n Velocity (USA, Europe) | 20 | 4.5% | 1475 | BG2 100% |  | ok |
+| Crushed Baseball (USA) | 192 | 43% | 271 | BG0 73.7%, BG1 98.4%, BG2 79.2%, BG3 96.6%, OBJ 64.3% | 0% | ok |
+| CT Special Forces (USA) (En,Fr,De,Es,It,Nl) | 446 | 100% | 7 | BG2 97.1%, OBJ 100% | 0% | ok |
+| CT Special Forces 2 - Back in the Trenches (USA) (En,Fr,De,Es,It,Nl) | 446 | 100% | 7 | BG2 99%, OBJ 100% | 0% | ok |
+| CT Special Forces 3 - Bioterror (Europe) (En,Fr,De,Es,It,Nl) | 446 | 100% | 7 | BG2 98.7%, OBJ 100% | 0% | ok |
+| Cubix - Robots for Everyone - Clash 'N Bash (USA) | 308 | 68.9% | 3 | BG0 99.4%, BG1 100%, OBJ 36.8% | 0% | ok |
+| Custom Robo GX (Japan) | 26 | 5.8% | 203 | BG0 99.9%, OBJ 100% | 0% | ok |
+| Cyberdrive Zoids - Kijuu no Senshi Hyuu (Japan) | 296 | 66.5% | 607 | BG0 93.5%, BG1 61.8%, BG2 86.4%, OBJ 99.2% | 0% | ok |
+| Daisenryaku for Game Boy Advance (Japan) | 154 | 35.6% | 363 | BG2 65.9%, OBJ 96.4% | 0% | ok |
+| Daisuki Teddy (Japan) | 446 | 100% | 7 | BG0 64.8%, BG1 57.2%, BG2 87.6%, BG3 87.1%, OBJ 99.2% | 0% | ok |
+| Dancing Sword - Senkou (Japan) | 376 | 85.5% | 287 | BG0 85.7%, BG1 100%, BG2 76.9%, BG3 64.5%, OBJ 100% | 0% | ok |
+| Danny Phantom - The Ultimate Enemy (USA) | 216 | 48.4% | 7 | BG2 99.5%, BG3 95.4%, OBJ 100% | 0% | ok |
+| Danny Phantom - Urban Jungle (USA) | 333 | 74.7% | 7 | BG0 25.1%, BG1 32.9%, BG2 50%, BG3 91.7%, OBJ 100% | 0% | ok |
+| Daredevil (USA, Europe) | 131 | 29.3% | 431 | BG0 96.6%, BG1 100%, BG2 99.9%, BG3 89.3% |  | ok |
+| Darius R (Japan) (En) | 444 | 99.6% | 15 | BG0 100%, BG1 100%, BG2 100%, BG3 72.4%, OBJ 99.1% | 0% | ok |
+| Dark Arena (USA, Europe) | 159 | 35.6% | 35 | BG2 95.7%, OBJ 100% | 0% | ok |
+| Dave Mirra Freestyle BMX 2 (USA) | 395 | 88.4% | 3 | BG0 86.5%, BG3 100%, OBJ 100% | 0% | ok |
+| Dave Mirra Freestyle BMX 3 (USA, Europe) | 446 | 100% | 7 | BG0 89.9%, BG2 92.2%, OBJ 100% | 0% | ok |
+| David Beckham Soccer (USA) (En,Es) | 447 | 100% | 3 | BG2 100%, OBJ 100% | 0% | ok |
+| Davis Cup (USA) (En,Fr,De,Es,It) | 5 | 1.1% | 827 | BG0 100%, BG1 88.3%, BG3 69.1%, OBJ 100% | 0% | ok |
+| Defender (USA) | 245 | 54.8% | 3 | BG0 99.5%, BG1 77.5%, OBJ 86.4% | 0% | ok |
+| Defender of the Crown (USA) | 445 | 100% | 11 | BG0 97.2%, BG1 84%, OBJ 100% | 0% | ok |
+| Demon Driver - Time to Burn Rubber! (USA) | 446 | 100% | 7 | BG2 99.6%, OBJ 100% | 0% | ok |
+| Densetsu no Stafy (Japan) | 74 | 16.6% | 483 | BG0 99.8%, BG1 66.7%, BG2 46.1%, OBJ 100% | 0% | ok |
+| Densetsu no Stafy 2 (Japan) | 133 | 30.2% | 31 | BG0 30.8%, BG1 84.7%, BG2 54.8%, BG3 23.8%, OBJ 78.5% | 0% | ok |
+| Densetsu no Stafy 3 (Japan) (Rev 1) | 76 | 17.3% | 31 | BG0 88.9%, BG1 74.9%, BG2 66.3%, BG3 19.6%, OBJ 99.6% | 0% | ok |
+| Desert Strike Advance (USA) | 194 | 43.4% | 7 | BG0 100%, BG2 78.2%, BG3 99.9% |  | ok |
+| Di Gi Charat - DigiCommunication (Japan) | 259 | 59.3% | 203 | BG0 54.5%, BG1 95.2%, BG2 98.8%, BG3 85.8%, OBJ 100% | 0% | ok |
+| Digimon - Battle Spirit (USA) | 400 | 89.5% | 7 | BG0 65.8%, BG1 71.6%, BG2 100%, BG3 100%, OBJ 96% | 0% | ok |
+| Digimon Racing (USA) (En,Fr,De,Es,It) | 9 | 2.1% | 243 | BG0 100%, BG3 76.9%, OBJ 100% | 0% | ok |
+| Dinotopia - The Timestone Pirates (USA, Europe) (En,Fr,De,Es,It,Nl) | 100 | 22.6% | 215 | BG0 97.9%, OBJ 100% | 0% | ok |
+| Disney Sports - Football (USA) | 3 | 0.7% | 131 | BG1 100% |  | ok |
+| Dogz - Fashion (USA) | 9 | 2% | 603 | BG0 100%, BG2 95.7%, BG3 57.3%, OBJ 100% | 0% | ok |
+| Dokapon - Monster Hunter (USA) | 135 | 30.3% | 7 | BG0 100%, BG2 99.6%, BG3 54.3%, OBJ 100% | 0% | ok |
+| Dokodemo Taikyoku - Yakuman Advance (Japan) (Rev 1) | 35 | 7.8% | 1083 | BG1 76.4%, BG2 69.5%, BG3 21.6%, OBJ 93.4% | 0% | ok |
+| Domo-kun no Fushigi Television (Japan) | 124 | 27.9% | 15 | BG0 56.3%, BG1 54.6%, BG2 73.8%, BG3 91.9%, OBJ 100% | 0% | ok |
+| Don-chan Puzzle - Hanabi de Doon! Advance (Japan) | 201 | 45% | 11 | BG0 67.5%, BG1 100%, BG2 100%, BG3 74.1%, OBJ 98.4% | 0% | ok |
+| Donald Duck Advance (USA) | 49 | 11% | 7 | BG2 100% |  | ok |
+| Dora the Explorer - Dora's World Adventure! (USA) | 445 | 100% | 11 | BG0 98.4%, BG1 52.2%, OBJ 100% | 0% | ok |
+| Dora the Explorer - Super Spies (USA) | 27 | 6.1% | 1683 | BG0 78.2%, BG1 57%, BG2 2.3%, BG3 0.7%, OBJ 100% | 0% | ok |
+| Doraemon - Dokodemo Walker (Japan) | 55 | 12.3% | 639 | BG0 100%, BG1 89%, BG2 100%, BG3 35.9% |  | ok |
+| Doraemon - Midori no Wakusei Dokidoki Daikyuushutsu! (Japan) | 256 | 57.3% | 7 | BG0 0%, BG1 72.1%, BG2 73.8%, OBJ 98.7% | 0% | ok |
+| Double Dragon Advance (USA) | 30 | 6.7% | 483 | BG0 100%, BG1 100%, BG2 53.5%, BG3 33%, OBJ 100% | 0% | ok |
+| Doubutsu-jima no Chobigurumi 2 - Tama-chan Monogatari (Japan) | 169 | 37.8% | 1115 | BG0 100%, BG1 79.4%, BG2 100%, BG3 67.1%, OBJ 99.6% | 0% | ok |
+| Dr. Muto (Europe) (En,Fr,De,Es,It) | 319 | 71.7% | 11 | BG2 93%, OBJ 100% | 0% | ok |
+| Dr. Seuss' The Cat in the Hat (USA) | 11 | 2.5% | 7 | BG0 100%, BG1 96% |  | ok |
+| Dr. Sudoku (USA) | 67 | 15% | 107 | BG0 71%, BG1 97.6%, BG2 100%, BG3 62%, OBJ 100% | 0% | ok |
+| Dragon Ball - Advanced Adventure (USA) | 349 | 83.1% | 111 | BG0 100%, BG1 96.9%, BG2 86.9%, BG3 35.3%, OBJ 100% | 0% | ok |
+| Dragon Ball Z - Collectible Card Game (USA) | 60 | 13.7% | 271 | BG2 100% |  | ok |
+| Dragon Ball Z - Supersonic Warriors (USA) | 334 | 74.7% | 11 | BG0 76%, BG1 74.6%, BG2 81.9%, BG3 94%, OBJ 92.8% | 0% | ok |
+| Dragon Ball Z - Taiketsu (USA) | 185 | 42.4% | 395 | BG0 99.1%, BG1 87.3%, BG2 57.9%, BG3 90.9%, OBJ 100% | 0% | ok |
+| Dragon Drive - World D Break (Japan) | 244 | 55.1% | 139 | BG0 99.4%, BG2 81.5%, BG3 11.6%, OBJ 100% | 0% | ok |
+| Dragon Tales - Dragon Adventures (USA) | 53 | 11.9% | 19 | BG0 67.5%, BG1 41%, BG2 43.6%, BG3 76.5%, OBJ 99.9% | 0% | ok |
+| Dragon's Rock (Europe) (En,Fr,De,Es,It) | 447 | 100% | 3 | BG0 100%, BG1 100%, BG2 93.7%, OBJ 99.5% | 0% | ok |
+| Driver 2 Advance (USA) | 344 | 77.1% | 7 | BG0 100%, BG1 96.2%, BG2 63.1%, OBJ 99.1% | 0% | ok |
+| Droopy's Tennis Open (Europe) (En,Fr,De,Es,It,Nl) | 333 | 75.2% | 19 | BG0 86.2%, BG1 99.7%, BG2 99.4%, OBJ 100% | 0% | ok |
+| Duel Masters (Japan) | 347 | 77.6% | 163 | BG0 100%, BG1 99.2%, BG2 83%, BG3 44.3%, OBJ 98.9% | 0% | ok |
+| Duel Masters - Kaijudo Showdown (USA) | 6 | 1.3% | 7 | BG0 99.8%, OBJ 100% | 0% | ok |
+| Duel Masters - Sempai Legends (USA) | 106 | 23.8% | 7 | BG0 75.1%, BG1 73%, BG2 99.3%, BG3 91.4%, OBJ 98.1% | 0% | ok |
+| Duel Masters - Shadow of the Code (USA) | 194 | 43.5% | 7 | BG0 99.9%, BG1 100%, BG2 99.1%, OBJ 100% | 0% | ok |
+| Duel Masters 2 - Invincible Advance (Japan) | 217 | 48.5% | 243 | BG0 99.9%, BG1 87.6%, BG2 81.9%, BG3 19.6%, OBJ 93.3% | 0% | ok |
+| Duel Masters 2 - Kirifuda Shoubu Ver. (Japan) | 327 | 73.2% | 243 | BG0 99.9%, BG1 97.4%, BG2 84.8%, BG3 30.3%, OBJ 96.7% | 0% | ok |
+| Duel Masters 3 (Japan) (Rev 1) | 282 | 63.1% | 243 | BG0 100%, BG1 100%, BG2 87.4%, BG3 77.4%, OBJ 74.1% | 0% | ok |
+| Duke Nukem Advance (USA) | 392 | 87.7% | 223 | BG0 91%, BG1 77.9%, OBJ 100% | 0% | ok |
+| Earthworm Jim (USA, Europe) | 259 | 57.9% | 207 | BG0 95.7%, BG1 39.2%, BG2 6.3%, OBJ 100% | 0% | ok |
+| Ecks vs Sever (USA) (En,Fr,De,Es,It) | 445 | 99.6% | 11 | BG0 98.5%, OBJ 100% | 0% | ok |
+| Ed, Edd n Eddy - Jawbreakers! (USA) (Rev 1) | 378 | 84.8% | 11 | BG0 87.6%, BG1 84.1%, BG2 100%, OBJ 99.9% | 0% | ok |
+| Egg Mania (USA) (En,Fr,Es) | 397 | 89.4% | 15 | BG0 86.6%, OBJ 100% | 0% | ok |
+| Elevator Action - Old & New (Japan) | 5 | 1.1% | 363 | BG1 100% |  | ok |
+| Elf - The Movie (USA) (En,Fr,De,Es,It) | 447 | 100% | 3 | BG0 100%, BG1 99.7%, BG2 99.3%, BG3 31.2%, OBJ 25.3% | 0% | ok |
+| Elf Bowling 1 & 2 (USA) | 58 | 13% | 11 | BG0 96%, BG1 92.7%, BG2 100%, OBJ 100% | 0% | ok |
+| Eragon (USA) | 242 | 55% | 55 | BG0 93%, BG1 98.9%, BG2 9.9%, BG3 100%, OBJ 100% | 0% | ok |
+| ESPN Final Round Golf 2002 (USA) | 80 | 17.9% | 235 | BG2 75.5%, BG3 84.1%, OBJ 100% | 0% | ok |
+| ESPN Great Outdoor Games - Bass 2002 (USA) | 120 | 26.8% | 11 | BG0 100%, BG1 72.2%, BG2 27.2%, BG3 28.5%, OBJ 100% | 0% | ok |
+| ESPN International Winter Sports 2002 (USA) | 88 | 19.7% | 1211 | BG0 96.4%, BG1 97.6%, BG2 75%, BG3 36.5%, OBJ 91.9% | 0% | ok |
+| ESPN Winter X-Games Snowboarding 2002 (USA) | 252 | 56.5% | 127 | BG0 97.1%, BG1 98.7%, BG2 100%, BG3 100%, OBJ 100% | 0% | ok |
+| ESPN X-Games Skateboarding (USA) | 134 | 30% | 7 | BG0 95%, BG1 7.1%, BG2 72.2%, BG3 64%, OBJ 99.9% | 0% | ok |
+| EX Monopoly (Japan) (Rev 1) | 254 | 57.2% | 243 | BG0 81.5%, BG1 91.4%, BG2 72.3%, BG3 54.9%, OBJ 87.3% | 0% | ok |
+| Extreme Ghostbusters - Code Ecto-1 (USA) | 205 | 46% | 7 | BG2 91.6%, OBJ 100% | 0% | ok |
+| Eyeshield 21 - DevilBats DevilDays (Japan) | 15 | 3.4% | 363 | BG0 91.6%, BG1 36.3%, BG2 6.1%, OBJ 100% | 0% | ok |
+| EZ-Talk - Shokyuu Hen 1 (Japan) | 253 | 56.6% | 7 | BG2 99.3%, BG3 86.9%, OBJ 100% | 0% | ok |
+| EZ-Talk - Shokyuu Hen 2 (Japan) | 446 | 99.8% | 7 | BG0 100%, BG2 85.3%, BG3 16.2%, OBJ 86.3% | 0% | ok |
+| EZ-Talk - Shokyuu Hen 3 (Japan) | 446 | 99.8% | 7 | BG0 100%, BG2 85.3%, BG3 16.2%, OBJ 86.3% | 0% | ok |
+| EZ-Talk - Shokyuu Hen 4 (Japan) | 446 | 99.8% | 7 | BG0 100%, BG2 85.3%, BG3 16.2%, OBJ 86.3% | 0% | ok |
+| EZ-Talk - Shokyuu Hen 5 (Japan) | 446 | 99.8% | 7 | BG0 100%, BG2 85.3%, BG3 16.2%, OBJ 86.3% | 0% | ok |
+| EZ-Talk - Shokyuu Hen 6 (Japan) | 446 | 99.8% | 7 | BG0 100%, BG2 85.3%, BG3 16.2%, OBJ 86.3% | 0% | ok |
+| F-Zero - Climax (Japan) | 354 | 79.2% | 31 | BG0 48.6%, BG1 84.3%, BG3 76.7%, OBJ 100% | 0% | ok |
+| F-Zero - GP Legend (USA) | 111 | 24.8% | 15 | BG0 97.9%, BG1 100%, BG2 85.7%, BG3 100%, OBJ 100% | 0% | ok |
+| F-Zero - Maximum Velocity (USA, Europe) | 67 | 15.1% | 15 | BG0 100%, BG1 99.4%, OBJ 100% | 0% | ok |
+| F1 2002 (USA, Europe) | 446 | 100% | 7 | BG2 97.2%, OBJ 100% | 0% | ok |
+| Fairly OddParents!, The - Breakin' da Rules (USA) | 87 | 19.5% | 1443 | BG0 99.5%, BG1 87.1%, BG2 64%, BG3 0.6%, OBJ 100% | 0% | ok |
+| Fairly OddParents!, The - Enter the Cleft (USA) | 318 | 71.3% | 11 | BG0 97.8%, BG1 47.3%, BG3 9.7%, OBJ 100% | 0% | ok |
+| Fairly OddParents!, The - Shadow Showdown (USA) | 73 | 16.3% | 11 | BG0 92.9%, BG1 4.2%, BG2 95.1%, BG3 28.8%, OBJ 100% | 0% | ok |
+| Family Tennis Advance (Japan) | 434 | 97.3% | 55 | BG0 82.8%, OBJ 100% | 0% | ok |
+| Famista Advance (Japan) | 384 | 86.1% | 43 | BG0 100%, BG1 97%, BG2 70.2%, BG3 48.1%, OBJ 100% | 0% | ok |
+| Fear Factor - Unleashed (USA) | 95 | 21.3% | 975 | BG2 96.6%, OBJ 100% | 0% | ok |
+| Field of Nine - Digital Edition 2001 (Japan) | 396 | 88.8% | 19 | BG0 100%, BG1 100%, BG2 68.7%, BG3 44.2%, OBJ 99.4% | 0% | ok |
+| FIFA Soccer 06 (USA, Europe) (En,Fr,De,Es,It,Nl) | 447 | 100% | 3 | BG2 100%, OBJ 100% | 0% | ok |
+| FIFA Soccer 07 (USA, Europe) (En,Fr,De,Es) | 447 | 100% | 3 | BG2 100%, OBJ 100% | 0% | ok |
+| FIFA Soccer 2005 (USA, Europe) (En,Fr,De,Es,It,Nl) | 447 | 100% | 3 | BG2 99.9%, OBJ 100% | 0% | ok |
+| FightBox (Europe) | 10 | 2.2% | 963 | BG0 100%, BG1 98.6%, BG3 87.7%, OBJ 99.3% | 0% | ok |
+| Final Fantasy Tactics Advance (USA) | 24 | 5.4% | 907 | BG0 84.8%, BG1 77.2%, BG2 100% |  | ok |
+| Final Fantasy VI Advance (USA) | 8 | 1.8% | 243 | BG2 79.6%, OBJ 100% | 0% | ok |
+| Finding Nemo - The Continuing Adventures (USA, Europe) | 341 | 77.5% | 31 | BG1 0%, BG2 0.5%, BG3 99.7%, OBJ 100% | 0% | ok |
+| Fire Emblem (USA, Australia) | 196 | 44.1% | 379 | BG0 64.8%, BG1 99.6%, BG2 85.6%, BG3 26.7%, OBJ 99.7% | 0% | ok |
+| Fire Emblem - Fuuin no Tsurugi (Japan) | 189 | 42.6% | 259 | BG0 57.3%, BG1 88.8%, BG2 69.3%, BG3 91.8%, OBJ 99.3% | 0% | ok |
+| Fire Emblem - The Sacred Stones (USA, Australia) | 28 | 6.3% | 739 | BG0 83.3%, BG2 100%, BG3 100% |  | ok |
+| Fire Pro Wrestling (USA, Europe) | 33 | 7.4% | 491 | BG0 98.9%, BG1 100%, OBJ 100% | 0% | ok |
+| Fire Pro Wrestling 2 (USA) | 35 | 7.8% | 443 | BG0 89.1%, BG1 93.2%, BG2 52.1%, BG3 98.9%, OBJ 100% | 0% | ok |
+| Flintstones, The - Big Trouble in Bedrock (USA) | 61 | 13.7% | 567 | BG2 90.8%, OBJ 100% | 0% | ok |
+| Flushed Away (USA) | 304 | 68% | 3 | BG0 100%, BG1 100%, BG3 98.9%, OBJ 60.7% | 0% | ok |
+| Ford Racing 3 (USA) | 342 | 76.5% | 71 | BG2 99.3%, OBJ 87.2% | 0% | ok |
+| Formation Soccer 2002 (Japan) | 135 | 30.8% | 39 | BG0 100%, BG1 96.1%, BG2 85.6%, BG3 56.9%, OBJ 99.9% | 0% | ok |
+| Fortress (USA, Europe) | 183 | 40.9% | 103 | BG0 76.6%, BG1 93%, BG2 100%, OBJ 100% | 0% | ok |
+| Foster's Home for Imaginary Friends (USA) | 73 | 16.4% | 963 | BG0 95.4%, OBJ 100% | 0% | ok |
+| Franklin the Turtle (USA) (En,Fr,De,Es,It,Sv,No,Da,Fi) | 86 | 19.5% | 43 | BG0 100%, BG1 48.4%, BG2 100%, BG3 98.1%, OBJ 100% | 0% | ok |
+| Franklin's Great Adventures (USA) (En,Fr,Es) | 445 | 100% | 11 | BG1 88.9%, BG2 67.4%, BG3 72.4%, OBJ 100% | 0% | ok |
+| Freekstyle (USA) | 89 | 20% | 123 | BG0 96.6%, BG1 83.7%, BG2 89.7%, OBJ 100% | 0% | ok |
+| Frogger Advance - The Great Quest (USA) | 161 | 36% | 15 | BG0 98.6%, BG1 9.3%, BG2 32.8%, BG3 100%, OBJ 99.9% | 0% | ok |
+| Frogger's Adventures 2 - The Lost Wand (USA) (En,Es) | 152 | 34% | 3 | BG0 100%, BG1 86.7%, BG2 94.4%, BG3 68.5%, OBJ 100% | 0% | ok |
+| Frogger's Journey - The Forgotten Relic (USA) | 142 | 31.8% | 3 | BG0 100%, BG1 59.4%, BG2 80.8%, BG3 57.9%, OBJ 100% | 0% | ok |
+| From TV Animation One Piece - Mezase! King of Berry (Japan) | 27 | 6% | 3 | BG0 56%, BG1 64.6%, BG2 0.9%, BG3 70.5% |  | ok |
+| From TV Animation One Piece - Nanatsu-jima no Daihihou (Japan) | 446 | 99.8% | 7 | BG1 91.6%, BG2 64.4%, BG3 63.1%, OBJ 99.7% | 0% | ok |
+| Fushigi no Kuni no Alice (Japan) | 204 | 45.8% | 723 | BG0 100%, BG1 18.3%, BG2 100%, BG3 81.7%, OBJ 90.2% | 0% | ok |
+| Fushigi no Kuni no Angelique (Japan) | 139 | 31.1% | 7 | BG3 99.6%, OBJ 100% | 0% | ok |
+| Gachinko Pro Yakyuu (Japan) | 4 | 0.9% | 1775 | BG0 96.5%, BG1 25.7%, OBJ 100% | 0% | ok |
+| Gadget Racers (USA) | 240 | 53.8% | 7 | BG0 88.3%, BG1 86.3%, BG2 81.2%, BG3 49%, OBJ 99.3% | 0% | ok |
+| Gakkou no Kaidan - Hyakuyoubako no Fuuin (Japan) | 329 | 73.6% | 167 | BG0 25.4%, BG1 68.1%, BG2 100%, BG3 0%, OBJ 100% | 0% | ok |
+| Gakkou o Tsukurou!! Advance (Japan) | 446 | 99.8% | 7 | BG0 87.9%, BG1 77.3%, OBJ 100% | 0% | ok |
+| Gakuen Alice - Dokidoki Fushigi Taiken (Japan) (Rev 1) | 328 | 73.5% | 7 | BG0 95.8%, BG1 80.9%, BG2 67.6%, BG3 36.1%, OBJ 92.6% | 0% | ok |
+| Gakuen Senki Muryou (Japan) | 37 | 8.3% | 11 | BG0 91.1%, BG1 78.9%, OBJ 100% | 0% | ok |
+| Galaxy Angel Game Boy Advance - Moridakusan Tenshi no Full-Course - Okawari Jiyuu (Japan) | 45 | 10.1% | 7 | BG0 92.7%, BG1 69.1%, BG2 100%, OBJ 100% | 0% | ok |
+| Galidor - Defenders of the Outer Dimension (USA) (En,Fr,De,Es,It,Nl,Sv,Da) | 215 | 48.8% | 27 | BG0 96.1%, BG1 30.7%, BG2 67.9%, BG3 51%, OBJ 69.6% | 0% | ok |
+| Gambler Densetsu Tetsuya - Yomigaeru Densetsu (Japan) | 101 | 22.6% | 103 | BG0 50.4%, BG1 100%, BG2 95.9%, BG3 46%, OBJ 100% | 0% | ok |
+| Game & Watch Gallery 4 (USA) | 115 | 25.8% | 23 | BG0 92.1%, BG1 70.4%, BG2 67.3%, BG3 27%, OBJ 100% | 0% | ok |
+| Game Boy Wars Advance 1+2 (Japan) | 13 | 3% | 431 | BG2 100% |  | ok |
+| Garfield and His Nine Lives (USA) (En,Fr,Es) | 415 | 93% | 7 | BG0 91%, BG1 48.2%, BG2 95.6%, BG3 56.5%, OBJ 99.9% | 0% | ok |
+| Gauntlet - Dark Legacy (USA) | 345 | 81% | 411 | BG2 98%, OBJ 100% | 0% | ok |
+| Gegege no Kitarou - Kikiippatsu! Youkai Rettou (Japan) | 301 | 67.5% | 7 | BG0 100%, BG1 94.9%, BG3 100%, OBJ 100% | 0% | ok |
+| Gekitou Densetsu Noah - Dream Management (Japan) | 23 | 5.1% | 175 | BG0 100% |  | ok |
+| Gem Smashers (USA) | 112 | 25.1% | 1127 | BG0 20.3%, BG1 93.5%, BG2 100%, OBJ 100% | 0% | ok |
+| Genseishin Justirisers - Souchaku! Hoshi no Senshi-tachi (Japan) | 195 | 44% | 19 | BG0 100%, BG1 71.6%, BG2 99.6%, BG3 95%, OBJ 61.8% | 0% | ok |
+| Gensou Maden Saiyuuki - Hangyaku no Toushin-taishi (Japan) | 39 | 8.7% | 7 | BG0 95.9%, BG1 85%, BG3 99.7%, OBJ 100% | 0% | ok |
+| Gensou Suikoden - Card Stories (Japan) | 282 | 63.1% | 183 | BG0 68.5%, BG1 95.8%, BG2 94.8%, BG3 31.1%, OBJ 100% | 0% | ok |
+| Get Ride! Amdriver - Senkou no Hero Tanjou! (Japan) | 137 | 30.7% | 11 | BG0 90.2%, BG1 38.2%, BG2 63.4%, BG3 0%, OBJ 100% | 0% | ok |
+| Get Ride! Amdriver - Shutsugeki! Battle Party (Japan) | 266 | 59.5% | 399 | BG0 100%, BG1 100%, BG3 32.9%, OBJ 100% | 0% | ok |
+| GetBackers Dakkanya - Jagan Fuuin! (Japan) | 200 | 44.7% | 375 | BG0 0%, BG1 100%, BG2 88.2%, BG3 70.6%, OBJ 96.1% | 0% | ok |
+| GetBackers Dakkanya - Jigoku no Scaramouche (Japan) | 9 | 2% | 367 | BG1 100% |  | ok |
+| GetBackers Dakkanya - Metropolis Dakkan Sakusen! (Japan) | 168 | 37.6% | 367 | BG0 0%, BG1 100%, BG2 92.8%, BG3 72.8%, OBJ 100% | 0% | ok |
+| Ghost Rider (USA, Europe) (En,Fr,De,Es,It,Nl) | 176 | 39.5% | 7 | BG0 100%, BG1 0%, BG2 100% |  | ok |
+| Ghost Trap (Japan) | 364 | 81.6% | 7 | BG0 98.7%, BG1 100%, OBJ 100% | 0% | ok |
+| Global Star - Sudoku Fever (USA) | 446 | 100% | 7 | BG0 72.4%, BG1 79%, BG2 86.3%, BG3 46.5%, OBJ 100% | 0% | ok |
+| Glucoboy (Australia) | 387 | 86.6% | 243 | BG0 78.6%, BG1 90.8%, BG2 100%, BG3 85.2%, OBJ 92.1% | 0% | ok |
+| Godzilla - Domination! (USA) | 86 | 19.2% | 3 | BG0 94.2%, BG1 100%, OBJ 100% | 0% | ok |
+| Golden Sun (USA, Europe) | 87 | 19.5% | 27 | BG2 100% |  | ok |
+| Golden Sun - The Lost Age (USA, Europe) | 184 | 41.2% | 55 | BG2 100%, OBJ 100% | 0% | ok |
+| Grand Theft Auto (USA) | 83 | 18.6% | 3 | BG0 90.5%, BG1 99.7%, BG2 57.1%, BG3 100% |  | ok |
+| Green Eggs and Ham by Dr. Seuss (USA) | 13 | 2.9% | 19 | BG0 66.9%, BG1 68%, BG2 94.5%, OBJ 100% | 0% | ok |
+| Gremlins - Stripe vs Gizmo (USA) | 406 | 91% | 7 | BG0 76.1%, BG1 17.5%, BG2 76.8%, BG3 93.8%, OBJ 100% | 0% | ok |
+| Grim Adventures of Billy & Mandy, The (USA) | 231 | 51.8% | 123 | BG0 99.6%, BG2 98.8%, OBJ 100% | 0% | ok |
+| Groove Adventure Rave - Hikari to Yami no Daikessen (Japan) | 172 | 38.5% | 3 | BG0 100%, BG1 51.2%, BG2 52.6%, BG3 46.3%, OBJ 99.5% | 0% | ok |
+| GT Advance - Championship Racing (USA, Europe) | 267 | 59.9% | 723 | BG0 95%, BG1 21.2%, BG2 61.7%, BG3 0%, OBJ 100% | 0% | ok |
+| GT Advance 2 - Rally Racing (USA) | 283 | 63.5% | 659 | BG0 76.3%, BG1 85.5%, OBJ 100% | 0% | ok |
+| GT Advance 3 - Pro Concept Racing (USA) | 132 | 29.7% | 159 | BG0 92.4%, OBJ 100% | 0% | ok |
+| Guilty Gear X - Advance Edition (USA) | 323 | 72.4% | 11 | BG0 95.4%, BG1 82.1%, BG2 86.9%, BG3 79%, OBJ 100% | 0% | ok |
+| Gunstar Super Heroes (USA) | 169 | 37.8% | 739 | BG0 51.1%, BG1 15.9%, BG2 73.7%, BG3 61.2%, OBJ 99.2% | 0% | ok |
+| Guru Logic Champ (Japan) | 341 | 76.5% | 243 | BG0 50.9%, BG1 67.4%, BG2 45.8%, BG3 47.5%, OBJ 82.2% | 0% | ok |
+| Gyakuten Saiban (Japan) (Rev 1) | 94 | 21.1% | 7 | BG1 97.3%, BG3 90.6%, OBJ 100% | 0% | ok |
+| Gyakuten Saiban 2 (Japan) | 120 | 26.9% | 7 | BG1 97.4%, BG3 89.8%, OBJ 100% | 0% | ok |
+| Gyakuten Saiban 3 (Japan) | 124 | 27.8% | 7 | BG0 38.9%, BG1 97.9%, BG3 81.1%, OBJ 98.6% | 0% | ok |
+| Hachiemon (Japan) | 55 | 12.3% | 411 | BG0 49.9%, BG1 49.5%, BG2 68.2%, BG3 44.6%, OBJ 93.3% | 0% | ok |
+| Hagane no Renkinjutsushi - Meisou no Rondo (Japan) | 443 | 99.3% | 7 | BG0 91.1%, BG1 75.7%, BG2 30.1%, BG3 58.6%, OBJ 99.7% | 0% | ok |
+| Hamepane - Tokyo Mew Mew (Japan) | 80 | 18.1% | 1139 | BG0 48.9%, BG1 89.3%, BG2 100%, BG3 100%, OBJ 100% | 0% | ok |
+| Hamster Club 4 - Shigetchi Daidassou (Japan) | 63 | 14.1% | 7 | BG0 83.2%, BG1 68.8%, OBJ 100% | 0% | ok |
+| Hamster Monogatari Collection (Japan) | 34 | 10% | 963 | BG0 100%, BG3 96.5%, OBJ 100% | 0% | ok |
+| Hamster Paradise - Pure Heart (Japan) | 38 | 8.5% | 363 | BG0 60.9%, BG1 76.3%, BG2 75.8%, BG3 9.1%, OBJ 94.8% | 0% | ok |
+| Hamster Paradise Advanchu (Japan) | 44 | 9.9% | 7 | BG0 93.9%, BG1 59.9%, BG2 63.9%, OBJ 100% | 0% | ok |
+| Hamtaro - Ham-Ham Games (Japan, USA) (En,Ja) | 19 | 4.3% | 151 | BG1 100%, BG2 100%, BG3 27.7%, OBJ 100% | 0% | ok |
+| Hanabi Hyakkei Advance (Japan) | 195 | 43.8% | 15 | BG0 87.9%, BG1 43.4%, BG2 86.9%, BG3 98.1%, OBJ 88.2% | 0% | ok |
+| Hanafuda Trump Mahjong - Depachika Wayouchuu (Japan) | 374 | 83.9% | 27 | BG0 48.7%, BG1 62.1%, BG2 81.8%, BG3 51.7%, OBJ 99.2% | 0% | ok |
+| Harlem Globetrotters - World Tour (USA) | 316 | 70.9% | 7 | BG0 99.9%, BG3 94.8%, OBJ 100% | 0% | ok |
+| Harobots - Robo Hero Battling!! (Japan) | 445 | 99.8% | 11 | BG0 66.5%, BG1 96.9%, BG2 100%, BG3 100%, OBJ 100% | 0% | ok |
+| Harry Potter - Quidditch World Cup (USA, Europe) (En,Fr,De,Es,It,Nl,Da) | 252 | 56.5% | 7 | BG0 84.7%, BG1 36.5%, BG2 75.2%, BG3 73%, OBJ 93.8% | 0% | ok |
+| Harry Potter and the Chamber of Secrets (USA, Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da) | 28 | 6.3% | 1115 | BG0 14.7%, BG2 50.4%, OBJ 100% | 0% | ok |
+| Harry Potter and the Goblet of Fire (USA, Europe) (En,Fr,De,Es,It,Nl,Da) | 446 | 100% | 7 | BG2 96%, OBJ 100% | 0% | ok |
+| Harry Potter and the Order of the Phoenix (USA, Europe) (En,Fr,De,Es,It,Nl,Da) | 351 | 78.5% | 71 | BG0 97.1%, BG2 100%, OBJ 100% | 0% | ok |
+| Harry Potter and the Sorcerer's Stone (USA, Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da) | 180 | 40.3% | 843 | BG1 74.9%, BG2 0%, BG3 91.8% |  | ok |
+| Heidi - The Game (Europe) (En,Fr,De,Es,It) | 342 | 76.5% | 7 | BG0 99.1%, BG2 94%, BG3 51.3%, OBJ 100% | 0% | ok |
+| Hey Arnold! - The Movie (USA) | 323 | 72.4% | 11 | BG0 99.1%, OBJ 100% | 0% | ok |
+| Hi Hi Puffy AmiYumi - Kaznapped! (USA) | 411 | 92.2% | 7 | BG0 100%, BG1 73.1%, BG2 0%, BG3 88.7%, OBJ 99.7% | 0% | ok |
+| High School Musical - Livin' the Dream (USA) | 388 | 87.4% | 15 | BG0 95.9%, BG1 21.3%, OBJ 100% | 0% | ok |
+| Hikaru no Go (Japan) (Rev 1) | 87 | 19.5% | 231 | BG0 98%, BG1 79.7%, BG2 81.6%, OBJ 100% | 0% | ok |
+| Hime Kishi Monogatari - Princess Blue (Japan) | 66 | 14.8% | 15 | BG0 99.7%, BG2 100%, OBJ 100% | 0% | ok |
+| Hobbit, The - The Prelude to the Lord of the Rings (USA) | 446 | 99.8% | 7 | BG0 100%, BG1 83.7%, BG2 49.9%, BG3 48.3%, OBJ 85.9% | 0% | ok |
+| Horsez (USA) | 447 | 100% | 3 | BG0 100%, BG1 92.6%, BG2 89.5%, OBJ 100% | 0% | ok |
+| Hot Potato! (USA) | 58 | 13% | 775 | BG2 100% |  | ok |
+| Hot Wheels - All Out (USA) | 379 | 85% | 275 | BG0 86.5%, BG1 98.9%, BG3 94.2%, OBJ 99.8% | 0% | ok |
+| Hot Wheels - Burnin' Rubber (USA) | 365 | 81.8% | 7 | BG0 98%, BG1 11.6%, OBJ 100% | 0% | ok |
+| Hot Wheels - Velocity X (USA) | 182 | 40.8% | 11 | BG0 79.6%, BG1 100%, BG2 91.7%, BG3 88.3%, OBJ 100% | 0% | ok |
+| Hot Wheels - World Race (USA) | 378 | 84.9% | 47 | BG0 88.6%, BG1 100%, BG2 100%, BG3 100%, OBJ 100% | 0% | ok |
+| Hudson Best Collection Vol. 1 - Bomberman Collection (Japan) | 1 | 0.2% | 903 |  |  | ok |
+| Hudson Best Collection Vol. 2 - Lode Runner Collection (Japan) | 1 | 0.2% | 903 |  |  | ok |
+| Hudson Best Collection Vol. 3 - Action Collection (Japan) | 1 | 0.2% | 903 |  |  | ok |
+| Hudson Best Collection Vol. 4 - Nazotoki Collection (Japan) | 1 | 0.2% | 903 |  |  | ok |
+| Hudson Best Collection Vol. 5 - Shooting Collection (Japan) | 1 | 0.2% | 903 |  |  | ok |
+| Hudson Best Collection Vol. 6 - Bouken-jima Collection (Japan) | 1 | 0.2% | 903 |  |  | ok |
+| Hunter X Hunter - Minna Tomodachi Daisakusen!! (Japan) (Rev 1) | 65 | 15% | 451 | BG0 93.4%, BG1 15.4%, BG2 17.1%, BG3 92%, OBJ 100% | 0% | ok |
+| Ice Age (USA) (En,Fr,Es) | 442 | 100% | 23 | BG0 95.6%, BG1 97.3%, BG2 97.1%, BG3 0%, OBJ 100% | 0% | ok |
+| Ice Age 2 - The Meltdown (USA) | 393 | 89.9% | 55 | BG0 80.8%, BG1 58.8%, BG2 97.1%, BG3 100%, OBJ 100% | 0% | ok |
+| Ignition Collection - Volume 1 (Europe) | 446 | 100% | 7 | BG0 98.2%, BG2 95.8%, OBJ 100% | 0% | ok |
+| IK+ (USA) | 9 | 2% | 483 | BG0 100% |  | ok |
+| Incredible Hulk, The (USA) | 292 | 66.1% | 23 | BG0 100%, BG1 30.7% |  | ok |
+| Incredibles, The (USA, Europe) | 29 | 6.5% | 3 | BG0 100%, BG1 0%, BG2 99.3%, BG3 52.4%, OBJ 100% | 0% | ok |
+| Incredibles, The - Rise of the Underminer (USA, Europe) | 7 | 1.6% | 3 | BG0 100%, BG1 47.7%, BG2 98.5%, BG3 89.3% |  | ok |
+| Initial D - Another Stage (Japan) | 88 | 19.7% | 7 | BG0 99.1%, BG2 100%, BG3 99.7%, OBJ 100% | 0% | ok |
+| Inspector Gadget - Advance Mission (USA) | 221 | 49.6% | 7 | BG2 93.8%, OBJ 100% | 0% | ok |
+| International Karate Advanced (Europe) | 430 | 96.4% | 71 | BG0 85.8%, BG1 100%, BG2 71.7%, OBJ 95.9% | 0% | ok |
+| International Superstar Soccer (Europe) | 48 | 10.8% | 135 | BG0 100%, BG3 100%, OBJ 100% | 0% | ok |
+| Inukko Club (Japan) | 36 | 8.1% | 7 | BG0 100% |  | ok |
+| Inuyasha - Naraku no Wana! Mayoi no Mori no Shoutaijou (Japan) | 60 | 13.8% | 483 | BG0 58.6%, BG1 97.5%, BG3 99.9%, OBJ 100% | 0% | ok |
+| Iridion 3D (USA, Europe) | 81 | 18.1% | 923 | BG0 0%, BG1 41.1%, BG2 37%, OBJ 51.2% | 0% | ok |
+| Iridion II (USA) | 80 | 17.9% | 291 | BG0 34%, BG1 84.6%, BG2 91.9%, BG3 35%, OBJ 63.9% | 0% | ok |
+| Iron Kid (Korea) | 221 | 49.7% | 351 | BG0 78.1%, BG1 62.3%, BG2 21.1%, OBJ 100% | 0% | ok |
+| Island Xtreme Stunts (USA, Europe) (En,Fr,De,Es,It,Nl,Sv,Da) | 327 | 73.2% | 483 | BG0 100%, BG1 63%, BG2 91.5%, OBJ 89.9% | 0% | ok |
+| Isseki Hatchou - Kore 1ppon de 8shurui! (Japan) | 45 | 10.1% | 155 | BG0 100%, BG1 71.5%, BG2 46.4%, OBJ 92.5% | 0% | ok |
+| It's Mr. Pants (USA, Europe) | 401 | 99.8% | 187 | BG0 99.9%, BG1 78%, BG2 79%, OBJ 97.2% | 0% | ok |
+| J.League Pocket (Japan) (Rev 1) | 31 | 7% | 363 | BG0 97.5%, BG1 100%, BG2 100%, BG3 83.2%, OBJ 100% | 0% | ok |
+| J.League Pocket 2 (Japan) | 9 | 2% | 843 | BG2 95.1%, OBJ 100% | 0% | ok |
+| J.League Pro Soccer Club o Tsukurou! Advance (Japan) | 177 | 39.7% | 1083 | BG0 98.6%, BG1 43.3%, BG2 26.1%, OBJ 100% | 0% | ok |
+| J.League Winning Eleven Advance 2002 (Japan) | 111 | 25.1% | 23 | BG0 99.1%, BG1 86.5%, OBJ 100% | 0% | ok |
+| Jajamaru Jr. Denshouki - Jalecolle mo Arisourou (Japan) | 444 | 99.6% | 15 | BG0 100%, BG1 0%, BG2 97.8%, BG3 76.6%, OBJ 100% | 0% | ok |
+| James Pond - Codename Robocod (USA) (En,Fr,Es,Pt) | 207 | 46.4% | 7 | BG0 95.8%, OBJ 100% | 0% | ok |
+| Jazz Jackrabbit (USA, Europe) | 179 | 40.3% | 199 | BG0 100%, BG1 56.3%, BG2 47.4%, BG3 25.5%, OBJ 97.9% | 0% | ok |
+| Jimmy Neutron - Boy Genius (USA) | 215 | 48.1% | 3 | BG2 100%, OBJ 100% | 0% | ok |
+| Jinsei Game Advance (Japan) | 355 | 79.4% | 3 | BG0 100%, BG1 33.2%, BG2 98.6%, BG3 66.2%, OBJ 98% | 0% | ok |
+| Juka and the Monophonic Menace (USA) (En,Fr,Es) | 443 | 100% | 19 | BG0 100%, BG2 100%, OBJ 100% | 0% | ok |
+| Jungle Book, The (USA) (En,Fr,De,Es,It,Nl) | 200 | 44.7% | 67 | BG0 94.2%, BG1 82.8%, BG2 62.5%, BG3 61.7%, OBJ 92.8% | 0% | ok |
+| Jurassic Park III - Island Attack (USA) | 92 | 20.6% | 343 | BG1 99.2%, BG2 87.7%, BG3 82.7%, OBJ 100% | 0% | ok |
+| Jurassic Park III - The DNA Factor (USA) | 120 | 26.8% | 3 | BG0 100%, BG1 95.4%, BG2 100%, BG3 81.1%, OBJ 100% | 0% | ok |
+| Jurassic Park Institute Tour - Dinosaur Rescue (Japan) | 132 | 29.5% | 875 | BG0 100%, BG1 96.5%, BG2 98.7%, BG3 68.8%, OBJ 100% | 0% | ok |
+| Justice League - Chronicles (USA) | 416 | 93.3% | 7 | BG0 99.9%, OBJ 100% | 0% | ok |
+| Justice League - Injustice for All (USA) | 118 | 26.4% | 3 | BG0 98.2%, BG3 100%, OBJ 100% | 0% | ok |
+| K-1 Pocket Grand Prix (Japan) | 433 | 97.1% | 7 | BG0 83.4%, BG1 91.9%, BG2 38.5%, BG3 82.3%, OBJ 100% | 0% | ok |
+| K-1 Pocket Grand Prix 2 (Japan) | 419 | 93.9% | 7 | BG0 82.2%, BG1 76.4%, BG2 53.6%, BG3 53.4%, OBJ 99.5% | 0% | ok |
+| Kaeru B Back (Japan) | 15 | 3.4% | 483 | OBJ 100% | 0% | ok |
+| Kaiketsu Zorori to Mahou no Yuuenchi - Ohimesama o Sukue! (Japan) | 91 | 20.4% | 11 | BG0 100%, BG1 99.8%, BG2 73.6%, BG3 66.6%, OBJ 100% | 0% | ok |
+| Kami no Kijutsu - Illusion of the Evil Eyes (Japan) | 12 | 2.7% | 279 | BG0 100%, BG1 73.5%, BG2 91.1%, BG3 22.3%, OBJ 100% | 0% | ok |
+| KAO the Kangaroo (USA) (En,Fr,De,Es,It,Nl) | 439 | 98.2% | 3 | BG0 86.6%, BG1 74.4%, BG2 100%, BG3 40.9%, OBJ 83.9% | 0% | ok |
+| Kappa no Kai-kata - Kaatan Daibouken! (Japan) | 139 | 31.2% | 703 | BG0 88.1%, BG1 68.8%, BG2 44.4%, BG3 81%, OBJ 100% | 0% | ok |
+| Kawa no Nushi Tsuri 5 - Fushigi no Mori kara (Japan) | 34 | 8.1% | 71 | BG1 100%, BG2 77.5%, BG3 57.4%, OBJ 100% | 0% | ok |
+| Keitai Denjuu Telefang 2 - Power (Japan) | 271 | 60.8% | 463 | BG0 95.8%, BG1 70.3%, BG2 64.8%, BG3 98%, OBJ 99.2% | 0% | ok |
+| Keitai Denjuu Telefang 2 - Speed (Japan) | 271 | 60.8% | 463 | BG0 95.8%, BG1 70.3%, BG2 64.8%, BG3 98%, OBJ 99.2% | 0% | ok |
+| Kelly Slater's Pro Surfer (USA, Europe) | 17 | 3.8% | 383 | BG2 92.9%, OBJ 100% | 0% | ok |
+| Kessaku Sen! - Ganbare Goemon 1, 2 - Yuki Hime to Magginesu (Japan) | 126 | 28.2% | 879 | BG2 55.1%, OBJ 98.1% | 0% | ok |
+| Kid Paddle (Europe) (Fr,Nl) | 15 | 3.4% | 7 | OBJ 100% | 0% | ok |
+| Kid's Cards (USA) | 1 | 0.2% | 1087 | BG2 100% |  | ok |
+| Kidou Gekidan Haro Ichiza - Haro no Puyo Puyo (Japan) | 245 | 54.9% | 7 | BG0 35.6%, BG1 88.4%, BG2 72%, BG3 62.5%, OBJ 89% | 0% | ok |
+| Kidou Senshi Gundam - Seed Destiny (Japan) | 5 | 1.1% | 343 | BG0 100%, BG1 16.2%, OBJ 100% | 0% | ok |
+| Kidou Tenshi Angelic Layer - Misaki to Yume no Tenshi-tachi (Japan) | 301 | 67.3% | 587 | BG0 78.1%, BG1 77.9%, BG3 99.5%, OBJ 88.4% | 0% | ok |
+| Kill Switch (USA) | 402 | 89.9% | 111 | BG2 99.8%, OBJ 23.2% | 0% | ok |
+| Kim Possible - Revenge of Monkey Fist (USA) | 391 | 87.7% | 143 | BG0 93.7%, BG1 100%, BG2 86.4%, OBJ 100% | 0% | ok |
+| King of Fighters EX, The - NeoBlood (USA) (Rev 1) | 132 | 29.6% | 507 | BG0 95.9%, BG1 100%, OBJ 100% | 0% | ok |
+| Kinniku Banzuke - Kimero! Kiseki no Kanzen Seiha (Japan) | 4 | 0.9% | 319 | BG0 100% |  | ok |
+| Kinniku Banzuke - Kongou-kun no Daibouken! (Japan) | 99 | 22.3% | 19 | BG0 100%, BG2 97.6%, BG3 100%, OBJ 90.6% | 0% | ok |
+| Kiwame Mahjong Deluxe - Mirai Senshi 21 (Japan) | 381 | 85.4% | 231 | BG0 89.2%, BG1 81.2%, BG2 58.7%, OBJ 100% | 0% | ok |
+| Klonoa - Empire of Dreams (USA) | 310 | 69.5% | 7 | BG0 74.4%, BG1 43.1%, BG2 61.8%, BG3 56.6%, OBJ 65.9% | 0% | ok |
+| Klonoa 2 - Dream Champ Tournament (USA) | 350 | 78.5% | 7 | BG0 99.6%, BG1 83.7%, BG2 61.5%, BG3 31.9%, OBJ 97.2% | 0% | ok |
+| Klonoa Heroes - Densetsu no Star Medal (Japan) | 202 | 45.5% | 311 | BG0 99.9%, BG1 80.5%, BG2 45.9%, OBJ 74.7% | 0% | ok |
+| Koala Brothers - Outback Adventures (USA) (En,Fr,De,Es,It,Nl,Pt,Da) | 113 | 25.3% | 11 | BG1 98.8%, BG2 98.3%, BG3 98.3%, OBJ 100% | 0% | ok |
+| Koinu to Issho 2 (Japan) | 36 | 9.8% | 1647 | BG0 100%, BG1 100%, BG2 84.3%, BG3 84.7%, OBJ 99.6% | 0% | ok |
+| Koinu-chan no Hajimete no Osanpo - Koinu no Kokoro Ikusei Game (Japan) | 350 | 78.3% | 159 | BG1 92.3%, BG2 30.6%, OBJ 97.3% | 0% | ok |
+| Konami Collector's Series - Arcade Advanced (USA) | 98 | 21.9% | 3 | BG0 80.2%, BG1 90.5%, BG2 83.3%, BG3 39.2%, OBJ 94.1% | 0% | ok |
+| Konchuu Monster - Battle Stadium (Japan) | 61 | 15.1% | 1547 | BG0 100%, BG3 96.3%, OBJ 100% | 0% | ok |
+| Konchuu no Mori no Daibouken - Fushigi na Sekai no Juunin-tachi (Japan) | 24 | 5.8% | 295 | BG1 100%, BG2 88.4%, BG3 25.7%, OBJ 100% | 0% | ok |
+| Kong - King of Atlantis (USA) | 413 | 93.2% | 139 | BG0 87.4%, BG1 90.8%, BG2 23.8%, BG3 40.1%, OBJ 99.1% | 0% | ok |
+| Kong - The 8th Wonder of the World (USA) (En,Fr,Es) | 104 | 24% | 59 | BG0 89.9%, BG1 97.1%, BG2 99.9%, OBJ 100% | 0% | ok |
+| Kong - The Animated Series (USA) (En,Fr,De,Es,It,Nl) | 444 | 100% | 15 | BG0 83.6%, BG1 61.6%, BG2 95.2%, BG3 100%, OBJ 100% | 0% | ok |
+| Konjiki no Gashbell!! - Unare! Yuujou no Zakeru 2 (Japan) | 297 | 66.4% | 603 | BG0 71%, BG1 43.5%, BG2 82.8%, BG3 55.2%, OBJ 95.1% | 0% | ok |
+| Konjiki no Gashbell!! The Card Battle for GBA (Japan) | 31 | 6.9% | 3 | BG0 70.3%, BG1 30%, BG2 99.8%, BG3 0%, OBJ 74.7% | 0% | ok |
+| Konjiki no Gashbell!! Yuujou no Zakeru - Dream Tag Tournament (Japan) | 90 | 20.2% | 7 | BG0 61.7%, BG1 78.1%, BG2 19.3%, BG3 100%, OBJ 98.9% | 0% | ok |
+| Kotoba no Puzzle - Mojipittan Advance (Japan) | 44 | 9.9% | 27 | BG0 100%, BG1 98.2%, BG2 90.1%, BG3 52.6%, OBJ 100% | 0% | ok |
+| Kouchuu Ouja Mushiking - Greatest Champion e no Michi (Japan) | 22 | 4.9% | 511 | BG0 56.1%, BG1 71.1%, BG2 78%, OBJ 100% | 0% | ok |
+| Koukou Juken Advance Series Eigo Koubun Hen - 26 Units Shuuroku (Japan) | 18 | 4% | 1563 | BG0 93.4%, BG2 100%, BG3 55.7%, OBJ 100% | 0% | ok |
+| Kunio-kun Nekketsu Collection 1 (Japan) | 44 | 9.8% | 11 | BG1 100%, BG2 100% |  | ok |
+| Kunio-kun Nekketsu Collection 2 (Japan) | 41 | 9.2% | 11 | BG1 100%, BG2 100% |  | ok |
+| Kunio-kun Nekketsu Collection 3 (Japan) | 41 | 9.2% | 11 | BG1 100%, BG2 100% |  | ok |
+| Kurohige no Golf Shiyouyo (Japan) | 204 | 45.8% | 19 | BG0 100%, BG1 86.2%, BG2 72.2%, BG3 58.3%, OBJ 90.2% | 0% | ok |
+| Kurohige no Kurutto Jintori (Japan) | 60 | 13.6% | 7 | BG0 100% |  | ok |
+| Kurukuru Kururin (Europe) | 24 | 5.4% | 75 | BG1 81.5%, BG2 36%, BG3 32%, OBJ 100% | 0% | ok |
+| Lady Sia (USA) (En,Fr,De,Es,It,Nl) | 38 | 8.6% | 211 | BG0 100%, BG1 81.4%, BG2 1.1% |  | ok |
+| Land Before Time, The (USA) (En,Es) | 443 | 99.1% | 19 | BG0 98.3%, OBJ 100% | 0% | ok |
+| Land Before Time, The - Into the Mysterious Beyond (USA) (En,Fr,Es) | 73 | 16.4% | 11 | BG2 100%, BG3 97%, OBJ 98.2% | 0% | ok |
+| Lara Croft Tomb Raider - Legend (USA) (En,Fr,De,Es,It) | 213 | 47.8% | 7 | BG0 100%, BG2 99.9% |  | ok |
+| Legend of Dynamic - Goushouden - Houkai no Rondo (Japan) | 389 | 87% | 3 | BG0 100%, BG2 88.7%, BG3 49.5%, OBJ 100% | 0% | ok |
+| Legend of Spyro, The - A New Beginning (USA) | 62 | 13.9% | 135 | BG0 41.8%, BG1 46.9%, BG3 37.6%, OBJ 100% | 0% | ok |
+| Legend of Spyro, The - The Eternal Night (USA) (En,Fr) | 137 | 31.4% | 1243 | BG0 54.7%, BG1 100%, BG2 26.1%, BG3 69.2%, OBJ 89.1% | 0% | ok |
+| Legends of Wrestling II (USA, Europe) | 445 | 100% | 11 | BG0 75.9%, BG2 99.7%, OBJ 100% | 0% | ok |
+| Legendz - Sign of Nekuromu (Japan) | 3 | 0.7% | 183 | BG2 100% |  | ok |
+| LEGO Island 2 - The Brickster's Revenge (USA) (En,Fr) | 48 | 10.8% | 15 | BG0 84.2%, BG1 93.7%, BG2 99.6%, OBJ 100% | 0% | ok |
+| LEGO Racers 2 (USA) (En,Fr) | 443 | 99.1% | 19 | BG0 85.1%, BG1 91.5%, BG2 98.5%, OBJ 100% | 0% | ok |
+| LEGO Star Wars - The Video Game (USA, Europe) (En,Fr,De,Es,It,Nl,Da) | 444 | 99.8% | 15 | BG0 95.9%, BG1 97.3%, BG2 93.4%, BG3 67.5%, OBJ 100% | 0% | ok |
+| LEGO Star Wars II - The Original Trilogy (USA) | 444 | 99.8% | 15 | BG0 97.4%, BG1 100%, BG2 100%, BG3 85%, OBJ 100% | 0% | ok |
+| Lemony Snicket's A Series of Unfortunate Events (USA, Europe) | 421 | 94.6% | 27 | BG0 79%, BG1 99.4%, BG2 96.4%, BG3 69.5%, OBJ 99.4% | 0% | ok |
+| Let's Ride! - Friends Forever (USA) | 254 | 57% | 775 | BG0 99.2%, BG1 94.7%, BG2 100%, BG3 100%, OBJ 100% | 0% | ok |
+| Licca-chan no Oshare Nikki (Japan) | 69 | 15.4% | 291 | BG0 100%, BG1 99.1%, BG2 71.5%, OBJ 84.4% | 0% | ok |
+| Lilo & Stitch (USA) | 378 | 84.8% | 143 | BG0 99.9%, BG1 37.3%, BG2 59.5%, OBJ 95.1% | 0% | ok |
+| Lilo & Stitch 2 - Haemsterviel Havoc (USA) | 34 | 7.9% | 879 | BG0 100% |  | ok |
+| Little Buster Q (Japan) | 385 | 86.3% | 27 | BG0 99.8%, BG1 32.1%, BG2 100%, BG3 88.5%, OBJ 93.7% | 0% | ok |
+| Little Einsteins (USA) | 177 | 39.9% | 167 | BG3 100% |  | ok |
+| Little Mermaid, The - Magic in Two Kingdoms (USA, Europe) (En,Fr,De,Es,It) | 57 | 12.8% | 1563 | BG0 98%, BG1 94%, OBJ 100% | 0% | ok |
+| Little Patissier - Cake no Oshiro (Japan) | 54 | 12.1% | 415 | BG0 27.1%, BG1 100%, BG2 97.2%, BG3 68%, OBJ 93.4% | 0% | ok |
+| Lizzie McGuire - On the Go! (USA) | 15 | 3.4% | 1099 | BG0 100%, BG1 99.6%, BG2 74.7%, BG3 16.7%, OBJ 100% | 0% | ok |
+| Lizzie McGuire 3 - Homecoming Havoc (USA) | 30 | 6.7% | 3 | BG0 100% |  | ok |
+| Lode Runner (Japan) | 79 | 17.7% | 11 | BG0 100%, BG1 95%, BG2 73.6%, BG3 51.8%, OBJ 100% | 0% | ok |
+| Lord of the Rings, The - The Fellowship of the Ring (USA) (Rev 1) | 206 | 46.4% | 51 | BG2 100%, OBJ 100% | 0% | ok |
+| Lord of the Rings, The - The Return of the King (USA, Europe) (En,Fr,De,Es,It) | 206 | 46.2% | 363 | BG0 99.7%, BG1 86.5%, BG2 90.5%, BG3 82%, OBJ 100% | 0% | ok |
+| Lord of the Rings, The - The Third Age (USA, Europe) (En,Fr,De,Es,It) | 82 | 18.4% | 11 | BG0 100%, BG1 93.3%, BG2 86.9%, BG3 100% |  | ok |
+| Lord of the Rings, The - The Two Towers (USA, Europe) (En,Fr,De,Es,It,Nl) | 349 | 78.3% | 363 | BG0 96.2%, BG1 86%, BG2 90.4%, BG3 96.6%, OBJ 33.7% | 0% | ok |
+| Lost Vikings, The (USA) | 445 | 99.8% | 11 | BG0 86.5%, BG1 16.3%, BG2 100%, BG3 95.9%, OBJ 94.4% | 0% | ok |
+| Love Hina Advance - Shukufuku no Kane wa Naru Kana (Japan) | 112 | 25.1% | 7 | BG0 70.6%, BG1 68.4%, BG2 91.5%, BG3 100%, OBJ 99.5% | 0% | ok |
+| Lucky Luke - Wanted! (Europe) (En,Fr,De,Es,It,Nl) | 407 | 91.1% | 3 | BG0 89.3%, BG1 47.2%, BG2 94.9%, BG3 100%, OBJ 100% | 0% | ok |
+| Lufia - The Ruins of Lore (USA) | 319 | 71.5% | 127 | BG0 100%, BG1 100%, BG2 100%, BG3 98.2%, OBJ 100% | 0% | ok |
+| M&M's - Blast! (USA) | 106 | 23.7% | 7 | BG0 95.9%, BG1 97.7%, BG2 93.2%, OBJ 100% | 0% | ok |
+| M&M's - Break' Em (USA) (Rev 1) | 380 | 85.4% | 271 | BG0 88.1%, BG2 73.9%, OBJ 100% | 0% | ok |
+| Madagascar (USA) | 3 | 0.7% | 499 | BG2 100% |  | ok |
+| Madagascar - Operation Penguin (USA) | 2 | 0.5% | 619 | BG2 100% |  | ok |
+| Madden NFL 06 (USA) | 408 | 91.3% | 15 | BG2 100%, BG3 85.6%, OBJ 100% | 0% | ok |
+| Madden NFL 07 (USA) | 410 | 91.7% | 15 | BG2 100%, BG3 33.4%, OBJ 100% | 0% | ok |
+| Madden NFL 2002 (USA) | 143 | 32% | 7 | BG0 100%, BG1 81.2%, BG2 96.2%, OBJ 100% | 0% | ok |
+| Madden NFL 2003 (USA) | 83 | 18.6% | 7 | BG0 100%, BG1 76.6%, BG2 89.5%, OBJ 100% | 0% | ok |
+| Madden NFL 2004 (USA) | 84 | 18.8% | 7 | BG0 100%, BG1 73.8%, BG2 87.7%, OBJ 100% | 0% | ok |
+| Madden NFL 2005 (USA) | 422 | 94.4% | 19 | BG2 100%, BG3 80.8%, OBJ 100% | 0% | ok |
+| Magical Houshin (Japan) | 212 | 47.5% | 75 | BG0 87.3%, BG1 100%, BG2 100%, BG3 100%, OBJ 100% | 0% | ok |
+| Magical Vacation (Japan) | 29 | 6.5% | 483 | BG1 66.7%, BG2 100%, BG3 100%, OBJ 71.3% | 0% | ok |
+| Mahjong Keiji (Japan) | 35 | 8.2% | 371 | BG0 53.7%, BG2 86.1%, BG3 99.8% |  | ok |
+| Mahou Sensei Negima! - Private Lesson - Damedesuu Toshokan-jima (Japan) | 131 | 29.5% | 15 | BG0 98.6%, BG1 77.2%, BG2 0%, BG3 92.6%, OBJ 100% | 0% | ok |
+| Mahou Sensei Negima! - Private Lesson 2 - Ojamashimasuu Parasite de Chuu (Japan) | 89 | 20% | 15 | BG0 98.6%, BG1 76.5%, BG2 0%, BG3 88.2%, OBJ 100% | 0% | ok |
+| Mail de Cute (Japan) | 106 | 23.8% | 1327 | BG0 100%, BG1 17.7%, BG2 57.1%, OBJ 100% | 0% | ok |
+| Majesco's Sports Pack (USA) | 21 | 4.7% | 487 | BG0 100%, BG1 96.6%, BG2 100%, BG3 92.8%, OBJ 100% | 0% | ok |
+| Manic Miner (Europe) (En,Fr,De,Es,It) | 407 | 91.1% | 3 | BG0 93.9%, BG1 74.8%, BG2 67.6%, BG3 100%, OBJ 93.8% | 0% | ok |
+| March of the Penguins (USA) | 76 | 17% | 7 | BG0 94.6%, OBJ 100% | 0% | ok |
+| Marie, Elie & Anis no Atelier - Soyokaze kara no Dengon (Japan) | 387 | 86.6% | 243 | BG1 99.9%, BG2 96.3%, BG3 69.9%, OBJ 100% | 0% | ok |
+| Mario Golf - Advance Tour (USA) | 78 | 17.4% | 39 | BG1 100%, BG2 91.8% |  | ok |
+| Mario Kart - Super Circuit (USA) | 28 | 6.5% | 1083 | BG0 87.2%, BG1 42.6%, BG2 54.1%, OBJ 100% | 0% | ok |
+| Mario Party Advance (USA) | 314 | 70.9% | 495 | BG0 92.4%, BG2 61.5%, BG3 74.2%, OBJ 98.4% | 0% | ok |
+| Mario Tennis - Power Tour (USA, Australia) (En,Fr,De,Es,It) | 442 | 98.9% | 23 | OBJ 100% | 0% | ok |
+| Mario vs. Donkey Kong (USA, Australia) | 86 | 19.3% | 79 | BG0 100%, BG1 98.7%, BG2 100%, BG3 86.8%, OBJ 100% | 0% | ok |
+| Marvel - Ultimate Alliance (USA) | 110 | 26.7% | 267 | BG0 32.7%, BG1 90.8%, OBJ 99.9% | 0% | ok |
+| Mary-Kate and Ashley - Girls Night Out (USA, Europe) | 48 | 10.7% | 3 | BG0 97.9%, BG1 89%, OBJ 100% | 0% | ok |
+| Mary-Kate and Ashley - Sweet 16 - Licensed to Drive (USA, Europe) | 310 | 69.4% | 3 | BG0 85.3%, BG1 100%, OBJ 100% | 0% | ok |
+| Mat Hoffman's Pro BMX (USA, Europe) | 68 | 15.4% | 219 | BG0 95.9%, BG2 98.6%, BG3 47.4%, OBJ 100% | 0% | ok |
+| Mat Hoffman's Pro BMX 2 (USA, Europe) | 297 | 67.2% | 247 | BG0 100%, BG2 99.2%, BG3 92.9%, OBJ 100% | 0% | ok |
+| Matchbox Cross Town Heroes (USA) | 98 | 22% | 7 | BG0 100%, BG1 94.7%, BG2 93%, BG3 79.8%, OBJ 98.7% | 0% | ok |
+| Math Patrol - The Kleptoid Threat (USA) | 279 | 63.1% | 675 | BG0 100%, BG1 100%, BG2 62.7%, OBJ 79.7% | 0% | ok |
+| Max Payne (USA) | 76 | 17% | 587 | BG2 69%, OBJ 100% | 0% | ok |
+| Maya the Bee - Sweet Gold (Europe) (En,Fr,De,Es,It) | 298 | 68.2% | 483 | BG0 94.8%, BG1 69.3%, BG2 35.2%, OBJ 98.9% | 0% | ok |
+| Maya the Bee - The Great Adventure (Europe) (En,Fr,De,Es,It) | 258 | 58% | 603 | BG0 91.9%, BG1 61.1%, BG2 46.4%, BG3 38.6%, OBJ 96.6% | 0% | ok |
+| Mech Platoon (USA) | 304 | 68% | 3 | BG0 97.3%, BG2 100%, OBJ 100% | 0% | ok |
+| Medabots - Metabee (USA) | 149 | 33.3% | 3 | BG0 98.7%, BG1 78.9%, BG3 60.2%, OBJ 100% | 0% | ok |
+| Medabots - Rokusho (USA) | 149 | 33.3% | 3 | BG0 98.7%, BG1 78.9%, BG3 60.2%, OBJ 100% | 0% | ok |
+| Medabots AX - Metabee Ver. (USA) | 202 | 45.2% | 3 | BG0 99.6%, BG1 37.4%, BG2 2.3%, BG3 88.9%, OBJ 100% | 0% | ok |
+| Medabots AX - Rokusho Ver. (USA) | 202 | 45.2% | 3 | BG0 99.6%, BG1 37.3%, BG2 2.4%, BG3 88.9%, OBJ 100% | 0% | ok |
+| Medal of Honor - Underground (USA) | 77 | 17.2% | 131 | BG2 97%, OBJ 100% | 0% | ok |
+| Medarot Navi - Kabuto (Japan) | 289 | 65.4% | 635 | BG0 100%, BG1 47.1%, BG2 65.6%, BG3 50.2%, OBJ 93.5% | 0% | ok |
+| Medarot Navi - Kuwagata (Japan) | 289 | 65.4% | 635 | BG0 100%, BG1 47.1%, BG2 65.6%, BG3 50.3%, OBJ 93.5% | 0% | ok |
+| Meet the Robinsons (USA) | 24 | 5.4% | 23 | BG0 98.8%, BG3 100%, OBJ 100% | 0% | ok |
+| Megaman - Battle Network (USA) | 445 | 99.8% | 11 | BG0 100%, BG1 76.7%, BG2 77.4%, BG3 80.7%, OBJ 99.5% | 0% | ok |
+| Megaman - Battle Network 2 (USA) | 417 | 93.9% | 123 | BG0 100%, BG1 41.5%, BG2 77.2%, BG3 94.2%, OBJ 87.7% | 0% | ok |
+| Megaman - Battle Network 3 - Blue Version (USA) | 417 | 94.1% | 123 | BG0 82.9%, BG1 56%, BG2 87.4%, BG3 100%, OBJ 72.2% | 0% | ok |
+| Megaman - Battle Network 3 - White Version (USA) | 417 | 94.1% | 123 | BG0 82.9%, BG1 56%, BG2 86.8%, BG3 100%, OBJ 72.5% | 0% | ok |
+| Megaman Zero 4 (USA) | 27 | 6.1% | 375 | BG1 100% |  | ok |
+| Meitantei Conan - Akatsuki no Monument (Japan) | 276 | 62% | 15 | BG0 68.9%, BG2 100%, BG3 58.5%, OBJ 100% | 0% | ok |
+| Meitantei Conan - Nerawareta Tantei (Japan) | 347 | 77.8% | 15 | BG0 99.6%, BG3 88.2%, OBJ 100% | 0% | ok |
+| Metal Max 2 Kai (Japan) (Rev 1) | 180 | 40.4% | 11 | BG0 100%, BG1 99.4%, BG2 96%, BG3 100% |  | ok |
+| Metalgun Slinger (Japan) | 371 | 83.2% | 7 | BG0 98.6%, BG1 60.8%, BG2 62.7%, BG3 49.2%, OBJ 100% | 0% | ok |
+| Metroid - Zero Mission (USA) | 16 | 3.6% | 39 | BG0 100%, BG1 72.3%, BG3 45%, OBJ 78.2% | 0% | ok |
+| Metroid Fusion (USA) | 254 | 57.3% | 19 | BG0 100%, BG1 85.6%, BG2 98%, BG3 65.5%, OBJ 91.3% | 0% | ok |
+| Mezase! Koushien (Japan) | 320 | 71.7% | 7 | BG0 34.1%, BG1 84.1%, BG2 100%, BG3 100%, OBJ 99.8% | 0% | ok |
+| Midnight Club - Street Racing (USA) | 34 | 7.6% | 259 | BG2 97.5%, OBJ 100% | 0% | ok |
+| Midway's Greatest Arcade Hits (USA, Europe) | 130 | 29.2% | 11 | BG0 100%, BG1 100% |  | ok |
+| Mighty Beanz - Pocket Puzzles (USA) | 73 | 16.3% | 3 | BG2 100% |  | ok |
+| Mijn Dierenpraktijk (Netherlands) (En,Nl) | 447 | 100% | 3 | BG0 100%, BG1 91%, BG2 90.3%, OBJ 100% | 0% | ok |
+| Mike Tyson Boxing (USA) (En,Fr,De,Es,It) | 308 | 69.1% | 559 | BG0 98.9%, BG1 50.3%, BG2 92.4%, OBJ 100% | 0% | ok |
+| Minami no Umi no Odyssey (Japan) | 41 | 9.2% | 403 | BG0 73.7%, BG1 96.6%, BG2 86.7%, BG3 37.9%, OBJ 100% | 0% | ok |
+| Mini Moni. - Mika no Happy Morning Chatty (Japan) | 93 | 20.8% | 11 | BG1 100% |  | ok |
+| Mini Moni. - Onegai Ohoshi-sama! (Japan) | 148 | 33.1% | 11 | BG0 81%, BG1 79.3%, OBJ 100% | 0% | ok |
+| Minna no Ouji-sama (Japan) | 173 | 38.7% | 603 | BG0 90.8%, BG1 92.5%, BG2 62.2%, BG3 91.8%, OBJ 99% | 0% | ok |
+| Minna no Soft Series - Minna no Shougi (Japan) (Rev 1) | 40 | 9% | 15 | BG0 96.9%, BG3 100%, OBJ 100% | 0% | ok |
+| Minna no Soft Series - Shanghai (Japan) (Rev 1) | 95 | 21.3% | 51 | BG0 87.1%, BG2 99.4%, OBJ 100% | 0% | ok |
+| Minna no Soft Series - Tetris Advance (Japan) (Rev 1) | 285 | 63.9% | 15 | BG0 95.4%, BG1 92.8%, BG2 100%, BG3 100%, OBJ 100% | 0% | ok |
+| Mission Impossible - Operation Surma (USA) (En,Fr,Es) | 127 | 28.4% | 207 | BG0 98.6%, BG1 29.3%, BG2 98.4%, BG3 97.9%, OBJ 100% | 0% | ok |
+| Mobile Pro Yakyuu - Kantoku no Saihai (Japan) | 137 | 30.9% | 587 | BG0 98.8%, BG1 15.6%, BG2 100%, OBJ 100% | 0% | ok |
+| Mobile Suit Gundam Seed - Battle Assault (USA) | 4 | 0.9% | 343 | BG0 100%, BG1 48.7%, BG2 38%, OBJ 100% | 0% | ok |
+| Momotarou Dentetsu G - Gold Deck o Tsukure! (Japan) | 370 | 82.8% | 311 | BG0 99.9%, BG1 57.1%, BG2 39.3%, BG3 21.1%, OBJ 97.2% | 0% | ok |
+| Momotarou Matsuri (Japan) (Rev 1) | 316 | 71% | 11 | BG0 100%, BG1 66.3%, BG2 100%, BG3 100%, OBJ 87.3% | 0% | ok |
+| Monopoly (USA) | 436 | 98% | 11 | BG0 99.7%, BG3 100%, OBJ 100% | 0% | ok |
+| Monster Force (USA) | 145 | 32.4% | 723 | BG0 26.2%, BG1 59.6%, BG3 100%, OBJ 98.4% | 0% | ok |
+| Monster Gate (Japan) (Rev 1) | 91 | 20.4% | 899 | BG0 100%, BG1 89.8%, BG2 79.9%, BG3 56.2%, OBJ 72.8% | 0% | ok |
+| Monster Gate - Ooinaru Dungeon - Fuuin no Orb (Japan) | 59 | 13.2% | 891 | BG0 100%, BG1 78.9%, BG2 40.5%, BG3 19.1%, OBJ 95.3% | 0% | ok |
+| Monster Rancher Advance (USA) | 232 | 51.9% | 863 | BG1 99.8%, BG2 100%, BG3 90.9%, OBJ 100% | 0% | ok |
+| Monster Rancher Advance 2 (USA) | 112 | 25.1% | 1343 | BG1 100%, BG2 100%, BG3 89.6%, OBJ 100% | 0% | ok |
+| Monster Summoner (Japan) | 88 | 19.7% | 243 | BG0 100%, BG1 81.3%, BG2 97.4%, BG3 63.8%, OBJ 81.5% | 0% | ok |
+| Monster Truck Madness (USA, Europe) | 398 | 89% | 199 | BG2 74.6%, BG3 84.1%, OBJ 100% | 0% | ok |
+| Monster Trucks (USA, Europe) | 29 | 6.5% | 1447 | BG2 88.4%, OBJ 100% | 0% | ok |
+| Monster Trucks Mayhem (USA) | 78 | 17.5% | 7 | BG0 98.9%, OBJ 100% | 0% | ok |
+| Monster! Bass Fishing (USA) | 445 | 100% | 11 | BG2 100% |  | ok |
+| Mortal Kombat - Deadly Alliance (USA) (En,Fr,De,Es,It) | 62 | 14.3% | 347 | BG0 85.9%, BG1 80.5%, BG2 99.3%, BG3 100%, OBJ 49.1% | 0% | ok |
+| Mortal Kombat - Tournament Edition (USA) (En,Fr,De,Es,It) | 62 | 14.3% | 347 | BG0 82.5%, BG1 84.9%, BG2 98.4%, BG3 19%, OBJ 49.1% | 0% | ok |
+| Mother 1+2 (Japan) | 86 | 19.6% | 531 | BG0 84.3%, OBJ 100% | 0% | ok |
+| Moto Racer Advance (USA) (En,Fr,De,Es,It) | 439 | 98.7% | 35 | BG0 63.6%, BG2 72.7%, OBJ 99.8% | 0% | ok |
+| Motocross Maniacs Advance (USA) (En,Es) | 154 | 34.5% | 7 | BG0 99.6%, BG1 91.3%, BG2 28.6%, OBJ 100% | 0% | ok |
+| MotoGP (USA) (En,Fr,De,Es,It) | 209 | 46.8% | 67 | BG0 89.1%, BG1 42.5%, BG2 85%, BG3 100%, OBJ 100% | 0% | ok |
+| Mr Nutz (Europe) (En,Fr,De,Es,It) | 387 | 86.6% | 3 | BG0 92.7%, BG1 78.7%, BG2 98.9%, BG3 41.2%, OBJ 93.8% | 0% | ok |
+| Ms. Pac-Man - Maze Madness (USA) | 370 | 83% | 311 | BG0 100%, OBJ 100% | 0% | ok |
+| Mucha Lucha! - Mascaritas of the Lost Code (USA) (En,Fr,Es) | 388 | 87.4% | 15 | BG0 100%, BG1 95.6%, BG2 80.9%, BG3 33.1%, OBJ 100% | 0% | ok |
+| Mugenborg (Japan) | 61 | 13.7% | 23 | BG0 100%, BG1 100%, BG2 88.4%, BG3 80.2%, OBJ 100% | 0% | ok |
+| Muppet Pinball Mayhem (USA) | 106 | 23.7% | 15 | BG0 81.5%, BG1 71.6%, OBJ 100% | 0% | ok |
+| Muppets, The - On with the Show! (USA, Europe) (En,Fr,De,Es,It,Nl) | 298 | 66.7% | 267 | BG0 93.2%, BG2 100%, BG3 90.1%, OBJ 100% | 0% | ok |
+| Music Recorder MP3 (Japan) | 447 | 100% | 3 | BG0 100%, BG1 85.5%, BG2 100%, OBJ 100% | 0% | ok |
+| MX 2002 Featuring Ricky Carmichael (USA, Europe) | 332 | 74.4% | 7 | BG0 83.1%, BG1 29.7%, BG2 97.1%, BG3 82.8%, OBJ 98.4% | 0% | ok |
+| Nakayoshi Mahjong - KabuReach (Japan) | 446 | 100% | 7 | BG0 85.7%, BG1 51.5%, BG2 100%, BG3 100%, OBJ 99.5% | 0% | ok |
+| Nakayoshi Pet Advance Series 1 - Kawaii Hamster (Japan) | 357 | 80.2% | 363 | BG0 97.5%, BG1 31.3%, BG2 39.5%, OBJ 97.8% | 0% | ok |
+| Nakayoshi Pet Advance Series 2 - Kawaii Koinu (Japan) | 207 | 46.5% | 303 | BG0 91.9%, BG1 96.1%, BG2 40.3%, BG3 100%, OBJ 100% | 0% | ok |
+| Nakayoshi Pet Advance Series 4 - Kawaii Koinu Mini - Wanko to Asobou!! Kogata-ken (Japan) | 242 | 54.4% | 423 | BG0 90%, BG1 95.9%, BG2 40.5%, BG3 98.2%, OBJ 100% | 0% | ok |
+| Namco Museum (USA) | 435 | 100% | 51 | BG0 91.4%, BG1 100%, OBJ 96.6% | 0% | ok |
+| Namco Museum - 50th Anniversary (USA) | 16 | 3.6% | 1443 | BG0 100%, BG1 94.5%, OBJ 100% | 0% | ok |
+| Napoleon (Japan) | 258 | 58% | 123 | BG0 96.3%, BG1 100%, BG2 64.5%, BG3 74.3%, OBJ 100% | 0% | ok |
+| Naruto - Konoha Senki (Japan) (Rev 1) | 370 | 83% | 123 | BG0 57.2%, BG1 89.1%, BG2 61.8%, BG3 99.7%, OBJ 99.7% | 0% | ok |
+| Naruto - Ninja Council (USA) | 112 | 25.2% | 151 | BG0 33.8%, BG1 39.6%, BG2 78%, BG3 68.3%, OBJ 99.5% | 0% | ok |
+| Naruto - Ninja Council 2 (USA) | 206 | 46.2% | 11 | BG0 98.8%, BG1 78.1%, BG2 64.4%, BG3 25.4%, OBJ 74.4% | 0% | ok |
+| Naruto RPG - Uketsugareshi Hi no Ishi (Japan) (Rev 1) | 387 | 86.8% | 123 | BG0 99.7%, BG1 100%, BG2 78.7%, BG3 29.9%, OBJ 98% | 0% | ok |
+| Natural 2 - Duo (Japan) | 3 | 0.7% | 1339 |  |  | ok |
+| Neoromance Game - Harukanaru Toki no Naka de (Japan) (Rev 1) | 164 | 36.7% | 3 | BG1 100%, BG2 95.1%, OBJ 100% | 0% | ok |
+| Next Generation Tennis (Europe) (En,Fr,De,Es,It,Pt) | 19 | 4.3% | 603 | BG0 100%, BG1 100%, BG2 100%, BG3 84.3%, OBJ 100% | 0% | ok |
+| NFL Blitz 2003 (USA) | 232 | 52% | 863 | BG0 73.3%, BG1 100%, BG2 68.1%, OBJ 100% | 0% | ok |
+| NHL 2002 (USA) | 103 | 23% | 7 | BG0 98.5%, BG1 68.3%, BG2 71.2%, OBJ 85.7% | 0% | ok |
+| Nicktoons - Battle for Volcano Island (USA) | 36 | 8.1% | 1083 | BG0 98.2%, BG1 100%, BG2 38.2%, OBJ 100% | 0% | ok |
+| Nicktoons - Freeze Frame Frenzy (USA) | 430 | 96.4% | 7 | BG0 98.6%, BG1 98.7%, BG2 100%, BG3 72.3%, OBJ 92.8% | 0% | ok |
+| Nicktoons Racing (USA) | 306 | 69.5% | 47 | BG0 61.9%, BG1 70.6%, BG2 84.9%, BG3 100%, OBJ 97.3% | 0% | ok |
+| Nicktoons Unite! (USA) | 23 | 5.3% | 999 | BG0 99.1%, BG3 100% |  | ok |
+| Ninja Five-0 (USA) | 134 | 30% | 7 | BG0 99.2%, BG1 100%, BG2 90.2%, BG3 33.8%, OBJ 99.8% | 0% | ok |
+| No Rules - Get Phat (USA, Europe) (En,Fr,De,Es,It,Nl) | 405 | 90.6% | 3 | BG0 96.7%, BG1 100%, BG2 94.7%, BG3 38.4%, OBJ 100% | 0% | ok |
+| Nobunaga Ibun (Japan) | 274 | 62.4% | 95 | BG0 87.3%, BG1 100%, BG2 100%, BG3 86%, OBJ 70.1% | 0% | ok |
+| Nobunaga no Yabou (Japan) | 8 | 1.8% | 123 | BG0 100%, OBJ 100% | 0% | ok |
+| Noddy - A Day in Toyland (USA) (En,Fr,Es) | 77 | 17.2% | 19 | BG0 100%, BG1 80% |  | ok |
+| Nyan Nyan Nyanko no NyanCollection (Japan) | 39 | 8.7% | 295 | BG0 55.4%, BG1 99.8%, BG2 75.4%, BG3 72.6%, OBJ 99.9% | 0% | ok |
+| Ochaken no Bouken-jima - Honwaka Yume no Island (Japan) | 142 | 31.8% | 567 | BG0 83.8%, BG1 76.3%, BG2 99.6%, BG3 53.1%, OBJ 99.3% | 0% | ok |
+| Ochaken no Heya (Japan) | 117 | 26.2% | 1323 | BG0 28%, BG1 67.1%, BG2 85.6%, BG3 100%, OBJ 91.9% | 0% | ok |
+| Ochaken no Yume Bouken (Japan) | 256 | 57.4% | 303 | BG0 88%, BG1 69.9%, BG2 2.6%, BG3 65.5%, OBJ 100% | 0% | ok |
+| Ohanaya-san Monogatari GBA - Iyashikei Ohanaya-san Ikusei Game (Japan) | 36 | 8.1% | 19 | BG1 100% |  | ok |
+| Okumanchouja Game - Nottori Daisakusen! (Japan) | 220 | 49.4% | 11 | BG0 83.1%, BG1 99.3%, BG2 88.4%, BG3 98.2%, OBJ 100% | 0% | ok |
+| One Piece (USA) | 92 | 20.6% | 11 | BG0 66.7%, BG1 93.8%, BG2 29%, OBJ 100% | 0% | ok |
+| One Piece - Dragon Dream (Japan) | 99 | 22.2% | 51 | BG0 100% |  | ok |
+| One Piece - Going Baseball - Kaizoku Yakyuu (Japan) | 87 | 19.5% | 1443 | BG0 89.9%, BG1 100%, BG2 91.6%, BG3 36.2%, OBJ 100% | 0% | ok |
+| Onimusha Tactics (USA) | 121 | 27.1% | 3 | BG0 96.5%, BG1 100%, BG2 92.3%, OBJ 100% | 0% | ok |
+| Onmyou Taisenki - Zeroshiki (Japan) | 16 | 3.6% | 15 | BG0 100%, BG1 100%, BG2 94.2%, OBJ 14.8% | 0% | ok |
+| Ottifanten Pinball (Germany) | 446 | 99.8% | 7 | BG0 100%, BG1 92.1%, BG2 28.9%, BG3 0%, OBJ 100% | 0% | ok |
+| Over the Hedge - Hammy Goes Nuts! (USA) | 2 | 0.5% | 315 | BG2 100% |  | ok |
+| Ozzy & Drix (USA) | 115 | 25.7% | 3 | BG0 96.5%, BG2 100%, OBJ 100% | 0% | ok |
+| Pac-Man Collection (USA) | 434 | 100% | 55 | BG0 87.4%, BG1 88.8%, OBJ 98.6% | 0% | ok |
+| Pac-Man Pinball Advance (USA) | 433 | 96.9% | 3 | BG0 67.6%, BG2 96.5%, BG3 62%, OBJ 99% | 0% | ok |
+| Pac-Man World (USA) | 229 | 51.3% | 311 | BG0 85.3%, BG1 20.3%, BG2 32.8%, OBJ 100% | 0% | ok |
+| Pac-Man World 2 (USA) | 229 | 51.3% | 307 | BG0 100%, OBJ 100% | 0% | ok |
+| Paws & Claws - Best Friends - Dogs & Cats (USA) | 444 | 99.8% | 11 | BG0 96%, BG1 99.7%, OBJ 100% | 0% | ok |
+| Paws & Claws - Pet Resort (USA) | 447 | 100% | 3 | BG0 100%, BG1 96.5%, BG2 80.7%, OBJ 100% | 0% | ok |
+| Paws & Claws - Pet Vet (USA) | 447 | 100% | 3 | BG0 100%, BG1 92.2%, BG2 91.3%, OBJ 100% | 0% | ok |
+| Peter Pan - The Motion Picture Event (USA) | 199 | 44.5% | 3 | BG0 98%, BG1 97%, BG2 93.1%, BG3 98.7%, OBJ 100% | 0% | ok |
+| Phil of the Future (USA) | 77 | 17.3% | 23 | BG0 92.3%, BG1 77.4%, BG2 63.6%, BG3 61.6%, OBJ 98.4% | 0% | ok |
+| Pinball Advance (Europe) (En,Fr,De,Es,It) | 12 | 2.7% | 243 | BG0 100%, BG1 100% |  | ok |
+| Pinball of the Dead, The (USA) | 445 | 99.6% | 7 | BG0 52.6%, BG1 100%, BG2 100%, BG3 85.8%, OBJ 91.2% | 0% | ok |
+| Pinball Tycoon (USA) | 445 | 99.8% | 11 | BG0 86.2%, BG1 100%, BG2 100%, OBJ 100% | 0% | ok |
+| Pink Panther - Pinkadelic Pursuit (USA) | 34 | 7.6% | 503 | BG0 100%, BG1 77%, BG2 91.8% |  | ok |
+| Pinobee & Phoebee (Japan) | 46 | 10.3% | 3 | BG0 93.6%, OBJ 100% | 0% | ok |
+| Pinobee - Wings of Adventure (USA, Europe) | 41 | 9.2% | 311 | BG0 96.2%, BG1 57.8%, BG2 14%, BG3 85.5%, OBJ 83.3% | 0% | ok |
+| Pirates of the Caribbean - Dead Man's Chest (USA, Europe) (En,Fr,De,Es,It) | 221 | 49.6% | 11 | BG0 97.4%, BG1 86.8%, BG2 100%, BG3 63.4%, OBJ 98.8% | 0% | ok |
+| Pixeline i Pixieland (Denmark) | 433 | 99.8% | 59 | BG0 89.2%, OBJ 100% | 0% | ok |
+| Planet Monsters (USA) (En,Fr,De,Es,It,Nl) | 221 | 49.6% | 7 | BG0 72.3%, BG1 81.8%, BG2 90.8%, BG3 100%, OBJ 100% | 0% | ok |
+| Play Novel - Silent Hill (Japan) | 50 | 11.2% | 723 | BG0 92.9%, BG1 100%, BG2 100%, OBJ 100% | 0% | ok |
+| Pocket Dogs (USA) | 41 | 9.5% | 67 | BG1 100% |  | ok |
+| Pocket Music (Europe) (En,Fr,De,Es,It) | 390 | 88% | 19 | BG0 92.5%, BG1 37.6%, BG2 99.8%, BG3 100%, OBJ 61.4% | 0% | ok |
+| Pocky & Rocky with Becky (USA) | 337 | 75.6% | 15 | BG0 100%, BG1 90.4%, BG2 67.6%, BG3 100%, OBJ 100% | 0% | ok |
+| Pokemon - Emerald Version (USA, Europe) | 40 | 9% | 527 | BG0 100% |  | ok |
+| Pokemon - FireRed Version (USA, Europe) (Rev 1) | 2 | 0.5% | 619 |  |  | ok |
+| Pokemon - LeafGreen Version (USA, Europe) (Rev 1) | 1 | 0.2% | 615 |  |  | ok |
+| Pokemon - Ruby Version (USA, Europe) (Rev 2) | 24 | 5.4% | 527 | BG0 100% |  | ok |
+| Pokemon - Sapphire Version (USA, Europe) (Rev 2) | 24 | 5.4% | 527 | BG0 100% |  | ok |
+| Pokemon Pinball - Ruby & Sapphire (USA) | 88 | 19.8% | 1179 | BG0 100%, BG1 84.4%, BG2 71.8%, BG3 66.4%, OBJ 93.6% | 0% | ok |
+| Polarium Advance (USA) | 190 | 46% | 363 | BG1 53%, BG2 63.8%, BG3 95%, OBJ 100% | 0% | ok |
+| Popeye - Rush for Spinach (USA, Europe) (En,Fr,De,Es,It) | 444 | 100% | 15 | BG0 88.2%, BG1 0%, BG2 45%, BG3 100%, OBJ 100% | 0% | ok |
+| Postman Pat and the Greendale Rocket (Europe) (En,No,Da) | 400 | 89.9% | 19 | BG3 89.2%, OBJ 100% | 0% | ok |
+| Power Poke Dash (Japan) | 61 | 13.7% | 247 | BG0 88.5%, BG2 62.7%, BG3 69.1%, OBJ 100% | 0% | ok |
+| Power Pro Kun Pocket 1, 2 (Japan) | 81 | 18.2% | 247 | BG0 93.7%, BG1 70%, BG2 74.6%, BG3 77.3%, OBJ 100% | 0% | ok |
+| Power Pro Kun Pocket 3 (Japan) (Rev 1) | 77 | 17.3% | 15 | BG0 87.8%, BG1 63.6%, BG2 97.6%, BG3 100%, OBJ 84.8% | 0% | ok |
+| Power Pro Kun Pocket 4 (Japan) (Rev 1) | 45 | 10.1% | 243 | BG0 86.4%, BG1 71.2%, BG2 100%, BG3 100%, OBJ 100% | 0% | ok |
+| Power Pro Kun Pocket 5 (Japan) (Rev 1) | 49 | 11% | 187 | BG0 76.7%, BG1 80.6%, BG2 100%, BG3 100%, OBJ 100% | 0% | ok |
+| Power Pro Kun Pocket 6 (Japan) | 81 | 18.2% | 247 | BG0 89.4%, BG1 65.6%, BG2 87.6%, BG3 100%, OBJ 100% | 0% | ok |
+| Power Pro Kun Pocket 7 (Japan) | 75 | 16.9% | 247 | BG0 81.3%, BG1 82.3%, BG2 82.2%, BG3 60%, OBJ 100% | 0% | ok |
+| Power Rangers - Dino Thunder (USA, Europe) | 75 | 16.8% | 35 | BG0 0%, BG1 99.2%, BG2 100%, OBJ 100% | 0% | ok |
+| Power Rangers - Ninja Storm (USA) | 240 | 53.7% | 35 | BG0 98.6%, BG1 49.1%, BG2 35.7%, BG3 37.3%, OBJ 99.9% | 0% | ok |
+| Power Rangers - Time Force (USA, Europe) | 295 | 66% | 11 | BG2 99.3%, OBJ 100% | 0% | ok |
+| Powerpuff Girls, The - Him and Seek (USA) | 130 | 29.1% | 263 | BG0 86.2%, BG1 37.6%, BG2 100%, BG3 65.3%, OBJ 100% | 0% | ok |
+| Powerpuff Girls, The - Mojo Jojo A-Go-Go (USA) (En,Fr,De,Es,It,Nl) | 327 | 73.5% | 483 | BG0 83.9%, BG1 11.1%, BG2 98.4%, BG3 93%, OBJ 99.4% | 0% | ok |
+| Prehistorik Man (USA, Europe) (En,Fr,De,Es,It,Nl) | 84 | 18.8% | 159 | BG0 99.8%, BG1 0%, BG2 99.4%, BG3 100%, OBJ 100% | 0% | ok |
+| Premier Manager 2003-04 (Europe) (En,Fr,De,It) (Rev 1) | 171 | 38.7% | 23 | BG2 100% |  | ok |
+| Premier Manager 2004-2005 (Europe) (En,Fr,De,It) | 170 | 38.3% | 15 | BG2 100% |  | ok |
+| Premier Manager 2005-2006 (Europe) (En,Fr,De,It) | 170 | 38.3% | 15 | BG2 100% |  | ok |
+| Prince of Persia - The Sands of Time (USA) (En,Fr,Es) (Rev 1) | 17 | 3.8% | 155 | OBJ 100% | 0% | ok |
+| Princess Natasha - Student, Secret Agent, Princess (USA) | 380 | 85.4% | 271 | BG0 100%, BG1 44.1%, BG2 97.1%, OBJ 66.4% | 0% | ok |
+| Pro Yakyuu Team o Tsukurou! Advance (Japan) | 30 | 6.8% | 19 | BG0 100% |  | ok |
+| PukuPuku Tennen Kairanban (Japan) | 446 | 99.8% | 7 | BG0 87.5%, BG1 91.6%, BG2 71.8%, BG3 49.7%, OBJ 100% | 0% | ok |
+| PukuPuku Tennen Kairanban - Koi no Cupid Daisakusen (Japan) | 132 | 29.5% | 7 | BG1 90.2%, BG2 45.4%, BG3 74.6%, OBJ 100% | 0% | ok |
+| Punch King - Arcade Boxing (USA) | 325 | 72.7% | 7 | BG0 85.4%, BG1 97.5%, BG2 75.6%, BG3 68.8%, OBJ 99.7% | 0% | ok |
+| Puppy Luv - Spa and Resort (USA) | 185 | 41.5% | 15 | BG0 75.4%, BG1 39.6%, BG2 40.2%, BG3 28.7%, OBJ 100% | 0% | ok |
+| Puyo Pop (USA) (En,Ja) | 357 | 79.9% | 15 | BG0 100%, BG1 74.7%, BG2 100%, BG3 99.4%, OBJ 91.4% | 0% | ok |
+| Puyo Pop Fever (Europe) (En,Fr,De,Es,It) | 205 | 45.9% | 27 | BG0 56.4%, BG1 50.3%, BG2 45.7%, BG3 100%, OBJ 59.4% | 0% | ok |
+| Pyuu to Fuku! Jaguar - Byoo to Deru! Megane-kun (Japan) | 222 | 49.7% | 451 | BG0 22.4%, BG1 100%, BG2 97%, BG3 52.6%, OBJ 91.1% | 0% | ok |
+| Quad Desert Fury (USA, Europe) | 57 | 12.8% | 1203 | BG2 83.9%, OBJ 100% | 0% | ok |
+| R-Type III - The Third Lightning (USA) | 58 | 13% | 3 | BG0 66%, BG1 94.6%, BG2 99.9%, BG3 100%, OBJ 100% | 0% | ok |
+| Rampage - Puzzle Attack (USA, Europe) | 306 | 68.5% | 3 | BG0 34%, BG1 72.4%, BG2 85.4%, OBJ 98.9% | 0% | ok |
+| Ratatouille (USA) | 363 | 81.2% | 7 | BG0 99.1%, BG1 93.3%, BG2 98.3%, BG3 75.7%, OBJ 100% | 0% | ok |
+| Rave Master - Special Attack Force! (USA) | 352 | 78.7% | 11 | BG0 89.2%, BG1 53.6%, BG2 75.2%, BG3 48.3%, OBJ 99.8% | 0% | ok |
+| Rayman - 10th Anniversary (USA) (En,Fr,De,Es,It) | 433 | 97.1% | 7 | BG0 89.9%, BG2 100%, OBJ 100% | 0% | ok |
+| Rayman - Hoodlum's Revenge (USA) (En,Fr,Es) | 154 | 35.4% | 395 | BG0 49.3%, BG1 48.5%, BG2 95.2%, BG3 33.1%, OBJ 99.2% | 0% | ok |
+| Rayman - Raving Rabbids (USA) (En,Fr,Es) | 377 | 84.3% | 111 | BG0 51.3%, BG1 64.8%, BG2 88.9%, BG3 76.7%, OBJ 99.2% | 0% | ok |
+| Rayman 3 (USA) (En,Fr,Es) | 120 | 27.1% | 23 | BG0 18%, BG1 16.9%, BG2 70.6%, BG3 94.9%, OBJ 91.6% | 0% | ok |
+| Rayman Advance (USA) (En,Fr,De,Es,It) | 443 | 100% | 19 | BG0 90.2%, BG1 96.4%, BG2 84.5%, OBJ 100% | 0% | ok |
+| Rebelstar - Tactical Command (USA) | 186 | 41.7% | 7 | BG0 100%, BG1 99.3%, BG2 84%, BG3 95.8%, OBJ 99.9% | 0% | ok |
+| Recca no Honoo - The Game (Japan) | 288 | 65% | 143 | BG0 72.1%, BG1 100%, BG2 95.1%, BG3 97.9%, OBJ 98.5% | 0% | ok |
+| Relaxuma na Mainichi (Japan) | 180 | 40.9% | 843 | BG0 100%, BG1 85%, BG2 83.2%, BG3 72.5%, OBJ 92.5% | 0% | ok |
+| Rescue Heroes - Billy Blazes! (USA) | 157 | 35.1% | 3 | BG0 99.8%, OBJ 100% | 0% | ok |
+| Revenge of Shinobi, The (USA) | 16 | 3.6% | 7 | BG0 84.5%, BG1 83.3%, BG2 92.4%, BG3 34.1%, OBJ 100% | 0% | ok |
+| Ripping Friends, The - The World's Most Manly Men! (USA, Europe) | 306 | 68.8% | 211 | BG0 97.2%, BG1 96.3%, BG2 93.6%, OBJ 100% | 0% | ok |
+| River City Ransom EX (USA) | 52 | 11.7% | 23 | BG0 100%, BG1 83.4%, BG2 0%, BG3 1.2%, OBJ 100% | 0% | ok |
+| Riviera - The Promised Land (USA) | 189 | 42.5% | 363 | BG0 92.8%, BG1 92.4%, BG2 91.6%, BG3 83.8%, OBJ 100% | 0% | ok |
+| Road Rash - Jailbreak (USA) | 446 | 100% | 7 | BG0 80%, BG1 59.5%, BG2 87.8%, OBJ 100% | 0% | ok |
+| Robopon 2 - Cross Version (USA) | 341 | 76.5% | 75 | BG2 100% |  | ok |
+| Robopon 2 - Ring Version (USA) | 341 | 76.5% | 75 | BG2 100% |  | ok |
+| Robot Wars - Advanced Destruction (USA) | 381 | 85.6% | 267 | BG0 97.8%, BG1 100%, BG2 80.2%, BG3 84%, OBJ 100% | 0% | ok |
+| Robot Wars - Extreme Destruction (Europe) (En,Fr,De,Es,It,Nl) | 241 | 54.4% | 19 | BG1 99.5%, OBJ 100% | 0% | ok |
+| Robotech - The Macross Saga (USA, Europe) (En,Fr,De,Es,It,Nl) | 119 | 27.3% | 243 | BG0 100%, BG1 84.1%, BG2 96.8%, BG3 100%, OBJ 100% | 0% | ok |
+| Rock 'N Roll Racing (USA) | 277 | 62% | 11 | BG0 89.5%, BG1 41%, BG2 100%, BG3 74.6%, OBJ 97.5% | 0% | ok |
+| Rock'em Sock'em Robots (USA) | 376 | 84.3% | 7 | BG0 99.9%, BG3 100%, OBJ 100% | 0% | ok |
+| Rocket Power - Beach Bandits (USA, Europe) | 258 | 57.7% | 3 | BG0 87.7%, BG1 80.9%, BG2 79.2%, OBJ 100% | 0% | ok |
+| Rocket Power - Dream Scheme (USA, Europe) | 82 | 18.5% | 775 | BG0 84.1%, BG1 74.9%, BG2 65.1%, BG3 0.1%, OBJ 100% | 0% | ok |
+| Rocket Power - Zero Gravity Zone (USA) | 78 | 17.4% | 419 | BG2 74.1%, BG3 84.5%, OBJ 100% | 0% | ok |
+| RPG Tsukuru Advance (Japan) | 24 | 5.4% | 7 | BG0 94.8%, BG1 66%, BG2 93.3%, BG3 100%, OBJ 100% | 0% | ok |
+| Rugrats - Castle Capers (USA, Europe) | 59 | 13.2% | 139 | BG0 100%, BG1 94.2%, OBJ 100% | 0% | ok |
+| Rugrats - Go Wild (USA, Europe) | 86 | 19.3% | 7 | BG0 100%, BG2 100%, BG3 94%, OBJ 100% | 0% | ok |
+| Sabrina the Teenage Witch - Potion Commotion (USA) (En,Fr,Es) | 51 | 11.4% | 11 | BG0 77.2%, BG2 99.3%, BG3 100%, OBJ 75.4% | 0% | ok |
+| Saibara Rieko no Dendou Mahjong (Japan) | 167 | 37.4% | 363 | BG0 95.9%, BG1 3.8%, BG2 100%, BG3 66.1%, OBJ 100% | 0% | ok |
+| Sakura Momoko no UkiUki Carnival (Japan) | 361 | 80.8% | 3 | BG0 99.2%, BG1 33.7%, BG3 75.5%, OBJ 100% | 0% | ok |
+| Salt Lake 2002 (USA) (En,Fr,De,Es,It,Nl) | 171 | 39% | 39 | BG0 100%, BG1 87.8%, BG2 100% |  | ok |
+| Samsara Naga 1x2 (Japan) (Rev 2) | 313 | 70% | 123 | BG0 99.6%, BG1 92.4%, OBJ 100% | 0% | ok |
+| Samurai Deeper Kyo (USA) | 3 | 0.7% | 1299 | BG0 100%, BG2 36.4% |  | ok |
+| Sangokushi - Koumeiden (Japan) | 142 | 31.9% | 211 | BG0 100%, BG1 79.7%, BG3 73.6%, OBJ 99.1% | 0% | ok |
+| Sanrio Puroland - All Characters (Japan) | 20 | 4.5% | 11 | BG3 100% |  | ok |
+| Santa Claus Jr. Advance (Europe) | 447 | 100% | 3 | BG2 74.5%, OBJ 100% | 0% | ok |
+| Santa Claus Saves the Earth (Europe) | 446 | 100% | 7 | BG0 99.9%, BG1 76.9%, BG2 76.6%, BG3 28.3%, OBJ 100% | 0% | ok |
+| Santa Clause 3, The - The Escape Clause (USA) | 43 | 9.9% | 431 | BG3 100% |  | ok |
+| Scan Hunter - Sennen Kaigyo o Oe! (Japan) | 414 | 92.8% | 135 | BG0 96.1%, BG1 67.3%, BG2 57.4%, OBJ 97.7% | 0% | ok |
+| Scooby-Doo (USA) | 204 | 45.6% | 239 | BG0 100%, BG1 97%, BG2 96.3%, OBJ 99.8% | 0% | ok |
+| Scooby-Doo 2 - Monsters Unleashed (USA, Europe) | 104 | 23.3% | 7 | BG0 98.3%, BG1 42.5%, BG3 36.2%, OBJ 100% | 0% | ok |
+| Scooby-Doo and the Cyber Chase (USA, Europe) | 104 | 23.3% | 759 | BG0 92.3%, BG1 97.8%, BG2 61.5% |  | ok |
+| Scorpion King, The - Sword of Osiris (USA) | 141 | 31.5% | 3 | BG0 90.6%, BG1 73.8%, BG2 20%, BG3 100%, OBJ 39.8% | 0% | ok |
+| Scrabble (Europe) (En,Fr,De,Es) | 170 | 38% | 123 | BG2 99.8%, OBJ 100% | 0% | ok |
+| Scrabble Blast! (USA) | 431 | 96.4% | 67 | BG2 100%, OBJ 12.1% | 0% | ok |
+| Scurge - Hive (USA) (En,Fr,Es) | 33 | 7.4% | 963 | BG0 77%, BG1 62.7%, BG2 40%, OBJ 100% | 0% | ok |
+| SD Gundam Force (USA) | 202 | 45.3% | 983 | BG0 100%, BG1 80.4%, BG2 22.8%, BG3 32.9%, OBJ 99.9% | 0% | ok |
+| SD Gundam G Generation Advance (Japan) | 91 | 20.5% | 19 | BG0 100%, BG1 56.2%, BG2 48.4%, BG3 76% |  | ok |
+| Sea Trader - Rise of Taipan (USA) | 106 | 23.8% | 39 | BG0 100%, BG1 89.2%, BG2 100%, BG3 93.5%, OBJ 92.8% | 0% | ok |
+| SEGA Rally Championship (USA) | 124 | 27.7% | 723 | BG0 88.7%, BG1 79.7%, BG2 100%, OBJ 100% | 0% | ok |
+| SEGA Smash Pack (USA) | 230 | 51.5% | 139 | BG2 100% |  | ok |
+| Sengoku Kakumei Gaiden (Japan) | 445 | 99.8% | 11 | BG0 96.6%, BG2 60.3%, OBJ 100% | 0% | ok |
+| Sennen Kazoku (Japan) (Rev 1) | 44 | 10.2% | 543 | BG0 100%, BG1 99.9%, BG2 49.5%, BG3 35.2%, OBJ 71.4% | 0% | ok |
+| Sentouin Yamada Hajime (Japan) | 342 | 76.7% | 15 | BG0 100%, BG1 98.9%, BG3 81.1% |  | ok |
+| Serious Sam Advance (USA) (En,Fr,De) | 420 | 94% | 3 | BG0 81.3%, BG2 99.4%, OBJ 100% | 0% | ok |
+| Shaman King - Legacy of the Spirits - Soaring Hawk (USA) | 320 | 71.6% | 23 | BG0 98.3%, BG1 92.9%, BG2 87.7%, BG3 100%, OBJ 99.5% | 0% | ok |
+| Shaman King - Legacy of the Spirits - Sprinting Wolf (USA) | 320 | 71.6% | 23 | BG0 98.3%, BG1 92.9%, BG2 87.7%, BG3 100%, OBJ 99.5% | 0% | ok |
+| Shaman King - Master of Spirits (USA) | 261 | 58.5% | 7 | BG0 100%, BG1 99.1%, BG2 0%, OBJ 100% | 0% | ok |
+| Shaman King - Master of Spirits 2 (USA) | 249 | 55.8% | 7 | BG0 100%, BG1 94.3%, BG2 36.2%, BG3 41.4%, OBJ 96.1% | 0% | ok |
+| Shaun Palmer's Pro Snowboarder (USA, Europe) | 179 | 40.6% | 27 | BG0 98.7%, BG1 100%, BG2 100%, OBJ 100% | 0% | ok |
+| Sheep (Europe) (En,Fr,De,Es,It) | 325 | 72.7% | 419 | BG2 83%, OBJ 100% | 0% | ok |
+| Shifting Gears - Road Trip (USA) | 279 | 62.6% | 7 | BG0 99.9%, BG1 99.9%, BG2 70.8%, BG3 69.9%, OBJ 99% | 0% | ok |
+| Shimura Ken no Baka Tonosama - Bakushou Tenka Touitsu Game (Japan) (Rev 1) | 31 | 6.9% | 567 | BG2 100%, BG3 90.3%, OBJ 100% | 0% | ok |
+| Shin Kisekae Monogatari (Japan) | 21 | 4.7% | 291 | BG0 94.1%, BG1 100% |  | ok |
+| Shin Megami Tensei - Devil Children - Puzzle de Call! (Japan) | 445 | 100% | 11 | BG0 90%, BG1 60.8%, BG2 100%, BG3 90.8%, OBJ 100% | 0% | ok |
+| Shin Nihon Pro Wrestling - Toukon Retsuden Advance (Japan) | 417 | 93.7% | 15 | BG0 98.6%, BG1 55.6%, BG2 74.4%, OBJ 92.7% | 0% | ok |
+| Shingata Medarot - Kabuto Version (Japan) | 153 | 34.2% | 3 | BG0 100%, BG1 81.1%, BG2 89.4%, BG3 59.6%, OBJ 100% | 0% | ok |
+| Shingata Medarot - Kuwagata Version (Japan) | 153 | 34.2% | 3 | BG0 100%, BG1 81.1%, BG2 89.9%, BG3 61.3%, OBJ 100% | 0% | ok |
+| Shining Force - Resurrection of the Dark Dragon (USA) | 69 | 15.4% | 167 | BG0 100%, BG2 100%, OBJ 100% | 0% | ok |
+| Shining Soul II (USA) | 221 | 49.8% | 15 | BG1 93.7%, BG2 0%, BG3 0%, OBJ 97.7% | 0% | ok |
+| Shiren Monsters - Netsal (Japan) | 48 | 10.9% | 243 | BG0 100%, BG1 100%, BG2 77.8%, BG3 8.1%, OBJ 99.4% | 0% | ok |
+| Shrek - Super Slam (USA) | 335 | 77% | 79 | BG0 86.8%, BG1 100%, BG2 56.9%, OBJ 100% | 0% | ok |
+| Silent Scope (USA) (En,Fr,De,Es,It) | 446 | 100% | 7 | BG0 100%, BG1 90.8%, BG2 1.4%, BG3 92.7%, OBJ 63.6% | 0% | ok |
+| Silk to Cotton (Japan) | 237 | 53.3% | 843 | BG0 100%, BG1 92.8%, BG2 63.3%, BG3 21.5%, OBJ 90.2% | 0% | ok |
+| SimCity 2000 (USA) (Rev 1) | 328 | 73.5% | 7 | BG0 99.6%, OBJ 100% | 0% | ok |
+| Simple 2960 Tomodachi Series Vol. 1 - The Table Game Collection - Mahjong, Shougi, Hanafuda, Reversi (Japan) | 222 | 49.8% | 243 | BG0 84.9%, BG1 90.4%, BG2 93.8%, BG3 43.8%, OBJ 98.1% | 0% | ok |
+| Simple 2960 Tomodachi Series Vol. 2 - The Block Kuzushi (Japan) (Rev 1) | 228 | 51.1% | 7 | BG0 91.2%, BG1 98.9%, BG2 100%, BG3 100%, OBJ 100% | 0% | ok |
+| Simple 2960 Tomodachi Series Vol. 4 - The Trump - Minna de Asoberu 12 Shurui no Trump Game (Japan) (Rev 1) | 348 | 79.8% | 399 | BG0 44.7%, BG1 94.8%, BG3 100%, OBJ 100% | 0% | ok |
+| Simpsons, The - Road Rage (USA, Europe) | 231 | 51.7% | 3 | BG0 100%, BG1 100%, BG2 96.5%, BG3 87.1%, OBJ 95.2% | 0% | ok |
+| Sims 2, The (USA, Europe) (En,Fr,De,Es,It,Nl) | 357 | 82.3% | 363 | BG0 97.3%, BG1 96%, BG2 37.1%, BG3 51.5%, OBJ 100% | 0% | ok |
+| Sims, The - Bustin' Out (USA) (En,Fr,De,Es,It,Nl) (Rev 1) | 363 | 81.9% | 339 | BG0 99.9%, BG1 93.4%, BG2 90.8%, BG3 36.7%, OBJ 97.1% | 0% | ok |
+| Sister Princess - RePure (Japan) | 53 | 11.9% | 7 | BG0 67.7%, BG1 91.9%, BG2 100%, OBJ 95.8% | 0% | ok |
+| Sitting Ducks (USA) (En,Fr,De,Es,It,Nl) | 348 | 78% | 7 | BG2 100% |  | ok |
+| Slime Morimori Dragon Quest - Shougeki no Shippo Dan (Japan) | 193 | 43.6% | 523 | BG0 94.6%, BG1 59.9%, BG2 100%, BG3 39.5%, OBJ 24.5% | 0% | ok |
+| Slot! Pro 2 Advance - GoGo Juggler & New Tairyou (Japan) | 284 | 63.7% | 11 | BG0 73.8%, BG1 100%, BG2 39.3%, BG3 100%, OBJ 73.5% | 0% | ok |
+| Slot! Pro Advance - Takarabune & Ooedo Sakurafubuki 2 (Japan) | 289 | 64.8% | 7 | BG0 75.5%, BG1 33%, BG2 2%, OBJ 100% | 0% | ok |
+| Smashing Drive (USA) | 99 | 22.2% | 7 | BG2 95.7%, OBJ 100% | 0% | ok |
+| Smuggler's Run (USA) | 314 | 70.7% | 107 | BG1 100%, BG2 95.4%, BG3 69.6%, OBJ 100% | 0% | ok |
+| Soccer Mania (USA, Europe) (En,Fr,De,Es,It,Nl,Sv,Da) | 206 | 46.2% | 7 | BG0 90.8%, BG1 100%, BG2 100%, OBJ 97.2% | 0% | ok |
+| Sonic Advance (USA) (En,Ja) | 127 | 28.5% | 7 | BG0 81.6%, BG1 90.6%, BG2 79.3%, BG3 42.1%, OBJ 100% | 0% | ok |
+| Sonic Advance 2 (USA) (En,Ja,Fr,De,Es,It) | 446 | 100% | 7 | BG0 84.4%, BG1 51.3%, BG2 24.4%, OBJ 100% | 0% | ok |
+| Sonic Advance 3 (USA) (En,Ja,Fr,De,Es,It) | 446 | 100% | 7 | BG0 35.7%, BG1 49.8%, OBJ 100% | 0% | ok |
+| Sonic The Hedgehog - Genesis (USA) | 47 | 10.8% | 1603 | BG0 100%, BG1 94.4%, BG2 74.2%, BG3 59.2%, OBJ 100% | 0% | ok |
+| Sound of Thunder, A (USA) (En,Fr,De,Es,It) | 63 | 14.1% | 1115 | BG2 100% |  | ok |
+| Space Channel 5 - Ulala's Cosmic Attack (USA) | 246 | 55.2% | 723 | BG0 100% |  | ok |
+| Space Hexcite - Maetel Legend EX (Japan) | 206 | 46.1% | 123 | BG1 100%, BG2 100% |  | ok |
+| Space Invaders (USA, Europe) | 21 | 4.7% | 1087 | BG0 95.2%, BG1 48.2%, OBJ 100% | 0% | ok |
+| Spider-Man (USA, Europe) | 446 | 100% | 7 | BG0 100%, BG1 94.1%, BG2 93.5%, OBJ 100% | 0% | ok |
+| Spider-Man - Battle for New York (USA) | 4 | 0.9% | 251 | BG0 30.5%, BG1 48%, BG2 95.8%, BG3 92.8%, OBJ 100% | 0% | ok |
+| Spider-Man - Mysterio's Menace (USA, Europe) | 148 | 33.1% | 7 | BG0 95.4%, BG1 35.6%, BG2 96.3%, BG3 0%, OBJ 100% | 0% | ok |
+| Spider-Man 2 (USA, Europe) | 241 | 53.9% | 3 | BG0 100%, BG1 96.6%, BG2 98.3%, BG3 62.9%, OBJ 100% | 0% | ok |
+| Spider-Man 3 (USA) | 12 | 2.7% | 251 | BG0 0.9%, BG1 35.7%, BG2 98.8%, BG3 11.8%, OBJ 100% | 0% | ok |
+| Spirit - Stallion of the Cimarron - Search for Homeland (USA) | 396 | 88.6% | 207 | BG0 75.1%, BG2 98.7%, BG3 86.1%, OBJ 100% | 0% | ok |
+| Spirits & Spells (USA) | 384 | 86.1% | 7 | BG0 79.6%, BG1 39.3%, BG2 82.2%, BG3 93.1%, OBJ 100% | 0% | ok |
+| SpongeBob SquarePants - Revenge of the Flying Dutchman (USA, Europe) | 151 | 33.8% | 319 | BG0 92%, BG1 20.3%, BG2 62.4%, OBJ 100% | 0% | ok |
+| SpongeBob SquarePants - SuperSponge (USA, Europe) | 311 | 69.9% | 7 | BG0 100%, BG1 97.7%, BG3 65.9%, OBJ 100% | 0% | ok |
+| SpongeBob's Atlantis SquarePantis (USA) | 299 | 66.9% | 3 | BG2 77.6%, BG3 97.9%, OBJ 100% | 0% | ok |
+| Sports Illustrated for Kids - Baseball (USA) | 447 | 100% | 3 | BG0 100%, BG1 96%, BG2 75.8%, BG3 100%, OBJ 100% | 0% | ok |
+| Sports Illustrated for Kids - Football (USA) | 447 | 100% | 3 | BG0 100%, BG1 96%, BG2 75.8%, BG3 100%, OBJ 100% | 0% | ok |
+| Spy Hunter (USA) (En,Ja,Fr,De,Es) | 354 | 79.4% | 123 | BG0 65.7%, BG1 81.3%, BG2 67.8%, OBJ 66.8% | 0% | ok |
+| Spy Kids 3-D - Game Over (USA) | 309 | 69.4% | 147 | BG0 95.9%, BG1 43.3%, BG2 34.7%, OBJ 100% | 0% | ok |
+| Spy Kids Challenger (USA) | 102 | 22.9% | 159 | BG0 100%, BG1 89.5%, BG2 40.7%, BG3 74.3%, OBJ 84.7% | 0% | ok |
+| Spy Muppets - License to Croak (USA) (En,Fr,De,Es,It,Nl) | 393 | 87.9% | 127 | BG0 64.2%, BG1 48.7%, BG2 63.6%, BG3 100%, OBJ 79.8% | 0% | ok |
+| Spyro - Attack of the Rhynocs (USA) | 23 | 5.2% | 7 | BG0 100%, BG1 100% |  | ok |
+| Spyro - Season of Ice (USA) | 178 | 40.1% | 123 | BG0 99.9%, BG1 70.2%, BG2 80.7%, BG3 57.3%, OBJ 100% | 0% | ok |
+| Spyro 2 - Season of Flame (USA) | 89 | 20% | 751 | BG0 100%, BG1 57.7%, BG2 46.8%, BG3 22.9%, OBJ 100% | 0% | ok |
+| SSX 3 (USA, Europe) | 429 | 96% | 75 | BG2 99.9%, OBJ 100% | 0% | ok |
+| SSX Tricky (USA, Europe) (En,Fr,De) | 385 | 86.1% | 71 | BG2 99.3%, OBJ 67.4% | 0% | ok |
+| Stadium Games (USA) | 446 | 100% | 7 | BG2 99.6%, OBJ 100% | 0% | ok |
+| Star Wars - Episode II - Attack of the Clones (USA) | 438 | 98.2% | 39 | BG1 32.4%, BG2 98.8%, OBJ 100% | 0% | ok |
+| Star Wars - Episode III - Revenge of the Sith (USA) (En,Fr,Es) | 67 | 15.5% | 63 | BG0 56.8%, BG1 73.2%, BG2 98.8%, OBJ 100% | 0% | ok |
+| Star Wars - The New Droid Army (USA) | 260 | 58.7% | 155 | BG0 68.4%, BG1 81.4%, BG2 87.4%, OBJ 60.2% | 0% | ok |
+| Star Wars Trilogy - Apprentice of the Force (USA) (En,Fr,Es) | 65 | 15% | 67 | BG0 38%, BG1 94%, BG2 99.1%, BG3 0%, OBJ 100% | 0% | ok |
+| Steel Empire (Europe) | 1 | 0.2% | 483 | BG1 100% |  | ok |
+| Street Fighter Alpha 3 (USA) | 86 | 19.8% | 131 | BG0 1.4%, BG1 16%, BG2 89.7%, BG3 52.5%, OBJ 84.6% | 0% | ok |
+| Street Jam Basketball (USA, Europe) | 423 | 94.8% | 7 | BG0 98.7%, BG1 49.8%, OBJ 100% | 0% | ok |
+| Street Racing Syndicate (USA) | 442 | 100% | 23 | BG0 93.9%, BG2 99%, OBJ 100% | 0% | ok |
+| Strike Force Hydra (USA) | 31 | 7% | 763 | BG0 100% |  | ok |
+| Stuart Little 2 (USA, Europe) | 221 | 49.6% | 11 | BG0 99.1%, BG3 97.4%, OBJ 100% | 0% | ok |
+| Stuntman (USA) (En,Fr,Es) | 1 | 0.2% | 31 |  |  | ok |
+| Super Bust-A-Move (USA) (En,Fr,Es) | 391 | 88.5% | 23 | BG0 99%, OBJ 100% | 0% | ok |
+| Super Collapse! II (USA) | 421 | 94.2% | 3 | BG2 99.8%, OBJ 100% | 0% | ok |
+| Super Dodge Ball Advance (USA) (Rev 1) | 18 | 4.1% | 431 | BG0 42.5% |  | ok |
+| Super Dropzone - Intergalactic Rescue Mission (USA) | 446 | 100% | 7 | BG0 93.7%, BG1 100%, BG2 96.4%, OBJ 100% | 0% | ok |
+| Super Duper Sumos (USA) | 52 | 11.7% | 15 | BG0 4.7%, BG1 8.7%, BG2 0%, BG3 97.9%, OBJ 100% | 0% | ok |
+| Super Ghouls'n Ghosts (USA, Europe) | 272 | 60.9% | 3 | BG1 98.5%, BG2 70.8%, OBJ 91% | 0% | ok |
+| Super Mario Advance (USA, Europe) | 115 | 26.1% | 603 | BG0 49%, BG1 100%, BG2 51.2%, BG3 57.3%, OBJ 96% | 0% | ok |
+| Super Mario Advance 2 - Super Mario World (USA, Australia) | 350 | 78.8% | 15 | BG0 88.8%, BG1 77.3%, BG2 30.9%, BG3 98%, OBJ 98.7% | 0% | ok |
+| Super Mario Advance 3 - Yoshi's Island (USA) | 128 | 28.8% | 75 | BG0 88.6%, BG1 34%, BG2 46.9%, BG3 64.9%, OBJ 37.1% | 0% | ok |
+| Super Mario Advance 4 - Super Mario Bros. 3 (USA, Australia) (Rev 1) | 150 | 33.6% | 555 | BG0 98.6%, BG1 77.3%, BG2 54.6%, BG3 28.4%, OBJ 88.4% | 0% | ok |
+| Super Monkey Ball Jr. (USA) | 132 | 29.6% | 39 | BG0 98.6%, BG1 0%, BG2 80.9%, OBJ 100% | 0% | ok |
+| Super Puzzle Fighter II (USA) (Rev 1) | 159 | 35.7% | 627 | BG0 100%, BG1 49%, BG2 0%, BG3 75.1%, OBJ 99.9% | 0% | ok |
+| Super Robot Taisen - Original Generation (USA) | 341 | 76.5% | 11 | BG0 100%, BG1 95.2%, BG2 97.8%, BG3 69.4%, OBJ 94.3% | 0% | ok |
+| Super Street Fighter II Turbo - Revival (USA) | 61 | 13.7% | 879 | BG0 63.1%, BG1 75.7%, BG2 5.5%, BG3 75.8%, OBJ 100% | 0% | ok |
+| Superman - Countdown to Apokolips (USA) | 367 | 82.1% | 3 | BG0 76.9%, BG2 97.7%, OBJ 100% | 0% | ok |
+| Sutakomi - Star Communicator (Japan) | 386 | 86.4% | 7 | BG0 98.9%, BG1 47%, BG2 100%, OBJ 95% | 0% | ok |
+| Sword of Mana (USA, Australia) | 64 | 14.3% | 519 | BG0 97.1%, BG1 98.4%, BG2 98.3%, BG3 61.6%, OBJ 100% | 0% | ok |
+| Tactics Ogre - The Knight of Lodis (USA) | 328 | 73.4% | 15 | BG0 80.5%, BG1 73.1%, BG2 100%, BG3 90.8%, OBJ 75.2% | 0% | ok |
+| Tak and the Power of Juju (USA) | 7 | 1.6% | 143 | BG0 100%, BG3 100% |  | ok |
+| Tales of Phantasia (USA, Australia) | 167 | 38% | 31 | BG0 22.4%, BG1 99.9%, BG2 98%, BG3 99.9%, OBJ 100% | 0% | ok |
+| Tanbi Musou - Meine Liebe (Japan) | 92 | 20.6% | 3 | BG0 100%, BG1 76.9% |  | ok |
+| Tang Tang (USA) | 63 | 14.1% | 1443 | BG0 60%, BG1 99.6%, OBJ 100% | 0% | ok |
+| Tantei Gakuen Q - Kyuukyoku Trick ni Idome! (Japan) | 272 | 61.8% | 579 | BG0 83.6%, BG1 95.4%, BG2 93.6%, BG3 100%, OBJ 100% | 0% | ok |
+| Tantei Gakuen Q - Meitantei wa Kimi da! (Japan) | 47 | 10.8% | 595 | BG0 68.8%, BG1 83.9%, BG2 77.9%, OBJ 100% | 0% | ok |
+| Tarzan - Return to the Jungle (USA, Europe) | 381 | 85.4% | 7 | BG0 62.9%, BG2 95.2%, BG3 96.2%, OBJ 100% | 0% | ok |
+| Taxi 3 (France) | 398 | 89% | 67 | BG2 99.3%, OBJ 87.9% | 0% | ok |
+| Teenage Mutant Ninja Turtles (USA) | 154 | 34.5% | 11 | BG0 95.1%, BG1 55.8%, BG2 67.3%, BG3 67.6%, OBJ 97.5% | 0% | ok |
+| Teenage Mutant Ninja Turtles 2 - Battle Nexus (USA) | 226 | 50.8% | 19 | BG0 94%, BG1 70.2%, BG2 26.5%, BG3 40.1%, OBJ 67.2% | 0% | ok |
+| Tekken Advance (USA) | 260 | 58.2% | 11 | BG0 83.2%, BG1 0.3%, BG2 93.4%, BG3 100%, OBJ 94.2% | 0% | ok |
+| Ten Pin Alley 2 (USA) | 447 | 100% | 3 | BG0 100%, BG1 85.7%, BG2 69%, OBJ 100% | 0% | ok |
+| Tennis Masters Series 2003 (Europe) (En,Fr,De,Es,It,Pt) | 337 | 75.6% | 187 | BG0 99.5%, BG1 87.7%, BG2 53.2%, BG3 29.5%, OBJ 98.8% | 0% | ok |
+| Tennis no Ouji-sama - Genius Boys Academy (Japan) | 353 | 79.3% | 123 | BG0 69%, BG1 63.3%, BG2 65.3%, BG3 61.9%, OBJ 100% | 0% | ok |
+| Tennis no Ouji-sama 2003 - Cool Blue (Japan) | 132 | 29.6% | 443 | BG0 81.3%, BG1 78.3%, BG2 59.4%, BG3 28.9%, OBJ 98.9% | 0% | ok |
+| Tennis no Ouji-sama 2003 - Passion Red (Japan) | 127 | 28.5% | 443 | BG0 82.7%, BG1 77.4%, BG2 60.8%, BG3 29.7%, OBJ 98.8% | 0% | ok |
+| Tennis no Ouji-sama 2004 - Glorious Gold (Japan) | 77 | 17.3% | 647 | BG0 61.7%, BG2 100%, BG3 79.4%, OBJ 98.2% | 0% | ok |
+| Tennis no Ouji-sama 2004 - Stylish Silver (Japan) | 77 | 17.3% | 647 | BG0 61.7%, BG2 100%, BG3 79.4%, OBJ 98.2% | 0% | ok |
+| Terminator 3 - Rise of the Machines (USA) | 60 | 13.5% | 1083 | BG0 100%, BG1 14.7%, BG2 94.3%, BG3 29.2%, OBJ 100% | 0% | ok |
+| Tetris Worlds (USA) | 82 | 18.7% | 155 | BG0 100% |  | ok |
+| Thunder Alley (USA) | 417 | 93.3% | 3 | BG0 100%, BG1 81.9%, BG2 84.7%, OBJ 100% | 0% | ok |
+| Thunderbirds (USA, Europe) | 167 | 37.4% | 7 | BG0 96.5%, BG1 98.5%, BG3 100%, OBJ 100% | 0% | ok |
+| Tiger Woods PGA Tour 2004 (USA, Europe) | 17 | 3.9% | 379 | BG0 98.8%, BG1 100%, BG2 89.7%, BG3 61.2%, OBJ 100% | 0% | ok |
+| Tim Burton's The Nightmare Before Christmas - The Pumpkin King (USA, Europe) (En,Fr,De,Es,It) | 27 | 6.3% | 79 | BG0 97.5%, BG1 100%, BG2 90.8%, BG3 48.6%, OBJ 100% | 0% | ok |
+| Tir et But - Edition Champions du Monde (France) | 206 | 46.1% | 3 | BG0 59.4%, BG1 90.5%, BG2 100%, OBJ 64.3% | 0% | ok |
+| Titeuf - Mega Compet (France) | 260 | 58.2% | 3 | BG0 99.4%, BG2 100%, OBJ 100% | 0% | ok |
+| Titeuf - Ze Gag Machine (France) | 169 | 38% | 23 | BG2 100%, OBJ 100% | 0% | ok |
+| TOCA World Touring Cars (Europe) | 234 | 52.6% | 727 | BG0 66.4%, BG1 99.9%, BG2 70.3%, BG3 84.8%, OBJ 99.8% | 0% | ok |
+| Tokyo Majin Gakuen - Fuju Houroku (Japan) | 292 | 65.5% | 219 | BG0 100%, BG1 97.8%, BG2 100%, BG3 100%, OBJ 100% | 0% | ok |
+| Tom and Jerry Tales (USA) (En,Fr,Es) | 419 | 93.7% | 3 | BG0 100%, BG2 95.9%, OBJ 100% | 0% | ok |
+| Tom Clancy's Splinter Cell (USA) (En,Fr,Es) | 84 | 19% | 147 | BG0 93.3%, BG2 100% |  | ok |
+| Tom Clancy's Splinter Cell - Pandora Tomorrow (USA) (En,Fr,Es) | 35 | 8.1% | 59 | BG2 100% |  | ok |
+| Tomato Adventure (Japan) | 357 | 79.9% | 363 | BG0 99.9%, BG1 100%, BG2 34.1%, BG3 80.5%, OBJ 100% | 0% | ok |
+| Tony Hawk's Downhill Jam (USA) | 420 | 94% | 111 | BG2 99.1%, OBJ 100% | 0% | ok |
+| Tony Hawk's Pro Skater 2 (USA, Europe) | 416 | 93.3% | 127 | BG0 68.2%, BG1 98.9%, BG2 99.6%, OBJ 100% | 0% | ok |
+| Top Gear Rally (USA) | 112 | 25.1% | 363 | BG2 100%, BG3 76%, OBJ 100% | 0% | ok |
+| Top Gun - Combat Zones (USA) (En,Fr,De,Es,It) | 224 | 50.2% | 11 | BG0 98.7%, BG1 99.9%, OBJ 100% | 0% | ok |
+| Top Spin 2 (USA) (En,Fr,De,Es,It) | 168 | 37.7% | 7 | BG2 98.1%, OBJ 100% | 0% | ok |
+| Totally Spies! (USA) | 89 | 20% | 7 | BG0 100%, BG1 81.7%, BG2 56.2%, OBJ 98.2% | 0% | ok |
+| Totally Spies! 2 - Undercover (USA) (En,Fr) | 256 | 57.4% | 7 | BG0 97.5%, BG1 0%, BG2 100%, OBJ 100% | 0% | ok |
+| Touhai Densetsu Akagi - Yami ni Mai Orita Tensai (Japan) | 44 | 10.3% | 339 | BG1 64%, BG3 88.5%, OBJ 90.7% | 0% | ok |
+| Toukon Heat (Japan) | 321 | 71.8% | 99 | BG0 99.9%, BG2 92.6%, BG3 79.8%, OBJ 99.9% | 0% | ok |
+| Toy Robo Force (Japan) | 251 | 56.3% | 7 | BG0 65.2%, BG1 80.9%, BG2 89.8%, OBJ 100% | 0% | ok |
+| Treasure Planet (USA) | 122 | 27.3% | 3 | BG0 0%, BG2 99.8% |  | ok |
+| Trick Star (Europe) (En,Fr,De,Es,It) | 101 | 22.6% | 483 | BG2 48.1%, BG3 91.3%, OBJ 95.1% | 0% | ok |
+| Tringo (USA) | 28 | 6.3% | 11 | BG1 100%, BG2 93.2%, OBJ 100% | 0% | ok |
+| Trollz - Hair Affair! (USA) | 66 | 14.9% | 51 | BG0 100%, BG1 91.1%, BG2 69.8%, BG3 78.4%, OBJ 100% | 0% | ok |
+| Tron 2.0 - Killer App (USA) | 15 | 3.4% | 759 | BG1 99.5% |  | ok |
+| Turbo Turtle Adventure (USA) | 66 | 14.8% | 363 | BG0 73.6%, BG1 91.1%, BG2 90.9%, OBJ 100% | 0% | ok |
+| Turok - Evolution (USA) | 106 | 24.1% | 275 | BG0 100%, BG1 15%, BG2 17.7%, OBJ 100% | 0% | ok |
+| Twin Series 2 - Oshare Princess 4 + Renai Uranai Daisakusen! + Renai Party Game - Sweet Heart (Japan) | 39 | 9.3% | 23 | BG0 100%, BG1 100%, BG2 97.7%, BG3 39.5%, OBJ 100% | 0% | ok |
+| Twin Series 4 - Hamu Hamu Monster EX - Hamster Monogatari RPG + Fantasy Puzzle - Hamster Monogatari - Mahou no Meikyuu 1.2.3 (Japan) | 158 | 40.9% | 723 | BG0 100%, BG3 90.4%, OBJ 100% | 0% | ok |
+| Ty the Tasmanian Tiger 2 - Bush Rescue (USA, Europe) (En,Fr,De) | 67 | 15% | 1127 | BG0 85.3%, BG1 74.5%, BG2 22.2%, BG3 26.7%, OBJ 99.5% | 0% | ok |
+| Ty the Tasmanian Tiger 3 - Night of the Quinkan (USA) | 44 | 9.8% | 1059 | BG0 93.1%, BG1 68.7%, BG2 67%, BG3 48.5%, OBJ 100% | 0% | ok |
+| Ueki no Housoku - Jingi Sakuretsu! Nouryokusha Battle (Japan) | 34 | 7.6% | 11 | BG2 64%, BG3 29.3%, OBJ 90.8% | 0% | ok |
+| Ui-Ire - World Soccer Winning Eleven (Japan) | 250 | 56.6% | 23 | BG0 100%, BG1 95.6%, BG2 96.9%, BG3 47%, OBJ 34.3% | 0% | ok |
+| Ultimate Arcade Games (USA) | 321 | 73.3% | 43 | BG0 73.6%, BG1 90%, BG2 100%, OBJ 100% | 0% | ok |
+| Ultimate Beach Soccer (USA) | 446 | 100% | 7 | BG0 81.5%, BG1 39.6%, BG2 100%, OBJ 100% | 0% | ok |
+| Ultimate Brain Games (USA, Europe) | 22 | 4.9% | 7 | BG0 95.8%, OBJ 100% | 0% | ok |
+| Ultimate Muscle - The Kinnikuman Legacy - The Path of the Superhero (USA) | 59 | 13.2% | 191 | BG1 82.3%, OBJ 75% | 0% | ok |
+| Ultimate Spider-Man (USA) | 39 | 8.8% | 267 | BG0 7.1%, BG1 15.4%, BG2 99.5%, BG3 49.4%, OBJ 100% | 0% | ok |
+| Ultra Keibitai - Monster Attack (Japan) | 125 | 28% | 963 | BG0 100%, BG1 100%, BG3 95.2%, OBJ 100% | 0% | ok |
+| Uno - Free Fall (USA) | 186 | 41.8% | 11 | BG0 99.7%, BG1 59.2%, BG2 100%, OBJ 100% | 0% | ok |
+| Uno 52 (USA) | 309 | 69.4% | 11 | BG0 73.5%, BG1 42.6%, BG2 87.2%, BG3 32.4%, OBJ 100% | 0% | ok |
+| Urban Yeti! (USA, Europe) | 178 | 39.8% | 3 | BG0 0%, BG1 44%, BG2 99.2%, BG3 99%, OBJ 91.6% | 0% | ok |
+| Urbz, The - Sims in the City (USA, Europe) (En,Fr,De,Es,It,Nl) | 361 | 83.2% | 347 | BG0 100%, BG1 95.9%, BG2 88.9%, BG3 47.1%, OBJ 100% | 0% | ok |
+| V-Master Cross (Japan) | 143 | 32% | 7 | BG0 99.9%, BG1 100%, BG2 100%, BG3 74.8%, OBJ 100% | 0% | ok |
+| V-Rally 3 (USA) (En,Fr,Es) | 417 | 93.3% | 35 | BG2 99.9%, OBJ 100% | 0% | ok |
+| V.I.P. (Europe) (En,Fr,De,Es,It,Nl) | 382 | 85.8% | 247 | BG0 81.9%, BG1 84.2%, BG2 77.4%, BG3 99.3%, OBJ 94% | 0% | ok |
+| Van Helsing (USA) | 168 | 37.6% | 7 | BG0 85.7%, BG1 92.6%, BG2 100%, BG3 100%, OBJ 98.5% | 0% | ok |
+| Vattroller X (Japan) | 39 | 8.7% | 11 | BG0 89.9%, BG1 88.8%, BG3 87.1%, OBJ 100% | 0% | ok |
+| VeggieTales - LarryBoy and the Bad Apple (USA) | 324 | 72.5% | 15 | BG2 96.2%, OBJ 100% | 0% | ok |
+| Virtua Tennis (USA) | 115 | 25.7% | 3 | BG0 100%, BG1 5.9%, BG2 0%, BG3 91.5%, OBJ 100% | 0% | ok |
+| Virtual Kasparov (USA) (En,Fr,De,Es,It) | 119 | 26.6% | 11 | BG0 100%, BG1 100%, BG2 100% |  | ok |
+| Wade Hixton's Counter Punch (USA, Europe) | 244 | 54.6% | 103 | BG0 100%, BG2 96.2%, BG3 66.5%, OBJ 95% | 0% | ok |
+| Wagamama Fairy Mirumo de Pon! - 8 Nin no Toki no Yousei (Japan) | 12 | 2.7% | 643 | BG0 87.8%, BG1 7.3%, BG3 100% |  | ok |
+| Wagamama Fairy Mirumo de Pon! - Dokidoki Memorial Panic (Japan) | 131 | 29.3% | 1267 | BG0 97.9%, BG1 63.6%, BG2 77.2%, BG3 29.3%, OBJ 100% | 0% | ok |
+| Wagamama Fairy Mirumo de Pon! - Nazo no Kagi to Shinjitsu no Tobira (Japan) | 74 | 16.6% | 1495 | BG3 99.5%, OBJ 100% | 0% | ok |
+| Wagamama Fairy Mirumo de Pon! - Taisen Mahoudama (Japan) | 371 | 83.2% | 7 | BG0 71.9%, BG1 98.2%, BG2 99.9%, OBJ 100% | 0% | ok |
+| Wagamama Fairy Mirumo de Pon! - Yume no Kakera (Japan) | 273 | 61.2% | 699 | BG0 100%, BG3 99.7%, OBJ 100% | 0% | ok |
+| Wanko de Kururin! Wancle (Japan) | 102 | 22.9% | 1275 | BG0 96.7%, BG1 74.1%, OBJ 94.6% | 0% | ok |
+| Wario Land 4 (USA, Europe) | 193 | 43.8% | 131 | BG0 100%, BG1 82.9%, BG2 71.7%, BG3 40.9%, OBJ 100% | 0% | ok |
+| Whac-A-Mole (USA) | 443 | 99.1% | 19 | BG0 79.7%, BG1 78%, BG2 94.7%, OBJ 88.5% | 0% | ok |
+| Whistle! - Dai-37-kai Tokyo-to Chuugakkou Sougou Taiiku Soccer Taikai (Japan) | 290 | 65.9% | 631 | BG0 81%, BG1 98.8%, BG2 100%, BG3 100%, OBJ 100% | 0% | ok |
+| Wild Thornberrys Movie, The (USA, Europe) | 31 | 7% | 387 | BG0 100%, BG1 72.3%, BG2 64.2%, OBJ 99.7% | 0% | ok |
+| Wild Thornberrys, The - Chimp Chase (USA, Europe) | 265 | 59.3% | 731 | BG0 35.3%, BG1 89.5%, BG2 79.5%, OBJ 100% | 0% | ok |
+| Wild, The (USA, Europe) (En,Fr,De,Es) | 23 | 5.6% | 1259 | BG0 99.6%, BG3 100% |  | ok |
+| Wilden Fussball-Kerle, Die - Entscheidung im Teufelstopf (Germany) | 276 | 61.7% | 3 | BG0 94.7%, OBJ 100% | 0% | ok |
+| Wilden Fussball-Kerle, Die - Gefahr im Wilde Kerle Land (Germany) | 447 | 100% | 3 | BG0 90.3%, BG1 100%, OBJ 98.6% | 0% | ok |
+| Wing Commander - Prophecy (USA) | 58 | 13% | 3 | BG0 97.4%, BG1 97.1%, BG2 99.7%, OBJ 99.6% | 0% | ok |
+| Wings (USA) | 53 | 11.9% | 3 | BG0 99.3%, BG1 82.2%, BG2 96.8%, BG3 77.4%, OBJ 99.9% | 0% | ok |
+| Winning Post for Game Boy Advance (Japan) (Rev 2) | 59 | 13.3% | 187 | BG0 10.6%, BG1 98.4%, BG2 90%, BG3 99.7%, OBJ 100% | 0% | ok |
+| WinX Club (USA) | 144 | 32.2% | 975 | BG0 59.9%, BG1 97.3%, BG2 99.2%, OBJ 100% | 0% | ok |
+| WinX Club - Quest for the Codex (USA) | 82 | 18.5% | 63 | BG2 98.7%, BG3 85.8%, OBJ 100% | 0% | ok |
+| Wizardry Summoner (Japan) (Rev 1) | 41 | 9.2% | 7 | BG0 97.6%, OBJ 100% | 0% | ok |
+| Woody Woodpecker in Crazy Castle 5 (USA) | 154 | 34.5% | 139 | BG0 99%, BG1 93.8%, BG2 40%, BG3 56.1%, OBJ 100% | 0% | ok |
+| Word Safari - The Friendship Totems (USA) | 239 | 54.6% | 835 | BG0 97.9%, BG1 91.9%, BG2 28%, OBJ 100% | 0% | ok |
+| World Championship Poker (USA) | 447 | 100% | 3 | BG0 100%, BG2 41.9%, BG3 90.8%, OBJ 50.3% | 0% | ok |
+| World Tennis Stars (USA) | 427 | 100% | 83 | BG0 92.4%, BG1 100%, BG2 21.2%, OBJ 100% | 0% | ok |
+| Worms - World Party (USA) (En,Fr,De,Es,It) | 447 | 100% | 3 | BG0 60.5%, BG1 97.2%, BG2 98.8%, OBJ 62.6% | 0% | ok |
+| WTA Tour Tennis (USA) | 22 | 4.9% | 355 | BG0 100%, BG1 14.1%, BG2 86.4% |  | ok |
+| WWE - Road to WrestleMania X8 (USA, Europe) | 55 | 12.3% | 23 | BG0 100%, BG1 99.9%, BG2 80.6%, BG3 63.1%, OBJ 87% | 0% | ok |
+| WWF - Road to WrestleMania (USA, Europe) | 378 | 84.6% | 3 | BG0 99.5%, BG1 80%, BG2 36.5%, OBJ 100% | 0% | ok |
+| X-Men - Reign of Apocalypse (USA, Europe) | 239 | 53.5% | 7 | BG3 99.6%, OBJ 100% | 0% | ok |
+| X2 - Wolverine's Revenge (USA, Europe) | 154 | 34.5% | 611 | BG1 75.8%, BG2 92.8%, OBJ 100% | 0% | ok |
+| XS Moto (USA) | 112 | 25.1% | 1343 | BG0 98.6%, BG1 88.3%, BG2 78.7%, BG3 41.9%, OBJ 91.2% | 0% | ok |
+| xXx (USA, Europe) | 415 | 93.3% | 11 | BG2 98.4%, OBJ 100% | 0% | ok |
+| Yoshi Topsy-Turvy (USA) | 33 | 7.4% | 123 | BG0 87.7%, BG1 81.7%, OBJ 100% | 0% | ok |
+| Youkaidou (Japan) | 338 | 75.6% | 35 | BG0 58.2%, BG1 95.2%, BG3 100%, OBJ 100% | 0% | ok |
+| Yu Yu Hakusho - Ghostfiles - Spirit Detective (USA) | 446 | 99.8% | 7 | BG2 99.2%, OBJ 100% | 0% | ok |
+| Yu Yu Hakusho - Ghostfiles - Tournament Tactics (USA, Europe) | 410 | 91.9% | 7 | BG0 99.8%, BG1 100%, BG2 95.7%, BG3 76.6%, OBJ 100% | 0% | ok |
+| Yu-Gi-Oh! - 7 Trials to Glory - World Championship Tournament 2005 (USA) (En,Ja,Fr,De,Es,It) | 29 | 6.5% | 459 | BG0 52.4%, BG1 91.6%, BG2 14.4%, BG3 26.9%, OBJ 92.3% | 0% | ok |
+| Yu-Gi-Oh! - Destiny Board Traveler (USA) | 168 | 37.6% | 43 | BG0 100%, BG1 100%, BG2 59%, BG3 38.9%, OBJ 88.9% | 0% | ok |
+| Yu-Gi-Oh! - Reshef of Destruction (USA) | 200 | 44.9% | 131 | BG3 99.4%, OBJ 100% | 0% | ok |
+| Yu-Gi-Oh! - The Eternal Duelist Soul (USA) | 279 | 62.4% | 535 | BG0 100%, BG1 94.9%, BG2 98.2%, BG3 65.5%, OBJ 100% | 0% | ok |
+| Yu-Gi-Oh! - The Sacred Cards (USA) | 201 | 45.2% | 131 | BG3 99.4%, OBJ 100% | 0% | ok |
+| Yu-Gi-Oh! - Ultimate Masters - World Championship Tournament 2006 (USA) (En,Ja,Fr,De,Es,It) | 131 | 29.4% | 307 | BG0 99.9%, BG1 91.6%, BG2 75.1%, BG3 44.7%, OBJ 90.7% | 0% | ok |
+| Yu-Gi-Oh! - World Championship Tournament 2004 (USA) (En,Ja,Fr,De,Es,It) | 53 | 11.9% | 455 | BG0 77.8%, BG1 60.2%, BG2 76.1%, BG3 68.8%, OBJ 98.6% | 0% | ok |
+| Yu-Gi-Oh! - Worldwide Edition - Stairway to the Destined Duel (USA) (En,Ja,Fr,De,Es,It) | 279 | 62.4% | 535 | BG0 95.7%, BG1 96%, BG2 100%, BG3 60.3%, OBJ 99.5% | 0% | ok |
+| Yu-Gi-Oh! Double Pack (USA) | 227 | 51.2% | 19 | BG3 99.6%, OBJ 100% | 0% | ok |
+| Yu-Gi-Oh! Double Pack 2 (USA) (En,Fr,De,Es,It) | 283 | 63.9% | 11 | BG0 100%, BG1 100%, BG2 69.1%, BG3 59.4%, OBJ 88.1% | 0% | ok |
+| Yu-Gi-Oh! Duel Monsters 6 Expert 2 (Japan) | 324 | 73.3% | 447 | BG0 95.6%, BG1 71.8%, BG2 96.6%, BG3 60.2%, OBJ 100% | 0% | ok |
+| Yu-Gi-Oh! GX - Duel Academy (USA) | 57 | 12.8% | 307 | BG0 100%, BG1 100%, BG2 66.1%, BG3 73.7%, OBJ 100% | 0% | ok |
+| Yuureiyashiki no Nijuuyojikan (Japan) | 373 | 83.6% | 27 | BG0 100%, BG1 67.5%, BG2 100%, OBJ 100% | 0% | ok |
+| Zen-Nihon Shounen Soccer Taikai 2 - Mezase Nihon-ichi! (Japan) | 117 | 26.2% | 19 | BG0 96%, BG1 99.1%, BG3 96.5%, OBJ 100% | 0% | ok |
+| Zero One (Japan) | 285 | 63.8% | 11 | BG0 91.5%, BG1 53.4%, BG2 96.6%, BG3 0.3%, OBJ 60% | 0% | ok |
+| Zero One SP (Japan) | 142 | 31.8% | 11 | BG0 99.3%, BG1 58.3%, BG2 99.8%, OBJ 100% | 0% | ok |
+| Zero-Tours (Japan) | 29 | 6.7% | 27 | BG1 100%, BG2 0%, BG3 17.2% |  | ok |
+| Zettaizetsumei Dangerous Jiisan - Naki no 1-kai - Zettaifukujuu Violence Kouchou - Wagahai ga 1-ban Erainjai!! (Japan) | 285 | 63.9% | 295 | BG0 100%, BG1 100%, BG2 100%, BG3 45.5%, OBJ 100% | 0% | ok |
+| Zettaizetsumei Dangerous Jiisan - Shijou Saikyou no Dogeza (Japan) | 267 | 59.9% | 723 | BG1 100%, BG2 99.9%, BG3 40.5%, OBJ 100% | 0% | ok |
+| Zettaizetsumei Dangerous Jiisan 3 - Hateshinaki Mamonogatari (Japan) | 193 | 43.3% | 11 | BG0 93.3%, BG1 88.2%, BG2 93.1%, BG3 68.1%, OBJ 81% | 0% | ok |
+| Zettaizetsumei Dangerous Jiisan Tsuu - Ikari no Oshioki Blues (Japan) | 411 | 92.2% | 127 | BG0 76.5%, BG1 100%, BG2 100%, BG3 69.3%, OBJ 100% | 0% | ok |
+| Zidane - Football Generation 2002 (Europe) (En,Fr,De,Es,It) | 295 | 66% | 3 | BG0 100%, BG1 95.9%, BG2 97.2%, OBJ 100% | 0% | ok |
+| Zoey 101 (USA) | 81 | 18.2% | 243 | BG0 76.2%, BG1 51.9%, BG2 99.4%, OBJ 100% | 0% | ok |
+| Zoids - Legacy (USA) | 132 | 29.6% | 219 | BG0 97.7%, OBJ 100% | 0% | ok |
+| Zoids Saga (Japan) (Rev 1) | 436 | 97.5% | 7 | BG0 96%, BG1 63.2%, BG2 67.1%, BG3 2.3%, OBJ 98.6% | 0% | ok |
+| Zoids Saga - Fuzors (Japan) | 74 | 16.6% | 195 | BG0 94.4%, BG2 87.5%, BG3 100%, OBJ 100% | 0% | ok |
+| Zone of the Enders - The Fist of Mars (USA) | 135 | 30.3% | 147 | BG0 84.6%, BG1 91.7%, BG3 100%, OBJ 100% | 0% | ok |
+| Zooo - Action Puzzle Game (Europe) (En,Fr,De,Es,It) | 115 | 25.8% | 7 | BG0 100%, BG1 81.1%, BG2 79.6%, BG3 72.5%, OBJ 99.5% | 0% | ok |
 

@@ -38,6 +38,8 @@ public sealed partial class Vic20 : CbmMachine, IMos6502Bus, IVicBus
     public readonly IecBus Iec = new();
     public readonly VirtualDrive Drive8 = new(8);
     public Drive1541? TrueDrive;
+    /// <summary>The true drive's 6502 for Lua (CbmMachine.Scripting.cs) while it is on.</summary>
+    protected override Drive1541? ScriptDrive => UseTrueDrive ? TrueDrive : null;
     [NonState] readonly bool _pal;
     [NonState] byte[] _kernal = [], _basic = [], _chargen = [];
     [NonState] byte[]? _driveRom;
@@ -398,6 +400,10 @@ public sealed partial class Vic20 : CbmMachine, IMos6502Bus, IVicBus
     }
 
     // ------------------------------------------------------------------ the VIC's bus (A13 inverted to the CPU's A15)
+
+    /// <summary>The character ROM the machine runs with (the built-in font or the original), 4 KB: the upper-case set, then the
+    /// lower-case set.</summary>
+    public ReadOnlySpan<byte> CharacterRom => _chargen;
 
     public byte VicRead(int address)
     {

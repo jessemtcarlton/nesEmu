@@ -69,6 +69,7 @@ rows it needs. The Buttons tab's **Console** list shows the rows under each syst
 | SG-1000 / Master System | button 1, button 2, Pause | B = button 1, A = button 2, Start = Pause (Select also works as Pause) |
 | Game Gear | button 1, button 2, Start | B = button 1, A = button 2, Start = Start |
 | Mega Drive / Genesis, 32X, Sega CD | A, B, C, X, Y, Z, Mode, Start | A / B / C on the Super NES Y / B / A rows; X / Y / Z on L / X / R; Mode on Select |
+| Jissen Mahjong controller (Famicom) | 14 tile buttons A-N, Select, Start, Kan, Pon, Chii, Riichi, Ron | player 1's rows while the controller is plugged in: the 19 Mahjong rows (Mahjong A ... Mahjong Ron) plus Select and Start; pad 1 then reads nothing |
 | Atari 2600 | joystick: Fire, Trigger (booster grip), console Select, Reset | Fire = A, Trigger = B, Select = Select, Reset = Start |
 | Atari 5200 | controller: Bottom button, Top button, Start, Pause, Reset, keypad 1-9, *, 0, # (four controllers; 3 and 4 have keypad 1-7) | Bottom = A, Top = B, Start = Start, Pause = Select, Reset = the Super NES X row, keypad 1 / 2 / 3 = the Y, L and R rows; the other keys can be bound in the controller setup |
 | Atari 7800 | joystick: left button, right button, console Select, Reset, Pause | left = A, right = B, Select = Select, Reset = Start, Pause = the Super NES X row |
@@ -101,7 +102,7 @@ carry all five pads.
 - **Console ports** (NES): Port 1 and Port 2 (Controller, Zapper (mouse: left = shoot, right = shoot off-screen),
   Arkanoid paddle (mouse X, left click = button), Power Pad side A / side B (keys 1-4 / Q-R / A-F)), Expansion (None,
   Famicom 4-player adapter (players 3/4), Arkanoid paddle (Famicom), Family BASIC keyboard and Data Recorder, Bandai Hyper Shot
-  (with the Zapper in port 2)), **Four Score (4 players)** and **Auto-select
+  (with the Zapper in port 2), Jissen Mahjong controller), **Four Score (4 players)** and **Auto-select
   devices from the ROM**.
 - **Players: which device drives each player**: for each player a controller ("Any unassigned controller", a specific
   pad or none) and a keyboard profile (Keyboard 1, Keyboard 2 or none). **Press a button…** assigns the next device you
@@ -120,7 +121,7 @@ hidden, you choose which of the two drives a player.
 
 - **Player** and **Console** lists (NES and Game Boy, Super NES, Game Boy Advance, Master System (NES buttons), Game Gear
   (NES buttons), Mega Drive / Genesis, Virtual Boy, Pokémon Mini (NES buttons), Game & Watch (NES buttons), PC Engine /
-  TurboGrafx-16).
+  TurboGrafx-16), Jissen Mahjong controller (Famicom)).
 - A drawing of the controller: click a button on it, or a binding in the table, then press the key or controller button.
   "Esc cancels, Delete clears." Each row has keyboard and controller columns.
 - Keyboard columns edit the player's keyboard profile, shared by every player that uses it.
@@ -194,8 +195,29 @@ PlayStation or Nintendo), setup uses that family's button names; with a mix, gen
 | Famicom microphone | Famicom | hold M (player 2's mic) | the MIC touch button (☰ > Input > Microphone button) |
 | Light Phaser | Master System | Emulation > Master System / Game Gear > Light Phaser on port 1 (mouse): aim with the mouse, left click fires, right click fires off-screen | not offered |
 
-With **Choose devices by the game** on (the default), NES games that need a Zapper, paddle, Power Pad, Hyper Shot or Four Score
-get it when they load. While a Power Pad is plugged in, the digit keys and Q-R / A-F go to the mat, not to hotkeys.
+With **Choose devices by the game** on (the default), NES games that need a Zapper, paddle, Power Pad, Hyper Shot, Jissen
+Mahjong controller or Four Score get it when they load (from the NES 2.0 header's expansion device byte, or the game database).
+
+## Jissen Mahjong controller
+
+The Famicom mahjong controller of the two *Ide Yousuke Meijin no Jissen Mahjong* games: 14 tile buttons (A-N, one per tile in
+the hand, A at the left), Select, Start and the calls Kan, Pon, Chii, Riichi and Ron. Plug it in with Input > Expansion port
+(Famicom) > Jissen Mahjong controller (Android: ☰ > Input > Expansion port > Jissen Mahjong), or let **Choose devices by the
+game** do it from the header. While it is plugged in, player 1's bindings drive it instead of controller 1. Bind its buttons
+under **Console: Jissen Mahjong controller (Famicom)** in the Controllers dialog (Android: the **Jissen Mahjong** chip on the
+Buttons tab). Desktop keyboard defaults (profile 1): the tiles on the letter keys A-N, except tile M on O (M is the microphone);
+Kan Q, Pon W, Chii T, Riichi R, Ron U; Select and Start as for the NES. The buttons are read in the order the NESdev wiki lists them; the games start
+with Start (unverified: that tile A is the leftmost tile in every hand).
+
+## Datach barcodes
+
+The Bandai Datach Joint ROM System (mapper 157) has a barcode reader: its games ask you to swipe a card's barcode. Input >
+**Datach barcode…** (desktop and cross-platform; Android: ☰ > Input > **Datach barcode…**) opens a window that stays open while
+the game runs: type the number printed under the bars (13 or 8 digits; with 12 or 7 the check digit is added), or pick one you
+swiped before, or press **Made-up number**, then **Swipe** when the game asks for a card. The window says "Barcode
+<number> swiped." or why not (a wrong check digit, the wrong length, no Datach game, netplay). The item is greyed out unless a
+Datach game runs. Scripts swipe with [`barcode.swipe`](../lua/reference.md#barcode). Swipes are not recorded in movies or sent
+in netplay (they are refused during netplay). While a Power Pad is plugged in, the digit keys and Q-R / A-F go to the mat, not to hotkeys.
 
 ## Computer keyboards
 
@@ -309,7 +331,7 @@ RT, the triggers):
   [Google TV and Android TV](tv.md#the-remote)). "Select Four Score or Famicom 4-player in Menu > Input to use players 3
   and 4."
 - **Buttons**: per player and per system (NES / Game Boy, Super NES, Master System, Game Gear, Mega Drive, Virtual Boy, Pokémon Mini, Game & Watch,
-  PC Engine). "Tap a
+  PC Engine, Jissen Mahjong). "Tap a
   binding (or +), then press the input. ✕ clears a row." **Analog dead zone (sticks and triggers)**. A "Conflicts (both
   happen)" list shows clashes.
 - **Hotkeys**: see [Hotkeys](hotkeys.md#android). "Hotkeys work from every controller and keyboard." At the top, the

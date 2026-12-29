@@ -56,6 +56,7 @@ static partial class Program
                 Check(form.SystemItemOffered(item), $"the Game Boy offers {item.Replace("&", "")}");
             foreach (var item in new[] { "&Code/Data Logger", "CPU / PPU &Status" })
                 Check(!form.SystemItemOffered(item), $"the Game Boy does not offer {item.Replace("&", "")}");
+            GameBoyCheats(host, Check);
             fail += OpenEachViewer("gb", new (string, Func<ViewerForm>)[]
             {
                 ("memory", () => form.ShowMemory()), ("sprites-and-palettes", () => form.ShowPatterns()),
@@ -68,6 +69,24 @@ static partial class Program
         fail += OtherSystemsViewers(form, host, shot, Check); // Program.ViewersOther.cs
         Console.WriteLine($"selftest: viewers pass {(fail == 0 ? "ok" : "FAILED")}");
         return fail == 0 ? 0 : 32;
+    }
+
+    /// <summary>Tools > Cheats on the Game Boy: the window hints the Game Boy's codes, a GameShark code writes the RAM before each
+    /// frame, and removing it leaves the list as it was.</summary>
+    static void GameBoyCheats(EmulatorHost host, Action<bool, string> check)
+    {
+        check(CheatEditing.System(host) == ConsoleSystem.GameBoy && CheatEditing.Unavailable(host) == null, "cheats on the Game Boy: the list reads the Game Boy's codes");
+        using (var cf = new CheatsForm(host)) check(cf.CodeTip == NesCore.CheatCodes.Tip(ConsoleSystem.GameBoy), "cheats on the Game Boy: the code box's tip names its formats: " + cf.CodeTip);
+        int before = CheatEditing.List(host).Length;
+        check(CheatEditing.TryAdd(host, "01A520C0", "selftest gb", out string err), "cheats on the Game Boy: a GameShark code is added " + err);
+        var added = CheatEditing.List(host).FirstOrDefault(c => c.Description == "selftest gb");
+        if (added == null) return;
+        if (!added.Enabled) CheatEditing.SetEnabled(host, added, true);
+        Pump(300);
+        byte held;
+        lock (host.EmuLock) held = host.Core.FindMemory(MemoryKind.Bus)!.Peek(0xC020);
+        CheatEditing.Remove(host, added);
+        check(held == 0xA5 && CheatEditing.List(host).Length == before, $"cheats on the Game Boy: the code holds C020h (${held:X2}) and is removed");
     }
 
     /// <summary>A viewer whose refresh records whether EmuLock is held: the core is read only under it (ViewerForm.SafeRefresh).</summary>

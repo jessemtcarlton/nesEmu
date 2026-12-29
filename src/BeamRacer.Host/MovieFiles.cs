@@ -9,11 +9,20 @@ public static class MovieFiles
     public static readonly (string Name, string[] Patterns)[] PlayTypes = [("Movies (*.nesmov, *.fm2, *.bk2)", ["*.nesmov", "*.fm2", "*.bk2"]), ("All files", ["*.*"])];
 
     /// <summary>Reads a movie of any of the three kinds; <paramref name="warnings"/> gets what an imported one could not carry.</summary>
-    public static Movie Load(string path, List<string> warnings)
+    public static Movie Load(string path, List<string> warnings) => Load(path, warnings, null);
+
+    /// <summary>Reads a movie of any of the three kinds; a BizHawk movie of another system than the NES is read for
+    /// <paramref name="host"/>'s loaded game (its input layout, under the emulation lock).</summary>
+    public static Movie Load(string path, List<string> warnings, EmulatorHost? host)
     {
         ArgumentNullException.ThrowIfNull(path);
         if (path.EndsWith(".fm2", StringComparison.OrdinalIgnoreCase)) return Movie.FromFm2(File.ReadAllText(path), warnings);
-        if (path.EndsWith(Movie.Bk2Extension, StringComparison.OrdinalIgnoreCase)) return Movie.FromBk2(path, warnings);
+        if (path.EndsWith(Movie.Bk2Extension, StringComparison.OrdinalIgnoreCase))
+        {
+            var data = File.ReadAllBytes(path);
+            if (host == null) return Movie.FromBk2(data, warnings);
+            lock (host.EmuLock) return Movie.FromBk2(data, warnings, host.Core);
+        }
         return Movie.Load(path);
     }
 

@@ -50,12 +50,24 @@ public sealed partial class Md
 
     ushort ReadCart16(uint a)
     {
+        ushort w = ReadCartWord(a);
+        return _cheatPatches is { } cp ? cp.ApplyBig16((int)(a & ~1u), w) : w;
+    }
+
+    ushort ReadCartWord(uint a)
+    {
         if (_saveKind != MdSaveKind.None && a >= (_saveStart & ~1u) && a <= _saveEnd && SramMapped) return ReadSave16(a);
         int o = RomOffset(a & ~1u);
         return o + 1 < _rom.Length ? (ushort)(_rom[o] << 8 | _rom[o + 1]) : (ushort)0;
     }
 
     byte ReadCart8(uint a)
+    {
+        byte b = ReadCartByte(a);
+        return _cheatPatches is { } cp ? cp.Apply((int)a, b) : b;
+    }
+
+    byte ReadCartByte(uint a)
     {
         if (_saveKind != MdSaveKind.None && a >= (_saveStart & ~1u) && a <= _saveEnd && SramMapped)
         {

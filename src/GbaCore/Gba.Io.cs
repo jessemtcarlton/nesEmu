@@ -142,7 +142,17 @@ public sealed partial class Gba
         }
         if (off >= 0x400) return;
         int i = (int)(off >> 1);
-        ushort merged = (ushort)((_io[i] & ~mask) | (v & mask));
+        // the registers kept outside _io merge an 8-bit write with their own value (a byte write leaves the other byte alone:
+        // Konchuu Monster sets IE's upper byte with STRB, which must keep VBlank and serial on)
+        ushort cur = off switch
+        {
+            0x132 => _keycnt,
+            0x200 => _ie,
+            0x204 => _waitcnt,
+            0x208 => _ime ? (ushort)1 : (ushort)0,
+            _ => _io[i],
+        };
+        ushort merged = (ushort)((cur & ~mask) | (v & mask));
         switch (off)
         {
             case < 0x060:

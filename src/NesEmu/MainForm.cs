@@ -321,7 +321,7 @@ public sealed partial class MainForm : Form
         tools.DropDownItems.Add(BuildAchievementsMenu());
         tools.DropDownItems.Add(new ToolStripSeparator());
         var cheats = new ToolStripMenuItem("&Cheats…", null, (_, _) => { if (HardcoreBlocked("Cheats")) return; using var f = new CheatsForm(Host); f.ShowDialog(this); });
-        cheats.ToolTipText = "Game Genie and RAM codes for this game.";
+        cheats.ToolTipText = CheatEditing.MenuTip;
         var ram = new ToolStripMenuItem("&RAM Search…", null, (_, _) => { if (!HardcoreBlocked("RAM search")) ShowRamSearch(); }) { ShortcutKeys = Keys.Control | Keys.F };
         ram.ToolTipText = "Find the memory address of a value (lives, time).";
         var lua = new ToolStripMenuItem("&Lua Script Window…", null, (_, _) => { if (!HardcoreBlocked("Lua scripting")) ShowLua(); }) { ShortcutKeys = Keys.Control | Keys.L };
@@ -329,10 +329,10 @@ public sealed partial class MainForm : Form
         _tasItem = new ToolStripMenuItem("&TAS Editor…", null, (_, _) => { if (!HardcoreBlocked("The TAS editor")) ShowTasEditor(); });
         _tasItem.ToolTipText = "Edit a movie frame by frame.";
         MarkHardcoreOff(cheats, ram, lua, _tasItem);
-        tools.DropDownItems.Add(NesOnly(cheats));
+        tools.DropDownItems.Add(cheats); // every system (NesCore/Cheats/CheatCodes.cs)
         tools.DropDownItems.Add(ram);
         tools.DropDownItems.Add(lua); // every system (LuaHost.Systems.cs)
-        tools.DropDownItems.Add(NesOnly(_tasItem));
+        tools.DropDownItems.Add(TasOffered(_tasItem));
         tools.DropDownItems.Add(BuildChipStudioItem()); // MainForm.ChipStudio.cs
 
         var dbg = new ToolStripMenuItem("&Debug");
@@ -372,7 +372,7 @@ public sealed partial class MainForm : Form
             input.DropDownItems.Add(NesOnly(sub));
         }
         var exp = new ToolStripMenuItem("Expansion port (Famicom)");
-        foreach (var (e, name) in new[] { (0, "None"), (1, "Famicom 4-player adapter (players 3/4)"), (2, "Arkanoid paddle (Famicom)"), (3, "Family BASIC keyboard and Data Recorder"), (4, "Bandai Hyper Shot (with the Zapper in port 2)") })
+        foreach (var (e, name) in new[] { (0, "None"), (1, "Famicom 4-player adapter (players 3/4)"), (2, "Arkanoid paddle (Famicom)"), (3, "Family BASIC keyboard and Data Recorder"), (4, "Bandai Hyper Shot (with the Zapper in port 2)"), (5, "Jissen Mahjong controller") })
         {
             int ev = e;
             var it = new ToolStripMenuItem(name, null, (_, _) => { var c = Host.Nes.InputConfig; c.Expansion = (ExpansionDevice)ev; SetInputConfig(c, true); });
@@ -386,7 +386,10 @@ public sealed partial class MainForm : Form
         _autoDevices.Checked = _settings.AutoDevices;
         input.DropDownItems.Add(NesOnly(_autoDevices));
         input.DropDownItems.AddRange(BuildFamilyBasicItems()); // keyboard mode, Tape (MainForm.FamilyBasic.cs)
-        input.DropDownOpening += (_, _) => RefreshKeyboardModeItem();
+        var barcode = new ToolStripMenuItem("Datach &barcode…", null, (_, _) => ShowBarcode())
+        { ToolTipText = "Type or pick a barcode number and swipe it through the Datach reader." };
+        input.DropDownItems.Add(NesOnly(barcode));
+        input.DropDownOpening += (_, _) => { RefreshKeyboardModeItem(); barcode.Enabled = Host.HasBarcodeReader; };
         input.DropDownItems.Add(new ToolStripSeparator());
         var turbo = _turboMenu;
         foreach (int hz in new[] { 30, 20, 15, 10 })

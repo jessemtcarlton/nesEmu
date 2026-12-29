@@ -8,13 +8,13 @@ Titles are the No-Intro names of the files in the set that was swept. No game da
 
 ## Game Boy Advance
 
-Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted input. Source: NesTest gbatest --json.
+Swept 2026-12-28 with NesTest gbatest --part library, 30 s per game, scripted input. Source: NesTest gbatest --json.
 
 | Status | Titles | Share |
 |---|---|---|
-| ok | 1518 | 98.4% |
+| ok | 1541 | 99.9% |
 | flagged | 0 | 0.0% |
-| fails | 24 | 1.6% |
+| fails | 1 | 0.1% |
 | unsupported | 1 | 0.1% |
 | total | 1543 | |
 
@@ -22,30 +22,7 @@ Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted in
 
 | Title | Status | Check | Notes |
 |---|---|---|---|
-| 2 Games in One! - Marble Madness + Klax (USA) | fails | black | (pc 00000150, 37 different pictures) |
-| American Dragon - Jake Long - Rise of the Huntsclan (USA, Europe) (En,Fr,De,Es,It) | fails | black | (pc 00000184, 35 different pictures) |
-| Babar to the Rescue (USA) (En,Fr,Es) | fails | black | (pc 0801BBC0, 52 different pictures) |
-| Barnyard (USA) | fails | black | (pc 0808DEF8, 35 different pictures) |
-| Croket! 3 - Granu Oukoku no Nazo (Japan) | fails | black | (pc 080BDCE6, 42 different pictures) |
-| CT Special Forces 3 - Bioterror (Europe) (En,Fr,De,Es,It,Nl) | fails | black | (pc 00000184, 19 different pictures) |
-| Final Fantasy V Advance (USA) | fails | black | (pc 00000150, 37 different pictures) |
-| Fire Emblem - The Sacred Stones (USA, Australia) | fails | black | (pc 00000184, 40 different pictures) |
-| Gachinko Pro Yakyuu (Japan) | fails | black | (pc 08089BC0, 36 different pictures) |
-| Hello Kitty Collection - Miracle Fashion Maker (Japan) | fails | black | (pc 080427C8, 2 different pictures); known issue: Hello Kitty Collection - Miracle Fashion Maker stays black |
-| Ice Age (USA) (En,Fr,Es) | fails | black | (pc 08013458, 18 different pictures) |
-| Klonoa - Empire of Dreams (USA) | fails | black | (pc 000001A4, 39 different pictures) |
-| Legend of Zelda, The - The Minish Cap (USA) | fails | black | (pc 00000184, 55 different pictures) |
-| LEGO Bionicle (USA) (En,Fr) | fails | black | (pc 0801A4DE, 41 different pictures) |
-| Madden NFL 2002 (USA) | fails | black | (pc 0800365A, 34 different pictures) |
-| Math Patrol - The Kleptoid Threat (USA) | fails | black | (pc 00000184, 45 different pictures) |
-| Maya the Bee - The Great Adventure (Europe) (En,Fr,De,Es,It) | fails | black | (pc 030065FA, 54 different pictures) |
-| My Little Pony - Crystal Princess - The Runaway Rainbow (USA) | fails | black | (pc 00000150, 27 different pictures) |
-| Pirates of the Caribbean - The Curse of the Black Pearl (USA) (En,Fr,De,Es,It) | fails | black | (pc 08012412, 30 different pictures) |
-| Premier Action Soccer (Europe) (En,Fr,De,Es,It) | fails | black | (pc 03001DB4, 48 different pictures) |
-| Robot Wars - Advanced Destruction (USA) | fails | black | (pc 08001E40, 21 different pictures) |
-| Scooby-Doo (USA) | fails | black | (pc 00000184, 30 different pictures) |
-| Star Wars - Flight of the Falcon (USA) | fails | black | (pc 08000290, 41 different pictures) |
-| Tony Hawk's Underground 2 (USA, Europe) | fails | black | (pc 08021C38, 21 different pictures) |
+| Hello Kitty Collection - Miracle Fashion Maker (Japan) | fails | black | (pc 080427A6, 2 different pictures); known issue: Hello Kitty Collection - Miracle Fashion Maker stays black |
 | Daigassou! Band-Brothers - Request Selection (Japan) (DS Expansion Cartridge) | unsupported | unsupported | A Nintendo DS expansion cartridge (song data for Daigassou! Band-Brothers), not a Game Boy Advance game |
 
 ### All titles (1543)
@@ -58,7 +35,7 @@ Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted in
 | 2 Game Pack! - Uno + Skip-Bo (USA) | ok | boots |  |
 | 2 Games in One! - Dr. Mario + Puzzle League (USA) | ok | boots |  |
 | 2 Games in One! - Gauntlet + Rampart (USA) | ok | boots |  |
-| 2 Games in One! - Marble Madness + Klax (USA) | fails | black | (pc 00000150, 37 different pictures) |
+| 2 Games in One! - Marble Madness + Klax (USA) | ok | boots | (black or one colour at 30 s, a picture 32 frames later) |
 | 2 Games in One! - Paperboy + Rampage (USA) | ok | boots |  |
 | 2 Games in One! - Spy Hunter + Super Sprint (USA) | ok | boots |  |
 | 2006 FIFA World Cup - Germany 2006 (USA, Europe) (En,Fr,De,Es,It) | ok | boots |  |
@@ -99,7 +76,7 @@ Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted in
 | Altered Beast - Guardian of the Realms (USA) | ok | boots |  |
 | Amazing Virtual Sea-Monkeys, The (USA) | ok | boots |  |
 | American Bass Challenge (USA) | ok | boots |  |
-| American Dragon - Jake Long - Rise of the Huntsclan (USA, Europe) (En,Fr,De,Es,It) | fails | black | (pc 00000184, 35 different pictures) |
+| American Dragon - Jake Long - Rise of the Huntsclan (USA, Europe) (En,Fr,De,Es,It) | ok | boots | (black or one colour at 30 s, a picture 6 frames later) |
 | American Idol (USA) | ok | boots |  |
 | American Tail, An - Fievel's Gold Rush (USA) (En,Es) | ok | boots |  |
 | Angel Collection - Mezase! Gakuen no Fashion Leader (Japan) | ok | boots |  |
@@ -132,7 +109,7 @@ Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted in
 | Avatar - The Last Airbender (USA) | ok | boots |  |
 | Avatar - The Last Airbender - The Burning Earth (USA) | ok | boots |  |
 | Azumanga Daiou Advance (Japan) | ok | boots |  |
-| Babar to the Rescue (USA) (En,Fr,Es) | fails | black | (pc 0801BBC0, 52 different pictures) |
+| Babar to the Rescue (USA) (En,Fr,Es) | ok | boots | (black or one colour at 30 s, a picture 3 frames later) |
 | Back to Stone (USA) (En,Fr) | ok | boots |  |
 | Back Track (USA, Europe) | ok | boots |  |
 | Backyard Baseball (USA) | ok | boots |  |
@@ -160,7 +137,7 @@ Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted in
 | Barbie Horse Adventures - Blue Ribbon Race (USA) | ok | boots |  |
 | Barbie in the 12 Dancing Princesses (USA) | ok | boots |  |
 | Barbie Software - Groovy Games (USA) | ok | boots |  |
-| Barnyard (USA) | fails | black | (pc 0808DEF8, 35 different pictures) |
+| Barnyard (USA) | ok | boots | (black or one colour at 30 s, a picture 107 frames later) |
 | Baseball Advance (USA) | ok | boots |  |
 | Bass Tsuri Shiyouze! - Tournament wa Senryaku da! (Japan) | ok | boots |  |
 | Batman - Rise of Sin Tzu (USA) (En,Fr,Es) | ok | boots |  |
@@ -311,7 +288,7 @@ Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted in
 | Creatures (Europe) (En,Es,It) | ok | boots |  |
 | Croket! - Yume no Banker Survival! (Japan) | ok | boots |  |
 | Croket! 2 - Yami no Bank to Banqueen (Japan) | ok | boots |  |
-| Croket! 3 - Granu Oukoku no Nazo (Japan) | fails | black | (pc 080BDCE6, 42 different pictures) |
+| Croket! 3 - Granu Oukoku no Nazo (Japan) | ok | boots | (black or one colour at 30 s, a picture 2 frames later) |
 | Croket! 4 - Bank no Mori no Mamorigami (Japan) | ok | boots |  |
 | Croket! Great - Toki no Boukensha (Japan) | ok | boots |  |
 | Crouching Tiger, Hidden Dragon (USA) (En,Fr,Es) | ok | boots |  |
@@ -319,7 +296,7 @@ Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted in
 | Crushed Baseball (USA) | ok | boots |  |
 | CT Special Forces (USA) (En,Fr,De,Es,It,Nl) | ok | boots |  |
 | CT Special Forces 2 - Back in the Trenches (USA) (En,Fr,De,Es,It,Nl) | ok | boots |  |
-| CT Special Forces 3 - Bioterror (Europe) (En,Fr,De,Es,It,Nl) | fails | black | (pc 00000184, 19 different pictures) |
+| CT Special Forces 3 - Bioterror (Europe) (En,Fr,De,Es,It,Nl) | ok | boots | (black or one colour at 30 s, a picture 51 frames later) |
 | Cubix - Robots for Everyone - Clash 'N Bash (USA) | ok | boots |  |
 | Curious George (USA) | ok | boots |  |
 | Custom Robo GX (Japan) | ok | boots |  |
@@ -512,14 +489,14 @@ Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted in
 | Final Fantasy I & II - Dawn of Souls (USA) | ok | boots |  |
 | Final Fantasy IV Advance (USA) | ok | boots |  |
 | Final Fantasy Tactics Advance (USA) | ok | boots |  |
-| Final Fantasy V Advance (USA) | fails | black | (pc 00000150, 37 different pictures) |
+| Final Fantasy V Advance (USA) | ok | boots | (black or one colour at 30 s, a picture 426 frames later) |
 | Final Fantasy VI Advance (USA) | ok | boots |  |
 | Final Fight One (USA) | ok | boots |  |
 | Finding Nemo (USA, Europe) | ok | boots |  |
 | Finding Nemo - The Continuing Adventures (USA, Europe) | ok | boots |  |
 | Fire Emblem (USA, Australia) | ok | boots |  |
 | Fire Emblem - Fuuin no Tsurugi (Japan) | ok | boots |  |
-| Fire Emblem - The Sacred Stones (USA, Australia) | fails | black | (pc 00000184, 40 different pictures) |
+| Fire Emblem - The Sacred Stones (USA, Australia) | ok | boots | (black or one colour at 30 s, a picture 37 frames later) |
 | Fire Pro Wrestling (USA, Europe) | ok | boots |  |
 | Fire Pro Wrestling 2 (USA) | ok | boots |  |
 | Flintstones, The - Big Trouble in Bedrock (USA) | ok | boots |  |
@@ -546,7 +523,7 @@ Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted in
 | Gachasute! Dino Device - Red (Japan) | ok | boots |  |
 | Gachasute! Dino Device 2 - Dragon (Japan) | ok | boots |  |
 | Gachasute! Dino Device 2 - Phoenix (Japan) | ok | boots |  |
-| Gachinko Pro Yakyuu (Japan) | fails | black | (pc 08089BC0, 36 different pictures) |
+| Gachinko Pro Yakyuu (Japan) | ok | boots | (black or one colour at 30 s, a picture 26 frames later) |
 | Gadget Racers (USA) | ok | boots |  |
 | Gakkou no Kaidan - Hyakuyoubako no Fuuin (Japan) | ok | boots |  |
 | Gakkou o Tsukurou!! Advance (Japan) | ok | boots |  |
@@ -637,7 +614,7 @@ Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted in
 | Hatena Satena (Japan) | ok | boots |  |
 | Heidi - The Game (Europe) (En,Fr,De,Es,It) | ok | boots |  |
 | Hello Kitty - Happy Party Pals (USA) | ok | boots |  |
-| Hello Kitty Collection - Miracle Fashion Maker (Japan) | fails | black | (pc 080427C8, 2 different pictures); known issue: Hello Kitty Collection - Miracle Fashion Maker stays black |
+| Hello Kitty Collection - Miracle Fashion Maker (Japan) | fails | black | (pc 080427A6, 2 different pictures); known issue: Hello Kitty Collection - Miracle Fashion Maker stays black |
 | Hello! Idol Debut - Kids Idol Ikusei Game (Japan) (Rev 1) | ok | boots |  |
 | Herbie - Fully Loaded (USA) | ok | boots |  |
 | Hey Arnold! - The Movie (USA) | ok | boots |  |
@@ -668,7 +645,7 @@ Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted in
 | Hugo - The Evil Mirror (USA) (En,Fr,Es) | ok | boots |  |
 | Hunter X Hunter - Minna Tomodachi Daisakusen!! (Japan) (Rev 1) | ok | boots |  |
 | I Spy Challenger! (USA) | ok | boots |  |
-| Ice Age (USA) (En,Fr,Es) | fails | black | (pc 08013458, 18 different pictures) |
+| Ice Age (USA) (En,Fr,Es) | ok | boots | (black or one colour at 30 s, a picture 26 frames later) |
 | Ice Age 2 - The Meltdown (USA) | ok | boots |  |
 | Ice Nine (USA, Europe) (En,Fr,De,Es,It) | ok | boots |  |
 | Ignition Collection - Volume 1 (Europe) | ok | boots |  |
@@ -754,7 +731,7 @@ Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted in
 | Kisekko Gurumii - Chesty to Nuigurumi-tachi no Mahou no Bouken (Japan) | ok | boots |  |
 | Kiss x Kiss - Seirei Gakuen (Japan) | ok | boots |  |
 | Kiwame Mahjong Deluxe - Mirai Senshi 21 (Japan) | ok | boots |  |
-| Klonoa - Empire of Dreams (USA) | fails | black | (pc 000001A4, 39 different pictures) |
+| Klonoa - Empire of Dreams (USA) | ok | boots | (black or one colour at 30 s, a picture 15 frames later) |
 | Klonoa 2 - Dream Champ Tournament (USA) | ok | boots |  |
 | Klonoa Heroes - Densetsu no Star Medal (Japan) | ok | boots |  |
 | Knights' Kingdom (USA) | ok | boots |  |
@@ -796,11 +773,11 @@ Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted in
 | Legend of Spyro, The - A New Beginning (USA) | ok | boots |  |
 | Legend of Spyro, The - The Eternal Night (USA) (En,Fr) | ok | boots |  |
 | Legend of Zelda, The - A Link to the Past & Four Swords (USA) | ok | boots |  |
-| Legend of Zelda, The - The Minish Cap (USA) | fails | black | (pc 00000184, 55 different pictures) |
+| Legend of Zelda, The - The Minish Cap (USA) | ok | boots | (black or one colour at 30 s, a picture 1 frames later) |
 | Legends of Wrestling II (USA, Europe) | ok | boots |  |
 | Legendz - Sign of Nekuromu (Japan) | ok | boots |  |
 | Legendz - Yomigaeru Shiren no Shima (Japan) | ok | boots |  |
-| LEGO Bionicle (USA) (En,Fr) | fails | black | (pc 0801A4DE, 41 different pictures) |
+| LEGO Bionicle (USA) (En,Fr) | ok | boots | (black or one colour at 30 s, a picture 13 frames later) |
 | LEGO Island 2 - The Brickster's Revenge (USA) (En,Fr) | ok | boots |  |
 | LEGO Racers 2 (USA) (En,Fr) | ok | boots |  |
 | LEGO Star Wars - The Video Game (USA, Europe) (En,Fr,De,Es,It,Nl,Da) | ok | boots |  |
@@ -839,7 +816,7 @@ Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted in
 | Madagascar - Operation Penguin (USA) | ok | boots |  |
 | Madden NFL 06 (USA) | ok | boots | known issue: Madden NFL 06 and 07 show vertical stripes |
 | Madden NFL 07 (USA) | ok | boots | known issue: Madden NFL 06 and 07 show vertical stripes |
-| Madden NFL 2002 (USA) | fails | black | (pc 0800365A, 34 different pictures) |
+| Madden NFL 2002 (USA) | ok | boots | (black or one colour at 30 s, a picture 8 frames later) |
 | Madden NFL 2003 (USA) | ok | boots |  |
 | Madden NFL 2004 (USA) | ok | boots |  |
 | Madden NFL 2005 (USA) | ok | boots |  |
@@ -876,10 +853,10 @@ Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted in
 | Mat Hoffman's Pro BMX 2 (USA, Europe) | ok | boots |  |
 | Matantei Loki Ragnarok - Gensou no Labyrinth (Japan) (Rev 1) | ok | boots |  |
 | Matchbox Cross Town Heroes (USA) | ok | boots |  |
-| Math Patrol - The Kleptoid Threat (USA) | fails | black | (pc 00000184, 45 different pictures) |
+| Math Patrol - The Kleptoid Threat (USA) | ok | boots | (black or one colour at 30 s, a picture 267 frames later) |
 | Max Payne (USA) | ok | boots |  |
 | Maya the Bee - Sweet Gold (Europe) (En,Fr,De,Es,It) | ok | boots |  |
-| Maya the Bee - The Great Adventure (Europe) (En,Fr,De,Es,It) | fails | black | (pc 030065FA, 54 different pictures) |
+| Maya the Bee - The Great Adventure (Europe) (En,Fr,De,Es,It) | ok | boots | (black or one colour at 30 s, a picture 29 frames later) |
 | Mazes of Fate (USA) (En,Fr,De,Es,It) | ok | boots |  |
 | Mech Platoon (USA) | ok | boots |  |
 | Medabots - Metabee (USA) | ok | boots |  |
@@ -987,7 +964,7 @@ Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted in
 | Mutsu - Water Looper Mutsu (Japan) | ok | boots |  |
 | MX 2002 Featuring Ricky Carmichael (USA, Europe) | ok | boots |  |
 | My Animal Centre in Africa (Europe) (En,Fr,De,Es,It) | ok | boots |  |
-| My Little Pony - Crystal Princess - The Runaway Rainbow (USA) | fails | black | (pc 00000150, 27 different pictures) |
+| My Little Pony - Crystal Princess - The Runaway Rainbow (USA) | ok | boots | (black or one colour at 30 s, a picture 11 frames later) |
 | Nakayoshi Mahjong - KabuReach (Japan) | ok | boots |  |
 | Nakayoshi Pet Advance Series 1 - Kawaii Hamster (Japan) | ok | boots |  |
 | Nakayoshi Pet Advance Series 2 - Kawaii Koinu (Japan) | ok | boots |  |
@@ -1082,7 +1059,7 @@ Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted in
 | Pinobee & Phoebee (Japan) | ok | boots |  |
 | Pinobee - Wings of Adventure (USA, Europe) | ok | boots |  |
 | Pirates of the Caribbean - Dead Man's Chest (USA, Europe) (En,Fr,De,Es,It) | ok | boots |  |
-| Pirates of the Caribbean - The Curse of the Black Pearl (USA) (En,Fr,De,Es,It) | fails | black | (pc 08012412, 30 different pictures) |
+| Pirates of the Caribbean - The Curse of the Black Pearl (USA) (En,Fr,De,Es,It) | ok | boots | (black or one colour at 30 s, a picture 70 frames later) |
 | Pitfall - The Lost Expedition (USA) | ok | boots |  |
 | Pitfall - The Mayan Adventure (USA, Europe) | ok | boots |  |
 | Pixeline i Pixieland (Denmark) | ok | boots |  |
@@ -1120,7 +1097,7 @@ Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted in
 | Powerpuff Girls, The - Him and Seek (USA) | ok | boots |  |
 | Powerpuff Girls, The - Mojo Jojo A-Go-Go (USA) (En,Fr,De,Es,It,Nl) | ok | boots |  |
 | Prehistorik Man (USA, Europe) (En,Fr,De,Es,It,Nl) | ok | boots |  |
-| Premier Action Soccer (Europe) (En,Fr,De,Es,It) | fails | black | (pc 03001DB4, 48 different pictures) |
+| Premier Action Soccer (Europe) (En,Fr,De,Es,It) | ok | boots | (black or one colour at 30 s, a picture 62 frames later) |
 | Premier Manager 2003-04 (Europe) (En,Fr,De,It) (Rev 1) | ok | boots |  |
 | Premier Manager 2004-2005 (Europe) (En,Fr,De,It) | ok | boots |  |
 | Premier Manager 2005-2006 (Europe) (En,Fr,De,It) | ok | boots |  |
@@ -1167,7 +1144,7 @@ Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted in
 | Road Rash - Jailbreak (USA) | ok | boots |  |
 | Robopon 2 - Cross Version (USA) | ok | boots |  |
 | Robopon 2 - Ring Version (USA) | ok | boots |  |
-| Robot Wars - Advanced Destruction (USA) | fails | black | (pc 08001E40, 21 different pictures) |
+| Robot Wars - Advanced Destruction (USA) | ok | boots | (black or one colour at 30 s, a picture 1 frames later) |
 | Robot Wars - Extreme Destruction (Europe) (En,Fr,De,Es,It,Nl) | ok | boots |  |
 | Robotech - The Macross Saga (USA, Europe) (En,Fr,De,Es,It,Nl) | ok | boots |  |
 | Robots (USA) | ok | boots |  |
@@ -1199,7 +1176,7 @@ Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted in
 | Santa Claus Saves the Earth (Europe) | ok | boots |  |
 | Santa Clause 3, The - The Escape Clause (USA) | ok | boots |  |
 | Scan Hunter - Sennen Kaigyo o Oe! (Japan) | ok | boots |  |
-| Scooby-Doo (USA) | fails | black | (pc 00000184, 30 different pictures) |
+| Scooby-Doo (USA) | ok | boots | (black or one colour at 30 s, a picture 1 frames later) |
 | Scooby-Doo 2 - Monsters Unleashed (USA, Europe) | ok | boots |  |
 | Scooby-Doo and the Cyber Chase (USA, Europe) | ok | boots |  |
 | Scooby-Doo! - Mystery Mayhem (USA) (En,Fr) | ok | boots |  |
@@ -1322,7 +1299,7 @@ Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted in
 | Stadium Games (USA) | ok | boots |  |
 | Star Wars - Episode II - Attack of the Clones (USA) | ok | boots |  |
 | Star Wars - Episode III - Revenge of the Sith (USA) (En,Fr,Es) | ok | boots |  |
-| Star Wars - Flight of the Falcon (USA) | fails | black | (pc 08000290, 41 different pictures) |
+| Star Wars - Flight of the Falcon (USA) | ok | boots | (black or one colour at 30 s, a picture 8 frames later) |
 | Star Wars - Jedi Power Battles (USA) | ok | boots |  |
 | Star Wars - The New Droid Army (USA) | ok | boots |  |
 | Star Wars Trilogy - Apprentice of the Force (USA) (En,Fr,Es) | ok | boots |  |
@@ -1446,7 +1423,7 @@ Swept 2026-12-27 with NesTest gbatest --part library, 30 s per game, scripted in
 | Tony Hawk's Pro Skater 3 (USA, Europe) | ok | boots |  |
 | Tony Hawk's Pro Skater 4 (USA, Europe) | ok | boots |  |
 | Tony Hawk's Underground (USA, Europe) | ok | boots |  |
-| Tony Hawk's Underground 2 (USA, Europe) | fails | black | (pc 08021C38, 21 different pictures) |
+| Tony Hawk's Underground 2 (USA, Europe) | ok | boots | (black or one colour at 30 s, a picture 28 frames later) |
 | Top Gear GT Championship (USA) | ok | boots |  |
 | Top Gear Rally (USA) | ok | boots |  |
 | Top Gun - Combat Zones (USA) (En,Fr,De,Es,It) | ok | boots |  |

@@ -62,9 +62,10 @@ movies, settings, BIOS, input, drawing). Use it as the model for your plugin's t
 From the contract in `docs/PLUGINS.md` and the app's menus:
 
 - [RAM search](ram-search.md) and freezes: yes, over the memory regions you mark searchable.
-- [Cheat codes](cheat-codes.md) window: no (NES only).
+- [Cheat codes](cheat-codes.md) window: raw RAM codes `ADDR=VV`, written each frame through your `Bus` memory region (none without one; no ROM codes, no database) *(unverified with a plugin)*.
 - [Netplay](netplay.md): yes when the platform declares netplay support.
 - [RetroAchievements](achievements.md): the plugin provides an achievements memory map; whether a set exists for a plugin
   console depends on RetroAchievements.org *(unverified end to end)*.
-- [Debugger](debugger.md), [TAS editor](tas-editor.md), Lua: no (NES only).
+- [TAS editor](tas-editor.md): yes, with the platform's input layout as the piano roll's columns (the built-in Atari consoles are run by `NesTest tasall`); BizHawk .bk2 only for the platforms in its table.
+- [Debugger](debugger.md), Lua: no (NES only).
 - Plugin commands that change the emulation are refused during netplay, while a movie records or plays, and in hardcore mode.

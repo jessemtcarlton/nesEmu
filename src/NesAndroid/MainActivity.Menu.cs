@@ -288,9 +288,8 @@ public partial class MainActivity
         Row(PanelButton("Reset", () => _host.Reset(), () => _host.IsLoaded), pause, PanelButton("Screenshot", TakeScreenshot, () => _host.IsLoaded));
         var ramSearch = PanelButton("RAM search…", () => { if (!HardcoreBlocked("RAM search")) Leave(OpenRamSearch)(); }, () => _host.IsLoaded && !_host.Hardcore);
         var lua = PanelButton("Lua script…", () => { if (!HardcoreBlocked("Lua scripting")) Leave(ShowLuaDialog)(); }, () => !_host.Hardcore); // every system
-        if (Shows(MenuScope.NesTools))
-            Row(PanelButton("Cheats…", () => { if (!HardcoreBlocked("Cheats")) Leave(OpenCheats)(); }, () => _host.IsLoaded && !_host.Hardcore), ramSearch, lua);
-        else Row(ramSearch, lua);
+        // every system: the cheat screen reads the running game's codes (NesCore/Cheats/CheatCodes.cs)
+        Row(PanelButton("Cheats…", () => { if (!HardcoreBlocked("Cheats")) Leave(OpenCheats)(); }, () => _host.IsLoaded && !_host.Hardcore), ramSearch, lua);
         Caption(() => _host.Hardcore ? "Off in hardcore mode." : "");
         BuildPatchRows();
         if (_host.IsFds)
@@ -353,10 +352,11 @@ public partial class MainActivity
             Dropdown("Port 1", devNames, () => (int)_host.Nes.InputConfig.Port1, i => SetPortDevice(1, (PortDevice)i), () => !_host.Nes.InputConfig.FourScore);
             Dropdown("Port 2", devNames, () => (int)_host.Nes.InputConfig.Port2, i => SetPortDevice(2, (PortDevice)i), () => !_host.Nes.InputConfig.FourScore);
             Caption(() => _host.Nes.InputConfig.FourScore ? "Four Score is plugged into both ports (4 controllers)." : "");
-            Choice("Expansion port", new[] { "None", "Famicom 4-player", "Arkanoid (FC)", "Family BASIC", "Hyper Shot" }, () => (int)_host.Nes.InputConfig.Expansion, i => SetExpansion((ExpansionDevice)i), perRow: 2);
+            Choice("Expansion port", new[] { "None", "Famicom 4-player", "Arkanoid (FC)", "Family BASIC", "Hyper Shot", "Jissen Mahjong" }, () => (int)_host.Nes.InputConfig.Expansion, i => SetExpansion((ExpansionDevice)i), perRow: 2);
             Toggle("Four Score (4 players)", () => _host.Nes.InputConfig.FourScore, SetFourScore);
             Toggle("Choose devices by the game", () => _autoDev, SetAutoDevices, help: "On: the game's header or name picks the devices (Zapper, paddle, Four Score). Off: your own choice.");
             BuildFamilyBasicRows(); // MainActivity.FamilyBasic.cs
+            BuildBarcodeRows(); // MainActivity.Barcode.cs
             Label("Touch controls");
         }
         Stepper("Turbo rate", () => _turboRate + " / s", () => StepTurboRate(-1), () => StepTurboRate(1));

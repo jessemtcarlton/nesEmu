@@ -9,7 +9,7 @@ using Brand = NesCore.Branding.Theme;
 namespace BeamRacer.CrossPlatform;
 
 /// <summary>
-/// Tools > Cheats (NES): the running game's codes (Game Genie, ROM and RAM codes) with their ticks, add and remove, import of
+/// Tools > Cheats (every system): the running game's codes (Game Genie, GameShark, Action Replay, ROM and RAM codes) with their ticks, add and remove, import of
 /// a .cht file, a pasted list and the built-in cheat database: the shared <see cref="CheatEditing"/> drawn as the Windows
 /// app's dialog. Saved with the game as &lt;rom&gt;.cht.
 /// </summary>
@@ -40,8 +40,8 @@ sealed class CheatsWindow : Window
         _list.Cell = (r, c) => r >= _cheats.Length ? "" : c switch { 0 => _cheats[r].Code, 1 => _cheats[r].Describe(), _ => _cheats[r].Description };
         _list.TickClicked += r => { if (r < _cheats.Length) { CheatEditing.SetEnabled(_host, _cheats[r], !_cheats[r].Enabled); Refill(); } };
         _list.DeletePressed += RemoveSelected;
-        _code = new TextBox { Width = 210, Watermark = CheatEditing.CodeHint };
-        ToolTip.SetTip(_code, CheatEditing.CodeTip);
+        _code = new TextBox { Width = 210, Watermark = CheatEditing.CodeHintFor(host) };
+        ToolTip.SetTip(_code, CheatEditing.CodeTipFor(host));
         _desc = new TextBox { Width = 210, Watermark = CheatEditing.DescriptionHint };
         ToolTip.SetTip(_desc, CheatEditing.DescriptionTip);
         foreach (var box in new[] { _code, _desc }) box.KeyDown += (_, e) => { if (e.Key == Key.Enter) { Add(); e.Handled = true; } };
@@ -66,10 +66,10 @@ sealed class CheatsWindow : Window
         dock.Children.Add(_list);
         Content = dock;
         KeyDown += (_, e) => { if (e.Key == Key.Escape) { Close(); e.Handled = true; } };
-        if (!host.IsLoaded)
+        if (CheatEditing.Unavailable(host) is { } why)
         {
             foreach (var c in new Control[] { _code, _desc, add, remove, browse, import, paste }) c.IsEnabled = false;
-            _error.Text = CheatEditing.NoGame;
+            _error.Text = why;
         }
         Refill();
     }
@@ -123,21 +123,21 @@ sealed class CheatsWindow : Window
     {
         var path = await _ui.PickFile(CheatEditing.ImportTitle, [("Cheat files", ["*.cht", "*.txt"]), ("All files", ["*"])], null).ConfigureAwait(true);
         if (path == null) return;
-        var read = CheatEditing.ReadFile(path, out var error);
+        var read = CheatEditing.ReadFile(path, CheatEditing.System(_host), out var error);
         if (read == null) { _error.Text = error; return; }
         AddImported(read, Path.GetFileName(path));
     }
 
     async void Paste()
     {
-        var w = new CheatPasteWindow();
+        var w = new CheatPasteWindow(CheatEditing.System(_host), CheatEditing.PasteIntroFor(_host));
         var r = await w.ShowDialog<CheatImportResult?>(this).ConfigureAwait(true);
         if (r != null) AddImported(r, "Pasted list");
     }
 
     async void Browse()
     {
-        var w = new CheatDatabaseWindow(CheatEditing.RomNames(_host));
+        var w = new CheatDatabaseWindow(CheatEditing.System(_host), CheatEditing.RomNames(_host));
         var chosen = await w.ShowDialog<List<Cheat>?>(this).ConfigureAwait(true);
         if (chosen is not { Count: > 0 }) return;
         var r = new CheatImportResult();
@@ -158,25 +158,31 @@ sealed class CheatPasteWindow : Window
     readonly TextBox _text = new() { AcceptsReturn = true, TextWrapping = TextWrapping.NoWrap, FontFamily = new FontFamily("Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace") };
     readonly TextBlock _info = new() { Margin = new Avalonia.Thickness(6, 2), TextWrapping = TextWrapping.Wrap };
 
-    public CheatPasteWindow()
+    readonly NesCore.Systems.ConsoleSystem _system;
+
+    public CheatPasteWindow() : this(NesCore.Systems.ConsoleSystem.Nes, CheatEditing.PasteIntro) { }
+
+    /// <summary>The paste box for a system's codes, with the first line of text <paramref name="introText"/>.</summary>
+    public CheatPasteWindow(NesCore.Systems.ConsoleSystem system, string introText)
     {
+        _system = system;
         Title = CheatEditing.PasteTitle;
         Width = 640;
         Height = 420;
         ShowInTaskbar = false;
         Background = new SolidColorBrush(Color.FromUInt32(Brand.Night));
         ToolTip.SetTip(_text, CheatEditing.PasteTip);
-        _text.TextChanged += (_, _) => _info.Text = CheatEditing.PastePreview(_text.Text ?? "");
+        _text.TextChanged += (_, _) => _info.Text = CheatEditing.PastePreview(_text.Text ?? "", _system);
         var ok = new Button { Content = "Import" };
         ToolTip.SetTip(ok, CheatEditing.PasteImportTip);
-        ok.Click += (_, _) => Close(CheatImport.Parse(_text.Text ?? ""));
+        ok.Click += (_, _) => Close(CheatImport.Parse(_text.Text ?? "", _system));
         var cancel = new Button { Content = "Cancel" };
         ToolTip.SetTip(cancel, CheatEditing.CancelTip);
         cancel.Click += (_, _) => Close(null);
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Avalonia.Thickness(6) };
         buttons.Children.Add(ok);
         buttons.Children.Add(cancel);
-        var intro = new TextBlock { Text = CheatEditing.PasteIntro, TextWrapping = TextWrapping.Wrap, Margin = new Avalonia.Thickness(6) };
+        var intro = new TextBlock { Text = introText, TextWrapping = TextWrapping.Wrap, Margin = new Avalonia.Thickness(6) };
         var dock = new DockPanel();
         DockPanel.SetDock(intro, Dock.Top);
         DockPanel.SetDock(buttons, Dock.Bottom);
@@ -206,8 +212,14 @@ sealed class CheatDatabaseWindow : Window
     List<Cheat> _list = [];
     readonly HashSet<Cheat> _ticked = [];
 
-    public CheatDatabaseWindow(params string?[] romNames)
+    readonly NesCore.Systems.ConsoleSystem _system;
+
+    public CheatDatabaseWindow(params string?[] romNames) : this(NesCore.Systems.ConsoleSystem.Nes, romNames) { }
+
+    /// <summary>The database of <paramref name="system"/>, matched to the game by <paramref name="romNames"/>.</summary>
+    public CheatDatabaseWindow(NesCore.Systems.ConsoleSystem system, params string?[] romNames)
     {
+        _system = system;
         Title = CheatEditing.DbTitle;
         Width = 880;
         Height = 520;
@@ -240,7 +252,7 @@ sealed class CheatDatabaseWindow : Window
         DockPanel.SetDock(buttons, Dock.Right);
         bottom.Children.Add(buttons);
         bottom.Children.Add(_status);
-        var credit = new TextBlock { Text = CheatEditing.DbCredit, Foreground = new SolidColorBrush(Color.FromUInt32(Brand.Dim)), Margin = new Avalonia.Thickness(8, 2) };
+        var credit = new TextBlock { Text = CheatDatabase.HasDatabase(system) ? CheatEditing.DbCredit : "The cheat database has no " + NesCore.Systems.ConsoleSystems.Name(system) + " games.", Foreground = new SolidColorBrush(Color.FromUInt32(Brand.Dim)), Margin = new Avalonia.Thickness(8, 2) };
         var left = new DockPanel { Width = 290 };
         DockPanel.SetDock(_search, Dock.Top);
         left.Children.Add(_search);
@@ -254,7 +266,7 @@ sealed class CheatDatabaseWindow : Window
         dock.Children.Add(left);
         dock.Children.Add(_cheats);
         Content = dock;
-        _matches = CheatDatabase.Match(romNames);
+        _matches = CheatDatabase.Match(system, romNames);
         _search.TextChanged += (_, _) => FillGames();
         _games.SelectionChanged += (_, _) => FillCheats();
         KeyDown += (_, e) => { if (e.Key == Key.Escape) { Close(null); e.Handled = true; } };
@@ -263,7 +275,7 @@ sealed class CheatDatabaseWindow : Window
 
     void FillGames()
     {
-        _shown = CheatEditing.DbGames(_matches, _search.Text ?? "");
+        _shown = CheatEditing.DbGames(_matches, _search.Text ?? "", _system);
         _games.ItemsSource = _shown.Select(g => g.Name).ToList();
         if (_shown.Count > 0) _games.SelectedIndex = 0; else FillCheats();
     }

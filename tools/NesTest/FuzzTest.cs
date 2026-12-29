@@ -336,6 +336,25 @@ static class FuzzTest
             foreach (var line in t.Split('\n').Take(64)) _ = CheatSet.TryParse(line, out _, out _);
             new CheatSet().LoadText(t);
         }),
+        // the other systems' decoders (src/NesCore/Cheats/CheatCodes*.cs): typed codes, pasted lists, .cht and cheat files
+        new("cheats-systems", () => new List<byte[]>
+        {
+            B("01FF23C0\n3E5-C0F-4C1 lives\n7E0DBF09\nDD32-6DAD\n32000010 0063\nC415A6AF 6F085D31\nRFAA-A6VR\nFFFE10:0063\n00C0-1A09\n1F0010=05\n000100?11:5A\n"),
+            B("cheats = 1\ncheat0_desc = \"x\"\ncheat0_code = \"8200A554+009F\"\ncheat0_enable = false\n"),
+        }, d =>
+        {
+            string t = Txt(d);
+            foreach (var sys in new[] { NesCore.Systems.ConsoleSystem.GameBoy, NesCore.Systems.ConsoleSystem.SuperNes, NesCore.Systems.ConsoleSystem.GameBoyAdvance,
+                         NesCore.Systems.ConsoleSystem.MegaDrive, NesCore.Systems.ConsoleSystem.SegaCd, NesCore.Systems.ConsoleSystem.MasterSystem,
+                         NesCore.Systems.ConsoleSystem.PcEngine, NesCore.Systems.ConsoleSystem.Msx })
+            {
+                CheatImport.Parse(t, sys);
+                foreach (var line in t.Split('\n').Take(64)) _ = CheatCodes.TryParse(sys, line, out _, out _);
+                var set = new CheatSet { System = sys };
+                set.LoadText(t);
+                _ = set.Patches;
+            }
+        }),
         new("hdpack", () =>
         {
             string dir = P("tools", "NesTest", "fixtures", "HdPacks", "spritecans");

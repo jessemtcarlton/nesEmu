@@ -56,6 +56,9 @@ public class LuaEnvironment
     public virtual LuaMouse Mouse => new(-1, -1, false, false, false);
     /// <summary>The app's data folder (emu.getScriptDataFolder() creates LuaScriptData/&lt;script&gt; in it), or null.</summary>
     public virtual string? DataFolder => null;
+    /// <summary>Scripts may open files with io.open / io.lines (Mesen's "allow access to I/O and OS functions"). Off unless the
+    /// host turns it on: a script could then read and write any file the user can.</summary>
+    public virtual bool AllowFileAccess => false;
 
     // ---- input display (LuaHost.InputDisplay.cs)
 
@@ -93,7 +96,7 @@ public class LuaEnvironment
 public readonly record struct LuaMouse(int X, int Y, bool Left, bool Right, bool Middle, int ViewX = -1, int ViewY = -1);
 
 /// <summary>
-/// Lua scripting host (MoonSharp, Lua 5.2 dialect, FCEUX/BizHawk-flavoured API; see scripts/README in the repo).
+/// Lua scripting host (MoonSharp, Lua 5.2 dialect with the Lua 5.3 operators rewritten by <see cref="Lua53"/>, FCEUX/BizHawk-flavoured API; see scripts/README in the repo).
 /// Threading: every member except <see cref="Overlay"/>, <see cref="Running"/> and the console accessors must be called
 /// on the emulation thread / under the host's emulation lock. The script's main body is a coroutine resumed once per frame.
 /// </summary>
@@ -123,6 +126,8 @@ public sealed partial class LuaHost : IBusHooks
     public string? LastError { get; private set; }
     /// <summary>True when the last stop was caused by an error.</summary>
     public bool Failed => LastError != null;
+    /// <summary>The script's main body has run to its end and the script lives on in its callbacks (the way Mesen scripts run).</summary>
+    public bool MainFinished => Running && _main?.Coroutine.State == CoroutineState.Dead;
 
     /// <summary>A console line was produced (may be raised on the emulation thread).</summary>
     public event Action<string>? ConsoleLine;
@@ -168,7 +173,7 @@ public sealed partial class LuaHost : IBusHooks
             RegisterApi();
             RegisterTas(_script.Globals); // LuaHost.Tas.cs
             PrepareSystem(_script.Globals); // LuaHost.Systems.cs: the running console; the NES-only functions off the NES
-            var fn = _script.LoadString(code, null, name);
+            var fn = _script.LoadString(Lua53.Translate(code), null, name); // Lua 5.3 operators (Lua53.cs)
             PrepareMesen2(code);          // LuaHost.Mesen2.cs
             _main = _script.CreateCoroutine(fn);
             _main.Coroutine.AutoYieldCounter = AutoYieldInstructions;
@@ -197,7 +202,7 @@ public sealed partial class LuaHost : IBusHooks
         _before.Clear(); _after.Clear(); _exit.Clear();
         _wr = _rd = Array.Empty<Hook>(); _ex = Array.Empty<Hook>();
         Array.Clear(_rw); Array.Clear(_execMask); _execCount = 0;
-        _graphs.Clear(); _states.Clear(); ResetCompat(); ResetMesen(); CloseCanvases();
+        _graphs.Clear(); _states.Clear(); ResetCompat(); ResetMesen(); CloseCanvases(); CloseFiles();
         if (was) ScriptMargins.ClearReserve(); // gui.reserve: the picture gets its room back
         if (was) ScriptInputDisplay.ClearScript(); // the user's input display look comes back
         _padMask = _padBits = 0;
@@ -233,6 +238,7 @@ public sealed partial class LuaHost : IBusHooks
         if (_script == null || StopIfSystemChanged()) return input;
         _used = 0; _frameIndex++; _ownFrames++;
         UpdatePictureScale();
+        if (!OnNes) FollowCoreCpus(); // another game's processors get the hooks (LuaHost.Hooks.cs)
         if (!_persist) _draw.Clear();
         CompatBeforeFrame();
         foreach (var f in _before.ToArray()) { if (_script == null) break; CallFn(f); }
@@ -255,6 +261,7 @@ public sealed partial class LuaHost : IBusHooks
     public void AfterFrame()
     {
         if (_script == null || StopIfSystemChanged()) return;
+        CountCoreLag(); // LuaHost.SystemApi.cs
         CompatAfterFrame();
         foreach (var f in _after.ToArray()) { if (_script == null) break; CallFn(f); }
         RunGuiFn();

@@ -426,8 +426,11 @@ static partial class LuaTest
         CanvasTests(New);
         EditorTests(New);
         InputDisplayTests(New); // LuaTest.InputDisplay.cs
+        BarcodeTests(New);      // LuaTest.Barcode.cs: barcode.* on a Datach board
         DocsExampleTests();     // LuaTest.Docs.cs: the Lua manual's examples on nestest
         SystemTests();          // LuaTest.Systems.cs: Lua on the other systems
+        SuperFxTests();         // LuaTest.Systems.cs: hooks and memory types of the Super FX
+        CoreHookCostTests();    // LuaTest.Systems.cs: a script without hooks costs another core nothing
         MarginTests(New);       // LuaTest.Margins.cs: gui.margin, gui.reserve
         FontTests(New);         // LuaTest.Font.cs: smooth text, the overlay between frames
         SmrpgTests();           // LuaTest.Font.cs: the Super Mario RPG example on the cartridge (skipped without it)

@@ -414,6 +414,18 @@ sealed class MainWindow : Window, IAppUi
         finally { _controllersOpen = false; }
     }
 
+    BarcodeWindow? _barcode;
+
+    /// <summary>Input &gt; Datach barcode: one modeless window (brought to the front when it is open).</summary>
+    public void ShowBarcode()
+    {
+        if (!_session.Host.HasBarcodeReader) { Status("This game has no barcode reader (only Datach games do)"); return; }
+        if (_barcode != null) { _barcode.Activate(); return; }
+        _barcode = new BarcodeWindow(_session);
+        _barcode.Closed += (_, _) => _barcode = null;
+        _barcode.Show(this);
+    }
+
     AchievementsWindow? _ra;
 
     public async void ShowRaLogin()
@@ -454,7 +466,7 @@ sealed class MainWindow : Window, IAppUi
     {
         var h = _session.Host;
         if (ToolWindows.HardcoreName(tool) is { } feature && h.HardcoreBlocks(feature)) return;
-        if (!ToolWindows.Offered(tool, h)) { Status(tool is ToolWindow.Cheats or ToolWindow.Tas ? (tool == ToolWindow.Cheats ? "Cheats are" : "The TAS editor is") + " for NES games." : "Load a game the window can show first."); return; }
+        if (!ToolWindows.Offered(tool, h)) { Status(tool == ToolWindow.Tas && h.MusicMode ? TasProject.NotForMusic + "." : "Load a game the window can show first."); return; }
         if (_tools.TryGetValue(tool, out var open)) { open.Activate(); return; }
         if (tool is ToolWindow.Tas or ToolWindow.Debugger or ToolWindow.Cdl or ToolWindow.Strict && h.Netplay != null) { Status((ToolWindows.HardcoreName(tool) ?? "The tool") + " is off during netplay."); return; }
         var w = ToolWindows.Create(tool, _session, this);

@@ -14,7 +14,9 @@ everywhere.
 **Systems.** Lua scripts run on every system. On the NES (and Famicom Disk System and NSF files, which use the NES core)
 the whole API works, including the PPU, OAM, debugger and 6502 functions. On the other systems a script reads and writes
 the system's memory domains (`memory.readbyte(0x7E0100)`, or `memory.readbyte(0x100, "WRAM")` on the Super NES), sets the
-system's own buttons, uses save states and draws on the picture; the NES-only functions raise "only on the NES". Loading
+system's own buttons, uses save states, draws on the picture, hooks the reads, writes and instructions of each of the
+system's processors, reads their registers and runs Mesen scripts with that system's memory types; the few NES-only
+functions (the NES PPU's, the Zapper's, the debugger's) raise "only on the NES". Loading
 another game of the same system keeps the script running; a game for another system stops it. See
 [Which systems](reference.md#which-systems) for the details and each system's memory domains.
 

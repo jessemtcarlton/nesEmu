@@ -67,8 +67,22 @@ public sealed partial class Cpu386
 
     // ------------------------------------------------------------- physical
 
+    // Lua hooks (NesCore.Scripting) see the physical reads and writes, page-table walks included
+    const System.Runtime.CompilerServices.MethodImplOptions Inline = System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining;
+
     /// <summary>Physical byte read (memory map or bus).</summary>
-    public byte PhysRead8(uint a)
+    [System.Runtime.CompilerServices.MethodImpl(Inline)]
+    public byte PhysRead8(uint a) { byte v = PhysRead8Raw(a); return Script is { Access: true } s ? (byte)s.Read(a, v, 1) : v; }
+
+    /// <summary>Physical word read inside one page.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(Inline)]
+    public ushort PhysRead16(uint a) { ushort v = PhysRead16Raw(a); return Script is { Access: true } s ? (ushort)s.Read(a, v, 2) : v; }
+
+    /// <summary>Physical doubleword read inside one page.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(Inline)]
+    public uint PhysRead32(uint a) { uint v = PhysRead32Raw(a); return Script is { Access: true } s ? (uint)s.Read(a, (int)v, 4) : v; }
+
+    byte PhysRead8Raw(uint a)
     {
         var d = _dir[a >> 22];
         if (d != null)
@@ -79,8 +93,7 @@ public sealed partial class Cpu386
         return _bus.Read8(a);
     }
 
-    /// <summary>Physical word read inside one page.</summary>
-    public ushort PhysRead16(uint a)
+    ushort PhysRead16Raw(uint a)
     {
         var d = _dir[a >> 22];
         if (d != null)
@@ -91,8 +104,7 @@ public sealed partial class Cpu386
         return _bus.Read16(a);
     }
 
-    /// <summary>Physical doubleword read inside one page.</summary>
-    public uint PhysRead32(uint a)
+    uint PhysRead32Raw(uint a)
     {
         var d = _dir[a >> 22];
         if (d != null)
@@ -106,6 +118,7 @@ public sealed partial class Cpu386
     /// <summary>Physical byte write.</summary>
     public void PhysWrite8(uint a, byte v)
     {
+        if (Script is { Access: true } s) s.Write(a, v, 1);
         var d = _dir[a >> 22];
         if (d != null)
         {
@@ -118,6 +131,7 @@ public sealed partial class Cpu386
     /// <summary>Physical word write inside one page.</summary>
     public void PhysWrite16(uint a, ushort v)
     {
+        if (Script is { Access: true } s) s.Write(a, v, 2);
         var d = _dir[a >> 22];
         if (d != null)
         {
@@ -130,6 +144,7 @@ public sealed partial class Cpu386
     /// <summary>Physical doubleword write inside one page.</summary>
     public void PhysWrite32(uint a, uint v)
     {
+        if (Script is { Access: true } s) s.Write(a, (int)v, 4);
         var d = _dir[a >> 22];
         if (d != null)
         {

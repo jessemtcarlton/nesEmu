@@ -6,7 +6,8 @@ namespace NesCore;
 /// The NES's <see cref="InputFrame"/>: the bytes of <see cref="PortInput"/> (pads 1-4 one byte each at offsets 0-3, turbo,
 /// light gun, paddle, Power Pad, flags at offset 11 with <see cref="PortInput.FlagReset"/> / <see cref="PortInput.FlagPower"/>).
 /// Netplay: the host contributes every device and setting of its frame, a client only its pad 1 and that pad's turbo bits.
-/// The light gun, Arkanoid paddle, Power Pad and Famicom microphone are <see cref="InputLayout.Controls"/>, shown while plugged in.
+/// The light gun, Arkanoid paddle, Power Pad, Famicom microphone and Jissen Mahjong controller are <see cref="InputLayout.Controls"/>,
+/// shown while plugged in.
 /// </summary>
 public sealed class NesInputLayout : InputLayout
 {
@@ -21,7 +22,7 @@ public sealed class NesInputLayout : InputLayout
         new InputPort("Player 3", PadButtons, 2, 1), new InputPort("Player 4", PadButtons, 3, 1),
     }, 11, PortInput.FlagReset, PortInput.FlagPower, DeviceControls()) { }
 
-    public const string Zapper = "Zapper", Paddle = "Paddle", PowerPad = "Power Pad", Microphone = "Microphone";
+    public const string Zapper = "Zapper", Paddle = "Paddle", PowerPad = "Power Pad", Microphone = "Microphone", Mahjong = "Jissen Mahjong";
 
     static InputControl[] DeviceControls()
     {
@@ -33,6 +34,8 @@ public sealed class NesInputLayout : InputLayout
         };
         for (int i = 0; i < 12; i++) c.Add(new(PowerPad, (i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture), InputControlKind.Button, i < 8 ? 9 : 10, (byte)(1 << (i & 7))));
         c.Add(new(Microphone, "Mic", InputControlKind.Button, 11, PortInput.FlagMic));
+        // the Jissen Mahjong controller's buttons ride in pads 3 / 4 and the paddle byte (JissenMahjong.FromInput)
+        for (int i = 0; i < JissenMahjong.Count; i++) c.Add(new(Mahjong, JissenMahjong.Names[i], InputControlKind.Button, i < 8 ? 2 : i < 16 ? 3 : 8, (byte)(1 << (i & 7))));
         return [.. c];
     }
 
@@ -58,6 +61,7 @@ public sealed class NesInputLayout : InputLayout
             Paddle => On(PortDevice.Arkanoid) || cfg.Expansion == ExpansionDevice.ArkanoidFamicom,
             PowerPad => On(PortDevice.PowerPadA) || On(PortDevice.PowerPadB),
             Microphone => nes.LastInput.Has(PortInput.FlagMic),
+            Mahjong => cfg.Expansion == ExpansionDevice.JissenMahjong,
             _ => false,
         };
     }

@@ -8,13 +8,13 @@ Titles are the No-Intro names of the files in the set that was swept. No game da
 
 ## Commodore VIC-20
 
-Swept 2026-12-24 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json, built-in firmware.
+Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json, built-in firmware.
 
 | Status | Titles | Share |
 |---|---|---|
 | ok | 209 | 72.8% |
-| flagged | 58 | 20.2% |
-| fails | 16 | 5.6% |
+| flagged | 57 | 19.9% |
+| fails | 17 | 5.9% |
 | unsupported | 4 | 1.4% |
 | total | 287 | |
 
@@ -27,6 +27,7 @@ Swept 2026-12-24 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | [BIOS] Commodore VIC-20 (Europe) | firmware | firmware | firmware dump (KERNAL, BASIC or drive ROM), not a program; known issue: Firmware zips in the set |
 | [BIOS] Commodore VIC-20 (Sweden) | firmware | firmware | firmware dump (KERNAL, BASIC or drive ROM), not a program; known issue: Firmware zips in the set |
 | [BIOS] Commodore VIC-20 (USA) | firmware | firmware | firmware dump (KERNAL, BASIC or drive ROM), not a program; known issue: Firmware zips in the set |
+| Assam (World) (SYS 700) (Program) | fails | blank | never more than one colour; known issue: Blank screens and CPU jams |
 | Buti Toolkit (World) (Program) | fails | basic-error | BASIC's pointers broken: no line can be stored (TXTTAB 0000h, MEMSIZ 0000h); known issue: BASIC extension cartridges need the original BASIC |
 | Computer War (World) | fails | blank | never more than one colour; known issue: Blank screens and CPU jams |
 | E.T. - The Extra Terrestrial (Europe) | fails | blank | never more than one colour; known issue: Blank screens and CPU jams |
@@ -51,7 +52,6 @@ Swept 2026-12-24 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Amazing Maze (World) (Alt) | flagged | basic-ready | 3581 BYTES FREE; known issue: Back at READY or a BASIC error |
 | Amidar (Europe) | flagged | frozen | picture unchanged since frame 1; known issue: Other frozen pictures |
 | Amok! (World) | flagged | frozen | picture unchanged since frame 4; known issue: Title screens waiting for a key |
-| Assam (World) (SYS 700) (Program) | flagged | basic-ready | *** ASSEMBLING ***; known issue: Back at READY or a BASIC error |
 | Bank Robber (World) | flagged | frozen | picture unchanged since frame 122; known issue: Title screens waiting for a key |
 | BASIC V5 (World) (Program) | flagged | frozen | picture unchanged since frame 0; known issue: Other frozen pictures |
 | Cassette Turbo (World) (Program) | flagged | frozen | picture unchanged since frame 0; known issue: Other frozen pictures |
@@ -128,7 +128,7 @@ Swept 2026-12-24 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Arachnoid (World) | ok | ok |  |
 | Arcadia (Europe) | ok | ok |  |
 | Artillery Duel (Japan, USA) | ok | ok |  |
-| Assam (World) (SYS 700) (Program) | flagged | basic-ready | *** ASSEMBLING ***; known issue: Back at READY or a BASIC error |
+| Assam (World) (SYS 700) (Program) | fails | blank | never more than one colour; known issue: Blank screens and CPU jams |
 | Astroblitz (Europe) | ok | ok |  |
 | Astroblitz (Japan, USA) | ok | ok |  |
 | Atlantis (Europe) | ok | ok |  |

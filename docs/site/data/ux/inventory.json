@@ -1,0 +1,4927 @@
+{
+ "date": "2026-12-28",
+ "source": "docs/site/ux-audit.md; src/NesEmu/MainForm*.cs, src/BeamRacer.Avalonia/AppMenus*.cs, src/NesAndroid/MainActivity*.cs, docs/site/manual/menus-*.md",
+ "notes": "One entry per setting or action (a radio list is one entry). steps = the segments of the path: the menu or ☰, each submenu or screen, the item. closesMenu: whether choosing it closes the menu (every desktop menu item does; the Android panel stays open except for rows that open a screen or picker).",
+ "items": [
+  {
+   "id": "open",
+   "name": "Open game",
+   "kind": "file",
+   "systems": "all",
+   "category": "Menu: File",
+   "windows": {
+    "path": "File > Open ROM…",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "File > Open game…",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Game > Open ROM…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Named Open ROM… (Windows, Android) and Open game… (Avalonia).",
+   "proposed": "File > Open game…"
+  },
+  {
+   "id": "open-atari-cart",
+   "name": "Open an Atari computer cartridge",
+   "kind": "file",
+   "systems": "Atari 8-bit",
+   "category": "Menu: File",
+   "windows": null,
+   "avalonia": {
+    "path": "File > Open an Atari computer cartridge (.rom / .bin)…",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": null,
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Avalonia only.",
+   "proposed": "File > Open game… (the file type decides)"
+  },
+  {
+   "id": "patch",
+   "name": "Patch (open with, apply, remove, remembered)",
+   "kind": "file",
+   "systems": "all",
+   "category": "Menu: File",
+   "windows": {
+    "path": "File > Patch > Apply patch…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "File > Patch > Apply patch…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Game > Patch (IPS / UPS / BPS) > Apply patch…",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Android shows Play as with each remembered patch.",
+   "proposed": "File > Patch (unchanged)"
+  },
+  {
+   "id": "library",
+   "name": "Library",
+   "kind": "window",
+   "systems": "all",
+   "category": "Menu: File",
+   "windows": {
+    "path": "File > Library…",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "File > Library…",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Game > Library…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "File > Library…"
+  },
+  {
+   "id": "recent",
+   "name": "Recent games",
+   "kind": "action",
+   "systems": "all",
+   "category": "Menu: File",
+   "windows": {
+    "path": "File > Recent ROMs > (game)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "File > Recent games > (game)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": null,
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Recent ROMs (Windows) and Recent games (Avalonia); Android has the library's Recent view instead.",
+   "proposed": "File > Recent games"
+  },
+  {
+   "id": "close",
+   "name": "Close game",
+   "kind": "action",
+   "systems": "all",
+   "category": "Menu: File",
+   "windows": {
+    "path": "File > Close game",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "File > Close game",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Game > Close game",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "File > Close game"
+  },
+  {
+   "id": "exit",
+   "name": "Exit",
+   "kind": "action",
+   "systems": "all",
+   "category": "Menu: File",
+   "windows": {
+    "path": "File > Exit",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "File > Exit",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Game > Quit BeamRacer… (TV only)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "File > Exit"
+  },
+  {
+   "id": "save-state",
+   "name": "Save state",
+   "kind": "action",
+   "systems": "all",
+   "category": "Menu: File",
+   "windows": {
+    "path": "File > Save State",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "File > Save state",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Save / load state > Save to slot N",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "netplay (Android: not available during netplay)",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "File > Save state"
+  },
+  {
+   "id": "load-state",
+   "name": "Load state",
+   "kind": "action",
+   "systems": "all",
+   "category": "Menu: File",
+   "windows": {
+    "path": "File > Load State",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "File > Load state",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Save / load state > Load slot N",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "hardcore mode",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "File > Load state"
+  },
+  {
+   "id": "state-slot",
+   "name": "State slot",
+   "kind": "choice among 10",
+   "systems": "all",
+   "category": "Menu: File",
+   "windows": {
+    "path": "File > State Slot > Slot n",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "File > State slot > Slot n",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Save / load state > (slot card)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "File > State slot (stays open: thumbnails)"
+  },
+  {
+   "id": "auto-load",
+   "name": "Load an auto state",
+   "kind": "action",
+   "systems": "all",
+   "category": "Menu: File",
+   "windows": {
+    "path": "File > Auto states > Load Auto (on close)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "File > Auto states > Load …",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Save / load state > (auto state card)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "hardcore mode",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "File > Auto states > Load …"
+  },
+  {
+   "id": "auto-on-close",
+   "name": "Save a state when the game closes",
+   "kind": "toggle",
+   "systems": "all",
+   "category": "Saves and states",
+   "windows": {
+    "path": "File > Auto states > Save a state when the game closes",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "File > Auto states > Save a state when the game closes",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Save / load state > Save a state when the game closes",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "no game needed",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > Saves and states"
+  },
+  {
+   "id": "auto-resume",
+   "name": "Resume when a game opens",
+   "kind": "choice among 3",
+   "systems": "all",
+   "category": "Saves and states",
+   "windows": {
+    "path": "File > Auto states > Resume when a game opens > (choice)",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "File > Auto states > Resume when a game opens > (choice)",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Save / load state > Resume when a game opens",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > Saves and states"
+  },
+  {
+   "id": "autosave-every",
+   "name": "Autosave every",
+   "kind": "choice among 5",
+   "systems": "all",
+   "category": "Saves and states",
+   "windows": {
+    "path": "File > Auto states > Autosave every > (choice)",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "File > Auto states > Autosave every > (choice)",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Save / load state > Autosave every",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > Saves and states"
+  },
+  {
+   "id": "battery-export",
+   "name": "Export battery save",
+   "kind": "file",
+   "systems": "all",
+   "category": "Menu: File",
+   "windows": {
+    "path": "File > Battery Save > Export…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "File > Battery Save > Export…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Game > Export battery save…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "File > Battery save > Export…"
+  },
+  {
+   "id": "battery-import",
+   "name": "Import battery save",
+   "kind": "file",
+   "systems": "all",
+   "category": "Menu: File",
+   "windows": {
+    "path": "File > Battery Save > Import…",
+    "steps": 3,
+    "live": "resets the game",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "File > Battery Save > Import…",
+    "steps": 3,
+    "live": "resets the game",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Game > Import battery save…",
+    "steps": 3,
+    "live": "resets the game",
+    "closesMenu": true
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "File > Battery save > Import…"
+  },
+  {
+   "id": "saves-zip",
+   "name": "Export / import all saves (.zip)",
+   "kind": "file",
+   "systems": "all",
+   "category": "Saves and states",
+   "windows": null,
+   "avalonia": null,
+   "android": {
+    "path": "☰ > Game > Export all saves (.zip)…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Android only.",
+   "proposed": "Settings > Saves and states"
+  },
+  {
+   "id": "saves-folder",
+   "name": "Open saves folder",
+   "kind": "action",
+   "systems": "all",
+   "category": "Menu: File",
+   "windows": {
+    "path": "File > Battery Save > Open saves folder",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "File > Battery Save > Open saves folder",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": null,
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "File > Battery save > Open saves folder"
+  },
+  {
+   "id": "sync-folder",
+   "name": "Sync folder",
+   "kind": "file",
+   "systems": "all",
+   "category": "Saves and states",
+   "windows": {
+    "path": "File > Battery Save > Sync folder…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "File > Battery Save > Sync folder…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Sync & box art > Choose sync folder…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "duringPlay": "no game needed",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > Saves and states"
+  },
+  {
+   "id": "sync-now",
+   "name": "Sync now",
+   "kind": "action",
+   "systems": "all",
+   "category": "Menu: File",
+   "windows": {
+    "path": "File > Battery Save > Sync now",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "File > Battery Save > Sync now",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Sync & box art > Sync now",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "File > Battery save > Sync now (and a button in Settings > Saves and states)"
+  },
+  {
+   "id": "sync-stop",
+   "name": "Stop syncing",
+   "kind": "action",
+   "systems": "all",
+   "category": "Saves and states",
+   "windows": {
+    "path": "File > Battery Save > Stop syncing",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "File > Battery Save > Stop syncing",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Sync & box art > Stop syncing",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > Saves and states"
+  },
+  {
+   "id": "movie-record",
+   "name": "Record a movie (from power on / from now)",
+   "kind": "file",
+   "systems": "all",
+   "category": "Menu: File",
+   "windows": {
+    "path": "File > Movie > Record from power on…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "File > Movie > Record from power on…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Movie & netplay > Record from power on…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "duringPlay": "yes",
+   "blocked": "netplay",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "File > Movie > Record…"
+  },
+  {
+   "id": "movie-play",
+   "name": "Play a movie",
+   "kind": "file",
+   "systems": "all",
+   "category": "Menu: File",
+   "windows": {
+    "path": "File > Movie > Play (.nesmov / FCEUX .fm2 / BizHawk .bk2)…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "File > Movie > Play (.nesmov / FCEUX .fm2 / BizHawk .bk2)…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Movie & netplay > Play (.nesmov / .fm2)…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "duringPlay": "yes",
+   "blocked": "netplay, hardcore mode",
+   "duplicates": "",
+   "differs": "Android: Play movie… on systems other than the NES.",
+   "proposed": "File > Movie > Play…"
+  },
+  {
+   "id": "movie-from-start",
+   "name": "Play from start",
+   "kind": "action",
+   "systems": "all",
+   "category": "Menu: File",
+   "windows": {
+    "path": "File > Movie > Play from start",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "File > Movie > Play from start",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": null,
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "File > Movie > Play from start"
+  },
+  {
+   "id": "movie-stop",
+   "name": "Stop movie",
+   "kind": "action",
+   "systems": "all",
+   "category": "Menu: File",
+   "windows": {
+    "path": "File > Movie > Stop",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "File > Movie > Stop",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Movie & netplay > Stop",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "File > Movie > Stop"
+  },
+  {
+   "id": "movie-readonly",
+   "name": "Read-only playback",
+   "kind": "toggle",
+   "systems": "all",
+   "category": "Menu: File",
+   "windows": {
+    "path": "File > Movie > Read-only",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "File > Movie > Read-only (playback never records over the movie)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Movie & netplay > Read-only playback",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Three captions for one setting.",
+   "proposed": "File > Movie > Read-only"
+  },
+  {
+   "id": "movie-export",
+   "name": "Export last movie (.fm2 / .bk2)",
+   "kind": "file",
+   "systems": "all",
+   "category": "Menu: File",
+   "windows": {
+    "path": "File > Movie > Export last movie as FCEUX .fm2…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "File > Movie > Export last movie as FCEUX .fm2…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Movie & netplay > Export last movie as .fm2 (NES)…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "No .bk2 export in Avalonia or Android.",
+   "proposed": "File > Movie > Export…"
+  },
+  {
+   "id": "tas-editor",
+   "name": "TAS editor",
+   "kind": "window",
+   "systems": "NES",
+   "category": "Menu: Tools",
+   "windows": {
+    "path": "Tools > TAS Editor…",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Tools > TAS editor…",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": null,
+   "duringPlay": "yes",
+   "blocked": "hardcore mode",
+   "duplicates": "File > Movie > TAS Editor… (Windows)",
+   "differs": "Not on Android.",
+   "proposed": "Tools > TAS editor…"
+  },
+  {
+   "id": "screenshot",
+   "name": "Screenshot",
+   "kind": "action",
+   "systems": "all",
+   "category": "Menu: File",
+   "windows": {
+    "path": "File > Screenshot",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "File > Screenshot",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Game > Screenshot",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "File > Screenshot"
+  },
+  {
+   "id": "screenshot-filtered",
+   "name": "Screenshot (as displayed)",
+   "kind": "action",
+   "systems": "all",
+   "category": "Menu: File",
+   "windows": {
+    "path": "File > Screenshot (filtered)",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": null,
+   "android": null,
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "No menu item in Avalonia; its Screenshot (filtered) hotkey takes a plain screenshot (AppCommands.cs).",
+   "proposed": "File > Screenshot (as displayed)"
+  },
+  {
+   "id": "screenshots-folder",
+   "name": "Open screenshots folder",
+   "kind": "action",
+   "systems": "all",
+   "category": "Menu: File",
+   "windows": {
+    "path": "File > Open screenshots folder",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "File > Open screenshots folder",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": null,
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "File > Open screenshots folder"
+  },
+  {
+   "id": "record-video",
+   "name": "Record video / stop",
+   "kind": "action",
+   "systems": "all",
+   "category": "Menu: File",
+   "windows": {
+    "path": "File > Record video…",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "File > Record video…",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Video recording > Record video",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "File > Record video…"
+  },
+  {
+   "id": "render-movie",
+   "name": "Render movie to video",
+   "kind": "window",
+   "systems": "all",
+   "category": "Menu: File",
+   "windows": {
+    "path": "File > Render movie to video…",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "File > Render movie to video…",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": null,
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "File > Movie > Render to video…"
+  },
+  {
+   "id": "video-picture",
+   "name": "Video recording: picture (raw / as displayed)",
+   "kind": "choice among 2",
+   "systems": "all",
+   "category": "Recording",
+   "windows": {
+    "path": "File > Video options > Raw pixels",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "File > Video options > Raw pixels",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Video recording > Picture",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > Recording"
+  },
+  {
+   "id": "video-size",
+   "name": "Video recording: size",
+   "kind": "choice among 4",
+   "systems": "all",
+   "category": "Recording",
+   "windows": {
+    "path": "File > Video options > Size 2x",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "File > Video options > Size 2x",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Video recording > Size",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > Recording"
+  },
+  {
+   "id": "video-quality",
+   "name": "Video recording: quality",
+   "kind": "choice among 4",
+   "systems": "all",
+   "category": "Recording",
+   "windows": {
+    "path": "File > Video options > Quality: Good",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "File > Video options > Quality: Good",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Video recording > Quality",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > Recording"
+  },
+  {
+   "id": "video-sound",
+   "name": "Video recording: record sound",
+   "kind": "toggle",
+   "systems": "all",
+   "category": "Recording",
+   "windows": {
+    "path": "File > Video options > Record sound",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "File > Video options > Record sound",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Video recording > Record sound",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > Recording"
+  },
+  {
+   "id": "videos-folder",
+   "name": "Open videos folder",
+   "kind": "action",
+   "systems": "all",
+   "category": "Menu: File",
+   "windows": {
+    "path": "File > Open videos folder",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "File > Open videos folder",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": null,
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "File > Open videos folder"
+  },
+  {
+   "id": "pause",
+   "name": "Pause / resume",
+   "kind": "action",
+   "systems": "all",
+   "category": "Menu: Emulation",
+   "windows": {
+    "path": "Emulation > Pause / Resume",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > Pause",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Game > Pause",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "Android: also ☰ > TAS tools > Pause",
+   "differs": "Windows changes the caption; Avalonia ticks the item.",
+   "proposed": "Emulation > Pause"
+  },
+  {
+   "id": "pause-in-menu",
+   "name": "Pause while the menu is open",
+   "kind": "toggle",
+   "systems": "all",
+   "category": "Interface",
+   "windows": null,
+   "avalonia": null,
+   "android": {
+    "path": "☰ > Pause while menu is open",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Android only.",
+   "proposed": "Settings > Interface (Android: stays at the top of the panel)"
+  },
+  {
+   "id": "reset",
+   "name": "Reset",
+   "kind": "action",
+   "systems": "all",
+   "category": "Menu: Emulation",
+   "windows": {
+    "path": "Emulation > Reset",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > Reset",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Game > Reset",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Emulation > Reset"
+  },
+  {
+   "id": "power",
+   "name": "Power cycle",
+   "kind": "action",
+   "systems": "all",
+   "category": "Menu: Emulation",
+   "windows": {
+    "path": "Emulation > Power cycle",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > Power cycle",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": null,
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Not on Android.",
+   "proposed": "Emulation > Power cycle"
+  },
+  {
+   "id": "frame-advance",
+   "name": "Frame advance",
+   "kind": "action",
+   "systems": "all",
+   "category": "Menu: Emulation",
+   "windows": {
+    "path": "Emulation > Frame advance",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > Frame advance",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > TAS tools > Frame advance",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "hardcore mode",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Emulation > Frame advance"
+  },
+  {
+   "id": "frame-rewind",
+   "name": "Frame rewind (step back one frame)",
+   "kind": "action",
+   "systems": "all",
+   "category": "Menu: Emulation",
+   "windows": {
+    "path": "Emulation > Frame rewind (step back one frame)",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": null,
+   "android": null,
+   "duringPlay": "yes",
+   "blocked": "hardcore mode",
+   "duplicates": "",
+   "differs": "Windows only in the menus.",
+   "proposed": "Emulation > Frame rewind"
+  },
+  {
+   "id": "tas-bar",
+   "name": "Pause / frame-advance bar on screen",
+   "kind": "toggle",
+   "systems": "all",
+   "category": "On-screen display",
+   "windows": null,
+   "avalonia": null,
+   "android": {
+    "path": "☰ > TAS tools > Pause / frame-advance bar on screen",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Android only.",
+   "proposed": "Settings > On-screen display"
+  },
+  {
+   "id": "vs-coin",
+   "name": "Insert coin (Vs.)",
+   "kind": "action",
+   "systems": "NES (Vs. System)",
+   "category": "Menu: Emulation",
+   "windows": null,
+   "avalonia": null,
+   "android": {
+    "path": "☰ > Game > Insert coin (Vs.)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "A hotkey only on the desktop.",
+   "proposed": "Emulation > Insert coin (hotkey stays)"
+  },
+  {
+   "id": "vs-dip",
+   "name": "Vs. System DIP switches",
+   "kind": "window",
+   "systems": "NES (Vs. System)",
+   "category": "NES",
+   "windows": {
+    "path": "Emulation > Vs. System DIP switches…",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > Vs. System DIP switches > (switch n)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Game > Vs. System DIP switches…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "A dialog on Windows and Android; eight tick items in Avalonia.",
+   "proposed": "Settings > NES > Vs. System DIP switches"
+  },
+  {
+   "id": "speed",
+   "name": "Game speed",
+   "kind": "choice among 6",
+   "systems": "all",
+   "category": "Speed and rewind",
+   "windows": {
+    "path": "Emulation > Speed > (25% … Unlimited)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > Speed > (25% … Unlimited)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Speed & audio > Game speed",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "below 100% in hardcore mode",
+   "duplicates": "",
+   "differs": "Windows 25/50/75/100/200/Unlimited; Avalonia 25/50/75/100/150/200/300/Unlimited; Android 25/50/75/100/125/150/200/300.",
+   "proposed": "Emulation > Speed (stays) and Settings > Speed and rewind"
+  },
+  {
+   "id": "ff-toggle",
+   "name": "Toggle fast-forward",
+   "kind": "action",
+   "systems": "all",
+   "category": "Menu: Emulation",
+   "windows": {
+    "path": "Emulation > Speed > Toggle fast-forward",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > Fast forward",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": null,
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Fast-forward / Fast forward; under Speed on Windows, at the top on Avalonia.",
+   "proposed": "Emulation > Fast-forward"
+  },
+  {
+   "id": "slow-toggle",
+   "name": "Toggle slow motion",
+   "kind": "action",
+   "systems": "all",
+   "category": "Menu: Emulation",
+   "windows": {
+    "path": "Emulation > Speed > Toggle slow motion",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > Slow motion",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": null,
+   "duringPlay": "yes",
+   "blocked": "hardcore mode",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Emulation > Slow motion"
+  },
+  {
+   "id": "ff-speed",
+   "name": "Fast-forward speed",
+   "kind": "choice among 5",
+   "systems": "all",
+   "category": "Speed and rewind",
+   "windows": {
+    "path": "Emulation > Speed > Fast-forward speed > (choice)",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > Speed > Fast-forward speed > (choice)",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Speed & audio > Fast-forward speed (hold)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Android: 2x, 3x, 4x, Max (no 8x).",
+   "proposed": "Settings > Speed and rewind"
+  },
+  {
+   "id": "frameskip",
+   "name": "Frameskip",
+   "kind": "choice among 11",
+   "systems": "all",
+   "category": "Speed and rewind",
+   "windows": {
+    "path": "Emulation > Speed > Frameskip > (choice)",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > Speed > Frameskip > (choice)",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Speed & audio > Frameskip",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Android: Auto, 0-3; desktop Auto, 0-9.",
+   "proposed": "Settings > Speed and rewind"
+  },
+  {
+   "id": "ff-hold-label",
+   "name": "Hold key = fast-forward (label)",
+   "kind": "status",
+   "systems": "all",
+   "category": "Speed and rewind",
+   "windows": {
+    "path": "Emulation > Speed > Hold Tab = fast-forward",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": null,
+   "android": null,
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "A label in a menu on Windows only.",
+   "proposed": "Settings > Input > Hotkeys (shown there)"
+  },
+  {
+   "id": "pitch",
+   "name": "Pitch-corrected audio at non-1x speed",
+   "kind": "toggle",
+   "systems": "all",
+   "category": "Sound",
+   "windows": {
+    "path": "Emulation > Speed > Pitch-corrected audio at non-1x speed",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > Speed > Pitch-corrected audio at non-1x speed",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Speed & audio > Pitch-corrected audio at non-1x speed",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > Sound"
+  },
+  {
+   "id": "pal60",
+   "name": "Run 50 Hz games at 60 Hz",
+   "kind": "toggle",
+   "systems": "all",
+   "category": "Speed and rewind",
+   "windows": {
+    "path": "Emulation > Speed > Run 50 Hz games at 60 Hz",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > Run 50 Hz games at 60 Hz",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Speed & audio > Run 50 Hz games at 60 Hz",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "netplay guest (set by the host)",
+   "duplicates": "",
+   "differs": "Under Speed on Windows, at the top of Emulation on Avalonia.",
+   "proposed": "Settings > Speed and rewind"
+  },
+  {
+   "id": "reduce-slowdown",
+   "name": "Reduce slowdown (NES)",
+   "kind": "choice among 5",
+   "systems": "NES",
+   "category": "Enhancements",
+   "windows": {
+    "path": "Emulation > Speed > Reduce slowdown > (choice)",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": null,
+   "android": {
+    "path": "☰ > Speed & audio > Reduce slowdown (NES)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "hardcore mode",
+   "duplicates": "The same idea as each system's Overclock CPU (reduce slowdown), which sits in that system's menu",
+   "differs": "No menu item in Avalonia (the setting is read from settings.json).",
+   "proposed": "Settings > Enhancements (with every system's overclock)"
+  },
+  {
+   "id": "run-ahead",
+   "name": "Run-ahead",
+   "kind": "choice among 5",
+   "systems": "all",
+   "category": "Speed and rewind",
+   "windows": {
+    "path": "Emulation > Run-ahead > (choice)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > Run-ahead > (choice)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Speed & audio > Run-ahead (frames)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "netplay (unverified); off while the debugger is open",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > Speed and rewind"
+  },
+  {
+   "id": "rewind-on",
+   "name": "Rewind on / off",
+   "kind": "toggle",
+   "systems": "all",
+   "category": "Speed and rewind",
+   "windows": {
+    "path": "Emulation > Rewind (hold Backspace)",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > Rewind (hold the rewind key)",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Speed & audio > Rewind enabled",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "hardcore mode",
+   "duplicates": "",
+   "differs": "Three captions.",
+   "proposed": "Emulation > Rewind (stays; play-time) and Settings > Speed and rewind"
+  },
+  {
+   "id": "rewind-speed",
+   "name": "Rewind speed",
+   "kind": "choice among 4",
+   "systems": "all",
+   "category": "Speed and rewind",
+   "windows": {
+    "path": "Emulation > Rewind settings > Speed > (choice)",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > Rewind settings > Speed > (choice)",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Speed & audio > Rewind speed",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > Speed and rewind"
+  },
+  {
+   "id": "rewind-length",
+   "name": "Rewind history length",
+   "kind": "choice among 5",
+   "systems": "all",
+   "category": "Speed and rewind",
+   "windows": {
+    "path": "Emulation > Rewind settings > History length > (choice)",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > Rewind settings > History length > (choice)",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Speed & audio > Rewind length",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > Speed and rewind"
+  },
+  {
+   "id": "rewind-in-states",
+   "name": "Save states keep rewind history",
+   "kind": "toggle",
+   "systems": "all",
+   "category": "Saves and states",
+   "windows": {
+    "path": "Emulation > Rewind settings > Save states keep rewind history",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > Rewind settings > Save states keep rewind history",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Speed & audio > Save states keep rewind history",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > Saves and states"
+  },
+  {
+   "id": "stereo",
+   "name": "Sound: stereo / mono",
+   "kind": "choice among 2",
+   "systems": "all",
+   "category": "Sound",
+   "windows": {
+    "path": "Emulation > Sound > Stereo",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > Sound > Stereo",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Speed & audio > Sound",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > Sound"
+  },
+  {
+   "id": "volume",
+   "name": "Volume and mute",
+   "kind": "value",
+   "systems": "all",
+   "category": "Sound",
+   "windows": null,
+   "avalonia": null,
+   "android": null,
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "None of the three apps has a volume or mute setting (searched for Volume in the three apps' menus).",
+   "proposed": "Settings > Sound (new) and a Mute hotkey (new)"
+  },
+  {
+   "id": "md-lowpass",
+   "name": "Low-pass filter (Model 1 sound)",
+   "kind": "toggle",
+   "systems": "Mega Drive, 32X, Sega CD",
+   "category": "Mega Drive",
+   "windows": {
+    "path": "Emulation > Mega Drive / Genesis > Low-pass filter (Model 1 sound)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > Mega Drive / Genesis > Low-pass filter (Model 1 sound)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Mega Drive / Genesis > Low-pass filter (Model 1 sound)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > Mega Drive (also listed in Settings > Sound)"
+  },
+  {
+   "id": "md-ladder",
+   "name": "Ladder effect (Model 1 FM)",
+   "kind": "toggle",
+   "systems": "Mega Drive, 32X, Sega CD",
+   "category": "Mega Drive",
+   "windows": {
+    "path": "Emulation > Mega Drive / Genesis > Ladder effect (Model 1 FM)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > Mega Drive / Genesis > Ladder effect (Model 1 FM)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Mega Drive / Genesis > Ladder effect (Model 1 FM)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > Mega Drive (also listed in Settings > Sound)"
+  },
+  {
+   "id": "scale",
+   "name": "Window scale",
+   "kind": "choice among 5",
+   "systems": "all",
+   "category": "Video",
+   "windows": {
+    "path": "View > Scale > (1x-5x)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": null,
+   "android": null,
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "No window scale item in Avalonia; Android fills the screen.",
+   "proposed": "View > Scale (stays) and Settings > Video"
+  },
+  {
+   "id": "fullscreen",
+   "name": "Fullscreen",
+   "kind": "toggle",
+   "systems": "all",
+   "category": "Menu: View",
+   "windows": {
+    "path": "View > Fullscreen",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "View > Fullscreen",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": null,
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "View > Fullscreen"
+  },
+  {
+   "id": "integer",
+   "name": "Integer scaling",
+   "kind": "toggle",
+   "systems": "all",
+   "category": "Video",
+   "windows": {
+    "path": "View > Integer scaling",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "View > Integer scaling",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Display > Display… > [Integer scaling]",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "View > Display settings… > [Integer scaling] (Windows, Avalonia)",
+   "differs": "",
+   "proposed": "Settings > Video"
+  },
+  {
+   "id": "aspect",
+   "name": "Aspect ratio",
+   "kind": "choice among 3",
+   "systems": "all",
+   "category": "Video",
+   "windows": {
+    "path": "View > Aspect ratio > (choice)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "View > Aspect > (choice)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Display > Display… > [Aspect ratio]",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "View > Display settings… > [Aspect ratio]",
+   "differs": "Aspect ratio / Aspect.",
+   "proposed": "Settings > Video"
+  },
+  {
+   "id": "signal",
+   "name": "Video signal",
+   "kind": "choice among 4",
+   "systems": "all",
+   "category": "Video",
+   "windows": {
+    "path": "View > Video signal > (choice)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "View > Video signal > (choice)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Display > Display… > [Video signal (with any filter)]",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "View > Display settings… > [Video signal]",
+   "differs": "",
+   "proposed": "Settings > Video"
+  },
+  {
+   "id": "merge-fields",
+   "name": "Blend alternate fields",
+   "kind": "toggle",
+   "systems": "all",
+   "category": "Video",
+   "windows": {
+    "path": "View > Video signal > Blend alternate fields (as seen on a CRT)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "View > Display settings… > [Blend alternate fields]",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "android": {
+    "path": "☰ > Display > Display… > [Composite: blend alternate fields (CRT look)]",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "View > Display settings… > [Blend alternate fields] (Windows)",
+   "differs": "No menu item in Avalonia; a different caption on Android.",
+   "proposed": "Settings > Video"
+  },
+  {
+   "id": "tv-knobs",
+   "name": "TV tint, colour, sharpness",
+   "kind": "value",
+   "systems": "all",
+   "category": "Video",
+   "windows": {
+    "path": "View > Display settings… > [TV tint]",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "avalonia": {
+    "path": "View > Display settings… > [TV tint]",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "android": {
+    "path": "☰ > Display > Display… > [TV tint]",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > Video"
+  },
+  {
+   "id": "filter",
+   "name": "Filter",
+   "kind": "choice among 5",
+   "systems": "all",
+   "category": "Video",
+   "windows": {
+    "path": "View > Filter > (choice)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "View > Filter > (choice)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Display > Display… > [Filter]",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "View > Display settings… > [Filter]",
+   "differs": "",
+   "proposed": "Settings > Video (and View > Filter, stays open)"
+  },
+  {
+   "id": "curvature",
+   "name": "CRT: curved screen",
+   "kind": "toggle",
+   "systems": "all",
+   "category": "Video",
+   "windows": {
+    "path": "View > Filter > CRT: curved screen (Direct3D)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": null,
+   "android": {
+    "path": "☰ > Display > Display… > [CRT: curved screen (OpenGL)]",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "No control in Avalonia: docs/AVALONIA.md says it is in Display settings, but DisplaySettingsModel has no curvature row and AppMenus has no item; the renderer reads the setting.",
+   "proposed": "Settings > Video"
+  },
+  {
+   "id": "scanlines",
+   "name": "Scanline darkness",
+   "kind": "value",
+   "systems": "all",
+   "category": "Video",
+   "windows": {
+    "path": "View > Display settings… > [Scanline darkness]",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "avalonia": {
+    "path": "View > Display settings… > [Scanline darkness]",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "android": {
+    "path": "☰ > Display > Display… > [Scanline darkness]",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > Video"
+  },
+  {
+   "id": "bloom",
+   "name": "CRT glow (bloom)",
+   "kind": "value",
+   "systems": "all",
+   "category": "Video",
+   "windows": {
+    "path": "View > Display settings… > [CRT glow (bloom)]",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "avalonia": {
+    "path": "View > Display settings… > [CRT glow (bloom)]",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "android": {
+    "path": "☰ > Display > Display… > [CRT glow (bloom)]",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > Video"
+  },
+  {
+   "id": "mask",
+   "name": "CRT mask strength and type",
+   "kind": "value",
+   "systems": "all",
+   "category": "Video",
+   "windows": {
+    "path": "View > Display settings… > [CRT mask strength]",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "avalonia": {
+    "path": "View > Display settings… > [CRT mask strength]",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "android": {
+    "path": "☰ > Display > Display… > [CRT phosphor mask strength]",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Mask strength / CRT phosphor mask strength.",
+   "proposed": "Settings > Video"
+  },
+  {
+   "id": "rotation",
+   "name": "Rotation",
+   "kind": "choice among 4",
+   "systems": "all",
+   "category": "Video",
+   "windows": {
+    "path": "View > Rotation > (choice)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "View > Display settings… > [Rotation]",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "android": {
+    "path": "☰ > Display > Display… > [Rotation]",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "View > Display settings… > [Rotation] (Windows)",
+   "differs": "",
+   "proposed": "Settings > Video"
+  },
+  {
+   "id": "tube",
+   "name": "CRT mounting (monitor on its side)",
+   "kind": "toggle",
+   "systems": "all",
+   "category": "Video",
+   "windows": {
+    "path": "View > Rotation > Monitor on its side",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "View > Display settings… > [CRT mounting]",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "android": {
+    "path": "☰ > Display > Display… > [CRT mounting]",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "View > Display settings… > [CRT mounting] (Windows)",
+   "differs": "Monitor on its side (menu) / CRT mounting (dialogs).",
+   "proposed": "Settings > Video"
+  },
+  {
+   "id": "overscan",
+   "name": "Overscan crop",
+   "kind": "value",
+   "systems": "all",
+   "category": "Video",
+   "windows": {
+    "path": "View > Display settings… > [Overscan crop]",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "avalonia": {
+    "path": "View > Display settings… > [Overscan crop]",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "android": {
+    "path": "☰ > Display > Display… > [Overscan crop]",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Android has two presets (no 8 on all sides).",
+   "proposed": "Settings > Video"
+  },
+  {
+   "id": "tvframe",
+   "name": "TV frame",
+   "kind": "choice among 9",
+   "systems": "all",
+   "category": "Video",
+   "windows": {
+    "path": "View > TV frame > (choice)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "View > TV frame > (choice)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Display > Display… > [TV frame (with any filter)]",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "View > Display settings… > [TV frame]",
+   "differs": "",
+   "proposed": "Settings > Video"
+  },
+  {
+   "id": "glass",
+   "name": "Glass over the picture",
+   "kind": "toggle",
+   "systems": "all",
+   "category": "Video",
+   "windows": {
+    "path": "View > TV frame > Glass over the picture",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "View > TV frame > Glass over the picture",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Display > Display… > [Frame: glass over the picture]",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "View > Display settings… > [Glass over the picture]",
+   "differs": "",
+   "proposed": "Settings > Video"
+  },
+  {
+   "id": "handheld-frame",
+   "name": "Handheld games' frame",
+   "kind": "choice among 6",
+   "systems": "Game Boy, Color, Advance",
+   "category": "Video",
+   "windows": {
+    "path": "View > TV frame > Handheld games > (choice)",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "View > TV frame > Handheld games > (choice)",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Display > Display… > [Handheld games' frame]",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "View > Display settings… > [Handheld games' frame]",
+   "differs": "",
+   "proposed": "Settings > Video"
+  },
+  {
+   "id": "handheld-shell",
+   "name": "Handheld shell colour",
+   "kind": "choice among 7",
+   "systems": "Game Boy, Color, Advance",
+   "category": "Video",
+   "windows": {
+    "path": "View > TV frame > Handheld games > Shell colour > (choice)",
+    "steps": 5,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "View > TV frame > Handheld games > Shell colour > (choice)",
+    "steps": 5,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Display > Display… > [Handheld shell]",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "View > Display settings… > [Handheld shell]",
+   "differs": "",
+   "proposed": "Settings > Video"
+  },
+  {
+   "id": "handheld-backlight",
+   "name": "Backlit screen (handhelds)",
+   "kind": "toggle",
+   "systems": "Game Boy, Color, Advance",
+   "category": "Video",
+   "windows": {
+    "path": "View > TV frame > Handheld games > Backlit screen",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "View > TV frame > Handheld games > Backlit screen",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Display > Display… > [Handheld: backlit screen]",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "View > Display settings… > [Backlit screen]",
+   "differs": "",
+   "proposed": "Settings > Video"
+  },
+  {
+   "id": "gb-colours",
+   "name": "Game Boy colours",
+   "kind": "choice among 2",
+   "systems": "Game Boy",
+   "category": "Video",
+   "windows": {
+    "path": "View > Display settings… > [Game Boy colours]",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "avalonia": {
+    "path": "View > Game Boy colours > (choice)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Display > Display… > [Game Boy colours]",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "View > Display settings… > [Game Boy colours] (Avalonia: also the View menu)",
+   "differs": "",
+   "proposed": "Settings > Game Boy (and Settings > Video)"
+  },
+  {
+   "id": "gb-colour-correction",
+   "name": "Colour correction (LCD colours)",
+   "kind": "toggle",
+   "systems": "Game Boy Color, GBA",
+   "category": "Enhancements",
+   "windows": {
+    "path": "Emulation > Game Boy > Colour correction (LCD colours)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > Game Boy > Colour correction (LCD colours)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Game Boy > Colour correction (LCD colours)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "GBA menu too",
+   "differs": "A colour setting in the Emulation menu while Game Boy colours is in Display settings.",
+   "proposed": "Settings > Enhancements (and the system's page)"
+  },
+  {
+   "id": "nes-palette",
+   "name": "NES palette",
+   "kind": "choice among 10",
+   "systems": "NES",
+   "category": "NES",
+   "windows": {
+    "path": "View > Palette > (choice)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": null,
+   "android": {
+    "path": "☰ > Display > Palette",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "No palette menu found in Avalonia.",
+   "proposed": "Settings > Video > NES palette (and View > Palette, stays open)"
+  },
+  {
+   "id": "pal-file",
+   "name": "Load .pal file",
+   "kind": "file",
+   "systems": "NES",
+   "category": "NES",
+   "windows": {
+    "path": "View > Palette > Load .pal file…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": null,
+   "android": {
+    "path": "☰ > Display > Load .pal file…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > Video > NES palette"
+  },
+  {
+   "id": "ntsc-adjust",
+   "name": "NTSC adjust (hue, saturation, brightness, contrast, gamma)",
+   "kind": "window",
+   "systems": "NES",
+   "category": "NES",
+   "windows": {
+    "path": "View > Palette > NTSC adjust…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": null,
+   "android": {
+    "path": "☰ > Display > NTSC adjust…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > Video > NES palette (sliders inline)"
+  },
+  {
+   "id": "display-dialog",
+   "name": "Display settings window",
+   "kind": "window",
+   "systems": "all",
+   "category": "Video",
+   "windows": {
+    "path": "View > Display settings (overscan, scanlines, Game Boy colours)…",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "View > Display settings (overscan, scanlines, Game Boy colours)…",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Display > Display… (aspect, filter, renderer)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "View > On-screen display > Input display look > Display settings… (Windows)",
+   "differs": "Android's screen has Reset to defaults and Done, no Cancel; the desktop has OK and Cancel, no reset.",
+   "proposed": "Settings > Video"
+  },
+  {
+   "id": "renderer",
+   "name": "Renderer",
+   "kind": "choice among 2",
+   "systems": "all",
+   "category": "Video output",
+   "windows": {
+    "path": "View > Renderer > (Direct3D 11 / GDI)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "View > Renderer > (GPU shaders / CPU filters)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Display > Display… > [Renderer]",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > Video output"
+  },
+  {
+   "id": "sync",
+   "name": "Sync (pacing)",
+   "kind": "choice among 4",
+   "systems": "all",
+   "category": "Video output",
+   "windows": {
+    "path": "View > Renderer > Sync: …",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "View > Renderer > (sync choice)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Display > Display… > [Lock to display refresh]",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Four choices on Windows; one switch on Android.",
+   "proposed": "Settings > Video output"
+  },
+  {
+   "id": "hdr",
+   "name": "HDR output and brightness",
+   "kind": "choice among 2",
+   "systems": "all",
+   "category": "Video output",
+   "windows": {
+    "path": "View > Renderer > HDR displays: …",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": null,
+   "android": null,
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Windows only.",
+   "proposed": "Settings > Video output"
+  },
+  {
+   "id": "slowdown-flash",
+   "name": "Flash a red mark when the emulation slows down",
+   "kind": "toggle",
+   "systems": "all",
+   "category": "On-screen display",
+   "windows": {
+    "path": "View > Renderer > Flash a red mark when the emulation slows down or drops time",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "View > Slowdown indicator",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Display > Flash a red mark when the emulation slows down or drops time",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Slowdown indicator (Avalonia).",
+   "proposed": "Settings > On-screen display"
+  },
+  {
+   "id": "show-fps",
+   "name": "Show FPS",
+   "kind": "toggle",
+   "systems": "all",
+   "category": "On-screen display",
+   "windows": {
+    "path": "View > Show FPS",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "View > Show FPS",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Display > Show FPS",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "View > Show FPS (stays) and Settings > On-screen display"
+  },
+  {
+   "id": "cutout",
+   "name": "Keep clear of camera cutout & rounded corners",
+   "kind": "toggle",
+   "systems": "all",
+   "category": "Video",
+   "windows": null,
+   "avalonia": null,
+   "android": {
+    "path": "☰ > Display > Keep clear of camera cutout & rounded corners",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Android only.",
+   "proposed": "Settings > Video"
+  },
+  {
+   "id": "osd-toggles",
+   "name": "On-screen display: frame counter, lag counter, input display, rerecord count, movie mode",
+   "kind": "toggle",
+   "systems": "all",
+   "category": "On-screen display",
+   "windows": {
+    "path": "View > On-screen display > (item)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "View > On-screen display > (item)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > TAS tools > (toggle)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "View > On-screen display (stays open) and Settings > On-screen display"
+  },
+  {
+   "id": "input-display-look",
+   "name": "Input display look (mode, corner, size, opacity, players)",
+   "kind": "choice",
+   "systems": "all",
+   "category": "On-screen display",
+   "windows": {
+    "path": "View > On-screen display > Input display look > Corner > (choice)",
+    "steps": 5,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "View > On-screen display > Input display look > Corner > (choice)",
+    "steps": 5,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > TAS tools > Input display corner",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "View > Display settings… > [Input display corner] (mode, corner, size, opacity; players only in the menu)",
+   "differs": "Android players: Player 1, Players 1-2, All; desktop Player 1 ... Player 5.",
+   "proposed": "Settings > On-screen display"
+  },
+  {
+   "id": "layers",
+   "name": "Layers (show / hide, in front, priority options, reset)",
+   "kind": "toggle",
+   "systems": "all",
+   "category": "Menu: View",
+   "windows": {
+    "path": "View > Layers > (layer)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "View > Layers > (layer)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Layers > (switch)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "netplay, hardcore mode, movies",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "View > Layers (stays open)"
+  },
+  {
+   "id": "sprite-limit",
+   "name": "Remove sprite limit (less flicker)",
+   "kind": "toggle",
+   "systems": "all",
+   "category": "Enhancements",
+   "windows": {
+    "path": "View > Layers > Remove sprite limit (less flicker)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "View > Layers > Remove sprite limit (less flicker)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Layers > Remove sprite limit (less flicker)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "netplay, movies",
+   "duplicates": "Emulation > <system> > Remove sprite limit (each console), Android each system's section",
+   "differs": "",
+   "proposed": "Settings > Enhancements (View > Layers keeps a copy)"
+  },
+  {
+   "id": "oam",
+   "name": "Emulate OAM corruption",
+   "kind": "toggle",
+   "systems": "NES",
+   "category": "NES",
+   "windows": {
+    "path": "View > Emulate OAM corruption (hardware-accurate sprite glitches)",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > NES: emulate OAM corruption",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Display > Emulate OAM corruption (accurate sprite glitches)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "View (Windows), Emulation (Avalonia), Display (Android).",
+   "proposed": "Settings > NES"
+  },
+  {
+   "id": "hd-pack",
+   "name": "HD pack (use, load, forget, folder)",
+   "kind": "toggle",
+   "systems": "NES",
+   "category": "NES",
+   "windows": {
+    "path": "View > HD pack > Use HD pack",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "View > HD pack > Use HD pack",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Display > Use HD pack",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > NES > HD pack"
+  },
+  {
+   "id": "vr",
+   "name": "VR headset (start / end)",
+   "kind": "action",
+   "systems": "all",
+   "category": "Menu: View",
+   "windows": {
+    "path": "View > VR headset",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": null,
+   "android": {
+    "path": "☰ > Cardboard & 3-D > Cardboard view",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Windows OpenXR; Android Cardboard; none in Avalonia.",
+   "proposed": "View > VR headset"
+  },
+  {
+   "id": "vr-settings",
+   "name": "VR settings",
+   "kind": "window",
+   "systems": "all",
+   "category": "VR",
+   "windows": {
+    "path": "View > VR settings…",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": null,
+   "android": {
+    "path": "☰ > Cardboard & 3-D > Cardboard viewer…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > VR"
+  },
+  {
+   "id": "vr-recenter",
+   "name": "Recenter VR view",
+   "kind": "action",
+   "systems": "all",
+   "category": "Menu: View",
+   "windows": {
+    "path": "View > Recenter VR view",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": null,
+   "android": null,
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "View > Recenter VR view"
+  },
+  {
+   "id": "glasses",
+   "name": "3-D glasses games",
+   "kind": "choice among 5",
+   "systems": "NES, Master System",
+   "category": "Video",
+   "windows": {
+    "path": "Emulation > 3-D glasses > (choice)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > 3-D glasses > (choice)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Cardboard & 3-D > 3-D glasses games",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "A picture setting under Emulation on the desktop.",
+   "proposed": "Settings > Video > 3-D"
+  },
+  {
+   "id": "anaglyph-split",
+   "name": "Red / blue 3-D pictures in Cardboard",
+   "kind": "choice among 3",
+   "systems": "all",
+   "category": "VR",
+   "windows": null,
+   "avalonia": null,
+   "android": {
+    "path": "☰ > Cardboard & 3-D > Red / blue 3-D pictures in Cardboard",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > VR"
+  },
+  {
+   "id": "controllers",
+   "name": "Controllers, buttons & hotkeys",
+   "kind": "window",
+   "systems": "all",
+   "category": "Input",
+   "windows": {
+    "path": "Input > Controllers, buttons & hotkeys…",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Input > Controllers, buttons & hotkeys…",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Input > Controllers / remap…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Controllers / remap… on Android.",
+   "proposed": "Settings > Input (its tabs become the page's tabs)"
+  },
+  {
+   "id": "nes-ports",
+   "name": "NES ports 1 and 2",
+   "kind": "choice among 5",
+   "systems": "NES",
+   "category": "NES",
+   "windows": {
+    "path": "Input > Port 1 > (device)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Input > Port 1 > (device)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Input > Port 1",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > Input > NES devices (Input menu keeps a copy)"
+  },
+  {
+   "id": "nes-expansion",
+   "name": "Expansion port (Famicom)",
+   "kind": "choice among 5",
+   "systems": "NES",
+   "category": "NES",
+   "windows": {
+    "path": "Input > Expansion port (Famicom) > (device)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Input > Expansion port (Famicom) > (device)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Input > Expansion port",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > Input > NES devices"
+  },
+  {
+   "id": "four-score",
+   "name": "Four Score (4 players)",
+   "kind": "toggle",
+   "systems": "NES",
+   "category": "NES",
+   "windows": {
+    "path": "Input > Four Score (4 players, NES)",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Input > Four Score (4 players, NES)",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Input > Four Score (4 players)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > Input > NES devices"
+  },
+  {
+   "id": "auto-devices",
+   "name": "Choose devices by the game",
+   "kind": "toggle",
+   "systems": "NES",
+   "category": "NES",
+   "windows": {
+    "path": "Input > Choose devices by the game",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Input > Auto-select devices for known games",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Input > Choose devices by the game",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Two captions.",
+   "proposed": "Settings > Input > NES devices"
+  },
+  {
+   "id": "turbo",
+   "name": "Turbo rate",
+   "kind": "choice among 4",
+   "systems": "all",
+   "category": "Input",
+   "windows": {
+    "path": "Input > Turbo rate > (choice)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Input > Turbo rate > (choice)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Input > Turbo rate",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Android: a stepper.",
+   "proposed": "Settings > Input"
+  },
+  {
+   "id": "autofire",
+   "name": "Autofire / autohold (TAS)",
+   "kind": "toggle",
+   "systems": "all",
+   "category": "Menu: Input",
+   "windows": {
+    "path": "Input > Autofire / autohold (TAS) > Autohold > Player 1 > A",
+    "steps": 5,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Input > Autofire / autohold (TAS) > Autohold > Player 1 > A",
+    "steps": 5,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": null,
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Not on Android.",
+   "proposed": "Input > Autofire / autohold (stays open)"
+  },
+  {
+   "id": "mic",
+   "name": "Microphone (Famicom)",
+   "kind": "action",
+   "systems": "NES",
+   "category": "Menu: Input",
+   "windows": {
+    "path": "Input > Microphone: hold M (label)",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": null,
+   "android": {
+    "path": "☰ > Input > Microphone button (Famicom)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "A label on Windows; an on-screen button switch on Android.",
+   "proposed": "Input > Microphone"
+  },
+  {
+   "id": "touch-dpad",
+   "name": "Touch d-pad (8-way / 4-way)",
+   "kind": "choice among 2",
+   "systems": "all",
+   "category": "Input",
+   "windows": null,
+   "avalonia": null,
+   "android": {
+    "path": "☰ > Input > Touch d-pad",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Android only.",
+   "proposed": "Settings > Input"
+  },
+  {
+   "id": "turbo-buttons",
+   "name": "Show turbo buttons",
+   "kind": "toggle",
+   "systems": "all",
+   "category": "Input",
+   "windows": null,
+   "avalonia": null,
+   "android": {
+    "path": "☰ > Input > Show turbo buttons",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Android only.",
+   "proposed": "Settings > Input"
+  },
+  {
+   "id": "kbd-capture",
+   "name": "Keyboard capture",
+   "kind": "toggle",
+   "systems": "computers",
+   "category": "Menu: Input",
+   "windows": {
+    "path": "Input > Keyboard capture",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Input > Keyboard capture",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Keyboard & media > On-screen keyboard",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Input > Keyboard capture"
+  },
+  {
+   "id": "kbd-symbolic",
+   "name": "Type characters (symbolic keyboard)",
+   "kind": "toggle",
+   "systems": "computers",
+   "category": "Input",
+   "windows": {
+    "path": "Input > Type characters (symbolic keyboard)",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Input > Type characters (symbolic keyboard)",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": null,
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > Input > Computer keyboards"
+  },
+  {
+   "id": "kbd-paste",
+   "name": "Paste text / stop typing",
+   "kind": "action",
+   "systems": "computers",
+   "category": "Menu: Input",
+   "windows": {
+    "path": "Input > Paste text into the machine",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Input > Paste text into the machine",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Keyboard & media > Paste text",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Input > Paste text"
+  },
+  {
+   "id": "kbd-opacity",
+   "name": "On-screen keyboard opacity",
+   "kind": "value",
+   "systems": "computers",
+   "category": "Input",
+   "windows": null,
+   "avalonia": null,
+   "android": {
+    "path": "☰ > Keyboard & media > Keyboard opacity",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Android only.",
+   "proposed": "Settings > Input > Computer keyboards"
+  },
+  {
+   "id": "family-basic",
+   "name": "Family BASIC keyboard mode and tape",
+   "kind": "toggle",
+   "systems": "NES",
+   "category": "Menu: Input",
+   "windows": {
+    "path": "Input > Family BASIC keyboard mode",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Input > Family BASIC keyboard mode",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": null,
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Input > Family BASIC"
+  },
+  {
+   "id": "media",
+   "name": "Media (disks, tapes, cartridges, CD: insert, next, eject, write protect, revert)",
+   "kind": "action",
+   "systems": "computers, Sega CD",
+   "category": "Menu: Media",
+   "windows": {
+    "path": "Media > (drive) > (image)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Media > (drive) > (image)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Keyboard & media > (drive)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "netplay guest; movies",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Media (unchanged)"
+  },
+  {
+   "id": "fds-disk",
+   "name": "FDS disk sides (eject, insert, switch)",
+   "kind": "action",
+   "systems": "NES (FDS)",
+   "category": "Menu: Media",
+   "windows": {
+    "path": "Disk > Insert disk 1 side A",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Media > Insert disk 1 side A",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Game > FDS disk",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Disk menu (Windows), Media menu (Avalonia), Game section (Android).",
+   "proposed": "Media > Disk"
+  },
+  {
+   "id": "fds-bios",
+   "name": "FDS BIOS",
+   "kind": "choice among 4",
+   "systems": "NES (FDS)",
+   "category": "NES",
+   "windows": {
+    "path": "Disk > FDS BIOS > (choice)",
+    "steps": 3,
+    "live": "next disk game",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Media > FDS BIOS > (choice)",
+    "steps": 3,
+    "live": "next disk game",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Game > FDS BIOS",
+    "steps": 3,
+    "live": "next disk game",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "Avalonia: also Emulation > FDS BIOS",
+   "differs": "Disk (Windows), Media and Emulation (Avalonia), Game (Android).",
+   "proposed": "Settings > NES"
+  },
+  {
+   "id": "nes-cpu",
+   "name": "NES console revision: CPU, PPU, region, suggested revisions",
+   "kind": "choice among 7",
+   "systems": "NES",
+   "category": "NES",
+   "windows": {
+    "path": "Emulation > Console revision > CPU > (choice)",
+    "steps": 4,
+    "live": "restarts the game",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > Console revision > CPU > (choice)",
+    "steps": 4,
+    "live": "restarts the game",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > NES console revision > CPU",
+    "steps": 3,
+    "live": "restarts the game",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > NES"
+  },
+  {
+   "id": "gb-model",
+   "name": "Game Boy model",
+   "kind": "choice among 3",
+   "systems": "Game Boy, Color",
+   "category": "Game Boy",
+   "windows": {
+    "path": "Emulation > Game Boy > (model)",
+    "steps": 3,
+    "live": "restarts the game",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > Game Boy > (model)",
+    "steps": 3,
+    "live": "restarts the game",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Game Boy > Model",
+    "steps": 3,
+    "live": "restarts the game",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > Game Boy"
+  },
+  {
+   "id": "gb-boot",
+   "name": "Game Boy start-up and boot ROMs",
+   "kind": "file",
+   "systems": "Game Boy, Color",
+   "category": "Game Boy",
+   "windows": {
+    "path": "Emulation > Game Boy > Original Game Boy boot ROM…",
+    "steps": 3,
+    "live": "restarts the game",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > Game Boy > Original Game Boy boot ROM…",
+    "steps": 3,
+    "live": "restarts the game",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Game Boy > Original Game Boy boot ROM…",
+    "steps": 3,
+    "live": "restarts the game",
+    "closesMenu": true
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Android also has Forget the original boot ROMs.",
+   "proposed": "Settings > Game Boy"
+  },
+  {
+   "id": "gb-camera",
+   "name": "Game Boy Camera source",
+   "kind": "choice among 3",
+   "systems": "Game Boy",
+   "category": "Game Boy",
+   "windows": {
+    "path": "Emulation > Game Boy > Camera > (source)",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > Game Boy: camera and tilt > (source)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Game Boy > Camera sees",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Webcam device list on the desktop, front / back camera on Android.",
+   "proposed": "Settings > Game Boy"
+  },
+  {
+   "id": "gb-tilt",
+   "name": "Tilt controls and level",
+   "kind": "window",
+   "systems": "Game Boy",
+   "category": "Game Boy",
+   "windows": {
+    "path": "Emulation > Game Boy > Tilt controls…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > Game Boy: camera and tilt > (tilt)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Game Boy > Set current position as level",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Android has Tilt sensitivity; the desktop has a Tilt controls dialog.",
+   "proposed": "Settings > Game Boy"
+  },
+  {
+   "id": "snes-region",
+   "name": "Super NES video standard",
+   "kind": "choice among 3",
+   "systems": "Super NES",
+   "category": "Super NES",
+   "windows": {
+    "path": "Emulation > Super NES > (choice)",
+    "steps": 3,
+    "live": "restarts the game",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > Super NES > (choice)",
+    "steps": 3,
+    "live": "restarts the game",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Super NES > Video standard",
+    "steps": 3,
+    "live": "restarts the game",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > Super NES"
+  },
+  {
+   "id": "gba-bios",
+   "name": "GBA BIOS",
+   "kind": "choice among 4",
+   "systems": "GBA",
+   "category": "Game Boy Advance",
+   "windows": {
+    "path": "Emulation > Game Boy Advance > BIOS > (choice)",
+    "steps": 4,
+    "live": "restarts the game",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > Game Boy Advance > BIOS > (choice)",
+    "steps": 4,
+    "live": "restarts the game",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Game Boy Advance > BIOS",
+    "steps": 3,
+    "live": "restarts the game",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Set gba_bios.bin… (desktop) / Import gba_bios.bin… (Android).",
+   "proposed": "Settings > Game Boy Advance"
+  },
+  {
+   "id": "sms",
+   "name": "Master System / Game Gear: video, region, FM unit, Light Phaser",
+   "kind": "choice among 3",
+   "systems": "SG-1000, Master System, Game Gear",
+   "category": "Master System / Game Gear",
+   "windows": {
+    "path": "Emulation > Master System / Game Gear > Video standard > (choice)",
+    "steps": 4,
+    "live": "restarts the game",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > Master System / Game Gear > Video standard > (choice)",
+    "steps": 4,
+    "live": "restarts the game",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Master System / Game Gear > Video standard",
+    "steps": 3,
+    "live": "restarts the game",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Light Phaser on port 1: desktop only.",
+   "proposed": "Settings > Master System / Game Gear"
+  },
+  {
+   "id": "vb-display",
+   "name": "Virtual Boy display",
+   "kind": "choice among 4",
+   "systems": "Virtual Boy",
+   "category": "Virtual Boy",
+   "windows": {
+    "path": "Emulation > Virtual Boy > Display > (choice)",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > Virtual Boy > Display > (choice)",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Virtual Boy > Display",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "A picture setting under Emulation.",
+   "proposed": "Settings > Virtual Boy"
+  },
+  {
+   "id": "pm",
+   "name": "Pokémon Mini BIOS and rumble",
+   "kind": "choice among 4",
+   "systems": "Pokémon Mini",
+   "category": "Pokémon Mini",
+   "windows": {
+    "path": "Emulation > Pokémon Mini > BIOS > (choice)",
+    "steps": 4,
+    "live": "restarts the game",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > Pokémon Mini > BIOS > (choice)",
+    "steps": 4,
+    "live": "restarts the game",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Pokémon Mini > BIOS",
+    "steps": 3,
+    "live": "restarts the game",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "The manual's Android menu page has no Pokémon Mini section, though the app has one (MainActivity.Consoles.cs).",
+   "proposed": "Settings > Pokémon Mini"
+  },
+  {
+   "id": "gw-artwork",
+   "name": "Game & Watch artwork folder",
+   "kind": "file",
+   "systems": "Game & Watch",
+   "category": "Game & Watch",
+   "windows": {
+    "path": "Emulation > Game & Watch > Artwork folder…",
+    "steps": 3,
+    "live": "next start of the game",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > Game & Watch: artwork folder…",
+    "steps": 2,
+    "live": "next start of the game",
+    "closesMenu": true
+   },
+   "android": null,
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "A path in the Emulation menu; Avalonia flattens it into Emulation.",
+   "proposed": "Settings > Game & Watch"
+  },
+  {
+   "id": "md",
+   "name": "Mega Drive console and six-button pads",
+   "kind": "choice among 4",
+   "systems": "Mega Drive, 32X, Sega CD",
+   "category": "Mega Drive",
+   "windows": {
+    "path": "Emulation > Mega Drive / Genesis > Console > (choice)",
+    "steps": 4,
+    "live": "restarts the game",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > Mega Drive / Genesis > Console > (choice)",
+    "steps": 4,
+    "live": "restarts the game",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Mega Drive / Genesis > Console",
+    "steps": 3,
+    "live": "restarts the game",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > Mega Drive"
+  },
+  {
+   "id": "pce",
+   "name": "PC Engine console, multitap, six-button pads",
+   "kind": "choice among 3",
+   "systems": "PC Engine, SuperGrafx, PC Engine CD",
+   "category": "PC Engine",
+   "windows": {
+    "path": "Emulation > PC Engine / TurboGrafx-16 > Console > (choice)",
+    "steps": 4,
+    "live": "restarts the game",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > PC Engine / TurboGrafx-16 > Console > (choice)",
+    "steps": 4,
+    "live": "restarts the game",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > PC Engine / TurboGrafx-16 > Console",
+    "steps": 3,
+    "live": "restarts the game",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > PC Engine"
+  },
+  {
+   "id": "32x-bios",
+   "name": "32X BIOS",
+   "kind": "choice among 4",
+   "systems": "32X",
+   "category": "32X",
+   "windows": {
+    "path": "Emulation > 32X > BIOS > (choice)",
+    "steps": 4,
+    "live": "restarts the game",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > 32X > BIOS > (choice)",
+    "steps": 4,
+    "live": "restarts the game",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > 32X > BIOS",
+    "steps": 3,
+    "live": "restarts the game",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Avalonia picks the three files one at a time.",
+   "proposed": "Settings > 32X"
+  },
+  {
+   "id": "scd-bios",
+   "name": "Sega CD BIOS",
+   "kind": "choice among 4",
+   "systems": "Sega CD",
+   "category": "Sega CD",
+   "windows": {
+    "path": "Emulation > Sega CD > BIOS > (choice)",
+    "steps": 4,
+    "live": "restarts the game",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > Sega CD > BIOS > (choice)",
+    "steps": 4,
+    "live": "restarts the game",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Sega CD / Mega-CD > BIOS",
+    "steps": 3,
+    "live": "restarts the game",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > Sega CD"
+  },
+  {
+   "id": "scd-ram",
+   "name": "Sega CD RAM cartridge",
+   "kind": "choice among 5",
+   "systems": "Sega CD",
+   "category": "Sega CD",
+   "windows": {
+    "path": "Emulation > Sega CD > RAM cartridge > (choice)",
+    "steps": 4,
+    "live": "restarts the game",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > Sega CD > RAM cartridge > (choice)",
+    "steps": 4,
+    "live": "restarts the game",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Sega CD / Mega-CD > RAM cartridge",
+    "steps": 3,
+    "live": "restarts the game",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > Sega CD"
+  },
+  {
+   "id": "c64",
+   "name": "Commodore: video, firmware, SID, VIC-20 memory, border, joystick port",
+   "kind": "choice among 2",
+   "systems": "VIC-20, C64",
+   "category": "Commodore",
+   "windows": {
+    "path": "Emulation > Commodore > C64 SID > (choice)",
+    "steps": 4,
+    "live": "restarts the game",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > Commodore > C64 SID > (choice)",
+    "steps": 4,
+    "live": "restarts the game",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Commodore VIC-20 / 64 > C64 SID",
+    "steps": 3,
+    "live": "restarts the game",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "netplay (Android)",
+   "duplicates": "",
+   "differs": "Android lacks Forget the original ROMs.",
+   "proposed": "Settings > Commodore"
+  },
+  {
+   "id": "msx",
+   "name": "MSX: machine, region, video, BIOS, FM unit, mouse",
+   "kind": "choice among 3",
+   "systems": "MSX, MSX2",
+   "category": "MSX",
+   "windows": {
+    "path": "Emulation > MSX / MSX2 > Machine > (choice)",
+    "steps": 4,
+    "live": "restarts the game",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > MSX / MSX2 > Machine > (choice)",
+    "steps": 4,
+    "live": "restarts the game",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > MSX / MSX2 > Machine",
+    "steps": 3,
+    "live": "restarts the game",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "netplay (Android)",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > MSX"
+  },
+  {
+   "id": "towns",
+   "name": "FM Towns firmware and mouse",
+   "kind": "choice among 3",
+   "systems": "FM Towns",
+   "category": "FM Towns",
+   "windows": {
+    "path": "Emulation > FM Towns > Firmware > (choice)",
+    "steps": 4,
+    "live": "next game",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > FM Towns > Firmware > (choice)",
+    "steps": 4,
+    "live": "next game",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > FM Towns > Firmware",
+    "steps": 3,
+    "live": "next game",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > FM Towns"
+  },
+  {
+   "id": "atari8",
+   "name": "Atari computers: model, video, OS",
+   "kind": "choice among 3",
+   "systems": "Atari 8-bit",
+   "category": "Atari computers",
+   "windows": {
+    "path": "Emulation > Atari computers > Model > (choice)",
+    "steps": 4,
+    "live": "restarts the game",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > Atari computers (400 / 800 / XL / XE) > Model > (choice)",
+    "steps": 4,
+    "live": "restarts the game",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Atari 400 / 800 / XL / XE > Model",
+    "steps": 3,
+    "live": "restarts the game",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "netplay (Android)",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > Atari computers"
+  },
+  {
+   "id": "overclock",
+   "name": "Overclock CPU (reduce slowdown)",
+   "kind": "choice among 4",
+   "systems": "every console but the NES",
+   "category": "Enhancements",
+   "windows": {
+    "path": "Emulation > <system> > Overclock CPU (reduce slowdown) > (choice)",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > <system> > Overclock CPU (reduce slowdown; off in hardcore mode) > (choice)",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > <system> > Overclock CPU (reduce slowdown)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "hardcore mode, netplay, movies",
+   "duplicates": "The NES's Emulation > Speed > Reduce slowdown",
+   "differs": "",
+   "proposed": "Settings > Enhancements"
+  },
+  {
+   "id": "plugin-settings",
+   "name": "Plugin platform settings",
+   "kind": "window",
+   "systems": "plugin platforms",
+   "category": "Plugins",
+   "windows": {
+    "path": "Emulation > Platforms > <platform> settings…",
+    "steps": 3,
+    "live": "restarts the game",
+    "closesMenu": true
+   },
+   "avalonia": null,
+   "android": null,
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Windows only (docs/AVALONIA.md).",
+   "proposed": "Settings > Plugins"
+  },
+  {
+   "id": "plugins",
+   "name": "Plugins window (switch on / off)",
+   "kind": "window",
+   "systems": "all",
+   "category": "Plugins",
+   "windows": {
+    "path": "Help > Plugins…",
+    "steps": 2,
+    "live": "next start",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Help > Plugins…",
+    "steps": 2,
+    "live": "next start",
+    "closesMenu": true
+   },
+   "android": null,
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Settings in the Help menu; none on Android.",
+   "proposed": "Settings > Plugins"
+  },
+  {
+   "id": "cheats",
+   "name": "Cheats",
+   "kind": "window",
+   "systems": "NES",
+   "category": "Menu: Tools / Debug",
+   "windows": {
+    "path": "Tools > Cheats…",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Tools > Cheats…",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Game > Cheats…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "duringPlay": "yes",
+   "blocked": "hardcore mode",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Tools (unchanged)"
+  },
+  {
+   "id": "ram-search",
+   "name": "RAM search",
+   "kind": "window",
+   "systems": "all",
+   "category": "Menu: Tools / Debug",
+   "windows": {
+    "path": "Tools > RAM Search…",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Tools > RAM search…",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Game > RAM search…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "duringPlay": "yes",
+   "blocked": "hardcore mode",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Tools (unchanged)"
+  },
+  {
+   "id": "lua",
+   "name": "Lua script window",
+   "kind": "window",
+   "systems": "all",
+   "category": "Menu: Tools / Debug",
+   "windows": {
+    "path": "Tools > Lua Script Window…",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Tools > Lua Script Window…",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Game > Lua script…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "duringPlay": "yes",
+   "blocked": "hardcore mode",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Tools (unchanged)"
+  },
+  {
+   "id": "chip-studio",
+   "name": "Chip studio",
+   "kind": "window",
+   "systems": "all",
+   "category": "Menu: Tools / Debug",
+   "windows": {
+    "path": "Tools > Chip Studio…",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Tools > Chip Studio…",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Debugger and viewers > Chip studio…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Tools (unchanged)"
+  },
+  {
+   "id": "debugger",
+   "name": "Debugger",
+   "kind": "window",
+   "systems": "many",
+   "category": "Menu: Tools / Debug",
+   "windows": {
+    "path": "Debug > Debugger…",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Debug > Debugger…",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Debugger and viewers > Debugger / viewers…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "duringPlay": "yes",
+   "blocked": "hardcore mode, netplay",
+   "duplicates": "",
+   "differs": "Android: tabs of one Debug screen.",
+   "proposed": "Debug (unchanged)"
+  },
+  {
+   "id": "cdl",
+   "name": "Code/Data Logger",
+   "kind": "window",
+   "systems": "NES",
+   "category": "Menu: Tools / Debug",
+   "windows": {
+    "path": "Debug > Code/Data Logger…",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Debug > Code/Data Logger…",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Debugger and viewers > Debugger / viewers…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "duringPlay": "yes",
+   "blocked": "hardcore mode, netplay",
+   "duplicates": "",
+   "differs": "Android: tabs of one Debug screen.",
+   "proposed": "Debug (unchanged)"
+  },
+  {
+   "id": "viewers",
+   "name": "Memory, pattern, nametable, CPU / PPU status, audio viewers",
+   "kind": "window",
+   "systems": "many",
+   "category": "Menu: Tools / Debug",
+   "windows": {
+    "path": "Debug > Memory Viewer",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Debug > Memory viewer",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Debugger and viewers > Debugger / viewers…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "duringPlay": "yes",
+   "blocked": "hardcore mode (memory viewer, muting)",
+   "duplicates": "",
+   "differs": "Android: tabs of one Debug screen.",
+   "proposed": "Debug (unchanged)"
+  },
+  {
+   "id": "chip-debugger",
+   "name": "Chip debugger",
+   "kind": "window",
+   "systems": "many",
+   "category": "Menu: Tools / Debug",
+   "windows": {
+    "path": "Debug > Chip Debugger",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Debug > Chip Debugger",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Debugger and viewers > Debugger / viewers…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Android: tabs of one Debug screen.",
+   "proposed": "Debug (unchanged)"
+  },
+  {
+   "id": "ide-server",
+   "name": "IDE debug server and GDB server",
+   "kind": "toggle",
+   "systems": "all",
+   "category": "Debugging",
+   "windows": {
+    "path": "Debug > IDE debug server",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Debug > IDE debug server",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": null,
+   "duringPlay": "no game needed",
+   "blocked": "hardcore mode, netplay",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > Debugging (Debug menu keeps the switch)"
+  },
+  {
+   "id": "strict",
+   "name": "Strict hardware mode",
+   "kind": "toggle",
+   "systems": "all",
+   "category": "Debugging",
+   "windows": {
+    "path": "Debug > Strict hardware mode",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Debug > Strict hardware mode",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Debugger and viewers > Debugger / viewers… > [Strict]",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "hardcore mode, netplay",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > Debugging (Debug menu keeps the switch)"
+  },
+  {
+   "id": "lua-run",
+   "name": "Run / restart / stop a Lua script",
+   "kind": "action",
+   "systems": "all",
+   "category": "Menu: Tools",
+   "windows": null,
+   "avalonia": {
+    "path": "Tools > Run a Lua script…",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": null,
+   "duringPlay": "yes",
+   "blocked": "hardcore mode",
+   "duplicates": "",
+   "differs": "Avalonia only.",
+   "proposed": "Tools > Lua (submenu)"
+  },
+  {
+   "id": "tas-options",
+   "name": "TAS editor options",
+   "kind": "choice",
+   "systems": "NES",
+   "category": "Tools",
+   "windows": {
+    "path": "Tools > TAS Editor… > Options > (item)",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": null,
+   "android": null,
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "TAS editor > Options (unchanged)"
+  },
+  {
+   "id": "ra-login",
+   "name": "RetroAchievements log in / out / switch user",
+   "kind": "window",
+   "systems": "all",
+   "category": "Achievements",
+   "windows": {
+    "path": "Tools > RetroAchievements > Log in…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Tools > RetroAchievements > Log in…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > RetroAchievements > Log in…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "duringPlay": "no game needed",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > Achievements"
+  },
+  {
+   "id": "ra-hardcore",
+   "name": "Hardcore mode",
+   "kind": "toggle",
+   "systems": "all",
+   "category": "Achievements",
+   "windows": {
+    "path": "Tools > RetroAchievements > Hardcore mode",
+    "steps": 3,
+    "live": "restarts the game",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Tools > RetroAchievements > Hardcore mode",
+    "steps": 3,
+    "live": "restarts the game",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > RetroAchievements > Hardcore mode",
+    "steps": 3,
+    "live": "restarts the game",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > Achievements (Tools > RetroAchievements keeps the switch)"
+  },
+  {
+   "id": "ra-sound",
+   "name": "Unlock sound",
+   "kind": "toggle",
+   "systems": "all",
+   "category": "Achievements",
+   "windows": {
+    "path": "Tools > RetroAchievements > Unlock sound",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Tools > RetroAchievements > Unlock sound",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": null,
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Not on Android.",
+   "proposed": "Settings > Achievements"
+  },
+  {
+   "id": "ra-notify",
+   "name": "Achievement notifications",
+   "kind": "choice among 3",
+   "systems": "all",
+   "category": "Achievements",
+   "windows": {
+    "path": "Tools > RetroAchievements > Notifications > (choice)",
+    "steps": 4,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": null,
+   "android": null,
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Windows only.",
+   "proposed": "Settings > Achievements"
+  },
+  {
+   "id": "ra-window",
+   "name": "Achievements & leaderboards",
+   "kind": "window",
+   "systems": "all",
+   "category": "Menu: Tools",
+   "windows": {
+    "path": "Tools > RetroAchievements > Achievements & leaderboards…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Tools > RetroAchievements > Achievements & leaderboards…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > RetroAchievements > Achievements…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Tools > RetroAchievements > Achievements…"
+  },
+  {
+   "id": "ra-web",
+   "name": "Profile and game page on RetroAchievements.org",
+   "kind": "action",
+   "systems": "all",
+   "category": "Menu: Tools",
+   "windows": {
+    "path": "Tools > RetroAchievements > Your profile on RetroAchievements.org",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Tools > RetroAchievements > Your profile on RetroAchievements.org",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > RetroAchievements > Profile (web)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Tools > RetroAchievements (unchanged)"
+  },
+  {
+   "id": "np-host-join",
+   "name": "Netplay host / join / disconnect",
+   "kind": "window",
+   "systems": "all",
+   "category": "Menu: Netplay",
+   "windows": {
+    "path": "Netplay > Host game…",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Netplay > Host game…",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Movie & netplay > Netplay…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "One Netplay screen on Android.",
+   "proposed": "Netplay (unchanged)"
+  },
+  {
+   "id": "np-speed",
+   "name": "Netplay session speed",
+   "kind": "choice among 8",
+   "systems": "all",
+   "category": "Menu: Netplay",
+   "windows": {
+    "path": "Netplay > Session speed > (choice)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Netplay > Session speed > (choice)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Speed & audio > Netplay session speed (host)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "host only; below 100% with a hardcore player",
+   "duplicates": "",
+   "differs": "In Speed & audio on Android, in the Netplay menu on the desktop.",
+   "proposed": "Netplay > Session speed"
+  },
+  {
+   "id": "np-stats",
+   "name": "Netplay statistics",
+   "kind": "window",
+   "systems": "all",
+   "category": "Menu: Netplay",
+   "windows": {
+    "path": "Netplay > Statistics…",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Netplay > Statistics…",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": null,
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Netplay > Statistics…"
+  },
+  {
+   "id": "np-send",
+   "name": "Allow sending games to players (host)",
+   "kind": "toggle",
+   "systems": "all",
+   "category": "Netplay",
+   "windows": {
+    "path": "Netplay > Allow sending games to players (host)",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Netplay > Allow sending games to players (host)",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": null,
+   "duringPlay": "no game needed",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > Netplay"
+  },
+  {
+   "id": "np-dats",
+   "name": "Game names from No-Intro DATs",
+   "kind": "file",
+   "systems": "all",
+   "category": "Library and folders",
+   "windows": {
+    "path": "Netplay > Game names from No-Intro DATs…",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Netplay > Game names from No-Intro DATs…",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": null,
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "A library naming setting in the Netplay menu.",
+   "proposed": "Settings > Library and folders"
+  },
+  {
+   "id": "library-settings",
+   "name": "Library folder, show library at start, box art",
+   "kind": "file",
+   "systems": "all",
+   "category": "Library and folders",
+   "windows": {
+    "path": "File > Library… > [folder button]",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "avalonia": {
+    "path": "File > Library… > [folder button] (unverified)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "android": {
+    "path": "☰ > Sync & box art > Box art in the library (downloads covers)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Box art: a library setting on the desktop, beside the sync folder on Android.",
+   "proposed": "Settings > Library and folders (the Library window keeps its button)"
+  },
+  {
+   "id": "help",
+   "name": "BeamRacer help",
+   "kind": "window",
+   "systems": "all",
+   "category": "Menu: Help",
+   "windows": {
+    "path": "Help > BeamRacer Help…",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Help > BeamRacer help…",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Help & about > BeamRacer help…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Help > BeamRacer help…"
+  },
+  {
+   "id": "licences",
+   "name": "Licences",
+   "kind": "window",
+   "systems": "all",
+   "category": "Menu: Help",
+   "windows": {
+    "path": "Help > Licences…",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Help > Licences…",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Help & about > Licences…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Help > Licences…"
+  },
+  {
+   "id": "about",
+   "name": "About BeamRacer",
+   "kind": "window",
+   "systems": "all",
+   "category": "Menu: Help",
+   "windows": {
+    "path": "Help > About BeamRacer…",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Help > About BeamRacer",
+    "steps": 2,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Help & about > About BeamRacer…",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Avalonia shows a status line, not a window.",
+   "proposed": "Help > About BeamRacer…"
+  }
+ ]
+}

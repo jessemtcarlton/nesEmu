@@ -44,7 +44,7 @@ sealed partial class AppCommands
         try
         {
             var warnings = new List<string>();
-            var movie = MovieFiles.Load(path, warnings);
+            var movie = MovieFiles.Load(path, warnings, Host);
             Host.StartMoviePlayback(movie, MovieFiles.IsNative(path) ? path : null, Host.Movies.ReadOnly);
             ui.Status($"Playing {Path.GetFileName(path)}: {movie.Length} frames" + (warnings.Count > 0 ? " - " + string.Join("; ", warnings) : ""));
         }

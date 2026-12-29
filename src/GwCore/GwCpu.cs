@@ -179,8 +179,15 @@ public sealed partial class GwCpu
             }
             return 1;
         }
+        Script?.Exec(ProgramOffset); // Lua exec hooks (NesCore.Scripting)
         return Chip == GwChip.Sm510 ? StepSm510() : StepSm5a();
     }
+
+    /// <summary>The ROM offset of the instruction at the program counter (page * 64 + step).</summary>
+    public int ProgramOffset => ((Pu << 4) | Pm) * 64 + (Pl & 63);
+
+    /// <summary>The Lua hook (NesCore.Scripting): instructions only, the data memory is inside the chip.</summary>
+    [NesCore.NonState] public NesCore.Scripting.ScriptCpuHook? Script;
 
     /// <summary>Values a state could carry that the core would index or shift with.</summary>
     internal bool IsConsistent() =>

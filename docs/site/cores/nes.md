@@ -229,8 +229,15 @@ use the old MMC3A/NEC behaviour (README; `Submappers.cs`).
 **Input devices** (`InputDevices.cs`, `Zapper.cs`, `Controller.cs`, `Nes.Input.cs`): standard pads (4021 shift register),
 NES Four Score and Famicom 4-player adapter, Zapper (light sensed from pixels the beam drew in the last 20 lines), Arkanoid
 paddle (NES and Famicom), Power Pad / Family Trainer (sides A/B), the Bandai Hyper Shot (the Zapper in port 2 plus its
-built-in controller on `$4016` D1, fed from player 1; NES 2.0 device 0x0A), and the Famicom microphone bit (`$4016` bit 2). NES 2.0
-byte 15 suggests a configuration.
+built-in controller on `$4016` D1, fed from player 1; NES 2.0 device 0x0A), the Jissen Mahjong controller (`JissenMahjong.cs`:
+three rows of buttons selected by `$4016` D1-D2, read on `$4017` D1; NES 2.0 device 0x15; player 1's bindings drive it), and
+the Famicom microphone bit (`$4016` bit 2). NES 2.0 byte 15 suggests a configuration.
+
+**Datach Joint ROM System** (mapper 157, `Mapper016`, `I2cEeprom.cs`, `DatachBarcode.cs`): the unit's 24C02, Battle Rush's
+X24C01 on the cartridge (NES 2.0 PRG-NVRAM 128 bytes; clocked by `$8000-$8003` D3; the two data outputs ANDed; stored after the
+24C02 in the save), and the barcode reader on `$6000-$7FFF` D3: a swipe plays an EAN-13 or EAN-8 number's bars, one module
+every 2500 CPU cycles between light quiet zones, 1 = light, 0 = a bar or no card. The apps' Input > Datach barcode window and
+the Lua `barcode.swipe` start a swipe.
 
 **Famicom 3D System** (`Nes.Glasses.cs`, `Systems/ShutterGlasses.cs`): the shutter glasses follow `$4016` bit 1 (0: the next
 picture is the left eye's, 1: the right eye's, NESdev wiki "Famicom 3D System"). After each frame the picture is kept for the
@@ -313,7 +320,9 @@ Re-runs are not recorded in the repository (unverified for the current build).
   `$E000` reset bit are ignored (`Audio/Vrc7Audio.cs`, README).
 - **Some expansion-audio details are unverified.** Sunsoft 5B noise and envelope rates come from the YM2149 datasheet and
   are not checked against hardware. The MMC5 PCM IRQ is basic. The N163 multiplexing whine is not reproduced (README).
-- **Datach.** The barcode reader and Battle Rush's second EEPROM are not emulated (`Mappers/Misc.cs`, `Mapper016`).
+- **Datach barcode timing is measured, not documented.** The reader's polarity and speed come from swiping at the games
+  (`DatachBarcode.cs`, [errata](../errata.md)); which numbers each game takes is not documented, and no number tried at Battle
+  Rush's title screen changes it (unverified where that game reads cards).
 - **NSF VT02.** The VT02 expansion flag is parsed (`NsfChips.Vt02`) but no VT02 sound is created (`Nsf/NsfMapper.cs`).
 - **Some mapper numbers are not implemented,** for example 101, 129, 169, 245 and 249. A few known dumps with those headers
   are remapped by CRC (`Cartridge.cs`).

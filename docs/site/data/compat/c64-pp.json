@@ -1,686 +1,2795 @@
 {
   "set": "c64-pp",
   "name": "Commodore 64 (PP, Preservation Project .nib disks)",
-  "date": "2026-12-27",
+  "date": "2026-12-28",
   "tool": "NesTest compat, 60 s per game, scripted input",
   "source": "NesTest compat with Commodore's original KERNAL and the true 1541 (NES_CBM_ROMS); 60 s is shorter than many disk loads take",
   "games": [
     {
       "title": "007 - The Living Daylights (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 816,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 12164510,
+            "big": 370,
+            "hidden": 0
+          }
+        },
+        "pictured": 370,
+        "bare": 816,
+        "modes": [
+          "multicolour bitmap"
+        ]
+      }
     },
     {
       "title": "Ace of Aces (USA)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 309"
+      "reason": "picture unchanged since frame 309; the 1541's motor still on at the end",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 114721,
+            "big": 47,
+            "hidden": 0
+          }
+        },
+        "pictured": 47,
+        "bare": 868
+      }
     },
     {
       "title": "Addams Family, The (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 611,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 7805995,
+            "big": 610,
+            "hidden": 0
+          }
+        },
+        "pictured": 610,
+        "bare": 611,
+        "modes": [
+          "multicolour bitmap"
+        ]
+      }
     },
     {
       "title": "Advanced Dungeons & Dragons - Dungeon Masters Assistant - Volume II - Characters & Treasures (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 1061789,
+            "big": 457,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 0.1,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind graphics)": {
+            "on": 0.1,
+            "shown": 92.3,
+            "drawn": 673,
+            "big": 1,
+            "hidden": 0
+          }
+        },
+        "pictured": 457,
+        "bare": 868,
+        "modes": [
+          "bitmap",
+          "sprites behind the graphics"
+        ]
+      }
     },
     {
       "title": "Aliants - The Desperate Battle for Earth (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 673,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 3915136,
+            "big": 344,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 4.6,
+            "shown": 100,
+            "drawn": 560,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind graphics)": {
+            "on": 4.6,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 344,
+        "bare": 673,
+        "holes": 0,
+        "modes": [
+          "bitmap",
+          "multicolour bitmap"
+        ]
+      }
     },
     {
       "title": "Alternate Reality - The Dungeon (USA, Europe) (v2.1)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 590,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 99.7,
+            "drawn": 12009747,
+            "big": 588,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 80.2,
+            "shown": 100,
+            "drawn": 464498,
+            "big": 281,
+            "hidden": 0
+          },
+          "sprites (behind graphics)": {
+            "on": 80.2,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 588,
+        "bare": 590,
+        "frontFrames": 288,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "multicolour bitmap",
+          "multicolour sprites"
+        ]
+      }
     },
     {
       "title": "Apollo 18 - Mission to the Moon (USA)",
       "status": "fails",
       "check": "jam",
-      "reason": "CPU jammed at frame 408 PC=$E20B"
+      "reason": "CPU jammed at frame 408 PC=$E20B",
+      "layers": {
+        "sampled": 73,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 172215,
+            "big": 72,
+            "hidden": 0
+          }
+        },
+        "pictured": 72,
+        "bare": 73
+      }
     },
     {
       "title": "Arkanoid (USA, Europe)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 226"
+      "reason": "picture unchanged since frame 226; the 1541's motor still on at the end",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2006099,
+            "big": 867,
+            "hidden": 0
+          }
+        },
+        "pictured": 867,
+        "bare": 868
+      }
     },
     {
       "title": "Astro Chase (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 861,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 97.4,
+            "drawn": 2990542,
+            "big": 860,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 19.5,
+            "shown": 100,
+            "drawn": 283808,
+            "big": 168,
+            "hidden": 0
+          },
+          "sprites (behind graphics)": {
+            "on": 19.5,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 860,
+        "bare": 861,
+        "frontFrames": 168,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "expanded sprites",
+          "multicolour sprites",
+          "multicolour text"
+        ]
+      }
     },
     {
       "title": "Basil the Great Mouse Detective (Europe)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 990"
+      "reason": "one colour since frame 990; the 1541's motor still on at the end",
+      "layers": {
+        "sampled": 40,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 131691,
+            "big": 39,
+            "hidden": 0
+          }
+        },
+        "pictured": 39,
+        "bare": 40
+      }
     },
     {
       "title": "Battleship (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 5957681,
+            "big": 860,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 7.6,
+            "shown": 100,
+            "drawn": 62236,
+            "big": 53,
+            "hidden": 0
+          },
+          "sprites (behind graphics)": {
+            "on": 7.6,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 860,
+        "bare": 868,
+        "frontFrames": 65,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "expanded sprites"
+        ]
+      }
     },
     {
       "title": "BC's Quest for Tires (USA, Europe)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 246"
+      "reason": "one colour since frame 246; the 1541's motor still on at the end",
+      "layers": {
+        "sampled": 32,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 77085,
+            "big": 31,
+            "hidden": 0
+          }
+        },
+        "pictured": 31,
+        "bare": 32
+      }
     },
     {
       "title": "Bionic Commando (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 436,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2209225,
+            "big": 434,
+            "hidden": 0
+          }
+        },
+        "pictured": 434,
+        "bare": 436,
+        "modes": [
+          "bitmap",
+          "multicolour bitmap"
+        ]
+      }
     },
     {
       "title": "Blockout (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 706,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 6445452,
+            "big": 705,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 62.6,
+            "shown": 100,
+            "drawn": 21938,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind graphics)": {
+            "on": 62.6,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 705,
+        "bare": 706,
+        "frontFrames": 12,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "multicolour bitmap"
+        ]
+      }
     },
     {
       "title": "Bobsleigh (Europe)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 337"
+      "reason": "one colour since frame 337; the 1541's motor still on at the end",
+      "layers": {
+        "sampled": 59,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 387095,
+            "big": 58,
+            "hidden": 0
+          }
+        },
+        "pictured": 58,
+        "bare": 59
+      }
     },
     {
       "title": "Breakthru (USA)",
-      "status": "ok",
-      "check": "ok",
-      "reason": "after RUN"
+      "status": "flagged",
+      "check": "loading",
+      "reason": "READY. shown while the 1541's motor is on",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 961769,
+            "big": 672,
+            "hidden": 0
+          }
+        },
+        "pictured": 672,
+        "bare": 868
+      }
     },
     {
       "title": "Bubble Ghost (USA)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 435"
+      "reason": "picture unchanged since frame 435; the 1541's motor still on at the end",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 25125152,
+            "big": 867,
+            "hidden": 0
+          }
+        },
+        "pictured": 867,
+        "bare": 868
+      }
     },
     {
       "title": "Card Sharks (USA) (RapidLok 6)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 226"
+      "reason": "picture unchanged since frame 226; the 1541's motor still on at the end",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2006099,
+            "big": 867,
+            "hidden": 0
+          }
+        },
+        "pictured": 867,
+        "bare": 868
+      }
     },
     {
       "title": "Chamonix Challenge (Germany)",
       "status": "fails",
       "check": "basic-error",
-      "reason": "?FILE NOT FOUND  ERROR"
+      "reason": "?FILE NOT FOUND  ERROR",
+      "layers": {
+        "sampled": 726,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2420094,
+            "big": 725,
+            "hidden": 0
+          }
+        },
+        "pictured": 725,
+        "bare": 726
+      }
     },
     {
       "title": "Chilly Willy (USA, Europe)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 247"
+      "reason": "picture unchanged since frame 247; the 1541's motor still on at the end",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 503233,
+            "big": 31,
+            "hidden": 0
+          }
+        },
+        "pictured": 31,
+        "bare": 868
+      }
     },
     {
       "title": "Citadel (Europe)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 241"
+      "reason": "picture unchanged since frame 241; the 1541's motor still on at the end",
+      "layers": {
+        "sampled": 726,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 1675727,
+            "big": 725,
+            "hidden": 0
+          }
+        },
+        "pictured": 725,
+        "bare": 726
+      }
     },
     {
       "title": "Cosmic Tunnels, The (USA, Europe)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 250"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 867,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 920007,
+            "big": 461,
+            "hidden": 0
+          }
+        },
+        "pictured": 461,
+        "bare": 867,
+        "modes": [
+          "multicolour bitmap"
+        ]
+      }
     },
     {
       "title": "Cycles, The - International Grand Prix Racing (USA, Europe)",
       "status": "fails",
       "check": "jam",
-      "reason": "CPU jammed at frame 920 PC=$2545"
+      "reason": "CPU jammed at frame 920 PC=$2545",
+      "layers": {
+        "sampled": 133,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 310635,
+            "big": 132,
+            "hidden": 0
+          }
+        },
+        "pictured": 132,
+        "bare": 133
+      }
     },
     {
       "title": "Dark Tower, The (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 6065802,
+            "big": 867,
+            "hidden": 0
+          }
+        },
+        "pictured": 867,
+        "bare": 868,
+        "modes": [
+          "bitmap"
+        ]
+      }
     },
     {
       "title": "Demon Stalkers - The Raid on Doomfane (USA, Europe)",
       "status": "fails",
       "check": "basic-error",
-      "reason": "@@@@@@@@@@@@@@@@?SYNTAX  ERROR"
+      "reason": "@@@@@@@@@@@@@@@@?SYNTAX  ERROR",
+      "layers": {
+        "sampled": 665,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14258216,
+            "big": 664,
+            "hidden": 0
+          }
+        },
+        "pictured": 664,
+        "bare": 492
+      }
     },
     {
       "title": "Die Hard (USA)",
       "status": "flagged",
-      "check": "basic-ready",
-      "reason": "LOADING"
+      "check": "blank-end",
+      "reason": "one colour since frame 484; the 1541's motor still on at the end",
+      "layers": {
+        "sampled": 100,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 214343,
+            "big": 90,
+            "hidden": 0
+          }
+        },
+        "pictured": 90,
+        "bare": 100
+      }
     },
     {
       "title": "Drelbs (USA, Europe)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 285"
+      "reason": "picture unchanged since frame 285; the 1541's motor still on at the end",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 377872,
+            "big": 41,
+            "hidden": 0
+          }
+        },
+        "pictured": 41,
+        "bare": 868
+      }
     },
     {
       "title": "Eidolon, The (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 658,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 17465560,
+            "big": 657,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 13.5,
+            "shown": 100,
+            "drawn": 5458,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind graphics)": {
+            "on": 13.5,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 657,
+        "bare": 658,
+        "frontFrames": 23,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "multicolour bitmap",
+          "multicolour sprites"
+        ]
+      }
     },
     {
       "title": "Elvira II - The Jaws of Cerberus (USA, Europe)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 422 frames (a fade)"
+      "reason": "one colour for the last 422 frames (a fade)",
+      "layers": {
+        "sampled": 317,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 3813642,
+            "big": 316,
+            "hidden": 0
+          }
+        },
+        "pictured": 316,
+        "bare": 317,
+        "modes": [
+          "invalid mode (black)",
+          "multicolour bitmap"
+        ]
+      }
     },
     {
       "title": "Erbshaft, Die (Germany)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 2 frames (a fade)"
+      "reason": "one colour for the last 2 frames (a fade)",
+      "layers": {
+        "sampled": 181,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 556892,
+            "big": 179,
+            "hidden": 0
+          }
+        },
+        "pictured": 179,
+        "bare": 181,
+        "modes": [
+          "bitmap"
+        ]
+      }
     },
     {
       "title": "F40 Pursuit (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 40,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 205581,
+            "big": 39,
+            "hidden": 0
+          }
+        },
+        "pictured": 39,
+        "bare": 40,
+        "modes": [
+          "multicolour bitmap"
+        ]
+      }
     },
     {
       "title": "Ferrari Formula One (USA, Europe)",
       "status": "fails",
       "check": "jam",
-      "reason": "CPU jammed at frame 899 PC=$007C"
+      "reason": "CPU jammed at frame 899 PC=$007C",
+      "layers": {
+        "sampled": 59,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 230026,
+            "big": 57,
+            "hidden": 0
+          }
+        },
+        "pictured": 57,
+        "bare": 59
+      }
     },
     {
       "title": "First Samurai (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 777,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 5282642,
+            "big": 776,
+            "hidden": 0
+          }
+        },
+        "pictured": 776,
+        "bare": 776,
+        "modes": [
+          "multicolour bitmap",
+          "multicolour text"
+        ]
+      }
     },
     {
       "title": "Force Seven (USA, Europe)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 124 frames (a fade)"
+      "reason": "one colour for the last 124 frames (a fade)",
+      "layers": {
+        "sampled": 489,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2549145,
+            "big": 461,
+            "hidden": 0
+          }
+        },
+        "pictured": 461,
+        "bare": 489,
+        "modes": [
+          "multicolour bitmap"
+        ]
+      }
     },
     {
       "title": "Fruit Machine Simulator 2 (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 417,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 6682601,
+            "big": 416,
+            "hidden": 0
+          }
+        },
+        "pictured": 416,
+        "bare": 417,
+        "modes": [
+          "multicolour bitmap"
+        ]
+      }
     },
     {
       "title": "Galaxian (USA, Europe) (Budget)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 217"
+      "reason": "picture unchanged since frame 217; the 1541's motor still on at the end",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2006461,
+            "big": 867,
+            "hidden": 0
+          }
+        },
+        "pictured": 867,
+        "bare": 868
+      }
     },
     {
       "title": "Gameware 2 on 1 #6 (USA, Europe) (Compilation)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 773"
+      "reason": "one colour since frame 773; the 1541's motor still on at the end",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 1670036,
+            "big": 866,
+            "hidden": 0
+          }
+        },
+        "pictured": 866,
+        "bare": 868
+      }
     },
     {
       "title": "Gauntlet II (USA)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 244"
+      "reason": "one colour since frame 244; the 1541's motor still on at the end",
+      "layers": {
+        "sampled": 32,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 77085,
+            "big": 31,
+            "hidden": 0
+          }
+        },
+        "pictured": 31,
+        "bare": 32
+      }
     },
     {
       "title": "GEOS 1.3 (USA, Europe) (GEOS)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 1534809,
+            "big": 866,
+            "hidden": 0
+          }
+        },
+        "pictured": 866,
+        "bare": 868
+      }
     },
     {
       "title": "Golden Axe (Europe)",
       "status": "flagged",
       "check": "basic-ready",
-      "reason": "RUN"
+      "reason": "the machine was reset at frame 747",
+      "layers": {
+        "sampled": 608,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 1720441,
+            "big": 606,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 4.9,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind graphics)": {
+            "on": 4.9,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 606,
+        "bare": 608,
+        "modes": [
+          "expanded sprites",
+          "extended colour text",
+          "invalid mode (black)",
+          "multicolour sprites"
+        ]
+      }
     },
     {
       "title": "Grave Yardage (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 627,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2734118,
+            "big": 626,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 4.6,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind graphics)": {
+            "on": 4.6,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 626,
+        "bare": 627,
+        "modes": [
+          "multicolour bitmap"
+        ]
+      }
     },
     {
       "title": "Gryzor (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 636,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 11782842,
+            "big": 635,
+            "hidden": 0
+          }
+        },
+        "pictured": 635,
+        "bare": 636,
+        "modes": [
+          "multicolour bitmap"
+        ]
+      }
     },
     {
       "title": "Hacker II - The Doomsday Papers (USA, Europe)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 235"
+      "reason": "one colour since frame 235",
+      "layers": {
+        "sampled": 29,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 70345,
+            "big": 28,
+            "hidden": 0
+          }
+        },
+        "pictured": 28,
+        "bare": 29
+      }
     },
     {
       "title": "Heart of Africa (USA)",
       "status": "fails",
       "check": "jam",
-      "reason": "CPU jammed at frame 1317 PC=$F18D"
+      "reason": "CPU jammed at frame 1317 PC=$F18D",
+      "layers": {
+        "sampled": 299,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 102462,
+            "big": 42,
+            "hidden": 0
+          }
+        },
+        "pictured": 42,
+        "bare": 299
+      }
     },
     {
       "title": "Hero of the Golden Talisman (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 11829505,
+            "big": 430,
+            "hidden": 0
+          }
+        },
+        "pictured": 430,
+        "bare": 868,
+        "modes": [
+          "multicolour bitmap"
+        ]
+      }
     },
     {
       "title": "Hit Sensation (USA, Europe) (Compilation)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 1975"
+      "reason": "one colour since frame 1975",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 4011146,
+            "big": 756,
+            "hidden": 0
+          }
+        },
+        "pictured": 756,
+        "bare": 868
+      }
     },
     {
       "title": "Ikari Warriors (USA)",
       "status": "flagged",
       "check": "basic-ready",
-      "reason": "RUN"
+      "reason": "RUN",
+      "layers": {
+        "sampled": 1766,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 1193776,
+            "big": 671,
+            "hidden": 0
+          }
+        },
+        "pictured": 671,
+        "bare": 1766
+      }
     },
     {
       "title": "Indiana Jones and the Last Crusade (USA)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 241"
+      "reason": "one colour since frame 241; the 1541's motor still on at the end",
+      "layers": {
+        "sampled": 31,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 74959,
+            "big": 30,
+            "hidden": 0
+          }
+        },
+        "pictured": 30,
+        "bare": 31
+      }
     },
     {
       "title": "Infocom Four in One Sampler (USA, Europe) (R26) (Promo)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 308"
+      "reason": "picture unchanged since frame 308",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 867698,
+            "big": 867,
+            "hidden": 0
+          }
+        },
+        "pictured": 867,
+        "bare": 868
+      }
     },
     {
       "title": "Jack the Ripper (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 853,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 11965900,
+            "big": 407,
+            "hidden": 0
+          }
+        },
+        "pictured": 407,
+        "bare": 853,
+        "modes": [
+          "multicolour bitmap"
+        ]
+      }
     },
     {
       "title": "Jet Combat Simulator (USA)",
       "status": "flagged",
-      "check": "basic-ready",
-      "reason": "LOADING"
+      "check": "blank-end",
+      "reason": "one colour since frame 870; the 1541's motor still on at the end",
+      "layers": {
+        "sampled": 58,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 212390,
+            "big": 57,
+            "hidden": 0
+          }
+        },
+        "pictured": 57,
+        "bare": 58,
+        "modes": [
+          "multicolour bitmap"
+        ]
+      }
     },
     {
       "title": "Jumpman (USA, Europe) (v1.1)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 385"
+      "reason": "picture unchanged since frame 385; the 1541's motor still on at the end",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 17858918,
+            "big": 867,
+            "hidden": 0
+          }
+        },
+        "pictured": 867,
+        "bare": 868
+      }
     },
     {
       "title": "Kinder Koncepts 4 - Letter Sequences + The Long or Short of It (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 3410086,
+            "big": 867,
+            "hidden": 0
+          }
+        },
+        "pictured": 867,
+        "bare": 868,
+        "modes": [
+          "multicolour text"
+        ]
+      }
     },
     {
       "title": "Konami Arcade Collection (USA, Europe) (Compilation)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 3082867,
+            "big": 867,
+            "hidden": 0
+          }
+        },
+        "pictured": 867,
+        "bare": 868
+      }
     },
     {
       "title": "L.E.D. Storm - Lazer Enhanced Destruction (Europe)",
-      "status": "ok",
-      "check": "ok",
-      "reason": "after RUN"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "the machine was reset at frame 672",
+      "layers": {
+        "sampled": 628,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 1763624,
+            "big": 626,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 4.8,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind graphics)": {
+            "on": 4.8,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 626,
+        "bare": 628,
+        "modes": [
+          "expanded sprites",
+          "extended colour text",
+          "invalid mode (black)",
+          "multicolour sprites"
+        ]
+      }
     },
     {
       "title": "Last V8, The (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 449,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 11820914,
+            "big": 448,
+            "hidden": 0
+          }
+        },
+        "pictured": 448,
+        "bare": 449,
+        "modes": [
+          "multicolour bitmap"
+        ]
+      }
     },
     {
       "title": "Leather Goddesses of Phobos (USA, Europe) (R59)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 322"
+      "reason": "picture unchanged since frame 322",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 872786,
+            "big": 867,
+            "hidden": 0
+          }
+        },
+        "pictured": 867,
+        "bare": 868
+      }
     },
     {
       "title": "Lode Runner (USA, Europe)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 331"
+      "reason": "picture unchanged since frame 331; the 1541's motor still on at the end",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 3666240,
+            "big": 867,
+            "hidden": 0
+          }
+        },
+        "pictured": 867,
+        "bare": 868
+      }
     },
     {
       "title": "Lunar Outpost (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 12125402,
+            "big": 867,
+            "hidden": 0
+          }
+        },
+        "pictured": 867,
+        "bare": 868
+      }
     },
     {
       "title": "Mainframe (USA, Europe)",
       "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 287"
+      "check": "basic-ready",
+      "reason": "the machine was reset at frame 602",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2805192,
+            "big": 796,
+            "hidden": 0
+          }
+        },
+        "pictured": 796,
+        "bare": 868
+      }
     },
     {
       "title": "Master Trivia (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 3038292,
+            "big": 797,
+            "hidden": 0
+          }
+        },
+        "pictured": 797,
+        "bare": 868
+      }
     },
     {
       "title": "Maverick Parameters 5-7 (USA, Europe) (v7.02) (Addon)",
-      "status": "ok",
-      "check": "ok",
-      "reason": "after RUN"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "the machine was reset at frame 601",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 1862857,
+            "big": 843,
+            "hidden": 0
+          }
+        },
+        "pictured": 843,
+        "bare": 868
+      }
     },
     {
       "title": "Megamix (Europe) (Compilation)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 1399"
+      "reason": "one colour since frame 1399",
+      "layers": {
+        "sampled": 726,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 3541749,
+            "big": 725,
+            "hidden": 0
+          }
+        },
+        "pictured": 725,
+        "bare": 726
+      }
     },
     {
       "title": "Micro League Baseball Teams 1987 (USA, Europe) (Addon)",
       "status": "fails",
       "check": "basic-error",
-      "reason": "?FILE NOT FOUND  ERROR"
+      "reason": "?FILE NOT FOUND  ERROR",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 3094636,
+            "big": 867,
+            "hidden": 0
+          }
+        },
+        "pictured": 867,
+        "bare": 868
+      }
     },
     {
       "title": "Mind Control (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 8389908,
+            "big": 866,
+            "hidden": 0
+          }
+        },
+        "pictured": 866,
+        "bare": 868
+      }
     },
     {
       "title": "Moebius - The Orb of Celestial Harmony (USA, Europe) (b-savegame)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 867,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 1730709,
+            "big": 272,
+            "hidden": 0
+          }
+        },
+        "pictured": 272,
+        "bare": 867,
+        "modes": [
+          "bitmap"
+        ]
+      }
     },
     {
       "title": "Movie Monster Game, The (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 724,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 10610801,
+            "big": 723,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 90.3,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind graphics)": {
+            "on": 90.3,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 723,
+        "bare": 724,
+        "modes": [
+          "multicolour bitmap"
+        ]
+      }
     },
     {
       "title": "Munsters, The (USA, Europe)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 2126"
+      "reason": "one colour since frame 2126; the 1541's motor still on at the end",
+      "layers": {
+        "sampled": 29,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 70707,
+            "big": 28,
+            "hidden": 0
+          }
+        },
+        "pictured": 28,
+        "bare": 29
+      }
     },
     {
       "title": "New York Times Crosswords 3 (USA, Europe) (b-disk)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 1379831,
+            "big": 842,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 6.3,
+            "shown": 100,
+            "drawn": 23527,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind graphics)": {
+            "on": 6.3,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 842,
+        "bare": 868,
+        "frontFrames": 55,
+        "holedFrames": 0,
+        "holes": 0
+      }
     },
     {
       "title": "Odell Lake (USA, Europe)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 276"
+      "reason": "picture unchanged since frame 276; the 1541's motor still on at the end",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 294075,
+            "big": 39,
+            "hidden": 0
+          }
+        },
+        "pictured": 39,
+        "bare": 868
+      }
     },
     {
       "title": "Operation Feuersturm (Germany)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 2343"
+      "reason": "one colour since frame 2343; the 1541's motor still on at the end",
+      "layers": {
+        "sampled": 726,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 842448,
+            "big": 513,
+            "hidden": 0
+          }
+        },
+        "pictured": 513,
+        "bare": 726
+      }
     },
     {
       "title": "Out on the Tiles (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 721,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 14385834,
+            "big": 719,
+            "hidden": 0
+          }
+        },
+        "pictured": 719,
+        "bare": 721,
+        "modes": [
+          "multicolour bitmap"
+        ]
+      }
     },
     {
       "title": "Penetrator (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 1655072,
+            "big": 843,
+            "hidden": 0
+          }
+        },
+        "pictured": 843,
+        "bare": 868
+      }
     },
     {
       "title": "Pole Position 2 (USA, Europe)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 229"
+      "reason": "one colour since frame 229; the 1541's motor still on at the end",
+      "layers": {
+        "sampled": 28,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 68400,
+            "big": 27,
+            "hidden": 0
+          }
+        },
+        "pictured": 27,
+        "bare": 28
+      }
     },
     {
       "title": "Psi 5 Trading Company (USA) (RapidLok 1)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 375"
+      "reason": "picture unchanged since frame 375",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 23692391,
+            "big": 867,
+            "hidden": 0
+          }
+        },
+        "pictured": 867,
+        "bare": 868
+      }
     },
     {
       "title": "R-Type (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 500,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2785819,
+            "big": 489,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 51.6,
+            "shown": 100,
+            "drawn": 12288,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind graphics)": {
+            "on": 51.6,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 489,
+        "bare": 500,
+        "holes": 0,
+        "modes": [
+          "multicolour bitmap",
+          "multicolour sprites",
+          "multicolour text"
+        ]
+      }
     },
     {
       "title": "Raid on Bungeling Bay (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 35478577,
+            "big": 867,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 0.1,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind graphics)": {
+            "on": 0.1,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 867,
+        "bare": 324,
+        "modes": [
+          "expanded sprites",
+          "multicolour sprites"
+        ]
+      }
     },
     {
       "title": "Real Ghostbusters, The (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 370,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2748482,
+            "big": 369,
+            "hidden": 0
+          }
+        },
+        "pictured": 369,
+        "bare": 370,
+        "modes": [
+          "multicolour bitmap"
+        ]
+      }
     },
     {
       "title": "Red Storm Rising (USA, Europe) (143.X3)",
       "status": "fails",
       "check": "jam",
-      "reason": "CPU jammed at frame 868 PC=$A006"
+      "reason": "CPU jammed at frame 868 PC=$A006",
+      "layers": {
+        "sampled": 33,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 80116,
+            "big": 32,
+            "hidden": 0
+          }
+        },
+        "pictured": 32,
+        "bare": 33
+      }
     },
     {
       "title": "Renegade Parameters 3 (USA, Europe) (v3.0) (Addon)",
       "status": "fails",
       "check": "basic-error",
-      "reason": "?FILE NOT FOUND  ERROR"
+      "reason": "?FILE NOT FOUND  ERROR",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 3094636,
+            "big": 867,
+            "hidden": 0
+          }
+        },
+        "pictured": 867,
+        "bare": 868
+      }
     },
     {
       "title": "Ring der Nibelungen, Der (Germany)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 726,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 1146909,
+            "big": 293,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 36.9,
+            "shown": 100,
+            "drawn": 479192,
+            "big": 220,
+            "hidden": 0
+          },
+          "sprites (behind graphics)": {
+            "on": 36.9,
+            "shown": 0,
+            "drawn": 0,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 295,
+        "bare": 726,
+        "frontFrames": 258,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "multicolour bitmap",
+          "multicolour sprites"
+        ]
+      }
     },
     {
       "title": "Robin Hood (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2879801,
+            "big": 192,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 18,
+            "shown": 100,
+            "drawn": 5,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind graphics)": {
+            "on": 18,
+            "shown": 96.7,
+            "drawn": 39706,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 192,
+        "bare": 868,
+        "holes": 0,
+        "modes": [
+          "multicolour sprites",
+          "multicolour text",
+          "sprites behind the graphics"
+        ]
+      }
     },
     {
       "title": "Rocky Horror Show (USA, Europe)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 2341"
+      "reason": "one colour since frame 2341; the 1541's motor still on at the end",
+      "layers": {
+        "sampled": 194,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2580878,
+            "big": 193,
+            "hidden": 0
+          }
+        },
+        "pictured": 193,
+        "bare": 194,
+        "modes": [
+          "bitmap"
+        ]
+      }
     },
     {
       "title": "Sargon II (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 1343539,
+            "big": 318,
+            "hidden": 0
+          }
+        },
+        "pictured": 318,
+        "bare": 868,
+        "modes": [
+          "extended colour text"
+        ]
+      }
     },
     {
       "title": "Schwert und Magie - Folgen 1 und 2 (Germany)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 210"
+      "reason": "picture unchanged since frame 210",
+      "layers": {
+        "sampled": 726,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 1508931,
+            "big": 725,
+            "hidden": 0
+          }
+        },
+        "pictured": 725,
+        "bare": 726
+      }
     },
     {
       "title": "Serpent's Star, The (USA, Europe)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 289"
+      "reason": "picture unchanged since frame 289; the 1541's motor still on at the end",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 1953202,
+            "big": 867,
+            "hidden": 0
+          }
+        },
+        "pictured": 867,
+        "bare": 868
+      }
     },
     {
       "title": "Shanghai (USA, Europe) (Power Hits Compilation)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 232"
+      "reason": "picture unchanged since frame 232; the 1541's motor still on at the end",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2005737,
+            "big": 867,
+            "hidden": 0
+          }
+        },
+        "pictured": 867,
+        "bare": 868
+      }
     },
     {
       "title": "Sigma Seven (USA, Europe)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 2 after RUN"
+      "reason": "picture unchanged since frame 2 after RUN",
+      "layers": {
+        "sampled": 1766,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 6603141,
+            "big": 1765,
+            "hidden": 0
+          }
+        },
+        "pictured": 1765,
+        "bare": 1766
+      }
     },
     {
       "title": "Sinbad (USA)",
       "status": "fails",
       "check": "basic-error",
-      "reason": "?SYNTAX  ERROR"
+      "reason": "?SYNTAX  ERROR",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 1167545,
+            "big": 814,
+            "hidden": 0
+          }
+        },
+        "pictured": 814,
+        "bare": 868
+      }
     },
     {
       "title": "Skyfox (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2919417,
+            "big": 866,
+            "hidden": 0
+          }
+        },
+        "pictured": 866,
+        "bare": 868,
+        "modes": [
+          "multicolour bitmap"
+        ]
+      }
     },
     {
       "title": "Snokie (USA, Europe)",
       "status": "ok",
       "check": "ok",
-      "reason": "after RUN"
+      "reason": "after RUN",
+      "layers": {
+        "sampled": 1766,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 6632481,
+            "big": 1765,
+            "hidden": 0
+          }
+        },
+        "pictured": 1765,
+        "bare": 1766
+      }
     },
     {
       "title": "Space Games (USA, Europe) (Compilation)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 237"
+      "reason": "picture unchanged since frame 237",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 73150,
+            "big": 29,
+            "hidden": 0
+          }
+        },
+        "pictured": 29,
+        "bare": 868
+      }
     },
     {
       "title": "Speed Pack (USA, Europe) (Compilation)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 372248,
+            "big": 119,
+            "hidden": 0
+          }
+        },
+        "pictured": 119,
+        "bare": 868
+      }
     },
     {
       "title": "Spy Hunter (USA, Europe)",
       "status": "flagged",
-      "check": "basic-ready",
-      "reason": "RUN"
+      "check": "loading",
+      "reason": "READY. shown while the 1541's motor is on",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2018528,
+            "big": 867,
+            "hidden": 0
+          }
+        },
+        "pictured": 867,
+        "bare": 868
+      }
     },
     {
       "title": "Star Raiders II (USA, Europe)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 226"
+      "reason": "picture unchanged since frame 226",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2006099,
+            "big": 867,
+            "hidden": 0
+          }
+        },
+        "pictured": 867,
+        "bare": 868
+      }
     },
     {
       "title": "Starion (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 1617631,
+            "big": 843,
+            "hidden": 0
+          }
+        },
+        "pictured": 843,
+        "bare": 868
+      }
     },
     {
       "title": "Storm (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 178067,
+            "big": 58,
+            "hidden": 0
+          }
+        },
+        "pictured": 58,
+        "bare": 868
+      }
     },
     {
       "title": "Strider (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 490,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 6320699,
+            "big": 489,
+            "hidden": 0
+          }
+        },
+        "pictured": 489,
+        "bare": 490,
+        "modes": [
+          "multicolour bitmap"
+        ]
+      }
     },
     {
       "title": "Summer Challenge (USA)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 222"
+      "reason": "picture unchanged since frame 222; the 1541's motor still on at the end",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2006280,
+            "big": 867,
+            "hidden": 0
+          }
+        },
+        "pictured": 867,
+        "bare": 868
+      }
     },
     {
       "title": "Super Boulder Dash (USA)",
       "status": "fails",
       "check": "jam",
-      "reason": "CPU jammed at frame 1367 PC=$F393"
+      "reason": "CPU jammed at frame 1367 PC=$F393",
+      "layers": {
+        "sampled": 311,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 100155,
+            "big": 41,
+            "hidden": 0
+          }
+        },
+        "pictured": 41,
+        "bare": 311
+      }
     },
     {
       "title": "Super League (Europe)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 193"
+      "reason": "picture unchanged since frame 193; the 1541's motor still on at the end",
+      "layers": {
+        "sampled": 726,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 1675727,
+            "big": 725,
+            "hidden": 0
+          }
+        },
+        "pictured": 725,
+        "bare": 726
+      }
     },
     {
       "title": "Superman - The Game (USA, Europe)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 316"
+      "reason": "picture unchanged since frame 316; the 1541's motor still on at the end",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2197391,
+            "big": 867,
+            "hidden": 0
+          }
+        },
+        "pictured": 867,
+        "bare": 868
+      }
     },
     {
       "title": "Suspended (USA, Europe) (R8)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 314"
+      "reason": "picture unchanged since frame 314; the 1541's motor still on at the end",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 582543,
+            "big": 48,
+            "hidden": 0
+          }
+        },
+        "pictured": 48,
+        "bare": 868
+      }
     },
     {
       "title": "Take Down (USA)",
       "status": "fails",
       "check": "basic-error",
-      "reason": "?SYNTAX  ERROR"
+      "reason": "?SYNTAX  ERROR",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 1173241,
+            "big": 814,
+            "hidden": 0
+          }
+        },
+        "pictured": 814,
+        "bare": 868
+      }
     },
     {
       "title": "Temple of Apshai Trilogy (USA, Europe)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 798"
+      "reason": "one colour since frame 798",
+      "layers": {
+        "sampled": 67,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 177165,
+            "big": 66,
+            "hidden": 0
+          }
+        },
+        "pictured": 66,
+        "bare": 67
+      }
     },
     {
       "title": "Test Drive II - California Challenge (Europe) (Addon)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 726,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 11481531,
+            "big": 725,
+            "hidden": 0
+          }
+        },
+        "pictured": 725,
+        "bare": 726
+      }
     },
     {
       "title": "Thunder Mountain Action Pak Vol. 1 (USA, Europe) (Compilation)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 816,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 778059,
+            "big": 813,
+            "hidden": 0
+          }
+        },
+        "pictured": 813,
+        "bare": 816
+      }
     },
     {
       "title": "Time Scanner (USA, Europe)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 277"
+      "reason": "picture unchanged since frame 277; the 1541's motor still on at the end",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2006280,
+            "big": 867,
+            "hidden": 0
+          }
+        },
+        "pictured": 867,
+        "bare": 868
+      }
     },
     {
       "title": "Tomahawk (USA)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 663,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 15334464,
+            "big": 662,
+            "hidden": 0
+          }
+        },
+        "pictured": 662,
+        "bare": 663,
+        "modes": [
+          "multicolour bitmap"
+        ]
+      }
     },
     {
       "title": "Tournament Tennis (USA, Europe)",
       "status": "flagged",
       "check": "frozen",
-      "reason": "picture unchanged since frame 239"
+      "reason": "picture unchanged since frame 239; the 1541's motor still on at the end",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2399302,
+            "big": 867,
+            "hidden": 0
+          }
+        },
+        "pictured": 867,
+        "bare": 868
+      }
     },
     {
       "title": "Triango (USA, Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 640,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 7019867,
+            "big": 639,
+            "hidden": 0
+          }
+        },
+        "pictured": 639,
+        "bare": 640
+      }
     },
     {
       "title": "Turn It II (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 360,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 3928728,
+            "big": 351,
+            "hidden": 0
+          }
+        },
+        "pictured": 351,
+        "bare": 360,
+        "modes": [
+          "multicolour bitmap",
+          "multicolour text"
+        ]
+      }
     },
     {
       "title": "Typhoon (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 228,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 2443829,
+            "big": 227,
+            "hidden": 0
+          }
+        },
+        "pictured": 227,
+        "bare": 228,
+        "modes": [
+          "multicolour bitmap"
+        ]
+      }
     },
     {
       "title": "Ultimate Wizard (USA)",
       "status": "fails",
       "check": "jam",
-      "reason": "CPU jammed at frame 1362 PC=$F393"
+      "reason": "CPU jammed at frame 1362 PC=$F393",
+      "layers": {
+        "sampled": 310,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 100336,
+            "big": 41,
+            "hidden": 0
+          }
+        },
+        "pictured": 41,
+        "bare": 310
+      }
     },
     {
       "title": "Vermeer (Germany)",
-      "status": "flagged",
-      "check": "basic-ready"
+      "status": "ok",
+      "check": "ok",
+      "layers": {
+        "sampled": 726,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 8714209,
+            "big": 456,
+            "hidden": 0
+          }
+        },
+        "pictured": 456,
+        "bare": 726
+      }
     },
     {
       "title": "War in Middle Earth (USA, Europe)",
       "status": "flagged",
       "check": "basic-ready",
-      "reason": "RUN"
+      "reason": "RUN",
+      "layers": {
+        "sampled": 1659,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 1106857,
+            "big": 640,
+            "hidden": 0
+          }
+        },
+        "pictured": 640,
+        "bare": 1659
+      }
     },
     {
       "title": "Web Dimension (USA, Europe)",
       "status": "flagged",
       "check": "blank-end",
-      "reason": "one colour since frame 1742"
+      "reason": "one colour since frame 1742",
+      "layers": {
+        "sampled": 199,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 665439,
+            "big": 177,
+            "hidden": 0
+          },
+          "sprites": {
+            "on": 84.9,
+            "shown": 100,
+            "drawn": 480,
+            "big": 0,
+            "hidden": 0
+          },
+          "sprites (behind graphics)": {
+            "on": 84.9,
+            "shown": 92.9,
+            "drawn": 28054,
+            "big": 0,
+            "hidden": 0
+          }
+        },
+        "pictured": 177,
+        "bare": 199,
+        "holes": 0,
+        "modes": [
+          "bitmap",
+          "expanded sprites",
+          "sprites behind the graphics"
+        ]
+      }
     },
     {
       "title": "Wishbringer - The Magick Stone of Dreams (USA, Europe) (R23) (C128)",
       "status": "ok",
       "check": "ok",
-      "reason": "after RUN"
+      "reason": "after RUN",
+      "layers": {
+        "sampled": 1766,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 6625832,
+            "big": 1765,
+            "hidden": 0
+          }
+        },
+        "pictured": 1765,
+        "bare": 1766
+      }
     },
     {
       "title": "Wonderboy (USA, Europe)",
-      "status": "ok",
-      "check": "ok",
-      "reason": "after RUN"
+      "status": "flagged",
+      "check": "basic-ready",
+      "reason": "the machine was reset at frame 751",
+      "layers": {
+        "sampled": 868,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 1652188,
+            "big": 714,
+            "hidden": 0
+          }
+        },
+        "pictured": 714,
+        "bare": 868
+      }
     },
     {
       "title": "Zamzara (Europe)",
       "status": "ok",
-      "check": "ok"
+      "check": "ok",
+      "layers": {
+        "sampled": 726,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 1756895,
+            "big": 725,
+            "hidden": 0
+          }
+        },
+        "pictured": 725,
+        "bare": 726
+      }
     },
     {
       "title": "Zork I - The Great Underground Empire (USA, Europe) (R52) (C128)",
       "status": "ok",
       "check": "ok",
-      "reason": "after RUN"
+      "reason": "after RUN",
+      "layers": {
+        "sampled": 1766,
+        "layers": {
+          "graphics": {
+            "on": 100,
+            "shown": 100,
+            "drawn": 6625223,
+            "big": 1765,
+            "hidden": 0
+          }
+        },
+        "pictured": 1765,
+        "bare": 1766
+      }
     }
   ],
   "sample": "121 of the 152 disks sampled on 2026-12-21 (every 11th, firmware zips left out) that keep their names in the current set of 1310"

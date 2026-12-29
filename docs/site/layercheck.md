@@ -155,8 +155,8 @@ that used a mode: unverified for every other game of those sets.
 | Mega Drive | VS Puyo Puyo Sun | hidden-layer: sprites | Low-priority sprites behind high-priority planes on the title and tutorial; the pictures are right. Removed by the same rename (unverified: compat data not re-swept). |
 | Super NES | Elfaria II | layer-missing: BG3 | BG3 is the text layer; no text box opens in the first 30 s. Explained since 2026-12-28. |
 | Super NES | Super Back to the Future Part II | layer-missing: BG2 | The game switches every layer on (also the empty OBJ priorities 1 and 2); logos and title are complete. Explained since 2026-12-28. |
-| Game Boy Advance | Classic NES Series / Famicom Mini (Bomberman, Ice Climber, Xevious, Clu Clu Land, Makaimura, Palthena no Kagami) | layer-missing: BG0 | Not shown by the data: no GBA compat file is committed and the 2026-12-22 mode log does not list these games (unverified; the earlier note that Nintendo's NES emulator keeps BG0 on and empty is also unverified). |
-| Game Boy Advance | Mega Man Battle Network 4 Blue Moon | layer-missing: BG0 | In the 2026-12-22 mode log (30 s run); no GBA compat file is committed (unverified). An empty text layer during the intro. Not flagged by `layertest game` (30 s, the default script, 2026-12-28), so not in the explained list. |
+| Game Boy Advance | Classic NES Series / Famicom Mini (26 games) | layer-missing: BG0 | Shown by the whole-set sweep of 2026-12-28 (branch gba-fixes-3): the NES picture is BG3; BG0 holds the game's tiles in a 256x512 map scrolled onto its blank rows. Explained since then (see the GBA triage below). |
+| Game Boy Advance | Mega Man Battle Network 4 Blue Moon and Red Sun | layer-missing: BG0 | Reproduced by the whole-set sweep of 2026-12-28 (`gbatest`'s buttons, which reach the first text box later than the default script): BG0 is the text layer, one blank tile until about 45 s. Explained since then (see the GBA triage below). |
 | Game Boy | Mikeneko Holmes no Kishidou | layer-missing: BG | In the 2026-12-22 mode log (30 s run); the gb compat file is 2026-12-19 without figures. For the first 30 s the BG shows only colour 0 beside the text window. Seen again 2026-12-28 (below) and explained. |
 | Game Boy Color | Bakukyuu Renpatsu!! Super B-Daman: Gekitan! Rising Valkyrie!! | layer-missing: BG | In the 2026-12-22 mode log (30 s run); the gbc compat file is 2026-12-19 without figures. A name-entry screen and portrait in the window and sprites; the BG shows only colour 0 in the first 30 s. Seen again 2026-12-28 (below) and explained. |
 
@@ -247,3 +247,51 @@ The Super NES flags were checked on main's core (the Super NES changes of snes-f
 the CPU, not the PPU). `snessweep --list` of the 11 games with the list in place: every flag is passed over and each game keeps
 its status without it (below). The SNES compat data on main is not replaced: main's file is the 1,746-game sweep without layer
 figures, and the next sweep with the check (after snes-fixes-2 merges) writes the `explained` field.
+
+## Game Boy Advance triage of 2026-12-28
+
+The first whole-set GBA sweep with the check (branch gba-fixes-3, `gbatest --part library`, 1,543 games, 30 s, two workers)
+flagged 35 games, all "layer-missing". For each flagged layer a probe outside the repository (through the debug viewers'
+interfaces: `ILayerInspector` for the map, scroll and settings, the PPU's VRAM read without side effects) counted, at frames
+600, 1200 and 1790 of the sweep's buttons, the map cells inside the 240x160 view whose tile holds any data; for Classic NES
+Series - Bomberman and Metroid and Back to Stone it also drew the whole map with the view box. Nothing from the ROMs was printed.
+
+| Games | Flag | Evidence | Verdict |
+|---|---|---|---|
+| Classic NES Series (12) and Famicom Mini (14) | layer-missing: BG0 (Bomberman also BG2) | The NES picture is BG3 (256 colours). BG0 is a 256x512 map whose upper rows hold the game's tiles and whose view (VOFS 192) is over blank rows; Bomberman's BG2 tiles start below the 160 lines shown. | False alarm (explained). |
+| Mega Man Battle Network 4 Blue Moon, Red Sun | layer-missing: BG0 | All 1,024 entries name one blank tile until frame 2700 with the sweep's buttons (1800 with the default script), then the text box. | False alarm (explained). |
+| Back to Stone, Mario Tennis - Power Tour, Samurai Evolution - Oukoku Geist, Touhai Densetsu Akagi, Wizardry Summoner | layer-missing: one or two BGs | No cell in view names a tile with data at any of the three frames (Back to Stone's BG3 has tiles only below line 160). | False alarm (explained). |
+| Konchuu Monster - Battle Master, Battle Stadium | layer-missing: BG0 | After the title both stay for 90 s on a frame with an empty black window and an empty text box (also on the console's BIOS); BG0 names one blank tile. The game sits in a loop with only the game pak and DMA 0 interrupts enabled and the serial port in multiplayer mode. | A real stop, fixed: the game sets IE's upper byte with a byte store, and the core merged that write with a stale zero, turning V-blank off while the loop waited for a V-blank count. Both now run on into the story (branch gba-fixes-3). |
+
+The explained list holds these titles exactly as the set names them (the check matches each title on this page):
+
+- Classic NES Series - Bomberman
+- Classic NES Series - Castlevania
+- Classic NES Series - Donkey Kong
+- Classic NES Series - Dr. Mario
+- Classic NES Series - Excitebike
+- Classic NES Series - Ice Climber
+- Classic NES Series - Metroid
+- Classic NES Series - Pac-Man
+- Classic NES Series - Super Mario Bros.
+- Classic NES Series - The Legend of Zelda
+- Classic NES Series - Xevious
+- Classic NES Series - Zelda II - The Adventure of Link
+- Famicom Mini 08 - Mappy
+- Famicom Mini 11 - Mario Bros.
+- Famicom Mini 12 - Clu Clu Land
+- Famicom Mini 13 - Balloon Fight
+- Famicom Mini 14 - Wrecking Crew
+- Famicom Mini 16 - Dig Dug
+- Famicom Mini 17 - Takahashi Meijin no Bouken-jima
+- Famicom Mini 18 - Makaimura
+- Famicom Mini 21 - Super Mario Bros. 2
+- Famicom Mini 22 - Nazo no Murasame Jou
+- Famicom Mini 24 - Hikari Shinwa - Palthena no Kagami
+- Famicom Mini 27 - Famicom Tantei Club - Kieta Koukeisha - Zen, Kouhen
+- Famicom Mini 28 - Famicom Tantei Club Part II - Ushiro ni Tatsu Shoujo - Zen, Kouhen
+- Famicom Mini 30 - SD Gundam World - Gachapon Senshi Scramble Wars
+- Megaman - Battle Network 4 - Blue Moon
+- Megaman - Battle Network 4 - Red Sun
+- Touhai Densetsu Akagi - Yami ni Mai Orita Tensai
+

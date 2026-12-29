@@ -18,7 +18,7 @@ public sealed partial class EmulatorHost
             {
                 if (!_core.IsLoaded) return;
                 StopMovieLocked();
-                Tas?.Stop(Nes); Tas = null;
+                Tas?.Stop(_core); Tas = null;
                 _core.PowerOn();
                 ResetRewind();
                 session.Reset();

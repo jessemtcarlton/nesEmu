@@ -64,12 +64,13 @@ public sealed partial class Vb
         return 0;
     }
 
-    internal uint Read8(uint a) { Cpu.Cycles += Waits(a, 1); return ReadRaw(a, 1); }
-    internal uint Read16(uint a) { Cpu.Cycles += Waits(a, 2); return ReadRaw(a, 2); }
-    internal uint Read32(uint a) { Cpu.Cycles += Waits(a, 4); return ReadRaw(a, 4); }
-    internal void Write8(uint a, uint v) { Cpu.Cycles += Waits(a, 1); WriteByte(a, v); }
-    internal void Write16(uint a, uint v) { Cpu.Cycles += Waits(a, 2); WriteRaw(a, v, 2); }
-    internal void Write32(uint a, uint v) { Cpu.Cycles += Waits(a, 4); WriteRaw(a, v, 4); }
+    // the CPU's loads and stores; Lua hooks (NesCore.Scripting) see them at the 27-bit bus address
+    internal uint Read8(uint a) { Cpu.Cycles += Waits(a, 1); uint v = ReadRaw(a, 1); return Cpu.Script is { Access: true } s ? (uint)s.Read(a & 0x07FFFFFF, (int)v, 1) & 0xFF : v; }
+    internal uint Read16(uint a) { Cpu.Cycles += Waits(a, 2); uint v = ReadRaw(a, 2); return Cpu.Script is { Access: true } s ? (uint)s.Read(a & 0x07FFFFFF, (int)v, 2) & 0xFFFF : v; }
+    internal uint Read32(uint a) { Cpu.Cycles += Waits(a, 4); uint v = ReadRaw(a, 4); return Cpu.Script is { Access: true } s ? (uint)s.Read(a & 0x07FFFFFF, (int)v, 4) : v; }
+    internal void Write8(uint a, uint v) { Cpu.Cycles += Waits(a, 1); Cpu.Script?.WriteIf(a & 0x07FFFFFF, (int)(v & 0xFF), 1); WriteByte(a, v); }
+    internal void Write16(uint a, uint v) { Cpu.Cycles += Waits(a, 2); Cpu.Script?.WriteIf(a & 0x07FFFFFF, (int)(v & 0xFFFF), 2); WriteRaw(a, v, 2); }
+    internal void Write32(uint a, uint v) { Cpu.Cycles += Waits(a, 4); Cpu.Script?.WriteIf(a & 0x07FFFFFF, (int)v, 4); WriteRaw(a, v, 4); }
 
     /// <summary>A byte write: VIP registers take the whole source register (byte writes to them act as halfword writes).</summary>
     void WriteByte(uint a, uint v)

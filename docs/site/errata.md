@@ -44,6 +44,50 @@ Each entry gives:
 
 ---
 
+## NES: the Datach barcode reader's level and speed
+
+- **Document**: NESdev wiki, "INES Mapper 157", the read register at $6000-$7FFF ("Serial data out from Barcode scanner").
+- **Says**: the scanner "just returns a sequence of light and dark periods from a one-dimesional barcode"; the page gives no
+  polarity, no level for an empty reader and no speed.
+- **Shown**: D3 reads 1 while light (a space or the quiet zone) is under the sensor and 0 while dark (a bar) is; with no card
+  it reads 0. With an empty reader reading 1 the games sit in their reading loop for good; with light as 0 they never answer a
+  swipe. The games take a module (the narrowest bar) of about 1700 to 4500 CPU cycles (Dragon Ball Z: not at 1500 or 5200),
+  either direction, and need a light quiet zone before the bars (8 modules work, 5 do not). Seen black-box: swipes of EAN-13
+  numbers at the games' card prompts, with these settings varied one at a time.
+- **Evidence**:
+  - Dragon Ball Z - Gekitou Tenkaichi Budoukai, SD Gundam - Gundam Wars, J.League Super Top Players, Ultraman Club - Supokon
+    Fight! and Yu Yu Hakusho - Bakutou Ankoku Bujutsukai show a character, team or schedule after a swipe at their card
+    prompt; each takes some numbers and ignores others (which numbers is not documented).
+  - Repeat: `NesTest datachtest <folder of the NES set>`; change `DatachBarcode.Level` (swap 1 and 0) or `CyclesPerModule`
+    (1500 or 5200) and the games stop answering.
+- **Proposed correction**: add "D3 is 1 while the sensor sees light (white) and 0 while it sees a bar; with no card in the
+  slot it reads 0. The games accept a swipe at roughly 1700-4500 CPU cycles per module, in either direction, with a light
+  quiet zone before the bars. (Seen in five Datach games; unverified on hardware.)"
+- **In BeamRacer**: `src/NesCore/DatachBarcode.cs` (`Level`, `CyclesPerModule = 2500`, `QuietModules = 12`); spec in
+  `docs/cleanroom/SPEC.md` section 7e.
+- **Confidence**: likely. Five games agree; no hardware measurement.
+- **Status**: drafted (2026-12-28).
+
+---
+
+## NES: the Jissen Mahjong controller's read order
+
+- **Document**: NESdev wiki, "Jissen Mahjong controller", the rows read from $4017 D1.
+- **Says**: "Row 2 returns: H, G, F, E, D, C, B, A" (and row 1 "<empty>, <empty>, N, ... I", row 3 "<empty>, Ron, ... Start,
+  Select"), without saying in words whether the list is in read order.
+- **Shown**: the lists are in read order: the first read of row 3 is the empty bit and Start is the seventh. Read the other way
+  round (Select first), neither Ide Yousuke Meijin no Jissen Mahjong game leaves its title screen on Start; read as listed,
+  both do. Seen black-box with the compat sweep's Start on the controller.
+- **Evidence**: `NesTest compat` on both games (the sweep notes press the controller's Start): "ok", the first game deals a
+  hand. `NesTest inputtest` ("mahjong: row 3 = empty, Ron second ... Select eighth") holds the order.
+- **Proposed correction**: add "Each list is in read order: the first $4017 read returns the first entry." (Rows 1 and 2 follow
+  by the same reading; only row 3 is confirmed by the games.)
+- **In BeamRacer**: `src/NesCore/JissenMahjong.cs` (`RowBits`); spec in `docs/cleanroom/SPEC.md` section 7d.
+- **Confidence**: likely (row 3 confirmed by two games; the tile rows unverified).
+- **Status**: drafted (2026-12-28).
+
+---
+
 ## NES: VRC5 kanji translation counts from $20
 
 - **Document**: NESdev wiki, "NES 2.0 Mapper 547", Character Translation Operation, the code comment on `row` and `col`.
@@ -272,6 +316,16 @@ These are gaps rather than errors (details in `docs/cleanroom/MDCORE.md`). Repea
   V, C, DIVU / DIVS overflow flags, and a few cycle counts, all taken from the SingleStepTests 680x0 data. Unverified how that
   data was produced (it is test data, not a hardware capture that this repository documents). Repeat: `NesTest m68ktest`.
   Confidence: likely. Status: drafted (2026-12-22).
+- **An interrupt enabled while pending is taken after the next instruction**: the documents say the VDP's interrupt pending
+  state is kept while its enable bit is off, and the MC68000 manual that interrupts are recognised between instructions, but
+  not at which instruction boundary an interrupt raised by an instruction's own last write is taken. Sesame Street: Counting
+  Cafe writes VDP register 1 with IE0 set while a vertical interrupt is pending and needs the instruction after the write run
+  before the handler; taken at the boundary right after the write, the game stayed in a loop with the display off. Repeat:
+  `NesTest mdtest --part units` ("an interrupt enabled with one pending is taken after the next instruction") and `NesTest
+  mdprobe "Sesame Street Counting Cafe (USA).zip" --frames 600 --vdpregs`. Proposed wording: "An interrupt that a write to the
+  VDP's control port enables while it is pending is taken after the instruction that follows the write." In BeamRacer:
+  `src/MdCore/Md.cs` (`UpdateIrqAfterWrite`), `src/M68kCore/M68k.cs` (`IrqRoseLate`). Confidence: likely (one game; unverified
+  on hardware). Status: drafted (2026-12-28).
 
 ---
 
@@ -322,6 +376,23 @@ the IO registers, the work RAM, the sub CPU's program RAM data area; no BIOS cod
   use them (Final Fight CD, Lords of Thunder, Panic!, Dune, Snatcher, Shining Force CD and others). What each was seen to do is
   in `docs/cleanroom/SEGACD.md` ("Boot ROM routines"). **Confidence**: confirmed for 298h, 344h, 360h and FFFDAEh (several
   games), likely for the rest. **Status**: drafted (2026-12-28).
+- **Gap**: CDBTOCREAD past the disc's last track. The manual gives the call's answer for a track on the disc only. Sega's US
+  BIOS 1.10 answered Ecco the Dolphin's track 17 (of 16) with 00:02:00, track 0, carry clear, and the game ends its walk
+  through the tracks on that answer (with carry set and FFh it walks on for ever). Repeat: `NesTest scdprobe "Ecco the
+  Dolphin.chd" --bios "<BIOS dir>" --frames 1420 --calls`. **Proposed wording**: "For a track number past the last track, d0
+  returns 00:02:00 with track number 0 and carry is clear." **In BeamRacer**: `src/MdCore/MegaCd.Hle.cs` (`TocRead`).
+  **Confidence**: likely (one disc, one track number). **Status**: drafted (2026-12-28).
+- **Gap**: CDBSTAT's bytes 20-23 (after first / last track, version and flags). Sega's BIOS keeps the lead-out's time there
+  (BCD minutes, seconds, frames, 00h), seen by comparing Ecco the Dolphin's status area under Sega's BIOS with BeamRacer's
+  offset by offset (`scdprobe --calls --snap`). **Proposed wording**: "+20: lead-out time (BCD mm ss ff 00)." **In
+  BeamRacer**: `WriteStatusTable`. **Confidence**: likely (one disc). **Status**: drafted (2026-12-28).
+- **Gap**: _BURAM's answers. BRMINIT returned d0 = 2 (the internal RAM's size in 4 KB units; a 64 KB RAM cartridge gave 10h
+  through FFFDAEh), d1 = 12 and "SEGA_CD_ROM", 00h at a1; BRMSTAT on an empty internal RAM 125 free blocks; BRMSERCH of a
+  missing file d0 = d1 = 0 with carry. Eye of the Beholder reports the internal RAM "not formatted" when BRMSTAT gives
+  fewer free blocks. FFFDAEh on the main CPU is the RAM cartridge's backup RAM call (no cartridge: carry set, d0 = d1 = 0).
+  Repeat: `NesTest scdprobe "<Eye of the Beholder>.chd" --bios "<BIOS dir>" --frames 1600 --calls` (and `--cartram 64`).
+  **Proposed wording**: add the d0 / d1 values above to BRMINIT, BRMSTAT and BRMSERCH. **In BeamRacer**:
+  `src/MdCore/MegaCd.Backup.cs`. **Confidence**: likely (one game). **Status**: drafted (2026-12-28).
 
 ---
 

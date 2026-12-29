@@ -76,6 +76,9 @@ public sealed partial class Vdc
     /// <summary>An interrupt condition is flagged (the CPU's IRQ1 line).</summary>
     public bool Irq => (Status & 0x3F) != 0;
 
+    /// <summary>The line counter (Lua's emu.getState).</summary>
+    public int Line => _vLine;
+
     /// <summary>The VDC is in its display period on this line (for the line renderer and DMA).</summary>
     public bool InDisplay => _vLine >= _dispStart && _vLine < _dispEnd;
     /// <summary>The display ends with this line (its vertical blank comes at this line's <see cref="LineEvents"/>).</summary>

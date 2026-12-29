@@ -3860,36 +3860,41 @@
     },
     {
       "title": "Konamic Ice Hockey (Japan)",
-      "status": "flagged",
-      "check": "frozen",
-      "reason": "picture unchanged since frame 572",
+      "status": "ok",
+      "check": "ok",
       "layers": {
         "sampled": 901,
         "layers": {
           "BG": {
-            "on": 96.1,
-            "shown": 100,
-            "drawn": 4512708,
-            "big": 108,
+            "on": 94.6,
+            "shown": 99.7,
+            "drawn": 21518300,
+            "big": 675,
             "hidden": 0
           },
           "sprites": {
-            "on": 1.4,
-            "shown": 0,
-            "drawn": 0,
-            "big": 0,
+            "on": 64.4,
+            "shown": 99.6,
+            "drawn": 1140872,
+            "big": 212,
             "hidden": 0
           },
           "sprites (behind BG)": {
-            "on": 1.4,
-            "shown": 61.6,
-            "drawn": 557,
-            "big": 0,
+            "on": 64.4,
+            "shown": 47.6,
+            "drawn": 473787,
+            "big": 269,
             "hidden": 0
           }
         },
-        "pictured": 108,
-        "bare": 889
+        "pictured": 675,
+        "bare": 889,
+        "frontFrames": 567,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "8x16 sprites"
+        ]
       }
     },
     {

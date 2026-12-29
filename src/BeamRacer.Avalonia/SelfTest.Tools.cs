@@ -97,6 +97,78 @@ static partial class SelfTest
         Check(h.Tas == null, "TAS editor: closing the window ends the project");
     }
 
+    static bool _tasOtherChecked;
+
+    /// <summary>The TAS editor on the first game that is not the NES's: offered in Tools; the piano roll's columns are the core's
+    /// buttons; a button painted down five rows; the shared demo (input, a marker, a branch, seeks); rows of the system copied
+    /// and pasted; the project saved and opened again; a .bk2 exported and read back where BizHawk's names are known, and the
+    /// .fm2 export refused; closing ends the project.</summary>
+    static void TasOtherChecks(AppSession session, TestUi ui, List<MenuNode> menus, string tag)
+    {
+        _tasOtherChecked = true;
+        var h = session.Host;
+        var node = menus.SelectMany(m => m.All()).FirstOrDefault(n => n.Text == "_TAS editor…");
+        Check(node != null && node.ShowsFor(h.RunningSystem) && node.Enabled?.Invoke() != false && ToolWindows.Offered(ToolWindow.Tas, h),
+            $"{tag}: Tools > TAS editor is offered");
+        bool paused = h.Paused;
+        h.Paused = true;
+        var w = new TasEditorWindow(session, ui);
+        w.Show();
+        Pump();
+        try
+        {
+            var p = w.Project;
+            Check(p.Editor != null && h.Tas == p.Editor, $"{tag}: TAS editor: a project opens with the window ({w.StatusText})");
+            if (p.Editor is not { } e) return;
+            string cols;
+            NesCore.Tas.TasColumn first;
+            lock (h.EmuLock)
+            {
+                cols = string.Join(" | ", e.Layout.Groups.Select(g => g.Name + " " + string.Join(" ", g.Columns.Select(c => c.Label))));
+                first = e.Layout.Columns[0];
+            }
+            Check(!e.Layout.IsNes && e.Layout.Columns.Count > 0, $"{tag}: TAS editor columns are the core's buttons ({cols})");
+            var roll = w.Roll;
+            roll.PressCell(5, 0, false);
+            for (int r = 6; r <= 9; r++) roll.Drag(r);
+            roll.Release();
+            bool painted;
+            lock (h.EmuLock) painted = Enumerable.Range(5, 5).All(f => e.GetButton(f, first.Port, first.Mask)) && !e.GetButton(10, first.Port, first.Mask);
+            Check(painted, $"{tag}: TAS editor: {first.Name} painted down five rows");
+            string demo = p.Demo();
+            w.SafeRefresh();
+            Check(w.MarkerRows == 1 && w.BranchRows == 1 && w.StatusText.StartsWith("Frame 180 / ", StringComparison.Ordinal) && w.RefreshFailures == 0,
+                $"{tag}: TAS editor: the demo's marker, branch and frame show ({demo}; {w.StatusText})");
+            int len = p.Length;
+            string pasted = p.Paste(len, p.Copy(100, 10), insert: true);
+            Check(pasted == "Pasted 10 frame(s)" && p.Length == len + 10, $"{tag}: TAS editor: ten of the system's rows copied and pasted ({pasted})");
+            string file = Path.Combine(NesEmu.Settings.DataDir, "avalonia-tas-other.nesmov");
+            string saved = p.Save(file);
+            int length = p.Length;
+            string opened = p.Open(file);
+            Check(!p.Dirty && p.Length == length, $"{tag}: TAS editor: saved and opened again ({saved}; {opened})");
+            string fm2 = Path.ChangeExtension(file, ".fm2"), bk2 = Path.ChangeExtension(file, ".bk2");
+            try { p.Export(fm2, bk2: false); Check(false, $"{tag}: TAS editor: the .fm2 export is refused"); }
+            catch (InvalidOperationException ex) { Check(true, $"{tag}: TAS editor: the .fm2 export is refused ({ex.Message})"); }
+            if (NesCore.Bk2Platform.For(h.Core.System) != null)
+            {
+                string said = p.Export(bk2, bk2: true);
+                int back = NesEmu.MovieFiles.Load(bk2, [], h).Length;
+                Check(back == length, $"{tag}: TAS editor: a BizHawk .bk2 exported and read back ({said}; {back} frames)");
+            }
+            Pump();
+            using (var shot = Shot(w, "avalonia-tas-editor-other")) Check(shot != null && DarkCorner(shot), $"{tag}: TAS editor drawn in the dark theme");
+            lock (h.EmuLock) e.Dirty = false;
+        }
+        finally
+        {
+            w.Close();
+            Pump();
+            h.Paused = paused;
+        }
+        Check(h.Tas == null, $"{tag}: TAS editor: closing the window ends the project");
+    }
+
     static byte Ram(EmulatorHost h, int a) { lock (h.EmuLock) return h.Nes.Ram[a]; }
 
     static void SetRam(EmulatorHost h, int a, byte v) { lock (h.EmuLock) h.Nes.Ram[a] = v; }
