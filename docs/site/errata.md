@@ -829,8 +829,9 @@ sources in `docs/cleanroom/FMTOWNS.md`).
 - **Proposed correction**: "The Clks column is the cache figure at 10.7 MHz (Development Manual), and includes the
   ALT1/ALT2/ALT3/WITH prefix byte. At 21.4 MHz: RAM word write 10 clocks (the RAM write buffer lets the GSU go on; a second
   store waits), LM 14 clocks (Development Manual 7.3 example 5)."
-- **In BeamRacer**: `src/SnesCore/SnesSuperFx.cs` (`LoadClocks`, `WriteClocks`, `UncachedExtra`, `RamWait`) and
-  `SnesSuperFx.Ops.cs`; clean-room note in `docs/cleanroom/SNESCHIPS.md` ("Instruction timing") and the comparison in
+- **In BeamRacer**: the "Match documentation" Super FX timing (Emulation > Super NES > Super FX timing; the default, "Match
+  emulators", follows the black boxes for loads and pixel writes): `src/SnesCore/SnesSuperFx.cs` (`LoadClocks`, `WriteClocks`,
+  `UncachedExtra`, `RamWait`) and `SnesSuperFx.Ops.cs`; clean-room note in `docs/cleanroom/SNESCHIPS.md` ("Instruction timing") and the comparison in
   `docs/cleanroom/SNESCORE.md`.
 - **Confidence**: likely for the prefix and the 10.7 MHz column (two documents agree, and so do the black boxes); open for
   the load figures at 21.4 MHz (one manual example; the black boxes disagree; no console measured).

@@ -37,11 +37,12 @@ any system use `luarun`:
 
 ```
 NesTest luarun <rom> <script.lua>... [--frames N] [--out DIR] [--scale K] [--state FILE] [--view WxH]
+               [--superfx-timing emulators|documentation]
 ```
 
 It runs every script given against the game (all of them each frame, in order, like the apps run one), for `N` frames
 (default 600; when every script's main body has ended and they run on callbacks, as Mesen scripts do, up to 216000 frames
-until they stop, for example with `emu.stop()`), starting from the save state `FILE` if given. Scripts may open files with
+until they stop, for example with `emu.stop()`), starting from the save state `FILE` if given. `--superfx-timing` sets the Super NES > Super FX timing (default emulators). Scripts may open files with
 `io.open` here (the apps do not allow it). A script controls the run by printing: `@png NAME` saves the
 picture with every script's overlay as `DIR/NAME.png` (scaled `K` times, default 2) and `DIR/NAME-1x.png`, `@save FILE` and
 `@load FILE` write and read a save state in `DIR`, and `@quit` ends the run. Other console lines are printed with the frame

@@ -365,6 +365,10 @@ examples of chapter 7, read from the text layer of archive.org's SNESDevManual):
 - Loads at 10.7 MHz take the pages' figures (LDW 7, LDB 6, LM 11, LMS 10). At 21.4 MHz the opcode's bytes plus the RAM
   read, 10 for a word and 5 for a byte: example 5 gives LM 14 clocks at 21.4 MHz (LM 14, INC 1, SM 4 = 19), and example 6
   (LM, INC, SBK = 16) agrees; LDW, LDB and LMS at 21.4 MHz follow the same rule (unverified).
+- The figures above are the "Match documentation" timing. The default, "Match emulators" (Emulation > Super NES > Super FX
+  timing, `SuperFxTiming`), differs in two places, fitted to Mesen 2, Mesen-S and bsnes measured as black boxes: a load costs
+  only its opcode bytes, and a pixel cache row stalls the GSU until it is written (docs/cleanroom/SNESCORE.md "Super FX
+  timing against other emulators"). The chip's timing is kept in its save state.
 - Every figure above has a check in `tools/NesTest/SuperFxTest.Timing.cs`, the six examples of chapter 7 among them.
 - fullsnes's tables give the same figures without saying which clock or that the prefix is counted, and ask about the RAM
   timings; an erratum entry is drafted (docs/site/errata.md "Super FX: the opcode table's clocks ..."). The comparison with

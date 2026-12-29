@@ -2260,25 +2260,31 @@ Swept 2026-12-28 with NesTest snessweep --chip SuperFx, 30 s per game, scripted 
 
 | Status | Titles | Share |
 |---|---|---|
-| ok | 9 | 100.0% |
-| flagged | 0 | 0.0% |
+| ok | 8 | 88.9% |
+| flagged | 1 | 11.1% |
 | fails | 0 | 0.0% |
 | unsupported | 0 | 0.0% |
 | total | 9 | |
+
+### Not ok
+
+| Title | Status | Check | Notes |
+|---|---|---|---|
+| Vortex (USA) (En,Es) | flagged | boots (blank at the end) | 256x224 colours 1 lively 39/60 pictures 35 LoRom |
 
 ### All titles (9)
 
 | Title | Status | Check | Notes |
 |---|---|---|---|
-| Dirt Racer (Europe) (En,Fr,De) | ok | boots | 256x224 colours 64 lively 52/60 pictures 41 LoRom |
-| Dirt Trax FX (USA) | ok | boots | 256x224 colours 64 lively 53/60 pictures 42 LoRom |
-| Doom (USA) | ok | boots | 256x224 colours 64 lively 38/60 pictures 13 LoRom; known issue: Doom blank at the sweep's end |
-| Star Fox (USA) (Rev 2) | ok | boots | 256x224 colours 62 lively 38/60 pictures 38 LoRom |
-| Star Fox 2 (USA, Europe) (Classic Mini, Switch Online) | ok | boots | 256x224 colours 59 lively 44/60 pictures 45 LoRom |
+| Dirt Racer (Europe) (En,Fr,De) | ok | boots | 256x224 colours 64 lively 51/60 pictures 43 LoRom |
+| Dirt Trax FX (USA) | ok | boots | 256x224 colours 64 lively 53/60 pictures 46 LoRom |
+| Doom (USA) | ok | boots | 256x224 colours 64 lively 39/60 pictures 12 LoRom; known issue: Doom blank at the sweep's end |
+| Star Fox (USA) (Rev 2) | ok | boots | 256x224 colours 62 lively 37/60 pictures 38 LoRom |
+| Star Fox 2 (USA, Europe) (Classic Mini, Switch Online) | ok | boots | 256x224 colours 61 lively 44/60 pictures 44 LoRom |
 | Stunt Race FX (USA) (Rev 1) | ok | boots | 256x224 colours 64 lively 48/60 pictures 42 LoRom |
-| Super Mario World 2 - Yoshi's Island (USA) (Rev 1) | ok | boots | 256x224 colours 64 lively 47/60 pictures 51 LoRom |
-| Vortex (USA) (En,Es) | ok | boots | 256x224 colours 45 lively 41/60 pictures 34 LoRom |
-| Winter Gold (Europe) | ok | boots | 256x224 colours 34 lively 48/60 pictures 49 LoRom; known issue: Winter Gold events not seen |
+| Super Mario World 2 - Yoshi's Island (USA) (Rev 1) | ok | boots | 256x224 colours 64 lively 47/60 pictures 52 LoRom |
+| Vortex (USA) (En,Es) | flagged | boots (blank at the end) | 256x224 colours 1 lively 39/60 pictures 35 LoRom |
+| Winter Gold (Europe) | ok | boots | 256x224 colours 34 lively 47/60 pictures 48 LoRom; known issue: Winter Gold events not seen |
 
 ## Super NES / Super Famicom, SA-1 games
 

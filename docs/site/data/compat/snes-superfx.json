@@ -9,63 +9,63 @@
       "title": "Dirt Racer (Europe) (En,Fr,De)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 64 lively 52/60 pictures 41 LoRom",
+      "reason": "256x224 colours 64 lively 51/60 pictures 43 LoRom",
       "layers": {
-        "sampled": 385,
+        "sampled": 384,
         "layers": {
           "BG1": {
             "on": 100,
-            "shown": 86.9,
-            "drawn": 6162150,
-            "big": 271,
-            "hidden": 25
+            "shown": 86.1,
+            "drawn": 5593091,
+            "big": 270,
+            "hidden": 24
           },
           "BG2": {
-            "on": 51.7,
-            "shown": 64.2,
-            "drawn": 3218433,
-            "big": 199,
-            "hidden": 5
+            "on": 58.1,
+            "shown": 61.4,
+            "drawn": 3532420,
+            "big": 223,
+            "hidden": 4
           },
           "BG3": {
-            "on": 39.2,
-            "shown": 49.4,
-            "drawn": 2398135,
-            "big": 148,
+            "on": 39.3,
+            "shown": 49.3,
+            "drawn": 2410843,
+            "big": 149,
             "hidden": 0
           },
           "OBJ (priority 0)": {
-            "on": 80.8,
+            "on": 87.2,
             "shown": 0,
             "drawn": 0,
             "big": 0,
             "hidden": 0
           },
           "OBJ (priority 1)": {
-            "on": 80.8,
+            "on": 87.2,
             "shown": 0,
             "drawn": 0,
             "big": 0,
             "hidden": 0
           },
           "OBJ (priority 2)": {
-            "on": 80.8,
+            "on": 87.2,
             "shown": 0,
             "drawn": 0,
             "big": 0,
             "hidden": 0
           },
           "OBJ (priority 3)": {
-            "on": 80.8,
-            "shown": 76.8,
-            "drawn": 3020286,
-            "big": 311,
+            "on": 87.2,
+            "shown": 76.6,
+            "drawn": 3380540,
+            "big": 335,
             "hidden": 0
           }
         },
-        "pictured": 383,
-        "bare": 308,
-        "frontFrames": 311,
+        "pictured": 382,
+        "bare": 333,
+        "frontFrames": 335,
         "holedFrames": 0,
         "holes": 0,
         "modes": [
@@ -84,14 +84,14 @@
       "title": "Dirt Trax FX (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 64 lively 53/60 pictures 42 LoRom",
+      "reason": "256x224 colours 64 lively 53/60 pictures 46 LoRom",
       "layers": {
         "sampled": 407,
         "layers": {
           "BG1": {
             "on": 100,
             "shown": 84.4,
-            "drawn": 18111313,
+            "drawn": 18129910,
             "big": 407,
             "hidden": 0
           }
@@ -109,56 +109,56 @@
       "title": "Doom (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 64 lively 38/60 pictures 13 LoRom",
+      "reason": "256x224 colours 64 lively 39/60 pictures 12 LoRom",
       "layers": {
-        "sampled": 287,
+        "sampled": 292,
         "layers": {
           "BG1": {
             "on": 100,
-            "shown": 70.8,
-            "drawn": 8986276,
-            "big": 287,
+            "shown": 70.3,
+            "drawn": 9241682,
+            "big": 292,
             "hidden": 0
           },
           "BG2": {
-            "on": 64.8,
-            "shown": 33.1,
-            "drawn": 2839933,
-            "big": 171,
+            "on": 65.4,
+            "shown": 32.4,
+            "drawn": 3027665,
+            "big": 176,
             "hidden": 0
           },
           "OBJ (priority 0)": {
-            "on": 59.6,
+            "on": 60.3,
             "shown": 0,
             "drawn": 0,
             "big": 0,
             "hidden": 0
           },
           "OBJ (priority 1)": {
-            "on": 59.6,
-            "shown": 94.8,
-            "drawn": 130089,
-            "big": 146,
+            "on": 60.3,
+            "shown": 94.9,
+            "drawn": 133014,
+            "big": 151,
             "hidden": 0
           },
           "OBJ (priority 2)": {
-            "on": 59.6,
+            "on": 60.3,
             "shown": 0,
             "drawn": 0,
             "big": 0,
             "hidden": 0
           },
           "OBJ (priority 3)": {
-            "on": 59.6,
+            "on": 60.3,
             "shown": 100,
-            "drawn": 393429,
-            "big": 171,
+            "drawn": 405356,
+            "big": 176,
             "hidden": 0
           }
         },
-        "pictured": 287,
-        "bare": 272,
-        "frontFrames": 171,
+        "pictured": 292,
+        "bare": 277,
+        "frontFrames": 176,
         "holedFrames": 0,
         "holes": 0,
         "modes": [
@@ -178,63 +178,63 @@
       "title": "Star Fox (USA) (Rev 2)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 62 lively 38/60 pictures 38 LoRom",
+      "reason": "256x224 colours 62 lively 37/60 pictures 38 LoRom",
       "layers": {
         "sampled": 299,
         "layers": {
           "BG1": {
             "on": 100,
             "shown": 79,
-            "drawn": 2310224,
+            "drawn": 2323892,
             "big": 299,
-            "hidden": 46
+            "hidden": 50
           },
           "BG2": {
             "on": 96.3,
-            "shown": 79.6,
-            "drawn": 8863109,
+            "shown": 79.9,
+            "drawn": 8857847,
             "big": 288,
             "hidden": 5
           },
           "BG3": {
             "on": 40.8,
-            "shown": 24.6,
-            "drawn": 2447517,
+            "shown": 24,
+            "drawn": 2470602,
             "big": 122,
-            "hidden": 57
+            "hidden": 58
           },
           "OBJ (priority 0)": {
-            "on": 60.5,
+            "on": 60.9,
             "shown": 98.4,
             "drawn": 1344,
             "big": 0,
             "hidden": 0
           },
           "OBJ (priority 1)": {
-            "on": 60.5,
+            "on": 60.9,
             "shown": 0,
             "drawn": 0,
             "big": 0,
             "hidden": 0
           },
           "OBJ (priority 2)": {
-            "on": 60.5,
-            "shown": 76.2,
-            "drawn": 22550,
+            "on": 60.9,
+            "shown": 75.8,
+            "drawn": 22189,
             "big": 0,
             "hidden": 0
           },
           "OBJ (priority 3)": {
-            "on": 60.5,
+            "on": 60.9,
             "shown": 98.9,
-            "drawn": 204493,
-            "big": 70,
+            "drawn": 206044,
+            "big": 71,
             "hidden": 0
           }
         },
         "pictured": 299,
-        "bare": 174,
-        "frontFrames": 95,
+        "bare": 173,
+        "frontFrames": 75,
         "holedFrames": 0,
         "holes": 0,
         "modes": [
@@ -258,29 +258,29 @@
       "title": "Star Fox 2 (USA, Europe) (Classic Mini, Switch Online)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 59 lively 44/60 pictures 45 LoRom",
+      "reason": "256x224 colours 61 lively 44/60 pictures 44 LoRom",
       "layers": {
-        "sampled": 330,
+        "sampled": 333,
         "layers": {
           "BG1": {
             "on": 100,
-            "shown": 71.5,
-            "drawn": 9347173,
-            "big": 223,
-            "hidden": 0
+            "shown": 76.6,
+            "drawn": 8973705,
+            "big": 226,
+            "hidden": 1
           },
           "BG2": {
             "on": 100,
-            "shown": 81.5,
-            "drawn": 6827676,
-            "big": 330,
+            "shown": 66.9,
+            "drawn": 7916725,
+            "big": 333,
             "hidden": 1
           },
           "BG3": {
-            "on": 41.2,
+            "on": 41.7,
             "shown": 93.1,
-            "drawn": 2215712,
-            "big": 136,
+            "drawn": 2264588,
+            "big": 139,
             "hidden": 0
           },
           "OBJ (priority 0)": {
@@ -299,22 +299,22 @@
           },
           "OBJ (priority 2)": {
             "on": 100,
-            "shown": 89.2,
-            "drawn": 611859,
-            "big": 212,
+            "shown": 90.2,
+            "drawn": 685912,
+            "big": 244,
             "hidden": 0
           },
           "OBJ (priority 3)": {
             "on": 100,
             "shown": 100,
-            "drawn": 184185,
-            "big": 91,
+            "drawn": 466846,
+            "big": 120,
             "hidden": 0
           }
         },
-        "pictured": 330,
-        "bare": 140,
-        "frontFrames": 216,
+        "pictured": 333,
+        "bare": 144,
+        "frontFrames": 248,
         "holedFrames": 0,
         "holes": 0,
         "modes": [
@@ -336,29 +336,29 @@
         "sampled": 362,
         "layers": {
           "BG1": {
-            "on": 88.7,
-            "shown": 46.3,
-            "drawn": 11804906,
-            "big": 314,
+            "on": 89,
+            "shown": 46.5,
+            "drawn": 11887273,
+            "big": 315,
             "hidden": 0
           },
           "BG2": {
             "on": 91.7,
-            "shown": 75.1,
-            "drawn": 11713187,
+            "shown": 75,
+            "drawn": 11736964,
             "big": 332,
-            "hidden": 19
+            "hidden": 18
           },
           "BG3": {
             "on": 30.4,
-            "shown": 55,
+            "shown": 55.1,
             "drawn": 6110720,
             "big": 110,
             "hidden": 0
           },
           "OBJ (priority 0)": {
             "on": 95.9,
-            "shown": 7.7,
+            "shown": 6.8,
             "drawn": 64428,
             "big": 52,
             "hidden": 48
@@ -380,14 +380,14 @@
           "OBJ (priority 3)": {
             "on": 95.9,
             "shown": 100,
-            "drawn": 1519582,
+            "drawn": 1517952,
             "big": 260,
             "hidden": 0
           }
         },
         "pictured": 332,
         "bare": 37,
-        "frontFrames": 291,
+        "frontFrames": 290,
         "holedFrames": 0,
         "holes": 0,
         "modes": [
@@ -408,36 +408,36 @@
       "title": "Super Mario World 2 - Yoshi's Island (USA) (Rev 1)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 64 lively 47/60 pictures 51 LoRom",
+      "reason": "256x224 colours 64 lively 47/60 pictures 52 LoRom",
       "layers": {
         "sampled": 402,
         "layers": {
           "BG1": {
             "on": 88.3,
             "shown": 65,
-            "drawn": 12298878,
+            "drawn": 12315586,
             "big": 355,
             "hidden": 0
           },
           "BG2": {
-            "on": 86.6,
-            "shown": 64,
-            "drawn": 6344566,
-            "big": 320,
-            "hidden": 16
+            "on": 86.3,
+            "shown": 64.4,
+            "drawn": 6307424,
+            "big": 318,
+            "hidden": 15
           },
           "BG3": {
             "on": 77.9,
-            "shown": 34.4,
-            "drawn": 7886796,
+            "shown": 34.3,
+            "drawn": 7897967,
             "big": 313,
             "hidden": 0
           },
           "BG4": {
-            "on": 4,
+            "on": 3.7,
             "shown": 100,
-            "drawn": 8192,
-            "big": 16,
+            "drawn": 7680,
+            "big": 15,
             "hidden": 0
           },
           "OBJ (priority 0)": {
@@ -450,28 +450,28 @@
           "OBJ (priority 1)": {
             "on": 100,
             "shown": 0,
-            "drawn": 13966,
-            "big": 17,
-            "hidden": 17
+            "drawn": 13154,
+            "big": 16,
+            "hidden": 16
           },
           "OBJ (priority 2)": {
             "on": 100,
-            "shown": 91.9,
-            "drawn": 1734550,
-            "big": 322,
+            "shown": 91.7,
+            "drawn": 1750292,
+            "big": 324,
             "hidden": 0
           },
           "OBJ (priority 3)": {
             "on": 100,
             "shown": 100,
-            "drawn": 17039,
+            "drawn": 17220,
             "big": 22,
             "hidden": 0
           }
         },
         "pictured": 355,
         "bare": 372,
-        "frontFrames": 28,
+        "frontFrames": 29,
         "holedFrames": 0,
         "holes": 0,
         "modes": [
@@ -493,30 +493,30 @@
     },
     {
       "title": "Vortex (USA) (En,Es)",
-      "status": "ok",
-      "check": "boots",
-      "reason": "256x224 colours 45 lively 41/60 pictures 34 LoRom",
+      "status": "flagged",
+      "check": "boots (blank at the end)",
+      "reason": "256x224 colours 1 lively 39/60 pictures 35 LoRom",
       "layers": {
-        "sampled": 312,
+        "sampled": 291,
         "layers": {
           "BG1": {
             "on": 100,
             "shown": 100,
-            "drawn": 2474758,
-            "big": 312,
+            "drawn": 2342728,
+            "big": 291,
             "hidden": 0
           },
           "BG2": {
             "on": 100,
-            "shown": 88.8,
-            "drawn": 6412637,
-            "big": 312,
+            "shown": 88.1,
+            "drawn": 6279947,
+            "big": 291,
             "hidden": 0
           },
           "OBJ (priority 0)": {
             "on": 100,
             "shown": 0,
-            "drawn": 896,
+            "drawn": 448,
             "big": 0,
             "hidden": 0
           },
@@ -537,14 +537,14 @@
           "OBJ (priority 3)": {
             "on": 100,
             "shown": 100,
-            "drawn": 52992,
-            "big": 63,
+            "drawn": 57344,
+            "big": 68,
             "hidden": 0
           }
         },
-        "pictured": 312,
-        "bare": 195,
-        "frontFrames": 63,
+        "pictured": 291,
+        "bare": 167,
+        "frontFrames": 68,
         "holedFrames": 0,
         "holes": 0,
         "modes": [
@@ -560,28 +560,28 @@
       "title": "Winter Gold (Europe)",
       "status": "ok",
       "check": "boots",
-      "reason": "256x224 colours 34 lively 48/60 pictures 49 LoRom",
+      "reason": "256x224 colours 34 lively 47/60 pictures 48 LoRom",
       "layers": {
-        "sampled": 357,
+        "sampled": 356,
         "layers": {
           "BG1": {
             "on": 100,
             "shown": 87.8,
-            "drawn": 10626635,
-            "big": 357,
+            "drawn": 10571397,
+            "big": 356,
             "hidden": 0
           },
           "BG2": {
             "on": 95.2,
             "shown": 88.7,
-            "drawn": 3054815,
-            "big": 93,
+            "drawn": 3046581,
+            "big": 92,
             "hidden": 0
           },
           "BG3": {
-            "on": 94.7,
+            "on": 94.9,
             "shown": 89.8,
-            "drawn": 7987535,
+            "drawn": 7993692,
             "big": 309,
             "hidden": 0
           },
@@ -602,21 +602,21 @@
           "OBJ (priority 2)": {
             "on": 100,
             "shown": 99.9,
-            "drawn": 993994,
+            "drawn": 994677,
             "big": 247,
             "hidden": 0
           },
           "OBJ (priority 3)": {
             "on": 100,
             "shown": 100,
-            "drawn": 231918,
-            "big": 81,
+            "drawn": 231232,
+            "big": 80,
             "hidden": 0
           }
         },
-        "pictured": 357,
+        "pictured": 356,
         "bare": 17,
-        "frontFrames": 357,
+        "frontFrames": 356,
         "holedFrames": 0,
         "holes": 0,
         "modes": [
