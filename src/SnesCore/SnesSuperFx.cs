@@ -48,6 +48,11 @@ public sealed partial class SnesSuperFx
     /// <summary>The GSU clock at which the RAM write buffer's last write (a store's) has reached game RAM (SNES Development
     /// Manual book II 7.2.1, the "RAM buffering system"): until then a store, a load, a pixel cache row or RAMB waits.</summary>
     long _ramBusyUntil;
+    /// <summary>The timing the loads and the pixel cache follow (see <see cref="SuperFxTiming"/>); set from
+    /// <see cref="DefaultTiming"/> when the cartridge is inserted, and kept in the save state so a state replays as made.</summary>
+    public SuperFxTiming Timing = DefaultTiming;
+    /// <summary>The host's setting, taken by the next cartridge inserted.</summary>
+    public static SuperFxTiming DefaultTiming { get; set; } = SuperFxTiming.Emulators;
     /// <summary>The ROM buffer: the byte at [ROMBR:R14] fetched when R14 last changed (fullsnes "ROM-Read-Data Cache").</summary>
     byte _romBuffer;
     /// <summary>The last RAM address used by a load or store (bank bit and address), for SBK.</summary>
@@ -293,8 +298,10 @@ public sealed partial class SnesSuperFx
     /// <summary>The clocks of a load from game RAM without the prefix byte: at 10.7 MHz the book II page's figure
     /// (<paramref name="slow"/>, prefix taken off), at 21.4 MHz the opcode's bytes plus the RAM read, 10 clocks for a word and 5 for
     /// a byte (fullsnes's "RAM-word 6/10" and "byte 3/5" guess; book II 7.3 example 5 gives LM 14 clocks at 21.4 MHz, which this
-    /// matches; the byte figure and LDW / LMS at 21.4 MHz are unverified).</summary>
-    long LoadClocks(int slow, int bytes, bool word) => FastClock ? bytes + (word ? 10 : 5) : slow;
+    /// matches; the byte figure and LDW / LMS at 21.4 MHz are unverified). With <see cref="SuperFxTiming.Emulators"/> a load
+    /// costs its opcode bytes only, at either clock (the references' LDW 1.1, LM 4.1 clocks with the prefix).</summary>
+    long LoadClocks(int slow, int bytes, bool word) =>
+        Timing == SuperFxTiming.Emulators ? bytes : FastClock ? bytes + (word ? 10 : 5) : slow;
 
     /// <summary>The clocks the RAM write buffer needs for a store: a word 10 at 21.4 MHz (book II 7.2.1 examples 3 and 4: a second
     /// STW right after a first takes 10 clocks, one 3 clocks later 7) and 6 at 10.7 MHz (the instruction pages' "1-6" for STW,

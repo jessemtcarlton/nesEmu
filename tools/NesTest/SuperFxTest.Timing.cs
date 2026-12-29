@@ -1,3 +1,5 @@
+using SnesCore;
+
 // gsutest, part 3: the Super FX's clocks (SnesSuperFx.cs, SnesSuperFx.Ops.cs). The programs of SNES Development Manual book II
 // chapter 7 (examples 1 to 6, run from the cache at 21.4 MHz, with the cycle totals the manual prints), the instruction pages'
 // figures at 10.7 MHz (the prefix byte is part of an ALT opcode's figure), the ROM and RAM buffers' waits (ROMB, RAMB, a load
@@ -6,6 +8,7 @@ static partial class SuperFxTest
 {
     static void TimingChecks(Action<string, bool, string> check, Action<string, long, long> eq)
     {
+        EmulatorTimingChecks(check, eq);
         // ---- book II chapter 7, 21.4 MHz, code in the cache ----
         {
             // example 1: MOVE R14,R1; GETB; TO R1 FROM R2 ADD R3; TO R4 FROM R5 ADD R6; ADD R8 = 14 cycles
@@ -67,6 +70,49 @@ static partial class SuperFxTest
             for (int i = 1; i < 0x1F; i++) code[i] = 0x01;
             eq("after CACHE each 16-byte line costs 16 ROM reads once (CACHE 3, two lines 2 x 16 x 2 more, 30 NOPs 1, STOP 1)",
                 FromRomRaw(code, false), 3 + 2 * 32 + 30 + 1);
+        }
+    }
+
+    /// <summary>The checks of the "Match emulators" timing (<see cref="SuperFxTiming.Emulators"/>): the figures Mesen 2, Mesen-S and
+    /// bsnes give in the probe (docs/cleanroom/SNESCORE.md "Super FX timing against other emulators"), and a state that keeps the
+    /// chip's timing whatever the setting is when it is loaded.</summary>
+    static void EmulatorTimingChecks(Action<string, bool, string> check, Action<string, long, long> eq)
+    {
+        SuperFxTiming saved = SnesSuperFx.DefaultTiming;
+        SnesSuperFx.DefaultTiming = SuperFxTiming.Emulators;
+        try
+        {
+            check("a chip inserted with the setting at \"Match emulators\" has that timing", Chip([0x00]).Timing == SuperFxTiming.Emulators, "");
+            eq("Match emulators: LDW (Rn) is 1 clock at 21.4 MHz (the references 1.1)", Cached([0x41], true), 1);
+            eq("Match emulators: LDW (Rn) is 1 clock at 10.7 MHz (the references 1.1)", Cached([0x41], false), 1);
+            eq("Match emulators: LDB (Rn) is 2 clocks with its prefix", Cached([0x3D, 0x41], true), 2);
+            eq("Match emulators: LM is 4 clocks, its bytes (the references 4.1)", Cached([0x3D, 0xF1, 0x00, 0x00], true), 4);
+            eq("Match emulators: LMS is 3 clocks (the references 3.2)", Cached([0x3D, 0xA1, 0x00], true), 3);
+            eq("Match emulators: a load still waits for the RAM write buffer (STW 1, LDW 1 + 9)", Cached([0x31, 0x42], true), 1 + 9 + 1);
+            eq("Match emulators: stores as documented (STW right after STW 1 + 10)", Cached([0x31, 0x32], true), 1 + 10);
+            byte[] color = [0xA0, 0x01, 0x4E]; // IBT R0,#1; COLOR
+            byte[] row = [.. color, 0x4C, 0x4C, 0x4C, 0x4C, 0x4C, 0x4C, 0x4C, 0x4C];
+            eq("Match emulators: the eighth PLOT of a 2 bpp row stalls for its write (8 PLOTs 8 + 2 planes x 5)", Cached(row, true) - Cached(color, true), 8 + 2 * 5);
+            eq("Match emulators: and at 10.7 MHz (8 + 2 x 3)", Cached(row, false) - Cached(color, false), 8 + 2 * 3);
+            SnesSuperFx.DefaultTiming = SuperFxTiming.Documentation;
+            eq("Match documentation: the same row does not stall (the secondary cache writes it)", Cached(row, true) - Cached(color, true), 8);
+
+            // the timing is the chip's, saved with it: a state made with one setting replays with it under the other
+            SnesSuperFx.DefaultTiming = SuperFxTiming.Emulators;
+            var a = RunCart([0x00], frames: 1);
+            byte[] state = a.SaveState();
+            SnesSuperFx.DefaultTiming = SuperFxTiming.Documentation;
+            var b = new Snes();
+            b.Apu.DiscardOutput = true;
+            b.Load(Cart([0x00]));
+            SuperFxTiming before = b.SuperFx!.Timing;
+            b.LoadState(state);
+            check("a state keeps the Super FX timing it was made with (made with Match emulators, loaded under Match documentation)",
+                before == SuperFxTiming.Documentation && b.SuperFx!.Timing == SuperFxTiming.Emulators, $"inserted {before}, after the load {b.SuperFx!.Timing}");
+        }
+        finally
+        {
+            SnesSuperFx.DefaultTiming = saved;
         }
     }
 

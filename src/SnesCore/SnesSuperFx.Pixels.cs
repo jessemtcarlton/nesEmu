@@ -87,6 +87,8 @@ public sealed partial class SnesSuperFx
             RamLinearWrite(a, (byte)bits);
         }
         _pixBusyUntil = _clock + bpp * (flags == 0xFF ? 1 : 2) * RamByteClocks;
+        // the references stall the GSU for the row's write (8 PLOTs of a whole 4 bpp row 28 clocks: 8 + 4 x 5)
+        if (Timing == SuperFxTiming.Emulators) _clock = _pixBusyUntil;
         _pixFlags = 0;
     }
 

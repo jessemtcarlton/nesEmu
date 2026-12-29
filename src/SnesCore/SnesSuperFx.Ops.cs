@@ -163,7 +163,8 @@ public sealed partial class SnesSuperFx
                             ushort r = ReadPixel();
                             SetZs(r);
                             SetReg(_dreg, r);
-                            Spend(19); // the manual's least figure from the cache, 20 with the prefix; the waits on top
+                            // the manual's least figure from the cache, 20 with the prefix; the waits on top (the references 22)
+                            Spend(Timing == SuperFxTiming.Emulators ? 21 : 19);
                         }
                         else
                         {

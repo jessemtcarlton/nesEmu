@@ -16,6 +16,9 @@ static partial class SuperFxTest
         if (read >= 0 && read + 1 < a.Length) return ProbeRead(a[read + 1]); // SuperFxTest.Probe.cs
         bool verbose = a.Contains("--verbose");
         int failed = 0, total = 0;
+        // the checks below were written for the manual's timing; the "Match emulators" ones set it themselves (SuperFxTest.Timing.cs)
+        SuperFxTiming startDefault = SnesSuperFx.DefaultTiming;
+        SnesSuperFx.DefaultTiming = SuperFxTiming.Documentation;
         void Check(string name, bool ok, string detail)
         {
             total++;
@@ -420,6 +423,8 @@ static partial class SuperFxTest
 
         BusChecks(Check, Eq); // SuperFxTest.Bus.cs
         TimingChecks(Check, Eq); // SuperFxTest.Timing.cs
+        Check("the Super FX timing a console starts with is \"Match emulators\"", startDefault == SuperFxTiming.Emulators, startDefault.ToString());
+        SnesSuperFx.DefaultTiming = startDefault;
 
         Console.WriteLine($"gsutest: {failed} of {total} failed");
         return failed == 0 ? 0 : 1;

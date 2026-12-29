@@ -3,7 +3,7 @@ using NesCore.Scripting;
 using NesCore.Systems;
 
 /// <summary>
-/// `luarun &lt;rom&gt; &lt;script.lua&gt;... [--frames N] [--out DIR] [--scale K] [--state FILE] [--view WxH]`: runs Lua scripts against any core
+/// `luarun &lt;rom&gt; &lt;script.lua&gt;... [--frames N] [--out DIR] [--scale K] [--state FILE] [--view WxH] [--superfx-timing emulators|documentation]`: runs Lua scripts against any core
 /// headless, like a front end does (BeforeFrame, the frame, AfterFrame for each script in turn), so a driver script can play
 /// the game (joypad.set) while another one draws over it. A script prints commands for the harness:
 /// "@png NAME" saves the picture with every script's overlay (DIR/NAME.png, scaled K times, and DIR/NAME-1x.png),
@@ -47,6 +47,7 @@ static class LuaRun
         {
             if (a[i] == "--frames") { frames = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture); framesGiven = true; }
             else if (a[i] == "--out") outDir = a[++i];
+            else if (a[i] == "--superfx-timing") SnesCore.SnesSuperFx.DefaultTiming = SuperFxTimingArg(a[++i]);
             else if (a[i] == "--scale") scale = Math.Clamp(int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture), 1, 8);
             else if (a[i] == "--state") state = a[++i];
             else if (a[i] == "--view")
@@ -165,4 +166,12 @@ static class LuaRun
             CompatTest.Png.Save(px, path + (s == 1 && k != 1 ? "-1x" : "") + ".png", vw, vh);
         }
     }
+
+    /// <summary>The Super FX timing named on the command line (Emulation &gt; Super NES &gt; Super FX timing).</summary>
+    internal static SnesCore.SuperFxTiming SuperFxTimingArg(string name) => name switch
+    {
+        "emulators" => SnesCore.SuperFxTiming.Emulators,
+        "documentation" => SnesCore.SuperFxTiming.Documentation,
+        _ => throw new ArgumentException("--superfx-timing takes emulators or documentation"),
+    };
 }

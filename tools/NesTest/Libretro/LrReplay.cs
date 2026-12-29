@@ -35,6 +35,7 @@ static class LrReplay
                 && uint.TryParse(t[1], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out uint m))
                 masks[f] = m;
         }
+        if (Arg(a, "--superfx-timing") is { } timing) SnesCore.SnesSuperFx.DefaultTiming = LuaRun.SuperFxTimingArg(timing); // ours only
         using var host = new LrHost(core == "ours" ? null : core, sysDir, Path.Combine(sysDir, "saves"));
         for (int i = 0; i < a.Length - 1; i++)
             if (a[i] == "--opt" && a[i + 1].Split('=', 2) is [var k, var v]) host.OptionOverrides[k] = v;
