@@ -43,7 +43,7 @@ public sealed partial class MainForm
         var m = _patchMenu.DropDownItems;
         m.Clear();
         bool loaded = Host.IsLoaded && Host.RomPath != null;
-        m.Add(new ToolStripMenuItem(loaded ? "&Apply patch…" : "Open ROM with &patch…", null, (_, _) => ApplyPatchDialog())
+        m.Add(new ToolStripMenuItem(loaded ? "&Apply patch…" : "Open a game with a &patch…", null, (_, _) => ApplyPatchDialog())
             { ToolTipText = loaded ? "Play this game with an IPS, UPS or BPS patch; it keeps its own saves." : "Choose the game, then the patch." });
         m.Add(new ToolStripMenuItem("&Remove patch" + (Host.PatchPath != null ? " (" + Path.GetFileName(Host.PatchPath).Replace("&", "&&") + ")" : ""), null, (_, _) => RemovePatch())
             { Enabled = loaded && Host.PatchPath != null });
@@ -81,11 +81,11 @@ public sealed partial class MainForm
     /// <summary>Two-step fallback when no game is loaded: ROM, then the patch (unless already given, e.g. a dropped patch).</summary>
     void OpenWithPatchDialog(string? patch)
     {
-        using var rom = new OpenFileDialog { Filter = WithPluginExtensions(RomFilter), Title = patch == null ? "Open ROM with patch (step 1 of 2: ROM)" : "Choose the ROM to apply \"" + Path.GetFileName(patch) + "\" to" };
+        using var rom = new OpenFileDialog { Filter = WithPluginExtensions(RomFilter), Title = patch == null ? "Open a game with a patch (step 1 of 2: the game)" : "Choose the game to apply \"" + Path.GetFileName(patch) + "\" to" };
         if (rom.ShowDialog(this) != DialogResult.OK) return;
         if (patch == null)
         {
-            using var p = new OpenFileDialog { Filter = PatchFilter, Title = "Open ROM with patch (step 2 of 2: patch)", InitialDirectory = Path.GetDirectoryName(rom.FileName) ?? "" };
+            using var p = new OpenFileDialog { Filter = PatchFilter, Title = "Open a game with a patch (step 2 of 2: the patch)", InitialDirectory = Path.GetDirectoryName(rom.FileName) ?? "" };
             if (p.ShowDialog(this) != DialogResult.OK) return;
             patch = p.FileName;
         }

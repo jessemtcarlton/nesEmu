@@ -1093,6 +1093,7 @@ static partial class Program
         if (LabelFitSelfTest() is int labelFail and > 0) return labelFail; // Program.Labels.cs
         if (LayersSelfTest(form, host, rom) is int layersFail and > 0) return layersFail; // Program.Layers.cs
         if (HardcoreMenusSelfTest(form, host, rom, gbRom) is int hcMenuFail and > 0) return hcMenuFail; // Program.HardcoreMenus.cs
+        if (MenusSelfTest(form, host, rom) is int menusFail and > 0) return menusFail; // Program.Menus.cs: lists that stay open, names, volume
         if (GameBoySelfTest(form, host, outDir, gbRom, Shot) is int gbFail and > 0) return gbFail; // Program.GameBoy.cs
         if (ViewersSelfTest(form, host, rom, gbRom, Shot) is int viewersFail and > 0) return viewersFail; // Program.Viewers.cs
         if (ChipStudioSelfTest(form, host, rom, gbRom, Shot) is int chipFail and > 0) return chipFail; // Program.ChipStudio.cs

@@ -32,7 +32,7 @@ static partial class Program
         Check(host.NesActive, "the NES game runs for the pass");
 
         // every item the hardcore rules turn off is named here: the menus marked in MainForm*.cs, and their shortcut
-        string[] named = { "Toggle slow motion", "Play from start", "Play (.nesmov", "TAS Editor", "Cheats", "RAM Search",
+        string[] named = { "Slow motion", "Play from start", "Play (.nesmov", "TAS Editor", "Cheats", "RAM Search",
             "Lua Script Window", "Debugger", "Code/Data Logger", "Memory Viewer" };
         form.HardcoreForTest = true; // the host state the marks follow: the menu openings and the loads below refresh them from it
         form.ApplyHardcoreMarks(true);

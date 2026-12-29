@@ -1,7 +1,7 @@
 using NesCore;
+using NesCore.Pacing;
 using NesEmu.Controls;
 using NesEmu.Viewers;
-using System.Globalization;
 
 namespace NesEmu;
 
@@ -11,7 +11,7 @@ public sealed partial class MainForm : Form
     readonly Settings _settings;
     readonly DisplayControl _display;
     readonly MenuStrip _menu = new();
-    readonly ToolStripMenuItem _recent = new("Recent &ROMs");
+    readonly ToolStripMenuItem _recent = new("Recent &games");
     readonly ToolStripMenuItem _pause = new("Pause");
     readonly ToolStripMenuItem _frameAdvance = new("Frame advance");
     readonly Dictionary<int, ToolStripMenuItem> _speedItems = new();
@@ -21,10 +21,10 @@ public sealed partial class MainForm : Form
     readonly Dictionary<int, ToolStripMenuItem> _expItems = new(), _turboItems = new();
     readonly ToolStripMenuItem _fourScore = new("Four Score (4 players, NES)") { CheckOnClick = true };
     readonly ToolStripMenuItem _autoDevices = new("Choose devices by the game") { CheckOnClick = true };
-    readonly ToolStripMenuItem _ffToggle = new("Toggle fast-forward");
+    readonly ToolStripMenuItem _ffToggle = new("&Fast-forward");
     // items whose shortcut text follows the hotkey bindings (RefreshInputTexts)
     readonly ToolStripMenuItem _saveItem = new("&Save state"), _loadItem = new("&Load state"), _resetItem = new("&Reset"), _powerItem = new("Power &cycle"),
-        _slowItem = new("Toggle slow motion"), _ffHoldItem = new("") { Enabled = false }, _rewindItem = new("") { CheckOnClick = true },
+        _slowItem = new("Slow &motion"), _ffHoldItem = new("") { Enabled = false }, _rewindItem = new("") { CheckOnClick = true },
         _turboMenu = new(""), _micItem = new("") { Enabled = false };
     InputMap _inputMap = InputMap.Defaults();
     readonly System.Windows.Forms.Timer _padHotTimer = new() { Interval = 15 };
@@ -161,7 +161,7 @@ public sealed partial class MainForm : Form
     void BuildMenu()
     {
         var file = new ToolStripMenuItem("&File");
-        var open = new ToolStripMenuItem("&Open ROM…", null, (_, _) => OpenDialog()) { ShortcutKeys = Keys.Control | Keys.O };
+        var open = new ToolStripMenuItem("&Open game…", null, (_, _) => OpenDialog()) { ShortcutKeys = Keys.Control | Keys.O };
         file.DropDownItems.Add(open);
         file.DropDownItems.Add(_patchMenu);
         RebuildPatchMenu();
@@ -175,7 +175,7 @@ public sealed partial class MainForm : Form
         file.DropDownItems.Add(_loadItem);
         MarkHardcoreOff(_loadItem);
         file.DropDownItems.Add(_autoMenu);
-        var slotMenu = new ToolStripMenuItem("S&tate Slot");
+        var slotMenu = MenuStaysOpen.Apply(new ToolStripMenuItem("S&tate slot")); // stays open: try the slots' thumbnails (MenuStaysOpen.cs)
         for (int i = 0; i < 10; i++)
         {
             int sl = i;
@@ -209,10 +209,10 @@ public sealed partial class MainForm : Form
         emu.DropDownItems.Add(_frameRewindItem);
         MarkHardcoreOff(_frameRewindItem);
         emu.DropDownItems.Add(new ToolStripSeparator());
-        var speed = new ToolStripMenuItem("&Speed");
-        foreach (var (pct, name) in new[] { (25, "25% (slow motion)"), (50, "50% (slow motion)"), (75, "75% (slow motion)"), (100, "100%"), (200, "200%"), (0, "Unlimited") })
+        var speed = MenuStaysOpen.Apply(new ToolStripMenuItem("&Speed"), UpdateSpeedChecks);
+        foreach (int pct in SpeedChoices.Speeds) // the same lists in the three apps (NesCore/Pacing/SpeedChoices.cs)
         {
-            var it = new ToolStripMenuItem(name);
+            var it = new ToolStripMenuItem(SpeedChoices.SpeedName(pct));
             int p = pct;
             it.Click += (_, _) => SetSpeed(p);
             _speedItems[pct] = it;
@@ -221,19 +221,19 @@ public sealed partial class MainForm : Form
         }
         speed.DropDownItems.Add(new ToolStripSeparator());
         var ffSpeed = new ToolStripMenuItem("Fast-forward speed");
-        foreach (var (pct, name) in new[] { (200, "2x"), (300, "3x"), (400, "4x"), (800, "8x"), (0, "Unlimited") })
+        foreach (int pct in SpeedChoices.FastForward)
         {
             int p = pct;
-            var it = new ToolStripMenuItem(name, null, (_, _) => { Host.FastForwardPercent = _settings.FastForwardSpeed = p; UpdateSpeedChecks(); });
+            var it = new ToolStripMenuItem(SpeedChoices.FastForwardName(pct), null, (_, _) => { Host.FastForwardPercent = _settings.FastForwardSpeed = p; UpdateSpeedChecks(); });
             _ffItems[pct] = it;
             ffSpeed.DropDownItems.Add(it);
         }
         speed.DropDownItems.Add(ffSpeed);
         var skip = new ToolStripMenuItem("Frameskip");
-        foreach (var fs in new[] { -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 })
+        foreach (var fs in SpeedChoices.Frameskip)
         {
             int f = fs;
-            var it = new ToolStripMenuItem(fs < 0 ? "Auto" : fs.ToString(CultureInfo.InvariantCulture), null, (_, _) => { Host.FrameSkip = _settings.FrameSkip = f; UpdateSpeedChecks(); });
+            var it = new ToolStripMenuItem(SpeedChoices.FrameskipName(fs), null, (_, _) => { Host.FrameSkip = _settings.FrameSkip = f; UpdateSpeedChecks(); });
             _skipItems[fs] = it;
             skip.DropDownItems.Add(it);
         }
@@ -255,7 +255,7 @@ public sealed partial class MainForm : Form
         Host.FastForwardPercent = _settings.FastForwardSpeed;
         Host.FrameSkip = _settings.FrameSkip;
         emu.DropDownItems.Add(speed);
-        emu.DropDownItems.Add(BuildRunAheadMenu());
+        emu.DropDownItems.Add(MenuStaysOpen.Apply(BuildRunAheadMenu()));
         _rewindItem.Checked = _settings.RewindEnabled;
         Host.RewindEnabled = _settings.RewindEnabled;
         _rewindItem.Click += (_, _) => { Host.RewindEnabled = _settings.RewindEnabled = _rewindItem.Checked; };
@@ -264,7 +264,7 @@ public sealed partial class MainForm : Form
         var rewindSettings = BuildRewindMenu(); // MainForm.Rewind.cs
         MarkHardcoreOff(rewindSettings);
         emu.DropDownItems.Add(rewindSettings);
-        emu.DropDownItems.Add(BuildSoundMenu());
+        emu.DropDownItems.Add(BuildSoundMenu()); // stays open, with the volume (MainForm.Sound.cs)
         var vsDip = PaletteUi.BuildVsItem(this, () => Host.Nes.Vs);
         emu.DropDownItems.Add(NesOnly(BuildConsoleMenu()));
         LoadEnhancementSettings(); // the other consoles' enhancements, before their menus (MainForm.Enhancements.cs)
@@ -290,7 +290,7 @@ public sealed partial class MainForm : Form
         emu.DropDownOpening += (_, _) => { vsDip.Enabled = Host.Nes.Vs != null; vsDip.Text = "Vs. System &DIP switches…" + (vsDip.Enabled ? "" : " - Vs. System games only"); UpdatePauseText(); };
 
         var view = new ToolStripMenuItem("&View");
-        var scale = new ToolStripMenuItem("&Scale");
+        var scale = MenuStaysOpen.Apply(new ToolStripMenuItem("&Scale"));
         for (int s = 1; s <= 5; s++)
         {
             int sc = s;
@@ -305,11 +305,11 @@ public sealed partial class MainForm : Form
         _showFps.Click += (_, _) => { _display.ShowFps = _showFps.Checked; _settings.ShowFps = _showFps.Checked; _display.Invalidate(); };
         view.DropDownItems.Add(_integer);
         view.DropDownItems.Add(_showFps);
-        view.DropDownItems.Add(BuildOsdMenu());
+        view.DropDownItems.Add(BuildOsdMenu()); // stays open (MainForm.Tas.cs)
         BuildDisplayMenu(view);
-        view.DropDownItems.Add(NesOnly(PaletteUi.BuildMenu(this, _settings)));
+        view.DropDownItems.Add(NesOnly(MenuStaysOpen.Apply(PaletteUi.BuildMenu(this, _settings))));
         Host.RemoveSpriteLimit = _settings.RemoveSpriteLimit;
-        view.DropDownItems.Add(BuildLayersMenu()); // the layer switches and the sprite limit (MainForm.Layers.cs)
+        view.DropDownItems.Add(BuildLayersMenu()); // the layer switches and the sprite limit, staying open (MainForm.Layers.cs)
         var oamCorrupt = new ToolStripMenuItem("Emulate &OAM corruption (hardware-accurate sprite glitches)") { CheckOnClick = true, Checked = _settings.EmulateOamCorruption };
         Host.EmulateOamCorruption = _settings.EmulateOamCorruption;
         oamCorrupt.Click += (_, _) => { Host.EmulateOamCorruption = _settings.EmulateOamCorruption = oamCorrupt.Checked; };
@@ -400,7 +400,7 @@ public sealed partial class MainForm : Form
             turbo.DropDownItems.Add(it);
         }
         input.DropDownItems.Add(turbo);
-        input.DropDownItems.Add(BuildAutoMenu());
+        input.DropDownItems.Add(BuildAutoMenu()); // stays open (MainForm.Tas.cs)
         input.DropDownItems.Add(NesOnly(_micItem));
         SetTurbo(_settings.TurboRate);
         _manualConfig = InputSetup.Manual(_settings);
@@ -501,6 +501,7 @@ public sealed partial class MainForm : Form
         foreach (var (p, it) in _ffItems) it.Checked = p == Host.FastForwardPercent;
         foreach (var (p, it) in _skipItems) it.Checked = p == Host.FrameSkip;
         _ffToggle.Checked = Host.FastForwardLocked;
+        _slowItem.Checked = Host.SpeedPercent is > 0 and < 100;
     }
 
     int _slowMoPct = 50;
@@ -621,7 +622,7 @@ public sealed partial class MainForm : Form
     // ------------------------------------------------------------------ ROMs
     void OpenDialog()
     {
-        using var dlg = new OpenFileDialog { Filter = WithPluginExtensions("Games (*.nes;*.unf;*.unif;*.fds;*.qd;*.nsf;*.nsfe;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.st;*.bs;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.md;*.gen;*.smd;*.bin;*.32x;*.cue;*.iso;*.chd;*.vb;*.vboy;*.min;*.pce;*.sgx;*.crt;*.prg;*.p00;*.t64;*.tap;*.d64;*.g64;*.nib;*.d71;*.d81;*.a0;*.b0;*.20;*.40;*.60;*.70;*.ccd;*.d88;*.d77;*.hdm;*.xdf;*.atr;*.atx;*.xex;*.cas;*.car;*.gbs;*.vgm;*.vgz;*.spc;*.sid;*.hes;*.kss;*.sap;*.gsf;*.minigsf;*.zip)|*.nes;*.unf;*.unif;*.fds;*.qd;*.nsf;*.nsfe;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.st;*.bs;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.md;*.gen;*.smd;*.bin;*.32x;*.cue;*.iso;*.chd;*.vb;*.vboy;*.min;*.pce;*.sgx;*.crt;*.prg;*.p00;*.t64;*.tap;*.d64;*.g64;*.nib;*.d71;*.d81;*.a0;*.b0;*.20;*.40;*.60;*.70;*.ccd;*.d88;*.d77;*.hdm;*.xdf;*.atr;*.atx;*.xex;*.cas;*.car;*.gbs;*.vgm;*.vgz;*.spc;*.sid;*.hes;*.kss;*.sap;*.gsf;*.minigsf;*.zip|NES / Famicom Disk System (*.nes;*.unf;*.unif;*.fds;*.qd)|*.nes;*.unf;*.unif;*.fds;*.qd|Game Boy / Game Boy Color (*.gb;*.gbc)|*.gb;*.gbc|Super NES, Sufami Turbo, Satellaview (*.sfc;*.smc;*.swc;*.fig;*.st;*.bs)|*.sfc;*.smc;*.swc;*.fig;*.st;*.bs|Game Boy Advance (*.gba;*.agb)|*.gba;*.agb|Master System / Game Gear / SG-1000 (*.sms;*.mk3;*.gg;*.sg;*.sc)|*.sms;*.mk3;*.gg;*.sg;*.sc|Mega Drive / Genesis (*.md;*.gen;*.smd;*.bin)|*.md;*.gen;*.smd;*.bin|32X (*.32x)|*.32x|Virtual Boy (*.vb;*.vboy)|*.vb;*.vboy|Pokémon Mini (*.min)|*.min|Game & Watch program (*.bin)|*.bin|PC Engine / TurboGrafx-16 / SuperGrafx (*.pce;*.sgx)|*.pce;*.sgx|Commodore VIC-20 / 64 (*.crt;*.prg;*.p00;*.t64;*.tap;*.d64;*.g64;*.nib;*.d71;*.d81;*.a0;*.b0;*.20;*.40;*.60;*.70)|*.crt;*.prg;*.p00;*.t64;*.tap;*.d64;*.g64;*.nib;*.d71;*.d81;*.a0;*.b0;*.20;*.40;*.60;*.70|Sega CD / Mega-CD (*.cue;*.iso;*.chd)|*.cue;*.iso;*.chd|FM Towns CD and floppy images (*.cue;*.ccd;*.iso;*.chd;*.d88;*.d77;*.hdm;*.xdf)|*.cue;*.ccd;*.iso;*.chd;*.d88;*.d77;*.hdm;*.xdf|Atari 400 / 800 / XL / XE (*.atr;*.atx;*.xex;*.cas;*.car;*.rom;*.bin)|*.atr;*.atx;*.xex;*.cas;*.car;*.rom;*.bin|Music (NSF, GBS, VGM, SPC, SID, HES, KSS, SAP, GSF) and playlists (*.nsf;*.nsfe;*.gbs;*.vgm;*.vgz;*.spc;*.sid;*.hes;*.kss;*.sap;*.gsf;*.minigsf;*.m3u)|*.nsf;*.nsfe;*.gbs;*.vgm;*.vgz;*.spc;*.sid;*.hes;*.kss;*.sap;*.gsf;*.minigsf;*.m3u|All files (*.*)|*.*"), Title = "Open ROM" };
+        using var dlg = new OpenFileDialog { Filter = WithPluginExtensions("Games (*.nes;*.unf;*.unif;*.fds;*.qd;*.nsf;*.nsfe;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.st;*.bs;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.md;*.gen;*.smd;*.bin;*.32x;*.cue;*.iso;*.chd;*.vb;*.vboy;*.min;*.pce;*.sgx;*.crt;*.prg;*.p00;*.t64;*.tap;*.d64;*.g64;*.nib;*.d71;*.d81;*.a0;*.b0;*.20;*.40;*.60;*.70;*.ccd;*.d88;*.d77;*.hdm;*.xdf;*.atr;*.atx;*.xex;*.cas;*.car;*.gbs;*.vgm;*.vgz;*.spc;*.sid;*.hes;*.kss;*.sap;*.gsf;*.minigsf;*.zip)|*.nes;*.unf;*.unif;*.fds;*.qd;*.nsf;*.nsfe;*.gb;*.gbc;*.sfc;*.smc;*.swc;*.fig;*.st;*.bs;*.gba;*.agb;*.sms;*.mk3;*.gg;*.sg;*.sc;*.md;*.gen;*.smd;*.bin;*.32x;*.cue;*.iso;*.chd;*.vb;*.vboy;*.min;*.pce;*.sgx;*.crt;*.prg;*.p00;*.t64;*.tap;*.d64;*.g64;*.nib;*.d71;*.d81;*.a0;*.b0;*.20;*.40;*.60;*.70;*.ccd;*.d88;*.d77;*.hdm;*.xdf;*.atr;*.atx;*.xex;*.cas;*.car;*.gbs;*.vgm;*.vgz;*.spc;*.sid;*.hes;*.kss;*.sap;*.gsf;*.minigsf;*.zip|NES / Famicom Disk System (*.nes;*.unf;*.unif;*.fds;*.qd)|*.nes;*.unf;*.unif;*.fds;*.qd|Game Boy / Game Boy Color (*.gb;*.gbc)|*.gb;*.gbc|Super NES, Sufami Turbo, Satellaview (*.sfc;*.smc;*.swc;*.fig;*.st;*.bs)|*.sfc;*.smc;*.swc;*.fig;*.st;*.bs|Game Boy Advance (*.gba;*.agb)|*.gba;*.agb|Master System / Game Gear / SG-1000 (*.sms;*.mk3;*.gg;*.sg;*.sc)|*.sms;*.mk3;*.gg;*.sg;*.sc|Mega Drive / Genesis (*.md;*.gen;*.smd;*.bin)|*.md;*.gen;*.smd;*.bin|32X (*.32x)|*.32x|Virtual Boy (*.vb;*.vboy)|*.vb;*.vboy|Pokémon Mini (*.min)|*.min|Game & Watch program (*.bin)|*.bin|PC Engine / TurboGrafx-16 / SuperGrafx (*.pce;*.sgx)|*.pce;*.sgx|Commodore VIC-20 / 64 (*.crt;*.prg;*.p00;*.t64;*.tap;*.d64;*.g64;*.nib;*.d71;*.d81;*.a0;*.b0;*.20;*.40;*.60;*.70)|*.crt;*.prg;*.p00;*.t64;*.tap;*.d64;*.g64;*.nib;*.d71;*.d81;*.a0;*.b0;*.20;*.40;*.60;*.70|Sega CD / Mega-CD (*.cue;*.iso;*.chd)|*.cue;*.iso;*.chd|FM Towns CD and floppy images (*.cue;*.ccd;*.iso;*.chd;*.d88;*.d77;*.hdm;*.xdf)|*.cue;*.ccd;*.iso;*.chd;*.d88;*.d77;*.hdm;*.xdf|Atari 400 / 800 / XL / XE (*.atr;*.atx;*.xex;*.cas;*.car;*.rom;*.bin)|*.atr;*.atx;*.xex;*.cas;*.car;*.rom;*.bin|Music (NSF, GBS, VGM, SPC, SID, HES, KSS, SAP, GSF) and playlists (*.nsf;*.nsfe;*.gbs;*.vgm;*.vgz;*.spc;*.sid;*.hes;*.kss;*.sap;*.gsf;*.minigsf;*.m3u)|*.nsf;*.nsfe;*.gbs;*.vgm;*.vgz;*.spc;*.sid;*.hes;*.kss;*.sap;*.gsf;*.minigsf;*.m3u|All files (*.*)|*.*"), Title = "Open game" };
         // the Game & Watch filter (the 11th) says what a .bin is: its dumps carry no header (other .bin files go by their content)
         // the Atari computers' filter (the 16th) likewise says a raw cartridge dump (.rom, .bin) is theirs
         const int GameAndWatchFilter = 11, Atari8Filter = 16;

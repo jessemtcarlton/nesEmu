@@ -56,11 +56,14 @@ public sealed partial class MainForm
             m.DropDownItems.Add(it);
         }
         m.DropDownItems.Add(BuildInputDisplayMenu());
-        m.DropDownOpening += (_, _) => { foreach (var (k, it) in _osdItems) it.Checked = (_display.Osd & k) != 0; };
-        return m;
+        void Refresh() { foreach (var (k, it) in _osdItems) it.Checked = (_display.Osd & k) != 0; }
+        m.DropDownOpening += (_, _) => Refresh();
+        // stays open on a choice: each switch ticks at once, and so does the input display's look (MenuStaysOpen.cs)
+        return MenuStaysOpen.Apply(m, () => { Refresh(); _inputLookRefresh?.Invoke(); });
     }
 
     ToolStripMenuItem? _inputDisplayModeItem;
+    Action? _inputLookRefresh;
 
     /// <summary>View > On-screen display > Input display look: text or diagram, corner, size, opacity, players (also in Display settings).</summary>
     ToolStripMenuItem BuildInputDisplayMenu()
@@ -96,6 +99,7 @@ public sealed partial class MainForm
         m.DropDownItems.AddRange(new ToolStripItem[] { corner, size, opacity, players, new ToolStripSeparator(),
             new ToolStripMenuItem("Display &settings…", null, (_, _) => ShowDisplayDialog()) });
         void Refresh() { var o = _settings.InputDisplay; foreach (var (it, on) in checks) it.Checked = on(o); }
+        _inputLookRefresh = Refresh;
         m.DropDownOpening += (_, _) => Refresh();
         foreach (var sub in new[] { corner, size, opacity, players }) sub.DropDownOpening += (_, _) => Refresh();
         return m;
@@ -139,7 +143,13 @@ public sealed partial class MainForm
         var m = new ToolStripMenuItem(KeyboardMenuModel.AutoMenuText) { ToolTipText = KeyboardMenuModel.AutoMenuTip };
         m.DropDownOpening += (_, _) => RebuildAutoMenu(m);
         m.DropDownItems.Add(new ToolStripMenuItem("(building)"));
-        return m;
+        // stays open on a button: the ticks follow the model, copied onto the open lists (MenuStaysOpen.cs)
+        return MenuStaysOpen.Apply(m, () =>
+        {
+            using var fresh = new ToolStripMenuItem();
+            RebuildAutoMenu(fresh);
+            MenuStaysOpen.CopyState(m.DropDownItems, fresh.DropDownItems);
+        });
     }
 
     /// <summary>The shared model's items (KeyboardMenuModel.AutoItems), made again each time the menu opens.</summary>
