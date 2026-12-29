@@ -253,4 +253,10 @@ Optional, off by default ([manual](../manual/enhancements.md)): "Remove sprite l
 each VDC while the overflow flag follows the chip (`Vdc.FetchSprites`, `Vdc.NoSpriteLimit`); "Overclock CPU" gives the
 HuC6280 extra time after the last display line (`Pce.Enhance.cs`).
 - **Cheat codes** ([Cheat codes](../tools/cheat-codes.md#which-systems)): raw RAM codes (physical addresses, RAM at `1F0000`) are written before each frame; raw ROM codes replace what the CPU reads from the HuCard (`Pce.Cheats.cs`, `Pce.cs`).
+- **HD packs** ([HD packs](../tools/hd-packs.md)): while a pack or Record HD pack is attached, each VDC notes per dot the
+  background character or sprite quarter (a 16 x 16 cell is four 8 x 8 tiles) it drew (`Vdc.Hd.cs`), and per line the winner
+  is recorded, on the SuperGrafx from the VDC the HuC6202 shows (`Pce.Hd.cs`; compositor and recorder shared,
+  `NesCore/HdPacks`). All three dot clocks (the HD picture keeps the 342 and 512 widths); frames whose lines change dot clock,
+  the two-plane CG modes and lines with layer switches on are not captured. CD-ROM² games the same. With nothing attached the
+  picture is the same (`NesTest hdtiletest`).
 - **Layer switches.** `Vdc.cs` (`ViewHideBg`, `ViewHideSprites`, `ViewOnTop`) and `Pce.View.cs`: BG and sprites per VDC, one in front, and the SuperGrafx's VDC 2 in front of VDC 1 (`ViewMixVpc` instead of the VPC's mix). Hidden sprites are still fetched and still collide, so the collision and overflow flags are the console's.

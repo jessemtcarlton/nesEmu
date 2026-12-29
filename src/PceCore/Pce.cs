@@ -253,6 +253,7 @@ public sealed partial class Pce : IHuC6280Bus
         int lines = Vce.LinesPerFrame;
         for (int line = 0; line < lines; line++) RunLine(line);
         ComposeFrame();
+        _hdTiles?.EndFrame(); // Pce.Hd.cs
         FinishAudioFrame();
         FrameCount++;
     }

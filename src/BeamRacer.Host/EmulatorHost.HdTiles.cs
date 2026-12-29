@@ -13,7 +13,8 @@ public sealed partial class EmulatorHost
     /// <summary>A composed picture waits in <see cref="_tileHdBack"/> (emulation thread; published under FrontLock).</summary>
     bool _tileHdReady;
 
-    /// <summary>The running core takes HD packs through a tile capture (Super NES, Game Boy / Color).</summary>
+    /// <summary>The running core takes HD packs through a tile capture (Super NES, Game Boy / Color, GBA, Master System, Game
+    /// Gear, Mega Drive, PC Engine).</summary>
     public bool TileHdSupported => !NesActive && _core is IHdTileCore;
 
     /// <summary>The running game's pack or recording on a tile-based system (null = none).</summary>
@@ -101,7 +102,7 @@ public sealed partial class EmulatorHost
     /// <summary>Starts Record HD pack for the running game at <paramref name="scale"/>; the status line.</summary>
     public string StartHdRecording(int scale)
     {
-        if (!HdRecordSupported || RomPath == null) return "Record HD pack works on NES, Super NES, Game Boy, Game Boy Advance, Master System and Game Gear games";
+        if (!HdRecordSupported || RomPath == null) return "Record HD pack works on NES, Super NES, Game Boy, Game Boy Advance, Master System, Game Gear, Mega Drive and PC Engine games";
         lock (EmuLock)
         {
             if (NesActive)
@@ -151,10 +152,13 @@ public sealed partial class EmulatorHost
             int w = c.FrameWidth, h = c.FrameHeight;
             hd.AfterFrame(c.FrameBuffer, w);
             if (!hd.HasGraphics) return false;
-            int s = hd.Scale, stride = NesCore.Ppu.Width * s;
-            int n = stride * NesCore.Ppu.Height * s;
+            // a picture wider than 256 (the Mega Drive's 320, the PC Engine's 342 and 512) keeps its width: the renderers spread
+            // the HD picture's width over the front's 256 columns, as they do the console's own wide picture
+            int s = hd.Scale, stride = Math.Max(NesCore.Ppu.Width, w) * s, rows = NesCore.Ppu.Height * s;
+            int n = stride * rows;
             if (_tileHdBack.Length != n) _tileHdBack = new uint[n];
             if (!hd.Render(c.FrameBuffer, w, h, _tileHdBack, stride)) return false;
+            if (w > NesCore.Ppu.Width && h * s < rows) _tileHdBack.AsSpan(h * s * stride).Fill(0xFF000000u); // below a 224-line picture
             _tileHdScale = s; _tileHdW = w; _tileHdH = h;
         }
         _tileHdReady = true;
@@ -169,7 +173,7 @@ public sealed partial class EmulatorHost
         _tileHdReady = false;
         (HdFront, _tileHdBack) = (_tileHdBack, HdFront);
         int s = _tileHdScale;
-        HdW = NesCore.Ppu.Width * s; HdH = NesCore.Ppu.Height * s; HdScale = s;
+        HdW = Math.Max(NesCore.Ppu.Width, _tileHdW) * s; HdH = NesCore.Ppu.Height * s; HdScale = s;
         HdValid = true; HdIsConsolePicture = false;
         HdShownNarrow = _tileHdW < NesCore.Ppu.Width || _tileHdH < NesCore.Ppu.Height ? (_tileHdW * s, _tileHdH * s) : (0, 0);
         return true;

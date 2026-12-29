@@ -215,7 +215,11 @@ public sealed partial class Md : IM68kBus, IZ80Bus
             if (Mars != null && Vdp.H40)
             {
                 int row = Vdp.RowOf(line);
-                if (row < 480) Mars.ComposeLine(line, Vdp.Screen.AsSpan(row * 320, 320), _marsBackdrop, Now);
+                if (row < 480)
+                {
+                    Mars.ComposeLine(line, Vdp.Screen.AsSpan(row * 320, 320), _marsBackdrop, Now);
+                    Vdp.HdAfterMars(line, Vdp.Screen.AsSpan(row * 320, 320)); // MdVdp.Hd.cs: no tiles where the 32X draws
+                }
             }
             if (Vdp.LayerPending) ReportLayers();
         }
@@ -270,6 +274,7 @@ public sealed partial class Md : IM68kBus, IZ80Bus
     void FinishPicture()
     {
         _frameDone = true;
+        Vdp.HdTiles?.EndFrame(); // MdVdp.Hd.cs
         int w = Vdp.H40 ? 320 : 256, h = Vdp.OutputLines;
         for (int y = 0; y < h; y++) Array.Copy(Vdp.Screen, y * 320, FrameBuffer, y * w, w);
         FrameWidth = w; FrameHeight = h;

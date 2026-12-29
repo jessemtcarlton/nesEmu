@@ -102,7 +102,7 @@ exact list from the code). On Windows, unlocks can be Windows notifications.
 | Handheld frames | Game Boy, Color and Advance games in handheld cases of BeamRacer's own design (no makers' names or logos), with an LCD pixel grid; Auto picks the matching one per system (`Display/SystemFrames.cs`) |
 | Rotation | 0, 90, 180, 270 degrees, with the tube's mounting (`PictureRotation`) |
 | High resolutions | Super NES 512-wide and interlaced pictures and Mega Drive H40 / interlace are shown sharp through the HD path; a 256-wide copy feeds filters, thumbnails and recordings (`Display/FrontFrame.cs`) |
-| HD packs | Mesen-format packs: replacement tiles, backgrounds, music (NES; `HdPacks/`) |
+| HD packs | Mesen-format packs: replacement tiles, backgrounds, music (NES); replacement tiles on the tile-based systems (`HdPacks/`, `HdTileSession`) |
 | Input display | Each player's controller as text or a drawing in the system's own buttons, devices as plots; drawn as an overlay, left out of screenshots and recordings (`InputDisplay*.cs`) |
 | Slowdown mark | A small red square at the picture's top left for half a second whenever pacing fell behind real time. Red is used for nothing else in the app (`Display/SlowdownMark.cs`, `Pacing/SlowdownMonitor.cs`) |
 

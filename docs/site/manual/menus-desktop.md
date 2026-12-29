@@ -372,7 +372,7 @@ The FDS BIOS choice applies from the next disk game loaded.
 | Palette | | NES only, below |
 | Layers | | submenu, below: hide layers, change their order, the sprite limit |
 | Emulate OAM corruption (hardware-accurate sprite glitches) | | NES only |
-| HD pack | | NES, Super NES, Game Boy / Color, Game Boy Advance, Master System and Game Gear, below |
+| HD pack | | NES, Super NES, Game Boy / Color, Game Boy Advance, Master System, Game Gear, Mega Drive (Sega CD, 32X) and PC Engine (CD-ROM², SuperGrafx), below |
 | VR headset | | starts or ends the VR view ([VR and Cardboard](vr.md)) |
 | VR settings… | | screen width, distance, height, head-locked, dim room, TV frame, light scanlines |
 | Recenter VR view | Ctrl+Shift+R | puts the screen straight in front of you again |
@@ -442,7 +442,7 @@ Saturation, Brightness, Contrast, Gamma).
 
 **Use HD pack** (on by default), **Load HD pack for this game…**, **Forget chosen pack (use the HdPacks folder)**, a
 status line ("No HD pack active" or "Active: <name> (<n>x, last frame <ms> ms)"), **Open HdPacks folder**; then
-**Record HD pack** (NES, Super NES, Game Boy / Color, Game Boy Advance, Master System and Game Gear games; "Stop recording HD pack (<n> tiles)" while recording) and **Recording
+**Record HD pack** (NES, Super NES, Game Boy / Color, Game Boy Advance, Master System, Game Gear, Mega Drive and PC Engine games; "Stop recording HD pack (<n> tiles)" while recording) and **Recording
 scale** (1x, 2x, 3x, 4x). See the [HD packs tutorial](../tools/hd-packs.md).
 
 ## Input
@@ -589,7 +589,7 @@ item is tagged with the systems it belongs to (`ForSystems` in the code); a fami
 | Emulation > MSX / MSX2 | MSX, MSX2 |
 | Emulation > Platforms | plugin platforms (while one runs: its own settings only) |
 | View > TV frame > Handheld games | Game Boy, Game Boy Color, Game Boy Advance |
-| View > HD pack | NES, Super NES, Game Boy, Game Boy Color, Game Boy Advance, Master System, Game Gear |
+| View > HD pack | NES, Super NES, Game Boy, Game Boy Color, Game Boy Advance, Master System, Game Gear, Mega Drive, Sega CD, 32X, PC Engine, PC Engine CD, SuperGrafx |
 | Input > Keyboard capture, Type characters, Paste text, Stop typing | systems with a keyboard |
 | the items below | NES only |
 

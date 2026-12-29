@@ -187,6 +187,7 @@ public sealed partial class EmulatorHost
             // shown sharp through the HD path at its own resolution (320 texels across 256 front pixels)
             var front = System.Runtime.InteropServices.MemoryMarshal.Cast<int, uint>(Front.AsSpan());
             FrontFrame.CopyNarrow(c.FrameBuffer, w, h, front);
+            if (PublishTileHd()) return; // an HD pack's picture (EmulatorHost.HdTiles.cs): Mega Drive, PC Engine
             if (w > Ppu.Width || h > Ppu.Height)
             {
                 int hh = FrontFrame.HdRows(h);

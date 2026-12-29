@@ -372,7 +372,7 @@ static partial class AppMenus
         return m;
     }
 
-    /// <summary>View > HD pack (NES, Super NES, Game Boy), on the shared HdPackModel as the Windows app's: use packs, a pack chosen
+    /// <summary>View > HD pack (NES and the tile-based systems, HdPackModel.Scope), on the shared HdPackModel as the Windows app's: use packs, a pack chosen
     /// for this game, forget it, the active pack's line, the HdPacks folder, Record HD pack and its scale.</summary>
     static MenuNode HdPackMenu(AppCommands c)
     {

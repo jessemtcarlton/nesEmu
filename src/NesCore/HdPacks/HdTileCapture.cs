@@ -1,6 +1,6 @@
 namespace NesCore.HdPacks;
 
-/// <summary>One tile as a tile-based core (Super NES, Game Boy...) drew it on one line: its key, its palette and its bytes.</summary>
+/// <summary>One tile as a tile-based core (Super NES, Game Boy, Mega Drive, PC Engine...) drew it on one line: its key, its palette and its bytes.</summary>
 public struct HdTileRef
 {
     /// <summary>Pack lookup key of the tile's bytes (<see cref="HdTileKey.FromData"/>).</summary>
@@ -23,8 +23,9 @@ public struct HdTileRef
 /// </summary>
 public sealed class HdTileCapture
 {
-    /// <summary>Largest picture captured (wider or taller frames, such as Super NES hi-res, are not composed).</summary>
-    public const int MaxW = 256, MaxH = 240;
+    /// <summary>Largest picture captured: 512 wide for the PC Engine's widest dot clock, 320 is the Mega Drive's H40 (a core
+    /// spoils the frames it cannot compose, such as Super NES hi-res; taller frames are not composed).</summary>
+    public const int MaxW = 512, MaxH = 240;
     /// <summary>Size of the frame being captured (the console's picture).</summary>
     public int W, H;
     /// <summary>Tile instance per pixel (index into <see cref="Tiles"/>), -1 = none recorded there.</summary>

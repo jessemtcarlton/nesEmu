@@ -3,14 +3,14 @@ using Android.Content;
 namespace NesAndroid;
 
 /// <summary>Menu > Display: "Use HD pack" and "Load HD pack (zip)…" (copied into the app's HdPacks folder for the running game);
-/// on the Super NES and the Game Boy also "Record HD pack" and its scale.</summary>
+/// on the tile-based systems (Super NES, Game Boy, GBA, Sega 8-bit, Mega Drive, PC Engine) also "Record HD pack" and its scale.</summary>
 public partial class MainActivity
 {
     const int RequestHdPack = 81;
     const string PrefHdRecordScale = "hd_record_scale";
     static readonly string[] HdScaleNames = ["1x", "2x", "3x", "4x"];
 
-    /// <summary>The HD pack rows of a Super NES or Game Boy game (the NES has its own in "NES picture and palette").</summary>
+    /// <summary>The HD pack rows of a tile-based system's game (the NES has its own in "NES picture and palette").</summary>
     void BuildTileHdRows()
     {
         Label("HD pack");

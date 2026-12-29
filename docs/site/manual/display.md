@@ -205,7 +205,8 @@ A greyed-out line in the menu shows whether HDR is in use. Screenshots stay 8-bi
 ## HD packs
 
 HD packs replace a game's graphics (on the NES optionally its music too) with high-resolution artwork. BeamRacer reads packs
-in the Mesen format (`hires.txt` plus PNGs); on the Super NES, Game Boy / Color, Game Boy Advance, Master System and Game Gear with a small extension of it, and it
+in the Mesen format (`hires.txt` plus PNGs); on the Super NES, Game Boy / Color, Game Boy Advance, Master System, Game Gear, Mega Drive (Sega CD, 32X) and PC Engine
+(CD-ROM², SuperGrafx) with a small extension of it, and it
 can record a pack from the game for an artist to edit (the [HD packs tutorial](../tools/hd-packs.md)).
 
 - Put a pack in `HdPacks\<ROM file name>\` or `HdPacks\<ROM file name>.zip`, next to `BeamRacer.exe`, in the data folder,
