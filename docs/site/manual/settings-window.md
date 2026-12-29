@@ -16,7 +16,9 @@ one differs, this page says so ([In the Windows app](#in-the-windows-app)). The 
 - **Emulation > "system" settings…**: named after the running system's page ("NES settings…", "Game Boy settings…"); with
   no game, or a system without a page, "System settings…" opens the NES page.
 - **View > Picture settings…**: at the Video page.
-- The menu entries that moved into the window (below) open their page.
+
+The settings that were menu items before the window came are only here now ([Menu items that moved
+here](#menu-items-that-moved-here)); type a name in the search box to find one.
 
 There is one Settings window: opening it again brings it to the front at the page asked for. It is not modal: the game
 keeps running, and the menus and hotkeys keep working while it is open, so a change can be judged while playing. Its rows
@@ -49,7 +51,7 @@ follow changes made in the menus or by a hotkey. F1 opens this page of the help 
 
 The cross-platform app's window has no **Window scale**, **HDR**, **Achievement notifications**, **VR settings**, **Hold
 key = fast-forward** or **Plugin platform settings** rows: those are the Windows app's. It has no **Unlock sound** row
-either (that app plays no unlock sound), and no **Display settings window** row: its window took that window's place.
+either (that app plays no unlock sound).
 
 ### In the Windows app
 
@@ -57,8 +59,7 @@ either (that app plays no unlock sound), and no **Display settings window** row:
 
 - **Its own rows**: Window scale (Video), HDR displays and HDR brightness (Video output; see
   [Display](display.md#hdr-displays-desktop)), Hold key = fast-forward… (Input, the Controllers window's Hotkeys tab),
-  Achievement notifications and the unlock sound (Achievements), VR settings… (VR), and **Display settings window…**
-  (Video), which opens the old Display settings dialog.
+  Achievement notifications and the unlock sound (Achievements) and VR settings… (VR).
 - **Rows from other pages** follow the page's own rows, named with their system when the label does not say it ("Game
   Boy Advance: BIOS" on the Firmware page). A run of rows greyed for one reason (the eight Vs. System switches) gives the
   reason once, under the last of them.
@@ -275,34 +276,39 @@ Reset this page sets the platform's defaults and drops the running game's own va
 
 ## Menu items that moved here
 
-For one release the items that moved into the window stay where they were, named "item (moved to Settings > page)…";
-each opens its page. In the cross-platform app:
+These settings were menu items, or windows of their own, before the Settings window; they are now only on its pages (the
+"(moved to Settings > …)" entries that stood in their place for a while are gone too). The search box finds each by the
+name it had. In both desktop apps:
 
-- **File**: Battery Save > Sync folder and Stop syncing (Saves and states); Auto states > Save a state when the game
-  closes, Resume when a game opens and Autosave every (Saves and states); Video options (Recording).
-- **Emulation**: Speed > Fast-forward speed and Frameskip (Speed and rewind), Pitch-corrected audio at non-1x speed
-  (Sound); Run-ahead, Rewind settings and Run 50 Hz games at 60 Hz (Speed and rewind); Sound (Sound); NES: emulate OAM
-  corruption, FDS BIOS, Console revision and Vs. System DIP switches (NES); the Game Boy, Super NES, Game Boy Advance,
-  Master System / Game Gear, Virtual Boy, Pokémon Mini, Mega Drive / Genesis, PC Engine / TurboGrafx-16, 32X, Sega CD,
-  Commodore, MSX / MSX2, FM Towns and Atari computers submenus (their pages); 3-D glasses (Video); Game & Watch: artwork
-  folder (Game & Watch). Each shows for its systems, as the submenu did.
-- **Media**: FDS BIOS (NES).
-- **View**: Integer scaling, Display settings (Video); Game Boy colours (Game Boy); Renderer (Video output); Slowdown
-  indicator and On-screen display > Input display look (On-screen display).
-- **Input**: Four Score, Choose devices by the game, Turbo rate and Type characters (Input).
+- **File**: Video options (Recording); Battery Save > Sync folder and Stop syncing (Saves and states; **Sync now** stays in
+  the menu); the auto states' settings: Save a state when the game closes, Resume when a game opens and Autosave every
+  (Saves and states; **File > Auto states** keeps the states to load).
+- **Emulation**: Rewind settings (Speed and rewind); Speed > Fast-forward speed and Frameskip (Speed and rewind) and
+  Pitch-corrected audio at non-1x speed (Sound); Run 50 Hz games at 60 Hz (Speed and rewind); the FDS BIOS (NES).
+- **View**: Integer scaling and the old Display settings window (Video); Renderer: the renderer, the sync, HDR and the
+  slowdown indicator (Video output, On-screen display).
+- **Input**: Four Score, Choose devices by the game and Turbo rate (Input).
 - **Netplay**: Allow sending games to players (Netplay); Game names from No-Intro DATs (Library and folders).
 - **Help**: Plugins (Plugins).
 
-In the Windows app, which keeps every system's submenu and the other quick picks:
+In the Windows app also: Emulation > Speed > Hold key = fast-forward (Input) and the NES's Overclock CPU (reduce
+slowdown) (Enhancements); View > Rotation and CRT mounting (Video), Emulate OAM corruption (NES), VR settings… (VR), Palette >
+Load .pal file… and NTSC adjust… (Video), On-screen display > Input display look > Display settings (On-screen display);
+Tools > RetroAchievements > Unlock sound and Notifications (Achievements; **Remove Windows notification registration** is
+now in Tools > RetroAchievements itself); Emulation > Platforms' "platform" settings (that platform's page: the Platforms
+menu keeps the running platform's commands). The Windows app keeps every system's Emulation submenu (Console revision,
+Game Boy, Super NES, ...), Run-ahead, Sound and Vs. System DIP switches… in its menus.
 
-- **File**: Video options (Recording); Auto states > Auto state settings (Saves and states).
-- **Emulation**: Rewind settings (Speed and rewind); Platforms > "platform" settings (that platform's page).
-- **View**: Display settings (Video); On-screen display > Input display look > Display settings (On-screen display).
-- **Help**: Plugins (Plugins).
+In the cross-platform app also: Emulation's Run-ahead (Speed and rewind), Sound (Sound), NES: emulate OAM corruption,
+Console revision and Vs. System DIP switches (NES), the per-system submenus (their pages), 3-D glasses (Video) and Game &
+Watch: artwork folder (Game & Watch); View > Game Boy colours (Video) and On-screen display > Input display look (On-screen
+display). Its Input > **Type characters** is a switch in the menu again.
 
-The Windows entries close the menu. In both apps the menus keep what you do while playing and the quick picks: Emulation > Speed's speeds, Rewind on / off and Game Boy:
-camera and tilt; View > Filter, Video signal, Aspect ratio, Layers, TV frame, Show FPS, On-screen display and HD pack;
-Input > the NES ports and expansion port, Datach barcode, the keyboard items and Autofire / autohold; Tools >
-RetroAchievements; Netplay's Host, Join and session items.
+In both apps the menus keep what you do while playing and the quick picks: File > State slot and Auto states; Emulation >
+Speed's speeds, Fast-forward, Slow motion, Rewind on / off and Game Boy: camera and tilt; View > Filter, Video signal,
+Aspect ratio, Layers, TV frame, Show FPS, On-screen display and HD pack (and Scale and Palette in the Windows app); Input > the NES ports and expansion port,
+Datach barcode, the keyboard items and Autofire / autohold; Tools > RetroAchievements; Netplay's Host, Join and session
+items. The Android panel lost its duplicates the same way: Export / Import all saves (.zip) (Saves and states), Four Score
+(Input), the slowdown mark (On-screen display) and Cardboard viewer… (VR) are on its Settings screen only.
 
 Next: [Controls](controls.md)

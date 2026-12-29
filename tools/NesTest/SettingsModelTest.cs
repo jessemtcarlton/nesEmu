@@ -8,7 +8,8 @@ using NesEmu;
 /// of docs/site/data/ux/inventory.json the proposal puts in Settings has exactly one row; every row's value goes through
 /// settings.json and back to a new host; Cancel (the snapshot) puts every row back, and Reset this page gives a new file's values;
 /// a row that restarts the game says so and is the only kind that asks for a restart (with an NES and a Game Boy game running);
-/// a greyed row gives a reason, in the house wording under hardcore mode; the search finds every row by its label and other words.
+/// a greyed row gives a reason, in the house wording under hardcore mode; the search finds every row by its label and other words;
+/// every menu path the cleanup removed (NesEmu.MenuNames.Removed) is on its page and found there by the app's search.
 /// </summary>
 static class SettingsModelTest
 {
@@ -99,9 +100,13 @@ static class SettingsModelTest
     static void Inventory(string root)
     {
         using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "docs", "site", "data", "ux", "inventory.json")));
-        var wanted = doc.RootElement.GetProperty("items").EnumerateArray()
-            .Where(i => i.TryGetProperty("proposed", out var p) && p.ValueKind == JsonValueKind.String && p.GetString()!.Contains("Settings", StringComparison.Ordinal))
-            .Select(i => i.GetProperty("id").GetString()!).ToList();
+        var inSettings = doc.RootElement.GetProperty("items").EnumerateArray()
+            .Where(i => i.TryGetProperty("proposed", out var p) && p.ValueKind == JsonValueKind.String && p.GetString()!.Contains("Settings", StringComparison.Ordinal)).ToList();
+        // an entry that a whole page replaced (the cleanup's "page": the old Display settings window is Settings > Video) has no row
+        var asPage = inSettings.Where(i => i.TryGetProperty("page", out _)).ToList();
+        foreach (var i in asPage)
+            Check(SettingsModel.Pages.Any(p => p.Id == i.GetProperty("page").GetString()), $"inventory: {i.GetProperty("id").GetString()} is the page {i.GetProperty("page").GetString()}, which exists");
+        var wanted = inSettings.Where(i => !i.TryGetProperty("page", out _)).Select(i => i.GetProperty("id").GetString()!).ToList();
         var rows = SettingsModel.AllRows.ToList();
         foreach (var id in wanted)
         {
@@ -331,6 +336,20 @@ static class SettingsModelTest
         Check(w2.Search("cutout").Count == 0 && new SettingsModel(new Settings { NoSave = true }, host, new FakeApp(), SettingApps.Android).Search("cutout").Count == 1,
             "search: a row the window does not offer is not found");
         Console.WriteLine("settingsmodel: the search finds every row by its label and other names, in every app");
+
+        // the menu cleanup: every path that left a desktop app's menus has its page, and that app's Settings search finds it there
+        int found = 0;
+        foreach (var g in MenuNames.Removed)
+            foreach (var app in new[] { SettingApps.Windows, SettingApps.Avalonia }.Where(a => a == SettingApps.Windows ? g.Windows : g.Avalonia))
+            {
+                var m = new SettingsModel(new Settings { NoSave = true }, host, new FakeApp(), app);
+                var page = m.PagesFor(null).FirstOrDefault(p => p.Id == g.Page);
+                var hits = m.Search(g.Find);
+                bool ok = page != null && hits.Any(r => page.AllRows.Contains(r));
+                Check(ok, $"cleanup ({app}): \"{g.Path}\" is on Settings > {page?.Title ?? g.Page + " (no such page)"} and the search \"{g.Find}\" finds it there");
+                if (ok) found++;
+            }
+        Console.WriteLine($"settingsmodel: the {MenuNames.Removed.Length} paths that left the menus are found on their pages ({found} app and path pairs)");
     }
 
     static string? Arg(string[] args, string name) => args.SkipWhile(a => a != name).Skip(1).FirstOrDefault();

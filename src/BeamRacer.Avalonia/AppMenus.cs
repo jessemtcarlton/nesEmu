@@ -65,8 +65,7 @@ static partial class AppMenus
             int pct = p;
             speed.Items.Add(new MenuNode { Text = SpeedChoices.SpeedName(pct), Click = () => c.SetSpeed(pct), Checked = () => host.SpeedPercent == pct });
         }
-        speed.Items.Add(MenuNode.Separator());
-        foreach (var n in SpeedExtras(c)) speed.Items.Add(n);
+        // fast-forward speed, frameskip and pitch correction: Settings > Speed and rewind, Sound
         emu.Items.Add(speed);
         emu.Items.Add(new MenuNode { Text = "Re_wind", Label = () => "Re_wind" + (Key(Hotkey.Rewind) is { } rk ? " (hold " + rk + ")" : " (hotkey not bound)"), Checked = () => s.Settings.RewindEnabled,
             Click = () => c.Set(x => x.RewindEnabled = !x.RewindEnabled, (h, x) => h.RewindEnabled = x.RewindEnabled) });
@@ -75,13 +74,7 @@ static partial class AppMenus
         emu.Items.Add(SystemSettingsItem(c)); // AppMenus.Settings.cs
         foreach (var n in SystemMenus(c)) emu.Items.Add(n); // AppMenus.Systems.cs: the plugin platform's commands
         emu.Items.Add(GameBoySensorsMenu(c)); // the camera's device and mirror, the tilt keys and level: not settings rows
-        emu.Items.Add(MenuNode.Separator());
-        // for one release, where people look for them: the items that moved into the Settings window
-        emu.Items.Add(Moved(c, "Run-ahead", "speed"));
-        emu.Items.Add(Moved(c, "Rewind settings", "speed"));
-        emu.Items.Add(Moved(c, "Sound", "sound"));
-        emu.Items.Add(Moved(c, "Run 50 Hz games at 60 Hz", "speed"));
-        foreach (var n in MovedSystemMenus(c)) emu.Items.Add(n); // AppMenus.Systems.cs
+        // run-ahead, rewind's settings, sound, 50 Hz at 60 Hz and every system's settings: the Settings window
 
         var view = new MenuNode { Text = "_View" };
         view.Items.Add(FullscreenItem(c));
@@ -114,14 +107,7 @@ static partial class AppMenus
         view.Items.Add(OsdMenu(c));
         view.Items.Add(HdPackMenu(c));
         view.Items.Add(MenuNode.Separator());
-        view.Items.Add(PictureSettingsItem(c)); // AppMenus.Settings.cs: Settings > Video
-        view.Items.Add(MenuNode.Separator());
-        // for one release: the items that moved into the Settings window
-        view.Items.Add(Moved(c, "_Integer scaling", "video"));
-        view.Items.Add(Moved(c, "Game Boy _colours", "gameboy", SystemScope.GameBoy));
-        view.Items.Add(Moved(c, MenuNames.Plain(DisplaySettingsModel.MenuText).TrimEnd('…'), "video"));
-        view.Items.Add(Moved(c, "_Renderer", "video-output"));
-        view.Items.Add(Moved(c, MenuNames.Plain(SlowdownMark.MenuText), "osd"));
+        view.Items.Add(PictureSettingsItem(c)); // AppMenus.Settings.cs: Settings > Video, Video output and On-screen display hold the rest
 
         var input = InputMenu(c);
 
@@ -217,11 +203,7 @@ static partial class AppMenus
         foreach (var n in KeyboardMenuItems(c)) input.Items.Add(n);
         input.Items.Add(MenuNode.Separator());
         input.Items.Add(AutofireMenu(c));
-        input.Items.Add(MenuNode.Separator());
-        // for one release: the items that moved to Settings > Input
-        input.Items.Add(Moved(c, "_Four Score (4 players, NES)", "input", SystemScope.Nes));
-        input.Items.Add(Moved(c, "_Choose devices by the game", "input", SystemScope.Nes));
-        input.Items.Add(Moved(c, "_Turbo rate", "input"));
+        // Four Score, choosing devices by the game and the turbo rate: Settings > Input
         return input;
     }
 
@@ -244,7 +226,7 @@ static partial class AppMenus
             var h = key;
             m.Items.Add(new MenuNode { Text = text, Checked = () => (s.Osd & i) != 0, Click = () => c.ToggleOsd(i), Shortcut = () => Key(h), Description = desc });
         }
-        m.Items.Add(Moved(c, "Input display _look", "osd")); // for one release: Settings > On-screen display
+        // the input display's look: Settings > On-screen display
         return m;
     }
 
@@ -378,8 +360,7 @@ static partial class AppMenus
             {
                 foreach (var it in MediaMenuModel.Fds(h)) list.Add(Node(it));
                 list[^1] = new MenuNode { Text = list[^1].Text, Click = list[^1].Click, Enabled = list[^1].Enabled, Shortcut = () => c.Session.Map.HotkeyText(Hotkey.SwitchDiskSide) is { Length: > 0 } k ? k : null };
-                list.Add(MenuNode.Separator());
-                list.Add(Moved(c, "FDS _BIOS", "nes")); // for one release: the BIOS choice is in Settings > NES
+                // the FDS BIOS choice: Settings > NES
             }
             var bay = MediaMenuModel.Bay(h, c.Ui.Status, Revert);
             if (list.Count > 0 && bay.Count > 0) list.Add(MenuNode.Separator());
@@ -413,10 +394,7 @@ static partial class AppMenus
         }
         m.Items.Add(speed);
         m.Items.Add(new MenuNode { Text = "_Statistics…", Click = c.Ui.ShowNetplayStats, Description = "Ping, input delay, rollbacks and sync of the running session." });
-        m.Items.Add(MenuNode.Separator());
-        // for one release: the settings that moved into the Settings window
-        m.Items.Add(Moved(c, "Allow sending _games to players (host)", "netplay"));
-        m.Items.Add(Moved(c, "Game _names from No-Intro DATs", "library"));
+        // sending games and the No-Intro DATs: Settings > Netplay and Library and folders
         return m;
     }
 

@@ -4,15 +4,15 @@ using System.Globalization;
 namespace NesEmu;
 
 // Tools > RetroAchievements: the logged-in user (log out, switch user, profile), hardcore mode, the achievement / leaderboard
-// window, and where popups go (Windows notifications, the game window, or both).
+// window, and removing the Windows notification registration. The unlock sound and where popups go (Windows notifications, the
+// game window, or both) are on the Settings window's Achievements page.
 public sealed partial class MainForm
 {
     readonly System.Windows.Forms.Timer _raTimer = new() { Interval = 100 };
     readonly ToolStripMenuItem _raMenu = new("Retro&Achievements"), _raUser = new("Not logged in") { Enabled = false };
     readonly ToolStripMenuItem _raLogin = new("&Log in…"), _raSwitch = new("&Switch user…"), _raProfile = new("Your &profile on RetroAchievements.org");
     readonly ToolStripMenuItem _raGamePage = new("&Game page on RetroAchievements.org");
-    readonly ToolStripMenuItem _raHardcore = new("&Hardcore mode"), _raSound = new("Unlock &sound") { CheckOnClick = true };
-    readonly ToolStripMenuItem[] _raNotifyItems = [.. AchievementToasts.Choices.Select(c => new ToolStripMenuItem(c))];
+    readonly ToolStripMenuItem _raHardcore = new("&Hardcore mode");
     readonly ToolStripMenuItem _raUnregister = new(AchievementToasts.UnregisterText);
     AchievementsForm? _raForm;
     RaImageCache? _raBadges, _raAvatars;
@@ -44,31 +44,18 @@ public sealed partial class MainForm
         _raHardcore.ToolTipText = AchievementTexts.HardcoreTip;
         _raHardcore.Click += (_, _) => RaToggleHardcore();
         ra.DropDownItems.Add(_raHardcore);
-        _raSound.Checked = _settings.RaSound;
-        _raSound.Click += (_, _) => { _settings.RaSound = _raSound.Checked; _settings.Save(); };
-        ra.DropDownItems.Add(_raSound);
-        var notify = new ToolStripMenuItem(AchievementToasts.MenuText);
-        for (int i = 0; i < _raNotifyItems.Length; i++)
-        {
-            int mode = i;
-            _raNotifyItems[i].Click += (_, _) => RaSetNotify(mode);
-            notify.DropDownItems.Add(_raNotifyItems[i]);
-        }
-        _raNotifyItems[0].ToolTipText = AchievementToasts.WindowsTip;
-        notify.DropDownItems.Add(new ToolStripSeparator());
         _raUnregister.ToolTipText = AchievementToasts.UnregisterTip;
         _raUnregister.Click += (_, _) => RaRemoveToastRegistration();
-        notify.DropDownItems.Add(_raUnregister);
-        notify.DropDownOpening += (_, _) =>
+        ra.DropDownItems.Add(_raUnregister);
+        ra.DropDownItems.Add(new ToolStripSeparator());
+        ra.DropDownItems.Add(new ToolStripMenuItem("&Achievements && leaderboards…", null, (_, _) => ShowAchievements()));
+        ra.DropDownOpening += (_, _) =>
         {
+            RaUpdateMenu();
             bool registered = AchievementToasts.IsRegistered();
             _raUnregister.Enabled = registered;
             _raUnregister.Text = AchievementToasts.UnregisterText + (registered ? "" : " - " + AchievementToasts.NothingRegistered);
         };
-        ra.DropDownItems.Add(notify);
-        ra.DropDownItems.Add(new ToolStripSeparator());
-        ra.DropDownItems.Add(new ToolStripMenuItem("&Achievements && leaderboards…", null, (_, _) => ShowAchievements()));
-        ra.DropDownOpening += (_, _) => RaUpdateMenu();
         return ra;
     }
 
@@ -136,7 +123,6 @@ public sealed partial class MainForm
         _raSwitch.Visible = _raProfile.Visible = on;
         _raGamePage.Visible = (s?.GameId ?? 0) != 0;
         _raHardcore.Checked = _settings.RaHardcore;
-        for (int i = 0; i < _raNotifyItems.Length; i++) _raNotifyItems[i].Checked = _settings.RaNotify == i;
         RefreshHardcoreMarks();
     }
 
@@ -262,12 +248,6 @@ public sealed partial class MainForm
     }
 
     // ------------------------------------------------------------------ where popups go
-
-    void RaSetNotify(int mode)
-    {
-        RaToasts.SetMode(mode);
-        RaUpdateMenu();
-    }
 
     /// <summary>Deletes BeamRacer's toast registration (and its notifications); popups go to the game window from now on.</summary>
     void RaRemoveToastRegistration()

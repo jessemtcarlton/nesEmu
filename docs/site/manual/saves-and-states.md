@@ -25,8 +25,9 @@ BeamRacer keeps two kinds of save:
 - **File > Battery Save > Export…** writes the current game's save to a file of your choice; **Import…** loads a `.sav`
   or `.srm` file into it. Import checks the size ("the size must match"), asks before overwriting and resets the game.
   **Open saves folder** opens `saves`.
-- Android: ☰ > **Game** > **Battery saves**: **Export battery save…**, **Import battery save…**, and **Export all saves
-  (.zip)…** / **Import all saves (.zip)…** for moving everything to another phone.
+- Android: ☰ > **Game** > **Battery saves**: **Export battery save…** and **Import battery save…**. ☰ > **Settings…** >
+  **Saves and states** has **Export all saves (.zip)…** / **Import all saves (.zip)…** for moving everything to another
+  phone.
 - In netplay, a game received from the host keeps its battery save in memory for the session only.
 
 ## Save states
@@ -113,7 +114,8 @@ Desktop **File > Close game** (Ctrl+W); Android ☰ > **Game** > **Close game**.
 Mirrors battery saves and states with a folder you choose, for example a Google Drive, OneDrive or Syncthing folder,
 so two PCs, or a PC and a phone, share saves.
 
-- Desktop: **File > Battery Save > Sync folder…**, **Sync now**, **Stop syncing**.
+- Desktop: **File > Settings… > Saves and states** > **Sync folder** (**Choose…** and **Clear**), **Sync now** and **Stop
+  syncing**; **File > Battery Save > Sync now** is in the menu too.
 - Android: ☰ > **Settings…** > **Saves and states** > **Choose sync folder…**, **Sync now**, **Stop syncing** (the folder is granted through
   the Android folder picker).
 

@@ -6,28 +6,21 @@ using NesCore.Systems;
 namespace NesEmu;
 
 // Plugin platforms in the window (docs/PLUGINS.md): Emulation > Platforms (the running one's commands; each platform's settings
-// are a page of the Settings window, made from its schema: PlatformSettingsPanel.cs), the Plugins list (Settings > Plugins), and
-// their extensions in the Open dialogs.
+// are a page of the Settings window, made from its schema: PlatformSettingsPanel.cs, reached from Emulation > <platform>
+// settings…), the Plugins list (Settings > Plugins), and their extensions in the Open dialogs.
 public sealed partial class MainForm
 {
-    /// <summary>Emulation &gt; Platforms; hidden when no plugin platform is loaded, and while a game of another system runs (the
-    /// running platform's own settings and commands only).</summary>
+    /// <summary>Emulation &gt; Platforms: the running plugin platform's commands; shown only while such a game runs and its
+    /// platform has commands (see <see cref="PlatformMenuShows"/>).</summary>
     ToolStripMenuItem BuildPlatformsMenu()
     {
         Host.PlatformSettings = _settings.PlatformSettings;
-        var menu = new ToolStripMenuItem("&Platforms") { Visible = Platforms.Plugins.Count > 0 };
+        var menu = new ToolStripMenuItem("&Platforms");
         void Rebuild()
         {
             menu.DropDownItems.Clear();
-            foreach (var p in Platforms.Plugins)
+            if (Host.PluginCore is { IsLoaded: true } running)
             {
-                if (Host.IsLoaded && Host.RunningSystem != p.System) continue; // another platform's settings: not while a game runs
-                var platform = p;
-                menu.DropDownItems.Add(MovedItem(platform.Name + " settings", SettingsForm.PluginPrefix + platform.Id)); // for one release
-            }
-            if (Host.PluginCore is { IsLoaded: true } running && running.Platform.Commands.Count > 0)
-            {
-                menu.DropDownItems.Add(new ToolStripSeparator());
                 foreach (var c in running.Platform.Commands)
                 {
                     var command = c;
@@ -42,6 +35,10 @@ public sealed partial class MainForm
         menu.DropDownOpening += (_, _) => Rebuild();
         return menu;
     }
+
+    /// <summary>Emulation &gt; Platforms shows while a plugin platform's game runs whose platform has commands.</summary>
+    bool PlatformMenuShows(ConsoleSystem? running) =>
+        running is { } r && Platforms.IsPlugin(r) && Host.PluginCore is { IsLoaded: true } pc && pc.Platform.Commands.Count > 0;
 
     /// <summary>A plugin command's shortcut ("Ctrl+Shift+F5"), when it parses and is not one of the app's own keys.</summary>
     static Keys? ParseShortcut(string? text)

@@ -587,7 +587,7 @@ sealed class SettingsForm : Form
     }
 
     /// <summary>A button row that opens a window ("…" after its label, as in the menus).</summary>
-    static bool Opens(SettingRow r) => r.Key is "controllers" or "hotkeys" or "gb-tilt" or "ra-login" or "vr-settings" or "display-dialog" || r.Label.StartsWith("Set ", StringComparison.Ordinal);
+    static bool Opens(SettingRow r) => r.Key is "controllers" or "hotkeys" or "gb-tilt" or "ra-login" or "vr-settings" || r.Label.StartsWith("Set ", StringComparison.Ordinal);
 
     void AddCropPresets(PageView v, TableLayoutPanel t)
     {

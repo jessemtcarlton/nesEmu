@@ -1,5 +1,4 @@
 using NesCore.Display;
-using NesEmu.Controls;
 
 namespace NesEmu;
 
@@ -12,19 +11,10 @@ public sealed partial class MainForm
     readonly Dictionary<HandheldFrameChoice, ToolStripMenuItem> _handheldItems = new();
     readonly Dictionary<HandheldShell, ToolStripMenuItem> _shellItems = new();
     readonly ToolStripMenuItem _backlightItem = new("&Backlit screen (pocket and wide handhelds)");
-    readonly Dictionary<PictureRotation, ToolStripMenuItem> _rotationItems = new();
-    readonly ToolStripMenuItem _verticalTubeItem = new("CRT mounting: on its &side (scanlines down the screen)");
     readonly ToolStripMenuItem _ntscMergeItem = new("Blend alternate fields (as seen on a CRT)");
     readonly Dictionary<SignalMode, ToolStripMenuItem> _signalItems = new();
     readonly ToolStripMenuItem _curvatureItem = new("CRT: curved screen (Direct3D)");
     readonly ToolStripMenuItem _tvGlassItem = new("&Glass over the picture (off = pure pixels)");
-    readonly ToolStripMenuItem _rendD3d = new("&Direct3D 11 (GPU shaders, vsync)"), _rendGdi = new("&GDI (CPU)");
-    readonly Dictionary<EmulatorHost.SyncMode, ToolStripMenuItem> _syncItems = new();
-    readonly ToolStripMenuItem _hdrStatus = new("") { Enabled = false };
-    readonly ToolStripMenuItem _hdrAuto = new("HDR displays: &scRGB output that looks exactly like SDR (no Windows Auto HDR)");
-    readonly ToolStripMenuItem _hdrSdr = new("HDR displays: always 8-bit SDR output (Windows Auto HDR may apply)");
-    readonly ToolStripMenuItem _hdrBrightness = new("HDR &brightness");
-    readonly Dictionary<int, ToolStripMenuItem> _hdrNitsItems = new();
     readonly ToolStripMenuItem _fullscreenItem = new("&Fullscreen");
     readonly ToolStripMenuItem _shotItem = new("Sc&reenshot"), _shotFItem = new("Screenshot (as &displayed)");
     bool _fullscreen;
@@ -103,66 +93,17 @@ public sealed partial class MainForm
         handheld.DropDownItems.Add(_backlightItem);
         tvFrame.DropDownItems.Add(ForSystems(handheld, NesCore.Systems.SystemScope.GameBoyHandhelds)); // MainForm.SystemMenus.cs
         MenuStaysOpen.Apply(tvFrame); // with Handheld games and its Shell colour list
-        // a game made for a vertical arcade monitor (tate) is turned upright; the emulated tube can stand on its side too
-        var rotation = new ToolStripMenuItem("&Rotation");
-        foreach (var (r, name) in new[] { (PictureRotation.None, "&None"), (PictureRotation.Cw90, "&90\u00b0 clockwise (vertical arcade games)"),
-                                          (PictureRotation.Cw180, "&180\u00b0 (upside down)"), (PictureRotation.Cw270, "&270\u00b0 clockwise (90\u00b0 anticlockwise)") })
-        {
-            var turn = r;
-            var it = new ToolStripMenuItem(name, null, (_, _) => UpdateDisplay(o => o.Rotation = turn));
-            _rotationItems[r] = it;
-            rotation.DropDownItems.Add(it);
-        }
-        rotation.DropDownItems.Add(new ToolStripSeparator());
-        _verticalTubeItem.ToolTipText = "Scanlines run down the screen, as on a vertical arcade monitor.";
-        _verticalTubeItem.Click += (_, _) => UpdateDisplay(o => o.Tube = o.Tube == TubeOrientation.Vertical ? TubeOrientation.Horizontal : TubeOrientation.Vertical);
-        rotation.DropDownItems.Add(_verticalTubeItem);
         view.DropDownItems.Add(aspect);
         view.DropDownItems.Add(signal);
         view.DropDownItems.Add(filter);
-        view.DropDownItems.Add(rotation);
         view.DropDownItems.Add(tvFrame);
         view.DropDownItems.Add(new ToolStripMenuItem("&Picture settings…", null, (_, _) => ShowSettings("video")) { ToolTipText = "Settings > Video: the picture's every option, live, with OK and Cancel." });
-        view.DropDownItems.Add(MovedItem("Display settings", "video")); // for one release (docs/site/ux-audit.md, "Risks")
+        // integer scaling, rotation, CRT mounting, the renderer, sync, HDR and the slowdown mark: Settings > Video, Video output
+        // and On-screen display (View > Picture settings… opens the first)
         _fullscreenItem.Click += (_, _) => ToggleFullscreen();
         view.DropDownItems.Add(_fullscreenItem);
-        var rend = new ToolStripMenuItem("&Renderer");
-        _rendD3d.Click += (_, _) => SetRenderer(true, true);
-        _rendGdi.Click += (_, _) => SetRenderer(false, true);
-        rend.DropDownItems.Add(_rendD3d);
-        rend.DropDownItems.Add(_rendGdi);
-        rend.DropDownItems.Add(new ToolStripSeparator());
-        foreach (var (m, name) in EmulatorHost.SyncChoices)
-        {
-            var mode = m;
-            var it = new ToolStripMenuItem(name, null, (_, _) => { Host.Sync = mode; _settings.SyncMode = (int)mode; RefreshDisplayChecks(); });
-            _syncItems[m] = it;
-            rend.DropDownItems.Add(it);
-        }
-        _slowdownItem.Checked = _settings.ShowSlowdownIndicator;
-        _slowdownItem.Click += (_, _) => { Host.ShowSlowdownIndicator = _settings.ShowSlowdownIndicator = _slowdownItem.Checked; };
-        rend.DropDownItems.Add(_slowdownItem);
-        rend.DropDownItems.Add(new ToolStripSeparator());
-        rend.DropDownItems.Add(_hdrStatus);
-        _hdrAuto.Click += (_, _) => SetHdr(HdrOutput.Auto, _settings.HdrWhiteNits);
-        _hdrSdr.Click += (_, _) => SetHdr(HdrOutput.ForceSdr, _settings.HdrWhiteNits);
-        rend.DropDownItems.Add(_hdrAuto);
-        rend.DropDownItems.Add(_hdrSdr);
-        foreach (int n in new[] { 0, 80, 120, 160, 200, 240, 280, 320, 400, 480 })
-        {
-            int nits = n;
-            var it = new ToolStripMenuItem(n == 0 ? "Match Windows SDR content brightness" : n + " nits", null, (_, _) => SetHdr(_settings.HdrOutput, nits));
-            _hdrNitsItems[n] = it;
-            _hdrBrightness.DropDownItems.Add(it);
-        }
-        rend.DropDownItems.Add(_hdrBrightness);
-        rend.DropDownOpening += (_, _) => { _display.UpdateHdr(); RefreshDisplayChecks(); }; // the Auto item shows what auto-detection chose
-        view.DropDownItems.Add(rend);
         RefreshDisplayChecks();
     }
-
-    static string SyncAutoText => EmulatorHost.SyncChoices[0].Name;
-    readonly ToolStripMenuItem _slowdownItem = new(SlowdownMark.MenuText) { CheckOnClick = true };
 
     void AddScreenshotMenu(ToolStripMenuItem file)
     {
@@ -184,29 +125,12 @@ public sealed partial class MainForm
         foreach (var (m, it) in _filterItems) it.Checked = m == o.Filter;
         foreach (var (m, it) in _signalItems) it.Checked = m == o.Signal;
         foreach (var (m, it) in _tvFrameItems) it.Checked = m == o.TvFrame;
-        foreach (var (r, it) in _rotationItems) it.Checked = r == o.Rotation;
-        _verticalTubeItem.Checked = o.Tube == TubeOrientation.Vertical;
-        _integer.Checked = o.IntegerScaling;
         _ntscMergeItem.Checked = o.NtscMergeFields;
         _curvatureItem.Checked = o.CrtCurvature;
         _tvGlassItem.Checked = o.TvGlass;
         foreach (var (m, it) in _handheldItems) it.Checked = m == o.HandheldFrame;
         foreach (var (m, it) in _shellItems) it.Checked = m == o.HandheldShell;
         _backlightItem.Checked = o.HandheldBacklight;
-        _rendD3d.Checked = _display.GpuActive;
-        _rendGdi.Checked = !_display.GpuActive;
-        foreach (var (m, it) in _syncItems) { it.Checked = m == Host.Sync; it.Enabled = _display.GpuActive; }
-        _hdrStatus.Text = _display.HdrStatus;
-        _hdrAuto.Checked = _settings.HdrOutput != HdrOutput.ForceSdr;
-        _hdrSdr.Checked = _settings.HdrOutput == HdrOutput.ForceSdr;
-        _hdrAuto.Enabled = _hdrSdr.Enabled = _display.GpuActive;
-        _hdrBrightness.Enabled = _display.GpuActive && _settings.HdrOutput != HdrOutput.ForceSdr;
-        foreach (var (n, it) in _hdrNitsItems) it.Checked = n == _settings.HdrWhiteNits;
-        if (_hdrNitsItems.TryGetValue(0, out var match))
-            match.Text = "Match Windows SDR content brightness" + (_display.WindowsSdrWhiteNits > 0 ? $" ({_display.WindowsSdrWhiteNits:0} nits)" : "");
-        _slowdownItem.ToolTipText = "So far: " + Host.SlowdownSummary;
-        if (_syncItems.TryGetValue(EmulatorHost.SyncMode.Auto, out var auto))
-            auto.Text = Host.AutoVrr && Host.AutoVrrReason is { } why ? $"Sync: automatic - {why}, VRR pacing" : SyncAutoText;
     }
 
     /// <summary>Applies a change to a copy of the display options, then stores, persists on exit and redraws.</summary>
@@ -247,14 +171,6 @@ public sealed partial class MainForm
         return w;
     }
 
-    void ShowDisplayDialog()
-    {
-        var before = _display.Options;
-        var inputBefore = _settings.InputDisplay;
-        using var dlg = new DisplayDialog(before, SetDisplayOptions, inputBefore, SetInputDisplayOptions);
-        if (dlg.ShowDialog(this) != DialogResult.OK) { SetDisplayOptions(before); SetInputDisplayOptions(inputBefore); }
-    }
-
     // ------------------------------------------------------------------ renderer
     /// <summary>The game view (selftest / pacing test hooks).</summary>
     public Controls.DisplayControl GameView => _display;
@@ -275,17 +191,6 @@ public sealed partial class MainForm
     }
 
     void OnDisplaySettingsChanged(object? sender, EventArgs e) => BeginInvokeSafe(_display.UpdateRefresh);
-
-    /// <summary>View > Renderer HDR items: output mode (automatic scRGB / always SDR) and white level (0 = Windows' setting).</summary>
-    void SetHdr(int mode, int nits)
-    {
-        _settings.HdrOutput = mode is HdrOutput.Auto or HdrOutput.ForceSdr ? mode : HdrOutput.Auto;
-        _settings.HdrWhiteNits = nits == 0 ? 0 : Math.Clamp(nits, HdrOutput.MinNits, HdrOutput.MaxNits);
-        _display.SetHdrOptions(_settings.HdrOutput, _settings.HdrWhiteNits);
-        _settings.Save();
-        RefreshDisplayChecks();
-        _statusLabel.Text = _display.HdrStatus;
-    }
 
     void SetRenderer(bool d3d, bool save)
     {

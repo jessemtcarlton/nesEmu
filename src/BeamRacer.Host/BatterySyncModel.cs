@@ -18,7 +18,7 @@ public static class BatterySyncModel
     public static readonly (string Name, string[] Patterns) ImportType = ("Battery save (.sav, .srm)", ["*.sav", "*.srm"]);
     public const string SyncFolderTitle = "Folder to mirror battery saves and save states with (for example a Google Drive, OneDrive or Syncthing folder)";
     public const string OwnFolder = "That is BeamRacer's own save folder; choose a different (synced) folder.";
-    public const string NoSyncFolder = "No sync folder (File > Battery Save > Sync folder…)";
+    public const string NoSyncFolder = "No sync folder (Settings > Saves and states > Sync folder)";
     public const string SyncOff = "Save sync off";
 
     /// <summary>File &gt; Battery Save &gt; Sync folder…, with the folder when one is set.</summary>

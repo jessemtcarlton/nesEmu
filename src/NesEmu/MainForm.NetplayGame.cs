@@ -4,13 +4,14 @@ namespace NesEmu;
 
 // Netplay's game (protocol 8): the joiner finds the host's game in the library and recent files by content, receives the host's
 // patch (kept in the data folder or used for the session only) or, when the host offers it and the user accepts, the game itself
-// (kept in memory only). The host can offer its game only after confirming, per session, that it may share the file.
+// (kept in memory only). The host can offer its game only after confirming, per session, that it may share the file, and only
+// with Settings > Netplay > Allow sending games to players on.
 public sealed partial class MainForm
 {
     NoIntroDat? _dat;
     string? _datFolder;
 
-    /// <summary>No-Intro DATs from Netplay > Game names (null = not configured).</summary>
+    /// <summary>No-Intro DATs from Settings > Library and folders > Game names from No-Intro DATs (null = not configured).</summary>
     NoIntroDat? Dat
     {
         get
@@ -19,26 +20,6 @@ public sealed partial class MainForm
             if (!string.Equals(f, _datFolder, StringComparison.Ordinal)) { _datFolder = f; _dat = NoIntroDat.Open(f); }
             return _dat;
         }
-    }
-
-    ToolStripItem[] BuildNetplayGameItems()
-    {
-        var send = new ToolStripMenuItem("Allow sending &games to players (host)") { CheckOnClick = true, Checked = _settings.NetplayRomSending,
-            ToolTipText = NetplayDialog.ShareTip };
-        send.Click += (_, _) => { _settings.NetplayRomSending = send.Checked; _settings.Save(); };
-        var dat = new ToolStripMenuItem("Game &names from No-Intro DATs…", null, (_, _) => ChooseDatFolder())
-            { ToolTipText = NetplayDialog.DatTip };
-        return new ToolStripItem[] { send, dat };
-    }
-
-    void ChooseDatFolder()
-    {
-        using var dlg = new FolderBrowserDialog { Description = "Folder with No-Intro DAT files (cancel and leave empty to use file names)", UseDescriptionForTitle = true };
-        if (Directory.Exists(_settings.NetplayDatFolder)) dlg.SelectedPath = _settings.NetplayDatFolder;
-        if (dlg.ShowDialog(this) != DialogResult.OK) return;
-        _settings.NetplayDatFolder = dlg.SelectedPath;
-        _settings.Save();
-        _statusLabel.Text = "Netplay game names from the DATs in " + dlg.SelectedPath;
     }
 
     /// <summary>After a netplay session loaded or closed a game: the title, the console's menus and the window size.</summary>

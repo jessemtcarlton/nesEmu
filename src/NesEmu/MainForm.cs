@@ -16,20 +16,16 @@ public sealed partial class MainForm : Form
     readonly ToolStripMenuItem _frameAdvance = new("Frame advance");
     readonly Dictionary<int, ToolStripMenuItem> _speedItems = new();
     readonly Dictionary<int, ToolStripMenuItem> _scaleItems = new();
-    readonly Dictionary<int, ToolStripMenuItem> _ffItems = new(), _skipItems = new();
     readonly Dictionary<int, ToolStripMenuItem>[] _portItems = { new(), new() };
-    readonly Dictionary<int, ToolStripMenuItem> _expItems = new(), _turboItems = new();
-    readonly ToolStripMenuItem _fourScore = new("Four Score (4 players, NES)") { CheckOnClick = true };
-    readonly ToolStripMenuItem _autoDevices = new("Choose devices by the game") { CheckOnClick = true };
+    readonly Dictionary<int, ToolStripMenuItem> _expItems = new();
     readonly ToolStripMenuItem _ffToggle = new("&Fast-forward");
     // items whose shortcut text follows the hotkey bindings (RefreshInputTexts)
     readonly ToolStripMenuItem _saveItem = new("&Save state"), _loadItem = new("&Load state"), _resetItem = new("&Reset"), _powerItem = new("Power &cycle"),
-        _slowItem = new("Slow &motion"), _ffHoldItem = new("") { Enabled = false }, _rewindItem = new("") { CheckOnClick = true },
-        _turboMenu = new(""), _micItem = new("") { Enabled = false };
+        _slowItem = new("Slow &motion"), _rewindItem = new("") { CheckOnClick = true },
+        _micItem = new("") { Enabled = false };
     InputMap _inputMap = InputMap.Defaults();
     readonly System.Windows.Forms.Timer _padHotTimer = new() { Interval = 15 };
     bool _controllersOpen;
-    readonly ToolStripMenuItem _integer = new("Integer scaling") { CheckOnClick = true };
     readonly ToolStripMenuItem _showFps = new("Show FPS") { CheckOnClick = true };
     readonly System.Windows.Forms.Timer _titleTimer = new() { Interval = 100 };
     int _repaintPending;
@@ -224,38 +220,16 @@ public sealed partial class MainForm : Form
             speed.DropDownItems.Add(it);
         }
         speed.DropDownItems.Add(new ToolStripSeparator());
-        var ffSpeed = new ToolStripMenuItem("Fast-forward speed");
-        foreach (int pct in SpeedChoices.FastForward)
-        {
-            int p = pct;
-            var it = new ToolStripMenuItem(SpeedChoices.FastForwardName(pct), null, (_, _) => { Host.FastForwardPercent = _settings.FastForwardSpeed = p; UpdateSpeedChecks(); });
-            _ffItems[pct] = it;
-            ffSpeed.DropDownItems.Add(it);
-        }
-        speed.DropDownItems.Add(ffSpeed);
-        var skip = new ToolStripMenuItem("Frameskip");
-        foreach (var fs in SpeedChoices.Frameskip)
-        {
-            int f = fs;
-            var it = new ToolStripMenuItem(SpeedChoices.FrameskipName(fs), null, (_, _) => { Host.FrameSkip = _settings.FrameSkip = f; UpdateSpeedChecks(); });
-            _skipItems[fs] = it;
-            skip.DropDownItems.Add(it);
-        }
-        speed.DropDownItems.Add(skip);
         _ffToggle.Click += (_, _) => ToggleFastForward();
         speed.DropDownItems.Add(_ffToggle);
-        speed.DropDownItems.Add(_ffHoldItem);
-        speed.DropDownItems.Add(new ToolStripSeparator());
-        var pitch = new ToolStripMenuItem("Pitch-corrected audio at non-1x speed") { CheckOnClick = true, Checked = _settings.PitchCorrectAudio, ToolTipText = "On: fast-forward / slow motion keep the original pitch (time-stretched). Off: muted." };
-        Host.PitchCorrectAudio = _settings.PitchCorrectAudio;
-        pitch.Click += (_, _) => Host.PitchCorrectAudio = _settings.PitchCorrectAudio = pitch.Checked;
-        speed.DropDownItems.Add(pitch);
-        speed.DropDownItems.Add(BuildPal60Item(speed)); // MainForm.Pal60.cs
         _slowItem.Click += (_, _) => ToggleSlowMo();
         MarkHardcoreOff(_slowItem);
         speed.DropDownItems.Add(_slowItem);
-        speed.DropDownItems.Add(new ToolStripSeparator());
-        speed.DropDownItems.Add(NesOnly(BuildReduceSlowdownMenu()));
+        // fast-forward speed, frameskip, pitch correction, 50 Hz at 60 Hz and the NES's overclock: Settings > Speed and rewind,
+        // Sound and Enhancements; their saved values go on the host here
+        Host.PitchCorrectAudio = _settings.PitchCorrectAudio;
+        Host.Pal60 = _settings.Pal60;
+        ApplyReduceSlowdown(); // MainForm.ReduceSlowdown.cs
         Host.FastForwardPercent = _settings.FastForwardSpeed;
         Host.FrameSkip = _settings.FrameSkip;
         emu.DropDownItems.Add(speed);
@@ -265,7 +239,7 @@ public sealed partial class MainForm : Form
         _rewindItem.Click += (_, _) => { Host.RewindEnabled = _settings.RewindEnabled = _rewindItem.Checked; };
         MarkHardcoreOff(_rewindItem);
         emu.DropDownItems.Add(_rewindItem);
-        emu.DropDownItems.Add(BuildRewindMenu()); // moved to Settings > Speed and rewind (MainForm.Rewind.cs)
+        ApplyRewindSettings(); // speed and length: Settings > Speed and rewind (MainForm.Rewind.cs)
         emu.DropDownItems.Add(BuildSoundMenu()); // stays open, with the volume (MainForm.Sound.cs)
         var vsDip = PaletteUi.BuildVsItem(this, () => Host.Nes.Vs);
         // every per-system setting on the host before the menus (the shared rule, as the cross-platform app's start; the firmware
@@ -295,7 +269,7 @@ public sealed partial class MainForm : Form
         emu.DropDownItems.Add(ForSystems(ModelMenu(m.Msx), NesCore.Systems.SystemScope.Msx));
         emu.DropDownItems.Add(ForSystems(ModelMenu(m.FmTowns), NesCore.Systems.ConsoleSystem.FmTowns));
         emu.DropDownItems.Add(ForSystems(ModelMenu(m.Atari8), NesCore.Systems.SystemScope.Atari8));
-        emu.DropDownItems.Add(ForSystemsWhere(BuildPlatformsMenu(), r => r == null ? NesCore.Systems.Platforms.Plugins.Count > 0 : NesCore.Systems.Platforms.IsPlugin(r.Value))); // plugin platforms (MainForm.Plugins.cs)
+        emu.DropDownItems.Add(ForSystemsWhere(BuildPlatformsMenu(), PlatformMenuShows)); // the plugin platform's commands (MainForm.Plugins.cs)
         emu.DropDownOpening += (_, _) => { vsDip.Enabled = Host.Nes.Vs != null; vsDip.Text = "Vs. System &DIP switches…" + (vsDip.Enabled ? "" : " - Vs. System games only"); UpdatePauseText(); };
 
         var view = new ToolStripMenuItem("&View");
@@ -308,21 +282,15 @@ public sealed partial class MainForm : Form
             scale.DropDownItems.Add(it);
         }
         view.DropDownItems.Add(scale);
-        _integer.Checked = _settings.IntegerScaling;
-        _integer.Click += (_, _) => UpdateDisplay(o => o.IntegerScaling = _integer.Checked);
         _showFps.Checked = _settings.ShowFps;
         _showFps.Click += (_, _) => { _display.ShowFps = _showFps.Checked; _settings.ShowFps = _showFps.Checked; _display.Invalidate(); };
-        view.DropDownItems.Add(_integer);
         view.DropDownItems.Add(_showFps);
         view.DropDownItems.Add(BuildOsdMenu()); // stays open (MainForm.Tas.cs)
         BuildDisplayMenu(view);
-        view.DropDownItems.Add(NesOnly(MenuStaysOpen.Apply(PaletteUi.BuildMenu(this, _settings))));
+        view.DropDownItems.Add(NesOnly(MenuStaysOpen.Apply(PaletteUi.BuildMenu(_settings))));
         Host.RemoveSpriteLimit = _settings.RemoveSpriteLimit;
         view.DropDownItems.Add(BuildLayersMenu()); // the layer switches and the sprite limit, staying open (MainForm.Layers.cs)
-        var oamCorrupt = new ToolStripMenuItem("Emulate &OAM corruption (hardware-accurate sprite glitches)") { CheckOnClick = true, Checked = _settings.EmulateOamCorruption };
-        Host.EmulateOamCorruption = _settings.EmulateOamCorruption;
-        oamCorrupt.Click += (_, _) => { Host.EmulateOamCorruption = _settings.EmulateOamCorruption = oamCorrupt.Checked; };
-        view.DropDownItems.Add(NesOnly(oamCorrupt));
+        Host.EmulateOamCorruption = _settings.EmulateOamCorruption; // Settings > NES
         view.DropDownItems.Add(ForSystems(BuildHdPackMenu(), HdPackModel.Scope)); // MainForm.HdPack.cs
         BuildVrMenu(view); // MainForm.Vr.cs
 
@@ -389,26 +357,13 @@ public sealed partial class MainForm : Form
             exp.DropDownItems.Add(it);
         }
         input.DropDownItems.Add(NesOnly(exp));
-        _fourScore.Click += (_, _) => { var c = Host.Nes.InputConfig; c.FourScore = _fourScore.Checked; SetInputConfig(c, true); };
-        input.DropDownItems.Add(NesOnly(_fourScore));
-        _autoDevices.Click += (_, _) => { _settings.AutoDevices = _autoDevices.Checked; _settings.Save(); };
-        _autoDevices.Checked = _settings.AutoDevices;
-        input.DropDownItems.Add(NesOnly(_autoDevices));
+        // Four Score, choosing devices by the game and the turbo rate: Settings > Input
         input.DropDownItems.AddRange(BuildFamilyBasicItems()); // keyboard mode, Tape (MainForm.FamilyBasic.cs)
         var barcode = new ToolStripMenuItem("Datach &barcode…", null, (_, _) => ShowBarcode())
         { ToolTipText = "Type or pick a barcode number and swipe it through the Datach reader." };
         input.DropDownItems.Add(NesOnly(barcode));
         input.DropDownOpening += (_, _) => { RefreshKeyboardModeItem(); barcode.Enabled = Host.HasBarcodeReader; };
         input.DropDownItems.Add(new ToolStripSeparator());
-        var turbo = _turboMenu;
-        foreach (int hz in new[] { 30, 20, 15, 10 })
-        {
-            int r = hz;
-            var it = new ToolStripMenuItem(hz + " presses / second", null, (_, _) => SetTurbo(r));
-            _turboItems[hz] = it;
-            turbo.DropDownItems.Add(it);
-        }
-        input.DropDownItems.Add(turbo);
         input.DropDownItems.Add(BuildAutoMenu()); // stays open (MainForm.Tas.cs)
         input.DropDownItems.Add(NesOnly(_micItem));
         SetTurbo(_settings.TurboRate);
@@ -422,8 +377,7 @@ public sealed partial class MainForm : Form
         help.DropDownItems.Add(BuildHelpItem()); // MainForm.Help.cs
         help.DropDownItems.Add(new ToolStripSeparator());
         help.DropDownItems.Add(new ToolStripMenuItem("&Licences…", null, (_, _) => { using var f = new LicencesForm(); f.ShowDialog(this); }));
-        help.DropDownItems.Add(MovedItem("Plugins", "plugins")); // the list is Settings > Plugins (MainForm.Settings.cs)
-        help.DropDownItems.Add(new ToolStripSeparator());
+        // the plugins' list: Settings > Plugins
         help.DropDownItems.Add(new ToolStripMenuItem("&About BeamRacer…", null, (_, _) => { using var f = new AboutForm(); f.ShowDialog(this); }));
         BuildKeyboardMenu(input); // MainForm.Keyboard.cs
         _menu.Items.AddRange(new ToolStripItem[] { file, emu, NesOnly(disk), _mediaMenu, view, input, tools, BuildNetplayMenu(), dbg, help });
@@ -507,8 +461,6 @@ public sealed partial class MainForm : Form
     void UpdateSpeedChecks()
     {
         foreach (var (p, it) in _speedItems) it.Checked = p == Host.SpeedPercent;
-        foreach (var (p, it) in _ffItems) it.Checked = p == Host.FastForwardPercent;
-        foreach (var (p, it) in _skipItems) it.Checked = p == Host.FrameSkip;
         _ffToggle.Checked = Host.FastForwardLocked;
         _slowItem.Checked = Host.SpeedPercent is > 0 and < 100;
     }
@@ -544,7 +496,6 @@ public sealed partial class MainForm : Form
     void SetTurbo(int hz)
     {
         InputSetup.SetTurbo(Host, _settings, hz);
-        foreach (var (r, it) in _turboItems) it.Checked = r == hz;
     }
 
     /// <summary>Plugs in devices. <paramref name="persist"/> = the user chose this in the menu (remembered); auto-selected configs are not saved.</summary>
@@ -561,7 +512,6 @@ public sealed partial class MainForm : Form
         for (int p = 0; p < 2; p++)
             foreach (var (d, it) in _portItems[p]) it.Checked = !c.FourScore && (int)(p == 0 ? c.Port1 : c.Port2) == d;
         foreach (var (e, it) in _expItems) it.Checked = (int)c.Expansion == e;
-        _fourScore.Checked = c.FourScore;
         if (c.Expansion != ExpansionDevice.FamilyBasicKeyboard && Host.Input.KeyboardMode) SetKeyboardMode(false);
     }
 
@@ -763,14 +713,13 @@ public sealed partial class MainForm : Form
     /// <summary>The NSF player view (selftest).</summary>
     internal NsfPlayerView NsfView => _nsfView;
 
-    /// <summary>Asks the user for the FDS BIOS (disksys.rom, or a .nes containing it) and copies it into the settings dir.</summary>
+    /// <summary>The Disk menu: the FDS disks and sides (MediaMenuModel.Fds).</summary>
     void BuildDiskMenu(ToolStripMenuItem disk)
     {
         disk.DropDownItems.Clear();
         foreach (var it in MediaMenuModel.Fds(Host)) disk.DropDownItems.Add(MenuItemOf(it));
         ((ToolStripMenuItem)disk.DropDownItems[^1]).ShortcutKeyDisplayString = _inputMap.HotkeyText(Hotkey.SwitchDiskSide);
-        disk.DropDownItems.Add(new ToolStripSeparator());
-        disk.DropDownItems.Add(ToolItemOf(SystemModel.FdsBios())); // the shared SystemMenusModel (MainForm.SettingsMenus.cs); from the next disk game loaded
+        // the FDS BIOS choice: Settings > NES
     }
 
     void UpdateTitle()

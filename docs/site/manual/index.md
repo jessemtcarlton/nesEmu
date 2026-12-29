@@ -43,7 +43,7 @@ Reference
 - [Android menu ("Pit stop")](menus-android.md): every section and row of the slide-out menu
 - [The Settings window](settings-window.md): File > Settings… (Ctrl+,) on Windows: every setting on a page, live, with OK and Cancel
 - [Settings](settings.md): every settings dialog and screen
-- [The Settings window](settings-window.md): the cross-platform app's one window for every setting, page by page, and the menu items that moved into it
+- [The Settings window](settings-window.md): the desktop apps' one window for every setting, page by page, and the menu items that moved into it
 - [Controls](controls.md): keyboard defaults, controllers, controller setup, PlayStation pads, touch controls, tilt, camera, light guns
 - [Hotkeys](hotkeys.md): the complete table of keys, desktop and Android
 
@@ -74,8 +74,9 @@ Elsewhere on this site
 
 ## Conventions
 
-- Menu paths are written with `>`: **File > Battery Save > Sync folder…** means the File menu, its Battery Save
-  submenu, and the item "Sync folder…".
+- Menu paths are written with `>`: **View > Filter > Scanlines** means the View menu, its Filter submenu, and the item
+  "Scanlines". **Settings > Video** means the Video page of the Settings window (**File > Settings…**) or, on Android, of
+  ☰ > **Settings…**.
 - Desktop menu captions are quoted without the `&` access-key markers the code uses (the code's `S&tate Slot` is shown
   as "State Slot"; underlined letters still work with Alt).
 - Default keys are the defaults. Almost every key can be rebound in **Input > Controllers, buttons & hotkeys…**

@@ -16,13 +16,11 @@ static partial class SelfTest
         var export = battery.Items.First(n => n.Text == "_Export…");
         Check(!h.HasBattery && export.Enabled?.Invoke() == false && export.DisabledReason?.Invoke() == BatterySyncModel.NoBatteryReason,
             "battery: Export is greyed out with the reason for a game with no battery save");
-        // the sync folder is set in Settings > Saves and states (File > Battery Save keeps an entry that opens the page)
+        // the sync folder is set in Settings > Saves and states only: File > Battery Save keeps Sync now
         var model = new SettingsModel(s, h, new SettingsApp(commands), SettingApps.Avalonia);
         var syncRow = SettingsModel.Row("sync-folder");
-        var entry = battery.Items.FirstOrDefault(n => n.Text == "_Sync folder (moved to Settings > Saves and states)…");
-        ui.SettingsPages.Clear();
-        entry?.Click?.Invoke();
-        Check(ui.SettingsPages.SequenceEqual(["saves"]), "sync: File > Battery Save > Sync folder (moved) opens Settings > Saves and states");
+        Check(!battery.Items.Any(n => n.Text.Contains("Sync folder", StringComparison.Ordinal) || n.Text.Contains("Stop s", StringComparison.Ordinal))
+              && battery.Items.Any(n => n.Text == "Sync _now"), "sync: File > Battery Save has Sync now and no sync folder or Stop syncing item");
         ui.Files.Enqueue(Settings.SaveDir);
         model.Press(syncRow);
         PumpUntil(() => ui.Warning == BatterySyncModel.OwnFolder, 2000);

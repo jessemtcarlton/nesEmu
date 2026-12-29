@@ -1,38 +1,7 @@
-using NesCore;
-
 namespace NesEmu;
 
 public sealed partial class MainForm
 {
-    const string Pal60Text = "Run 50 Hz games at 60 Hz";
-
-    /// <summary>Emulation &gt; Speed &gt; Run 50 Hz games at 60 Hz (NesCore/Pacing/HostRate.cs). Off by default. In netplay the
-    /// session uses the host's choice: the host's item changes it for everyone, a guest's item is greyed out.</summary>
-    ToolStripMenuItem BuildPal60Item(ToolStripMenuItem speedMenu)
-    {
-        var it = new ToolStripMenuItem(Pal60Text)
-        {
-            CheckOnClick = true,
-            Checked = _settings.Pal60,
-            ToolTipText = "PAL and Dendy games run at 60 frames a second, 20% faster; the music keeps its pitch.",
-        };
-        Host.Pal60 = _settings.Pal60;
-        it.Click += (_, _) =>
-        {
-            Host.Pal60 = _settings.Pal60 = it.Checked;
-            if (Host.Netplay is { Role: NetplayRole.Host } np && Host.SetSessionSpeed(np.SpeedPercent, it.Checked) is { } err) _statusLabel.Text = err;
-        };
-        speedMenu.DropDownOpening += (_, _) =>
-        {
-            var np = Host.Netplay;
-            bool guest = np is { Role: NetplayRole.Client };
-            it.Enabled = !guest;
-            it.Text = guest ? Pal60Text + " (netplay: set by the host)" : Pal60Text;
-            it.Checked = guest ? np!.Pal60 : Host.Pal60;
-        };
-        return it;
-    }
-
     /// <summary>Netplay &gt; Session speed: the speed every player runs at (host only; NetplaySession.RequestSpeed applies it on the
     /// same frame everywhere). Below 100% is refused when a player is in RetroAchievements hardcore mode.</summary>
     ToolStripMenuItem BuildSessionSpeedMenu()

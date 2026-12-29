@@ -73,8 +73,8 @@ plugin DLL. See [The Settings window](settings-window.md#plugins) (File > Settin
 ### Uninstalling
 
 Delete the app's folder. To remove your data too, delete `%APPDATA%\BeamRacer` (or the `UserData` folder in portable
-mode). If you used Windows notifications for RetroAchievements, choose **Tools > RetroAchievements > Notifications >
-Remove Windows notification registration** first: it deletes the one registry key BeamRacer writes
+mode). If you used Windows notifications for RetroAchievements, choose **Tools > RetroAchievements > Remove Windows notification
+registration** first: it deletes the one registry key BeamRacer writes
 (`HKCU\Software\Classes\AppUserModelId\BeamRacer.Emulator`).
 
 

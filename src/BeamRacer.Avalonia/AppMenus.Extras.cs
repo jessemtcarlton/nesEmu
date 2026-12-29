@@ -3,12 +3,11 @@ using NesEmu;
 
 namespace BeamRacer.CrossPlatform;
 
-// The Windows app's smaller menu items the cross-platform app had left out: File > Auto states (the list, and the settings that
-// moved to the Settings window), File > Open screenshots folder, Emulation > Speed's moved items,
-// View > Fullscreen, Help > Licences… (and Plugins…, moved).
+// The Windows app's smaller menu items the cross-platform app had left out: File > Auto states (the list; its settings are on
+// Settings > Saves and states), File > Open screenshots folder, View > Fullscreen, Help > Licences….
 static partial class AppMenus
 {
-    /// <summary>File &gt; Auto states: this game's auto states (newest first, with when each was written), then the settings.</summary>
+    /// <summary>File &gt; Auto states: this game's auto states (newest first, with when each was written).</summary>
     static MenuNode AutoStatesMenu(AppCommands c)
     {
         var h = c.Session.Host;
@@ -24,22 +23,8 @@ static partial class AppMenus
                 yield return new MenuNode { Text = "Load " + AutoStates.Label(index, time).Replace("_", "__", StringComparison.Ordinal), Click = () => c.LoadAutoState(i),
                     Shortcut = index == 0 ? () => s.Map.HotkeyText(Hotkey.LoadAutoState) is { Length: > 0 } k ? k : null : null };
             }
-            yield return MenuNode.Separator();
-            // for one release: the settings that moved to Settings > Saves and states
-            yield return Moved(c, "Save a state when the game _closes", "saves");
-            yield return Moved(c, "_Resume when a game opens", "saves");
-            yield return Moved(c, "Autosave _every", "saves");
         }
-        return new MenuNode { Text = "_Auto states", Dynamic = Items, FillOnOpen = true, Description = "Load this game's automatic states, and when they are written." };
-    }
-
-    /// <summary>Emulation &gt; Speed's second half, for one release: fast-forward speed, frameskip and pitch-corrected sound moved to
-    /// the Settings window.</summary>
-    static IEnumerable<MenuNode> SpeedExtras(AppCommands c)
-    {
-        yield return Moved(c, "Fast-forward speed", "speed");
-        yield return Moved(c, "Frameskip", "speed");
-        yield return Moved(c, "Pitch-corrected audio at non-1x speed", "sound");
+        return new MenuNode { Text = "_Auto states", Dynamic = Items, FillOnOpen = true, Description = "Load this game's automatic states (when they are written: Settings)." };
     }
 
     /// <summary>File &gt; Open screenshots folder.</summary>
@@ -61,10 +46,9 @@ static partial class AppMenus
         Description = "The picture alone on the screen; the menu shows at the top edge.",
     };
 
-    /// <summary>Help &gt; Licences… and Plugins….</summary>
+    /// <summary>Help &gt; Licences… (the plugins' list is Settings > Plugins).</summary>
     static IEnumerable<MenuNode> HelpExtras(AppCommands c)
     {
         yield return new MenuNode { Text = "_Licences…", Click = () => c.Ui.ShowInfo(InfoWindow.Licences), Description = "BeamRacer's licence and the notices of what it is built with." };
-        yield return Moved(c, "_Plugins", "plugins"); // for one release: Settings > Plugins opens the window
     }
 }

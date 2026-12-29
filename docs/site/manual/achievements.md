@@ -66,23 +66,22 @@ hardcore]".
 
 ## Notifications
 
-**Tools > RetroAchievements > Notifications** (desktop):
+Windows app: **File > Settings… > Achievements** ([the Settings window](settings-window.md#achievements)):
 
-- **Windows notifications** (default): "Unlocks, mastery, leaderboard entries and the game summary as Windows
-  notifications (with the badge). Progress and leaderboard attempts stay in the game window. While a full-screen game or Do
-  not disturb holds Windows notifications back, the popup is shown in the game window too."
-- **In the game window**: popups drawn over the picture.
-- **Both**.
-- **Remove Windows notification registration**: deletes the one registry key BeamRacer writes for notifications
-  (`HKCU\Software\Classes\AppUserModelId\...`); achievements then show in the game window.
-
-**Unlock sound** (on by default) plays a sound on an unlock.
+- **Achievement notifications**: **Windows notifications** (default): unlocks, mastery, leaderboard entries and the game
+  summary as Windows notifications (with the badge). Progress and leaderboard attempts stay in the game window. While a
+  full-screen game or Do not disturb holds Windows notifications back, the popup is shown in the game window too. **In the
+  game**: popups drawn over the picture. **Both**.
+- **Unlock sound** (on by default) plays a sound on an unlock.
+- **Tools > RetroAchievements > Remove Windows notification registration** deletes the one registry key BeamRacer writes
+  for notifications (`HKCU\Software\Classes\AppUserModelId\...`); achievements then show in the game window.
 
 Android shows achievement popups in the game screen.
 
 The cross-platform desktop app (preview) has **Tools > RetroAchievements** with the user line, **Log in…** / **Log out**,
 **Switch user…**, the profile and game pages, **Hardcore mode** and **Achievements & leaderboards…** (the same window as the
-Windows app's) and **Notifications**, the same three choices and **Remove Windows notification registration**. On Windows
+Windows app's) and **Notifications**: Windows notifications, In the game window, Both, and **Remove Windows notification
+registration**. On Windows
 its notifications are the same Windows notifications; on Linux and macOS popups show in the game window (the other choices
 say "Windows only"). It has no **Unlock sound**.
 

@@ -18,14 +18,13 @@ namespace BeamRacer.CrossPlatform;
 /// game." or the reason it is greyed. Changes apply at once; a row that restarts the game waits for OK, which restarts it once.
 /// Cancel, Esc or closing the window puts every page back (<see cref="SettingsModel.Restore"/>); Reset this page sets the page's
 /// defaults. Not modal: the game, the main window's menus and hotkeys keep running, and the rows follow changes made there.
-/// It replaces this app's Display settings window (View &gt; Display settings… opens it at Video).
+/// It replaces this app's Display settings window (View &gt; Picture settings… opens it at Video).
 /// </summary>
 sealed class SettingsWindow : Window
 {
     /// <summary>Rows of the model this window does not draw, with why (the model offers them to both desktop apps).</summary>
     internal static readonly Dictionary<string, string> NotHere = new(StringComparer.Ordinal)
     {
-        ["display-dialog"] = "this window replaced the Display settings window in the cross-platform app",
         ["ra-sound"] = "the cross-platform app plays no unlock sound",
     };
 

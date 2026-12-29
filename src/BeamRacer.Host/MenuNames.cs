@@ -26,9 +26,9 @@ public static class MenuNames
         new("Slowdown mark", NesCore.Display.SlowdownMark.MenuText, "Slowdown indicator", Exact: true),
         new("Read-only playback", "Read-only playback", "Read-only", Exact: true),
         new("Read-only playback", "Read-only playback", "Read-only (playback never records over the movie)"),
-        new("Display window", "Display settings…", "Display settings (overscan, scanlines, Game Boy colours)…"),
-        new("Display window", "Display settings…", "Display… (aspect, filter, renderer)"),
-        new("CRT on its side", "CRT mounting: on its side (scanlines down the screen)", "Monitor on its side"),
+        new("Display window", "Picture settings…", "Display settings (overscan, scanlines, Game Boy colours)…"),
+        new("Display window", "Picture settings…", "Display… (aspect, filter, renderer)"),
+        new("CRT on its side", "On its side (scanlines down the screen)", "Monitor on its side"),
         new("Fast-forward on / off", "Fast-forward", "Toggle fast-forward"),
         new("Fast-forward on / off", "Fast-forward", "Fast forward", Exact: true),
         new("Slow motion on / off", "Slow motion", "Toggle slow motion"),
@@ -42,6 +42,65 @@ public static class MenuNames
         new("Screenshot as displayed", "Screenshot (as displayed)", "Screenshot (filtered)"),
         new("CRT mask strength", "CRT mask strength", "CRT phosphor mask strength"),
     ];
+
+    /// <summary>A desktop menu path that left the menus in the menu cleanup (docs/site/ux-audit.md, "Cleanup done", 2026-12-29), the
+    /// Settings page that holds it now (a <see cref="SettingsModel"/> page id) and words
+    /// the Settings search finds it by. <see cref="Windows"/> / <see cref="Avalonia"/>: the app it left (the selftests check that
+    /// their menus no longer have it); <see cref="Everywhere"/>: no desktop app has it any more, so no manual page may name it
+    /// (<c>NesTest menunames</c>). The path is the labels without access keys or "…"; each part matches a label's start.</summary>
+    public sealed record Gone(string Path, string Page, string Find, bool Windows, bool Avalonia, bool Everywhere = true);
+
+    /// <summary>The paths the cleanup took out of the desktop menus (the "(moved to Settings > …)" entries of steps 3 and 4, and the
+    /// items that only repeated a Settings row). The quick picks, the per-system Emulation submenus of the Windows app and what is
+    /// used while playing stay.</summary>
+    public static readonly Gone[] Removed =
+    [
+        new("File > Video options", "recording", "Quality", true, true),
+        new("File > Battery Save > Sync folder", "saves", "Sync folder", true, true),
+        new("File > Battery Save > Stop syncing", "saves", "Stop syncing", true, true),
+        new("File > Auto states > Auto state settings", "saves", "Autosave every", true, false),
+        new("File > Auto states > Save a state when the game closes", "saves", "Save a state when the game closes", false, true),
+        new("File > Auto states > Resume when a game opens", "saves", "Resume when a game opens", false, true),
+        new("File > Auto states > Autosave every", "saves", "Autosave every", false, true),
+        new("Emulation > Rewind settings", "speed", "Rewind speed", true, true),
+        new("Emulation > Speed > Fast-forward speed", "speed", "Fast-forward speed", true, true),
+        new("Emulation > Speed > Frameskip", "speed", "Frameskip", true, true),
+        new("Emulation > Speed > Pitch-corrected audio", "sound", "Pitch-corrected", true, true),
+        new("Emulation > Speed > Run 50 Hz games at 60 Hz", "speed", "Run 50 Hz games at 60 Hz", true, false),
+        new("Emulation > Speed > Hold ", "input", "Hold key = fast-forward", true, false),
+        new("Emulation > Speed > Overclock CPU", "enhancements", "Overclock CPU (NES", true, false),
+        new("Emulation > Run 50 Hz games at 60 Hz", "speed", "Run 50 Hz games at 60 Hz", false, true),
+        new("Emulation > Run-ahead", "speed", "Run-ahead", false, true, Everywhere: false),
+        new("Emulation > Sound", "sound", "Pitch-corrected", false, true, Everywhere: false),
+        new("Emulation > NES: emulate OAM corruption", "nes", "Emulate OAM corruption", false, true),
+        new("Emulation > Console revision", "nes", "CPU revision", false, true, Everywhere: false),
+        new("Emulation > Game & Watch: artwork folder", "gameandwatch", "Artwork folder", false, true),
+        new("Disk > FDS BIOS", "nes", "FDS BIOS", true, false),
+        new("Media > FDS BIOS", "nes", "FDS BIOS", false, true),
+        new("View > Integer scaling", "video", "Integer scaling", true, true),
+        new("View > Rotation", "video", "Rotation", true, false),
+        new("View > Display settings", "video", "crop", true, true),
+        new("View > Renderer", "video-output", "Renderer", true, true),
+        new("View > " + NesCore.Display.SlowdownMark.MenuText, "osd", "red mark", false, true),
+        new("View > Game Boy colours", "video", "Game Boy colours", false, true),
+        new("View > Emulate OAM corruption", "nes", "Emulate OAM corruption", true, false),
+        new("View > VR settings", "vr", "VR settings", true, false),
+        new("View > Palette > Load .pal file", "video", "Palette file", true, false),
+        new("View > Palette > NTSC adjust", "video", "NTSC hue", true, false),
+        new("View > On-screen display > Input display look > Display settings", "osd", "Input display corner", true, false),
+        new("View > On-screen display > Input display look", "osd", "Input display corner", false, true, Everywhere: false),
+        new("Input > Four Score", "input", "Four Score", true, true),
+        new("Input > Choose devices by the game", "input", "Choose devices by the game", true, true),
+        new("Input > Turbo rate", "input", "Turbo rate", true, true),
+        new("Tools > RetroAchievements > Unlock sound", "achievements", "Unlock sound", true, false),
+        new("Tools > RetroAchievements > Notifications", "achievements", "Achievement notifications", true, false),
+        new("Netplay > Allow sending games to players", "netplay", "Allow sending games", true, true),
+        new("Netplay > Game names from No-Intro DATs", "library", "No-Intro", true, true),
+        new("Help > Plugins", "plugins", "Plugins", true, true),
+    ];
+
+    /// <summary>The menu entries of steps 3 and 4 that stood for a moved item for one release: none may come back.</summary>
+    public const string MovedMark = " (moved to Settings > ";
 
     /// <summary>A label without its access keys (<paramref name="accessKey"/> before a letter: "&amp;" in the Windows app and the
     /// shared models, "_" in the cross-platform app; a doubled one is the character itself).</summary>

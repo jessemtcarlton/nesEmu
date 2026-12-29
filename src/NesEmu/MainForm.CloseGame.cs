@@ -4,7 +4,8 @@ using NesCore;
 namespace NesEmu;
 
 // File > Close game (Ctrl+W, the CloseGame hotkey) and File > Auto states: the "on close" auto state and the periodic autosaves
-// (EmulatorHost.Close.cs, NesCore.AutoStates), loading them, their settings, and "Resume where you left off" when a game opens.
+// (EmulatorHost.Close.cs, NesCore.AutoStates), loading them, and "Resume where you left off" when a game opens (their settings:
+// Settings > Saves and states).
 public sealed partial class MainForm
 {
     readonly ToolStripMenuItem _closeGameItem = new("&Close game");
@@ -25,7 +26,8 @@ public sealed partial class MainForm
         file.DropDownOpening += (_, _) => { _closeGameItem.Enabled = Host.IsLoaded; };
     }
 
-    /// <summary>File &gt; Auto states: this game's auto states (newest first, with the time each was written), then where their settings went.</summary>
+    /// <summary>File &gt; Auto states: this game's auto states (newest first, with the time each was written); their settings are on
+    /// the Settings window's Saves and states page.</summary>
     void RebuildAutoMenu()
     {
         _autoMenu.DropDownItems.Clear();
@@ -41,8 +43,6 @@ public sealed partial class MainForm
                 ShortcutKeyDisplayString = index == 0 ? loadKey : null,
             });
         }
-        _autoMenu.DropDownItems.Add(new ToolStripSeparator());
-        _autoMenu.DropDownItems.Add(MovedItem("Auto state settings", "saves")); // on close, resume, autosave every: Settings > Saves and states
     }
 
     void LoadAutoState(int index)
@@ -64,7 +64,7 @@ public sealed partial class MainForm
             DateTime when = File.GetLastWriteTime(path);
             bool yes = ResumeAnswer?.Invoke() ?? MessageBox.Show(this,
                 $"Resume where you left off?\n\nThis game was closed on {when.ToString("f", CultureInfo.CurrentCulture)}. No starts it from power on; the auto state " +
-                "stays in File > Auto states.\n\n(File > Auto states > Resume when a game opens: Ask, Always or Never)",
+                "stays in File > Auto states.\n\n(Settings > Saves and states > Resume when a game opens: Ask, Always or Never)",
                 "BeamRacer - resume", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
             if (!yes) return;
         }

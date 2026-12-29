@@ -22,7 +22,7 @@ public sealed partial class MainForm
         UpdateSystemUi();
     }
 
-    /// <summary>View &gt; VR headset, VR settings, Recenter VR view.</summary>
+    /// <summary>View &gt; VR headset and Recenter VR view (VR settings… is a button of the Settings window's VR page).</summary>
     void BuildVrMenu(ToolStripMenuItem view)
     {
         view.DropDownItems.Add(new ToolStripSeparator());
@@ -31,7 +31,6 @@ public sealed partial class MainForm
             ToolTipText = "Play on a big screen in a VR headset (SteamVR, Windows Mixed Reality, Oculus).",
         };
         view.DropDownItems.Add(_vrItem);
-        view.DropDownItems.Add(new ToolStripMenuItem("VR &settings…", null, (_, _) => ShowVrSettings()));
         view.DropDownItems.Add(new ToolStripMenuItem("&Recenter VR view", null, (_, _) => _vr?.Recenter()) { ShortcutKeys = Keys.Control | Keys.Shift | Keys.R });
         view.DropDownOpening += (_, _) => _vrItem.Checked = _vr != null;
     }

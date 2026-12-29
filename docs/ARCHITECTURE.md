@@ -449,8 +449,9 @@ such row or a key is bound twice.
 The cross-platform app's window is `src/BeamRacer.Avalonia/SettingsWindow.cs` (step 3): it draws each row by its kind,
 keeps no state of its own beyond the controls (every value is read back from the model after each change, and every half
 second for changes made in the menus), and opens no dialog itself: its `SettingsModel.IApp` is `SettingsApp.cs`, which
-reaches the app's dialogs and windows through `IAppUi`. A setting that leaves the menus keeps a "(moved to Settings >
-page)…" entry for one release (`AppMenus.Settings.cs`, `Moved`). Each page's help topic is its heading on
+reaches the app's dialogs and windows through `IAppUi`. A setting in the window has no menu entry (the "(moved to
+Settings > page)…" entries went in the menu cleanup; `MenuNames.Removed` lists the paths, and the selftests and `NesTest
+menunames` check that none comes back). Each page's help topic is its heading on
 `manual/settings-window.md` (`HelpTopics.SettingsPage(title)`).
 
 The Windows window is `src/NesEmu/SettingsForm.cs` (step 4): every page is built once when the window opens (one

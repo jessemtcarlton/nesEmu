@@ -40,8 +40,6 @@ public static class HelpTopics
     public const string NetplayJoin = "manual/netplay.md#joining-desktop";
     public const string NetplayStatistics = "tools/netplay.md#the-statistics-window";
     public const string RenderVideo = "manual/recording.md#render-a-movie-to-video";
-    public const string Display = "manual/settings.md#display-settings";
-    public const string NtscAdjust = "manual/settings.md#ntsc-adjust";
     public const string Tilt = "manual/settings.md#tilt-controls";
     public const string VsDipSwitches = "manual/settings.md#vs-system-dip-switches";
     public const string Vr = "manual/vr.md";

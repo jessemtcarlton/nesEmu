@@ -1,4 +1,3 @@
-using NesEmu;
 using B = NesEmu.BatterySyncModel;
 
 namespace BeamRacer.CrossPlatform;
@@ -23,9 +22,6 @@ static partial class AppMenus
         m.Items.Add(MenuNode.Separator());
         m.Items.Add(new MenuNode { Text = U(B.SyncNowText), Enabled = () => B.SyncFolder(s) != null, DisabledReason = () => " - no sync folder", Click = () => _ = c.SyncNow(),
             Description = "Sync the saves and states with the sync folder now." });
-        // for one release: choosing the folder and stopping moved to Settings > Saves and states
-        m.Items.Add(Moved(c, "_Sync folder", "saves"));
-        m.Items.Add(Moved(c, MenuNames.Plain(B.SyncOffText), "saves"));
         return m;
     }
 }

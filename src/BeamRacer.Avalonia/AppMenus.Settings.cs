@@ -3,9 +3,8 @@ using NesEmu;
 
 namespace BeamRacer.CrossPlatform;
 
-// The Settings window's way in from the menus (docs/site/ux-audit.md, step 3): File > Settings… (Ctrl+,), one "<system>
-// settings…" item in Emulation at the running system's page, View > Picture settings… at Video, and, for one release, an
-// entry in place of each item that moved into the window, named "<item> (moved to Settings > <page>)…", which opens that page.
+// The Settings window's way in from the menus (docs/site/ux-audit.md, step 3 and the cleanup): File > Settings… (Ctrl+,), one
+// "<system> settings…" item in Emulation at the running system's page, and View > Picture settings… at Video.
 static partial class AppMenus
 {
     /// <summary>The id of the Settings page of <paramref name="running"/>'s system (null: none runs, or it has no page).</summary>
@@ -14,17 +13,6 @@ static partial class AppMenus
 
     /// <summary>A page's title by its id.</summary>
     static string PageTitle(string pageId) => SettingsModel.Pages.First(p => p.Id == pageId).Title;
-
-    /// <summary>The text of an entry that moved into the Settings window: its old label, then where it went.</summary>
-    internal static string MovedText(string label, string pageId) => label + " (moved to Settings > " + PageTitle(pageId) + ")…";
-
-    /// <summary>An item that moved into the Settings window, kept for one release where people look for it: it opens the page (and
-    /// closes the menu, also inside a list that stays open).</summary>
-    static MenuNode Moved(AppCommands c, string label, string pageId, ConsoleSystem[]? systems = null, Func<bool>? visible = null) => new()
-    {
-        Text = MovedText(label, pageId), Systems = systems, Visible = visible, ClosesMenu = true, Click = () => c.Ui.ShowSettings(pageId),
-        Description = "Now in Settings > " + PageTitle(pageId) + "; this entry goes in a later release.",
-    };
 
     /// <summary>File &gt; Settings… (Ctrl+,): the Settings window at the running system's page, else the first.</summary>
     static MenuNode SettingsItem(AppCommands c) => new()

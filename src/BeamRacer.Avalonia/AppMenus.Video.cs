@@ -2,7 +2,8 @@ using NesEmu;
 
 namespace BeamRacer.CrossPlatform;
 
-// File > Record video, Render movie to video, Video options and Open videos folder, as the Windows app's (MainForm.Video.cs).
+// File > Record video, Render movie to video and Open videos folder, as the Windows app's (MainForm.Video.cs); the recording's
+// options are on Settings > Recording.
 static partial class AppMenus
 {
     static void VideoItems(AppCommands c, MenuNode file)
@@ -25,7 +26,6 @@ static partial class AppMenus
             Enabled = () => h.IsLoaded && AppCommands.CanRecordVideo, DisabledReason = () => h.IsLoaded ? NoEncoder() : " - open the movie's game first",
             Description = "Turn a recorded movie into an MP4 file, faster than real time.",
         });
-        file.Items.Add(Moved(c, "Video _options", "recording")); // for one release: Settings > Recording
         file.Items.Add(new MenuNode { Text = "Open videos _folder", Click = c.OpenVideosFolder, Description = "Show the folder recordings go to." });
     }
 }

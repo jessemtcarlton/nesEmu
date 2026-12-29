@@ -40,7 +40,7 @@ active OpenXR runtime, then choose View > VR headset. The game keeps running in 
 - Without a runtime BeamRacer says "No VR runtime found: install SteamVR (or another OpenXR runtime) and set it as the
   active one". With a runtime but no headset connected, it waits for one.
 
-**View > VR settings…**:
+**File > Settings… > VR** > **VR settings…** (the Windows app):
 
 | Setting | Default | What it does |
 |---|---|---|
@@ -144,7 +144,7 @@ Leave with **Back** or a **long press** on the screen. Opening the menu (a contr
 
 ### Your viewer
 
-The lenses of each viewer differ. **☰ > Cardboard & 3-D > Cardboard viewer…** sets them:
+The lenses of each viewer differ. ☰ > **Settings…** > **VR** > **Cardboard viewer…** sets them:
 
 - **Scan QR code…**: point the back camera at the QR code printed on the viewer. BeamRacer asks for the camera the first
   time and uses it only while the scanner is open; nothing is saved or uploaded. Most codes hold the viewer's profile

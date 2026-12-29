@@ -68,7 +68,7 @@ public static class BiosIds
             ConsoleSystem.Commodore64 => "To use it, set those ROMs in the Firmware setting (desktop: Firmware, Set C64 ROMs; Android: Import C64 ROM set) or put them next to the game.",
             ConsoleSystem.Vic20 => "To use it, set those ROMs in the Firmware setting (desktop: Firmware, Set VIC-20 ROMs; Android: Import VIC-20 ROM set) or put them next to the game.",
             _ => Platforms.Find(system)?.Info?.Bios is { Count: > 0 } pb
-                ? $"To use it, choose that {pb[0].FileName} in Emulation > Platform settings > {ConsoleSystems.Name(system)}, or put it next to the game."
+                ? $"To use it, choose that {pb[0].FileName} in File > Settings… > {ConsoleSystems.Name(system)}, or put it next to the game."
                 : "To use it, set that disksys.rom as the FDS BIOS or put it next to the game.",
         };
 }

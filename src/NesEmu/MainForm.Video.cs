@@ -2,13 +2,11 @@ using NesCore;
 
 namespace NesEmu;
 
-/// <summary>File menu video recording: record / stop (also the Record video hotkey), the options, rendering a movie to video,
-/// and the REC indicator in the status bar.</summary>
+/// <summary>File menu video recording: record / stop (also the Record video hotkey), rendering a movie to video, and the REC
+/// indicator in the status bar. The options (picture, size, quality, sound) are on the Settings window's Recording page.</summary>
 public sealed partial class MainForm
 {
     readonly ToolStripMenuItem _videoItem = new("Record &video…");
-    /// <summary>File &gt; Video options (moved to Settings &gt; Recording): the picture, size, quality and sound are on that page.</summary>
-    ToolStripMenuItem _videoOptions = null!;
     /// <summary>"REC 1:23" while recording (magenta: red is the slowdown mark's alone).</summary>
     readonly ToolStripStatusLabel _recLabel = new() { Text = "", ForeColor = Theme.Magenta, Visible = false };
 
@@ -17,8 +15,6 @@ public sealed partial class MainForm
         _videoItem.Click += (_, _) => { if (Host.RecordingVideo) StopVideo(); else RecordVideoAs(); };
         file.DropDownItems.Add(_videoItem);
         file.DropDownItems.Add(new ToolStripMenuItem("Render &movie to video…", null, (_, _) => RenderMovieToVideo()));
-        _videoOptions = MovedItem("Video options", "recording");
-        file.DropDownItems.Add(_videoOptions);
         file.DropDownItems.Add(new ToolStripMenuItem("Open videos folder", null, (_, _) =>
         {
             ShellOpen.Folder(VideoDir(), create: true);
@@ -85,7 +81,6 @@ public sealed partial class MainForm
         bool rec = Host.RecordingVideo;
         _videoItem.Text = rec ? "Stop &video recording" : "Record &video…";
         _videoItem.ShortcutKeyDisplayString = _inputMap.HotkeyText(Hotkey.RecordVideo);
-        _videoOptions.Enabled = !rec;
         UpdateRecLabel();
     }
 

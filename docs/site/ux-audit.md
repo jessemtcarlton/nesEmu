@@ -6,8 +6,9 @@ Written on 2026-12-28 after this report: "some of the menus are clunky to naviga
 since they close immediately. Who decided that display settings should be a separate page, and the others should be menus?
 Has anyone audited those decisions?"
 
-The findings below describe the apps before any change; steps 1, 2, 3 and 5 of the plan are done ([Step 1 done](#step-1-done),
-[Step 2 done](#step-2-done), [Step 3 done](#step-3-done), [Step 5 done](#step-5-done)). The data behind it is
+The findings below describe the apps before any change; the plan's steps 1 to 5 and the cleanup after them are done ([Step 1
+done](#step-1-done), [Step 2 done](#step-2-done), [Step 3 done](#step-3-done), [Step 4 done](#step-4-done), [Step 5
+done](#step-5-done), [Cleanup done](#cleanup-done)). The data behind it is
 [`data/ux/inventory.json`](data/ux/inventory.json): one entry per setting or action in the three apps (the Windows app
 `src/NesEmu`, the cross-platform Avalonia app `src/BeamRacer.Avalonia`, the Android app `src/NesAndroid`).
 
@@ -895,9 +896,71 @@ no leaks or blank sections. Not tried: a TV or a controller (the D-pad focus ord
 greyed reasons there are read as on the panel, unverified), and Done's restart with a real change pending (the code path
 runs `RestartConsole` once; unverified on a device).
 
+## Cleanup done
+
+Approved on 2026-12-29 ("yes now": not after a release, as the plan said) and done the same day (branch `menus-cleanup`).
+The "(moved to Settings > …)" entries and the menu items that only repeated a Settings row are gone; the Settings window
+(and its search) is the one place for them. `MenuNames.Removed` (`src/BeamRacer.Host/MenuNames.cs`) lists every path that
+went, the page that holds it and words its search finds it by; the inventory's `cleanup` field says per entry what changed.
+
+- **Windows** (`src/NesEmu`): File > Video options and Auto states > Auto state settings; Battery Save > Sync folder and
+  Stop syncing (Sync now stays, greyed "- no sync folder" until one is set); Emulation > Rewind settings; Speed's
+  Fast-forward speed, Frameskip, the Hold key label, Pitch-corrected audio, Run 50 Hz games at 60 Hz and the NES's Overclock
+  CPU (Speed is now the speeds, Fast-forward and Slow motion); Platforms' "platform" settings (the menu shows only while a
+  plugin platform with commands runs); Disk > FDS BIOS; View > Integer scaling, Rotation (and CRT mounting), Display
+  settings, the Renderer submenu (renderer, sync, HDR, slowdown indicator), Emulate OAM corruption and VR settings…; Palette's
+  Load .pal file… and NTSC adjust… (the NTSC adjust dialog is deleted); On-screen display > Input display look's Display
+  settings entry; Input > Four Score, Choose devices by the game and Turbo rate; Tools > RetroAchievements > Unlock sound and
+  Notifications (Remove Windows notification registration moved up into the RetroAchievements menu); Netplay > Allow sending
+  games to players and Game names from No-Intro DATs; Help > Plugins. **The Display settings dialog** (`DisplayDialog.cs`)
+  is deleted: `settingsmodel` shows each of `DisplaySettingsModel.Rows` on the Video or On-screen display page, and the
+  window's Video page has the crop presets, so no row was lost; the Video page's **Display settings window…** button row
+  went with it.
+- **Cross-platform** (`src/BeamRacer.Avalonia`): every "(moved to …)" entry: File > Video options, Battery Save > Sync folder
+  and Stop syncing, Auto states' three settings; Emulation's Run-ahead, Rewind settings, Sound, Run 50 Hz games at 60 Hz,
+  Speed's Fast-forward speed, Frameskip and Pitch-corrected audio, NES: emulate OAM corruption, Console revision, Vs. System
+  DIP switches, the per-system entries (Game Boy ... Atari computers, 3-D glasses) and Game & Watch: artwork folder; Media >
+  FDS BIOS; View > Integer scaling, Game Boy colours, Display settings, Renderer, the slowdown indicator and On-screen
+  display > Input display look; Input > Four Score, Choose devices by the game and Turbo rate; Netplay's two; Help >
+  Plugins. **Input > Type characters** is a switch in the menu again (the plan keeps typing in the menus; step 3 had made it
+  a moved entry).
+- **Android** (`src/NesAndroid`): the panel's Export / Import all saves (.zip) (Settings > Saves and states), Four Score
+  (Settings > Input), the slowdown indicator and its "So far" caption (Settings > On-screen display) and Cardboard viewer…
+  (Settings > VR; the Cardboard caption names the viewer and the page).
+- **Kept, though the audit called them duplicates**, because the plan's "What stays in the menus" keeps them or they are
+  used while playing: the quick picks (with step 1's stay-open lists); the Windows app's per-system Emulation submenus
+  (`SystemMenusModel`, with Console revision, 3-D glasses, Game & Watch), Run-ahead, Sound (volume and mute while playing)
+  and Vs. System DIP switches…; View > HD pack (the pack actions for the running game have no rows); On-screen display >
+  Input display look on Windows (its Players list is not a Settings row); Tools > RetroAchievements' Log in and Hardcore
+  mode; Debug's switches; on Android the HD pack rows, Palette, Show FPS, Hardcore mode, Log in and Pause while the menu is
+  open.
+- **What the menus showed that is gone**: the Windows Renderer submenu's greyed HDR status line, the sync item's "automatic"
+  reason, the slowdown indicator's tooltip with its counts, the turbo rate's caption naming player 1's turbo keys, and the
+  NTSC adjust dialog's palette preview. The Run 50 Hz row now also sets a netplay host's session, as the menu item did.
+- **The help**: `HelpTopics.Display` and `HelpTopics.NtscAdjust` went with their windows; every other context topic resolves
+  (`helptest`).
+
+Tests: the Windows selftest's Settings pass checks that no item says "(moved to Settings > …)", that none of the 29 Windows
+paths of `MenuNames.Removed` is in the menus (with the NES running and with no game, the lists made on opening included),
+and that each one's page opens and its search lists that page; the cross-platform selftest does the same for its 29 paths.
+Its "chosen names" check dropped the slowdown indicator; the Windows palette check now asks that View > Palette list only
+palettes. `NesTest settingsmodel` checks that every removed path's page exists and that the app's search finds the row
+there (42 paths, 58 app and path pairs), and that the inventory's `display-dialog` entry names the page that replaced it.
+`NesTest menunames` fails on any source string with "(moved to Settings > " and on any bold menu path in the manual, the
+tools or the Lua manual that names a path gone from both desktop apps (38 paths in 49 pages). `NesTest settingspages`
+fails if the Android panel's builders call the Four Score, slowdown indicator, Cardboard viewer or all-saves zip actions
+again. Each new check was proved by breaking the code and putting it back: a "Plugins (moved to Settings > Plugins)" entry
+in the cross-platform Help menu (3 failures), View > Integer scaling back in the Windows menu (2), Turbo rate's page set to
+NES (2), a bold **Emulation > Rewind settings…** on a manual page and a moved string in the source (1 each), and a Four
+Score toggle in the panel (1). The two selftests ("selftest ok"), `settingsmodel`, `settingspages`, `menunames`, `helptest`
+(44 context topics), `frontendtest`, `inputmaptest`, `androidinputtest` (menu scope) and `menuaudit` on a made-up dump
+(and on one with a Four Score row on the Game Boy, which it reports) pass, and the Android app builds. Not run on a device:
+the Android panel without its removed rows (unverified on the AVD).
+
 ## Status
 
 Audit 2026-12-28; step 1 done the same day, step 2 on 2026-12-29, steps 3 (the cross-platform app's Settings window), 4
 (the Windows app's) and 5 (the Android Settings screen) the same day (above); step 6 (the manual, help and selftests) went
-with each step. The user approved steps 2 to 6. Left: the "(moved to Settings > …)" entries and the duplicated menu items go
-after one release. The inventory's Android column describes the app before step 5.
+with each step. The user approved steps 2 to 6, and on 2026-12-29 the cleanup now rather than after a release: the
+"(moved to Settings > …)" entries and the duplicated menu items are gone ([Cleanup done](#cleanup-done)). The menu plan is
+complete. The inventory's paths are the names step 1 left; its `cleanup` field says what left the menus.
