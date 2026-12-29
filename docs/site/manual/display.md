@@ -202,17 +202,23 @@ When the window's monitor is in Windows HDR mode, BeamRacer by default outputs s
 
 A greyed-out line in the menu shows whether HDR is in use. Screenshots stay 8-bit sRGB.
 
-## HD packs (NES)
+## HD packs
 
-HD packs replace a game's graphics (and optionally its music) with high-resolution artwork. BeamRacer reads packs in the
-Mesen format (`hires.txt` plus PNGs).
+HD packs replace a game's graphics (on the NES optionally its music too) with high-resolution artwork. BeamRacer reads packs
+in the Mesen format (`hires.txt` plus PNGs); on the Super NES, Game Boy / Color, Game Boy Advance, Master System and Game Gear with a small extension of it, and it
+can record a pack from the game for an artist to edit (the [HD packs tutorial](../tools/hd-packs.md)).
 
 - Put a pack in `HdPacks\<ROM file name>\` or `HdPacks\<ROM file name>.zip`, next to `BeamRacer.exe`, in the data folder,
   or next to the ROM; or choose one per game with **View > HD pack > Load HD pack for this game…**.
 - **View > HD pack > Use HD pack** turns packs on or off (on by default). **Forget chosen pack (use the HdPacks folder)**
   goes back to the folder search. **Open HdPacks folder** opens the data folder's `HdPacks`.
 - The menu shows "No HD pack active" or the active pack, its scale and how long the last frame took.
-- Android: ☰ > **Display & palette** > **Use HD pack** and **Load HD pack (zip)…**.
+- **View > HD pack > Record HD pack** (the NES and the systems above) collects the tiles the game shows; **Stop recording HD
+  pack (<n> tiles)** writes them as a pack into `HdPacks\<ROM name>`. **Recording scale** (1x to 4x) sets the size of the
+  recorded pictures.
+- Android: ☰ > **Display** > **Use HD pack** and **Load HD pack (zip)…** (under **NES picture and palette** for the NES,
+  under **HD pack** for the other systems, with **Record HD pack** and **Recording scale**; recording on the NES is
+  desktop only).
 - HD packs are not recorded in "As displayed" video recordings.
 
 ## On-screen display

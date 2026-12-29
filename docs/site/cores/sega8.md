@@ -301,6 +301,10 @@ Test ROMs and data are fetched by `scripts/fetch-sms-testroms.sh`.
 
 ## Improvements on the original hardware
 
+- **HD packs** ([HD packs](../tools/hd-packs.md)): in mode 4 (Master System, Game Gear), while a pack or Record HD pack is
+  attached, the background and the sprites note the tile source of each pixel left in the line (`SmsVdp.Hd.cs`; compositor
+  and recorder shared, `NesCore/HdPacks`). The Game Gear's capture is the 160 x 144 it shows; the TMS9918A modes are not
+  captured. With nothing attached the picture is the same (`NesTest hdtiletest`).
 - **Cheat codes** ([Cheat codes](../tools/cheat-codes.md#master-system-game-gear-and-sg-1000)): Action Replay RAM codes are
   written before each frame; Game Genie and raw ROM codes replace what the Z80 reads from the cartridge (`Sms.Cheats.cs`,
   `Sms.cs`; the memory viewer's reads stay the cartridge's).

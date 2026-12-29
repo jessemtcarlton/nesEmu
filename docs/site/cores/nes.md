@@ -337,6 +337,8 @@ Re-runs are not recorded in the repository (unverified for the current build).
 
 ## Improvements on the original hardware
 
+- **Record HD pack** ([HD packs](../tools/hd-packs.md#recording-a-pack)): the PPU's own HD capture (`Ppu.Hd.cs`) feeds
+  `HdPackRecorder.FeedNes`, which writes the tile that shows at each pixel as a plain Mesen pack (`NesTest hdtiletest`).
 - **Sprite limit removal.** `Ppu.RemoveSpriteLimit` draws up to 64 sprites per line. The overflow flag and timing still use
   the real 8 (`Ppu.cs`, `BuildExtraSprites`). HD packs can turn it on (`disableSpriteLimit`).
 - **Reduce slowdown.** Off, Adaptive, or +25/50/100% of a frame's CPU time (`SlowdownReduction.cs`, `Nes.Slowdown.cs`). The

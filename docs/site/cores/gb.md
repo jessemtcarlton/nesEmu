@@ -307,6 +307,11 @@ locations (desktop Emulation > Game Boy, Android Menu > Game Boy).
 
 ## Improvements on the original hardware
 
+- **HD packs** ([HD packs](../tools/hd-packs.md)): while a pack or Record HD pack is attached, every pixel the fetchers push
+  carries its tile source through the FIFOs and the LCD delay, and the winner of the mix is recorded (`GbPpu.Hd.cs`; the
+  compositor and recorder are shared, `NesCore/HdPacks`). The palette key is the palette register or palette RAM, not the
+  app's DMG shades. With nothing attached the PPU tests one field per pushed tile and per pixel and the picture is the same
+  (`NesTest hdtiletest`).
 - **Cheat codes** ([Cheat codes](../tools/cheat-codes.md#game-boy-and-game-boy-color)): GameShark RAM codes are written before
   each frame; Game Genie and raw ROM codes replace what the CPU and the OAM DMA read from the cartridge (`GameBoy.Cheats.cs`,
   `GameBoy.Bus.cs`, `GameBoy.Dma.cs`), with no cost when none is on.

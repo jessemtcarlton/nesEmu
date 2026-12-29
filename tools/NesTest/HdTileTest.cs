@@ -24,8 +24,69 @@ static class HdTileTest
         if (!ok) { _fail++; Console.WriteLine("  FAIL: " + what); }
     }
 
-    /// <summary>A test program; <paramref name="NotTiles"/>: its picture is not made of tiles (a bitmap mode), so nothing may be captured.</summary>
-    sealed record Case(string Name, string Rom, int Frames, Func<byte[], IConsoleCore> Make, bool NotTiles = false);
+    /// <summary>A test program; <paramref name="NotTiles"/>: its picture is not made of tiles (a bitmap mode), so nothing may be
+    /// captured; <paramref name="Tiles"/>: how its tiles' bytes hold their pixels; <paramref name="Aligned"/>: every tile is drawn
+    /// unscrolled on the 8 x 8 grid, so a pixel's place in its cell tells its column, row and flips.</summary>
+    sealed record Case(string Name, string Rom, int Frames, Func<byte[], IConsoleCore> Make, bool NotTiles = false, Layout? Tiles = null, bool Aligned = false);
+
+    /// <summary>A tile's colour index at (column, row) from its bytes, as the system's documentation lays tiles out (Pan Docs
+    /// "VRAM Tile Data", fullsnes "SNES PPU Video Memory", GBATEK "LCD VRAM Character Data", the Sega VDP documentation's
+    /// pattern layout).</summary>
+    delegate int Layout(byte[] d, int col, int row);
+
+    /// <summary>Game Boy and Super NES 2 / 4 / 8 bpp: two bit planes per 16 bytes, one row per two bytes.</summary>
+    static int Planar(byte[] d, int c, int r)
+    {
+        int v = 0;
+        for (int k = 0; k * 16 < d.Length; k++)
+            v |= (d[k * 16 + r * 2] >> (7 - c) & 1) << (2 * k) | (d[k * 16 + r * 2 + 1] >> (7 - c) & 1) << (2 * k + 1);
+        return v;
+    }
+
+    /// <summary>Super NES mode 7: one byte per pixel, rows of 8.</summary>
+    static int Linear8(byte[] d, int c, int r) => d[r * 8 + c];
+
+    /// <summary>Master System / Game Gear mode 4: four bytes per row, one per bit plane.</summary>
+    static int Sega4(byte[] d, int c, int r)
+    {
+        int v = 0;
+        for (int p = 0; p < 4; p++) v |= (d[r * 4 + p] >> (7 - c) & 1) << p;
+        return v;
+    }
+
+    /// <summary>Game Boy Advance: 16 colours, two pixels per byte (low nibble left); 256 colours, a byte per pixel.</summary>
+    static int Gba(byte[] d, int c, int r) => d.Length == 32 ? d[r * 4 + c / 2] >> (c & 1) * 4 & 0xF : d[r * 8 + c];
+
+    /// <summary>The recorded pack's pictures against the tiles' own bytes: every recorded pixel of a tile with the same colour
+    /// index has the same colour (a pixel recorded at the wrong column or row of its tile, or from another tile, breaks this).
+    /// Returns the number of conflicting pixels and counts the pixels compared.</summary>
+    static int CheckLayout(string dir, Layout layout, out int compared)
+    {
+        compared = 0;
+        int conflicts = 0;
+        var pack = HdPack.Load(dir);
+        var lines = File.ReadAllLines(Path.Combine(dir, "hires.txt")).Where(l => l.StartsWith("<tile>", StringComparison.Ordinal));
+        foreach (var l in lines)
+        {
+            var f = l[6..].Split(',');
+            var data = Convert.FromHexString(f[1]);
+            var img = pack.Images[int.Parse(f[0], CultureInfo.InvariantCulture)];
+            int x0 = int.Parse(f[3], CultureInfo.InvariantCulture), y0 = int.Parse(f[4], CultureInfo.InvariantCulture), s = pack.Scale;
+            var colour = new Dictionary<int, uint>();
+            for (int r = 0; r < 8; r++)
+                for (int c = 0; c < 8; c++)
+                {
+                    uint px = img.Px[(y0 + r * s) * img.W + x0 + c * s];
+                    if (px >> 24 == 0) continue;
+                    compared++;
+                    int idx = layout(data, c, r);
+                    if (colour.TryGetValue(idx, out uint seen)) { if (seen != px) conflicts++; }
+                    else colour[idx] = px;
+                }
+        }
+        pack.Dispose();
+        return conflicts;
+    }
 
     static IConsoleCore Gba(byte[] rom)
     {
@@ -75,9 +136,89 @@ static class HdTileTest
             int c = (k * 2) | (31 - k * 2) << 5 | k << 10;
             rom[0x1020 + k * 2] = (byte)c; rom[0x1021 + k * 2] = (byte)(c >> 8);
         }
-        byte[] oam = [100, 79, 0, 0x30, 140, 79, 0, 0x70, 180, 79, 0, 0xB0];
+        byte[] oam = [96, 80, 0, 0x30, 136, 80, 0, 0x70, 176, 80, 0, 0xB0]; // OAM Y 80: picture line 80 (the first line shown is line 1)
         oam.CopyTo(rom, 0x1040);
         return rom;
+    }
+
+    /// <summary>Row r of a test tile's bit plane p: no row or column repeats its mirror image.</summary>
+    static byte TestPlane(int p, int r, int salt) => (byte)(p switch
+    {
+        0 => (0xF0 >> (r / 2)) | (r == 0 ? 0x0F : 0),
+        1 => 0x81 | r << 1,
+        2 => r < 4 ? 0x3C ^ salt : 0x01,
+        _ => r == 7 ? 0xE0 : salt,
+    });
+
+    /// <summary>
+    /// A Master System / Game Gear mode 4 picture set up through the VDP's ports on a program that only spins (DI; JR $): one
+    /// test tile drawn plain, flipped horizontally, vertically and both, and in background palette 1, and one sprite of another
+    /// tile, all inside the Game Gear's window.
+    /// </summary>
+    static IConsoleCore SmsScene(SmsCore.SmsModel model)
+    {
+        var rom = new byte[0x8000];
+        rom[0] = 0xF3; rom[1] = 0x18; rom[2] = 0xFE;
+        var m = new SmsCore.Sms { DiscardOutput = true };
+        bool gg = model == SmsCore.SmsModel.GameGear;
+        m.Load(rom, model, gg ? "scene.gg" : "scene.sms");
+        var v = m.Vdp;
+        void Reg(int r, int val) { v.WriteControl((byte)val); v.WriteControl((byte)(0x80 | r)); }
+        void Addr(int a, int code) { v.WriteControl((byte)a); v.WriteControl((byte)(code << 6 | (a >> 8 & 0x3F))); }
+        Reg(0, 0x04); Reg(1, 0x40); Reg(2, 0xFF); Reg(5, 0xFF); Reg(6, 0xFB); Reg(7, 0); Reg(8, 0); Reg(9, 0); Reg(10, 0xFF);
+        Addr(0, 1);
+        for (int i = 0; i < 0x4000; i++) v.WriteData(0);
+        Addr(0x20, 1); // tiles 1 (background) and 2 (sprite)
+        for (int t = 0; t < 2; t++)
+            for (int r = 0; r < 8; r++)
+                for (int p = 0; p < 4; p++) v.WriteData(TestPlane(p, r, t * 0x5A));
+        foreach (var (row, col, word) in new[] { (10, 10, 1), (10, 12, 0x201), (10, 14, 0x401), (10, 16, 0x601), (12, 10, 0x801) })
+        {
+            Addr(0x3800 + (row * 32 + col) * 2, 1);
+            v.WriteData((byte)word); v.WriteData((byte)(word >> 8));
+        }
+        Addr(0x3F00, 1); v.WriteData(111); v.WriteData(0xD0); // shown from line 112
+        Addr(0x3F80, 1); v.WriteData(152); v.WriteData(2);
+        Addr(0, 3);
+        for (int k = 0; k < (gg ? 64 : 32); k++) v.WriteData((byte)(gg ? (k * 37 + 11) : (k * 13 + 5) & 0x3F));
+        return m;
+    }
+
+    /// <summary>
+    /// A Game Boy Advance mode 0 picture set up through the bus on a program that only spins (B .): BG0 with one 16-colour test
+    /// tile drawn plain, flipped horizontally, vertically and both, and in palette 1, and three sprites of another tile (plain,
+    /// flipped horizontally, flipped both ways).
+    /// </summary>
+    static IConsoleCore GbaScene()
+    {
+        var rom = new byte[0x200];
+        BitConverter.GetBytes(0xEAFFFFFEu).CopyTo(rom, 0);
+        var g = new GbaCore.Gba();
+        g.Load(rom, null);
+        void W(uint a, int val) => g.Write16(a, (ushort)val, false);
+        for (int t = 0; t < 2; t++) // 4 bpp: a nibble per pixel, low nibble on the left
+            for (int r = 0; r < 8; r++)
+                for (int c = 0; c < 8; c += 4)
+                {
+                    int word = 0;
+                    for (int k = 0; k < 4; k++)
+                    {
+                        int px = 0;
+                        for (int p = 0; p < 4; p++) px |= (TestPlane(p, r, t * 0x5A) >> (7 - c - k) & 1) << p;
+                        word |= px << (k * 4);
+                    }
+                    W((uint)(0x06000020 + t * 32 + r * 4 + c / 2), word);
+                    W((uint)(0x06010020 + t * 32 + r * 4 + c / 2), word);
+                }
+        foreach (var (row, col, entry) in new[] { (8, 8, 1), (8, 10, 0x401), (8, 12, 0x801), (8, 14, 0xC01), (10, 8, 0x1001) })
+            W((uint)(0x06004000 + (row * 32 + col) * 2), entry);
+        for (int k = 0; k < 32; k++) { W((uint)(0x05000000 + k * 2), k * 1057 + 3 & 0x7FFF); W((uint)(0x05000200 + k * 2), k * 2113 + 7 & 0x7FFF); }
+        W(0x07000000, 96); W(0x07000002, 64); W(0x07000004, 2);                  // sprite 0: tile 2, plain
+        W(0x07000008, 96); W(0x0700000A, 80 | 0x1000); W(0x0700000C, 2);        // sprite 1: flipped horizontally
+        W(0x07000010, 96); W(0x07000012, 96 | 0x3000); W(0x07000014, 2);        // sprite 2: flipped both ways
+        W(0x04000008, 8 << 8);                                            // BG0: characters at 0, map at 0x4000
+        W(0x04000000, 0x1000 | 0x0100 | 0x0040);                          // mode 0, BG0, sprites, 1D sprite tiles
+        return g;
     }
 
     static IConsoleCore Snes(byte[] rom)
@@ -98,19 +239,22 @@ static class HdTileTest
         }
         Case[] cases =
         [
-            new("Super NES text (2 / 4 bpp)", "snes/gilyon/cputest/cputest-basic.sfc", 180, Snes),
-            new("Super NES 2 bpp map", "snes/peterlemon/PPU/BGMAP/8x8/2BPP/8x8BG1Map2BPP32x328PAL/8x8BG1Map2BPP32x328PAL.sfc", 60, Snes),
-            new("Super NES 8 bpp flipped tiles", "snes/peterlemon/PPU/BGMAP/8x8/8BPP/TileFlip/8x8BGMapTileFlip.sfc", 60, Snes),
-            new("Super NES mode 7", "snes/peterlemon/PPU/Mode7/RotZoom/RotZoom.sfc", 90, Snes),
-            new("Super NES rings", "snes/peterlemon/PPU/Rings/Rings.sfc", 120, Snes),
-            new("Super NES sprites (built here)", "", 10, _ => Snes(SpriteRom())),
+            new("Super NES text (2 / 4 bpp)", "snes/gilyon/cputest/cputest-basic.sfc", 180, Snes, Tiles: Planar),
+            new("Super NES 2 bpp map", "snes/peterlemon/PPU/BGMAP/8x8/2BPP/8x8BG1Map2BPP32x328PAL/8x8BG1Map2BPP32x328PAL.sfc", 60, Snes, Tiles: Planar),
+            new("Super NES 8 bpp flipped tiles", "snes/peterlemon/PPU/BGMAP/8x8/8BPP/TileFlip/8x8BGMapTileFlip.sfc", 60, Snes, Tiles: Planar),
+            new("Super NES mode 7", "snes/peterlemon/PPU/Mode7/RotZoom/RotZoom.sfc", 90, Snes, Tiles: Linear8),
+            new("Super NES rings", "snes/peterlemon/PPU/Rings/Rings.sfc", 120, Snes, Tiles: Planar),
+            new("Super NES sprites (built here)", "", 10, _ => Snes(SpriteRom()), Tiles: Planar, Aligned: true),
             new("Game Boy Advance hello (bitmap mode)", "gba/jsmolka/ppu/hello.gba", 120, Gba, NotTiles: true),
-            new("Game Boy Advance stripes", "gba/jsmolka/ppu/stripes.gba", 120, Gba),
-            new("Game Boy Advance shades", "gba/jsmolka/ppu/shades.gba", 120, Gba),
-            new("Master System", "sms/vdptest/VDPTEST.sms", 120, rom => { var m = new SmsCore.Sms { DiscardOutput = true }; m.Load(rom, SmsCore.SmsModel.MasterSystem, "vdptest.sms"); return m; }),
-            new("Game Gear", "sms/vdptest/VDPTEST.sms", 120, rom => { var m = new SmsCore.Sms { DiscardOutput = true }; m.Load(rom, SmsCore.SmsModel.GameGear, "vdptest.gg"); return m; }),
-            new("Game Boy", "gb/acid2/dmg-acid2.gb", 60, rom => { var g = new GameBoy(); g.Load(rom, null); return g; }),
-            new("Game Boy Color", "gb/acid2/cgb-acid2.gbc", 60, rom => { var g = new GameBoy(); g.Load(rom, null); return g; }),
+            new("Game Boy Advance flips and sprites (built here)", "", 10, _ => GbaScene(), Tiles: Gba, Aligned: true),
+            new("Game Boy Advance stripes", "gba/jsmolka/ppu/stripes.gba", 120, Gba, Tiles: Gba),
+            new("Game Boy Advance shades", "gba/jsmolka/ppu/shades.gba", 120, Gba, Tiles: Gba),
+            new("Master System flips and sprites (built here)", "", 10, _ => SmsScene(SmsCore.SmsModel.MasterSystem), Tiles: Sega4, Aligned: true),
+            new("Game Gear flips and sprites (built here)", "", 10, _ => SmsScene(SmsCore.SmsModel.GameGear), Tiles: Sega4, Aligned: true),
+            new("Master System", "sms/vdptest/VDPTEST.sms", 120, rom => { var m = new SmsCore.Sms { DiscardOutput = true }; m.Load(rom, SmsCore.SmsModel.MasterSystem, "vdptest.sms"); return m; }, Tiles: Sega4),
+            new("Game Gear", "sms/vdptest/VDPTEST.sms", 120, rom => { var m = new SmsCore.Sms { DiscardOutput = true }; m.Load(rom, SmsCore.SmsModel.GameGear, "vdptest.gg"); return m; }, Tiles: Sega4),
+            new("Game Boy", "gb/acid2/dmg-acid2.gb", 60, rom => { var g = new GameBoy(); g.Load(rom, null); return g; }, Tiles: Planar),
+            new("Game Boy Color", "gb/acid2/cgb-acid2.gbc", 60, rom => { var g = new GameBoy(); g.Load(rom, null); return g; }, Tiles: Planar),
         ];
         string tmp = keep ?? Path.Combine(Path.GetTempPath(), "beamracer-hdtiletest-" + Environment.ProcessId);
         try
@@ -173,6 +317,22 @@ static class HdTileTest
         int captured = 0;
         for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) if (rec.Capture.Tile[y * HdTileCapture.MaxW + x] >= 0) captured++;
         Check(captured >= 128, $"{c.Name}: tiles recorded at {captured} of {w * h} pixels");
+        if (c.Aligned)
+        {
+            int bad = 0, hFlipped = 0, vFlipped = 0;
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    int i = y * HdTileCapture.MaxW + x, ofs = rec.Capture.Ofs[i];
+                    if (rec.Capture.Tile[i] < 0) continue;
+                    bool hf = (ofs & 0x40) != 0, vf = (ofs & 0x80) != 0;
+                    if (hf) hFlipped++;
+                    if (vf) vFlipped++;
+                    if ((hf ? 7 - (ofs & 7) : ofs & 7) != (x & 7) || (vf ? 7 - (ofs >> 3 & 7) : ofs >> 3 & 7) != (y & 7)) bad++;
+                }
+            Check(bad == 0 && hFlipped > 0 && vFlipped > 0,
+                $"{c.Name}: each pixel's column, row and flips agree with its place on the grid ({bad} differ; {hFlipped} / {vFlipped} flipped)");
+        }
 
         // 2. the recorded pack composes the original picture
         string full = Path.Combine(dir, "full");
@@ -185,6 +345,11 @@ static class HdTileTest
         var (pack, outFull, cap) = Compose(c, rom, full);
         Check(pack.SystemName == ((IHdTileCore)core).HdPackSystem && pack.Scale == 2, $"{c.Name}: hires.txt names the system and scale");
         Check(outFull != null && SameAsUpscaled(outFull, plain, w, h, 2, cap) == 0, $"{c.Name}: the recorded pack draws the original picture");
+        if (c.Tiles != null)
+        {
+            int conflicts = CheckLayout(full, c.Tiles, out int compared);
+            Check(compared > 0 && conflicts == 0, $"{c.Name}: recorded pixels match their tiles' bytes ({conflicts} of {compared} differ)");
+        }
 
         // 3. one tile replaced
         Check(target.Count > 0, $"{c.Name}: a tile to replace ({target.Count} pixels, {target.Hex[..Math.Min(16, target.Hex.Length)]}...)");

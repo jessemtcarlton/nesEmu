@@ -378,6 +378,11 @@ Not emulated:
 
 ## Improvements on the original hardware
 
+- **HD packs** ([HD packs](../tools/hd-packs.md)): in the tile modes 0-2, while a pack or Record HD pack is attached, the
+  text and rotation/scaling backgrounds and the sprites note the tile source of each pixel and the composition records the
+  winning layer (`GbaPpu.Hd.cs`; compositor and recorder shared, `NesCore/HdPacks`). Pixels changed by blending, brightness or
+  green swap and the bitmap modes keep the console's picture. With nothing attached the picture is the same (`NesTest
+  hdtiletest`, also with flipped tiles and sprites).
 - **Cheat codes** ([Cheat codes](../tools/cheat-codes.md#game-boy-advance)): CodeBreaker, GameShark and Action Replay RAM codes
   are written before each frame; ROM patches replace the game pak halfwords the bus reads (`Gba.Cheats.cs`, `Gba.Bus.cs`).
 - **Optional enhancements** ([manual](../manual/enhancements.md)), off by default: "Remove sprite limit" ignores the line's

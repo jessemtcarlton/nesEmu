@@ -92,6 +92,8 @@ default), **Resume when a game opens** (Ask, Always, Never) and **Autosave every
 - **Flash a red mark when the emulation slows down or drops time**
 - **NES picture and palette** (NES only): **Emulate OAM corruption (accurate sprite glitches)**, **Use HD pack**,
   **Load HD pack (zip)…** (with a status caption), **Palette** (a list), **Load .pal file…**, **NTSC adjust…**
+- **HD pack** (Super NES, Game Boy / Color, Game Boy Advance, Master System and Game Gear): **Use HD pack**, **Load HD pack (zip)…**, **Record HD
+  pack** ("Stop recording HD pack (<n> tiles)" while recording), **Recording scale** (1x to 4x), a status caption
 
 The sections of the Game Boy, Super NES, Game Boy Advance, Master System / Game Gear, Mega Drive / Genesis, PC Engine /
 TurboGrafx-16 and MSX / MSX2 end with their enhancements (off by default; the sprite limit and overclock are greyed out during netplay and movies): **Remove sprite limit (less flicker)**, **Overclock
