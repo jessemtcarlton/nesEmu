@@ -24,6 +24,7 @@
     "pm"
   ],
   "tests": [
+    {"suite": "cpudebugtest --more: the processor debugger on the S1C88 (a program in a cartridge of its own, CARS / RET): an execute range, a condition, a hit count and a logpoint, the trace filter, the code/data logger where the program runs from ROM, Frame and Scanline steps (or their refusal where the picture has no lines), step over / into / out of a call, and a twin run with breakpoints that never stop ending in the same state as one without the debugger; the hooks, the line refusal, the delay-slot step out, the read watch and the idle twin each proven by breaking them on purpose", "command": "NesTest cpudebugtest --more", "result": "cpudebugtest: all passed (304 checks over every processor in the full run; 140 in --more)", "source": "tools/NesTest/CpuDebugTest.More.cs, run on branch debuggers-rest, 2026-12-29"},
     {"suite": "inspecttest: the viewer interfaces on Pokemon Party Mini (reads leave state and picture unchanged, recorded image hashes, 120 frames viewed against a twin run, the main layer, sprites, palettes and tiles hold what the core drew, each check proven by a mutation)", "command": "NesTest inspecttest", "result": "inspecttest: all checks passed (1076 checks over every system with test ROMs and the ROM sets present)", "source": "tools/NesTest/InspectTest.Newer.cs, run on branch viewers-new, 2026-12-29"},
     {
       "suite": "Game sweep (No-Intro Pokémon Mini set, 16 games, 3000 frames each, scripted A / C / Right)",

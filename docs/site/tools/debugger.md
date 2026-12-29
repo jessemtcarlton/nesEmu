@@ -158,8 +158,9 @@ condition, a hit count of 5 with a logpoint beside it (five lines, no stop), the
 instructions at one address), the code/data log (the loop's bytes code and a jump target, the table data only, an unused byte
 untouched, the file saved, loaded back and refused for another CRC) where the core has one, and the Frame and Scanline steps
 (the refused line step where the picture has no lines). On the processors added last it also checks step over, into and out
-of a call, and that a console run for some frames with breakpoints set that never stop ends in exactly the state of one run
-without the debugger (`cpudebugtest --more` runs these alone).
+of a call (all but the Jaguar's, whose RISCs have no call instruction), and that a console run for some frames with
+breakpoints set that never stop ends in exactly the state of one run without the debugger (`cpudebugtest --more` runs these
+alone).
 
 ## Opening the tools (desktop)
 
