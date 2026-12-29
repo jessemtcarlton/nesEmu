@@ -65,12 +65,19 @@ public sealed partial class Vb
     }
 
     // the CPU's loads and stores; Lua hooks (NesCore.Scripting) see them at the 27-bit bus address
-    internal uint Read8(uint a) { Cpu.Cycles += Waits(a, 1); uint v = ReadRaw(a, 1); return Cpu.Script is { Access: true } s ? (uint)s.Read(a & 0x07FFFFFF, (int)v, 1) & 0xFF : v; }
-    internal uint Read16(uint a) { Cpu.Cycles += Waits(a, 2); uint v = ReadRaw(a, 2); return Cpu.Script is { Access: true } s ? (uint)s.Read(a & 0x07FFFFFF, (int)v, 2) & 0xFFFF : v; }
-    internal uint Read32(uint a) { Cpu.Cycles += Waits(a, 4); uint v = ReadRaw(a, 4); return Cpu.Script is { Access: true } s ? (uint)s.Read(a & 0x07FFFFFF, (int)v, 4) : v; }
-    internal void Write8(uint a, uint v) { Cpu.Cycles += Waits(a, 1); Cpu.Script?.WriteIf(a & 0x07FFFFFF, (int)(v & 0xFF), 1); WriteByte(a, v); }
-    internal void Write16(uint a, uint v) { Cpu.Cycles += Waits(a, 2); Cpu.Script?.WriteIf(a & 0x07FFFFFF, (int)(v & 0xFFFF), 2); WriteRaw(a, v, 2); }
-    internal void Write32(uint a, uint v) { Cpu.Cycles += Waits(a, 4); Cpu.Script?.WriteIf(a & 0x07FFFFFF, (int)v, 4); WriteRaw(a, v, 4); }
+    internal uint Read8(uint a) { Cpu.Cycles += Waits(a, 1); uint v = ReadRaw(a, 1); Watch(a, v, false, 1); return Cpu.Script is { Access: true } s ? (uint)s.Read(a & 0x07FFFFFF, (int)v, 1) & 0xFF : v; }
+    internal uint Read16(uint a) { Cpu.Cycles += Waits(a, 2); uint v = ReadRaw(a, 2); Watch(a, v, false, 2); return Cpu.Script is { Access: true } s ? (uint)s.Read(a & 0x07FFFFFF, (int)v, 2) & 0xFFFF : v; }
+    internal uint Read32(uint a) { Cpu.Cycles += Waits(a, 4); uint v = ReadRaw(a, 4); Watch(a, v, false, 4); return Cpu.Script is { Access: true } s ? (uint)s.Read(a & 0x07FFFFFF, (int)v, 4) : v; }
+    internal void Write8(uint a, uint v) { Cpu.Cycles += Waits(a, 1); Watch(a, v & 0xFF, true, 1); Cpu.Script?.WriteIf(a & 0x07FFFFFF, (int)(v & 0xFF), 1); WriteByte(a, v); }
+    internal void Write16(uint a, uint v) { Cpu.Cycles += Waits(a, 2); Watch(a, v & 0xFFFF, true, 2); Cpu.Script?.WriteIf(a & 0x07FFFFFF, (int)(v & 0xFFFF), 2); WriteRaw(a, v, 2); }
+    internal void Write32(uint a, uint v) { Cpu.Cycles += Waits(a, 4); Watch(a, v, true, 4); Cpu.Script?.WriteIf(a & 0x07FFFFFF, (int)v, 4); WriteRaw(a, v, 4); }
+
+    /// <summary>The processor debugger's read and write breakpoints and code/data log (Vb.Debug.cs), at 27-bit bus addresses.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    void Watch(uint a, uint v, bool write, int size)
+    {
+        if (Cpu.Debug is { WatchesAccess: true } d) d.Access(a & 0x07FFFFFF, (int)v, write, size);
+    }
 
     /// <summary>A byte write: VIP registers take the whole source register (byte writes to them act as halfword writes).</summary>
     void WriteByte(uint a, uint v)

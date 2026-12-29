@@ -188,8 +188,8 @@ sealed class CpuDebuggerWindow : ViewerWindow
     {
         if (_session is not { Broken: true } || Hook is not { } h) { _message = M.StopFirst; _status.Text = _message; return; }
         if (_session.Raster == null) { _message = M.CpuNoRaster; _status.Text = _message; return; }
+        if (!run(h)) { _message = CpuDebugView.NoLines; _status.Text = _message; return; }
         _viewAt = null;
-        run(h);
     }
 
     void RunToLine()

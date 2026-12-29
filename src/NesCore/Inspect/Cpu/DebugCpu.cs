@@ -50,6 +50,19 @@ public abstract class DebugCpu
     /// <summary>The flags register in words ("nvmxdizc" with set flags in capitals), for the register panel; empty when none.</summary>
     public virtual string FlagsText => "";
 
+    /// <summary>True when a call keeps its return address in a register (the SH-2's PR, the V810's r31, the Super FX's R11), not on
+    /// the stack: step out then counts the calls and returns it sees instead of following the stack pointer.</summary>
+    public virtual bool LinkRegisterCalls => false;
+
+    /// <summary>Instructions the processor runs after a jump or a return before it lands, each seen by the hook as one of its own
+    /// (the Super FX's delay byte, the Jaguar RISCs' delay slot): step out stops after them. 0 when a branch's slot runs with the
+    /// branch (the SH-2) or there is none.</summary>
+    public virtual int DelaySlots => 0;
+
+    /// <summary>Where the call <paramref name="line"/> at <paramref name="pc"/> comes back to, for step over: the next instruction,
+    /// unless a delay slot runs with the call (the SH-2) or the call names its return (the Super FX's LINK).</summary>
+    public virtual long ReturnAddress(long pc, DisasmLine line) => pc + line.Length;
+
     /// <summary>Gives the processor its hook (null: none). The processor calls <see cref="CpuDebugHook.Exec"/> before each
     /// instruction while it has one, and nothing else is spent while it has none.</summary>
     protected internal abstract void SetHook(CpuDebugHook? hook);

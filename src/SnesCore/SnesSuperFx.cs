@@ -161,6 +161,7 @@ public sealed partial class SnesSuperFx
     void Step()
     {
         StepHook?.Invoke(_pbr, _r[15]);
+        if (Debug != null && !PrefixPending) Debug.Exec((long)_pbr << 16 | _r[15]); // the processor debugger (SnesSuperFx.Debug.cs)
         Script?.Exec((long)_pbr << 16 | _r[15]);
         int op = NextByte();
         if (op >= 0x05 && op <= 0x0F)
@@ -354,6 +355,7 @@ public sealed partial class SnesSuperFx
         byte b0 = RamByte(bank, e), b1 = RamByte(bank, (ushort)(e + 1));
         _lastRamAddr = (uint)(bank << 16 | a);
         ushort v = (a & 1) == 0 ? (ushort)(b0 | b1 << 8) : (ushort)(b1 | b0 << 8);
+        if (Debug is { WatchesAccess: true } d) d.Access(0x700000 | bank << 16 | a, v, false, 2);
         if (Script is { Access: true } s) v = (ushort)s.Read(0x700000 | bank << 16 | a, v, 2);
         return v;
     }
@@ -366,6 +368,7 @@ public sealed partial class SnesSuperFx
         _ramBusyUntil = _clock + WriteClocks(true);
         ushort e = (ushort)(a & ~1);
         _lastRamAddr = (uint)(bank << 16 | a);
+        if (Debug is { WatchesAccess: true } d) d.Access(0x700000 | bank << 16 | a, value, true, 2);
         if (Script is { Access: true } s) s.Write(0x700000 | bank << 16 | a, value, 2);
         if ((a & 1) == 0)
         {
@@ -384,6 +387,7 @@ public sealed partial class SnesSuperFx
         RamWait();
         _lastRamAddr = (uint)(bank << 16 | a);
         byte v = RamByte(bank, a);
+        if (Debug is { WatchesAccess: true } d) d.Access(0x700000 | bank << 16 | a, v, false, 1);
         return Script is { Access: true } s ? (byte)s.Read(0x700000 | bank << 16 | a, v) : v;
     }
 
@@ -392,6 +396,7 @@ public sealed partial class SnesSuperFx
         RamWait();
         _ramBusyUntil = _clock + WriteClocks(false);
         _lastRamAddr = (uint)(bank << 16 | a);
+        if (Debug is { WatchesAccess: true } d) d.Access(0x700000 | bank << 16 | a, value, true, 1);
         if (Script is { Access: true } s) s.Write(0x700000 | bank << 16 | a, value);
         RamWrite(bank, a, value);
     }
@@ -401,6 +406,8 @@ public sealed partial class SnesSuperFx
     byte RomData()
     {
         if (_clock < _romReadyAt) _clock = _romReadyAt;
+        // the debugger sees the byte read at ROMBR:R14 (R14 reloads the buffer whenever it changes)
+        if (Debug is { WatchesAccess: true } d) d.Access((long)_romb << 16 | _r[14], _romBuffer, false, 1);
         return _romBuffer;
     }
 

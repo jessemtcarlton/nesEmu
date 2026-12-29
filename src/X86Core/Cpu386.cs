@@ -187,6 +187,7 @@ public sealed partial class Cpu386
         _startEip = Eip; _startEsp = Regs[ESP]; _startFlags = Eflags;
         _noTrap = false;
         StepHook?.Invoke();
+        Debug?.Exec(SegBase[CS] + Eip); // the processor debugger (Cpu386.Debug.cs), at linear addresses
         Script?.Exec(SegBase[CS] + Eip); // Lua exec hooks (NesCore.Scripting), at linear addresses
         try
         {

@@ -17,6 +17,8 @@ public static class CpuDebugView
 {
     /// <summary>The refusal of a frame or line step on a core without <see cref="IDebugRaster"/>.</summary>
     public const string NoRaster = "This system has no frame or line steps";
+    /// <summary>The refusal of a line step on a core whose picture has no lines (<see cref="IDebugRaster.DebugHasLines"/>).</summary>
+    public const string NoLines = "This system has frame steps but no line steps";
     /// <summary>The refusal of the code/data logger on a core without <see cref="ICodeDataMap"/>.</summary>
     public const string NoCdl = "This system has no code/data logger yet";
     /// <summary>The logger's note, in every app.</summary>

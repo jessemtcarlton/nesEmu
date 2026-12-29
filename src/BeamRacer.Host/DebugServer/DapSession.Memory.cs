@@ -94,7 +94,7 @@ public sealed partial class DapSession
         {
             var dc = t.Cpus[cpu];
             long limit = dc.AddressBits >= 63 ? long.MaxValue : 1L << dc.AddressBits;
-            int unit = dc.Disassembler.Name switch { "ARM7TDMI" => (dc.DisasmMode & NesCore.Inspect.Cpu.DisasmArm7.Thumb) != 0 ? 2 : 4, "68000" => 2, _ => 1 };
+            int unit = dc.Disassembler.Name switch { "ARM7TDMI" => (dc.DisasmMode & NesCore.Inspect.Cpu.DisasmArm7.Thumb) != 0 ? 2 : 4, "68000" or "SH-2" or "V810" or "Jaguar GPU" or "Jaguar DSP" => 2, _ => 1 };
             // backwards: there is no reliable way to decode backwards on these sets, so start an estimated distance before and
             // decode forwards (the IDE asks again as the user scrolls)
             long pos = at;
