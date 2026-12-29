@@ -80,6 +80,7 @@ public sealed unsafe partial class EmulatorHost
     public void SetHdPacks(bool on)
     {
         UseHdPacks = on;
+        if (!NesActive) { ReloadTileHd(); return; } // EmulatorHost.HdTiles.cs
         var pack = on && RomName != null ? FindHdPack(RomName) : null;
         lock (EmuLock)
         {

@@ -38,6 +38,7 @@ public sealed partial class GbaPpu
     void RenderLine(int line)
     {
         var dst = Output.AsSpan(line * 240, 240);
+        if (HdTiles != null) HdLineStart(line); // GbaPpu.Hd.cs
         if ((_dispcnt & 0x80) != 0)
         {
             dst.Fill(0xFFFFFFFF);
@@ -82,6 +83,7 @@ public sealed partial class GbaPpu
         int ty = y >> 3;
         int sbRow = ty >= 32 ? ((size & 1) != 0 ? 2 : 1) : 0;
         int hofs = _hofs[bg];
+        var hdSrc = HdTiles != null ? _hdBgSrc[bg] : null;
         for (int x = 0; x < 240; x++)
         {
             int sx = mosaic ? x - x % mh : x;
@@ -98,12 +100,14 @@ public sealed partial class GbaPpu
                 int a = charBase + tile * 64 + py * 8 + px;
                 int idx = a < 0x10000 ? Vram[a] : 0;
                 buf[x] = idx == 0 ? Clear : Pal(idx);
+                if (hdSrc != null) HdNote(bg, x, HdSource(charBase + tile * 64, true, 0), px, py, entry);
             }
             else
             {
                 int a = charBase + tile * 32 + py * 4 + (px >> 1);
                 int idx = a < 0x10000 ? (Vram[a] >> ((px & 1) * 4)) & 0xF : 0;
                 buf[x] = idx == 0 ? Clear : Pal((entry >> 12) * 16 + idx);
+                if (hdSrc != null) HdNote(bg, x, HdSource(charBase + tile * 32, false, entry >> 12), px, py, entry);
             }
         }
     }
@@ -140,6 +144,7 @@ public sealed partial class GbaPpu
             int a = charBase + tile * 64 + (ty & 7) * 8 + (tx & 7);
             int idx = a < 0x10000 ? Vram[a] : 0;
             buf[x] = idx == 0 ? Clear : Pal(idx);
+            if (HdTiles != null) HdNote(bg, x, HdSource(charBase + tile * 64, true, 0), tx & 7, ty & 7, 0);
         }
     }
 
@@ -278,6 +283,11 @@ public sealed partial class GbaPpu
                 _objColor[sx] = Pal(palBase + idx);
                 _objPrio[sx] = (byte)prio;
                 _objSemi[sx] = objMode == 1;
+                if (HdTiles != null)
+                {
+                    _hdObjSrc[sx] = HdSource(0x10000 + (tileNum & 0x3FF) * 32, c256, c256 ? 0 : a2 >> 12) | HdObjFlag;
+                    _hdObjOfs[sx] = (byte)((tx & 7) | (ty & 7) << 3 | (hflip ? 0x40 : 0) | (vflip ? 0x80 : 0));
+                }
             }
         }
     }
@@ -356,17 +366,21 @@ public sealed partial class GbaPpu
                 }
             }
             if (track) { _gWin1[x] = (byte)l1; _gWin2[x] = (byte)(used2 ? l2 : 5); }
+            if (HdTiles != null) HdPixel(x, l1, outc != c1);
             _mixed[x] = outc;
         }
         // green swap (4000002h bit 0, GBATEK "Undocumented - Green Swap"): the mixed picture goes out with the green of each
         // pair of pixels exchanged
         if (_greenSwap != 0)
+        {
+            HdTiles?.Spoil();
             for (int x = 0; x < 240; x += 2)
             {
                 int a = _mixed[x], b = _mixed[x + 1];
                 _mixed[x] = (ushort)(a & ~0x3E0 | b & 0x3E0);
                 _mixed[x + 1] = (ushort)(b & ~0x3E0 | a & 0x3E0);
             }
+        }
         for (int x = 0; x < 240; x++) dst[x] = rgb[_mixed[x]];
         if (track) LayerLine(bgEnable, objOn);
     }

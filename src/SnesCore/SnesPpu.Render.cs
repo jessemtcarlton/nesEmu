@@ -76,6 +76,8 @@ public sealed partial class SnesPpu
         bool hires = mode is 5 or 6 || (Setini & 0x08) != 0;
         RowHires[row] = hires;
         var dst = Output.AsSpan(row * 512, 512);
+        var hd = HdTiles; // SnesPpu.Hd.cs: null unless an HD pack or a recording is attached
+        if (hd != null) HdLineStart(hd, row, hires, bright);
         if (ForcedBlank)
         {
             dst[..(hires ? 512 : 256)].Fill(0xFF000000);
@@ -150,6 +152,7 @@ public sealed partial class SnesPpu
                 bool half = (adSub & 0x40) != 0 && !forceBlack && !((wSel & 0x02) != 0 && subBackdrop && !hires);
                 outMain = Blend(outMain, operand, (adSub & 0x80) != 0, half);
             }
+            if (hd != null) HdPixel(hd, x, row, mainLayer, bgx, forceBlack || (mathAllowed && layerMath));
             if (track)
             {
                 _mainWin[x] = (byte)(forceBlack ? 6 : mainLayer);
@@ -257,6 +260,8 @@ public sealed partial class SnesPpu
         int baseH = (Hofs[bg] & 0x3FF) * (hires ? 2 : 1);
         int fine = baseH & 7;
         int wordsPerTile = bpp * 4;
+        var hdSrc = HdTiles != null ? _hdBgSrc[bg] : null;
+        var hdOfs = _hdBgOfs[bg];
         for (int c = 0; ; c++)
         {
             int x0 = c * 8 - fine;
@@ -282,6 +287,7 @@ public sealed partial class SnesPpu
             int w = charBase + (sub & 0x3FF) * wordsPerTile + (py & 7);
             DecodeRow(w, bpp);
             byte p = (byte)(entry >> 13 & 1);
+            int src = hdSrc == null ? 0 : HdBgSource(w - (py & 7), bpp, bpp == 2 ? palBase + pal * 4 : bpp == 4 ? pal * 16 : direct ? pal : 0, direct);
             for (int i = 0; i < 8; i++)
             {
                 int x = x0 + i;
@@ -296,6 +302,7 @@ public sealed partial class SnesPpu
                 };
                 col[x] = (ushort)(color | 0x8000);
                 pri[x] = p;
+                if (hdSrc != null) { hdSrc[x] = src; hdOfs[x] = (byte)((hf ? 7 - i : i) | (py & 7) << 3 | (hf ? 0x40 : 0) | (vf ? 0x80 : 0)); }
             }
         }
         if (mosaicSize > 1)
@@ -305,6 +312,7 @@ public sealed partial class SnesPpu
             {
                 int s = x - x % ms;
                 col[x] = col[s]; pri[x] = pri[s];
+                if (hdSrc != null) { hdSrc[x] = hdSrc[s]; hdOfs[x] = hdOfs[s]; }
             }
         }
     }
@@ -364,6 +372,8 @@ public sealed partial class SnesPpu
         int over = M7Sel >> 6;
         bool flipX = (M7Sel & 1) != 0;
         bool direct = (CgWSel & 1) != 0;
+        var hdSrc = HdTiles != null ? _hdBgSrc[bg] : null;
+        var hdOfs = _hdBgOfs[bg];
         for (int x = 0; x < 256; x++)
         {
             int sx = flipX ? 255 - x : x;
@@ -386,12 +396,14 @@ public sealed partial class SnesPpu
                 col[x] = (ushort)((direct ? DirectColor(pix, 0) : Color(pix)) | 0x8000);
                 pri[x] = 0;
             }
+            if (hdSrc != null) { hdSrc[x] = HdMode7Source(tile, extBg, direct && !extBg); hdOfs[x] = (byte)((px & 7) | (py & 7) << 3); }
         }
         if (mosaicSize > 1)
             for (int x = 0; x < 256; x++)
             {
                 int s = x - x % mosaicSize;
                 col[x] = col[s]; pri[x] = pri[s];
+                if (hdSrc != null) { hdSrc[x] = hdSrc[s]; hdOfs[x] = hdOfs[s]; }
             }
     }
 
@@ -462,6 +474,7 @@ public sealed partial class SnesPpu
                 int tile = (((t0 & 0x0F) + c) & 0x0F) | (((t0 & 0xF0) + ((row >> 3) << 4)) & 0xF0);
                 int word = nameBase + ((attr & 1) != 0 ? gap : 0) + tile * 16 + (row & 7);
                 DecodeRow(word, 4);
+                int src = HdTiles == null ? 0 : HdBgSource(word - (row & 7), 4, 128 + pal * 16, false);
                 for (int i = 0; i < 8; i++)
                 {
                     int x = tx + i;
@@ -471,6 +484,7 @@ public sealed partial class SnesPpu
                     _objColor[x] = (ushort)(Color(128 + pal * 16 + idx) | 0x8000);
                     _objPrio[x] = (byte)prio;
                     _objMath[x] = pal >= 4;
+                    if (HdTiles != null) { _hdObjSrc[x] = src; _hdObjOfs[x] = (byte)((hf ? 7 - i : i) | (row & 7) << 3 | (hf ? 0x40 : 0) | (vf ? 0x80 : 0)); }
                 }
             }
         }

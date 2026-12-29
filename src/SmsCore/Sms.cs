@@ -256,6 +256,7 @@ public sealed partial class Sms : IZ80Bus
     void FinishPicture()
     {
         _frameDone = true;
+        Vdp.HdTiles?.EndFrame(); // SmsVdp.Hd.cs
         int lines = Vdp.PictureLines;
         if (Model == SmsModel.GameGear)
         {

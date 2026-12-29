@@ -211,6 +211,7 @@ public sealed partial class Gba
     /// <summary>The PPU entered vertical blank: the frame is complete.</summary>
     internal void FrameComplete()
     {
+        Ppu.HdTiles?.EndFrame(); // GbaPpu.Hd.cs
         Array.Copy(Ppu.Output, FrameBuffer, FrameBuffer.Length);
         FrameCount++;
         _frameDone = true;

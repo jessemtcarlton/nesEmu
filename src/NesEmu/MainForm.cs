@@ -315,7 +315,7 @@ public sealed partial class MainForm : Form
         Host.EmulateOamCorruption = _settings.EmulateOamCorruption;
         oamCorrupt.Click += (_, _) => { Host.EmulateOamCorruption = _settings.EmulateOamCorruption = oamCorrupt.Checked; };
         view.DropDownItems.Add(NesOnly(oamCorrupt));
-        view.DropDownItems.Add(NesOnly(BuildHdPackMenu())); // MainForm.HdPack.cs
+        view.DropDownItems.Add(ForSystems(BuildHdPackMenu(), HdPackModel.Scope)); // MainForm.HdPack.cs
         BuildVrMenu(view); // MainForm.Vr.cs
 
         var tools = new ToolStripMenuItem("&Tools");

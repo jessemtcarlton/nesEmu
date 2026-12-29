@@ -85,6 +85,8 @@ public static class MenuScope
     public static readonly Item NesPorts = R("NES ports, Four Score, expansion port, Family BASIC", SystemScope.Nes);
     public static readonly Item Microphone = R("NES microphone button (Famicom pad 2)", SystemScope.Nes);
     public static readonly Item NesPicture = R("NES picture: OAM corruption, HD pack, palette, NTSC", SystemScope.Nes);
+    /// <summary>HD packs and Record HD pack on the tile-based systems besides the NES (the NES has its pack rows in NesPicture).</summary>
+    public static readonly Item TileHdPack = R("HD pack and Record HD pack on the tile-based systems besides the NES", [.. SystemScope.SuperNes, .. SystemScope.GameBoy, .. SystemScope.GameBoyAdvance, ConsoleSystem.MasterSystem, ConsoleSystem.GameGear]);
     public static readonly Item ReduceSlowdown = R("NES reduce slowdown", SystemScope.Nes);
     public static readonly Item Fm2Export = R("NES movie export as .fm2", SystemScope.Nes);
     public static readonly Item LagReset = R("NES reset lag count", SystemScope.Nes);
@@ -101,5 +103,5 @@ public static class MenuScope
     ];
 
     /// <summary>Every scoped row of a shared section.</summary>
-    public static readonly Item[] Rows = [FdsBios, NesPorts, Microphone, NesPicture, ReduceSlowdown, Fm2Export, LagReset, Glasses, Anaglyph];
+    public static readonly Item[] Rows = [FdsBios, NesPorts, Microphone, NesPicture, TileHdPack, ReduceSlowdown, Fm2Export, LagReset, Glasses, Anaglyph];
 }

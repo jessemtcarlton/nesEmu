@@ -398,6 +398,7 @@ public sealed unsafe partial class EmulatorHost
             ReleaseSensors();
             if (ReferenceEquals(core, Gb)) AttachSensors(); // camera picture source and tilt (EmulatorHost.Sensors.cs)
             if (NesActive) LeaveNes();
+            DetachTileHdLocked(); // EmulatorHost.HdTiles.cs: the last game's pack or recording
             _core = core;
             AttachKeyboard(); // EmulatorHost.Keyboard.cs
             ApplyDisplay(UserDisplay);
@@ -423,6 +424,7 @@ public sealed unsafe partial class EmulatorHost
             _redraw = true;
         }
         _saves.Flush(all: true); // the battery save staged under EmuLock above, written outside it
+        ReloadTileHd(); // the game's HD pack (EmulatorHost.HdTiles.cs)
         RaiseFaultNotice();
         // a zip cut by its limits (a disk count or the byte budget): the user is told what was left out, once the core has loaded
         if (cbm != null) foreach (var problem in cbm.Problems) Notice?.Invoke(problem);
@@ -451,6 +453,7 @@ public sealed unsafe partial class EmulatorHost
         _gameImage = null; _lastSaved = null;
         Md.CloseDiscs(); // a Sega CD game's files
         Snes.CloseMsu(); // a Super NES game's MSU-1 files (SnesCore/SnesMsuMedia.cs)
+        DetachTileHdLocked(); // EmulatorHost.HdTiles.cs
         _hdValid = false;
         ApplyDisplay(UserDisplay);
     }
@@ -479,7 +482,7 @@ public sealed unsafe partial class EmulatorHost
                 for (int x = 0; x < W; x++) d[y * W + x] = Swap(_snesLow[sy * W + x]);
             }
             if (w > Ppu.Width || h > Ppu.Height) ConvertConsoleHd(src, w, h);
-            else _hdValid = false;
+            else if (!ConvertTileHd(src, w, h)) _hdValid = false; // an HD pack's picture (EmulatorHost.HdTiles.cs)
             if ((MdActive || PceActive || bigPlugin) && (Display.SourceHeight != lh)) ApplyDisplay(UserDisplay); // 224 or 240 lines (PAL's V30)
             return;
         }
@@ -496,6 +499,7 @@ public sealed unsafe partial class EmulatorHost
             int sy = Math.Min(y, h - 1);
             for (int x = 0; x <= w && x < W; x++) d[y * W + x] = Swap(src[sy * w + Math.Min(x, w - 1)]);
         }
+        if (ConvertTileHd(src, w, h)) return; // an HD pack's picture (EmulatorHost.HdTiles.cs)
         // a narrow Game & Watch unit's artwork (Multi Screen, 194 wide) brings an HD picture at 3x its own size: placed where the
         // picture's columns are, drawn sharp at the picture's aspect
         if (GwActive && Gw.ArtworkHd is { } narrowHd)

@@ -1,0 +1,361 @@
+using System.Globalization;
+using GbCore;
+using NesCore.Display;
+using NesCore.HdPacks;
+using NesCore.Systems;
+using SnesCore;
+
+/// <summary>
+/// HD packs on the tile-based systems (NesCore/HdPacks/HdTileCapture.cs): per system, from a test ROM
+///   1. the capture changes nothing the console does (pictures with and without it are the same);
+///   2. Record HD pack writes a pack whose tiles are the console's own pixels, so the full recorded pack composes the original
+///      picture exactly at its scale (keys, palettes, columns, rows and flips round-trip);
+///   3. a pack with one recorded tile replaced by a picture whose every pixel is different draws that picture (flipped as the
+///      tile is) exactly where the capture says the tile is drawn, and every other output pixel is the console's own.
+/// hdtiletest [--testroms dir] [--keep dir]
+/// </summary>
+static class HdTileTest
+{
+    static int _fail, _checks;
+
+    static void Check(bool ok, string what)
+    {
+        _checks++;
+        if (!ok) { _fail++; Console.WriteLine("  FAIL: " + what); }
+    }
+
+    /// <summary>A test program; <paramref name="NotTiles"/>: its picture is not made of tiles (a bitmap mode), so nothing may be captured.</summary>
+    sealed record Case(string Name, string Rom, int Frames, Func<byte[], IConsoleCore> Make, bool NotTiles = false);
+
+    static IConsoleCore Gba(byte[] rom)
+    {
+        var g = new GbaCore.Gba();
+        g.Load(rom, null);
+        return g;
+    }
+
+    /// <summary>
+    /// A LoROM program that shows one 8x8 sprite tile three times on the backdrop: plain, flipped horizontally and flipped
+    /// vertically (OAM 0-2), the other 125 sprites below the picture. Tile data at $9000, colours at $9020, OAM at $9040.
+    /// </summary>
+    static byte[] SpriteRom()
+    {
+        var a = new List<byte>();
+        void B(params byte[] b) => a.AddRange(b);
+        void Loop(int start) { int rel = start - (a.Count + 2); B(0xD0, (byte)(sbyte)rel); } // BNE start
+        B(0x78);                                     // SEI
+        B(0xA9, 0x80, 0x8D, 0x00, 0x21);             // forced blank
+        B(0x9C, 0x01, 0x21);                         // OBSEL: 8x8 / 16x16, names at 0
+        B(0xA9, 0x80, 0x8D, 0x15, 0x21, 0x9C, 0x16, 0x21, 0x9C, 0x17, 0x21);
+        B(0xA2, 0x00); int l1 = a.Count;             // tile: 16 words to VRAM 0
+        B(0xBD, 0x00, 0x90, 0x8D, 0x18, 0x21, 0xE8, 0xBD, 0x00, 0x90, 0x8D, 0x19, 0x21, 0xE8, 0xE0, 0x20); Loop(l1);
+        B(0xA9, 0x80, 0x8D, 0x21, 0x21);             // CGRAM 128: sprite palette 0
+        B(0xA2, 0x00); int l2 = a.Count;
+        B(0xBD, 0x20, 0x90, 0x8D, 0x22, 0x21, 0xE8, 0xE0, 0x20); Loop(l2);
+        B(0x9C, 0x02, 0x21, 0x9C, 0x03, 0x21);       // OAM 0
+        B(0xA2, 0x00); int l3 = a.Count;
+        B(0xBD, 0x40, 0x90, 0x8D, 0x04, 0x21, 0xE8, 0xE0, 0x0C); Loop(l3);
+        B(0xA0, 0x7D); int l4 = a.Count;             // 125 sprites at Y 240
+        B(0x9C, 0x04, 0x21, 0xA9, 0xF0, 0x8D, 0x04, 0x21, 0x9C, 0x04, 0x21, 0x9C, 0x04, 0x21, 0x88); Loop(l4);
+        B(0xA0, 0x20); int l5 = a.Count;             // the high table: small, X below 256
+        B(0x9C, 0x04, 0x21, 0x88); Loop(l5);
+        B(0xA9, 0x10, 0x8D, 0x2C, 0x21);             // TM: OBJ
+        B(0xA9, 0x0F, 0x8D, 0x00, 0x21);             // full brightness
+        B(0x80, 0xFE);                               // BRA *
+        var rom = SnesMsuTest.MakeRom([.. a]);
+        for (int r = 0; r < 8; r++)
+        {
+            rom[0x1000 + r * 2] = (byte)(0xF0 >> (r / 2));
+            rom[0x1001 + r * 2] = (byte)(0x81 | r << 1);
+            rom[0x1010 + r * 2] = (byte)(r < 4 ? 0x3C : 0x00);
+            rom[0x1011 + r * 2] = (byte)(r == 0 ? 0xFF : 0x01);
+        }
+        for (int k = 0; k < 16; k++)
+        {
+            int c = (k * 2) | (31 - k * 2) << 5 | k << 10;
+            rom[0x1020 + k * 2] = (byte)c; rom[0x1021 + k * 2] = (byte)(c >> 8);
+        }
+        byte[] oam = [100, 79, 0, 0x30, 140, 79, 0, 0x70, 180, 79, 0, 0xB0];
+        oam.CopyTo(rom, 0x1040);
+        return rom;
+    }
+
+    static IConsoleCore Snes(byte[] rom)
+    {
+        var s = new Snes();
+        s.Load(rom);
+        return s;
+    }
+
+    public static int Run(string[] args)
+    {
+        string roms = "testroms";
+        string? keep = null;
+        for (int i = 0; i < args.Length - 1; i++)
+        {
+            if (args[i] == "--testroms") roms = args[i + 1];
+            if (args[i] == "--keep") keep = args[i + 1];
+        }
+        Case[] cases =
+        [
+            new("Super NES text (2 / 4 bpp)", "snes/gilyon/cputest/cputest-basic.sfc", 180, Snes),
+            new("Super NES 2 bpp map", "snes/peterlemon/PPU/BGMAP/8x8/2BPP/8x8BG1Map2BPP32x328PAL/8x8BG1Map2BPP32x328PAL.sfc", 60, Snes),
+            new("Super NES 8 bpp flipped tiles", "snes/peterlemon/PPU/BGMAP/8x8/8BPP/TileFlip/8x8BGMapTileFlip.sfc", 60, Snes),
+            new("Super NES mode 7", "snes/peterlemon/PPU/Mode7/RotZoom/RotZoom.sfc", 90, Snes),
+            new("Super NES rings", "snes/peterlemon/PPU/Rings/Rings.sfc", 120, Snes),
+            new("Super NES sprites (built here)", "", 10, _ => Snes(SpriteRom())),
+            new("Game Boy Advance hello (bitmap mode)", "gba/jsmolka/ppu/hello.gba", 120, Gba, NotTiles: true),
+            new("Game Boy Advance stripes", "gba/jsmolka/ppu/stripes.gba", 120, Gba),
+            new("Game Boy Advance shades", "gba/jsmolka/ppu/shades.gba", 120, Gba),
+            new("Master System", "sms/vdptest/VDPTEST.sms", 120, rom => { var m = new SmsCore.Sms { DiscardOutput = true }; m.Load(rom, SmsCore.SmsModel.MasterSystem, "vdptest.sms"); return m; }),
+            new("Game Gear", "sms/vdptest/VDPTEST.sms", 120, rom => { var m = new SmsCore.Sms { DiscardOutput = true }; m.Load(rom, SmsCore.SmsModel.GameGear, "vdptest.gg"); return m; }),
+            new("Game Boy", "gb/acid2/dmg-acid2.gb", 60, rom => { var g = new GameBoy(); g.Load(rom, null); return g; }),
+            new("Game Boy Color", "gb/acid2/cgb-acid2.gbc", 60, rom => { var g = new GameBoy(); g.Load(rom, null); return g; }),
+        ];
+        string tmp = keep ?? Path.Combine(Path.GetTempPath(), "beamracer-hdtiletest-" + Environment.ProcessId);
+        try
+        {
+            foreach (var (name, rom, frames) in new[] { ("NES spritecans", "spritecans-2011/spritecans.nes", 90), ("NES nestest", "other/nestest.nes", 30) })
+            {
+                string path = Path.Combine(roms, rom);
+                if (!File.Exists(path)) { Console.WriteLine($"{name}: SKIP ({path} not found)"); continue; }
+                int before = _fail;
+                RunNes(name, path, frames, Path.Combine(tmp, string.Concat(name.Where(char.IsLetterOrDigit))));
+                Console.WriteLine($"{name}: {(_fail == before ? "ok" : "FAILED")}");
+            }
+            foreach (var c in cases)
+            {
+                string path = Path.Combine(roms, c.Rom);
+                if (c.Rom.Length > 0 && !File.Exists(path)) { Console.WriteLine($"{c.Name}: SKIP ({path} not found)"); continue; }
+                int before = _fail;
+                RunCase(c, c.Rom.Length > 0 ? File.ReadAllBytes(path) : [], Path.Combine(tmp, string.Concat(c.Name.Where(char.IsLetterOrDigit))));
+                Console.WriteLine($"{c.Name}: {(_fail == before ? "ok" : "FAILED")}");
+            }
+        }
+        finally
+        {
+            if (keep == null && Directory.Exists(tmp)) Directory.Delete(tmp, true);
+        }
+        Console.WriteLine($"hdtiletest: {_checks - _fail}/{_checks} checks passed");
+        return _fail == 0 ? 0 : 1;
+    }
+
+    static uint[] Run(IConsoleCore core, int frames, HdTileSession? session)
+    {
+        for (int f = 0; f < frames; f++)
+        {
+            core.RunFrame();
+            session?.AfterFrame(core.FrameBuffer, core.FrameWidth);
+        }
+        return core.FrameBuffer.AsSpan(0, core.FrameWidth * core.FrameHeight).ToArray();
+    }
+
+    static void RunCase(Case c, byte[] rom, string dir)
+    {
+        // 1. no change to the console
+        var plainCore = c.Make(rom);
+        var plain = Run(plainCore, c.Frames, null);
+        int w = plainCore.FrameWidth, h = plainCore.FrameHeight;
+        var core = c.Make(rom);
+        var rec = new HdTileSession((IHdTileCore)core, null);
+        rec.StartRecording(2);
+        var withCapture = Run(core, c.Frames, rec);
+        Check(plain.AsSpan().SequenceEqual(withCapture), $"{c.Name}: the picture is the same with the capture on");
+        if (c.NotTiles)
+        {
+            Check(!rec.Capture.Valid && !rec.Render(core.FrameBuffer, w, h, new uint[256 * 240], 256), $"{c.Name}: a bitmap frame is not captured");
+            Check(rec.StopRecording()!.Count == 0, $"{c.Name}: nothing recorded from a bitmap frame");
+            rec.Dispose();
+            return;
+        }
+        Check(rec.Capture.Valid && rec.Capture.W == w && rec.Capture.H == h, $"{c.Name}: a {w}x{h} frame was captured");
+        if (!rec.Capture.Valid) return;
+        int captured = 0;
+        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) if (rec.Capture.Tile[y * HdTileCapture.MaxW + x] >= 0) captured++;
+        Check(captured >= 128, $"{c.Name}: tiles recorded at {captured} of {w * h} pixels");
+
+        // 2. the recorded pack composes the original picture
+        string full = Path.Combine(dir, "full");
+        if (Directory.Exists(full)) Directory.Delete(full, true);
+        int count = rec.StopRecording()!.Save(full);
+        Check(count > 0, $"{c.Name}: {count} tiles recorded");
+        var target = PickTile(rec.Capture);
+        rec.Dispose();
+        Check(((IHdTileCore)core).HdTiles == null, $"{c.Name}: the capture is off after the session");
+        var (pack, outFull, cap) = Compose(c, rom, full);
+        Check(pack.SystemName == ((IHdTileCore)core).HdPackSystem && pack.Scale == 2, $"{c.Name}: hires.txt names the system and scale");
+        Check(outFull != null && SameAsUpscaled(outFull, plain, w, h, 2, cap) == 0, $"{c.Name}: the recorded pack draws the original picture");
+
+        // 3. one tile replaced
+        Check(target.Count > 0, $"{c.Name}: a tile to replace ({target.Count} pixels, {target.Hex[..Math.Min(16, target.Hex.Length)]}...)");
+        if (target.Count == 0) return;
+        string one = Path.Combine(dir, "one");
+        Directory.CreateDirectory(one);
+        const int S = 3;
+        var marker = new uint[8 * S * 8 * S];
+        for (int y = 0; y < 8 * S; y++) for (int x = 0; x < 8 * S; x++) marker[y * 8 * S + x] = Marker(x, y);
+        using (var f = File.Create(Path.Combine(one, "marker.png"))) PngWriter.WriteRgba(f, marker, 8 * S, 8 * S);
+        File.WriteAllText(Path.Combine(one, "hires.txt"),
+            $"<ver>108\n<scale>{S}\n<system>{pack.SystemName}\n<img>marker.png\n<tile>0,{target.Hex},{target.Palette:X8},0,0,1,N\n");
+        var (_, outOne, cap1) = Compose(c, rom, one);
+        if (outOne == null) { Check(false, $"{c.Name}: the one-tile pack composed"); return; }
+        int replaced = 0, wrong = 0, other = 0;
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                int t = cap1.Tile[y * HdTileCapture.MaxW + x];
+                bool isTarget = t >= 0 && cap1.Tiles[t].Key == target.Key && cap1.Tiles[t].Palette == target.Palette;
+                int ofs = cap1.Ofs[y * HdTileCapture.MaxW + x];
+                for (int sy = 0; sy < S; sy++)
+                    for (int sx = 0; sx < S; sx++)
+                    {
+                        uint got = outOne[(y * S + sy) * 256 * S + x * S + sx];
+                        if (isTarget)
+                        {
+                            int ix = (ofs & 7) * S + ((ofs & 0x40) != 0 ? S - 1 - sx : sx), iy = (ofs >> 3 & 7) * S + ((ofs & 0x80) != 0 ? S - 1 - sy : sy);
+                            if (got != Marker(ix, iy)) wrong++;
+                        }
+                        else if (got != plain[y * w + x]) other++;
+                    }
+                if (isTarget) replaced++;
+            }
+        Check(replaced > 0 && replaced == target.Count, $"{c.Name}: the replacement is drawn at {replaced} pixels (the tile is at {target.Count})");
+        Check(wrong == 0, $"{c.Name}: the replacement's pixels are exact ({wrong} wrong)");
+        Check(other == 0, $"{c.Name}: nothing else changed ({other} other pixels differ)");
+    }
+
+    // ------------------------------------------------------------------ the NES: Record HD pack on the PPU's own capture
+
+    static NesCore.Nes BootNes(string path)
+    {
+        var nes = new NesCore.Nes();
+        nes.LoadCartridge(NesCore.Cartridge.Load(nes, path));
+        return nes;
+    }
+
+    static void RunNes(string name, string path, int frames, string dir)
+    {
+        var plainNes = BootNes(path);
+        for (int f = 0; f < frames; f++) plainNes.RunFrame();
+        var plain = (uint[])plainNes.Ppu.FrameBuffer.Clone();
+        var nes = BootNes(path);
+        var cap = new HdFrameInfo();
+        nes.Ppu.HdCapture = cap;
+        var rec = new HdPackRecorder("nes", 2);
+        for (int f = 0; f < frames; f++) { nes.RunFrame(); rec.FeedNes(cap, nes.Ppu.FrameBuffer); }
+        Check(plain.AsSpan().SequenceEqual(nes.Ppu.FrameBuffer), $"{name}: the picture is the same with the capture on");
+        string full = Path.Combine(dir, "full");
+        if (Directory.Exists(full)) Directory.Delete(full, true);
+        int count = rec.Save(full);
+        Check(count > 0, $"{name}: {count} tiles recorded");
+        Check(!File.ReadAllText(Path.Combine(full, "hires.txt")).Contains("<system>", StringComparison.Ordinal), $"{name}: a NES recording is a plain Mesen pack");
+        // the background tile drawn at the most pixels under a tenth of the picture
+        var counts = new Dictionary<(HdTileKey, uint), (int N, int T)>();
+        for (int p = 0; p < 256 * 240; p++)
+        {
+            int t = HdPackRecorder.NesTileAt(cap, p, out _);
+            if (t < 0 || cap.Tiles[t].Sprite) continue;
+            var k = (cap.Tiles[t].Key, cap.Tiles[t].Palette);
+            counts[k] = counts.TryGetValue(k, out var v) ? (v.N + 1, v.T) : (1, t);
+        }
+        var best = counts.Where(kv => kv.Value.N >= 24 && kv.Value.N < 256 * 240 / 10).OrderByDescending(kv => kv.Value.N).FirstOrDefault();
+        var outFull = ComposeNes(path, frames, full, out _);
+        Check(outFull != null && SameAsUpscaled(outFull, plain, 256, 240, 2, null) == 0, $"{name}: the recorded pack draws the original picture");
+        Check(best.Value.N > 0, $"{name}: a background tile to replace");
+        if (best.Value.N == 0) return;
+        var (key, pal) = best.Key;
+        string one = Path.Combine(dir, "one");
+        Directory.CreateDirectory(one);
+        const int S = 3;
+        var marker = new uint[8 * S * 8 * S];
+        for (int y = 0; y < 8 * S; y++) for (int x = 0; x < 8 * S; x++) marker[y * 8 * S + x] = Marker(x, y);
+        using (var f = File.Create(Path.Combine(one, "marker.png"))) PngWriter.WriteRgba(f, marker, 8 * S, 8 * S);
+        File.WriteAllText(Path.Combine(one, "hires.txt"), $"<ver>108\n<scale>{S}\n<img>marker.png\n<tile>0,{key},{pal:X8},0,0,1,N\n");
+        var outOne = ComposeNes(path, frames, one, out var c1);
+        if (outOne == null) { Check(false, $"{name}: the one-tile pack composed"); return; }
+        // the NES compositor replaces a background tile's whole 8 x 8 (its transparent pixels too), under the sprites in front
+        int replaced = 0, wrong = 0, other = 0;
+        for (int y = 0; y < 240; y++)
+            for (int x = 0; x < 256; x++)
+            {
+                int p = y * 256 + x, bg = c1.BgTile[p];
+                int shown = HdPackRecorder.NesTileAt(c1, p, out _);
+                bool front = shown >= 0 && c1.Tiles[shown].Sprite;
+                bool isTarget = bg >= 0 && c1.Tiles[bg].Key == key && c1.Tiles[bg].Palette == pal && !front;
+                int ofs = c1.BgOfs[p];
+                for (int sy = 0; sy < S; sy++)
+                    for (int sx = 0; sx < S; sx++)
+                    {
+                        uint got = outOne[(y * S + sy) * 256 * S + x * S + sx];
+                        if (isTarget) { if (got != Marker((ofs & 7) * S + sx, (ofs >> 3 & 7) * S + sy)) wrong++; }
+                        else if (got != plain[p]) other++;
+                    }
+                if (isTarget) replaced++;
+            }
+        Check(replaced > 0, $"{name}: the replacement is drawn at {replaced} pixels");
+        Check(wrong == 0, $"{name}: the replacement's pixels are exact ({wrong} wrong)");
+        Check(other == 0, $"{name}: nothing else changed ({other} other pixels differ)");
+    }
+
+    static uint[]? ComposeNes(string path, int frames, string dir, out HdFrameInfo cap)
+    {
+        var pack = HdPack.Load(dir);
+        Check(pack.Warnings.Count == 0, $"NES {Path.GetFileName(dir)} pack loads without warnings ({string.Join("; ", pack.Warnings.Take(2))})");
+        var nes = BootNes(path);
+        var session = new HdPackSession(nes, pack);
+        for (int f = 0; f < frames; f++) nes.RunFrame();
+        var output = new uint[session.OutW * session.OutH];
+        bool ok = session.Render(output);
+        cap = session.Capture;
+        session.Dispose();
+        return ok ? output : null;
+    }
+
+    static uint Marker(int x, int y) => 0xFF000000u | (uint)(x * 10 + 5) << 16 | (uint)(y * 10 + 5) << 8 | 0xA5;
+
+    sealed record Target(HdTileKey Key, uint Palette, string Hex, int Count);
+
+    /// <summary>A tile drawn at a few dozen pixels or more but under a tenth of the picture (a letter, not the blank tile).</summary>
+    static Target PickTile(HdTileCapture c)
+    {
+        var counts = new Dictionary<(HdTileKey, uint), (int N, int T)>();
+        for (int y = 0; y < c.H; y++)
+            for (int x = 0; x < c.W; x++)
+            {
+                int t = c.Tile[y * HdTileCapture.MaxW + x];
+                if (t < 0) continue;
+                var k = (c.Tiles[t].Key, c.Tiles[t].Palette);
+                counts[k] = counts.TryGetValue(k, out var v) ? (v.N + 1, v.T) : (1, t);
+            }
+        var best = counts.Where(kv => kv.Value.N >= 24 && kv.Value.N < c.W * c.H / 10).OrderByDescending(kv => kv.Value.N).FirstOrDefault();
+        if (best.Value.N == 0) best = counts.Where(kv => kv.Value.N < c.W * c.H * 9 / 10).OrderByDescending(kv => kv.Value.N).FirstOrDefault();
+        if (best.Value.N == 0) return new Target(default, 0, "", 0);
+        ref var r = ref c.Tiles[best.Value.T];
+        return new Target(r.Key, r.Palette, Convert.ToHexString(c.Data, r.DataOfs, r.DataLen), best.Value.N);
+    }
+
+    /// <summary>Runs the case with the pack in <paramref name="dir"/> and composes its last frame (rows of 256 x scale).</summary>
+    static (HdPack Pack, uint[]? Out, HdTileCapture Cap) Compose(Case c, byte[] rom, string dir)
+    {
+        var pack = HdPack.Load(dir);
+        Check(pack.Warnings.Count == 0, $"{c.Name}: {Path.GetFileName(dir)} pack loads without warnings ({string.Join("; ", pack.Warnings.Take(2))})");
+        var core = c.Make(rom);
+        using var session = new HdTileSession((IHdTileCore)core, pack);
+        Run(core, c.Frames, session);
+        int s = session.Scale;
+        var output = new uint[256 * s * 240 * s];
+        bool ok = session.Render(core.FrameBuffer, core.FrameWidth, core.FrameHeight, output, 256 * s);
+        return (pack, ok ? output : null, session.Capture);
+    }
+
+    /// <summary>Output pixels that differ from the console picture scaled up.</summary>
+    static int SameAsUpscaled(uint[] output, uint[] frame, int w, int h, int s, HdTileCapture? cap)
+    {
+        int diff = 0;
+        for (int y = 0; y < h * s; y++)
+            for (int x = 0; x < w * s; x++)
+                if (output[y * 256 * s + x] != frame[y / s * w + x / s]) diff++;
+        if (diff > 0) Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"  {diff} pixels differ ({cap?.TileCount} instances)"));
+        return diff;
+    }
+}

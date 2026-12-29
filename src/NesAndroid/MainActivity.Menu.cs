@@ -384,6 +384,7 @@ public partial class MainActivity
             Dropdown("Palette", palNames, () => Palettes.ActiveId, SelectPalette);
             Row(PanelButton("Load .pal file…", Leave(PickPalFile)), PanelButton("NTSC adjust…", Leave(ShowNtscDialog)));
         }
+        if (Shows(MenuScope.TileHdPack)) BuildTileHdRows(); // MainActivity.HdPack.cs
 
         // ---- Layers (MainActivity.Layers.cs): the running core's layer switches and its sprite limit
         BuildLayerRows();

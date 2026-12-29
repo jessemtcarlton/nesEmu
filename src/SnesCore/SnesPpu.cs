@@ -79,9 +79,14 @@ public sealed partial class SnesPpu
     internal void StartVblank()
     {
         if (!ForcedBlank) OamAddr = (ushort)(OamAddrReg << 1 & 0x3FF);
+        HdTiles?.EndFrame(); // SnesPpu.Hd.cs
     }
 
-    internal void StartFrame() => TimeOver = RangeOver = false;
+    internal void StartFrame()
+    {
+        TimeOver = RangeOver = false;
+        HdTiles?.BeginFrame(256, Overscan ? 239 : 224);
+    }
 
     /// <summary>The H/V counters are copied into OPHCT/OPVCT (a read of SLHV, or WRIO bit 7 going low).</summary>
     internal void LatchCounters()

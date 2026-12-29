@@ -1,9 +1,9 @@
 namespace NesEmu;
 
 /// <summary>
-/// View > HD pack (NES), the same in the Windows app and the cross-platform app: use packs on or off, a pack folder or .zip
-/// chosen for the running game (remembered by ROM name), forgetting it (back to the HdPacks folders), the active pack's line,
-/// and the HdPacks folder. Each action saves the settings and says what happened (the status line).
+/// View > HD pack (NES, Super NES, Game Boy / Color), the same in the Windows app and the cross-platform app: use packs on or
+/// off, a pack folder or .zip chosen for the running game (remembered by ROM name), forgetting it (back to the HdPacks folders),
+/// the active pack's line, the HdPacks folder, and Record HD pack with its scale (Super NES and Game Boy). Each action saves the settings and says what happened (the status line).
 /// </summary>
 public static class HdPackModel
 {
@@ -71,8 +71,50 @@ public static class HdPackModel
     }
 
     /// <summary>The active pack's line (greyed out in the menu).</summary>
-    public static string Info(EmulatorHost host) =>
-        host.HdPack is not { } hd ? "No HD pack active" : $"Active: {Path.GetFileName(hd.Pack.Location.TrimEnd('\\', '/'))} ({hd.Scale}x, last frame {hd.LastRenderMs:0.0} ms)";
+    public static string Info(EmulatorHost host)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        if (host.HdPack is { } hd) return $"Active: {Path.GetFileName(hd.Pack.Location.TrimEnd('\\', '/'))} ({hd.Scale}x, last frame {hd.LastRenderMs:0.0} ms)";
+        if (host.HdTiles is { Pack: { } p } t) return $"Active: {Path.GetFileName(p.Location.TrimEnd('\\', '/'))} ({t.Scale}x, last frame {t.LastRenderMs:0.0} ms)";
+        return "No HD pack active";
+    }
+
+    public const string RecordText = "&Record HD pack";
+    public const string RecordTip = "Collect the tiles the game shows into a pack an artist can edit; stop to save it.";
+    public const string ScaleText = "Recording &scale";
+    public const string ScaleTip = "Size of each recorded tile in the pack's pictures: 8 pixels times the scale.";
+    /// <summary>Scales Record HD pack offers (the PNG pages hold each tile at 8 x scale pixels).</summary>
+    public static readonly int[] RecordScales = [1, 2, 3, 4];
+
+    /// <summary>The systems whose games take HD packs (the menu is shown for them).</summary>
+    public static readonly NesCore.Systems.ConsoleSystem[] Scope =
+        [NesCore.Systems.ConsoleSystem.Nes, NesCore.Systems.ConsoleSystem.SuperNes, NesCore.Systems.ConsoleSystem.GameBoy, NesCore.Systems.ConsoleSystem.GameBoyColor,
+         NesCore.Systems.ConsoleSystem.GameBoyAdvance, NesCore.Systems.ConsoleSystem.MasterSystem, NesCore.Systems.ConsoleSystem.GameGear];
+
+    /// <summary>The Record HD pack item's text: start, or stop with the tile count so far.</summary>
+    public static string RecordLabel(EmulatorHost host)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        return host.HdRecordCount is { } n ? $"Stop &recording HD pack ({n} tiles)" : RecordText;
+    }
+
+    /// <summary>Starts or stops Record HD pack (the pack goes to the HdPacks folder); the status line.</summary>
+    public static string ToggleRecord(EmulatorHost host, Settings settings)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        ArgumentNullException.ThrowIfNull(settings);
+        if (host.RecordingHdPack) return EnsureFolder() is { } dir ? host.StopHdRecording(dir) : "The HdPacks folder cannot be made: " + Folder;
+        return host.StartHdRecording(Math.Clamp(settings.HdRecordScale, 1, NesCore.HdPacks.HdTileRenderer.MaxScale));
+    }
+
+    /// <summary>Sets the recording scale (saved); the status line.</summary>
+    public static string SetRecordScale(Settings settings, int scale)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        settings.HdRecordScale = scale;
+        settings.Save();
+        return $"HD pack recordings at {scale}x";
+    }
 
     /// <summary>The HdPacks folder, made if missing; null when it cannot be.</summary>
     public static string? EnsureFolder()

@@ -115,6 +115,8 @@ public sealed class Settings
     public bool UseHdPacks { get; set; } = true;
     /// <summary>HD packs chosen by hand (View > Load HD pack...), by game identity (rom name, or "rom + patch").</summary>
     public Dictionary<string, string> HdPackPaths { get; set; } = new();
+    /// <summary>View > HD pack > Recording scale: the scale Record HD pack writes its pages at (1-4).</summary>
+    public int HdRecordScale { get; set; } = 2;
     /// <summary>Emulated keyboards' key bindings by system id ("c64"): <see cref="NesCore.KeyboardBindings"/> text (changes only).</summary>
     public Dictionary<string, string> KeyboardMaps { get; set; } = new();
     /// <summary>Keyboard capture types characters (symbolic) instead of keys by position.</summary>
