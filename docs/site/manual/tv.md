@@ -32,11 +32,11 @@ launcher feature as optional, so the same APK still installs on phones and table
 
 ## Getting games onto the TV
 
-Games are opened the same way as on a phone: **Open ROM…** or a folder in the [library](library.md) (**+ Add
+Games are opened the same way as on a phone: **Open game…** or a folder in the [library](library.md) (**+ Add
 folder…**). Both use Android's file picker, and most Google TV and Android TV devices come without it (the Google TV
 emulator image has none, and only a stub that says "You don't have an app that can do this"). BeamRacer checks first:
 
-- **Open ROM…** (and the other "open a file" buttons: patches, BIOS files, palettes, Lua scripts, ...) falls back to a
+- **Open game…** (and the other "open a file" buttons: patches, BIOS files, palettes, Lua scripts, ...) falls back to a
   file manager app that offers files to other apps, when one is installed. With none, it says "This device has no file
   picker. Install a file manager app, then try again."
 - **+ Add folder…** needs the folder picker, which has no stand-in: without it the library says so, and games open one
@@ -69,8 +69,8 @@ grant lasting access (unverified per file manager); opening it again from the fi
 - The library's **Systems** view is a grid of tiles the remote moves through; OK chooses, Back returns to the shelf.
 - The library's **A–Z picker** sits right of the shelf: Right reaches it, Up / Down move the letter (the shelf jumps along),
   Left returns to the shelf. In the menu panel, each section's band takes the focus too: OK folds or opens the section.
-- With no game loaded the app starts in the library, with the focus on the first game (or on **Open ROM…** when the
-  shelf is empty). Back from there shows the game screen with the focus on **Open ROM**; Back again leaves the app.
+- With no game loaded the app starts in the library, with the focus on the first game (or on **Open game…** when the
+  shelf is empty). Back from there shows the game screen with the focus on **Open game…**; Back again leaves the app.
 - While NES music (an NSF file) plays, the D-pad moves through the player's buttons and track list; on the position bar,
   left / right seek 5 seconds.
 - The focused control always has a cyan outline (with a dark inner line on cyan and gradient buttons), so it stands out by
@@ -88,7 +88,7 @@ picks it up as player 1 when you press a button (see [Controls](controls.md#andr
 
 ## Settings for TVs
 
-In ☰ > Input > **Controllers / remap…** > **Players**:
+In ☰ > Input > **Controllers, buttons & hotkeys…** > **Players**:
 
 - **On-screen controls**: on a TV the default is **Never show**. Choose **Hide when a controller is used** or **Always
   show** to bring them back (for a TV with a touch screen).

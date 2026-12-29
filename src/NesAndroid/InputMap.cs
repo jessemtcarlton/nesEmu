@@ -94,7 +94,12 @@ public enum GameAction
 }
 
 /// <summary>Global hotkeys (from any controller / keyboard).</summary>
-public enum HotkeyAction { Menu, FastForward, FastForwardToggle, Rewind, Pause, SaveState, LoadState, NextSlot, PrevSlot, Screenshot, Reset, VsCoin, Microphone, RecordVideo }
+public enum HotkeyAction
+{
+    Menu, FastForward, FastForwardToggle, Rewind, Pause, SaveState, LoadState, NextSlot, PrevSlot, Screenshot, Reset, VsCoin, Microphone, RecordVideo,
+    // the master volume and the cycle hotkeys, as on the desktop (unbound by default)
+    VolumeUp, VolumeDown, Mute, NextFilter, PreviousFilter, NextVideoSignal, PreviousVideoSignal, NextPalette, PreviousPalette, NextTvFrame, PreviousTvFrame,
+}
 
 /// <summary>For each action, its bindings (up to <see cref="MaxPerAction"/>).</summary>
 public sealed class BindingTable
@@ -365,12 +370,15 @@ public sealed class InputSettings
 
     /// <summary>Some console reads both buttons (one input on both is a conflict; on two consoles' buttons it is not).</summary>
     public static bool SameConsole(int a, int b) => (ConsolesOf(a) & ConsolesOf(b)) != 0;
-    public static readonly string[] HotkeyIds = { "menu", "ff", "fftoggle", "rewind", "pause", "save", "load", "nextslot", "prevslot", "screenshot", "reset", "coin", "mic", "video" };
+    public static readonly string[] HotkeyIds = { "menu", "ff", "fftoggle", "rewind", "pause", "save", "load", "nextslot", "prevslot", "screenshot", "reset", "coin", "mic", "video",
+        "volumeup", "volumedown", "mute", "nextfilter", "prevfilter", "nextsignal", "prevsignal", "nextpalette", "prevpalette", "nexttvframe", "prevtvframe" };
     public static readonly string[] HotkeyNames =
     {
-        "Open menu", "Fast-forward (hold)", "Fast-forward (toggle)", "Rewind (hold)", "Pause / resume", "Save state", "Load state",
+        "Open menu", "Fast-forward (hold)", "Fast-forward on / off", "Rewind (hold)", "Pause / resume", "Save state", "Load state",
         "Next state slot", "Previous state slot", "Screenshot", "Reset", "Insert coin (Vs.)", "Microphone (hold)",
         "Record video (start / stop)",
+        "Volume up", "Volume down", "Mute / unmute", "Next filter", "Previous filter", "Next video signal", "Previous video signal",
+        "Next NES palette", "Previous NES palette", "Next TV frame", "Previous TV frame",
     };
     /// <summary>Hotkeys that act while held (the rest fire once when pressed).</summary>
     public static bool IsHold(HotkeyAction h) => h is HotkeyAction.FastForward or HotkeyAction.Rewind or HotkeyAction.Microphone;

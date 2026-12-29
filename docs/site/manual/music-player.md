@@ -6,7 +6,7 @@ Game music rips hold a game's own sound code and data, with a small header that 
 them on its own sound chips and processors, the same ones its consoles use. Single NSF files keep the richer
 [NSF player](nsf-player.md); every other format, and every playlist (NSF tracks included), opens in the music player.
 
-Open a rip or a playlist like a game (File > Open ROM..., drag and drop, the library; on Android, Open ROM... or the
+Open a rip or a playlist like a game (File > Open game..., drag and drop, the library; on Android, Open game... or the
 library). The picture area becomes the player.
 
 ## Formats
@@ -50,7 +50,7 @@ listed under Music as their own entries (desktop and Android).
   repeat the list, repeat the track).
 - Tracks follow each other without a gap. A track with no known length plays 2:30 and fades for 8 s, and ends early after
   5 s of silence.
-- Rewind, run-ahead, Reduce slowdown and video recording do not apply to the music player.
+- Rewind, run-ahead, Overclock CPU (reduce slowdown) and video recording do not apply to the music player.
 
 The cross-platform desktop app (preview) shows the same player, with the same buttons, list, edit dialog, seek bar and
 transport (both apps share `src/BeamRacer.Host/MusicPlayerModel.cs`). Add files picks one file at a time there. Its selftest
@@ -82,7 +82,7 @@ musictest), not run on a phone (unverified).
   its name must end in `.m3u`. A list keeps its title. A list of more than 100 entries, or whose text would pass 1 MB (1,048,576
   bytes), is refused as full. Adding a track keeps the list's text exactly (its comments and any line it cannot read) and adds
   the track's line at the end. A new file whose save is refused is removed again (unverified).
-- **Open list** opens a playlist: a `.m3u` from the library, or one picked as a file (Open ROM...). Its files are the files of
+- **Open list** opens a playlist: a `.m3u` from the library, or one picked as a file (Open game...). Its files are the files of
   the library folder the playlist is in, so that folder must be in the library (add it first); a playlist outside every
   library folder is refused. A playlist of disc images (a disk set) opens on the desktop app only. A list of more than 100
   entries shows a message while its files are found (unverified).
@@ -145,7 +145,7 @@ VIC-II's raster line and raster interrupt, the processor port's banking, and a f
 its exits at EA31h / EA81h). PSID tunes with a PLAY address are called at their speed (the video frame or the CIA timer);
 tunes without one, and RSID tunes, run on their own interrupts. RSID tunes that need more of the machine (CIA 2 and its NMI,
 the BASIC interpreter, the KERNAL's routines, exact bad-line timing) may play wrongly or not at all; RSID tunes that are BASIC
-programs are refused. The Commodore 64 core itself (File > Open ROM... a `.prg`) is the fuller environment.
+programs are refused. The Commodore 64 core itself (File > Open game... a `.prg`) is the fuller environment.
 
 ## Limits
 

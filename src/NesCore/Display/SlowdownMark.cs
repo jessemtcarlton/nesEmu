@@ -6,6 +6,10 @@ namespace NesCore.Display;
 /// </summary>
 public static class SlowdownMark
 {
+    /// <summary>The switch's name in every app's menu (one name: the desktop menus, Android and the manual).</summary>
+    public const string MenuText = "Slowdown indicator (a red mark when the emulation slows down)";
+    /// <summary>The switch's description.</summary>
+    public const string MenuTip = "A red mark at the top left whenever the emulation slowed down or dropped time.";
     /// <summary>Size of the mark in game pixels.</summary>
     public const int Size = 3;
     /// <summary>Its colour as 0xAARRGGBB.</summary>

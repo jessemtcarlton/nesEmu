@@ -7,7 +7,7 @@ Screenshots, video recordings and input movies.
 ## Screenshots
 
 - **F12** or **File > Screenshot**: the game's own picture as PNG (an HD pack's picture at its full resolution).
-- **Shift+F12** or **File > Screenshot (filtered)**: the picture as displayed, with filter and frame.
+- **Shift+F12** or **File > Screenshot (as displayed)**: the picture as displayed, with filter and frame.
 - Saved to `Screenshots` in the data folder as `<game>_<yyyyMMdd_HHmmss_fff>.png` (`_filtered` added for filtered ones);
   the status bar shows "Screenshot saved: <path>". **File > Open screenshots folder** opens it.
 - With the Lua window's **Overlay in screenshots** on, a script's drawing is included.
@@ -66,7 +66,7 @@ Movies record your controller input, so a play-through can be replayed exactly. 
 
 - **Record from power on…** and **Record from now…** write a `.nesmov`.
 - **Play (.nesmov / FCEUX .fm2 / BizHawk .bk2)…**, **Play from start** (Ctrl+Shift+P), **Stop**.
-- **Read-only** (Ctrl+Shift+R, on by default): off, loading a state during playback continues recording from there
+- **Read-only playback** (Ctrl+Shift+R, on by default): off, loading a state during playback continues recording from there
   (rerecording).
 - **Export last movie as FCEUX .fm2…**, **Export last movie as BizHawk .bk2…**.
 - The status bar and the on-screen movie mode (/) show REC, PLAY RO or RW.

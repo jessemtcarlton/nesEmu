@@ -65,7 +65,7 @@ The notice "Hardcore mode: the game was restarted" follows. The window title get
 | Lua memory writes and state loads (from a script) | refused | refused | "disabled in RetroAchievements hardcore mode" |
 | Movie playback | blocked | blocked | "Movie playback is disabled in ..." |
 | TAS editor | blocked | (no TAS editor) | "The TAS editor is disabled in ..." |
-| Reduce slowdown | turned off | turned off | - |
+| Overclock CPU (reduce slowdown) (NES) | turned off | turned off | - |
 | Overclock CPU | turned off | turned off | "Overclock CPU - off in hardcore mode" (the menu label) |
 | Netplay below 100% | the host cannot pick it; a hardcore guest is refused by a slower session | same | "Speeds below 100% are not allowed in RetroAchievements hardcore mode" |
 | Plugin commands that change the emulation | blocked | *(unverified on Android)* | "<command> is disabled in RetroAchievements hardcore mode" |
@@ -78,7 +78,7 @@ The one caption, shared by the desktop confirmation and Android's switch (`Hardc
 
 On the desktop the menu items that hardcore turns off are greyed out while it is on, with " - off in hardcore mode" added to
 their labels (Tools, Debug, File > Load state, Emulation > Frame advance, Frame rewind, Rewind and the speeds below 100%,
-Movie > Play, Play from start and the TAS editor, Emulation > Speed > Toggle slow motion and Reduce slowdown). Ctrl+F, Ctrl+L and
+Movie > Play, Play from start and the TAS editor, Emulation > Speed > Slow motion and Overclock CPU (reduce slowdown)). Ctrl+F, Ctrl+L and
 Ctrl+D are refused with the same message. Their menu description says the rest.
 
 ## Also true in softcore

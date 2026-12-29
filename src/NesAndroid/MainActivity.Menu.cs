@@ -280,7 +280,7 @@ public partial class MainActivity
 
         // ---- Game
         Section(MenuScope.Game);
-        Row(PanelButton("Open ROM…", Leave(OpenRomPicker)), PanelButton("Library…", Leave(OpenLibrary)));
+        Row(PanelButton("Open game…", Leave(OpenRomPicker)), PanelButton("Library…", Leave(OpenLibrary)));
         Row(PanelButton("Close game", CloseGame, () => _host.IsLoaded)); // back to the library (MainActivity.AutoStates.cs)
         if (_tv) Row(PanelButton("Quit BeamRacer…", AskQuit)); // a TV has no recent-apps swipe; holding Back asks the same (MainActivity.Tv.cs)
         var pause = PanelButton("Pause", TogglePause, () => _host.IsLoaded, primary: true);
@@ -344,7 +344,7 @@ public partial class MainActivity
         // ---- Input
         Section(MenuScope.Input);
         Caption(GamepadInput.Summary);
-        Row(PanelButton("Controllers / remap…", Leave(OpenControllerSetup)));
+        Row(PanelButton("Controllers, buttons & hotkeys…", Leave(OpenControllerSetup)));
         var devNames = Enumerable.Range(0, 5).Select(i => DevName((PortDevice)i)).ToArray();
         if (Shows(MenuScope.NesPorts))
         {
@@ -368,10 +368,10 @@ public partial class MainActivity
 
         // ---- Display
         Section(MenuScope.Display);
-        Row(PanelButton("Display… (aspect, filter, renderer)", Leave(OpenDisplaySettings)));
+        Row(PanelButton("Display settings…", Leave(OpenDisplaySettings)));
         Toggle("Keep clear of camera cutout & rounded corners", () => GameLayout.SafeZone, SetSafeZone);
         Toggle("Show FPS", () => _showFps, SetShowFps);
-        Toggle("Flash a red mark when the emulation slows down or drops time", () => _host.Slowdown.Enabled, SetSlowdownMark);
+        Toggle(NesCore.Display.SlowdownMark.MenuText, () => _host.Slowdown.Enabled, SetSlowdownMark, help: NesCore.Display.SlowdownMark.MenuTip);
         Caption(() => "So far: " + _host.Slowdown.Summary);
         if (Shows(MenuScope.NesPicture))
         {
@@ -419,34 +419,40 @@ public partial class MainActivity
 
         // ---- Speed & audio
         Section(MenuScope.Speed);
-        int[] speeds = { 25, 50, 75, 100, 125, 150, 200, 300 };
-        Choice("Game speed", Array.ConvertAll(speeds, v => v + "%"), () => Array.IndexOf(speeds, _host.SpeedPercent),
-            i => { if (speeds[i] < 100 && HardcoreBlocked("Slow motion")) return; SetGameSpeed(speeds[i]); }, () => !_host.NetplayActive, perRow: 4,
+        // the same lists in the three apps (NesCore/Pacing/SpeedChoices.cs)
+        int[] speeds = NesCore.Pacing.SpeedChoices.Speeds;
+        Choice("Game speed", Array.ConvertAll(speeds, NesCore.Pacing.SpeedChoices.SpeedShortName), () => Array.IndexOf(speeds, _host.SpeedPercent),
+            i => { if (speeds[i] is > 0 and < 100 && HardcoreBlocked("Slow motion")) return; SetGameSpeed(speeds[i]); }, () => !_host.NetplayActive, perRow: 4,
             help: "Below 100% is off in hardcore mode.");
-        int[] ffs = { 200, 300, 400, 0 };
-        Choice("Fast-forward speed (hold)", new[] { "2x", "3x", "4x", "Max" }, () => Array.IndexOf(ffs, _host.FastForwardPercent), i => SetFastForward(ffs[i]), () => !_host.NetplayActive);
+        int[] ffs = NesCore.Pacing.SpeedChoices.FastForward;
+        Choice("Fast-forward speed (hold)", Array.ConvertAll(ffs, NesCore.Pacing.SpeedChoices.FastForwardName), () => Array.IndexOf(ffs, _host.FastForwardPercent), i => SetFastForward(ffs[i]), () => !_host.NetplayActive, perRow: 5);
         // netplay: one speed for every player, chosen by the host (NetplaySession.RequestSpeed: the same frame everywhere)
         int[] sessionSpeeds = { 50, 75, 100, 125, 150, 200, 250, 300 };
         Choice("Netplay session speed (host)", Array.ConvertAll(sessionSpeeds, v => v + "%"), () => Array.IndexOf(sessionSpeeds, _host.Netplay?.SpeedPercent ?? -1),
             i => { if (_host.Netplay is { } np && _host.SetSessionSpeed(sessionSpeeds[i], np.Pal60) is { } err) Toast.MakeText(this, err, ToastLength.Long)!.Show(); },
             () => _host.Netplay is { Role: NetplayRole.Host }, perRow: 4);
         Caption(() => _host.Netplay is { } snp ? "Every player runs at " + snp.SpeedPercent + "%" + (snp.Role == NetplayRole.Host ? "." : ", set by the host.") : "");
-        Choice("Frameskip", new[] { "Auto", "0", "1", "2", "3" }, () => _host.FrameSkip + 1, i => SetFrameSkip(i - 1));
+        int[] skips = NesCore.Pacing.SpeedChoices.Frameskip;
+        Choice("Frameskip", Array.ConvertAll(skips, NesCore.Pacing.SpeedChoices.FrameskipName), () => Array.IndexOf(skips, _host.FrameSkip), i => SetFrameSkip(skips[i]), perRow: 6);
         Choice("Run-ahead (frames)", new[] { "Off", "1", "2", "3", "4" }, () => _host.RunAhead, SetRunAhead);
         Caption(() => RunAheadHint);
         if (Shows(MenuScope.ReduceSlowdown))
         {
-            Choice("Reduce slowdown (NES)", new[] { "Off", "Adaptive", "+25%", "+50%", "+100%" }, () => (int)_host.ReduceSlowdown, SetReduceSlowdown, perRow: 5);
+            Choice(NesCore.Systems.Enhancements.OverclockMenuText.Replace("&", "", StringComparison.Ordinal), new[] { "Off", "Adaptive", "+25%", "+50%", "+100%" }, () => (int)_host.ReduceSlowdown, SetReduceSlowdown, perRow: 5);
             Caption(() => ReduceSlowdownHint);
         }
         Toggle("Pitch-corrected audio at non-1x speed", () => _host.PitchCorrectAudio, SetPitchAudio);
         Choice("Sound", new[] { "Stereo", "Mono" }, () => _host.StereoAudio ? 0 : 1, i => SetStereoAudio(i == 0));
+        var volumes = NesCore.Audio.MasterVolume.Choices;
+        Dropdown("Volume", Array.ConvertAll(volumes, NesCore.Audio.MasterVolume.ChoiceName), () => Array.IndexOf(volumes, _host.Volume), i => SetVolume(volumes[i], _host.Muted, false),
+            help: NesCore.Audio.MasterVolume.MenuTip);
+        Toggle(NesCore.Audio.MasterVolume.MuteText, () => _host.Muted, on => SetVolume(_host.Volume, on, false), help: NesCore.Audio.MasterVolume.MuteTip);
         Caption(SoundHint);
         Toggle("Run 50 Hz games at 60 Hz", () => _host.Netplay is { Role: NetplayRole.Client } g ? g.Pal60 : _host.Pal60, SetPal60,
             () => _host.Netplay is not { Role: NetplayRole.Client }); // NesCore/Pacing/HostRate.cs
         Caption(() => _host.Netplay is { Role: NetplayRole.Client } ? "In netplay the host's choice counts."
             : (Shows(MenuScope.ReduceSlowdown) ? "PAL and Dendy games" : "PAL (50 Hz) games") + " run 20% faster, as smooth as 60 Hz ones; the music keeps its pitch.");
-        Toggle("Rewind enabled", () => _host.RewindEnabled, SetRewind);
+        Toggle("Rewind (hold the rewind button)", () => _host.RewindEnabled, SetRewind);
         Choice("Rewind speed", RewindBuffer.Speeds.Select(RewindPlan.SpeedName).ToArray(), () => Array.IndexOf(RewindBuffer.Speeds, _host.RewindSpeed), SetRewindSpeed,
             () => _host.RewindEnabled, help: "Frames stepped back per frame shown. Holding fast-forward while rewinding goes 4 times faster.");
         Choice("Rewind length", RewindBuffer.Lengths.Select(RewindPlan.LengthName).ToArray(), () => Array.IndexOf(RewindBuffer.Lengths, _host.RewindSeconds), SetRewindSeconds,

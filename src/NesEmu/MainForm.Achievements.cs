@@ -167,6 +167,8 @@ public sealed partial class MainForm
     internal void ToggleSlowMoForTest() => ToggleSlowMo();
     internal void StatusTextClearForTest() => _statusLabel.Text = "";
     internal ToolStripItemCollection MenuRootsForTest => _menu.Items;
+    internal void RunHotkeyForTest(Hotkey h) => RunHotkey(h);
+    internal void SetVolumeForTest(int volume, bool muted) => SetVolume(volume, muted, false);
 
     /// <summary>True when the item is marked and the marks are on (its Enabled is then false).</summary>
     bool HardcoreMarkedOn(ToolStripMenuItem it) => _hardcoreMarksOn && _hardcoreItems.ContainsKey(it);

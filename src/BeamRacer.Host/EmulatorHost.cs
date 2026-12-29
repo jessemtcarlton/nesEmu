@@ -63,6 +63,11 @@ public sealed partial class EmulatorHost : IDisposable
     /// <summary>"Sound: Stereo" (default) plays a stereo console's left and right as they are; off ("Mono", for one speaker) mixes
     /// them to the middle. Recordings keep the console's own channels either way. Written by the UI thread, read per frame.</summary>
     public volatile bool StereoAudio = true;
+    /// <summary>Master volume, 0-100% (NesCore.Audio.MasterVolume): the gain on the samples going to the sound device only, never
+    /// on recordings, states or movies. Written by the UI thread, read per sound batch.</summary>
+    public volatile int Volume = MasterVolume.Max;
+    /// <summary>Mute: silence at the sound device, the volume kept. Written by the UI thread, read per sound batch.</summary>
+    public volatile bool Muted;
 
     /// <summary>The sound frames just read into <see cref="_sampleBuf"/> as they will be played: folded to mono when
     /// <see cref="StereoAudio"/> is off (after the recording took its copy). Returns the channels.</summary>

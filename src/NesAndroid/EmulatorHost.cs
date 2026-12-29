@@ -78,6 +78,11 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     /// <summary>"Sound: Stereo" (default) plays a stereo console's left and right as they are; off ("Mono", for one speaker) mixes
     /// them to the middle. Recordings keep the console's own channels either way. Written by the UI thread, read per frame.</summary>
     public volatile bool StereoAudio = true;
+    /// <summary>Master volume, 0-100% (NesCore.Audio.MasterVolume): the gain on the samples written to the AudioTrack only, never on
+    /// recordings, states or movies. Written by the UI thread, read per sound batch.</summary>
+    public volatile int Volume = NesCore.Audio.MasterVolume.Max;
+    /// <summary>Mute: the AudioTrack gets silence, the volume kept. Written by the UI thread, read per sound batch.</summary>
+    public volatile bool Muted;
 
     public EmulatorHost(InputState input, string saveDir)
     {
@@ -446,11 +451,12 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     {
         if (_track == null || n <= 0) return;
         bool stereo = channels == 2;
+        float gain = NesCore.Audio.MasterVolume.Gain(Volume, Muted); // the master volume, at the device only
         for (int off = 0; off < n; off += AudFrames)
         {
             int c = Math.Min(AudFrames, n - off);
-            if (stereo) for (int i = 0; i < 2 * c; i++) _aud[i] = buf[2 * off + i];
-            else for (int i = 0; i < c; i++) _aud[2 * i] = _aud[2 * i + 1] = buf[off + i];
+            if (stereo) for (int i = 0; i < 2 * c; i++) _aud[i] = buf[2 * off + i] * gain;
+            else for (int i = 0; i < c; i++) _aud[2 * i] = _aud[2 * i + 1] = buf[off + i] * gain;
             _audBuf!.Rewind();
             int w = _track.Write(_audBuf, c * 8, WriteMode.NonBlocking); // excess is dropped if the buffer is full
             if (w > 0) _framesWritten += w / 8;
@@ -514,7 +520,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     // ---------------------------------------------------------------- fast forward / frameskip
     /// <summary>Fast-forward speed percent while the button is held (0 = unlimited).</summary>
     public volatile int FastForwardPercent = 300;
-    /// <summary>Frames skipped between presented frames: 0-3, or -1 = auto (skip when behind schedule).</summary>
+    /// <summary>Frames skipped between presented frames: 0-9 (NesCore.Pacing.SpeedChoices), or -1 = auto (skip when behind schedule).</summary>
     public volatile int FrameSkip = -1;
     public long FramesSkipped;
     int _skipRun;

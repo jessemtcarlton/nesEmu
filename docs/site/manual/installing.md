@@ -134,7 +134,7 @@ host (matching the host's game and receiving its patch still work). See [Netplay
 
 ### No games included
 
-Neither app includes games. On Android, open a game with **Open ROM…** or add a folder in the library (see
+Neither app includes games. On Android, open a game with **Open game…** or add a folder in the library (see
 [Opening games](opening-games.md) and [The library](library.md)).
 
 Next: [First run](first-run.md)

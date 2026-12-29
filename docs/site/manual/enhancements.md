@@ -5,7 +5,7 @@
 Optional changes to how the Master System family, Mega Drive (with the 32X and the Sega CD), PC Engine, Game Boy, Super
 NES, Game Boy Advance, MSX and the Atari 400 / 800 / XL / XE computers run: fewer vanishing sprites, less slowdown, the
 colours of a handheld's own screen. All of them are off by default: off is the real console. The NES has its own options for the same things (**Remove sprite limit**
-in [Display](display.md#nes-picture-options), View > Layers and **Reduce slowdown** in [Speed](speed.md#reduce-slowdown-nes)).
+in [Display](display.md#nes-picture-options), View > Layers and **Overclock CPU (reduce slowdown)** in [Speed](speed.md#overclock-cpu-on-the-nes-reduce-slowdown)).
 
 ## Where
 

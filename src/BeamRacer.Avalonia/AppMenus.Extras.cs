@@ -1,5 +1,6 @@
 using System.Globalization;
 using NesCore;
+using NesCore.Pacing;
 using NesEmu;
 
 namespace BeamRacer.CrossPlatform;
@@ -55,17 +56,17 @@ static partial class AppMenus
     {
         var h = c.Session.Host;
         var ff = new MenuNode { Text = "Fast-forward speed", Description = "How fast fast forward runs." };
-        foreach (var (pct, name) in new[] { (200, "2x"), (300, "3x"), (400, "4x"), (800, "8x"), (0, "Unlimited") })
+        foreach (int pct in SpeedChoices.FastForward)
         {
             int p = pct;
-            ff.Items.Add(new MenuNode { Text = name, Checked = () => h.FastForwardPercent == p, Click = () => c.Set(x => x.FastForwardSpeed = p, (hh, x) => hh.FastForwardPercent = x.FastForwardSpeed) });
+            ff.Items.Add(new MenuNode { Text = SpeedChoices.FastForwardName(p), Checked = () => h.FastForwardPercent == p, Click = () => c.Set(x => x.FastForwardSpeed = p, (hh, x) => hh.FastForwardPercent = x.FastForwardSpeed) });
         }
         yield return ff;
         var skip = new MenuNode { Text = "Frameskip", Description = "Frames not drawn while running fast; Auto skips only when drawing cannot keep up." };
-        foreach (int fs in new[] { -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 })
+        foreach (int fs in SpeedChoices.Frameskip)
         {
             int f = fs;
-            skip.Items.Add(new MenuNode { Text = fs < 0 ? "Auto" : fs.ToString(CultureInfo.InvariantCulture), Checked = () => h.FrameSkip == f,
+            skip.Items.Add(new MenuNode { Text = SpeedChoices.FrameskipName(f), Checked = () => h.FrameSkip == f,
                 Click = () => c.Set(x => x.FrameSkip = f, (hh, x) => hh.FrameSkip = x.FrameSkip) });
         }
         yield return skip;

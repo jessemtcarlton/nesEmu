@@ -223,7 +223,7 @@ public sealed partial class SystemMenusModel
             int percent = p;
             steps.Add(new SettingsMenuItem(percent == 0 ? "&Off (the real console)" : $"+{percent}% CPU time", e.Overclock == percent, true, () => Set(e with { Overclock = percent })));
         }
-        string oc = "&Overclock CPU (reduce slowdown)" + (movie ? " - not while a movie plays or records" : netplay ? " - not in netplay" : hardcore ? " - off in hardcore mode"
+        string oc = NesCore.Systems.Enhancements.OverclockMenuText + (movie ? " - not while a movie plays or records" : netplay ? " - not in netplay" : hardcore ? " - off in hardcore mode"
             : !runs ? " - not for this game's system" : e.Overclock > 0 ? $": +{e.Overclock}%" : "");
         list.Add(new SettingsMenuItem(oc, false, !netplay && !hardcore && !movie && runs, Items: steps,
             Tip: "Extra CPU time each frame: games slow down less. A few misbehave. Off in hardcore mode."));

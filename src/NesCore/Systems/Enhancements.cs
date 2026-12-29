@@ -23,6 +23,8 @@ namespace NesCore.Systems;
 /// </summary>
 public readonly record struct Enhancements(bool NoSpriteLimit, int Overclock, bool ColourCorrection)
 {
+    /// <summary>The overclock's name in every app's menus, the NES's "reduce slowdown" too (one name; "&amp;" before the access key).</summary>
+    public const string OverclockMenuText = "&Overclock CPU (reduce slowdown)";
     /// <summary>The overclock levels offered, in percent of a frame's CPU time added (0 = off).</summary>
     public static readonly int[] OverclockSteps = [0, 25, 50, 100];
 

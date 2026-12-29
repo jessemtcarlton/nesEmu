@@ -111,6 +111,16 @@ sealed class AppSession : IDisposable
         h.PlatformSettings = s.PlatformSettings;
         NesEmu.SystemMenusModel.ApplySettings(s, h); // the per-system choices the Emulation menu sets (models, revisions, regions, ROM files)
         h.StereoAudio = s.StereoAudio;
+        h.Volume = NesCore.Audio.MasterVolume.Clamp(s.Volume);
+        h.Muted = s.Muted;
+        // the NES palette the Windows app chose, or the Next / Previous NES palette hotkeys (a .pal file the Windows app loaded too)
+        int palette = s.PaletteId;
+        if (palette == NesCore.Palettes.Custom)
+        {
+            try { NesCore.Palettes.LoadPal(File.ReadAllBytes(s.PaletteFile)); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or InvalidDataException) { palette = NesCore.Palettes.Default; }
+        }
+        if (palette >= 0 && palette <= NesCore.Palettes.Custom) NesCore.Palettes.Select(palette);
         h.RunAhead = Math.Clamp(s.RunAhead, 0, 4);
         h.ReduceSlowdown = (SlowdownReduction)Math.Clamp(s.ReduceSlowdown, 0, (int)SlowdownReduction.Fixed100);
         h.InputDisplay.Options = s.InputDisplay;

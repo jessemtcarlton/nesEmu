@@ -41,7 +41,7 @@ signal is decoded on the CPU every frame: the heaviest option, best on a fast ph
 
 Under the video signal:
 
-- **Blend alternate fields (as seen on a CRT)** (Android: "Composite: blend alternate fields (CRT look)"): averages the two
+- **Blend alternate fields (as seen on a CRT)**: averages the two
   alternating carrier phases of consecutive frames, as the eye does on a CRT. Off shows the dot crawl.
 - In Display settings, **TV tint** (-45° to +45°), **TV colour** (0 to 200 %) and **TV sharpness** (0 to 100 %, default
   50 %: the old composite filter's look): the TV's knobs, for S-Video, composite and RF.
@@ -105,7 +105,7 @@ A rotated picture has no handheld frame.
 
 **View > Rotation**: None, 90° clockwise (vertical arcade games), 180° (upside down), 270° clockwise (90° anticlockwise).
 
-**Monitor on its side (scanlines and phosphor mask run down the screen)** (Display settings: CRT mounting): as on the
+**CRT mounting: on its side (scanlines down the screen)** (the same name in Display settings): as on the
 monitor of a vertical arcade cabinet. "With the picture turned 90° too, a vertical game gets one scanline per line it
 draws."
 
@@ -179,7 +179,7 @@ the console's, and the choice comes back afterwards.
     moves)**.
   - **Sync: timer (exact speed, no VRR)**.
   - **Sync: variable refresh (G-Sync / FreeSync)**.
-- **Flash a red mark when the emulation slows down or drops time**: see [Troubleshooting](troubleshooting.md#the-red-slowdown-mark).
+- **Slowdown indicator (a red mark when the emulation slows down)**: see [Troubleshooting](troubleshooting.md#the-red-slowdown-mark).
 
 Cross-platform app (preview): **View > Renderer** has **GPU shaders (Skia, preview)** and **CPU filters** (default). The GPU
 shaders are the same filter programs, run by Skia where it draws on a GPU; without a GPU the CPU filters draw. Running the

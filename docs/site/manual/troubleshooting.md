@@ -17,7 +17,7 @@ reason. (The one other red on screen is the optional lag counter, which turns re
 A game that slows down by itself, as on a real console, does not light the mark; the lag counter
 (View > On-screen display > Lag counter) shows those frames.
 
-- Turn it on or off: **View > Renderer > Flash a red mark when the emulation slows down or drops time** (desktop), ☰ >
+- Turn it on or off: **View > Renderer > Slowdown indicator (a red mark when the emulation slows down)** (desktop), ☰ >
   **Display & palette** > the same caption (Android). On by default. The counters run either way.
 - The menu item's tooltip gives the totals so far: "So far: slowed Nx, dropped Nx (N ms), audio gaps N".
 
@@ -26,7 +26,7 @@ If it lights often:
 1. Lower **Run-ahead** (Emulation > Run-ahead): each frame of run-ahead costs one more emulated frame.
 2. Use a lighter picture: a **Video signal** other than RGB is the heaviest (it decodes the signal on the CPU every frame); CRT
    curvature and HD packs cost too.
-3. Turn off **Reduce slowdown**'s fixed amounts (or use Adaptive).
+3. Turn off **Overclock CPU (reduce slowdown)**'s fixed amounts on the NES (or use Adaptive).
 4. Close other heavy programs; on a laptop, plug in and choose a performance power mode.
 5. On Android, try **Lock to display refresh** off or on, and the OpenGL ES renderer rather than Canvas.
 
@@ -59,7 +59,7 @@ If it lights often:
 
 ## Controller not detected
 
-- Open **Input > Controllers, buttons & hotkeys… > Players** (Android: ☰ > Input > **Controllers / remap…**) and press
+- Open **Input > Controllers, buttons & hotkeys… > Players** (Android: ☰ > Input > **Controllers, buttons & hotkeys…**) and press
   buttons: the device's row lights up in the device list. If no row lights, Windows (or Android) does not see the
   controller: reconnect it, check its batteries or pairing.
 - Check which device drives each player. "Any unassigned controller" takes the first free one; a player set to a specific
@@ -83,7 +83,7 @@ use BeamRacer's own BIOS, or point it at your file. See [Firmware](firmware.md).
 | Message | Fix |
 |---|---|
 | "BeamRacer - FDS BIOS required" | Disk > FDS BIOS > Set disksys.rom…, or put `disksys.rom` next to `BeamRacer.exe` or the game |
-| "BeamRacer - Game Boy Advance BIOS required" | Emulation > Game Boy Advance > BIOS > Set gba_bios.bin… (Android: Game Boy Advance > Import gba_bios.bin…) |
+| "BeamRacer - Game Boy Advance BIOS required" | Emulation > Game Boy Advance > BIOS > Set gba_bios.bin… (Android: Game Boy Advance > Set gba_bios.bin…) |
 | "BeamRacer - 32X BIOS required" | Emulation > 32X > BIOS > Set the 32X BIOS files… (all three files) |
 | a plugin's "... needs ... (file): choose it in ... or put it next to the game." | the platform's settings (Emulation > Platforms > ... settings…) |
 | a state refused because of the BIOS | the state was made with another BIOS; install that BIOS file, or use a state made with yours |

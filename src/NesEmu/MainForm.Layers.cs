@@ -16,7 +16,13 @@ public sealed partial class MainForm
         };
         menu.DropDownItems.Add(new ToolStripMenuItem("(no game)") { Enabled = false }); // a drop-down needs an item to open
         menu.DropDownOpening += (_, _) => FillLayersMenu(menu);
-        return menu;
+        // stays open on a switch: the ticks follow the running core's view, copied onto the open lists (MenuStaysOpen.cs)
+        return MenuStaysOpen.Apply(menu, () =>
+        {
+            using var fresh = new ToolStripMenuItem();
+            FillLayersMenu(fresh);
+            if (!MenuStaysOpen.CopyState(menu.DropDownItems, fresh.DropDownItems)) FillLayersMenu(menu);
+        });
     }
 
     void FillLayersMenu(ToolStripMenuItem menu)

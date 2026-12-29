@@ -1,5 +1,6 @@
 using NesCore.Achievements;
 using NesCore.Display;
+using NesCore.Pacing;
 using NesCore.Systems;
 using NesEmu;
 
@@ -29,7 +30,7 @@ static partial class AppMenus
         file.Items.Add(MenuNode.Separator());
         file.Items.Add(new MenuNode { Text = "_Save state", Click = c.SaveState, Enabled = Loaded, Shortcut = () => Key(Hotkey.SaveState) });
         file.Items.Add(new MenuNode { Text = "L_oad state", Click = c.LoadState, Enabled = Loaded, Shortcut = () => Key(Hotkey.LoadState) });
-        var slots = new MenuNode { Text = "State s_lot" };
+        var slots = new MenuNode { Text = "State s_lot", StaysOpen = true }; // try the slots one after another
         for (int i = 0; i < 10; i++)
         {
             int slot = i;
@@ -54,32 +55,22 @@ static partial class AppMenus
         emu.Items.Add(new MenuNode { Text = "_Reset", Click = c.Reset, Enabled = Loaded, Shortcut = () => Key(Hotkey.Reset) });
         emu.Items.Add(new MenuNode { Text = "Power c_ycle", Click = c.PowerCycle, Enabled = Loaded, Shortcut = () => Key(Hotkey.PowerCycle) });
         emu.Items.Add(MenuNode.Separator());
-        emu.Items.Add(new MenuNode { Text = "Fast _forward", Click = c.ToggleFastForward, Checked = () => host.FastForwardLocked, Shortcut = () => Key(Hotkey.ToggleFastForward) });
+        emu.Items.Add(new MenuNode { Text = "Fast-_forward", Click = c.ToggleFastForward, Checked = () => host.FastForwardLocked, Shortcut = () => Key(Hotkey.ToggleFastForward) });
         emu.Items.Add(new MenuNode { Text = "_Slow motion", Click = c.ToggleSlowMotion, Checked = () => host.SpeedPercent is > 0 and < 100, Shortcut = () => Key(Hotkey.ToggleSlowMotion) });
-        var speed = new MenuNode { Text = "Spee_d" };
-        foreach (int p in new[] { 25, 50, 75, 100, 150, 200, 300, 0 })
+        var speed = new MenuNode { Text = "Spee_d", StaysOpen = true };
+        foreach (int p in SpeedChoices.Speeds) // the same lists in the three apps (NesCore/Pacing/SpeedChoices.cs)
         {
             int pct = p;
-            speed.Items.Add(new MenuNode { Text = pct == 0 ? "Unlimited" : pct + "%", Click = () => c.SetSpeed(pct), Checked = () => host.SpeedPercent == pct });
+            speed.Items.Add(new MenuNode { Text = SpeedChoices.SpeedName(pct), Click = () => c.SetSpeed(pct), Checked = () => host.SpeedPercent == pct });
         }
         speed.Items.Add(MenuNode.Separator());
         foreach (var n in SpeedExtras(c)) speed.Items.Add(n);
         emu.Items.Add(speed);
         emu.Items.Add(RunAheadMenu(c));
-        emu.Items.Add(new MenuNode { Text = "Re_wind (hold the rewind key)", Checked = () => s.Settings.RewindEnabled,
+        emu.Items.Add(new MenuNode { Text = "Re_wind", Label = () => "Re_wind" + (Key(Hotkey.Rewind) is { } rk ? " (hold " + rk + ")" : " (hotkey not bound)"), Checked = () => s.Settings.RewindEnabled,
             Click = () => c.Set(x => x.RewindEnabled = !x.RewindEnabled, (h, x) => h.RewindEnabled = x.RewindEnabled) });
         emu.Items.Add(RewindMenu(c));
-        emu.Items.Add(new MenuNode
-        {
-            Text = "S_ound",
-            Items =
-            {
-                new MenuNode { Text = "_Stereo", Checked = () => s.Settings.StereoAudio, Click = () => c.Set(x => x.StereoAudio = true, (h, x) => h.StereoAudio = x.StereoAudio),
-                    Description = "Game Boy, Super NES and GBA sound with its left and right as the console made them." },
-                new MenuNode { Text = "_Mono (one speaker)", Checked = () => !s.Settings.StereoAudio, Click = () => c.Set(x => x.StereoAudio = false, (h, x) => h.StereoAudio = x.StereoAudio),
-                    Description = "Left and right mixed to the middle: nothing is lost on a single speaker." },
-            },
-        });
+        emu.Items.Add(SoundMenu(c)); // stereo or mono, the volume and mute; stays open
         emu.Items.Add(new MenuNode { Text = "Run 50 Hz games at 60 Hz", Checked = () => s.Settings.Pal60,
             Click = () => c.Set(x => x.Pal60 = !x.Pal60, (h, x) => h.Pal60 = x.Pal60) });
         emu.Items.Add(MenuNode.Separator());
@@ -94,32 +85,32 @@ static partial class AppMenus
 
         var view = new MenuNode { Text = "_View" };
         view.Items.Add(FullscreenItem(c));
-        var filter = new MenuNode { Text = "_Filter" };
-        foreach (var (mode, name) in new[] { (FilterMode.Nearest, "Nearest"), (FilterMode.Smooth, "Smooth"), (FilterMode.SharpBilinear, "Sharp bilinear"),
-                     (FilterMode.Scanlines, "Scanlines"), (FilterMode.Crt, "CRT") })
+        // the lists you try one choice after another in stay open on a choice; the names are the Windows app's (DisplayChoices)
+        var filter = new MenuNode { Text = "_Filter", StaysOpen = true };
+        foreach (var mode in DisplayChoices.Filters)
         {
             var m = mode;
-            filter.Items.Add(new MenuNode { Text = name, Click = () => c.SetDisplay(d => d.Filter = m), Checked = () => s.Settings.Display.Filter == m });
+            filter.Items.Add(new MenuNode { Text = DisplayChoices.FilterName(m), Click = () => c.SetDisplay(d => d.Filter = m), Checked = () => s.Settings.Display.Filter == m });
         }
         view.Items.Add(filter);
         // the cable before the screen: any signal goes with any filter (composite with scanlines or CRT)
-        var signal = new MenuNode { Text = "_Video signal" };
-        foreach (var (mode, name) in new[] { (SignalMode.Rgb, "RGB"), (SignalMode.SVideo, "S-Video"), (SignalMode.Composite, "Composite"), (SignalMode.Rf, "RF") })
+        var signal = new MenuNode { Text = "_Video signal", StaysOpen = true };
+        foreach (var mode in DisplayChoices.Signals)
         {
             var m = mode;
-            signal.Items.Add(new MenuNode { Text = name, Click = () => c.SetDisplay(d => d.Signal = m), Checked = () => s.Settings.Display.Signal == m });
+            signal.Items.Add(new MenuNode { Text = DisplayChoices.SignalName(m), Click = () => c.SetDisplay(d => d.Signal = m), Checked = () => s.Settings.Display.Signal == m });
         }
         view.Items.Add(signal);
-        var aspect = new MenuNode { Text = "_Aspect" };
-        foreach (var (mode, name) in new[] { (AspectMode.Ntsc87, "The console's pixel shape"), (AspectMode.Square, "Square pixels"), (AspectMode.Stretch43, "Stretch to 4:3") })
+        var aspect = new MenuNode { Text = "_Aspect ratio", StaysOpen = true };
+        foreach (var mode in DisplayChoices.Aspects)
         {
             var m = mode;
-            aspect.Items.Add(new MenuNode { Text = name, Click = () => c.SetDisplay(d => d.Aspect = m), Checked = () => s.Settings.Display.Aspect == m });
+            aspect.Items.Add(new MenuNode { Text = DisplayChoices.AspectName(m), Click = () => c.SetDisplay(d => d.Aspect = m), Checked = () => s.Settings.Display.Aspect == m });
         }
         view.Items.Add(aspect);
         view.Items.Add(LayersMenu(c)); // AppMenus.Layers.cs: the layer switches and the sprite limit
         view.Items.Add(new MenuNode { Text = "_Integer scaling", Checked = () => s.Settings.Display.IntegerScaling, Click = () => c.SetDisplay(d => d.IntegerScaling = !d.IntegerScaling) });
-        var gbPalette = new MenuNode { Text = "Game Boy _colours", Systems = SystemScope.GameBoy };
+        var gbPalette = new MenuNode { Text = "Game Boy _colours", Systems = SystemScope.GameBoy, StaysOpen = true };
         foreach (var (pal, name) in new[] { (GameBoyPalette.Greyscale, "Greyscale"), (GameBoyPalette.ClassicGreen, "Classic green") })
         {
             var p = pal;
@@ -145,7 +136,7 @@ static partial class AppMenus
         view.Items.Add(new MenuNode { Text = "Show _FPS", Checked = () => s.Settings.ShowFps, Click = c.ToggleFps, Description = "The frames per second in the picture's top-left corner." });
         view.Items.Add(OsdMenu(c));
         view.Items.Add(HdPackMenu(c));
-        view.Items.Add(new MenuNode { Text = "_Slowdown indicator", Checked = () => s.Settings.ShowSlowdownIndicator,
+        view.Items.Add(new MenuNode { Text = SlowdownMark.MenuText, Description = SlowdownMark.MenuTip, Checked = () => s.Settings.ShowSlowdownIndicator,
             Click = () => c.Set(x => x.ShowSlowdownIndicator = !x.ShowSlowdownIndicator, (h, x) => h.ShowSlowdownIndicator = x.ShowSlowdownIndicator) });
 
         var input = InputMenu(c);
@@ -176,8 +167,8 @@ static partial class AppMenus
     static MenuNode TvFrameMenu(AppCommands c)
     {
         var s = c.Session.Settings;
-        var tv = new MenuNode { Text = "_TV frame" };
-        foreach (var style in Enum.GetValues<TvFrameStyle>())
+        var tv = new MenuNode { Text = "_TV frame", StaysOpen = true }; // with Handheld games and its Shell colour list
+        foreach (var style in DisplayChoices.TvFrames)
         {
             var st = style;
             if (st == TvFrameStyle.HandheldBrick) tv.Items.Add(MenuNode.Separator()); // the handhelds can frame a home console too
@@ -237,7 +228,7 @@ static partial class AppMenus
         input.Items.Add(exp);
         input.Items.Add(new MenuNode { Text = "_Four Score (4 players, NES)", Systems = SystemScope.Nes, Checked = () => host.Nes.InputConfig.FourScore, Click = c.ToggleFourScore,
             Description = "Four controllers on the NES through the Four Score adapter." });
-        input.Items.Add(new MenuNode { Text = "_Auto-select devices for known games", Systems = SystemScope.Nes, Checked = () => s.AutoDevices,
+        input.Items.Add(new MenuNode { Text = "_Choose devices by the game", Systems = SystemScope.Nes, Checked = () => s.AutoDevices,
             Click = () => c.Set(x => x.AutoDevices = !x.AutoDevices), Description = "Plugs in the Zapper, Power Pad or keyboard a game needs when it opens." });
         input.Items.Add(new MenuNode { Text = "Datach _barcode…", Systems = SystemScope.Nes, Click = c.Ui.ShowBarcode, Enabled = () => host.HasBarcodeReader,
             DisabledReason = () => "Only Datach games have a barcode reader.",
@@ -261,7 +252,7 @@ static partial class AppMenus
     {
         var s = c.Session;
         string? Key(Hotkey h) { string t = s.Map.HotkeyText(h); return t.Length > 0 ? t : null; }
-        var m = new MenuNode { Text = "On-screen _display" };
+        var m = new MenuNode { Text = "On-screen _display", StaysOpen = true };
         foreach (var (item, text, key, desc) in new[]
                  {
                      (NesCore.OsdItems.FrameCounter, "_Frame counter", Hotkey.ToggleFrameCounter, "The frame number of the game or movie."),
@@ -505,7 +496,7 @@ static partial class AppMenus
             DisabledReason = () => h.Netplay != null ? " - not during netplay" : " - no movie recorded or played yet", Shortcut = () => MenuKey(c, Hotkey.PlayMovieFromStart),
             Description = "Play the last movie again from its first frame." });
         m.Items.Add(new MenuNode { Text = "_Stop", Click = c.StopMovie, Enabled = () => h.Movies.Active, DisabledReason = () => " - no movie is playing or recording" });
-        m.Items.Add(new MenuNode { Text = "_Read-only (playback never records over the movie)", Checked = () => h.Movies.ReadOnly, Click = c.ToggleMovieReadOnly,
+        m.Items.Add(new MenuNode { Text = "_Read-only playback", Description = "Playback never records over the movie.", Checked = () => h.Movies.ReadOnly, Click = c.ToggleMovieReadOnly,
             Shortcut = () => MenuKey(c, Hotkey.ToggleReadOnly) });
         m.Items.Add(MenuNode.Separator());
         m.Items.Add(new MenuNode { Text = "_Export last movie as FCEUX .fm2…", Click = c.ExportFm2, Enabled = () => h.Movies.Movie != null && !h.Movies.Active,
@@ -614,7 +605,8 @@ static partial class AppMenus
         if ((offered & EnhancementKinds.NoSpriteLimit) != 0)
             menu.Items.Add(new MenuNode { Text = "Remove sprite _limit (less flicker)", Systems = systems, Checked = () => Now().NoSpriteLimit,
                 Enabled = () => !host.NetplayActive && !host.Movies.Active, Click = () => Change(Now() with { NoSpriteLimit = !Now().NoSpriteLimit }) });
-        var oc = new MenuNode { Text = "_Overclock CPU (reduce slowdown; off in hardcore mode)", Systems = systems };
+        // greyed out with the reason after the label in hardcore mode, as every other item (docs/STYLE.md)
+        var oc = new MenuNode { Text = AccessKeys(Enhancements.OverclockMenuText), Enabled = () => !host.Hardcore, DisabledReason = () => HardcoreOff, Systems = systems };
         foreach (int p in Enhancements.OverclockSteps)
         {
             int percent = p;

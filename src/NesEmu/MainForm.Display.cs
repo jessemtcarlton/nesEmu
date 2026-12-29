@@ -13,7 +13,7 @@ public sealed partial class MainForm
     readonly Dictionary<HandheldShell, ToolStripMenuItem> _shellItems = new();
     readonly ToolStripMenuItem _backlightItem = new("&Backlit screen (pocket and wide handhelds)");
     readonly Dictionary<PictureRotation, ToolStripMenuItem> _rotationItems = new();
-    readonly ToolStripMenuItem _verticalTubeItem = new("Monitor on its &side (scanlines and phosphor mask run down the screen)");
+    readonly ToolStripMenuItem _verticalTubeItem = new("CRT mounting: on its &side (scanlines down the screen)");
     readonly ToolStripMenuItem _ntscMergeItem = new("Blend alternate fields (as seen on a CRT)");
     readonly Dictionary<SignalMode, ToolStripMenuItem> _signalItems = new();
     readonly ToolStripMenuItem _curvatureItem = new("CRT: curved screen (Direct3D)");
@@ -26,7 +26,7 @@ public sealed partial class MainForm
     readonly ToolStripMenuItem _hdrBrightness = new("HDR &brightness");
     readonly Dictionary<int, ToolStripMenuItem> _hdrNitsItems = new();
     readonly ToolStripMenuItem _fullscreenItem = new("&Fullscreen");
-    readonly ToolStripMenuItem _shotItem = new("Sc&reenshot"), _shotFItem = new("Screenshot (&filtered)");
+    readonly ToolStripMenuItem _shotItem = new("Sc&reenshot"), _shotFItem = new("Screenshot (as &displayed)");
     bool _fullscreen;
     FormBorderStyle _savedBorder;
     FormWindowState _savedState;
@@ -35,20 +35,20 @@ public sealed partial class MainForm
     void BuildDisplayMenu(ToolStripMenuItem view)
     {
         view.DropDownItems.Add(new ToolStripSeparator());
-        var aspect = new ToolStripMenuItem("&Aspect ratio");
-        foreach (var (m, name) in new[] { (AspectMode.Square, "Square pixels (1:1)"), (AspectMode.Ntsc87, "NTSC pixel aspect (8:7)"), (AspectMode.Stretch43, "4:3 stretch") })
+        // the lists you try one choice after another in stay open on a choice (MenuStaysOpen.cs); names: NesCore DisplayChoices
+        var aspect = MenuStaysOpen.Apply(new ToolStripMenuItem("&Aspect ratio"));
+        foreach (var m in DisplayChoices.Aspects)
         {
             var mode = m;
-            var it = new ToolStripMenuItem(name, null, (_, _) => UpdateDisplay(o => o.Aspect = mode));
+            var it = new ToolStripMenuItem(DisplayChoices.AspectName(m), null, (_, _) => UpdateDisplay(o => o.Aspect = mode));
             _aspectItems[m] = it;
             aspect.DropDownItems.Add(it);
         }
-        var filter = new ToolStripMenuItem("&Filter");
-        foreach (var (m, name) in new[] { (FilterMode.Nearest, "Nearest (sharp)"), (FilterMode.SharpBilinear, "Sharp bilinear (clean, even pixels)"), (FilterMode.Smooth, "Smooth (bilinear)"), (FilterMode.Scanlines, "Scanlines"),
-                                          (FilterMode.Crt, "CRT (scanlines + bloom + phosphor mask)") })
+        var filter = MenuStaysOpen.Apply(new ToolStripMenuItem("&Filter"));
+        foreach (var m in DisplayChoices.Filters)
         {
             var mode = m;
-            var it = new ToolStripMenuItem(name, null, (_, _) => UpdateDisplay(o => o.Filter = mode));
+            var it = new ToolStripMenuItem(DisplayChoices.FilterName(m), null, (_, _) => UpdateDisplay(o => o.Filter = mode));
             _filterItems[m] = it;
             filter.DropDownItems.Add(it);
         }
@@ -56,12 +56,11 @@ public sealed partial class MainForm
         _curvatureItem.Click += (_, _) => UpdateDisplay(o => o.CrtCurvature = !o.CrtCurvature);
         filter.DropDownItems.Add(_curvatureItem);
         // the cable before the screen: any signal goes with any filter (composite with scanlines or CRT)
-        var signal = new ToolStripMenuItem("Video &signal") { ToolTipText = "The cable between the console and the TV, drawn by any filter." };
-        foreach (var (m, name) in new[] { (SignalMode.Rgb, "RGB (the console's pixels)"), (SignalMode.SVideo, "S-Video (soft colour)"),
-                                          (SignalMode.Composite, "Composite (colour bleed, artifacts, dot crawl)"), (SignalMode.Rf, "RF (composite with aerial noise)") })
+        var signal = MenuStaysOpen.Apply(new ToolStripMenuItem("Video &signal") { ToolTipText = "The cable between the console and the TV, drawn by any filter." });
+        foreach (var m in DisplayChoices.Signals)
         {
             var mode = m;
-            var it = new ToolStripMenuItem(name, null, (_, _) => UpdateDisplay(o => o.Signal = mode));
+            var it = new ToolStripMenuItem(DisplayChoices.SignalName(m), null, (_, _) => UpdateDisplay(o => o.Signal = mode));
             _signalItems[m] = it;
             signal.DropDownItems.Add(it);
         }
@@ -70,7 +69,7 @@ public sealed partial class MainForm
         signal.DropDownItems.Add(_ntscMergeItem);
         // a TV frame goes with any filter; the CRT filter's phosphor mask follows the set's era
         var tvFrame = new ToolStripMenuItem("&TV frame");
-        foreach (var style in Enum.GetValues<TvFrameStyle>())
+        foreach (var style in DisplayChoices.TvFrames)
         {
             var st = style;
             if (st == TvFrameStyle.HandheldBrick) tvFrame.DropDownItems.Add(new ToolStripSeparator()); // the handhelds can frame a home console too
@@ -103,6 +102,7 @@ public sealed partial class MainForm
         _backlightItem.Click += (_, _) => UpdateDisplay(o => o.HandheldBacklight = !o.HandheldBacklight);
         handheld.DropDownItems.Add(_backlightItem);
         tvFrame.DropDownItems.Add(ForSystems(handheld, NesCore.Systems.SystemScope.GameBoyHandhelds)); // MainForm.SystemMenus.cs
+        MenuStaysOpen.Apply(tvFrame); // with Handheld games and its Shell colour list
         // a game made for a vertical arcade monitor (tate) is turned upright; the emulated tube can stand on its side too
         var rotation = new ToolStripMenuItem("&Rotation");
         foreach (var (r, name) in new[] { (PictureRotation.None, "&None"), (PictureRotation.Cw90, "&90\u00b0 clockwise (vertical arcade games)"),
@@ -161,7 +161,7 @@ public sealed partial class MainForm
     }
 
     static string SyncAutoText => EmulatorHost.SyncChoices[0].Name;
-    readonly ToolStripMenuItem _slowdownItem = new("Flash a red mark when the emulation slows down or drops time") { CheckOnClick = true };
+    readonly ToolStripMenuItem _slowdownItem = new(SlowdownMark.MenuText) { CheckOnClick = true };
 
     void AddScreenshotMenu(ToolStripMenuItem file)
     {

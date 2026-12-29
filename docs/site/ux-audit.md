@@ -6,7 +6,7 @@ Written on 2026-12-28 after this report: "some of the menus are clunky to naviga
 since they close immediately. Who decided that display settings should be a separate page, and the others should be menus?
 Has anyone audited those decisions?"
 
-This page is an audit only: nothing in the apps has changed yet. The data behind it is
+The findings below describe the apps before any change; step 1 of the plan is done ([Step 1 done](#step-1-done)). The data behind it is
 [`data/ux/inventory.json`](data/ux/inventory.json): one entry per setting or action in the three apps (the Windows app
 `src/NesEmu`, the cross-platform Avalonia app `src/BeamRacer.Avalonia`, the Android app `src/NesAndroid`).
 
@@ -665,6 +665,53 @@ focus column. `MenuScope.cs` keeps scoping the panel, and the settings screen sh
   greyed with the reason, never refused after a click.
 - **settings.json**: unchanged; the window reads and writes the same keys, so old files keep working.
 
+## Step 1 done
+
+Approved on 2026-12-28 ("yes, start step 1 of the menu plan") and built the same day. Each entry of the inventory has a
+`step1` field saying what changed; its paths are the names after step 1.
+
+- **Lists that stay open on a choice** (finding 1), in both desktop apps: File > State slot; Emulation > Speed, Run-ahead
+  and Sound; View > Scale, Aspect ratio, Video signal, Filter, TV frame (with Handheld games and Shell colour), Palette,
+  On-screen display (with Input display look) and Layers; Input > Autofire / autohold (TAS); in Avalonia also View > Game
+  Boy colours and Emulation > Vs. System DIP switches. The tick moves and the setting applies at once; an item that opens a
+  window ("…") still closes the menu. Windows: `src/NesEmu/MenuStaysOpen.cs` cancels the submenu's `Closing` when its
+  reason is `ItemClicked` and the item is a choice (no submenu, not a window item, not marked to close); lists made again
+  on open (Layers, Autofire) copy their ticks back in place. Avalonia 11.3.24 has `MenuItem.StaysOpenOnClick`: a
+  `MenuNode` with `StaysOpen` sets it on its choices (`MenuBuilder.cs`), and the list's ticks are refreshed after the click.
+  The Super NES submenu was left alone (another change is adding to it).
+- **One name per thing** (finding 5 and the slowdown pair in finding 3): Open game…, Open a game with a patch…, Recent
+  games, Choose devices by the game, Aspect ratio, Rewind (hold <key>) on the desktop and Rewind (hold the rewind button)
+  on Android, Slowdown indicator (a red mark when the emulation slows down), Read-only playback, Display settings…, CRT
+  mounting: on its side (scanlines down the screen), Fast-forward and Slow motion (the hotkeys: Fast-forward on / off, Slow
+  motion on / off), Screenshot (as displayed), Set gba_bios.bin… and Set the BIOS file (bios.min)… on Android, Controllers,
+  buttons & hotkeys…, Blend alternate fields (as seen on a CRT), CRT mask strength, and Overclock CPU (reduce slowdown)
+  for the NES's Reduce slowdown, with the hardcore reason after the label as every other item. The filter, video signal
+  and aspect choices have the same names in both desktop apps (`NesCore/Display/DisplayChoices.cs`). The old names are
+  listed in `src/BeamRacer.Host/MenuNames.cs`; `NesTest menunames` fails if one comes back in an app's strings or the
+  manual, and both desktop selftests walk their menus for them. settings.json keys are unchanged.
+- **Volume and mute** (finding 3): Emulation > Sound > Volume (100% to 0% in steps of 10%) and Mute on the desktop,
+  Speed & audio > Volume and Mute on Android, saved in the settings (`Volume`, `Muted`; Android preferences `volume`,
+  `muted`), applied to the samples the sound device gets only (`NesCore/Audio/MasterVolume.cs`; recordings, states and
+  movies are unchanged). Hotkeys Volume up, Volume down and Mute / unmute.
+- **Cycle hotkeys** (finding 7): Next / Previous filter, video signal, NES palette and TV frame in the three apps,
+  unbound by default. Each names the new choice: in the picture for two seconds on the desktop (a new on-screen message,
+  `EmulatorHost.ShowMessage`) and in a toast on Android.
+- **The same lists** (finding 6): Speed 25, 50, 75, 100, 150, 200, 300 % and Unlimited; Fast-forward speed 2x, 3x, 4x, 8x
+  and Unlimited; Frameskip Auto and 0 to 9, in the three apps (`NesCore/Pacing/SpeedChoices.cs`). Android gained
+  Unlimited and lost 125 %. The TV frame lists no longer offer "The platform's own frame", which the settings never kept.
+- **The manual** (finding 8): a Pokémon Mini section on the Android page, a Volume and mute section in Sound, the stay-open
+  lists in Desktop menus, the new hotkeys in Hotkeys, the new names everywhere, and a new Display settings picture made by
+  the Windows selftest.
+- **Left for step 2**: no item was removed (none of the duplicates is a pure duplicate without a muscle-memory cost);
+  Avalonia still has no NES palette or Scale menu (the palette hotkeys work there); the NES's overclock is still under
+  Speed; "There is no separate options window" stays in the Settings page until the Settings window exists.
+
+Tests: the Windows selftest's menu pass (`Program.Menus.cs`) and the Avalonia selftest's (`SelfTest.Menus.cs`) check that
+the lists stay open after a choice, apply it and move the tick, that window items and ordinary menu items close the menu,
+the names, the volume (in Avalonia on the samples the sound device gets: half at 50%, none muted) and every cycle hotkey's
+wrap; `NesTest frontendtest` checks the volume's scaling and the choice lists; `NesTest inputmaptest` checks the new hotkeys
+are unbound, named and free of conflicts on both desktop and Android; `NesTest menunames` checks the names.
+
 ## Status
 
-Audit only, 2026-12-28. Nothing has been built. The proposal needs the user's approval before step 1.
+Audit 2026-12-28; step 1 done the same day (above). Steps 2 to 6 wait for the user's approval.

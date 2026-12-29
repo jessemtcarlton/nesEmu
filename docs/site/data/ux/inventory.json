@@ -1,7 +1,7 @@
 {
  "date": "2026-12-28",
  "source": "docs/site/ux-audit.md; src/NesEmu/MainForm*.cs, src/BeamRacer.Avalonia/AppMenus*.cs, src/NesAndroid/MainActivity*.cs, docs/site/manual/menus-*.md",
- "notes": "One entry per setting or action (a radio list is one entry). steps = the segments of the path: the menu or ☰, each submenu or screen, the item. closesMenu: whether choosing it closes the menu (every desktop menu item does; the Android panel stays open except for rows that open a screen or picker).",
+ "notes": "One entry per setting or action (a radio list is one entry). steps = the segments of the path: the menu or ☰, each submenu or screen, the item. closesMenu: whether choosing it closes the menu (every desktop menu item does; the Android panel stays open except for rows that open a screen or picker). step1: what the menu plan's step 1 changed (2026-12-28); the paths are the names after it.",
  "items": [
   {
    "id": "open",
@@ -10,7 +10,7 @@
    "systems": "all",
    "category": "Menu: File",
    "windows": {
-    "path": "File > Open ROM…",
+    "path": "File > Open game…",
     "steps": 2,
     "live": "at once",
     "closesMenu": true
@@ -22,7 +22,7 @@
     "closesMenu": true
    },
    "android": {
-    "path": "☰ > Game > Open ROM…",
+    "path": "☰ > Game > Open game…",
     "steps": 3,
     "live": "at once",
     "closesMenu": true
@@ -31,7 +31,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "Named Open ROM… (Windows, Android) and Open game… (Avalonia).",
-   "proposed": "File > Open game…"
+   "proposed": "File > Open game…",
+   "step1": "renamed Open game… in the three apps"
   },
   {
    "id": "open-atari-cart",
@@ -51,7 +52,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "Avalonia only.",
-   "proposed": "File > Open game… (the file type decides)"
+   "proposed": "File > Open game… (the file type decides)",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "patch",
@@ -81,7 +83,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "Android shows Play as with each remembered patch.",
-   "proposed": "File > Patch (unchanged)"
+   "proposed": "File > Patch (unchanged)",
+   "step1": "the Windows item is Open a game with a patch…"
   },
   {
    "id": "library",
@@ -111,7 +114,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "File > Library…"
+   "proposed": "File > Library…",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "recent",
@@ -120,7 +124,7 @@
    "systems": "all",
    "category": "Menu: File",
    "windows": {
-    "path": "File > Recent ROMs > (game)",
+    "path": "File > Recent games > (game)",
     "steps": 3,
     "live": "at once",
     "closesMenu": true
@@ -136,7 +140,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "Recent ROMs (Windows) and Recent games (Avalonia); Android has the library's Recent view instead.",
-   "proposed": "File > Recent games"
+   "proposed": "File > Recent games",
+   "step1": "renamed Recent games"
   },
   {
    "id": "close",
@@ -166,7 +171,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "File > Close game"
+   "proposed": "File > Close game",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "exit",
@@ -196,7 +202,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "File > Exit"
+   "proposed": "File > Exit",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "save-state",
@@ -226,7 +233,8 @@
    "blocked": "netplay (Android: not available during netplay)",
    "duplicates": "",
    "differs": "",
-   "proposed": "File > Save state"
+   "proposed": "File > Save state",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "load-state",
@@ -256,7 +264,8 @@
    "blocked": "hardcore mode",
    "duplicates": "",
    "differs": "",
-   "proposed": "File > Load state"
+   "proposed": "File > Load state",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "state-slot",
@@ -268,13 +277,13 @@
     "path": "File > State Slot > Slot n",
     "steps": 3,
     "live": "at once",
-    "closesMenu": true
+    "closesMenu": false
    },
    "avalonia": {
     "path": "File > State slot > Slot n",
     "steps": 3,
     "live": "at once",
-    "closesMenu": true
+    "closesMenu": false
    },
    "android": {
     "path": "☰ > Save / load state > (slot card)",
@@ -286,7 +295,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "File > State slot (stays open: thumbnails)"
+   "proposed": "File > State slot (stays open: thumbnails)",
+   "step1": "stays open on a choice in both desktop apps"
   },
   {
    "id": "auto-load",
@@ -316,7 +326,8 @@
    "blocked": "hardcore mode",
    "duplicates": "",
    "differs": "",
-   "proposed": "File > Auto states > Load …"
+   "proposed": "File > Auto states > Load …",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "auto-on-close",
@@ -346,7 +357,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > Saves and states"
+   "proposed": "Settings > Saves and states",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "auto-resume",
@@ -376,7 +388,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > Saves and states"
+   "proposed": "Settings > Saves and states",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "autosave-every",
@@ -406,7 +419,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > Saves and states"
+   "proposed": "Settings > Saves and states",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "battery-export",
@@ -436,7 +450,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "File > Battery save > Export…"
+   "proposed": "File > Battery save > Export…",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "battery-import",
@@ -466,7 +481,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "File > Battery save > Import…"
+   "proposed": "File > Battery save > Import…",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "saves-zip",
@@ -486,7 +502,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "Android only.",
-   "proposed": "Settings > Saves and states"
+   "proposed": "Settings > Saves and states",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "saves-folder",
@@ -511,7 +528,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "File > Battery save > Open saves folder"
+   "proposed": "File > Battery save > Open saves folder",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "sync-folder",
@@ -541,7 +559,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > Saves and states"
+   "proposed": "Settings > Saves and states",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "sync-now",
@@ -571,7 +590,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "File > Battery save > Sync now (and a button in Settings > Saves and states)"
+   "proposed": "File > Battery save > Sync now (and a button in Settings > Saves and states)",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "sync-stop",
@@ -601,7 +621,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > Saves and states"
+   "proposed": "Settings > Saves and states",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "movie-record",
@@ -631,7 +652,8 @@
    "blocked": "netplay",
    "duplicates": "",
    "differs": "",
-   "proposed": "File > Movie > Record…"
+   "proposed": "File > Movie > Record…",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "movie-play",
@@ -661,7 +683,8 @@
    "blocked": "netplay, hardcore mode",
    "duplicates": "",
    "differs": "Android: Play movie… on systems other than the NES.",
-   "proposed": "File > Movie > Play…"
+   "proposed": "File > Movie > Play…",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "movie-from-start",
@@ -686,7 +709,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "File > Movie > Play from start"
+   "proposed": "File > Movie > Play from start",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "movie-stop",
@@ -716,7 +740,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "File > Movie > Stop"
+   "proposed": "File > Movie > Stop",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "movie-readonly",
@@ -725,13 +750,13 @@
    "systems": "all",
    "category": "Menu: File",
    "windows": {
-    "path": "File > Movie > Read-only",
+    "path": "File > Movie > Read-only playback",
     "steps": 3,
     "live": "at once",
     "closesMenu": true
    },
    "avalonia": {
-    "path": "File > Movie > Read-only (playback never records over the movie)",
+    "path": "File > Movie > Read-only playback",
     "steps": 3,
     "live": "at once",
     "closesMenu": true
@@ -746,7 +771,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "Three captions for one setting.",
-   "proposed": "File > Movie > Read-only"
+   "proposed": "File > Movie > Read-only",
+   "step1": "renamed Read-only playback in the three apps"
   },
   {
    "id": "movie-export",
@@ -776,7 +802,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "No .bk2 export in Avalonia or Android.",
-   "proposed": "File > Movie > Export…"
+   "proposed": "File > Movie > Export…",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "tas-editor",
@@ -801,7 +828,8 @@
    "blocked": "hardcore mode",
    "duplicates": "File > Movie > TAS Editor… (Windows)",
    "differs": "Not on Android.",
-   "proposed": "Tools > TAS editor…"
+   "proposed": "Tools > TAS editor…",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "screenshot",
@@ -831,7 +859,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "File > Screenshot"
+   "proposed": "File > Screenshot",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "screenshot-filtered",
@@ -840,7 +869,7 @@
    "systems": "all",
    "category": "Menu: File",
    "windows": {
-    "path": "File > Screenshot (filtered)",
+    "path": "File > Screenshot (as displayed)",
     "steps": 2,
     "live": "at once",
     "closesMenu": true
@@ -851,7 +880,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "No menu item in Avalonia; its Screenshot (filtered) hotkey takes a plain screenshot (AppCommands.cs).",
-   "proposed": "File > Screenshot (as displayed)"
+   "proposed": "File > Screenshot (as displayed)",
+   "step1": "renamed Screenshot (as displayed)"
   },
   {
    "id": "screenshots-folder",
@@ -876,7 +906,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "File > Open screenshots folder"
+   "proposed": "File > Open screenshots folder",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "record-video",
@@ -906,7 +937,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "File > Record video…"
+   "proposed": "File > Record video…",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "render-movie",
@@ -931,7 +963,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "File > Movie > Render to video…"
+   "proposed": "File > Movie > Render to video…",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "video-picture",
@@ -961,7 +994,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > Recording"
+   "proposed": "Settings > Recording",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "video-size",
@@ -991,7 +1025,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > Recording"
+   "proposed": "Settings > Recording",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "video-quality",
@@ -1021,7 +1056,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > Recording"
+   "proposed": "Settings > Recording",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "video-sound",
@@ -1051,7 +1087,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > Recording"
+   "proposed": "Settings > Recording",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "videos-folder",
@@ -1076,7 +1113,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "File > Open videos folder"
+   "proposed": "File > Open videos folder",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "pause",
@@ -1106,7 +1144,8 @@
    "blocked": "",
    "duplicates": "Android: also ☰ > TAS tools > Pause",
    "differs": "Windows changes the caption; Avalonia ticks the item.",
-   "proposed": "Emulation > Pause"
+   "proposed": "Emulation > Pause",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "pause-in-menu",
@@ -1126,7 +1165,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "Android only.",
-   "proposed": "Settings > Interface (Android: stays at the top of the panel)"
+   "proposed": "Settings > Interface (Android: stays at the top of the panel)",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "reset",
@@ -1156,7 +1196,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Emulation > Reset"
+   "proposed": "Emulation > Reset",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "power",
@@ -1181,7 +1222,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "Not on Android.",
-   "proposed": "Emulation > Power cycle"
+   "proposed": "Emulation > Power cycle",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "frame-advance",
@@ -1211,7 +1253,8 @@
    "blocked": "hardcore mode",
    "duplicates": "",
    "differs": "",
-   "proposed": "Emulation > Frame advance"
+   "proposed": "Emulation > Frame advance",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "frame-rewind",
@@ -1231,7 +1274,8 @@
    "blocked": "hardcore mode",
    "duplicates": "",
    "differs": "Windows only in the menus.",
-   "proposed": "Emulation > Frame rewind"
+   "proposed": "Emulation > Frame rewind",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "tas-bar",
@@ -1251,7 +1295,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "Android only.",
-   "proposed": "Settings > On-screen display"
+   "proposed": "Settings > On-screen display",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "vs-coin",
@@ -1271,7 +1316,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "A hotkey only on the desktop.",
-   "proposed": "Emulation > Insert coin (hotkey stays)"
+   "proposed": "Emulation > Insert coin (hotkey stays)",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "vs-dip",
@@ -1283,13 +1329,13 @@
     "path": "Emulation > Vs. System DIP switches…",
     "steps": 2,
     "live": "at once",
-    "closesMenu": true
+    "closesMenu": false
    },
    "avalonia": {
     "path": "Emulation > Vs. System DIP switches > (switch n)",
     "steps": 3,
     "live": "at once",
-    "closesMenu": true
+    "closesMenu": false
    },
    "android": {
     "path": "☰ > Game > Vs. System DIP switches…",
@@ -1301,7 +1347,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "A dialog on Windows and Android; eight tick items in Avalonia.",
-   "proposed": "Settings > NES > Vs. System DIP switches"
+   "proposed": "Settings > NES > Vs. System DIP switches",
+   "step1": "Avalonia's list stays open on a choice"
   },
   {
    "id": "speed",
@@ -1313,13 +1360,13 @@
     "path": "Emulation > Speed > (25% … Unlimited)",
     "steps": 3,
     "live": "at once",
-    "closesMenu": true
+    "closesMenu": false
    },
    "avalonia": {
     "path": "Emulation > Speed > (25% … Unlimited)",
     "steps": 3,
     "live": "at once",
-    "closesMenu": true
+    "closesMenu": false
    },
    "android": {
     "path": "☰ > Speed & audio > Game speed",
@@ -1331,7 +1378,8 @@
    "blocked": "below 100% in hardcore mode",
    "duplicates": "",
    "differs": "Windows 25/50/75/100/200/Unlimited; Avalonia 25/50/75/100/150/200/300/Unlimited; Android 25/50/75/100/125/150/200/300.",
-   "proposed": "Emulation > Speed (stays) and Settings > Speed and rewind"
+   "proposed": "Emulation > Speed (stays) and Settings > Speed and rewind",
+   "step1": "the same list in the three apps (25, 50, 75, 100, 150, 200, 300 % and Unlimited); stays open on a choice in both desktop apps"
   },
   {
    "id": "ff-toggle",
@@ -1340,13 +1388,13 @@
    "systems": "all",
    "category": "Menu: Emulation",
    "windows": {
-    "path": "Emulation > Speed > Toggle fast-forward",
+    "path": "Emulation > Speed > Fast-forward",
     "steps": 3,
     "live": "at once",
     "closesMenu": true
    },
    "avalonia": {
-    "path": "Emulation > Fast forward",
+    "path": "Emulation > Fast-forward",
     "steps": 2,
     "live": "at once",
     "closesMenu": true
@@ -1356,7 +1404,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "Fast-forward / Fast forward; under Speed on Windows, at the top on Avalonia.",
-   "proposed": "Emulation > Fast-forward"
+   "proposed": "Emulation > Fast-forward",
+   "step1": "renamed Fast-forward (the hotkey: Fast-forward on / off)"
   },
   {
    "id": "slow-toggle",
@@ -1365,7 +1414,7 @@
    "systems": "all",
    "category": "Menu: Emulation",
    "windows": {
-    "path": "Emulation > Speed > Toggle slow motion",
+    "path": "Emulation > Speed > Slow motion",
     "steps": 3,
     "live": "at once",
     "closesMenu": true
@@ -1381,7 +1430,8 @@
    "blocked": "hardcore mode",
    "duplicates": "",
    "differs": "",
-   "proposed": "Emulation > Slow motion"
+   "proposed": "Emulation > Slow motion",
+   "step1": "renamed Slow motion (the hotkey: Slow motion on / off)"
   },
   {
    "id": "ff-speed",
@@ -1411,7 +1461,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "Android: 2x, 3x, 4x, Max (no 8x).",
-   "proposed": "Settings > Speed and rewind"
+   "proposed": "Settings > Speed and rewind",
+   "step1": "the same list in the three apps (2x, 3x, 4x, 8x, Unlimited)"
   },
   {
    "id": "frameskip",
@@ -1441,7 +1492,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "Android: Auto, 0-3; desktop Auto, 0-9.",
-   "proposed": "Settings > Speed and rewind"
+   "proposed": "Settings > Speed and rewind",
+   "step1": "the same list in the three apps (Auto, 0 to 9)"
   },
   {
    "id": "ff-hold-label",
@@ -1461,7 +1513,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "A label in a menu on Windows only.",
-   "proposed": "Settings > Input > Hotkeys (shown there)"
+   "proposed": "Settings > Input > Hotkeys (shown there)",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "pitch",
@@ -1491,7 +1544,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > Sound"
+   "proposed": "Settings > Sound",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "pal60",
@@ -1521,7 +1575,8 @@
    "blocked": "netplay guest (set by the host)",
    "duplicates": "",
    "differs": "Under Speed on Windows, at the top of Emulation on Avalonia.",
-   "proposed": "Settings > Speed and rewind"
+   "proposed": "Settings > Speed and rewind",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "reduce-slowdown",
@@ -1530,14 +1585,14 @@
    "systems": "NES",
    "category": "Enhancements",
    "windows": {
-    "path": "Emulation > Speed > Reduce slowdown > (choice)",
+    "path": "Emulation > Speed > Overclock CPU (reduce slowdown) > (choice)",
     "steps": 4,
     "live": "at once",
     "closesMenu": true
    },
    "avalonia": null,
    "android": {
-    "path": "☰ > Speed & audio > Reduce slowdown (NES)",
+    "path": "☰ > Speed & audio > Overclock CPU (reduce slowdown)",
     "steps": 3,
     "live": "at once",
     "closesMenu": false
@@ -1546,7 +1601,8 @@
    "blocked": "hardcore mode",
    "duplicates": "The same idea as each system's Overclock CPU (reduce slowdown), which sits in that system's menu",
    "differs": "No menu item in Avalonia (the setting is read from settings.json).",
-   "proposed": "Settings > Enhancements (with every system's overclock)"
+   "proposed": "Settings > Enhancements (with every system's overclock)",
+   "step1": "named Overclock CPU (reduce slowdown), as on the other systems; still in Speed for the NES (step 2 moves it)"
   },
   {
    "id": "run-ahead",
@@ -1558,13 +1614,13 @@
     "path": "Emulation > Run-ahead > (choice)",
     "steps": 3,
     "live": "at once",
-    "closesMenu": true
+    "closesMenu": false
    },
    "avalonia": {
     "path": "Emulation > Run-ahead > (choice)",
     "steps": 3,
     "live": "at once",
-    "closesMenu": true
+    "closesMenu": false
    },
    "android": {
     "path": "☰ > Speed & audio > Run-ahead (frames)",
@@ -1576,7 +1632,8 @@
    "blocked": "netplay (unverified); off while the debugger is open",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > Speed and rewind"
+   "proposed": "Settings > Speed and rewind",
+   "step1": "stays open on a choice in both desktop apps"
   },
   {
    "id": "rewind-on",
@@ -1591,13 +1648,13 @@
     "closesMenu": true
    },
    "avalonia": {
-    "path": "Emulation > Rewind (hold the rewind key)",
+    "path": "Emulation > Rewind (hold <key>)",
     "steps": 2,
     "live": "at once",
     "closesMenu": true
    },
    "android": {
-    "path": "☰ > Speed & audio > Rewind enabled",
+    "path": "☰ > Speed & audio > Rewind (hold the rewind button)",
     "steps": 3,
     "live": "at once",
     "closesMenu": false
@@ -1606,7 +1663,8 @@
    "blocked": "hardcore mode",
    "duplicates": "",
    "differs": "Three captions.",
-   "proposed": "Emulation > Rewind (stays; play-time) and Settings > Speed and rewind"
+   "proposed": "Emulation > Rewind (stays; play-time) and Settings > Speed and rewind",
+   "step1": "one name: Rewind (hold <key>) on the desktop, Rewind (hold the rewind button) on Android"
   },
   {
    "id": "rewind-speed",
@@ -1636,7 +1694,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > Speed and rewind"
+   "proposed": "Settings > Speed and rewind",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "rewind-length",
@@ -1666,7 +1725,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > Speed and rewind"
+   "proposed": "Settings > Speed and rewind",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "rewind-in-states",
@@ -1696,7 +1756,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > Saves and states"
+   "proposed": "Settings > Saves and states",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "stereo",
@@ -1708,13 +1769,13 @@
     "path": "Emulation > Sound > Stereo",
     "steps": 3,
     "live": "at once",
-    "closesMenu": true
+    "closesMenu": false
    },
    "avalonia": {
     "path": "Emulation > Sound > Stereo",
     "steps": 3,
     "live": "at once",
-    "closesMenu": true
+    "closesMenu": false
    },
    "android": {
     "path": "☰ > Speed & audio > Sound",
@@ -1726,7 +1787,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > Sound"
+   "proposed": "Settings > Sound",
+   "step1": "stays open on a choice in both desktop apps (Emulation > Sound)"
   },
   {
    "id": "volume",
@@ -1734,14 +1796,30 @@
    "kind": "value",
    "systems": "all",
    "category": "Sound",
-   "windows": null,
-   "avalonia": null,
-   "android": null,
+   "windows": {
+    "path": "Emulation > Sound > Volume > (level), Emulation > Sound > Mute",
+    "steps": 6,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Emulation > Sound > Volume > (level), Emulation > Sound > Mute",
+    "steps": 6,
+    "live": "at once",
+    "closesMenu": true
+   },
+   "android": {
+    "path": "☰ > Speed & audio > Volume, Mute",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": true
+   },
    "duringPlay": "yes",
    "blocked": "",
    "duplicates": "",
    "differs": "None of the three apps has a volume or mute setting (searched for Volume in the three apps' menus).",
-   "proposed": "Settings > Sound (new) and a Mute hotkey (new)"
+   "proposed": "Settings > Sound (new) and a Mute hotkey (new)",
+   "step1": "new: a master volume (0 to 100 %) and Mute in the three apps, saved in settings, hotkeys Volume up, Volume down and Mute / unmute; not in states or movies"
   },
   {
    "id": "md-lowpass",
@@ -1771,7 +1849,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > Mega Drive (also listed in Settings > Sound)"
+   "proposed": "Settings > Mega Drive (also listed in Settings > Sound)",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "md-ladder",
@@ -1801,7 +1880,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > Mega Drive (also listed in Settings > Sound)"
+   "proposed": "Settings > Mega Drive (also listed in Settings > Sound)",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "scale",
@@ -1813,7 +1893,7 @@
     "path": "View > Scale > (1x-5x)",
     "steps": 3,
     "live": "at once",
-    "closesMenu": true
+    "closesMenu": false
    },
    "avalonia": null,
    "android": null,
@@ -1821,7 +1901,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "No window scale item in Avalonia; Android fills the screen.",
-   "proposed": "View > Scale (stays) and Settings > Video"
+   "proposed": "View > Scale (stays) and Settings > Video",
+   "step1": "stays open on a choice in both desktop apps"
   },
   {
    "id": "fullscreen",
@@ -1846,7 +1927,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "View > Fullscreen"
+   "proposed": "View > Fullscreen",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "integer",
@@ -1876,7 +1958,8 @@
    "blocked": "",
    "duplicates": "View > Display settings… > [Integer scaling] (Windows, Avalonia)",
    "differs": "",
-   "proposed": "Settings > Video"
+   "proposed": "Settings > Video",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "aspect",
@@ -1888,13 +1971,13 @@
     "path": "View > Aspect ratio > (choice)",
     "steps": 3,
     "live": "at once",
-    "closesMenu": true
+    "closesMenu": false
    },
    "avalonia": {
-    "path": "View > Aspect > (choice)",
+    "path": "View > Aspect ratio > (choice)",
     "steps": 3,
     "live": "at once",
-    "closesMenu": true
+    "closesMenu": false
    },
    "android": {
     "path": "☰ > Display > Display… > [Aspect ratio]",
@@ -1906,7 +1989,8 @@
    "blocked": "",
    "duplicates": "View > Display settings… > [Aspect ratio]",
    "differs": "Aspect ratio / Aspect.",
-   "proposed": "Settings > Video"
+   "proposed": "Settings > Video",
+   "step1": "renamed Aspect ratio in Avalonia, the same choices and names in both desktop apps; stays open on a choice in both desktop apps"
   },
   {
    "id": "signal",
@@ -1918,13 +2002,13 @@
     "path": "View > Video signal > (choice)",
     "steps": 3,
     "live": "at once",
-    "closesMenu": true
+    "closesMenu": false
    },
    "avalonia": {
     "path": "View > Video signal > (choice)",
     "steps": 3,
     "live": "at once",
-    "closesMenu": true
+    "closesMenu": false
    },
    "android": {
     "path": "☰ > Display > Display… > [Video signal (with any filter)]",
@@ -1936,7 +2020,8 @@
    "blocked": "",
    "duplicates": "View > Display settings… > [Video signal]",
    "differs": "",
-   "proposed": "Settings > Video"
+   "proposed": "Settings > Video",
+   "step1": "the same names in both desktop apps; stays open on a choice in both desktop apps; hotkeys Next / Previous video signal"
   },
   {
    "id": "merge-fields",
@@ -1957,7 +2042,7 @@
     "closesMenu": false
    },
    "android": {
-    "path": "☰ > Display > Display… > [Composite: blend alternate fields (CRT look)]",
+    "path": "☰ > Display > Display settings… > [Blend alternate fields (as seen on a CRT)]",
     "steps": 4,
     "live": "at once",
     "closesMenu": false
@@ -1966,7 +2051,8 @@
    "blocked": "",
    "duplicates": "View > Display settings… > [Blend alternate fields] (Windows)",
    "differs": "No menu item in Avalonia; a different caption on Android.",
-   "proposed": "Settings > Video"
+   "proposed": "Settings > Video",
+   "step1": "Android renamed Blend alternate fields (as seen on a CRT)"
   },
   {
    "id": "tv-knobs",
@@ -1996,7 +2082,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > Video"
+   "proposed": "Settings > Video",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "filter",
@@ -2008,13 +2095,13 @@
     "path": "View > Filter > (choice)",
     "steps": 3,
     "live": "at once",
-    "closesMenu": true
+    "closesMenu": false
    },
    "avalonia": {
     "path": "View > Filter > (choice)",
     "steps": 3,
     "live": "at once",
-    "closesMenu": true
+    "closesMenu": false
    },
    "android": {
     "path": "☰ > Display > Display… > [Filter]",
@@ -2026,7 +2113,8 @@
    "blocked": "",
    "duplicates": "View > Display settings… > [Filter]",
    "differs": "",
-   "proposed": "Settings > Video (and View > Filter, stays open)"
+   "proposed": "Settings > Video (and View > Filter, stays open)",
+   "step1": "the same names in both desktop apps; stays open on a choice in both desktop apps; hotkeys Next / Previous filter"
   },
   {
    "id": "curvature",
@@ -2051,7 +2139,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "No control in Avalonia: docs/AVALONIA.md says it is in Display settings, but DisplaySettingsModel has no curvature row and AppMenus has no item; the renderer reads the setting.",
-   "proposed": "Settings > Video"
+   "proposed": "Settings > Video",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "scanlines",
@@ -2081,7 +2170,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > Video"
+   "proposed": "Settings > Video",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "bloom",
@@ -2111,7 +2201,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > Video"
+   "proposed": "Settings > Video",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "mask",
@@ -2132,7 +2223,7 @@
     "closesMenu": false
    },
    "android": {
-    "path": "☰ > Display > Display… > [CRT phosphor mask strength]",
+    "path": "☰ > Display > Display settings… > [CRT mask strength]",
     "steps": 4,
     "live": "at once",
     "closesMenu": false
@@ -2141,7 +2232,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "Mask strength / CRT phosphor mask strength.",
-   "proposed": "Settings > Video"
+   "proposed": "Settings > Video",
+   "step1": "Android renamed CRT mask strength"
   },
   {
    "id": "rotation",
@@ -2171,7 +2263,8 @@
    "blocked": "",
    "duplicates": "View > Display settings… > [Rotation] (Windows)",
    "differs": "",
-   "proposed": "Settings > Video"
+   "proposed": "Settings > Video",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "tube",
@@ -2180,7 +2273,7 @@
    "systems": "all",
    "category": "Video",
    "windows": {
-    "path": "View > Rotation > Monitor on its side",
+    "path": "View > Rotation > CRT mounting: on its side (scanlines down the screen)",
     "steps": 3,
     "live": "at once",
     "closesMenu": true
@@ -2201,7 +2294,8 @@
    "blocked": "",
    "duplicates": "View > Display settings… > [CRT mounting] (Windows)",
    "differs": "Monitor on its side (menu) / CRT mounting (dialogs).",
-   "proposed": "Settings > Video"
+   "proposed": "Settings > Video",
+   "step1": "renamed CRT mounting: on its side (scanlines down the screen)"
   },
   {
    "id": "overscan",
@@ -2231,7 +2325,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "Android has two presets (no 8 on all sides).",
-   "proposed": "Settings > Video"
+   "proposed": "Settings > Video",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "tvframe",
@@ -2243,13 +2338,13 @@
     "path": "View > TV frame > (choice)",
     "steps": 3,
     "live": "at once",
-    "closesMenu": true
+    "closesMenu": false
    },
    "avalonia": {
     "path": "View > TV frame > (choice)",
     "steps": 3,
     "live": "at once",
-    "closesMenu": true
+    "closesMenu": false
    },
    "android": {
     "path": "☰ > Display > Display… > [TV frame (with any filter)]",
@@ -2261,7 +2356,8 @@
    "blocked": "",
    "duplicates": "View > Display settings… > [TV frame]",
    "differs": "",
-   "proposed": "Settings > Video"
+   "proposed": "Settings > Video",
+   "step1": "stays open on a choice in both desktop apps; hotkeys Next / Previous TV frame"
   },
   {
    "id": "glass",
@@ -2291,7 +2387,8 @@
    "blocked": "",
    "duplicates": "View > Display settings… > [Glass over the picture]",
    "differs": "",
-   "proposed": "Settings > Video"
+   "proposed": "Settings > Video",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "handheld-frame",
@@ -2303,13 +2400,13 @@
     "path": "View > TV frame > Handheld games > (choice)",
     "steps": 4,
     "live": "at once",
-    "closesMenu": true
+    "closesMenu": false
    },
    "avalonia": {
     "path": "View > TV frame > Handheld games > (choice)",
     "steps": 4,
     "live": "at once",
-    "closesMenu": true
+    "closesMenu": false
    },
    "android": {
     "path": "☰ > Display > Display… > [Handheld games' frame]",
@@ -2321,7 +2418,8 @@
    "blocked": "",
    "duplicates": "View > Display settings… > [Handheld games' frame]",
    "differs": "",
-   "proposed": "Settings > Video"
+   "proposed": "Settings > Video",
+   "step1": "inside TV frame, so it stays open too"
   },
   {
    "id": "handheld-shell",
@@ -2333,13 +2431,13 @@
     "path": "View > TV frame > Handheld games > Shell colour > (choice)",
     "steps": 5,
     "live": "at once",
-    "closesMenu": true
+    "closesMenu": false
    },
    "avalonia": {
     "path": "View > TV frame > Handheld games > Shell colour > (choice)",
     "steps": 5,
     "live": "at once",
-    "closesMenu": true
+    "closesMenu": false
    },
    "android": {
     "path": "☰ > Display > Display… > [Handheld shell]",
@@ -2351,7 +2449,8 @@
    "blocked": "",
    "duplicates": "View > Display settings… > [Handheld shell]",
    "differs": "",
-   "proposed": "Settings > Video"
+   "proposed": "Settings > Video",
+   "step1": "inside TV frame, so it stays open too"
   },
   {
    "id": "handheld-backlight",
@@ -2381,7 +2480,8 @@
    "blocked": "",
    "duplicates": "View > Display settings… > [Backlit screen]",
    "differs": "",
-   "proposed": "Settings > Video"
+   "proposed": "Settings > Video",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "gb-colours",
@@ -2399,7 +2499,7 @@
     "path": "View > Game Boy colours > (choice)",
     "steps": 3,
     "live": "at once",
-    "closesMenu": true
+    "closesMenu": false
    },
    "android": {
     "path": "☰ > Display > Display… > [Game Boy colours]",
@@ -2411,7 +2511,8 @@
    "blocked": "",
    "duplicates": "View > Display settings… > [Game Boy colours] (Avalonia: also the View menu)",
    "differs": "",
-   "proposed": "Settings > Game Boy (and Settings > Video)"
+   "proposed": "Settings > Game Boy (and Settings > Video)",
+   "step1": "Avalonia's list stays open on a choice"
   },
   {
    "id": "gb-colour-correction",
@@ -2441,7 +2542,8 @@
    "blocked": "",
    "duplicates": "GBA menu too",
    "differs": "A colour setting in the Emulation menu while Game Boy colours is in Display settings.",
-   "proposed": "Settings > Enhancements (and the system's page)"
+   "proposed": "Settings > Enhancements (and the system's page)",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "nes-palette",
@@ -2453,7 +2555,7 @@
     "path": "View > Palette > (choice)",
     "steps": 3,
     "live": "at once",
-    "closesMenu": true
+    "closesMenu": false
    },
    "avalonia": null,
    "android": {
@@ -2466,7 +2568,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "No palette menu found in Avalonia.",
-   "proposed": "Settings > Video > NES palette (and View > Palette, stays open)"
+   "proposed": "Settings > Video > NES palette (and View > Palette, stays open)",
+   "step1": "the Windows list stays open on a choice (Load .pal file… and NTSC adjust… close it); hotkeys Next / Previous NES palette in the three apps"
   },
   {
    "id": "pal-file",
@@ -2491,7 +2594,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > Video > NES palette"
+   "proposed": "Settings > Video > NES palette",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "ntsc-adjust",
@@ -2516,7 +2620,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > Video > NES palette (sliders inline)"
+   "proposed": "Settings > Video > NES palette (sliders inline)",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "display-dialog",
@@ -2525,19 +2630,19 @@
    "systems": "all",
    "category": "Video",
    "windows": {
-    "path": "View > Display settings (overscan, scanlines, Game Boy colours)…",
+    "path": "View > Display settings…",
     "steps": 2,
     "live": "at once",
     "closesMenu": true
    },
    "avalonia": {
-    "path": "View > Display settings (overscan, scanlines, Game Boy colours)…",
+    "path": "View > Display settings…",
     "steps": 2,
     "live": "at once",
     "closesMenu": true
    },
    "android": {
-    "path": "☰ > Display > Display… (aspect, filter, renderer)",
+    "path": "☰ > Display > Display settings…",
     "steps": 3,
     "live": "at once",
     "closesMenu": true
@@ -2546,7 +2651,8 @@
    "blocked": "",
    "duplicates": "View > On-screen display > Input display look > Display settings… (Windows)",
    "differs": "Android's screen has Reset to defaults and Done, no Cancel; the desktop has OK and Cancel, no reset.",
-   "proposed": "Settings > Video"
+   "proposed": "Settings > Video",
+   "step1": "renamed Display settings… in the three apps"
   },
   {
    "id": "renderer",
@@ -2576,7 +2682,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > Video output"
+   "proposed": "Settings > Video output",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "sync",
@@ -2606,7 +2713,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "Four choices on Windows; one switch on Android.",
-   "proposed": "Settings > Video output"
+   "proposed": "Settings > Video output",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "hdr",
@@ -2626,7 +2734,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "Windows only.",
-   "proposed": "Settings > Video output"
+   "proposed": "Settings > Video output",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "slowdown-flash",
@@ -2635,19 +2744,19 @@
    "systems": "all",
    "category": "On-screen display",
    "windows": {
-    "path": "View > Renderer > Flash a red mark when the emulation slows down or drops time",
+    "path": "View > Renderer > Slowdown indicator (a red mark when the emulation slows down)",
     "steps": 3,
     "live": "at once",
     "closesMenu": true
    },
    "avalonia": {
-    "path": "View > Slowdown indicator",
+    "path": "View > Slowdown indicator (a red mark when the emulation slows down)",
     "steps": 2,
     "live": "at once",
     "closesMenu": true
    },
    "android": {
-    "path": "☰ > Display > Flash a red mark when the emulation slows down or drops time",
+    "path": "☰ > Display > Slowdown indicator (a red mark when the emulation slows down)",
     "steps": 3,
     "live": "at once",
     "closesMenu": false
@@ -2656,7 +2765,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "Slowdown indicator (Avalonia).",
-   "proposed": "Settings > On-screen display"
+   "proposed": "Settings > On-screen display",
+   "step1": "one name: Slowdown indicator (a red mark when the emulation slows down)"
   },
   {
    "id": "show-fps",
@@ -2686,7 +2796,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "View > Show FPS (stays) and Settings > On-screen display"
+   "proposed": "View > Show FPS (stays) and Settings > On-screen display",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "cutout",
@@ -2706,7 +2817,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "Android only.",
-   "proposed": "Settings > Video"
+   "proposed": "Settings > Video",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "osd-toggles",
@@ -2718,13 +2830,13 @@
     "path": "View > On-screen display > (item)",
     "steps": 3,
     "live": "at once",
-    "closesMenu": true
+    "closesMenu": false
    },
    "avalonia": {
     "path": "View > On-screen display > (item)",
     "steps": 3,
     "live": "at once",
-    "closesMenu": true
+    "closesMenu": false
    },
    "android": {
     "path": "☰ > TAS tools > (toggle)",
@@ -2736,7 +2848,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "View > On-screen display (stays open) and Settings > On-screen display"
+   "proposed": "View > On-screen display (stays open) and Settings > On-screen display",
+   "step1": "stays open on a choice in both desktop apps"
   },
   {
    "id": "input-display-look",
@@ -2748,13 +2861,13 @@
     "path": "View > On-screen display > Input display look > Corner > (choice)",
     "steps": 5,
     "live": "at once",
-    "closesMenu": true
+    "closesMenu": false
    },
    "avalonia": {
     "path": "View > On-screen display > Input display look > Corner > (choice)",
     "steps": 5,
     "live": "at once",
-    "closesMenu": true
+    "closesMenu": false
    },
    "android": {
     "path": "☰ > TAS tools > Input display corner",
@@ -2766,7 +2879,8 @@
    "blocked": "",
    "duplicates": "View > Display settings… > [Input display corner] (mode, corner, size, opacity; players only in the menu)",
    "differs": "Android players: Player 1, Players 1-2, All; desktop Player 1 ... Player 5.",
-   "proposed": "Settings > On-screen display"
+   "proposed": "Settings > On-screen display",
+   "step1": "inside On-screen display, so it stays open too"
   },
   {
    "id": "layers",
@@ -2778,13 +2892,13 @@
     "path": "View > Layers > (layer)",
     "steps": 3,
     "live": "at once",
-    "closesMenu": true
+    "closesMenu": false
    },
    "avalonia": {
     "path": "View > Layers > (layer)",
     "steps": 3,
     "live": "at once",
-    "closesMenu": true
+    "closesMenu": false
    },
    "android": {
     "path": "☰ > Layers > (switch)",
@@ -2796,7 +2910,8 @@
    "blocked": "netplay, hardcore mode, movies",
    "duplicates": "",
    "differs": "",
-   "proposed": "View > Layers (stays open)"
+   "proposed": "View > Layers (stays open)",
+   "step1": "stays open on a choice in both desktop apps"
   },
   {
    "id": "sprite-limit",
@@ -2826,7 +2941,8 @@
    "blocked": "netplay, movies",
    "duplicates": "Emulation > <system> > Remove sprite limit (each console), Android each system's section",
    "differs": "",
-   "proposed": "Settings > Enhancements (View > Layers keeps a copy)"
+   "proposed": "Settings > Enhancements (View > Layers keeps a copy)",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "oam",
@@ -2856,7 +2972,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "View (Windows), Emulation (Avalonia), Display (Android).",
-   "proposed": "Settings > NES"
+   "proposed": "Settings > NES",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "hd-pack",
@@ -2886,7 +3003,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > NES > HD pack"
+   "proposed": "Settings > NES > HD pack",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "vr",
@@ -2911,7 +3029,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "Windows OpenXR; Android Cardboard; none in Avalonia.",
-   "proposed": "View > VR headset"
+   "proposed": "View > VR headset",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "vr-settings",
@@ -2936,7 +3055,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > VR"
+   "proposed": "Settings > VR",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "vr-recenter",
@@ -2956,7 +3076,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "View > Recenter VR view"
+   "proposed": "View > Recenter VR view",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "glasses",
@@ -2986,7 +3107,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "A picture setting under Emulation on the desktop.",
-   "proposed": "Settings > Video > 3-D"
+   "proposed": "Settings > Video > 3-D",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "anaglyph-split",
@@ -3006,7 +3128,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > VR"
+   "proposed": "Settings > VR",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "controllers",
@@ -3027,7 +3150,7 @@
     "closesMenu": true
    },
    "android": {
-    "path": "☰ > Input > Controllers / remap…",
+    "path": "☰ > Input > Controllers, buttons & hotkeys…",
     "steps": 3,
     "live": "at once",
     "closesMenu": true
@@ -3036,7 +3159,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "Controllers / remap… on Android.",
-   "proposed": "Settings > Input (its tabs become the page's tabs)"
+   "proposed": "Settings > Input (its tabs become the page's tabs)",
+   "step1": "Android renamed Controllers, buttons & hotkeys…"
   },
   {
    "id": "nes-ports",
@@ -3066,7 +3190,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > Input > NES devices (Input menu keeps a copy)"
+   "proposed": "Settings > Input > NES devices (Input menu keeps a copy)",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "nes-expansion",
@@ -3096,7 +3221,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > Input > NES devices"
+   "proposed": "Settings > Input > NES devices",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "four-score",
@@ -3126,7 +3252,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > Input > NES devices"
+   "proposed": "Settings > Input > NES devices",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "auto-devices",
@@ -3141,7 +3268,7 @@
     "closesMenu": true
    },
    "avalonia": {
-    "path": "Input > Auto-select devices for known games",
+    "path": "Input > Choose devices by the game",
     "steps": 2,
     "live": "at once",
     "closesMenu": true
@@ -3156,7 +3283,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "Two captions.",
-   "proposed": "Settings > Input > NES devices"
+   "proposed": "Settings > Input > NES devices",
+   "step1": "Avalonia renamed Choose devices by the game"
   },
   {
    "id": "turbo",
@@ -3186,7 +3314,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "Android: a stepper.",
-   "proposed": "Settings > Input"
+   "proposed": "Settings > Input",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "autofire",
@@ -3198,20 +3327,21 @@
     "path": "Input > Autofire / autohold (TAS) > Autohold > Player 1 > A",
     "steps": 5,
     "live": "at once",
-    "closesMenu": true
+    "closesMenu": false
    },
    "avalonia": {
     "path": "Input > Autofire / autohold (TAS) > Autohold > Player 1 > A",
     "steps": 5,
     "live": "at once",
-    "closesMenu": true
+    "closesMenu": false
    },
    "android": null,
    "duringPlay": "yes",
    "blocked": "",
    "duplicates": "",
    "differs": "Not on Android.",
-   "proposed": "Input > Autofire / autohold (stays open)"
+   "proposed": "Input > Autofire / autohold (stays open)",
+   "step1": "stays open on a choice in both desktop apps"
   },
   {
    "id": "mic",
@@ -3236,7 +3366,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "A label on Windows; an on-screen button switch on Android.",
-   "proposed": "Input > Microphone"
+   "proposed": "Input > Microphone",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "touch-dpad",
@@ -3256,7 +3387,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "Android only.",
-   "proposed": "Settings > Input"
+   "proposed": "Settings > Input",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "turbo-buttons",
@@ -3276,7 +3408,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "Android only.",
-   "proposed": "Settings > Input"
+   "proposed": "Settings > Input",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "kbd-capture",
@@ -3306,7 +3439,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Input > Keyboard capture"
+   "proposed": "Input > Keyboard capture",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "kbd-symbolic",
@@ -3331,7 +3465,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > Input > Computer keyboards"
+   "proposed": "Settings > Input > Computer keyboards",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "kbd-paste",
@@ -3361,7 +3496,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Input > Paste text"
+   "proposed": "Input > Paste text",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "kbd-opacity",
@@ -3381,7 +3517,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "Android only.",
-   "proposed": "Settings > Input > Computer keyboards"
+   "proposed": "Settings > Input > Computer keyboards",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "family-basic",
@@ -3406,7 +3543,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Input > Family BASIC"
+   "proposed": "Input > Family BASIC",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "media",
@@ -3436,7 +3574,8 @@
    "blocked": "netplay guest; movies",
    "duplicates": "",
    "differs": "",
-   "proposed": "Media (unchanged)"
+   "proposed": "Media (unchanged)",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "fds-disk",
@@ -3466,7 +3605,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "Disk menu (Windows), Media menu (Avalonia), Game section (Android).",
-   "proposed": "Media > Disk"
+   "proposed": "Media > Disk",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "fds-bios",
@@ -3496,7 +3636,8 @@
    "blocked": "",
    "duplicates": "Avalonia: also Emulation > FDS BIOS",
    "differs": "Disk (Windows), Media and Emulation (Avalonia), Game (Android).",
-   "proposed": "Settings > NES"
+   "proposed": "Settings > NES",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "nes-cpu",
@@ -3526,7 +3667,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > NES"
+   "proposed": "Settings > NES",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "gb-model",
@@ -3556,7 +3698,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > Game Boy"
+   "proposed": "Settings > Game Boy",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "gb-boot",
@@ -3586,7 +3729,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "Android also has Forget the original boot ROMs.",
-   "proposed": "Settings > Game Boy"
+   "proposed": "Settings > Game Boy",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "gb-camera",
@@ -3616,7 +3760,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "Webcam device list on the desktop, front / back camera on Android.",
-   "proposed": "Settings > Game Boy"
+   "proposed": "Settings > Game Boy",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "gb-tilt",
@@ -3646,7 +3791,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "Android has Tilt sensitivity; the desktop has a Tilt controls dialog.",
-   "proposed": "Settings > Game Boy"
+   "proposed": "Settings > Game Boy",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "snes-region",
@@ -3676,7 +3822,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > Super NES"
+   "proposed": "Settings > Super NES",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "gba-bios",
@@ -3706,7 +3853,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "Set gba_bios.bin… (desktop) / Import gba_bios.bin… (Android).",
-   "proposed": "Settings > Game Boy Advance"
+   "proposed": "Settings > Game Boy Advance",
+   "step1": "Android's button renamed Set gba_bios.bin…"
   },
   {
    "id": "sms",
@@ -3736,7 +3884,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "Light Phaser on port 1: desktop only.",
-   "proposed": "Settings > Master System / Game Gear"
+   "proposed": "Settings > Master System / Game Gear",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "vb-display",
@@ -3766,7 +3915,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "A picture setting under Emulation.",
-   "proposed": "Settings > Virtual Boy"
+   "proposed": "Settings > Virtual Boy",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "pm",
@@ -3796,7 +3946,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "The manual's Android menu page has no Pokémon Mini section, though the app has one (MainActivity.Consoles.cs).",
-   "proposed": "Settings > Pokémon Mini"
+   "proposed": "Settings > Pokémon Mini",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "gw-artwork",
@@ -3821,7 +3972,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "A path in the Emulation menu; Avalonia flattens it into Emulation.",
-   "proposed": "Settings > Game & Watch"
+   "proposed": "Settings > Game & Watch",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "md",
@@ -3851,7 +4003,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > Mega Drive"
+   "proposed": "Settings > Mega Drive",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "pce",
@@ -3881,7 +4034,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > PC Engine"
+   "proposed": "Settings > PC Engine",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "32x-bios",
@@ -3911,7 +4065,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "Avalonia picks the three files one at a time.",
-   "proposed": "Settings > 32X"
+   "proposed": "Settings > 32X",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "scd-bios",
@@ -3941,7 +4096,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > Sega CD"
+   "proposed": "Settings > Sega CD",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "scd-ram",
@@ -3971,7 +4127,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > Sega CD"
+   "proposed": "Settings > Sega CD",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "c64",
@@ -4001,7 +4158,8 @@
    "blocked": "netplay (Android)",
    "duplicates": "",
    "differs": "Android lacks Forget the original ROMs.",
-   "proposed": "Settings > Commodore"
+   "proposed": "Settings > Commodore",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "msx",
@@ -4031,7 +4189,8 @@
    "blocked": "netplay (Android)",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > MSX"
+   "proposed": "Settings > MSX",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "towns",
@@ -4061,7 +4220,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > FM Towns"
+   "proposed": "Settings > FM Towns",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "atari8",
@@ -4091,7 +4251,8 @@
    "blocked": "netplay (Android)",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > Atari computers"
+   "proposed": "Settings > Atari computers",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "overclock",
@@ -4106,7 +4267,7 @@
     "closesMenu": true
    },
    "avalonia": {
-    "path": "Emulation > <system> > Overclock CPU (reduce slowdown; off in hardcore mode) > (choice)",
+    "path": "Emulation > <system> > Overclock CPU (reduce slowdown) > (choice)",
     "steps": 4,
     "live": "at once",
     "closesMenu": true
@@ -4121,7 +4282,8 @@
    "blocked": "hardcore mode, netplay, movies",
    "duplicates": "The NES's Emulation > Speed > Reduce slowdown",
    "differs": "",
-   "proposed": "Settings > Enhancements"
+   "proposed": "Settings > Enhancements",
+   "step1": "the hardcore reason after the label, as every other item: Overclock CPU (reduce slowdown) - off in hardcore mode"
   },
   {
    "id": "plugin-settings",
@@ -4141,7 +4303,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "Windows only (docs/AVALONIA.md).",
-   "proposed": "Settings > Plugins"
+   "proposed": "Settings > Plugins",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "plugins",
@@ -4166,7 +4329,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "Settings in the Help menu; none on Android.",
-   "proposed": "Settings > Plugins"
+   "proposed": "Settings > Plugins",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "cheats",
@@ -4196,7 +4360,8 @@
    "blocked": "hardcore mode",
    "duplicates": "",
    "differs": "",
-   "proposed": "Tools (unchanged)"
+   "proposed": "Tools (unchanged)",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "ram-search",
@@ -4226,7 +4391,8 @@
    "blocked": "hardcore mode",
    "duplicates": "",
    "differs": "",
-   "proposed": "Tools (unchanged)"
+   "proposed": "Tools (unchanged)",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "lua",
@@ -4256,7 +4422,8 @@
    "blocked": "hardcore mode",
    "duplicates": "",
    "differs": "",
-   "proposed": "Tools (unchanged)"
+   "proposed": "Tools (unchanged)",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "chip-studio",
@@ -4286,7 +4453,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Tools (unchanged)"
+   "proposed": "Tools (unchanged)",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "debugger",
@@ -4316,7 +4484,8 @@
    "blocked": "hardcore mode, netplay",
    "duplicates": "",
    "differs": "Android: tabs of one Debug screen.",
-   "proposed": "Debug (unchanged)"
+   "proposed": "Debug (unchanged)",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "cdl",
@@ -4346,7 +4515,8 @@
    "blocked": "hardcore mode, netplay",
    "duplicates": "",
    "differs": "Android: tabs of one Debug screen.",
-   "proposed": "Debug (unchanged)"
+   "proposed": "Debug (unchanged)",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "viewers",
@@ -4376,7 +4546,8 @@
    "blocked": "hardcore mode (memory viewer, muting)",
    "duplicates": "",
    "differs": "Android: tabs of one Debug screen.",
-   "proposed": "Debug (unchanged)"
+   "proposed": "Debug (unchanged)",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "chip-debugger",
@@ -4406,7 +4577,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "Android: tabs of one Debug screen.",
-   "proposed": "Debug (unchanged)"
+   "proposed": "Debug (unchanged)",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "ide-server",
@@ -4431,7 +4603,8 @@
    "blocked": "hardcore mode, netplay",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > Debugging (Debug menu keeps the switch)"
+   "proposed": "Settings > Debugging (Debug menu keeps the switch)",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "strict",
@@ -4461,7 +4634,8 @@
    "blocked": "hardcore mode, netplay",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > Debugging (Debug menu keeps the switch)"
+   "proposed": "Settings > Debugging (Debug menu keeps the switch)",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "lua-run",
@@ -4481,7 +4655,8 @@
    "blocked": "hardcore mode",
    "duplicates": "",
    "differs": "Avalonia only.",
-   "proposed": "Tools > Lua (submenu)"
+   "proposed": "Tools > Lua (submenu)",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "tas-options",
@@ -4501,7 +4676,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "TAS editor > Options (unchanged)"
+   "proposed": "TAS editor > Options (unchanged)",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "ra-login",
@@ -4531,7 +4707,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > Achievements"
+   "proposed": "Settings > Achievements",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "ra-hardcore",
@@ -4561,7 +4738,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > Achievements (Tools > RetroAchievements keeps the switch)"
+   "proposed": "Settings > Achievements (Tools > RetroAchievements keeps the switch)",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "ra-sound",
@@ -4586,7 +4764,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "Not on Android.",
-   "proposed": "Settings > Achievements"
+   "proposed": "Settings > Achievements",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "ra-notify",
@@ -4606,7 +4785,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "Windows only.",
-   "proposed": "Settings > Achievements"
+   "proposed": "Settings > Achievements",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "ra-window",
@@ -4636,7 +4816,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Tools > RetroAchievements > Achievements…"
+   "proposed": "Tools > RetroAchievements > Achievements…",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "ra-web",
@@ -4666,7 +4847,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Tools > RetroAchievements (unchanged)"
+   "proposed": "Tools > RetroAchievements (unchanged)",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "np-host-join",
@@ -4696,7 +4878,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "One Netplay screen on Android.",
-   "proposed": "Netplay (unchanged)"
+   "proposed": "Netplay (unchanged)",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "np-speed",
@@ -4726,7 +4909,8 @@
    "blocked": "host only; below 100% with a hardcore player",
    "duplicates": "",
    "differs": "In Speed & audio on Android, in the Netplay menu on the desktop.",
-   "proposed": "Netplay > Session speed"
+   "proposed": "Netplay > Session speed",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "np-stats",
@@ -4751,7 +4935,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Netplay > Statistics…"
+   "proposed": "Netplay > Statistics…",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "np-send",
@@ -4776,7 +4961,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Settings > Netplay"
+   "proposed": "Settings > Netplay",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "np-dats",
@@ -4801,7 +4987,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "A library naming setting in the Netplay menu.",
-   "proposed": "Settings > Library and folders"
+   "proposed": "Settings > Library and folders",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "library-settings",
@@ -4831,7 +5018,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "Box art: a library setting on the desktop, beside the sync folder on Android.",
-   "proposed": "Settings > Library and folders (the Library window keeps its button)"
+   "proposed": "Settings > Library and folders (the Library window keeps its button)",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "help",
@@ -4861,7 +5049,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Help > BeamRacer help…"
+   "proposed": "Help > BeamRacer help…",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "licences",
@@ -4891,7 +5080,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "",
-   "proposed": "Help > Licences…"
+   "proposed": "Help > Licences…",
+   "step1": "unchanged (step 2 or later)"
   },
   {
    "id": "about",
@@ -4921,7 +5111,8 @@
    "blocked": "",
    "duplicates": "",
    "differs": "Avalonia shows a status line, not a window.",
-   "proposed": "Help > About BeamRacer…"
+   "proposed": "Help > About BeamRacer…",
+   "step1": "unchanged (step 2 or later)"
   }
  ]
 }

@@ -27,7 +27,7 @@ public static class DisplaySettingsModel
     }
 
     public const string Title = "Display settings";
-    public const string MenuText = "&Display settings (overscan, scanlines, Game Boy colours)…";
+    public const string MenuText = "&Display settings…";
     public const string MenuDescription = "Aspect, signal, filter, frames, crop, CRT look, Game Boy colours and the input display.";
     public const string OkTip = "Keep these settings.";
     public const string CancelTip = "Put the settings back as they were when the window opened.";
@@ -59,11 +59,11 @@ public static class DisplaySettingsModel
     public static readonly Row[] Rows =
     [
         Pick("aspect", "Aspect ratio", "The NES's own pixel shape is 8:7; 4:3 fills a TV-shaped picture.",
-            ["Square pixels (1:1)", "NTSC pixel aspect (8:7)", "4:3 stretch"], o => (int)o.Aspect, (o, v) => o.Aspect = (AspectMode)v),
+            [.. Enum.GetValues<AspectMode>().Select(DisplayChoices.AspectName)], o => (int)o.Aspect, (o, v) => o.Aspect = (AspectMode)v),
         Pick("signal", "Video signal", "The cable between the console and the TV; the same choice as View > Video signal. Works with any filter.",
-            ["RGB (the console's pixels)", "S-Video (soft colour)", "Composite (colour bleed, dot crawl)", "RF (composite with aerial noise)"], o => (int)o.Signal, (o, v) => o.Signal = (SignalMode)v),
+            [.. Enum.GetValues<SignalMode>().Select(DisplayChoices.SignalName)], o => (int)o.Signal, (o, v) => o.Signal = (SignalMode)v),
         Pick("filter", "Filter", "How the screen draws the picture; the same choice as View > Filter. Works with any video signal.",
-            ["Nearest (sharp)", "Smooth (bilinear)", "Scanlines", "CRT (scanlines + bloom + phosphor mask)", "Sharp bilinear (clean, even pixels)"],
+            [.. Filters.Select(DisplayChoices.FilterName)],
             o => Math.Max(0, Array.IndexOf(Filters, o.Filter)), (o, v) => o.Filter = Filters[Math.Clamp(v, 0, Filters.Length - 1)]),
         Check("integer", "Integer scaling (largest whole multiple, black bars)", "Scale the picture by the largest whole number that fits; black bars fill the rest.", o => o.IntegerScaling, (o, v) => o.IntegerScaling = v),
         Pick("rotation", "Rotation", "Turn the picture a quarter, half or three quarters round, for games made for a screen on its side.",
