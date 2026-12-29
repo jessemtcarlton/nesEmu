@@ -80,8 +80,7 @@ static partial class AppMenus
         emu.Items.Add(GameBoySensorsMenu(c));
         emu.Items.Add(new MenuNode { Text = "Game & Watch: _artwork folder…", Systems = SystemScope.GameAndWatch, Click = () => c.Ui.ChooseGwArtworkFolder() });
         emu.Items.Add(new MenuNode { Text = "Game & Watch: clear the artwork folder", Systems = SystemScope.GameAndWatch, Enabled = () => c.Session.Settings.GwArtworkFolder.Length > 0, Click = () => c.SetGwArtworkFolder("") });
-        emu.Items.Add(Atari8Menu(c));
-        emu.Items.Add(EnhancementMenu(c, EnhancementFamily.Atari8, "Atari computers", SystemScope.Atari8));
+        emu.Items.Add(Atari8Menu(c)); // AppMenus.Systems.cs: the shared model's, with the family's enhancements as in the Windows app
 
         var view = new MenuNode { Text = "_View" };
         view.Items.Add(FullscreenItem(c));
@@ -568,56 +567,6 @@ static partial class AppMenus
         list.Add(MenuNode.Separator());
         list.Add(new MenuNode { Text = "Tip: drop a patch file on the window to apply it", Enabled = () => false });
         return list;
-    }
-
-    /// <summary>Emulation &gt; Atari computers: model, video standard and OS, as the Windows app's MainForm.Atari8.cs (choosing the
-    /// original ROM files is not in this app yet: a path set in the Windows app applies).</summary>
-    static MenuNode Atari8Menu(AppCommands c)
-    {
-        var s = c.Session.Settings;
-        var menu = new MenuNode { Text = "A_tari computers (400 / 800 / XL / XE)", Systems = SystemScope.Atari8 };
-        MenuNode Sub(string text, (string Key, string Text)[] choices, Func<string> get, Action<Settings, string> set)
-        {
-            var sub = new MenuNode { Text = text, Systems = SystemScope.Atari8 };
-            foreach (var (key, label) in choices)
-            {
-                string k = key;
-                sub.Items.Add(new MenuNode { Text = label, Systems = SystemScope.Atari8, Checked = () => get() == k, Click = () => c.SetAtari8(x => set(x, k)) });
-            }
-            return sub;
-        }
-        menu.Items.Add(Sub("_Model", [("800", "_400 / 800"), ("xl", "_800XL"), ("xe", "_130XE")], () => s.A8Model, (x, v) => x.A8Model = v));
-        menu.Items.Add(Sub("_Video standard", [("auto", "_Auto (by the file name)"), ("ntsc", "_NTSC (60 Hz)"), ("pal", "_PAL (50 Hz)")], () => s.A8Video, (x, v) => x.A8Video = v));
-        menu.Items.Add(Sub("_Operating system", [("auto", "_Automatic (your originals if set, else the library's, else built-in)"), ("builtin", "_Built-in (BeamRacer's own)"),
-            ("library", "From the _library (the ROMs the library scan found)")], () => s.A8Firmware, (x, v) => x.A8Firmware = v));
-        return menu;
-    }
-
-    /// <summary>Emulation &gt; "&lt;system&gt;: enhancements": the family's sprite limit, overclock and colour correction, as the Windows
-    /// app's MainForm.Enhancements.cs (the same settings, Settings.Enhancements; the host applies them, EnhancementGate).</summary>
-    static MenuNode EnhancementMenu(AppCommands c, EnhancementFamily family, string name, ConsoleSystem[] systems)
-    {
-        var host = c.Session.Host;
-        var offered = EnhancementSet.OfferedBy(family);
-        Enhancements Now() => host.EnhancementSettings[family];
-        void Change(Enhancements e) => SetEnhancements(c, family, e);
-        var menu = new MenuNode { Text = name + ": enhancements", Systems = systems };
-        if ((offered & EnhancementKinds.NoSpriteLimit) != 0)
-            menu.Items.Add(new MenuNode { Text = "Remove sprite _limit (less flicker)", Systems = systems, Checked = () => Now().NoSpriteLimit,
-                Enabled = () => !host.NetplayActive && !host.Movies.Active, Click = () => Change(Now() with { NoSpriteLimit = !Now().NoSpriteLimit }) });
-        // greyed out with the reason after the label in hardcore mode, as every other item (docs/STYLE.md)
-        var oc = new MenuNode { Text = AccessKeys(Enhancements.OverclockMenuText), Enabled = () => !host.Hardcore, DisabledReason = () => HardcoreOff, Systems = systems };
-        foreach (int p in Enhancements.OverclockSteps)
-        {
-            int percent = p;
-            oc.Items.Add(new MenuNode { Text = percent == 0 ? "Off (the real console)" : $"+{percent}% CPU time", Systems = systems, Checked = () => Now().Overclock == percent,
-                Enabled = () => !host.NetplayActive && !host.Movies.Active && !host.Hardcore, Click = () => Change(Now() with { Overclock = percent }) });
-        }
-        menu.Items.Add(oc);
-        if ((offered & EnhancementKinds.ColourCorrection) != 0)
-            menu.Items.Add(new MenuNode { Text = "_Colour correction (LCD colours)", Systems = systems, Checked = () => Now().ColourCorrection,
-                Click = () => Change(Now() with { ColourCorrection = !Now().ColourCorrection }) });
-        return menu;
     }
 
     /// <summary>Saves and applies a family's enhancement set.</summary>

@@ -1,47 +1,16 @@
 using System.Globalization;
-using NesCore.Display;
 using NesCore.Vr;
 using NesEmu.Vr;
 
 namespace NesEmu;
 
-// Stereo 3-D: Emulation > 3-D glasses (Famicom 3D System, Master System 3-D glasses) and View > VR headset (OpenXR).
+// Stereo 3-D: the window's shape for 3-D glasses games (Emulation > 3-D glasses is the shared SystemMenusModel's) and View > VR
+// headset (OpenXR).
 public sealed partial class MainForm
 {
     VrSession? _vr;
     ToolStripMenuItem? _vrItem;
     (int, int) _glassesSizedFor;
-
-    /// <summary>The view of a settings key for glasses games (null: "off").</summary>
-    internal static StereoView? ParseGlassesView(string? key) => key is null or "off" ? null : ParseVbDisplay(key);
-
-    /// <summary>Emulation &gt; 3-D glasses: how a game that drives the Famicom 3D System or the Master System 3-D glasses shows.
-    /// Off (the default) shows the console's frames as they come (each eye's picture on alternate frames, which flickers).</summary>
-    ToolStripMenuItem BuildGlassesMenu()
-    {
-        Host.SetGlassesView(ParseGlassesView(_settings.GlassesView));
-        var menu = new ToolStripMenuItem("3-D &glasses")
-        {
-            ToolTipText = "Famicom 3D System and Master System 3-D games: how both eyes' pictures are shown.",
-        };
-        var items = new List<(string Key, ToolStripMenuItem Item)>();
-        void Add(string key, string name)
-        {
-            var it = new ToolStripMenuItem(name, null, (_, _) =>
-            {
-                _settings.GlassesView = key;
-                _settings.Save();
-                Host.SetGlassesView(ParseGlassesView(key));
-                UpdateSystemUi(); // the picture's width changes with the two-picture views
-            });
-            items.Add((key, it));
-            menu.DropDownItems.Add(it);
-        }
-        Add("off", "&Off (frames as the console sends them)");
-        foreach (var (_, key, name) in VbModes) Add(key, name.Replace(" (red on black)", "", StringComparison.Ordinal));
-        menu.DropDownOpening += (_, _) => { foreach (var (k, it) in items) it.Checked = (_settings.GlassesView ?? "off") == k; };
-        return menu;
-    }
 
     /// <summary>The window's shape follows a glasses game starting or stopping its glasses (called by the title timer).</summary>
     void CheckGlassesSize()

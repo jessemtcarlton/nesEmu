@@ -43,42 +43,42 @@ public sealed partial class SystemMenusModel
             _settings.Save();
             if (!_host.CbmActive) return;
             if (!reload) { lock (_host.EmuLock) if (_host.Cbm is C64 c) c.SwapJoysticks = _settings.C64SwapJoysticks; return; }
-            if (_host.ApplyConsoleSettings()) _ui.SystemChanged();
+            Reinsert();
         }
-        List<SettingsMenuItem> Choices<T>((T Key, string Text)[] choices, Func<T, bool> isSet, Action<T> set)
+        List<SettingsMenuItem> Choices<T>(string row, (T Key, string Text)[] choices, Func<T, bool> isSet, Action<T> set)
         {
             var list = new List<SettingsMenuItem>();
             foreach (var (key, text) in choices)
             {
                 var k = key;
-                list.Add(new SettingsMenuItem(text, isSet(k), true, () => { set(k); ChangedCbm(true); }));
+                list.Add(new SettingsMenuItem(text, isSet(k), true, () => { set(k); ChangedCbm(true); }, Row: row));
             }
             return list;
         }
-        var fw = Choices<string>([("auto", "&Automatic (the originals if set, else built-in)"), ("builtin", "&Built-in (BeamRacer's own)"), ("original", "&Original ROMs only")],
+        var fw = Choices<string>("cbm-firmware", [("auto", "&Automatic (the originals if set, else built-in)"), ("builtin", "&Built-in (BeamRacer's own)"), ("original", "&Original ROMs only")],
             k => _settings.CbmFirmware == k, k => _settings.CbmFirmware = k);
         fw.Add(SettingsMenuItem.Separator);
-        fw.Add(new SettingsMenuItem("Set &VIC-20 ROMs (zip or folder)…", Click: () => Run(() => PickCbmRoms(CbmKind.Vic20, () => ChangedCbm(true)))));
-        fw.Add(new SettingsMenuItem("Set &C64 ROMs (zip or folder)…", Click: () => Run(() => PickCbmRoms(CbmKind.C64, () => ChangedCbm(true)))));
-        fw.Add(new SettingsMenuItem("Set &1541 drive ROM (zip or file)…", Click: () => Run(() => PickDriveRom(() => ChangedCbm(true)))));
+        fw.Add(new SettingsMenuItem("Set &VIC-20 ROMs (zip or folder)…", Click: () => Run(() => PickCbmRoms(CbmKind.Vic20, () => ChangedCbm(true))), Row: "cbm-roms-vic20"));
+        fw.Add(new SettingsMenuItem("Set &C64 ROMs (zip or folder)…", Click: () => Run(() => PickCbmRoms(CbmKind.C64, () => ChangedCbm(true))), Row: "cbm-roms-c64"));
+        fw.Add(new SettingsMenuItem("Set &1541 drive ROM (zip or file)…", Click: () => Run(() => PickDriveRom(() => ChangedCbm(true))), Row: "cbm-rom-1541"));
         fw.Add(new SettingsMenuItem("&Forget the original ROMs", Click: () =>
         {
             _settings.CbmVic20Roms = _settings.CbmC64Roms = _settings.Cbm1541Rom = "";
             ChangedCbm(true);
-        }));
+        }, Row: "cbm-forget"));
         return Menu(CommodoreText,
         [
-            Menu("&Video standard", Choices<string>([("auto", "&Auto (by the file name)"), ("ntsc", "&NTSC (60 Hz)"), ("pal", "&PAL (50 Hz)")],
+            Menu("&Video standard", Choices<string>("cbm-video", [("auto", "&Auto (by the file name)"), ("ntsc", "&NTSC (60 Hz)"), ("pal", "&PAL (50 Hz)")],
                 k => _settings.CbmVideo == k, k => _settings.CbmVideo = k), CbmVideoTip),
             Menu("&Firmware", fw, CbmFirmwareTip),
-            Menu("C64 &SID", Choices<string>([("6581", "&6581 (original)"), ("8580", "&8580 (later C64s)")],
+            Menu("C64 &SID", Choices<string>("cbm-sid", [("6581", "&6581 (original)"), ("8580", "&8580 (later C64s)")],
                 k => (_settings.C64Sid == "8580") == (k == "8580"), k => _settings.C64Sid = k), CbmSidTip),
-            Menu("VIC-20 &memory", Choices<string>([("auto", "&Auto"), ("none", "&None (5 KB)"), ("3k", "&3 KB"), ("8k", "&8 KB"), ("16k", "&16 KB"), ("24k", "&24 KB"), ("32k", "3&2 KB (with BLK5)")],
+            Menu("VIC-20 &memory", Choices<string>("cbm-memory", [("auto", "&Auto"), ("none", "&None (5 KB)"), ("3k", "&3 KB"), ("8k", "&8 KB"), ("16k", "&16 KB"), ("24k", "&24 KB"), ("32k", "3&2 KB (with BLK5)")],
                 k => _settings.Vic20Memory == k, k => _settings.Vic20Memory = k), CbmMemoryTip),
-            Menu("&Border", Choices<int>([(0, "&Normal (as a TV showed it)"), (1, "&Full"), (2, "N&one (the picture only)")],
+            Menu("&Border", Choices<int>("cbm-border", [(0, "&Normal (as a TV showed it)"), (1, "&Full"), (2, "N&one (the picture only)")],
                 k => _settings.CbmBorder == k, k => _settings.CbmBorder = k), CbmBorderTip),
             new SettingsMenuItem("&Joystick in port 1 (C64)", _settings.C64SwapJoysticks, true, () => { _settings.C64SwapJoysticks = !_settings.C64SwapJoysticks; ChangedCbm(false); },
-                Tip: "Most C64 games read the joystick in port 2. A few read port 1: turn this on for them."),
+                Tip: "Most C64 games read the joystick in port 2. A few read port 1: turn this on for them.", Row: "cbm-joystick"),
         ]);
     }
 
@@ -144,41 +144,41 @@ public sealed partial class SystemMenusModel
             ApplyMsx(_settings, _host);
             Changed(_host.MsxActive);
         }
-        List<SettingsMenuItem> Choices((string Key, string Text)[] choices, Func<string> get, Action<string> set)
+        List<SettingsMenuItem> Choices(string row, (string Key, string Text)[] choices, Func<string> get, Action<string> set)
         {
             var list = new List<SettingsMenuItem>();
             foreach (var (key, text) in choices)
             {
                 var k = key;
-                list.Add(new SettingsMenuItem(text, get() == k, true, () => { set(k); ChangedMsx(); }));
+                list.Add(new SettingsMenuItem(text, get() == k, true, () => { set(k); ChangedMsx(); }, Row: row));
             }
             return list;
         }
-        var fw = Choices([("auto", "&Automatic (the originals if set, else built-in)"), ("builtin", "&Built-in (BeamRacer's own)"), ("original", "&Original ROMs only")],
+        var fw = Choices("msx-bios", [("auto", "&Automatic (the originals if set, else built-in)"), ("builtin", "&Built-in (BeamRacer's own)"), ("original", "&Original ROMs only")],
             () => _settings.MsxFirmware, k => _settings.MsxFirmware = k);
-        fw.Add(LibraryChoice("From &library (the ROMs found in the library folders)", _settings.MsxFirmware == "library", "msx", () => { _settings.MsxFirmware = "library"; ChangedMsx(); }));
+        fw.Add(LibraryChoice("From &library (the ROMs found in the library folders)", _settings.MsxFirmware == "library", "msx", () => { _settings.MsxFirmware = "library"; ChangedMsx(); }, "msx-bios"));
         fw.Add(SettingsMenuItem.Separator);
-        fw.Add(new SettingsMenuItem("Set &main ROM (32 KB)…", Click: () => Run(() => PickMsxRom(0, ChangedMsx))));
-        fw.Add(new SettingsMenuItem("Set MSX2 &SUB-ROM (16 KB)…", Click: () => Run(() => PickMsxRom(1, ChangedMsx))));
-        fw.Add(new SettingsMenuItem("Set &disk ROM (16 KB)…", Click: () => Run(() => PickMsxRom(2, ChangedMsx))));
+        fw.Add(new SettingsMenuItem("Set &main ROM (32 KB)…", Click: () => Run(() => PickMsxRom(0, ChangedMsx)), Row: "msx-rom-main"));
+        fw.Add(new SettingsMenuItem("Set MSX2 &SUB-ROM (16 KB)…", Click: () => Run(() => PickMsxRom(1, ChangedMsx)), Row: "msx-rom-sub"));
+        fw.Add(new SettingsMenuItem("Set &disk ROM (16 KB)…", Click: () => Run(() => PickMsxRom(2, ChangedMsx)), Row: "msx-rom-disk"));
         fw.Add(new SettingsMenuItem("&Forget the original ROMs", Click: () =>
         {
             _settings.MsxMainRom = _settings.MsxSubRom = _settings.MsxDiskRom = "";
             ChangedMsx();
-        }));
+        }, Row: "msx-forget"));
         var items = new List<SettingsMenuItem>
         {
-            Menu("&Machine", Choices([("auto", "&Auto (by the file)"), ("msx1", "&MSX"), ("msx2", "MSX&2")], () => _settings.MsxMachine, k => _settings.MsxMachine = k),
+            Menu("&Machine", Choices("msx-machine", [("auto", "&Auto (by the file)"), ("msx1", "&MSX"), ("msx2", "MSX&2")], () => _settings.MsxMachine, k => _settings.MsxMachine = k),
                 "Auto: MSX2 for MSX2 folders and .mx2 games, else MSX. Changing it restarts the game."),
-            Menu("&Region", Choices([("auto", "&Auto (by the file name)"), ("japan", "&Japan"), ("europe", "&Europe"), ("usa", "&USA")], () => _settings.MsxRegion, k => _settings.MsxRegion = k),
+            Menu("&Region", Choices("msx-region", [("auto", "&Auto (by the file name)"), ("japan", "&Japan"), ("europe", "&Europe"), ("usa", "&USA")], () => _settings.MsxRegion, k => _settings.MsxRegion = k),
                 "Keyboard layout: Japanese (JIS) or international. Auto goes by the file name."),
-            Menu("&Video", Choices([("auto", "&Auto (by the region)"), ("60", "&60 Hz"), ("50", "&50 Hz")], () => _settings.MsxVideo, k => _settings.MsxVideo = k),
+            Menu("&Video", Choices("msx-video", [("auto", "&Auto (by the region)"), ("60", "&60 Hz"), ("50", "&50 Hz")], () => _settings.MsxVideo, k => _settings.MsxVideo = k),
                 "Auto: 50 Hz for European machines, 60 Hz for others. Changing it restarts the game."),
             Menu("&BIOS", fw, "BeamRacer's own BIOS (no BASIC), or your original MSX ROMs. Changing it restarts the game."),
             new("&FM unit (MSX-MUSIC)", _settings.MsxFm, true, () => { _settings.MsxFm = !_settings.MsxFm; ChangedMsx(); },
-                Tip: "YM2413 FM cartridge: many later games play their music on it. Changing it restarts."),
+                Tip: "YM2413 FM cartridge: many later games play their music on it. Changing it restarts.", Row: "msx-fm"),
             new("M&ouse in port 1 (MSX2)", _settings.MsxMouse, true, () => { _settings.MsxMouse = !_settings.MsxMouse; ChangedMsx(); },
-                Tip: "A mouse in joystick port 1, driven by the host mouse while the keyboard is captured."),
+                Tip: "A mouse in joystick port 1, driven by the host mouse while the keyboard is captured.", Row: "msx-mouse"),
         };
         items.AddRange(EnhancementItems(EnhancementFamily.Msx));
         return Menu(MsxText, items);
@@ -242,7 +242,7 @@ public sealed partial class SystemMenusModel
         {
             var k = key;
             fw.Add(new SettingsMenuItem(text, _settings.TownsFirmware == k || (k == "auto" && _settings.TownsFirmware == "builtin"), true,
-                () => { _settings.TownsFirmware = k; ChangedTowns(true); }));
+                () => { _settings.TownsFirmware = k; ChangedTowns(true); }, Row: "towns-firmware"));
         }
         fw.Add(SettingsMenuItem.Separator);
         fw.Add(new SettingsMenuItem("Set the FM Towns &ROMs (folder or zip)…", Click: () => Run(async () =>
@@ -257,14 +257,77 @@ public sealed partial class SystemMenusModel
             }
             _settings.TownsRoms = src;
             ChangedTowns(true);
-        })));
-        fw.Add(new SettingsMenuItem("&Forget the ROMs", Click: () => { _settings.TownsRoms = ""; ChangedTowns(true); }));
+        }), Row: "towns-roms"));
+        fw.Add(new SettingsMenuItem("&Forget the ROMs", Click: () => { _settings.TownsRoms = ""; ChangedTowns(true); }, Row: "towns-forget"));
         return Menu(TownsText,
         [
             Menu("&Firmware", fw, "Fujitsu's ROMs from your files or the library. BeamRacer has no boot ROM of its own yet."),
             new SettingsMenuItem("&Mouse in pad port 2", _settings.TownsMouse, true, () => { _settings.TownsMouse = !_settings.TownsMouse; ChangedTowns(false); },
-                Tip: "The Towns mouse in pad port 2: it follows your mouse while the keyboard is captured."),
+                Tip: "The Towns mouse in pad port 2: it follows your mouse while the keyboard is captured.", Row: "towns-mouse"),
         ]);
+    }
+
+    // ------------------------------------------------------------------ Atari computers
+
+    public const string Atari8Text = "A&tari computers (400 / 800 / XL / XE)";
+
+    /// <summary>The Atari computer settings on the host (the original ROMs are read from the settings when a game starts).</summary>
+    static void ApplyAtari8(Settings s, EmulatorHost h)
+    {
+        h.A8ModelSetting = s.A8Model switch { "800" => AtariCore.Atari8Model.Atari800, "xe" => AtariCore.Atari8Model.Xe, _ => AtariCore.Atari8Model.Xl };
+        h.A8PalSetting = s.A8Video switch { "pal" => true, "ntsc" => false, _ => null };
+        h.A8PreferOriginal = s.A8Firmware != "builtin";
+        string fw = s.A8Firmware;
+        h.A8Roms = () => fw == "library" ? AtariCore.Atari8RomFiles.LibraryRoms() : AtariCore.Atari8RomFiles.Read(s.A8Roms) ?? AtariCore.Atari8RomFiles.LibraryRoms();
+    }
+
+    /// <summary>Emulation &gt; Atari computers: the model, the video standard, the operating system and the user's original ROMs,
+    /// and the family's enhancements. A change re-inserts a running Atari computer game.</summary>
+    public SettingsMenuItem Atari8()
+    {
+        void ChangedA8()
+        {
+            ApplyAtari8(_settings, _host);
+            Changed(_host.A8Active);
+        }
+        List<SettingsMenuItem> Choices(string row, (string Key, string Text)[] choices, Func<string> get, Action<string> set)
+        {
+            var list = new List<SettingsMenuItem>();
+            foreach (var (key, text) in choices)
+            {
+                var k = key;
+                list.Add(new SettingsMenuItem(text, get() == k, true, () => { set(k); ChangedA8(); }, Row: row));
+            }
+            return list;
+        }
+        var fw = Choices("a8-os", [("auto", "&Automatic (your originals if set, else the library's, else built-in)"), ("builtin", "&Built-in (BeamRacer's own)"),
+            ("library", "From the &library (the ROMs the library scan found)")], () => _settings.A8Firmware, k => _settings.A8Firmware = k);
+        fw.Add(SettingsMenuItem.Separator);
+        fw.Add(new SettingsMenuItem("Set the original &ROMs (zip, folder or file)…", Click: () => Run(async () =>
+        {
+            string? file = await _ui.PickFile("Atari OS (10 KB for the 400/800, 16 KB for the XL/XE) and BASIC (8 KB) ROMs: a zip, or one of the files",
+                Types("ROMs", "*.zip", "*.rom", "*.bin")).ConfigureAwait(true);
+            if (file == null) return;
+            string src = SetSource(file);
+            if (AtariCore.Atari8RomFiles.Read(src) == null)
+            {
+                _ui.Warn("Atari ROMs", "No OS ROM (10 KB or 16 KB) or BASIC ROM (8 KB) was found there.");
+                return;
+            }
+            _settings.A8Roms = src;
+            ChangedA8();
+        }), Row: "a8-roms"));
+        fw.Add(new SettingsMenuItem("&Forget the original ROMs", Click: () => { _settings.A8Roms = ""; ChangedA8(); }, Row: "a8-forget"));
+        var items = new List<SettingsMenuItem>
+        {
+            Menu("&Model", Choices("a8-model", [("800", "&400 / 800"), ("xl", "&800XL"), ("xe", "&130XE")], () => _settings.A8Model, k => _settings.A8Model = k),
+                "400 / 800 (48 KB), 800XL (64 KB) or 130XE (128 KB). Changing it restarts the game."),
+            Menu("&Video standard", Choices("a8-video", [("auto", "&Auto (by the file name)"), ("ntsc", "&NTSC (60 Hz)"), ("pal", "&PAL (50 Hz)")], () => _settings.A8Video, k => _settings.A8Video = k),
+                "Auto: PAL (50 Hz) in Europe, else NTSC (60 Hz). Changing it restarts the game."),
+            Menu("&Operating system", fw, "BeamRacer's own OS (no BASIC), or Atari's original OS and BASIC from your files."),
+        };
+        items.AddRange(EnhancementItems(EnhancementFamily.Atari8));
+        return Menu(Atari8Text, items);
     }
 
     // ------------------------------------------------------------------ at start
@@ -273,7 +336,8 @@ public sealed partial class SystemMenusModel
     /// Every setting of these menus on the host, before the first game (the Windows window does it as it builds each menu):
     /// run-ahead, the NES revisions and region, the Game Boy model and boot ROMs, the Super NES video standard and slot B, the
     /// Sega, Mega Drive, PC Engine, Commodore, MSX and FM Towns choices (the original ROMs are read from <paramref name="s"/>
-    /// when a game starts), the Virtual Boy and 3-D glasses views, the Pokémon Mini rumble and the plugin platforms' settings.
+    /// when a game starts), the Atari computers' model, video and OS, the Virtual Boy and 3-D glasses views, the Pokémon Mini rumble,
+    /// the plugin platforms' settings and every family's enhancements.
     /// The firmware modes are <see cref="HostStartup.ApplyFirmwareChoices"/>'s.
     /// </summary>
     public static void ApplySettings(Settings s, EmulatorHost h)
@@ -300,6 +364,19 @@ public sealed partial class SystemMenusModel
         ApplyCommodore(s, h);
         ApplyMsx(s, h);
         ApplyTowns(s, h);
+        ApplyAtari8(s, h);
         h.PlatformSettings = s.PlatformSettings;
+        LoadEnhancements(s, h);
+    }
+
+    /// <summary>Every family's enhancements (Settings.Enhancements) as the host's set.</summary>
+    public static void LoadEnhancements(Settings s, EmulatorHost h)
+    {
+        ArgumentNullException.ThrowIfNull(s);
+        ArgumentNullException.ThrowIfNull(h);
+        var set = EnhancementSet.Empty;
+        foreach (var f in EnhancementSet.All)
+            set = set.With(f, Enhancements.Parse(s.Enhancements.GetValueOrDefault(EnhancementSet.Key(f))));
+        h.EnhancementSettings = set;
     }
 }

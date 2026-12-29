@@ -183,6 +183,16 @@ static partial class Program
         form.RunHotkeyForTest(Hotkey.PreviousPalette);
         Check(NesCore.Palettes.ActiveId == pal, "Previous NES palette goes back");
 
+        // separators (NesEmu.MenuTidy): no menu or submenu starts or ends with one or has two in a row, for every system and none
+        int scopes = 0;
+        foreach (var sys in new NesCore.Systems.ConsoleSystem?[] { null }.Concat(Enum.GetValues<NesCore.Systems.ConsoleSystem>().Select(x => (NesCore.Systems.ConsoleSystem?)x)))
+        {
+            var problems = form.SeparatorProblems(sys);
+            scopes++;
+            Check(problems.Count == 0, $"the separators follow the rule with {(sys?.ToString() ?? "no game")}: " + string.Join("; ", problems.Take(8)));
+        }
+        if (fail == 0) Console.WriteLine($"selftest: menus: the separators follow the rule in every menu for {scopes} scopes (each system and no game)");
+
         if (fail == 0) Console.WriteLine($"selftest: menus: {StayingOpenLists.Length} lists stay open on a choice and close on an action, no old names, volume, mute and the cycle hotkeys, 0 failures");
         return fail > 0 ? 46 : 0;
     }

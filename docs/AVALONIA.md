@@ -275,8 +275,6 @@ The round 5 audit went through the Windows app's menus item by item, its setting
   settings… here; the Windows app also has them as View menu items.
 - **Help > About**: a status line here, a window in the Windows app.
 - **Keyboard capture**: the Windows app turns the input method (IME) off during positional capture; this app does not.
-- **One copy of the per-system logic**: the Windows app's Emulation submenus still have their own code (`MainForm.Consoles.cs`
-  and the others); `SystemMenusModel` is a second copy with the same texts until the Windows menus are moved onto it.
 - **Not run here**: Linux and macOS builds (they publish with 0 warnings), vsync lock, the TAS clipboard on Linux and macOS, pad
   motion, the webcam, the Chip Studio's sound and the IDE servers are unverified.
 
@@ -287,5 +285,11 @@ The round 5 audit went through the Windows app's menus item by item, its setting
 3. Video recording on Linux and macOS (a choice to make: an encoder such as FFmpeg is LGPL or GPL; the platform encoders
    are VA-API / GStreamer on Linux and AVFoundation on macOS).
 4. Packaging: a macOS app bundle, a Linux AppImage or Flatpak (Windows: `scripts/package-avalonia.sh`, the portable zip).
-5. Move the Windows app's Emulation submenus (`MainForm.Consoles.cs`, `.Msx.cs`, `.Commodore.cs`, `.FmTowns.cs` and others)
-   onto `SystemMenusModel`, which this app already uses, so one copy serves both.
+5. The Settings window over `SettingsModel` (`src/BeamRacer.Host/SettingsModel.cs`; docs/site/ux-audit.md, steps 3 and 4):
+   `DisplaySettingsWindow` grows into it.
+
+Done 2026-12-29 (was milestone 5): the Windows app's Emulation submenus (console revision, run-ahead, FDS BIOS, Game Boy,
+Super NES, Game Boy Advance, Master System, Virtual Boy, 3-D glasses, Pokémon Mini, Mega Drive, PC Engine, 32X, Sega CD,
+Commodore, MSX, FM Towns, Atari computers and every system's enhancements) are made by `SystemMenusModel`, which this app
+already used: one copy serves both (`src/NesEmu/MainForm.SettingsMenus.cs` turns its items into menu items). The Game
+Boy's camera and tilt items and the Game & Watch menu stay each app's own.

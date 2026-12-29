@@ -92,6 +92,7 @@ public sealed partial class MainForm : Form
         }); // descriptions in the status line, not over the menu
         MainMenuStrip = _menu;
         foreach (ToolStripMenuItem top in _menu.Items) top.DropDownOpening += (_, _) => RefreshHardcoreMarks(); // a menu opens with the right labels
+        MenuTidyHook.Hook(_menu.Items, SeparatorWanted); // no separator at an end or next to another, after each menu's own handlers (MenuTidyHook.cs)
         _menu.Dock = DockStyle.Top;
         _display.BringToFront();
         Theme.Apply(this);
@@ -256,7 +257,7 @@ public sealed partial class MainForm : Form
         Host.FastForwardPercent = _settings.FastForwardSpeed;
         Host.FrameSkip = _settings.FrameSkip;
         emu.DropDownItems.Add(speed);
-        emu.DropDownItems.Add(MenuStaysOpen.Apply(BuildRunAheadMenu()));
+        emu.DropDownItems.Add(BuildRunAheadMenu()); // MainForm.SettingsMenus.cs: the shared SystemMenusModel, staying open
         _rewindItem.Checked = _settings.RewindEnabled;
         Host.RewindEnabled = _settings.RewindEnabled;
         _rewindItem.Click += (_, _) => { Host.RewindEnabled = _settings.RewindEnabled = _rewindItem.Checked; };
@@ -267,26 +268,31 @@ public sealed partial class MainForm : Form
         emu.DropDownItems.Add(rewindSettings);
         emu.DropDownItems.Add(BuildSoundMenu()); // stays open, with the volume (MainForm.Sound.cs)
         var vsDip = PaletteUi.BuildVsItem(this, () => Host.Nes.Vs);
-        emu.DropDownItems.Add(NesOnly(BuildConsoleMenu()));
-        LoadEnhancementSettings(); // the other consoles' enhancements, before their menus (MainForm.Enhancements.cs)
+        // every per-system setting on the host before the menus (the shared rule, as the cross-platform app's start; the firmware
+        // choices were set by Program.Main), then the window's own: the Game Boy's colours and the FM Towns' captured mouse
+        SystemMenusModel.ApplySettings(_settings, Host);
+        Host.SetGbPalette(_settings.Display.GameBoyPalette == NesCore.Display.GameBoyPalette.ClassicGreen);
+        HookTownsMouse(); // MainForm.FmTowns.cs
+        var m = SystemModel; // the menus below come from the shared SystemMenusModel (MainForm.SettingsMenus.cs)
+        emu.DropDownItems.Add(NesOnly(ModelMenu(m.ConsoleRevision)));
         // each system's settings: only the running system's while a game is loaded, all of them without one (MainForm.SystemMenus.cs)
         emu.DropDownItems.Add(NesOnly(vsDip));
-        emu.DropDownItems.Add(ForSystems(BuildGameBoyMenu(), NesCore.Systems.SystemScope.GameBoy)); // MainForm.GameBoy.cs
-        emu.DropDownItems.Add(ForSystems(BuildSnesMenu(), NesCore.Systems.SystemScope.SuperNes)); // MainForm.Consoles.cs
-        emu.DropDownItems.Add(ForSystems(BuildGbaMenu(), NesCore.Systems.SystemScope.GameBoyAdvance));
-        emu.DropDownItems.Add(ForSystems(BuildSegaMenu(), NesCore.Systems.SystemScope.Sega8));
-        emu.DropDownItems.Add(ForSystems(BuildVbMenu(), NesCore.Systems.SystemScope.VirtualBoy));
-        emu.DropDownItems.Add(ForSystems(BuildGlassesMenu(), NesCore.Systems.SystemScope.Glasses)); // MainForm.Vr.cs
-        emu.DropDownItems.Add(ForSystems(BuildPmMenu(), NesCore.Systems.SystemScope.PokemonMini));
+        emu.DropDownItems.Add(ForSystems(ModelMenu(() => m.GameBoy(appItems: true), BuildSensorItems()), NesCore.Systems.SystemScope.GameBoy)); // camera and tilt: MainForm.GameBoySensors.cs
+        emu.DropDownItems.Add(ForSystems(ModelMenu(m.SuperNes), NesCore.Systems.SystemScope.SuperNes));
+        emu.DropDownItems.Add(ForSystems(ModelMenu(m.GameBoyAdvance), NesCore.Systems.SystemScope.GameBoyAdvance));
+        emu.DropDownItems.Add(ForSystems(ModelMenu(m.Sega8), NesCore.Systems.SystemScope.Sega8));
+        emu.DropDownItems.Add(ForSystems(ModelMenu(m.VirtualBoy), NesCore.Systems.SystemScope.VirtualBoy));
+        emu.DropDownItems.Add(ForSystems(ModelMenu(m.Glasses), NesCore.Systems.SystemScope.Glasses));
+        emu.DropDownItems.Add(ForSystems(ModelMenu(m.PokemonMini), NesCore.Systems.SystemScope.PokemonMini));
         emu.DropDownItems.Add(ForSystems(BuildGwMenu(), NesCore.Systems.SystemScope.GameAndWatch)); // MainForm.GameAndWatch.cs
-        emu.DropDownItems.Add(ForSystems(BuildMegaDriveMenu(), NesCore.Systems.SystemScope.MegaDrive));
-        emu.DropDownItems.Add(ForSystems(BuildPcEngineMenu(), NesCore.Systems.SystemScope.PcEngine));
-        emu.DropDownItems.Add(ForSystems(Build32XMenu(), NesCore.Systems.SystemScope.Sega32X)); // MainForm.Consoles.cs
-        emu.DropDownItems.Add(ForSystems(BuildSegaCdMenu(), NesCore.Systems.SystemScope.SegaCd)); // MainForm.SegaCd.cs
-        emu.DropDownItems.Add(ForSystems(BuildCommodoreMenu(), NesCore.Systems.SystemScope.Commodore));
-        emu.DropDownItems.Add(ForSystems(BuildMsxMenu(), NesCore.Systems.SystemScope.Msx)); // MainForm.Msx.cs
-        emu.DropDownItems.Add(ForSystems(BuildTownsMenu(), NesCore.Systems.ConsoleSystem.FmTowns)); // MainForm.FmTowns.cs
-        emu.DropDownItems.Add(ForSystems(BuildAtari8Menu(), NesCore.Systems.SystemScope.Atari8)); // MainForm.Atari8.cs
+        emu.DropDownItems.Add(ForSystems(ModelMenu(m.MegaDrive), NesCore.Systems.SystemScope.MegaDrive));
+        emu.DropDownItems.Add(ForSystems(ModelMenu(m.PcEngine), NesCore.Systems.SystemScope.PcEngine));
+        emu.DropDownItems.Add(ForSystems(ModelMenu(m.Sega32X), NesCore.Systems.SystemScope.Sega32X));
+        emu.DropDownItems.Add(ForSystems(ModelMenu(m.SegaCd), NesCore.Systems.SystemScope.SegaCd));
+        emu.DropDownItems.Add(ForSystems(ModelMenu(m.Commodore), NesCore.Systems.SystemScope.Commodore));
+        emu.DropDownItems.Add(ForSystems(ModelMenu(m.Msx), NesCore.Systems.SystemScope.Msx));
+        emu.DropDownItems.Add(ForSystems(ModelMenu(m.FmTowns), NesCore.Systems.ConsoleSystem.FmTowns));
+        emu.DropDownItems.Add(ForSystems(ModelMenu(m.Atari8), NesCore.Systems.SystemScope.Atari8));
         emu.DropDownItems.Add(ForSystemsWhere(BuildPlatformsMenu(), r => r == null ? NesCore.Systems.Platforms.Plugins.Count > 0 : NesCore.Systems.Platforms.IsPlugin(r.Value))); // plugin platforms (MainForm.Plugins.cs)
         emu.DropDownOpening += (_, _) => { vsDip.Enabled = Host.Nes.Vs != null; vsDip.Text = "Vs. System &DIP switches…" + (vsDip.Enabled ? "" : " - Vs. System games only"); UpdatePauseText(); };
 
@@ -755,48 +761,13 @@ public sealed partial class MainForm : Form
     internal NsfPlayerView NsfView => _nsfView;
 
     /// <summary>Asks the user for the FDS BIOS (disksys.rom, or a .nes containing it) and copies it into the settings dir.</summary>
-    bool LocateBios(bool explain)
-    {
-        if (explain && MessageBox.Show(this,
-                "FDS BIOS is set to \"Original disksys.rom only\", and disksys.rom (8 KB) was not found.\n\n" +
-                "Place disksys.rom next to BeamRacer.exe, next to the game, or select it now. It will be copied to:\n" + EmulatorHost.BiosPath +
-                "\n\nTo use BeamRacer's built-in BIOS instead, choose Disk > FDS BIOS > Built-in.\n\nSelect the BIOS file now?",
-                "BeamRacer - FDS BIOS required", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
-            return false;
-        using var dlg = new OpenFileDialog { Title = "Locate FDS BIOS (disksys.rom)", Filter = "FDS BIOS (*.rom;*.bin;*.nes)|*.rom;*.bin;*.nes|All files (*.*)|*.*" };
-        if (dlg.ShowDialog(this) != DialogResult.OK) return false;
-        try { EmulatorHost.InstallBios(dlg.FileName); return true; }
-        catch (Exception ex) { MessageBox.Show(this, ex.Message, "BeamRacer", MessageBoxButtons.OK, MessageBoxIcon.Error); return false; }
-    }
-
     void BuildDiskMenu(ToolStripMenuItem disk)
     {
         disk.DropDownItems.Clear();
         foreach (var it in MediaMenuModel.Fds(Host)) disk.DropDownItems.Add(MenuItemOf(it));
         ((ToolStripMenuItem)disk.DropDownItems[^1]).ShortcutKeyDisplayString = _inputMap.HotkeyText(Hotkey.SwitchDiskSide);
         disk.DropDownItems.Add(new ToolStripSeparator());
-        var bios = new ToolStripMenuItem("FDS &BIOS");
-        foreach (var (text, choice) in new[] {
-            ("&Automatic (disksys.rom if found, else built-in)", FdsBiosChoice.Auto),
-            ("B&uilt-in (BeamRacer's own)", FdsBiosChoice.BuiltIn),
-            ("&Original disksys.rom only", FdsBiosChoice.Original),
-            ("From &library (the copy found in the library folders)", FdsBiosChoice.Library) })
-        {
-            var it = new ToolStripMenuItem(text, null, (_, _) => SetFdsBios(choice)) { Checked = FdsBios.Choice == choice };
-            if (choice == FdsBiosChoice.Library) MarkLibraryChoice(it, "fds"); // MainForm.Firmware.cs
-            bios.DropDownItems.Add(it);
-        }
-        bios.DropDownItems.Add(new ToolStripSeparator());
-        bios.DropDownItems.Add(new ToolStripMenuItem("&Set disksys.rom…", null, (_, _) => LocateBios(false)));
-        disk.DropDownItems.Add(bios);
-    }
-
-    /// <summary>Chooses the FDS BIOS; it applies from the next disk game loaded (or reset with a reload).</summary>
-    void SetFdsBios(FdsBiosChoice choice)
-    {
-        FdsBios.Choice = choice;
-        _settings.FdsBios = (int)choice;
-        _settings.Save();
+        disk.DropDownItems.Add(ToolItemOf(SystemModel.FdsBios())); // the shared SystemMenusModel (MainForm.SettingsMenus.cs); from the next disk game loaded
     }
 
     void UpdateTitle()

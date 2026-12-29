@@ -18,7 +18,7 @@ static class MenuBuilder
     {
         ArgumentNullException.ThrowIfNull(node);
         ArgumentNullException.ThrowIfNull(running);
-        if (node.IsSeparator) return new Separator();
+        if (node.IsSeparator) return new Separator { Tag = node };
         var item = new MenuItem { Header = node.Text, Tag = node };
         bool open = inOpenList || node.StaysOpen;
         if (open) _openLists.AddOrUpdate(item, node);
@@ -37,7 +37,7 @@ static class MenuBuilder
         item.PointerExited += (_, _) => Hint?.Invoke(null);
         foreach (var child in node.Items) item.Items.Add(Make(child, running, open));
         if (node.Dynamic != null) Fill(item, node, running);
-        if (node.Items.Count > 0) item.SubmenuOpened += (_, _) => { foreach (var c in item.Items.OfType<MenuItem>()) Refresh(c, running()); };
+        if (node.Items.Count > 0) item.SubmenuOpened += (_, _) => { foreach (var c in item.Items.OfType<MenuItem>()) Refresh(c, running()); Tidy(item, running()); };
         if (node.FillOnOpen) item.SubmenuOpened += (_, e) => { if (e.Source == item) Fill(item, node, running); };
         Refresh(item, running());
         return item;
@@ -52,6 +52,7 @@ static class MenuBuilder
         item.Items.Clear();
         bool open = _openLists.TryGetValue(item, out _);
         foreach (var child in node.Dynamic!()) item.Items.Add(Make(child, running, open));
+        Tidy(item, running()); // the model's lists may start or end with a separator for some systems
     }
 
     /// <summary>After a choice in a list that stays open: the list's header (a level in its label) and its items' ticks; a list
@@ -76,6 +77,26 @@ static class MenuBuilder
         if (node.Checked != null) item.IsChecked = node.Checked();
         if (node.Shortcut?.Invoke() is { } key) item.InputGesture = Gesture(key);
         foreach (var c in item.Items.OfType<MenuItem>()) Refresh(c, running);
+        Tidy(item, running);
+    }
+
+    /// <summary>The separators of <paramref name="item"/>'s submenu by the shared rule (NesEmu.MenuTidy): none at the start or the
+    /// end, none after another, once the items are shown or hidden for <paramref name="running"/>.</summary>
+    public static void Tidy(MenuItem item, ConsoleSystem? running)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        var list = item.Items.OfType<Control>().ToList();
+        var kinds = list.Select(c => c is Separator ? NesEmu.MenuEntryKind.Separator : NesEmu.MenuEntryKind.Item).ToList();
+        var visible = list.Select(c => c is Separator ? c.Tag is not MenuNode n || (n.ShowsFor(running) && (n.Visible?.Invoke() ?? true)) : c.IsVisible).ToList();
+        var shown = NesEmu.MenuTidy.Shown(kinds, visible);
+        for (int i = 0; i < list.Count; i++) if (list[i] is Separator) list[i].IsVisible = shown[i];
+    }
+
+    /// <summary>What breaks the separator rule in <paramref name="item"/>'s submenu as it shows now (selftest).</summary>
+    public static List<string> SeparatorProblems(MenuItem item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        return NesEmu.MenuTidy.Problems([.. item.Items.OfType<Control>().Where(c => c.IsVisible).Select(c => c is Separator ? NesEmu.MenuEntryKind.Separator : NesEmu.MenuEntryKind.Item)]);
     }
 
     /// <summary>The binding's text as a key gesture to show beside the item (the first binding; none when Avalonia cannot name it).

@@ -1,106 +1,11 @@
-using GbCore;
-
 namespace NesEmu;
 
-// Game Boy / Game Boy Color in the main window: the model and boot ROM settings (Emulation > Game Boy), and what changes in the
-// window when the running system changes (UpdateSystemUi).
+// What changes in the window when the running system changes (UpdateSystemUi). Emulation > Game Boy itself is the shared
+// SystemMenusModel's (MainForm.SettingsMenus.cs), with this window's camera and tilt items (MainForm.GameBoySensors.cs).
 public sealed partial class MainForm
 {
     /// <summary>Picture size the window was last sized for (the NES's until a Game Boy game runs).</summary>
     (int, int, NesCore.Systems.ConsoleSystem) _sizedFor = (NesCore.Ppu.Width, NesCore.Ppu.Height, NesCore.Systems.ConsoleSystem.Nes);
-
-    /// <summary>Emulation &gt; Game Boy: which model runs Game Boy games, and the optional boot ROMs. A change re-inserts a running
-    /// Game Boy game (power cycle on the new console).</summary>
-    ToolStripMenuItem BuildGameBoyMenu()
-    {
-        Host.GbModelSetting = ParseGbModel(_settings.GameBoyModel);
-        Host.GbBootRomDmg = NullIfEmpty(_settings.GameBoyBootRom);
-        Host.GbBootRomCgb = NullIfEmpty(_settings.GameBoyColorBootRom);
-        Host.GbBootIntro = _settings.GameBoyBootIntro;
-        Host.SetGbPalette(_settings.Display.GameBoyPalette == NesCore.Display.GameBoyPalette.ClassicGreen);
-
-        var menu = new ToolStripMenuItem("&Game Boy")
-        {
-            ToolTipText = "Auto: Game Boy Color for games made for it, else the original. Changing it restarts.",
-        };
-        var models = new List<(GbModel, ToolStripMenuItem)>();
-        foreach (var (m, name) in new[] { (GbModel.Auto, "&Auto (Game Boy Color for Color games)"), (GbModel.Dmg, "Game &Boy"), (GbModel.Cgb, "Game Boy &Color") })
-        {
-            var model = m;
-            var it = new ToolStripMenuItem(name, null, (_, _) =>
-            {
-                Host.GbModelSetting = model; _settings.GameBoyModel = GbModelKey(model); GbChanged();
-            });
-            models.Add((model, it));
-            menu.DropDownItems.Add(it);
-        }
-        menu.DropDownItems.Add(new ToolStripSeparator());
-        var dmgBoot = new ToolStripMenuItem("", null, (_, _) => PickBootRom(false));
-        var cgbBoot = new ToolStripMenuItem("", null, (_, _) => PickBootRom(true));
-        void NoFiles(bool intro)
-        {
-            _settings.GameBoyBootRom = _settings.GameBoyColorBootRom = "";
-            Host.GbBootRomDmg = Host.GbBootRomCgb = null;
-            _settings.GameBoyBootIntro = Host.GbBootIntro = intro;
-            GbChanged();
-        }
-        var noBoot = new ToolStripMenuItem("Start games &without a boot ROM", null, (_, _) => NoFiles(false));
-        var intro = new ToolStripMenuItem("Start games with BeamRacer's own boot &intro", null, (_, _) => NoFiles(true))
-        {
-            ToolTipText = "A short BeamRacer start-up before each game; a boot ROM chosen below runs instead.",
-        };
-        menu.DropDownItems.Add(noBoot);
-        menu.DropDownItems.Add(intro);
-        menu.DropDownItems.Add(dmgBoot);
-        menu.DropDownItems.Add(cgbBoot);
-        menu.DropDownItems.AddRange(BuildSensorItems()); // camera and tilt (MainForm.GameBoySensors.cs)
-        menu.DropDownOpening += (_, _) =>
-        {
-            foreach (var (m, it) in models) it.Checked = m == Host.GbModelSetting;
-            dmgBoot.Text = "Original Game Boy boot ROM" + BootName(_settings.GameBoyBootRom) + "…";
-            cgbBoot.Text = "Original Game Boy Color boot ROM" + BootName(_settings.GameBoyColorBootRom) + "…";
-            bool noFiles = _settings.GameBoyBootRom.Length == 0 && _settings.GameBoyColorBootRom.Length == 0;
-            noBoot.Checked = noFiles && !_settings.GameBoyBootIntro;
-            intro.Checked = noFiles && _settings.GameBoyBootIntro;
-        };
-        AddEnhancementItems(menu, NesCore.Systems.EnhancementFamily.GameBoy); // MainForm.Enhancements.cs
-        return menu;
-    }
-
-    static string BootName(string path) => path.Length == 0 ? " (none)" : ": " + Path.GetFileName(path);
-    static string? NullIfEmpty(string s) => s.Length == 0 ? null : s;
-
-    static GbModel ParseGbModel(string key) => key switch { "dmg" => GbModel.Dmg, "cgb" => GbModel.Cgb, _ => GbModel.Auto };
-    static string GbModelKey(GbModel m) => m switch { GbModel.Dmg => "dmg", GbModel.Cgb => "cgb", _ => "auto" };
-
-    void PickBootRom(bool color)
-    {
-        using var dlg = new OpenFileDialog
-        {
-            Title = color ? "Game Boy Color boot ROM (2304 bytes)" : "Game Boy boot ROM (256 bytes)",
-            Filter = "Boot ROM (*.bin;*.rom;*.gb;*.gbc)|*.bin;*.rom;*.gb;*.gbc|All files (*.*)|*.*",
-        };
-        if (dlg.ShowDialog(this) != DialogResult.OK) return;
-        long size;
-        try { size = new FileInfo(dlg.FileName).Length; }
-        catch (IOException ex) { Warn("Could not read the boot ROM:\n\n" + ex.Message, "BeamRacer"); return; }
-        catch (UnauthorizedAccessException ex) { Warn("Could not read the boot ROM:\n\n" + ex.Message, "BeamRacer"); return; }
-        if (size != (color ? 0x900 : 0x100))
-        {
-            Warn($"This file has {size} bytes; a {(color ? "Game Boy Color boot ROM has 2304" : "Game Boy boot ROM has 256")}.", "BeamRacer - not a boot ROM");
-            return;
-        }
-        if (color) { _settings.GameBoyColorBootRom = dlg.FileName; Host.GbBootRomCgb = dlg.FileName; }
-        else { _settings.GameBoyBootRom = dlg.FileName; Host.GbBootRomDmg = dlg.FileName; }
-        GbChanged();
-    }
-
-    /// <summary>Saves the settings and re-inserts a running Game Boy game so the change takes effect.</summary>
-    void GbChanged()
-    {
-        _settings.Save();
-        if (Host.GbActive && Host.ApplyConsoleSettings()) UpdateSystemUi();
-    }
 
     /// <summary>After a game was loaded: shows the menus of the running console, closes NES-only windows when another system runs (the Lua window stays: scripts run on every system),
     /// and sizes the window for the console's picture.</summary>

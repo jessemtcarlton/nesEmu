@@ -92,6 +92,8 @@ static partial class MenuScopeTest
             AllSystems().Where(s => MenuScope.Glasses.Shows(s)).OrderBy(s => s).SequenceEqual([ConsoleSystem.Nes, ConsoleSystem.MasterSystem]));
         Check("the red / blue row: not the Virtual Boy", !MenuScope.Anaglyph.Shows(ConsoleSystem.VirtualBoy) && MenuScope.Anaglyph.Shows(ConsoleSystem.Nes));
         Check("the word list: \"Super NES\" is not the NES", Named("Super NES").Single().Word == "Super NES");
+        var dump = new List<(string, string)> { ("Game", "(section)"), ("Game", "Reset"), ("Display", "(section)"), ("Input", "(section)"), ("Input", "Turbo rate") };
+        Check("menuaudit finds a blank section", EmptySections(dump).SequenceEqual(["Display"]) && EmptySections(dump.Take(2)).Count == 0);
         Check("the word list: \"Game Boy Advance\" is not the Game Boy", Named("Game Boy Advance BIOS").Single().Word == "Game Boy Advance");
 
         // the sources: every section goes through MenuScope (no titles typed in place), each declared section is built once
@@ -113,11 +115,26 @@ static partial class MenuScopeTest
             Check("MenuScope.Sections lists every section", declared.Values.Where(i => i.IsSection).All(MenuScope.Sections.Contains));
             Check("MenuScope.Rows lists every row", declared.Values.Where(i => !i.IsSection).All(MenuScope.Rows.Contains));
             // the menu builders' literals that name a system sit under that system's block (MenuScopeTest.Literals.cs)
+            // no blank band: a section whose rows are all hidden hides with its tab after every refresh (the menus' separator
+            // rule, NesEmu.MenuTidy on the desktop), and the menu dump leaves hidden sections out, so menuaudit sees blanks
+            string menu = File.ReadAllText(Path.Combine(dir, "MainActivity.Menu.cs"));
+            Check("the panel hides a section with no row showing (TidySections after the refreshes)",
+                Regex.IsMatch(menu, @"foreach \(var r in _panelRefresh\) r\(\);\s*TidySections\(\);") && menu.Contains("void TidySections()", StringComparison.Ordinal));
+            Check("the menu dump leaves hidden sections out",
+                File.ReadAllText(Path.Combine(dir, "MainActivity.Cardboard.cs")).Contains("_sections[at].header.Visibility != ViewStates.Visible", StringComparison.Ordinal));
             CheckLiterals(dir, (what, ok) => Check(what, ok));
             CheckNoBareAmpersand(dir, (what, ok) => Check(what, ok));
         }
         Console.WriteLine(fail == 0 ? "menu scope: all passed" : $"menu scope: {fail} FAILED");
         return fail;
+    }
+
+    /// <summary>The sections of a menu dump that show no row (a blank band: the separator rule says none).</summary>
+    public static List<string> EmptySections(IEnumerable<(string Section, string Text)> dump)
+    {
+        var list = dump.ToList();
+        return [.. list.Where(r => r.Text == "(section)").Select(r => r.Section).Distinct()
+            .Where(s => !list.Any(r => r.Section == s && r.Text != "(section)"))];
     }
 
     static string? FindAndroidSources()
@@ -166,7 +183,9 @@ static partial class MenuScopeTest
                     if (!FitsRunning(t, sys, out var why)) { fail++; Console.WriteLine($"LEAK  {sysName} / {section}: \"{t}\" {why}"); }
             }
         }
-        Console.WriteLine($"menuaudit: {bySystem.Count} systems, {rows} rows, {fail} leaks");
+        foreach (var (sysName, list) in bySystem)
+            foreach (var blank in EmptySections(list)) { fail++; Console.WriteLine($"BLANK {sysName} / {blank}: a section with no row showing"); }
+        Console.WriteLine($"menuaudit: {bySystem.Count} systems, {rows} rows, {fail} leaks or blank sections");
         return fail == 0 && bySystem.Count > 0 ? 0 : 1;
     }
 }

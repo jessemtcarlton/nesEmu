@@ -404,6 +404,38 @@ in `NesCore/Systems/SystemScope.cs` (`SystemScope.MegaDrive` = Mega Drive, 32X a
   place; `NesTest menuaudit <logcat dump>` checks what the app really showed (the `menu_dump` test hook,
   [Android menu](site/manual/menus-android.md#checking-the-menu)).
 
+- Both desktop apps make the per-system submenus from one copy, `src/BeamRacer.Host/SystemMenusModel*.cs` (`SettingsMenuItem`
+  trees: text, tick, enabled, click, tip, and the Settings window's `Row` key). The Windows app turns them into menu items in
+  `MainForm.SettingsMenus.cs` (made again each time the menu opens), the cross-platform app in `AppMenus.Systems.cs`. A new
+  system's choices go there once, with a `Row` key, and into `SettingsModel.Rows.cs`.
+
+### Separators in menus
+
+One rule for the three apps (`src/BeamRacer.Host/MenuTidy.cs`): among the entries that show, no separator at the start or
+the end of a menu, none after another separator or a blank, and no blank at the start or the end. Separators are hidden,
+never moved, each time a menu opens and after the system rule hid other systems' items: the Windows app on each drop-down's
+`Opening` (`MenuTidyHook.cs`), the cross-platform app in `MenuBuilder.Refresh` and on a submenu's opening, the Android panel
+by hiding a section whose rows are all hidden (`TidySections`; the panel has no separators inside a section). Both desktop
+selftests open every menu and submenu for every system and for no game and check the rule; `NesTest settingsmodel` checks
+the rule itself.
+
+### The Settings window's model
+
+`src/BeamRacer.Host/SettingsModel.cs` (and `.Rows.cs`) is the one model the three apps' Settings windows draw
+(docs/site/ux-audit.md, "One Settings window"; the windows are steps 3 to 5). It holds pages (`SettingsPage`: Video, Video
+output, On-screen display, Sound, Speed and rewind, Enhancements, Input, a page per system, Firmware, Saves and states,
+Recording, Library and folders, Achievements, Netplay, VR, Debugging, Plugins, Interface) of rows (`SettingRow`: choice,
+switch, slider, number, file, button), each with its systems, "restarts the game", its limits (hardcore mode, netplay, a
+movie, a netplay guest) and the inventory entry it stands for. A row of a system's page is that system's menu item
+(`SystemMenusModel`, by `Row` key): its value is the ticked item, a change is the item's click, so the menu and the window
+cannot disagree. The picture rows are `DisplaySettingsModel.Rows`. One instance per open window: `TakeSnapshot` when it
+opens, `Restore` on Cancel (settings.json, the host and the firmware choices as they were), `Commit` on OK (one restart for
+every change that needs a new console: the model's menus defer it), `ResetPage`, `Search`. The window's own state (the
+picture options, the renderer, the scale, the on-screen display, achievements, the debug servers) is applied by the app
+through `SettingsModel.IApp.Changed`. The Android app does not reference `BeamRacer.Host`: its screen (step 5) keeps the
+same keys, and the rows marked Android-only are its own preferences. `NesTest settingsmodel` checks the model against
+`docs/site/data/ux/inventory.json`.
+
 ### Close game and auto states
 
 `EmulatorHost.Close.cs` (both apps) ends a game in a fixed order: the "on close" auto state (`NesCore.AutoStates`), the video

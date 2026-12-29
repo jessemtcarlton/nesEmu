@@ -36,6 +36,18 @@ static partial class SelfTest
             Check(list?.Tag is MenuNode { StaysOpen: true } && choices.Count > 0 && choices.All(i => i.StaysOpenOnClick),
                 $"menus: {name} stays open on its {choices.Count} choices");
         }
+        // separators (NesEmu.MenuTidy): no menu or submenu starts or ends with one or has two in a row, for every system and none
+        var sepProblems = new List<string>();
+        var scopes = new NesCore.Systems.ConsoleSystem?[] { null }.Concat(Enum.GetValues<NesCore.Systems.ConsoleSystem>().Select(x => (NesCore.Systems.ConsoleSystem?)x)).ToList();
+        foreach (var sys in scopes)
+            foreach (var r in roots)
+            {
+                MenuBuilder.Refresh(r, sys); // as when the menus open for that system: items shown or hidden, lists made again, then the rule
+                foreach (var m in new[] { r }.Concat(Under(r)).Where(m => m.IsVisible))
+                    foreach (var p in MenuBuilder.SeparatorProblems(m)) sepProblems.Add($"{sys?.ToString() ?? "no game"}: {Plain(m.Header)}: {p}");
+            }
+        foreach (var r in roots) MenuBuilder.Refresh(r, host.RunningSystem);
+        Check(sepProblems.Count == 0, $"menus: the separators follow the rule in every menu for {scopes.Count} scopes (each system and no game): " + string.Join("; ", sepProblems.Take(8)));
         var fps = Item("Show FPS");
         Check(fps != null && !fps.StaysOpenOnClick, "menus: View > Show FPS (an ordinary menu's item) closes the menu");
         var windowItems = all.Where(i => i.StaysOpenOnClick && Plain(i.Header).EndsWith('…')).Select(i => Plain(i.Header)).ToList();
