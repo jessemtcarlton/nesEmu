@@ -163,7 +163,7 @@ sealed class AudioViewerWindow : ViewerWindow
 
     public AudioViewerWindow(EmulatorHost host) : base(host, "Audio Viewer", 760, 640)
     {
-        _snd = (ISoundInspector)host.Core;
+        _snd = (ISoundInspector)InspectTarget.Of(host.Core)!;
         lock (host.EmuLock) _channels = _snd.SoundChannelCount;
         _mute = new CheckBox[_channels];
         _solo = new CheckBox[_channels];

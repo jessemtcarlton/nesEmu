@@ -23,6 +23,10 @@ public struct LayerInfo
     public int WindowY;
     /// <summary>Side of a block sharing one attribute entry in pixels (the NES: 32), or 0 when the layer has none.</summary>
     public int AttributeBlock;
+    /// <summary>Where the top-left of the visible screen sits in the core's picture (FrameBuffer), in its pixels: 0, 0 for a
+    /// console whose picture is the screen; the size of the left and top border on the Commodores and the Atari computers.</summary>
+    public int FrameX;
+    public int FrameY;
     /// <summary>One line the viewer shows under the map (the NES: mirroring and the background pattern table); may be empty.</summary>
     public string Note;
 }

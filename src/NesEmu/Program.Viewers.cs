@@ -277,13 +277,14 @@ static partial class Program
     static int CoreMuteMask(EmulatorHost host, IConsoleCore core)
     {
         int m = 0;
-        lock (host.EmuLock) for (int c = 0; c < ((ISoundInspector)core).SoundChannelCount; c++) if (((ISoundInspector)core).SoundChannelMuted(c)) m |= 1 << c;
+        var snd = (ISoundInspector)InspectTarget.Of(core)!;
+        lock (host.EmuLock) for (int c = 0; c < snd.SoundChannelCount; c++) if (snd.SoundChannelMuted(c)) m |= 1 << c;
         return m;
     }
 
     static bool ChannelMuted(EmulatorHost host, IConsoleCore core, int channel)
     {
-        lock (host.EmuLock) return ((ISoundInspector)core).SoundChannelMuted(channel);
+        lock (host.EmuLock) return ((ISoundInspector)InspectTarget.Of(core)!).SoundChannelMuted(channel);
     }
 
     static int OpenEachViewer(string system, (string Name, Func<ViewerForm> Open)[] viewers, Action<Form, string> shot, Action<bool, string> check)

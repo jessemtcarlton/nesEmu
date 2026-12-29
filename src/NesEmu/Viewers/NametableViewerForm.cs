@@ -27,7 +27,7 @@ public sealed class NametableViewerForm : ViewerForm
 
     public NametableViewerForm(EmulatorHost host) : base(host, "Nametable Viewer")
     {
-        _layers = (ILayerInspector)host.Core;
+        _layers = (ILayerInspector)InspectTarget.Of(host.Core)!;
         Disposed += (_, _) => _tips.Dispose(); // the window's one ToolTip
         ClientSize = new Size(800, 640);
         _tips.SetToolTip(_zoom, ViewerTexts.ZoomTip);

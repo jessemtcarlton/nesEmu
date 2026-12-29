@@ -33,9 +33,10 @@ sealed class TilesWindow : ViewerWindow
 
     public TilesWindow(EmulatorHost host) : base(host, "Pattern Tables & Sprites", 1120, 860)
     {
-        _spr = (ISpriteInspector)host.Core;
-        _til = (ITileInspector)host.Core;
-        _pal = (IPaletteInspector)host.Core;
+        var target = InspectTarget.Of(host.Core);
+        _spr = (ISpriteInspector)target!;
+        _til = (ITileInspector)target!;
+        _pal = (IPaletteInspector)target!;
         _list = new TextTable([.. ViewerTexts.SpriteColumns.Select(c => (c.Header, c.Width * 1.3, c.Tip))]) { RowCount = () => _sprites.Length, Width = 420, Height = 260 };
         _list.Cell = (r, c) => r < _sprites.Length ? ViewerTexts.SpriteCell(r, _sprites[r], c, PaletteLabel(_sprites[r].Palette)) : "";
         _list.SelectionChanged += () => { _selected = _list.Current; SpriteLine(); };

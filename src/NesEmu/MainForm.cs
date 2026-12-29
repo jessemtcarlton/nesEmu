@@ -348,10 +348,10 @@ public sealed partial class MainForm : Form
         dbg.DropDownItems.Add(NesOnly(new ToolStripSeparator())); // NES-only items above: no leading separator elsewhere
         // the viewers that work on any system: each shows when the running core implements the interfaces it reads (NesCore.Inspect)
         dbg.DropDownItems.Add(ForSystemsWhere(memory, r => r == null || Host.Core != null));
-        dbg.DropDownItems.Add(ForSystemsWhere(new ToolStripMenuItem("&Pattern Tables && Sprites", null, (_, _) => ShowPatterns()) { ToolTipText = "Tiles, palettes and sprites." }, r => r == null || Host.Core is NesCore.Inspect.ISpriteInspector and NesCore.Inspect.ITileInspector and NesCore.Inspect.IPaletteInspector));
-        dbg.DropDownItems.Add(ForSystemsWhere(new ToolStripMenuItem("&Nametable (Background) Viewer", null, (_, _) => ShowNametables()) { ToolTipText = "The background maps and the scroll position." }, r => r == null || Host.Core is NesCore.Inspect.ILayerInspector));
+        dbg.DropDownItems.Add(ForSystemsWhere(new ToolStripMenuItem("&Pattern Tables && Sprites", null, (_, _) => ShowPatterns()) { ToolTipText = "Tiles, palettes and sprites." }, r => r == null || NesCore.Inspect.InspectTarget.Of(Host.Core) is NesCore.Inspect.ISpriteInspector and NesCore.Inspect.ITileInspector and NesCore.Inspect.IPaletteInspector));
+        dbg.DropDownItems.Add(ForSystemsWhere(new ToolStripMenuItem("&Nametable (Background) Viewer", null, (_, _) => ShowNametables()) { ToolTipText = "The background maps and the scroll position." }, r => r == null || NesCore.Inspect.InspectTarget.Of(Host.Core) is NesCore.Inspect.ILayerInspector));
         dbg.DropDownItems.Add(NesOnly(new ToolStripMenuItem("CPU / PPU &Status", null, (_, _) => ShowStatus()) { ToolTipText = DebugToolsModel.StatusTip }));
-        dbg.DropDownItems.Add(ForSystemsWhere(new ToolStripMenuItem("&Audio Viewer", null, (_, _) => ShowAudio()) { ToolTipText = DebugToolsModel.AudioTip }, r => r == null || Host.Core is NesCore.Inspect.ISoundInspector));
+        dbg.DropDownItems.Add(ForSystemsWhere(new ToolStripMenuItem("&Audio Viewer", null, (_, _) => ShowAudio()) { ToolTipText = DebugToolsModel.AudioTip }, r => r == null || NesCore.Inspect.InspectTarget.Of(Host.Core) is NesCore.Inspect.ISoundInspector));
         dbg.DropDownItems.Add(BuildChipDebuggerItem()); // MainForm.ChipStudio.cs
         dbg.DropDownItems.AddRange(BuildIdeDebugItems()); // MainForm.IdeDebug.cs: the IDE and GDB servers, strict hardware mode
 

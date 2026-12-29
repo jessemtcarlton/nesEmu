@@ -127,7 +127,7 @@ public sealed class CoreTilesPanel : CorePanel
 
     protected override void CaptureCore(IConsoleCore core)
     {
-        if (core is not ITileInspector t || core is not IPaletteInspector p || t.TileSheetCount == 0) { _text = "No tile viewer on this system."; _w = 0; _version++; return; }
+        if (InspectTarget.Of(core) is not ITileInspector t || InspectTarget.Of(core) is not IPaletteInspector p || t.TileSheetCount == 0) { _text = "No tile viewer on this system."; _w = 0; _version++; return; }
         _sheet = Wrap(_sheet, t.TileSheetCount);
         _pal = Wrap(_pal, p.PaletteCount);
         t.GetTileSheet(_sheet, out var info);
@@ -171,7 +171,7 @@ public sealed class CoreLayersPanel : CorePanel
 
     protected override void CaptureCore(IConsoleCore core)
     {
-        if (core is not ILayerInspector l || l.LayerCount == 0) { _text = "No layer viewer on this system."; _w = 0; _version++; return; }
+        if (InspectTarget.Of(core) is not ILayerInspector l || l.LayerCount == 0) { _text = "No layer viewer on this system."; _w = 0; _version++; return; }
         _layer = Wrap(_layer, l.LayerCount);
         l.GetLayer(_layer, out var info);
         int w = info.MapWidth, h = info.MapHeight;
@@ -212,7 +212,7 @@ public sealed class CoreSpritesPanel : CorePanel
 
     protected override void CaptureCore(IConsoleCore core)
     {
-        if (core is not ISpriteInspector s) { _text = "No sprite viewer on this system."; return; }
+        if (InspectTarget.Of(core) is not ISpriteInspector s) { _text = "No sprite viewer on this system."; return; }
         var sb = _sb;
         sb.Clear();
         for (int i = 0; i < s.SpriteCount; i++)
@@ -254,7 +254,7 @@ public sealed class CorePalettesPanel : CorePanel
 
     protected override void CaptureCore(IConsoleCore core)
     {
-        if (core is not IPaletteInspector p || p.PaletteCount == 0) { _text = "No palette viewer on this system."; _w = 0; _version++; return; }
+        if (InspectTarget.Of(core) is not IPaletteInspector p || p.PaletteCount == 0) { _text = "No palette viewer on this system."; _w = 0; _version++; return; }
         const int Cell = 8;
         int w = p.ColorsPerPalette * Cell, h = p.PaletteCount * Cell;
         if (_px.Length != w * h) _px = new uint[w * h];
@@ -308,7 +308,7 @@ public sealed class CoreAudioPanel : CorePanel
 
     protected override void CaptureCore(IConsoleCore core)
     {
-        if (core is not ISoundInspector s) { _desc = "No sound viewer on this system."; _names = []; return; }
+        if (InspectTarget.Of(core) is not ISoundInspector s) { _desc = "No sound viewer on this system."; _names = []; return; }
         int n = s.SoundChannelCount;
         if (_names.Length != n) { _names = new string[n]; _states = new string[n]; _muted = new bool[n]; }
         bool hardcore = DebugHub.Host?.Hardcore == true, netplay = DebugHub.Host?.NetplayActive == true;
@@ -329,7 +329,7 @@ public sealed class CoreAudioPanel : CorePanel
     /// <summary>Under EmuLock when the tab goes: the mutes are the viewer's, so they go with it.</summary>
     public override void Detach(Nes nes)
     {
-        if (DebugHub.Host?.Core is ISoundInspector s)
+        if (InspectTarget.Of(DebugHub.Host?.Core) is ISoundInspector s)
             for (int i = 0; i < s.SoundChannelCount; i++) s.SetSoundChannelMuted(i, false);
     }
 
