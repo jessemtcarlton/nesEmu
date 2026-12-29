@@ -10,12 +10,24 @@ namespace MdCore;
 public sealed partial class Md : ICpuDebugger
 {
     [NonState] DebugCpu[]? _debugCpus;
+    [NonState] MegaCd? _debugMcd;
 
-    public IReadOnlyList<DebugCpu> DebugCpus => _debugCpus ??=
-    [
-        DebugCpus68k.Of("Main 68000", Cpu, a => PeekBus((uint)a)),
-        DebugCpusZ80.Of("Z80", Z80, a => PeekZ80((ushort)a), 16),
-    ];
+    /// <summary>The main 68000 and the Z80, and the Sega CD's sub 68000 when a disc is loaded (made again when that changes).</summary>
+    public IReadOnlyList<DebugCpu> DebugCpus
+    {
+        get
+        {
+            if (_debugCpus != null && ReferenceEquals(_debugMcd, Mcd)) return _debugCpus;
+            _debugMcd = Mcd;
+            var list = new List<DebugCpu>
+            {
+                DebugCpus68k.Of("Main 68000", Cpu, a => PeekBus((uint)a)),
+                DebugCpusZ80.Of("Z80", Z80, a => PeekZ80((ushort)a), 16),
+            };
+            if (Mcd is { } mcd) list.Add(DebugCpus68k.Of("Sub 68000", mcd.Sub, a => mcd.SubPeek((uint)a)));
+            return _debugCpus = [.. list];
+        }
+    }
 
     /// <summary>The Z80's view without side effects: its RAM, and the 68000 window at 8000h-FFFFh; the YM2612, VDP and bank
     /// ports read as FFh.</summary>

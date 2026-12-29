@@ -10,7 +10,7 @@ namespace AtariCore;
 /// or later); the VBI comes at line 248 cycle 7, a DLI at cycle 8 of the last line of its mode line. The machine (the bus
 /// decoding, the firmware, the inputs) is the subclass's.
 /// </summary>
-public abstract class AnticMachine : IMos6502Bus
+public abstract partial class AnticMachine : IMos6502Bus
 {
     public readonly Mos6502 Cpu;
     public readonly Antic Antic = new();

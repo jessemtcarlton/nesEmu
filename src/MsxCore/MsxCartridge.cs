@@ -119,6 +119,25 @@ public sealed partial class MsxCartridge : MsxSlotDevice
         Scc?.Reset();
     }
 
+    /// <summary>The ROM offset <see cref="Read"/> answers from at <paramref name="a"/>, or -1 where it answers from something
+    /// else (battery RAM, the SCC, nothing): the debugger's code/data logger. The offset is in the ROM as loaded (a banked ROM
+    /// padded to a power of two of 8 KB banks).</summary>
+    public long RomOffsetAt(ushort a)
+    {
+        if (Mapper == MsxMapper.Plain)
+        {
+            int i = a - PlainBase;
+            if (_rom.Length <= 0x2000 && i >= 0 && i < 0x4000) i &= 0x1FFF;
+            else if (a < 0x4000 && PlainBase == 0x4000 && _rom.Length <= 0x8000) i = (a & 0x3FFF) % Math.Min(_rom.Length, 0x4000) + (_rom.Length > 0x4000 ? 0x4000 : 0);
+            return (uint)i < (uint)_rom.Length ? i : -1;
+        }
+        if (a < 0x4000 || a >= 0xC000) return -1;
+        int area = (a - 0x4000) >> 13;
+        if (SccOn && a >= 0x9800 && a < 0xA000) return -1;
+        if (SramOn[area]) return -1;
+        return (Banks[area] & _bankMask) << 13 | (a & 0x1FFF);
+    }
+
     public override bool HasSound => Scc != null && Mapper == MsxMapper.KonamiScc;
     public override float SoundTick() => Scc!.Tick();
 

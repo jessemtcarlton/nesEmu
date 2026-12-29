@@ -122,6 +122,7 @@ public sealed partial class Mos6502
         }
         else
         {
+            Debug?.Exec(PC); // Mos6502.Debug.cs: breakpoints, stepping, the trace
             Execute(Fetch());
         }
         return (int)(Cycles - start);
@@ -140,12 +141,14 @@ public sealed partial class Mos6502
         Cycles++;
         byte v = _bus.Read(address);
         Poll();
+        if (Debug is { WatchesAccess: true } d) d.Access(address, v, false);
         return v;
     }
 
     void Write(ushort address, byte value)
     {
         Cycles++;
+        if (Debug is { WatchesAccess: true } d) d.Access(address, value, true);
         _bus.Write(address, value);
         Poll();
     }
