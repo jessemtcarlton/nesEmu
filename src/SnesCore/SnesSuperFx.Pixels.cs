@@ -7,7 +7,7 @@ namespace SnesCore;
 /// that is stored in game RAM as Super NES character data (2, 4 or 8 bit planes, the planes in pairs as the PPU reads a tile).
 /// PLOT collects the pixels of one 8-pixel row of a character in the primary pixel cache; the row goes to RAM when all eight
 /// are set or the next PLOT is in another row. The secondary cache is modelled by its RAM write's end time only: a row is
-/// written to RAM at once, and a second row before that time waits for it.
+/// written to RAM at once, and a second row, a GSU load or store, or RAMB before that time waits for it.
 /// </summary>
 public sealed partial class SnesSuperFx
 {
@@ -74,7 +74,7 @@ public sealed partial class SnesSuperFx
     void FlushPixels()
     {
         if (_pixFlags == 0) return;
-        if (_clock < _pixBusyUntil) _clock = _pixBusyUntil;
+        RamWait();
         int bpp = Bpp;
         long row = RowAddress(_pixX, _pixY);
         byte flags = _pixFlags;
@@ -96,7 +96,7 @@ public sealed partial class SnesSuperFx
     ushort ReadPixel()
     {
         FlushPixels();
-        if (_clock < _pixBusyUntil) _clock = _pixBusyUntil;
+        RamWait();
         int x = (byte)_r[1], y = (byte)_r[2];
         long row = RowAddress(x & 0xF8, y);
         int bit = 0x80 >> (x & 7), v = 0;

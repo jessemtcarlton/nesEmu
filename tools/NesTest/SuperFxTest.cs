@@ -1,6 +1,6 @@
 using SnesCore;
 
-// gsutest [--verbose]
+// gsutest [--verbose] | --probe-rom <file> | --probe-read <work RAM dump>
 //   Super FX (GSU) core, unit checks on synthetic programs built here (no game bytes): the ALU and flags of each instruction
 //   group, the ALT / TO / WITH / FROM prefixes, branches and their delay slot, LOOP, LINK, JMP and LJMP, the code cache (CBR,
 //   CACHE, the SNES's writes to 3100-32FF), the ROM buffer's wait (CLSR), RAM words and bytes (odd addresses, RAMBR, LM / SM /
@@ -10,6 +10,10 @@ static partial class SuperFxTest
 {
     public static int Run(string[] a)
     {
+        int probe = Array.IndexOf(a, "--probe-rom");
+        if (probe >= 0 && probe + 1 < a.Length) { File.WriteAllBytes(a[probe + 1], ProbeRom()); Console.WriteLine($"probe: {ProbeTests.Length} tests written to {a[probe + 1]}"); return 0; }
+        int read = Array.IndexOf(a, "--probe-read");
+        if (read >= 0 && read + 1 < a.Length) return ProbeRead(a[read + 1]); // SuperFxTest.Probe.cs
         bool verbose = a.Contains("--verbose");
         int failed = 0, total = 0;
         void Check(string name, bool ok, string detail)
@@ -192,10 +196,11 @@ static partial class SuperFxTest
             code[0] = 0xEF; code[1] = 0x00; code[12] = 0x5A;
             var g = Exec(code, setup: s => { s.WritePort(0x3039, 0); s.WritePort(0x301C, 0x0C); s.WritePort(0x301D, 0x80); });
             Eq("GETB reads [ROMBR:R14] zero-expanded", g.GetRegister(0), 0x5A);
-            Eq("GETB right after the R14 write waits for the 3-clock ROM load (10.7 MHz)", g.Clock, 7);
+            // from ROM the GETB's own fetch waits for the load (book II 7.1.2), 3 clocks, then 2 more for the fetch, GETB 1, STOP 3
+            Eq("GETB right after the R14 write waits for the 3-clock ROM load (10.7 MHz)", g.Clock, 3 + 2 + 1 + 3);
 
             g = Exec(code, setup: s => { s.WritePort(0x3039, 1); s.WritePort(0x301C, 0x0C); s.WritePort(0x301D, 0x80); });
-            Eq("the same read waits 5 clocks at 21.4 MHz (CLSR bit 0)", g.Clock, 9);
+            Eq("the same read waits 5 clocks at 21.4 MHz (CLSR bit 0; a ROM fetch 5)", g.Clock, 5 + 4 + 1 + 5);
         }
 
         // ---- the ROM buffer is fetched when R14 changes, not when ROMBR does (fullsnes "ROM-Read-Data Cache") ----
@@ -414,6 +419,7 @@ static partial class SuperFxTest
         }
 
         BusChecks(Check, Eq); // SuperFxTest.Bus.cs
+        TimingChecks(Check, Eq); // SuperFxTest.Timing.cs
 
         Console.WriteLine($"gsutest: {failed} of {total} failed");
         return failed == 0 ? 0 : 1;

@@ -36,7 +36,7 @@ public sealed partial class SnesSuperFx : SnesCoprocessor
 
     /// <summary>A loaded state's chip fields are in the ranges the chip itself keeps them in, so a damaged or hostile state is
     /// refused (<see cref="Snes.LoadState"/>) instead of throwing on the next frame or stalling the chip: the array lengths, the
-    /// register numbers of the prefixes, the RAM bank, and the clocks of the ROM buffer, the pixel cache and the schedule
+    /// register numbers of the prefixes, the RAM bank, and the clocks of the ROM buffer, the RAM write buffer, the pixel cache and the schedule
     /// against the console's <paramref name="master"/> clock.</summary>
     internal bool StateIsConsistent(long master) =>
         _r.Length == 16 && _cache.Length == 512 && _cacheValid.Length == 32 && _pix.Length == 8
@@ -44,6 +44,7 @@ public sealed partial class SnesSuperFx : SnesCoprocessor
         && _clock >= 0 && _clock < long.MaxValue / 4
         && _romReadyAt >= 0 && _romReadyAt - _clock <= 64
         && _pixBusyUntil >= 0 && _pixBusyUntil - _clock <= 512
+        && _ramBusyUntil >= 0 && _ramBusyUntil - _clock <= 64
         && _masterOwed >= -StateSlack && _masterOwed <= StateSlack
         && _masterSynced >= 0 && master - _masterSynced is >= 0 and <= StateSlack;
 

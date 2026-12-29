@@ -45,6 +45,9 @@ public sealed partial class SnesSuperFx
     ushort _jumpTarget;
     byte _jumpBank;
     long _clock, _romReadyAt;
+    /// <summary>The GSU clock at which the RAM write buffer's last write (a store's) has reached game RAM (SNES Development
+    /// Manual book II 7.2.1, the "RAM buffering system"): until then a store, a load, a pixel cache row or RAMB waits.</summary>
+    long _ramBusyUntil;
     /// <summary>The ROM buffer: the byte at [ROMBR:R14] fetched when R14 last changed (fullsnes "ROM-Read-Data Cache").</summary>
     byte _romBuffer;
     /// <summary>The last RAM address used by a load or store (bank bit and address), for SBK.</summary>
@@ -95,7 +98,7 @@ public sealed partial class SnesSuperFx
         _sreg = _dreg = 0;
         _jumpPending = _jumpIsLong = false;
         _jumpTarget = 0; _jumpBank = 0;
-        _clock = 0; _romReadyAt = 0; _romBuffer = 0; _lastRamAddr = 0;
+        _clock = 0; _romReadyAt = 0; _ramBusyUntil = 0; _romBuffer = 0; _lastRamAddr = 0;
         Array.Clear(_cache);
         Array.Clear(_cacheValid);
         _colr = _por = _scbr = _scmr = _bramr = 0;
@@ -228,7 +231,11 @@ public sealed partial class SnesSuperFx
     /// <summary>A code byte at <paramref name="pc"/> of PBR: from the code cache when <paramref name="pc"/> is in the 512 bytes at
     /// CBR, else from ROM / RAM (uncached, slower). A miss in the cache loads its whole 16-byte line. The cache has no bank: a
     /// change of PBR keeps the lines (fullsnes "Code-Cache Loading Notes": one must clear the cache by writing GO = 0 when PBR
-    /// changed), and with CBR = 0 the lines the Super NES wrote at 3100-32FF are the code at PBR:0000-01FF.</summary>
+    /// changed), and with CBR = 0 the lines the Super NES wrote at 3100-32FF are the code at PBR:0000-01FF. A byte from ROM or
+    /// RAM costs <see cref="UncachedExtra"/> clocks on top of the opcode's own (cache) figure, and waits for the bus it needs
+    /// (the ROM buffer's load, the RAM write buffer); a line load costs that for each of its 16 bytes, since the hardware loads
+    /// the whole line as the code runs through it, and after a jump the rest of the line and the bytes before the target
+    /// (fullsnes "Code-Cache Loading Notes"), charged at the miss.</summary>
     byte CodeByte(ushort pc)
     {
         if ((ushort)(pc - _cbr) < 0x200)
@@ -236,8 +243,8 @@ public sealed partial class SnesSuperFx
             int line = (pc >> 4) & 31;
             if (!_cacheValid[line])
             {
-                // a line load costs the ROM/RAM fetch once; the bytes of the line then come from the cache
-                _clock += 2;
+                CodeBusWait();
+                _clock += 16 * UncachedExtra;
                 ushort start = (ushort)(pc & 0xFFF0);
                 for (int k = 0; k < 16; k++)
                 {
@@ -248,9 +255,44 @@ public sealed partial class SnesSuperFx
             }
             return _cache[pc & 0x1FF];
         }
-        _clock += 2;
+        CodeBusWait();
+        _clock += UncachedExtra;
         return CodeMemory(_pbr, pc);
     }
+
+    /// <summary>The clocks an opcode byte read from ROM or RAM costs more than one from the cache: the book II instruction pages
+    /// give 3 clocks from ROM or RAM against 1 from the cache at 10.7 MHz (the chip of that manual); at 21.4 MHz the byte is taken
+    /// to cost the documented ROM read, 5 clocks (book II 7.1.1; fullsnes "Uncached ROM/RAM-Read-Timings" asks whether it is 3
+    /// at both clocks; unverified).</summary>
+    long UncachedExtra => FastClock ? 4 : 2;
+
+    /// <summary>An opcode fetch from ROM waits for the ROM buffer's load, one from RAM for the RAM write buffer (book II 7.1.2 and
+    /// 7.2.2).</summary>
+    void CodeBusWait()
+    {
+        if (_pbr < 0x60) { if (_clock < _romReadyAt) _clock = _romReadyAt; }
+        else RamWait();
+    }
+
+    /// <summary>Waits until game RAM is free: the RAM write buffer's last store and the pixel cache's last row have been written
+    /// (book II 7.2.1: a store "will wait until the data are written to game pak RAM"; fullsnes "Other Caches" asks whether loads
+    /// wait too, taken as yes here, unverified).</summary>
+    void RamWait()
+    {
+        long free = Math.Max(_ramBusyUntil, _pixBusyUntil);
+        if (_clock < free) _clock = free;
+    }
+
+    /// <summary>The clocks of a load from game RAM without the prefix byte: at 10.7 MHz the book II page's figure
+    /// (<paramref name="slow"/>, prefix taken off), at 21.4 MHz the opcode's bytes plus the RAM read, 10 clocks for a word and 5 for
+    /// a byte (fullsnes's "RAM-word 6/10" and "byte 3/5" guess; book II 7.3 example 5 gives LM 14 clocks at 21.4 MHz, which this
+    /// matches; the byte figure and LDW / LMS at 21.4 MHz are unverified).</summary>
+    long LoadClocks(int slow, int bytes, bool word) => FastClock ? bytes + (word ? 10 : 5) : slow;
+
+    /// <summary>The clocks the RAM write buffer needs for a store: a word 10 at 21.4 MHz (book II 7.2.1 examples 3 and 4: a second
+    /// STW right after a first takes 10 clocks, one 3 clocks later 7) and 6 at 10.7 MHz (the instruction pages' "1-6" for STW,
+    /// "4-9" for SM); a byte the ROM read figure, 5 or 3 (fullsnes's guess; unverified).</summary>
+    long WriteClocks(bool word) => word ? (FastClock ? 10 : 6) : (FastClock ? 5 : 3);
 
     void InvalidateCache() => Array.Clear(_cacheValid);
 
@@ -290,14 +332,19 @@ public sealed partial class SnesSuperFx
     /// MOV Opcodes").</summary>
     ushort LoadWord(int bank, ushort a)
     {
+        RamWait();
         ushort e = (ushort)(a & ~1);
         byte b0 = RamByte(bank, e), b1 = RamByte(bank, (ushort)(e + 1));
         _lastRamAddr = (uint)(bank << 16 | a);
         return (a & 1) == 0 ? (ushort)(b0 | b1 << 8) : (ushort)(b1 | b0 << 8);
     }
 
+    /// <summary>A word store through the RAM write buffer: it waits for the buffer's last write, and the opcode goes on while this
+    /// one is written (<see cref="WriteClocks"/>).</summary>
     void StoreWord(int bank, ushort a, ushort value)
     {
+        RamWait();
+        _ramBusyUntil = _clock + WriteClocks(true);
         ushort e = (ushort)(a & ~1);
         _lastRamAddr = (uint)(bank << 16 | a);
         if ((a & 1) == 0)
@@ -314,12 +361,15 @@ public sealed partial class SnesSuperFx
 
     byte LoadByte(int bank, ushort a)
     {
+        RamWait();
         _lastRamAddr = (uint)(bank << 16 | a);
         return RamByte(bank, a);
     }
 
     void StoreByte(int bank, ushort a, byte value)
     {
+        RamWait();
+        _ramBusyUntil = _clock + WriteClocks(false);
         _lastRamAddr = (uint)(bank << 16 | a);
         RamWrite(bank, a, value);
     }
@@ -340,7 +390,7 @@ public sealed partial class SnesSuperFx
         _romBuffer = RomByte(_romb, _r[14]);
     }
 
-    void Spend(int clocks) => _clock += clocks;
+    void Spend(long clocks) => _clock += clocks;
 
     /// <summary>Clocks of a ROM byte read, which fill the ROM buffer: 5 at 21.4 MHz, 3 at 10.7 MHz (fullsnes "Uncached
     /// ROM/RAM-Read-Timings").</summary>
