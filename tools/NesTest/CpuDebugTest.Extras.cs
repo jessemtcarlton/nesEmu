@@ -18,9 +18,11 @@ using SnesCore;
 static partial class CpuDebugTest
 {
     /// <summary>What one processor's check knows about its program: the loop's addresses, a condition that comes true there and
-    /// how to tell, and (when the core logs code/data) the ROM offsets of the loop's start, the table and an unused byte.</summary>
+    /// how to tell, and (when the core logs code/data) the ROM offsets of the loop's start, the table and an unused byte. Ahead
+    /// tells that the condition is still to come at the first stop, for a count that does not wrap within a few hundred passes
+    /// (null: the condition does not hold yet).</summary>
     sealed record Probe(string Sys, int Cpu, long LoopStart, long LoopEnd, string Condition, Func<DebugCpu, bool> Holds,
-        long CodeOffset = -1, long DataOffset = -1, long UnusedOffset = -1);
+        long CodeOffset = -1, long DataOffset = -1, long UnusedOffset = -1, Func<DebugCpu, bool>? Ahead = null);
 
     static void Extras()
     {
@@ -33,7 +35,7 @@ static partial class CpuDebugTest
             var md = new Md();
             md.Load(rom, "extras.bin");
             long loop = a.AddressOf("loop");
-            Extras(new Probe("Mega Drive", 0, loop, loop + 9, "D0 == 7", c => c.GetRegister(0) == 7, loop, 0x1000, 0x3000), md, md.RunFrame);
+            Extras(new Probe("Mega Drive", 0, loop, loop + 9, "D0 == 7", c => c.GetRegister(0) == 7, loop, 0x1000, 0x3000, c => c.GetRegister(0) < 7), md, md.RunFrame);
         }
         // Master System, Z80: ld hl,$1000 / loop: ld a,(hl) / inc b / jr loop
         {
@@ -76,7 +78,7 @@ static partial class CpuDebugTest
             var s2 = new Snes();
             s2.Apu.DiscardOutput = true;
             s2.Load(SnesTest.TimingRom(program));
-            Extras(new Probe("Super NES", 1, 0xFFC5, 0xFFC8, "X == $80", c => c.GetRegister(1) == 0x80), s2, s2.RunFrame);
+            Extras(new Probe("Super NES", 1, 0xFFC5, 0xFFC8, "X == $80", c => c.GetRegister(1) == 0x80, Ahead: c => c.GetRegister(1) > 0x80), s2, s2.RunFrame);
         }
         // Game Boy Advance, ARM7 (ROM at 08000000h): mov r1,#08000000h / add r1,r1,#400h / loop: ldrb r2,[r1] / add r3,r3,#1 / b loop
         {
@@ -86,7 +88,7 @@ static partial class CpuDebugTest
             var g = new Gba { RtcStartTime = 1700000000 };
             g.Apu.DiscardOutput = true;
             g.Load(rom);
-            Extras(new Probe("GBA", 0, 0x080000C8, 0x080000D3, "R3 == 9", c => c.GetRegister(3) == 9, 0xC8, 0x400, 0x800), g, g.RunFrame);
+            Extras(new Probe("GBA", 0, 0x080000C8, 0x080000D3, "R3 == 9", c => c.GetRegister(3) == 9, 0xC8, 0x400, 0x800, c => c.GetRegister(3) < 9), g, g.RunFrame);
         }
         // PC Engine, HuC6280 (the HuCard at E000h through MPR7): loop: lda $F000 / inx / bra loop
         {
@@ -155,20 +157,23 @@ static partial class CpuDebugTest
         bool stop = false;
         var thread = new Thread(() => { while (!Volatile.Read(ref stop)) frame(); }) { IsBackground = true, Name = "cpudebugtest extras" };
         bool Stopped() => s.WaitForStop(20000);
+        // a range, armed before the console runs: the first instruction inside it stops the console on the loop's first pass. Armed
+        // after the thread starts, a loaded machine let the console run thousands of passes first: the 68000's D0 and the ARM's R3
+        // count in 32 bits and were already past the condition below, and the SPC700's boot loop had ended.
+        var range = hook.Add(CpuBreakKind.Exec, p.LoopStart, p.LoopEnd);
         thread.Start();
         try
         {
-            // a range: the first instruction inside it stops the console
-            var range = hook.Add(CpuBreakKind.Exec, p.LoopStart, p.LoopEnd);
             bool st = Stopped();
             long pc = cpu.Pc;
             Check(st && s.StoppedOn == hook && pc >= p.LoopStart && pc <= p.LoopEnd, $"{who}: an execute breakpoint on ${p.LoopStart:X}-${p.LoopEnd:X} stops inside it (at ${pc:X})");
+            Check(st && (p.Ahead ?? (c => !p.Holds(c)))(cpu), $"{who}: the first stop comes before the condition ({p.Condition}) holds, so the next check has a pass to stop on");
             hook.Remove(range);
             // a condition over the registers
             hook.Add(CpuBreakKind.Exec, p.LoopStart, p.LoopEnd, p.Condition);
             s.Continue();
             st = Stopped();
-            Check(st && p.Holds(cpu) && cpu.Pc >= p.LoopStart && cpu.Pc <= p.LoopEnd, $"{who}: the conditional breakpoint ({p.Condition}) stops when it holds");
+            Check(st && p.Holds(cpu) && cpu.Pc >= p.LoopStart && cpu.Pc <= p.LoopEnd, $"{who}: the conditional breakpoint ({p.Condition}) stops when it holds ({(st ? "stopped" : "no stop")} at ${cpu.Pc:X})");
             hook.Remove(hook.Breakpoints[0]);
             // a hit count and a logpoint on the loop's first instruction: the logpoint writes each pass, the count stops at the 5th
             var log = hook.Add(CpuBreakKind.Exec, p.LoopStart, p.LoopStart);
