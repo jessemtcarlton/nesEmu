@@ -250,6 +250,7 @@ public sealed partial class Lynx : IPlatformCore, IMos6502Bus
             Cpu.Step();
         }
         if (Suzy.Layers != null) Suzy.LayerFrame();
+        Suzy.EndLogFrame();
         FrameCount++;
         if (!_speculating) Present();
     }
@@ -289,6 +290,7 @@ public sealed partial class Lynx : IPlatformCore, IMos6502Bus
         int l = 0, r = 0;
         for (int c = 0; c < 4; c++)
         {
+            if ((Mikey.MuteMask >> c & 1) != 0) continue; // debug mutes (Lynx.Inspect.cs)
             int o = Mikey.AOutput[c];
             if ((Mikey.Stereo & (0x10 << c)) == 0) l += o;
             if ((Mikey.Stereo & (1 << c)) == 0) r += o;
@@ -296,6 +298,7 @@ public sealed partial class Lynx : IPlatformCore, IMos6502Bus
         if (_audioCount + 2 > _audio.Length) return;
         _audio[_audioCount++] = l / 512f * _volume;
         _audio[_audioCount++] = r / 512f * _volume;
+        if (_soundHistory is { On: true } h && !_speculating) RecordSoundHistory(h, l, r); // the audio viewer (Lynx.Inspect.cs)
     }
 
     public int ReadAudio(Span<float> dest)

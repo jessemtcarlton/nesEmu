@@ -10,7 +10,7 @@ namespace AtariCore;
 /// or later); the VBI comes at line 248 cycle 7, a DLI at cycle 8 of the last line of its mode line. The machine (the bus
 /// decoding, the firmware, the inputs) is the subclass's.
 /// </summary>
-public abstract class AnticMachine : IMos6502Bus
+public abstract partial class AnticMachine : IMos6502Bus
 {
     public readonly Mos6502 Cpu;
     public readonly Antic Antic = new();
@@ -252,6 +252,7 @@ public abstract class AnticMachine : IMos6502Bus
         // one sample a line (15.7 kHz); run-ahead and rollback frames drop theirs at the source
         float v = Pokey.TakeSample() / 60f * Volume;
         if (!Speculating && _audioCount < _audio.Length) _audio[_audioCount++] = v;
+        if (_soundHistory.On && !Speculating) RecordSoundHistory(v); // the audio viewer (AnticMachine.Inspect.cs)
     }
 
     public double FrameRate => Pal ? 1773447.0 / 114 / 312 : 1789773.0 / 114 / 262;

@@ -8,7 +8,7 @@ namespace AtariCore;
 /// registers, the serial port (ComLynx: a byte sent is heard back by the sender, as with no other Lynx on the cable) and the
 /// I/O pins that address the cartridge.
 /// </summary>
-public sealed class Mikey
+public sealed partial class Mikey
 {
     // timers 0-7: backup, control A, count, control B (status)
     public readonly byte[] TBackup = new byte[8], TCtlA = new byte[8], TCount = new byte[8], TCtlB = new byte[8];

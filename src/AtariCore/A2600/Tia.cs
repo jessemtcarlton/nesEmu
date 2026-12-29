@@ -130,7 +130,7 @@ public sealed partial class Tia
         {
             // the HMOVE bar: blank, and no collisions
             int row = Line;
-            if (row < MaxLines) Lines[row * Width + hc - HBlank] = 0;
+            if (row < MaxLines) { Lines[row * Width + hc - HBlank] = 0; if (_objLines != null) _objLines[row * Width + hc - HBlank] = 0; }
         }
 
         if (hc == 9 || hc == 9 + LineClocks / 2) Audio.Clock();
@@ -271,6 +271,7 @@ public sealed partial class Tia
                 colour = p0 || m0 ? Colup0 : p1 || m1 ? Colup1 : pf ? pfColour : bl ? Colupf : Colubk;
         }
         Lines[row * Width + x] = colour;
+        if (_objLines != null) _objLines[row * Width + x] = (Vblank & 2) != 0 ? 0 : ObjectWord(p0, p1, m0, m1, bl, pf); // the viewers (Tia.Inspect.cs)
     }
 
     // ---------------------------------------------------------------- frames
@@ -280,6 +281,7 @@ public sealed partial class Tia
         int lines = Math.Min(Line, MaxLines);
         Buffer.BlockCopy(Lines, 0, Finished, 0, lines * Width);
         if (lines < MaxLines) Array.Clear(Finished, lines * Width, (MaxLines - lines) * Width);
+        if (_objLines != null) FinishObjects(lines);
         LastFrameLines = Line;
         FirstVisible = CurFirstVisible;
         LastVisible = CurLastVisible;

@@ -12,7 +12,7 @@ namespace AtariCore;
 /// <see cref="Pf"/>; register writes later in the line take effect on the next one (the documented mid-line effects of
 /// DMACTL, HSCROL and CHBASE are not modelled).</para>
 /// </summary>
-public sealed class Antic
+public sealed partial class Antic
 {
     public const int Cycles = 114, Clocks = 228, FirstLine = 8, VblankLine = 248;
 

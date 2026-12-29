@@ -185,7 +185,9 @@ public sealed partial class Atari7800 : IPlatformCore, IMos6502Bus
         Tia.Audio.Clock();
         float tia = Tia.Audio.SampleCount > 0 ? Tia.Audio.Samples[--Tia.Audio.SampleCount] : 0;
         float pokey = Cart.PokeyAt4000 || Cart.PokeyAt450 ? Pokey.TakeSample() : 0;
-        if (_audioCount < _audio.Length) _audio[_audioCount++] = (tia / 30f * 0.5f + pokey / 60f * 0.5f) * _volume;
+        float v = tia / 30f * 0.5f + pokey / 60f * 0.5f;
+        if (_audioCount < _audio.Length) _audio[_audioCount++] = v * _volume;
+        if (_soundHistory is { On: true } h && !_speculating) RecordSoundHistory(h, v); // the audio viewer (Atari7800.Inspect.cs)
     }
 
     byte DmaRead(int a) => PeekBus(a & 0xFFFF);
