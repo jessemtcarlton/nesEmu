@@ -26,13 +26,15 @@ Rewind, fast-forward, slow motion, frame advance, run-ahead and the two NES-era 
   be for that game ("capped at 256 MB: keeps about 3 min").
 - The 32X, Sega CD and FM Towns, whose states are near a megabyte, take a snapshot every second frame (desktop) or third
   frame (Android; every third / fourth on the FM Towns), so their rewind goes faster than the game ran.
-- Desktop: **Emulation > Rewind settings** > **Speed**, **History length**, and the memory line under them. Android: ☰ >
+- Windows: **File > Settings… > Speed and rewind** (**Emulation > Rewind settings** opens it): **Rewind speed** and
+  **Rewind history length**. The cross-platform app: **Emulation > Rewind settings** > **Speed**, **History length**, and the
+  memory line under them. Android: ☰ >
   **Speed & audio** > **Rewind speed**, **Rewind length**, and the caption under them.
 - Reverse playback shows the original pictures, and the sound plays backwards. The title bar shows "[rewinding]".
 
 ### Save states that keep the rewind history
 
-**Save states keep rewind history** (desktop: **Emulation > Rewind settings**; Android: ☰ > **Speed & audio**; off by
+**Save states keep rewind history** (Windows: **File > Settings… > Saves and states**; the cross-platform app: **Emulation > Rewind settings**; Android: ☰ > **Speed & audio**; off by
 default) stores the rewind history in every save state you make. After loading such a state, rewind goes back past the
 moment it was saved: if you saved at a bad spot, load the state and rewind a minute or two. The line under the setting says
 what it adds to each state of the running game now ("Each state of this game adds up to 4.2 MB now"; the file is smaller,

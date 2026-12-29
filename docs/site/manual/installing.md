@@ -68,7 +68,7 @@ screenshots folder**, **File > Open videos folder**, **View > HD pack > Open HdP
 ### Plugins
 
 Platform plugins are DLLs in a `plugins` folder beside `BeamRacer.exe`. BeamRacer asks once before it loads a new or changed
-plugin DLL. See [Desktop menus](menus-desktop.md#help) (Help > Plugins…) and the [SDK guide](../sdk.md).
+plugin DLL. See [The Settings window](settings-window.md#plugins) (File > Settings… > Plugins) and the [SDK guide](../sdk.md).
 
 ### Uninstalling
 

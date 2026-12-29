@@ -193,7 +193,9 @@ public sealed partial class MainForm : Form
         file.DropDownItems.Add(BuildMovieMenu());
         file.DropDownItems.Add(new ToolStripSeparator());
         AddScreenshotMenu(file);
-        AddVideoMenu(file); // MainForm.Video.cs
+        AddVideoMenu(file); // MainForm.Video.cs (ends with a separator)
+        file.DropDownItems.Add(BuildSettingsItem()); // MainForm.Settings.cs
+        file.DropDownItems.Add(new ToolStripSeparator());
         file.DropDownItems.Add(new ToolStripMenuItem("E&xit", null, (_, _) => Close()));
         file.DropDownOpening += (_, _) => { RebuildRecent(); RebuildPatchMenu(); };
 
@@ -263,9 +265,7 @@ public sealed partial class MainForm : Form
         _rewindItem.Click += (_, _) => { Host.RewindEnabled = _settings.RewindEnabled = _rewindItem.Checked; };
         MarkHardcoreOff(_rewindItem);
         emu.DropDownItems.Add(_rewindItem);
-        var rewindSettings = BuildRewindMenu(); // MainForm.Rewind.cs
-        MarkHardcoreOff(rewindSettings);
-        emu.DropDownItems.Add(rewindSettings);
+        emu.DropDownItems.Add(BuildRewindMenu()); // moved to Settings > Speed and rewind (MainForm.Rewind.cs)
         emu.DropDownItems.Add(BuildSoundMenu()); // stays open, with the volume (MainForm.Sound.cs)
         var vsDip = PaletteUi.BuildVsItem(this, () => Host.Nes.Vs);
         // every per-system setting on the host before the menus (the shared rule, as the cross-platform app's start; the firmware
@@ -274,6 +274,8 @@ public sealed partial class MainForm : Form
         Host.SetGbPalette(_settings.Display.GameBoyPalette == NesCore.Display.GameBoyPalette.ClassicGreen);
         HookTownsMouse(); // MainForm.FmTowns.cs
         var m = SystemModel; // the menus below come from the shared SystemMenusModel (MainForm.SettingsMenus.cs)
+        emu.DropDownItems.Add(new ToolStripSeparator());
+        emu.DropDownItems.Add(BuildSystemSettingsItem(emu)); // the running system's page of the Settings window (MainForm.Settings.cs)
         emu.DropDownItems.Add(NesOnly(ModelMenu(m.ConsoleRevision)));
         // each system's settings: only the running system's while a game is loaded, all of them without one (MainForm.SystemMenus.cs)
         emu.DropDownItems.Add(NesOnly(vsDip));
@@ -420,7 +422,7 @@ public sealed partial class MainForm : Form
         help.DropDownItems.Add(BuildHelpItem()); // MainForm.Help.cs
         help.DropDownItems.Add(new ToolStripSeparator());
         help.DropDownItems.Add(new ToolStripMenuItem("&Licences…", null, (_, _) => { using var f = new LicencesForm(); f.ShowDialog(this); }));
-        help.DropDownItems.Add(new ToolStripMenuItem("&Plugins…", null, (_, _) => ShowPlugins())); // MainForm.Plugins.cs
+        help.DropDownItems.Add(MovedItem("Plugins", "plugins")); // the list is Settings > Plugins (MainForm.Settings.cs)
         help.DropDownItems.Add(new ToolStripSeparator());
         help.DropDownItems.Add(new ToolStripMenuItem("&About BeamRacer…", null, (_, _) => { using var f = new AboutForm(); f.ShowDialog(this); }));
         BuildKeyboardMenu(input); // MainForm.Keyboard.cs
@@ -592,6 +594,7 @@ public sealed partial class MainForm : Form
         if (msg.Msg is 0x100 or 0x104 && HandleHotkeyKey(keyData)) return true; // WM_KEYDOWN / WM_SYSKEYDOWN
         if (msg.Msg is 0x100 or 0x104 && HandlePlatformShortcut(keyData)) return true; // a plugin platform's command (MainForm.Plugins.cs)
         if (msg.Msg is 0x100 or 0x104 && HardcoreShortcutRefused(keyData)) return true; // the menu item is off: say why, as its menu does
+        if (msg.Msg is 0x100 or 0x104 && keyData == (Keys.Control | Keys.Oemcomma)) { ShowSettings(); return true; } // File > Settings… (a hotkey bound to it wins, above)
         return base.ProcessCmdKey(ref msg, keyData);
     }
 

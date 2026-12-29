@@ -26,7 +26,7 @@ screen.
 - **Ctrl+F12** ("Record video (start / stop)") starts a recording straight into `Videos\BeamRacer` with a dated name, or
   stops the running one.
 - While recording, a magenta "REC 0:42" shows in the status bar (with dropped frames, if any).
-- **File > Video options**:
+- **File > Settings… > Recording** ([the Settings window](settings-window.md#recording); **File > Video options** opens it):
   - Picture: **Raw pixels** (sharp, scaled console picture) or **As displayed (filter and TV frame)**. "(As displayed uses
     the CPU filters: no CRT curvature; HD packs and script drawing are not recorded)".
   - **Size 1x** to **Size 4x** (default 3x).

@@ -139,7 +139,7 @@ static partial class Program
         Walk(roots);
         Check(old.Count == 0, "no menu shows an old name: " + string.Join(", ", old));
         Check(FindMenuItem(roots, "Open game…") != null && FindMenuItem(roots, "Recent games") != null && FindMenuItem(roots, "Read-only playback") != null
-              && FindMenuItem(roots, "Display settings…") != null && FindMenuItem(roots, SlowdownMark.MenuText) != null, "the chosen names are in the menus");
+              && FindMenuItem(roots, "Picture settings…") != null && FindMenuItem(roots, "Settings…") != null && FindMenuItem(roots, SlowdownMark.MenuText) != null, "the chosen names are in the menus");
 
         // volume and mute: the items and the hotkeys set the host's level (the samples' scaling is frontendtest's)
         var emu = FindMenuItem(roots, "Emulation")!;

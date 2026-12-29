@@ -18,7 +18,7 @@ This page is a readable tour. [docs/PLUGINS.md](../PLUGINS.md) is the contract: 
 | How | A DLL beside `BeamRacer.exe`, in `plugins\`, or in `plugins\<Name>\` (recommended) | Compiled into the APK: put the DLL in `src/NesAndroid/plugins/` and build |
 | When | Found at start-up, read without loading (PE metadata), loaded only after the user says yes | Registered at start-up (`Platforms.RegisterBuiltInPlugins`); no prompt, the builder chose them |
 | Why the difference | | Google Play forbids loading code that is not in the APK, and the app is trimmed and compiled ahead of time |
-| Managing | Help > Plugins: list, reasons, switch off / on (next start), open the plugins folder | Rebuild, sign and install the APK |
+| Managing | File > Settings… > Plugins: list, reasons, switch off / on (next start), open the plugins folder | Rebuild, sign and install the APK |
 
 Each plugin runs in its own `AssemblyLoadContext` and gets the app's copy of the SDK, so a plugin must not ship
 `BeamRacer.Sdk.dll` (reference it with `Private="false"`). The loader is `src/BeamRacer.Host/PluginLoader.cs`; trust decisions are
@@ -33,7 +33,7 @@ BeamRacer never downloads plugins.
 
 The SDK version is the assembly version `major.minor` (now 1.0, `SdkVersion.Current`). Additions raise the minor version
 (old plugins keep working); changes or removals raise the major version (old plugins stop loading). A plugin built for
-`M.m` loads in an app with `M.n` when `m <= n`. The check reads metadata only, and Help > Plugins explains a refusal in
+`M.m` loads in an app with `M.n` when `m <= n`. The check reads metadata only, and File > Settings… > Plugins explains a refusal in
 words the user can act on.
 
 ## The shape of a plugin
@@ -109,7 +109,7 @@ error in a core call stops that game with a message ("*Name* (plugin) stopped: .
 |---|---|
 | Open dialog, drag and drop, zips, patches (IPS / UPS / BPS) | `Extensions`, `Probe` |
 | Library listing and cache | `LibraryFolders`, `Probe` (the cache re-probes when the set of plugins changes) |
-| Settings window (Emulation > Platforms > *Name* settings), per-game values | A `SettingsSchema` of `SettingDef`s: `Bool`, `Choice`, `Int`, `File`, `Folder`, `Colour` |
+| A page of the Settings window (File > Settings… > *Name*), per-game values | A `SettingsSchema` of `SettingDef`s: `Bool`, `Choice`, `Int`, `File`, `Folder`, `Colour` |
 | BIOS settings (Built-in / Auto / Original only) and file search | `PlatformInfo.Bios` |
 | Controller bindings, input display, setup diagram | `InputLayoutSpec` with standard roles, an optional `ControllerDrawing` |
 | Frames around the picture | `DisplayInfo.Frame`, an optional `IFramePainter` (`Layout`, `Paint`; cached per view size) |

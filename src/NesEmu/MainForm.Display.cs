@@ -122,7 +122,8 @@ public sealed partial class MainForm
         view.DropDownItems.Add(filter);
         view.DropDownItems.Add(rotation);
         view.DropDownItems.Add(tvFrame);
-        view.DropDownItems.Add(new ToolStripMenuItem(DisplaySettingsModel.MenuText, null, (_, _) => ShowDisplayDialog()));
+        view.DropDownItems.Add(new ToolStripMenuItem("&Picture settings…", null, (_, _) => ShowSettings("video")) { ToolTipText = "Settings > Video: the picture's every option, live, with OK and Cancel." });
+        view.DropDownItems.Add(MovedItem("Display settings", "video")); // for one release (docs/site/ux-audit.md, "Risks")
         _fullscreenItem.Click += (_, _) => ToggleFullscreen();
         view.DropDownItems.Add(_fullscreenItem);
         var rend = new ToolStripMenuItem("&Renderer");

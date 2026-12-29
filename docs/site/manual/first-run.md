@@ -34,7 +34,7 @@ default), the Library window opens at start. On a first run there is no folder y
 4. **Save your place.** F5 saves a state to the current slot, F7 loads it, 0-9 pick a slot. Battery saves (the game's own
    save) are written automatically.
 5. **Speed.** Hold Tab to fast-forward, hold Backspace to rewind, P pauses.
-6. **Look.** View > Filter, View > TV frame and View > Display settings… change the picture. F11 or Alt+Enter is
+6. **Look.** View > Filter, View > TV frame and View > Picture settings… change the picture. F11 or Alt+Enter is
    fullscreen; Esc leaves it.
 
 ### Defaults worth knowing

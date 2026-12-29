@@ -2,8 +2,10 @@
 
 [Manual contents](index.md)
 
-Picture settings are in the **View** menu and the **Display settings** dialog (desktop), and in ☰ > **Display &
-palette** and the **Display…** screen (Android). The full lists of choices are in [Settings](settings.md#display-settings).
+Picture settings are in the **View** menu and the Settings window's **Video** page (Windows: **View > Picture
+settings…**, see [The Settings window](settings-window.md#video)), the **Display settings** dialog (the cross-platform app,
+and on Windows from the Video page), and in ☰ > **Display & palette** and the **Display…** screen (Android). The full lists of
+choices are in [Settings](settings.md#display-settings).
 
 ## Window size and scaling
 

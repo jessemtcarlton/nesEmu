@@ -962,7 +962,8 @@ static partial class Program
     {
         Directory.CreateDirectory(outDir);
         SelfTestMode = true;
-        new Thread(() => { Thread.Sleep(240000); Console.Error.WriteLine("selftest: FAIL hard timeout"); Environment.Exit(3); }) { IsBackground = true }.Start();
+        // 300 s: the Settings window pass (Program.Settings.cs) opens and shoots 37 pages
+        new Thread(() => { Thread.Sleep(300000); Console.Error.WriteLine("selftest: FAIL hard timeout"); Environment.Exit(3); }) { IsBackground = true }.Start();
         // no auto states in the user's save folder and no "Resume?" question, except in the Close game pass (Program.CloseGame.cs)
         form.AppSettings.AutoStateOnClose = host.AutoStateOnClose = false;
         form.ResumeAnswer = () => false;
@@ -1068,6 +1069,7 @@ static partial class Program
         if (PatchedGameTest(form, host, rom, Shot) is int patchFail and > 0) return patchFail;
         if (ControllersTest(form, host, Shot) is int ctlFail and > 0) return ctlFail;
         if (HelpSelfTest(form, Shot) is int helpFail and > 0) return helpFail; // Program.Help.cs
+        if (SettingsSelfTest(form, host, rom, outDir, Shot) is int settingsFail and > 0) return settingsFail; // Program.Settings.cs
         if (_uiOnly)
         {
             // --ui-only: the windows and dialogs, shot and audited, without the cores' passes

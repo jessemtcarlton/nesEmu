@@ -65,7 +65,7 @@ public sealed partial class MainForm
     ToolStripMenuItem? _inputDisplayModeItem;
     Action? _inputLookRefresh;
 
-    /// <summary>View > On-screen display > Input display look: text or diagram, corner, size, opacity, players (also in Display settings).</summary>
+    /// <summary>View > On-screen display > Input display look: text or diagram, corner, size, opacity, players (also on Settings > On-screen display).</summary>
     ToolStripMenuItem BuildInputDisplayMenu()
     {
         var m = new ToolStripMenuItem("Input display &look");
@@ -97,7 +97,7 @@ public sealed partial class MainForm
             Item(players, "Player &" + (i + 1), o => (o.Players & bit) != 0, o => o with { Players = (o.Players ^ bit) == 0 ? o.Players : o.Players ^ bit }); // at least one stays on
         }
         m.DropDownItems.AddRange(new ToolStripItem[] { corner, size, opacity, players, new ToolStripSeparator(),
-            new ToolStripMenuItem("Display &settings…", null, (_, _) => ShowDisplayDialog()) });
+            MovedItem("Display settings", "osd") }); // the look's rows are on Settings > On-screen display (MainForm.Settings.cs)
         void Refresh() { var o = _settings.InputDisplay; foreach (var (it, on) in checks) it.Checked = on(o); }
         _inputLookRefresh = Refresh;
         m.DropDownOpening += (_, _) => Refresh();

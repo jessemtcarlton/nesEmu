@@ -443,6 +443,15 @@ reaches the app's dialogs and windows through `IAppUi`. A setting that leaves th
 page)…" entry for one release (`AppMenus.Settings.cs`, `Moved`). Each page's help topic is its heading on
 `manual/settings-window.md` (`HelpTopics.SettingsPage(title)`).
 
+The Windows window is `src/NesEmu/SettingsForm.cs` (step 4): every page is built once when the window opens (one
+`TableLayoutPanel` per page, as wide as the window; the search hides rows in place), each row drawn from its kind and read
+again after every change, since one row can change another. `MainForm.Settings.cs` is its `IApp` (the menus' dialogs owned
+by the window, the app's windows for the button rows) and makes the menus' ticks follow what the window changed. The
+Windows app adds two kinds of page of its own: the Plugins list (`PluginsPanel`) and a page per plugin platform
+(`PlatformSettingsPanel`, from the platform's settings schema, id `plugin:<platform id>`). Each page's F1 topic is
+its heading on `manual/settings-window.md` (`HelpTopics.SettingsPage(title)`; every plugin platform's page: "Plugin
+platforms").
+
 ### Close game and auto states
 
 `EmulatorHost.Close.cs` (both apps) ends a game in a fixed order: the "on close" auto state (`NesCore.AutoStates`), the video

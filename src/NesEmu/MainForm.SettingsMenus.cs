@@ -14,26 +14,29 @@ public sealed partial class MainForm
     internal SystemMenusModel SystemModel => _systemModel ??= new SystemMenusModel(_settings, Host, new SystemMenusUi(this));
 
     /// <summary>The window's dialogs and status line for <see cref="SystemMenusModel"/> (modal, so every task is already done when
-    /// it is returned).</summary>
-    sealed class SystemMenusUi(MainForm form) : SystemMenusModel.IUi
+    /// it is returned). <paramref name="owner"/>: the window the dialogs belong to when it is open (the Settings window), else the
+    /// main window.</summary>
+    sealed class SystemMenusUi(MainForm form, Func<Form?>? owner = null) : SystemMenusModel.IUi
     {
+        IWin32Window Owner => owner?.Invoke() ?? (IWin32Window)form;
+
         public void Status(string text) => form._statusLabel.Text = text;
 
-        public void Warn(string title, string text) => MessageBox.Show(form, text, title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        public void Warn(string title, string text) => MessageBox.Show(Owner, text, title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
 
         public Task<bool> Ask(string title, string text) =>
-            Task.FromResult(MessageBox.Show(form, text, title, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes);
+            Task.FromResult(MessageBox.Show(Owner, text, title, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes);
 
         public Task<string?> PickFile(string title, IReadOnlyList<(string Name, string[] Patterns)> types)
         {
             using var dlg = new OpenFileDialog { Title = title, Filter = Filter(types) };
-            return Task.FromResult(dlg.ShowDialog(form) == DialogResult.OK ? dlg.FileName : null);
+            return Task.FromResult(dlg.ShowDialog(Owner) == DialogResult.OK ? dlg.FileName : null);
         }
 
         public Task<IReadOnlyList<string>?> PickFiles(string title, IReadOnlyList<(string Name, string[] Patterns)> types)
         {
             using var dlg = new OpenFileDialog { Title = title, Filter = Filter(types), Multiselect = true };
-            return Task.FromResult<IReadOnlyList<string>?>(dlg.ShowDialog(form) == DialogResult.OK ? dlg.FileNames : null);
+            return Task.FromResult<IReadOnlyList<string>?>(dlg.ShowDialog(Owner) == DialogResult.OK ? dlg.FileNames : null);
         }
 
         public void SystemChanged() => form.UpdateSystemUi();

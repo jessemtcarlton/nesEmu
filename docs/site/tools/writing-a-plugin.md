@@ -21,8 +21,8 @@ copy samples\SamplePlatform\bin\Release\net11.0\Glimmer.dll <BeamRacer folder>\p
 ```
 
 Start BeamRacer. It asks once whether to load the plugin, showing its name, version, author and SHA-256. Allow it, then open
-`samples/SamplePlatform/roms/starcatch.glim`. Help > Plugins lists the plugin; Emulation > Platforms > Glimmer settings shows
-the settings window BeamRacer builds from the plugin's schema (both per the sample's README).
+`samples/SamplePlatform/roms/starcatch.glim`. File > Settings… > Plugins lists the plugin; the Settings window's Glimmer page (Emulation > Platforms > Glimmer
+settings opens it) shows the settings BeamRacer builds from the plugin's schema (as the sample's README says).
 
 Where the app looks for plugins (Windows): `*.dll` next to `BeamRacer.exe`, in `plugins\`, and one level below it
 (`plugins\Glimmer\Glimmer.dll`, the recommended layout). Nothing else is searched. On Android a plugin is compiled into the APK

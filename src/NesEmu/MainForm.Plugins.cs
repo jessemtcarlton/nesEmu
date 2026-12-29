@@ -5,9 +5,9 @@ using NesCore.Systems;
 
 namespace NesEmu;
 
-// Plugin platforms in the window (docs/PLUGINS.md): Emulation > Platforms (each plugin platform's settings window, made from its
-// schema, and the running one's commands), Help > Plugins, and their extensions in the Open dialogs. The built-in consoles keep
-// their own menus (MainForm.Consoles.cs).
+// Plugin platforms in the window (docs/PLUGINS.md): Emulation > Platforms (the running one's commands; each platform's settings
+// are a page of the Settings window, made from its schema: PlatformSettingsPanel.cs), the Plugins list (Settings > Plugins), and
+// their extensions in the Open dialogs.
 public sealed partial class MainForm
 {
     /// <summary>Emulation &gt; Platforms; hidden when no plugin platform is loaded, and while a game of another system runs (the
@@ -23,10 +23,7 @@ public sealed partial class MainForm
             {
                 if (Host.IsLoaded && Host.RunningSystem != p.System) continue; // another platform's settings: not while a game runs
                 var platform = p;
-                menu.DropDownItems.Add(new ToolStripMenuItem(platform.Name + " &settings…", null, (_, _) => ShowPlatformSettings(platform))
-                {
-                    ToolTipText = platform.Plugin is { } info ? $"From the plugin {info.Name} {info.Version}" : null,
-                });
+                menu.DropDownItems.Add(MovedItem(platform.Name + " settings", SettingsForm.PluginPrefix + platform.Id)); // for one release
             }
             if (Host.PluginCore is { IsLoaded: true } running && running.Platform.Commands.Count > 0)
             {
@@ -86,28 +83,6 @@ public sealed partial class MainForm
         try { refused = Host.RunPluginCommand(command); }
         catch (PluginFaultException e) { refused = e.Message; }
         _statusLabel.Text = refused ?? command.Label;
-    }
-
-    void ShowPlatformSettings(PlatformEntry platform)
-    {
-        string? game = Host.PluginCore is { IsLoaded: true } pc && pc.Platform == platform && Host.RomPath != null ? Host.RomName : null;
-        using var f = new PlatformSettingsForm(platform, _settings.PlatformSettings, game);
-        if (f.ShowDialog(this) != DialogResult.OK || f.Changed.Count == 0) return;
-        _settings.Save();
-        if (Host.PluginCore is not { IsLoaded: true } running || running.Platform != platform) return;
-        if (f.Changed.Any(d => d.Apply == SettingApply.Immediately)) Host.ApplyPluginSettings(platform);
-        if (f.Changed.Any(d => d.Apply == SettingApply.NextLoad)
-            && MessageBox.Show(this, "Some of the changed settings apply when the game starts. Restart the game now?", platform.Name,
-                MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes
-            && Host.ApplyConsoleSettings())
-            UpdateSystemUi();
-    }
-
-    /// <summary>Help &gt; Plugins.</summary>
-    internal void ShowPlugins()
-    {
-        using var f = new PluginsForm(_settings);
-        f.ShowDialog(this);
     }
 
     /// <summary>An Open dialog filter with the plugin platforms' extensions added to the "Games" entry, and an entry per platform

@@ -157,7 +157,8 @@ With "Original only" chosen and no file found:
 - Android: "Cannot run this game", for example "...Set it in the menu (Game Boy Advance > Set gba_bios.bin), or
   choose Auto or Built-in." For the FDS the app asks for the BIOS file.
 - A plugin platform: "<platform> needs <description> (<file>): choose it in Emulation > Platform settings > <platform>, or
-  put it next to the game." (The desktop menu is actually **Emulation > Platforms > <platform> settings…**.)
+  put it next to the game." (On Windows the platform's settings are its page of **File > Settings…**, which **Emulation > Platforms > <platform>
+settings** opens.)
 
 ## Game Boy boot ROMs
 

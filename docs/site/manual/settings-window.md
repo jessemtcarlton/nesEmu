@@ -2,10 +2,11 @@
 
 [Manual contents](index.md)
 
-The cross-platform desktop app (preview) keeps its settings in one window, **Settings**, drawn from the settings model the
-three apps share (`src/BeamRacer.Host/SettingsModel.cs`; the window is `src/BeamRacer.Avalonia/SettingsWindow.cs`). The
-Windows and Android apps keep their menus and dialogs for now ([Settings](settings.md)); they get the same window in the
-next steps of the menu plan.
+The Windows app and the cross-platform desktop app (preview) keep their settings in one window, **Settings**, drawn from
+the settings model the apps share (`src/BeamRacer.Host/SettingsModel.cs`; the windows are `src/NesEmu/SettingsForm.cs`
+and `src/BeamRacer.Avalonia/SettingsWindow.cs`). The two windows have the same pages, rows and buttons; where the Windows
+one differs, this page says so ([In the Windows app](#in-the-windows-app)). The Android app keeps its menu for now
+([Settings](settings.md)); it gets the same pages in a later step of the menu plan.
 
 ![The Settings window at the NES page: the page list with its search box on the left, the NES's rows on the right with "Restarts the game." beside the revisions and the region, and Reset this page, OK and Cancel at the bottom](../img/manual/settings-window.png)
 
@@ -46,9 +47,26 @@ follow changes made in the menus or by a hotkey. F1 opens this page of the help 
   values; a row that restarts the game still waits for OK. Rows that are greyed are left as they are.
 - Turning on **Hardcore mode** while a game with achievements runs asks first, as the menu does.
 
-The window has no **Window scale**, **HDR**, **Achievement notifications**, **VR settings**, **Hold key = fast-forward**
-or **Plugin platform settings** rows: those are the Windows app's. It has no **Unlock sound** row either (this app plays
-no unlock sound), and no **Display settings window** row: this window took that window's place.
+The cross-platform app's window has no **Window scale**, **HDR**, **Achievement notifications**, **VR settings**, **Hold
+key = fast-forward** or **Plugin platform settings** rows: those are the Windows app's. It has no **Unlock sound** row
+either (that app plays no unlock sound), and no **Display settings window** row: its window took that window's place.
+
+### In the Windows app
+
+![The Windows app's Settings window at the Video page: the page list with the search box on the left, the picture's rows on the right, Reset this page, OK and Cancel at the bottom](../img/manual/settings-window-windows.png)
+
+- **Its own rows**: Window scale (Video), HDR displays and HDR brightness (Video output; see
+  [Display](display.md#hdr-displays-desktop)), Hold key = fast-forward… (Input, the Controllers window's Hotkeys tab),
+  Achievement notifications and the unlock sound (Achievements), VR settings… (VR), and **Display settings window…**
+  (Video), which opens the old Display settings dialog.
+- **Rows from other pages** follow the page's own rows, named with their system when the label does not say it ("Game
+  Boy Advance: BIOS" on the Firmware page). A run of rows greyed for one reason (the eight Vs. System switches) gives the
+  reason once, under the last of them.
+- **The Plugins page** holds the plugins list itself (below), and every plugin platform has a page of its own after the
+  system pages ([Plugin platforms](#plugin-platforms)).
+- **Cancel** also puts back what was changed in the windows opened from the Settings window (such as the Controllers
+  window), and strict hardware mode.
+- The Interface page has no row in the Windows app, so its list leaves it out.
 
 ## The pages
 
@@ -203,11 +221,23 @@ The IDE debug server, the GDB server and strict hardware mode (the servers are o
 
 ### Plugins
 
-**Plugins…** opens the Plugins window.
+In the cross-platform app, **Plugins…** opens the Plugins window. In the Windows app the page is the list itself: the
+plugins found at start-up (loaded, switched off, not allowed, incompatible or failed, with the reason) and the built-in
+platforms, with the chosen plugin's details, **Switch off** / **Switch on** (from the next start; switching one on asks
+first) and **Open plugins folder**; and **Plugin platform settings**, which shows the running plugin platform's page.
 
 ### Interface
 
 The Android app's page (pause while the menu is open); the cross-platform app's list does not show it.
+
+### Plugin platforms
+
+The Windows app only. Each plugin platform has a page, made from the settings the plugin declares (check boxes, lists,
+numbers, colours, files and folders with **Browse…** and **Clear**), with each setting's help under it and as its tooltip.
+**Settings for** chooses "All <platform> games" or, with a game of the platform running, "This game only: <game>" for the
+settings the plugin lets a game keep; there **Own value for this game** says whether the game has its own value (changing
+the value ticks it). A setting the plugin applies when the game starts says "Restarts the game." and restarts it on OK.
+Reset this page sets the platform's defaults and drops the running game's own values. See the [SDK guide](../sdk.md).
 
 ## Menu items that moved here
 
@@ -229,7 +259,14 @@ each opens its page. In the cross-platform app:
 - **Netplay**: Allow sending games to players (Netplay); Game names from No-Intro DATs (Library and folders).
 - **Help**: Plugins (Plugins).
 
-The menus keep what you do while playing and the quick picks: Emulation > Speed's speeds, Rewind on / off and Game Boy:
+In the Windows app, which keeps every system's submenu and the other quick picks:
+
+- **File**: Video options (Recording); Auto states > Auto state settings (Saves and states).
+- **Emulation**: Rewind settings (Speed and rewind); Platforms > "platform" settings (that platform's page).
+- **View**: Display settings (Video); On-screen display > Input display look > Display settings (On-screen display).
+- **Help**: Plugins (Plugins).
+
+The Windows entries close the menu. In both apps the menus keep what you do while playing and the quick picks: Emulation > Speed's speeds, Rewind on / off and Game Boy:
 camera and tilt; View > Filter, Video signal, Aspect ratio, Layers, TV frame, Show FPS, On-screen display and HD pack;
 Input > the NES ports and expansion port, Datach barcode, the keyboard items and Autofire / autohold; Tools >
 RetroAchievements; Netplay's Host, Join and session items.

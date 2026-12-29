@@ -810,8 +810,48 @@ opens it at the running system's page; shots and the tooltip rules. Its menu pas
 system and no game, and the help pass opens every page's topic at its heading; `NesTest helptest` checks every page of
 the model has its heading.
 
+## Step 4 done
+
+Done 2026-12-29 (branch `settings-windows`): the Windows app's Settings window, over the step 2 model
+([The Settings window](manual/settings-window.md)).
+
+- **The window** (`src/NesEmu/SettingsForm.cs`): File > Settings… (Ctrl+,), not modal. The page list on the left with the
+  running system's page first and "(running)", a search box over it (the model's `Search`: the pages with a match stay, the
+  other rows hide); the page on the right, each row drawn from its kind (drop-down, tick box, slider with its value, number,
+  file or folder with Choose… and Clear, button), its description as a tooltip, "Restarts the game." or the reason it is
+  greyed under it (a run of rows greyed for one reason, such as the eight Vs. System switches, says it once). Changes are
+  live; OK keeps them (one restart for the rows that need it), Cancel, Esc and the close box put every page back (the
+  model's snapshot; the host's strict hardware mode too, which the model leaves to the app), Reset this page sets
+  the page's defaults. One label column for every page, so the controls stay in place as the list moves; a page scrolls down, never sideways. Each page has its own F1 heading on
+  `manual/settings-window.md` (step 3's `HelpTopics.SettingsPage`; the plugin platforms' pages share "Plugin platforms").
+- **Pages of the Windows app's own**: the Plugins list (it was Help > Plugins…; `PluginsPanel.cs`) and a page for each plugin
+  platform, made from its settings schema (it was the Platforms menu's settings windows; `PlatformSettingsPanel.cs`), edited
+  live like the rest; a setting the plugin applies at the next load restarts the game on OK. The Controllers window, the
+  VR settings, tilt controls, the RetroAchievements log-in and the old Display settings dialog are button rows that open them.
+- **The menus**: File > Settings… (Ctrl+,, free since step 3 moved the input display's text / diagram hotkey to
+  Ctrl+Shift+,); Emulation > <running system> settings… (System settings… with no game) at that
+  system's page; View > Picture settings… at Video. For one release (the "Risks" above) the items that moved stay as
+  "(moved to Settings > …)" entries that open the page and close the menu: View > Display settings, the input display look's
+  Display settings, Emulation > Rewind settings, File > Video options, the auto states' three settings (one entry), Help >
+  Plugins and each Platforms > <platform> settings. The quick picks stay, and so do the per-system Emulation submenus (the
+  same `SystemMenusModel` lists the cross-platform app shows; their rows are also the system pages). The separator rule holds
+  with the new items. The menus' ticks follow what the window changes (`MainForm.Settings.cs`).
+- **Left**: the Emulation submenus and the duplicated menu items go after the release with the "(moved to …)" entries; the
+  per-system submenus stay until the plan's next review. A settings file made before this change keeps Ctrl+, on the input
+  display's hotkey, and the hotkey then wins over File > Settings… (rebind it in the Hotkeys tab).
+
+Tests: the Windows selftest's settings pass (`Program.Settings.cs`) opens the window from File > Settings… and with Ctrl+,,
+checks it is not modal, the game runs under it, the NES page is first and says "(running)", then opens every page, shoots
+each (`settings-<page>.png`) through the theme audit, checks each page's F1 heading and that no page is wider than the window;
+changes a tick box, a drop-down and a slider and checks Cancel puts each back (on the host too), and that Cancel turns
+strict hardware mode off again on the host, that closing the window does
+the same, OK keeps a change and Reset this page gives the default; that a row that restarts says so and waits for OK and
+Cancel forgets it; that every greyed row says its reason; the search; that Emulation > NES settings…, View > Picture
+settings… and every "(moved to Settings > …)" entry open their pages and close the menu; and the separators with and without a
+game. `NesTest helptest` checks that every page of the model has a heading of its own in the help.
+
 ## Status
 
-Audit 2026-12-28; step 1 done the same day, step 2 on 2026-12-29, step 3 (the cross-platform app's Settings window) the
-same day (above). The user approved steps 2 to 6; steps 4 and 5 (the Windows and Android windows) build on the same
+Audit 2026-12-28; step 1 done the same day, step 2 on 2026-12-29, steps 3 (the cross-platform app's Settings window) and 4
+(the Windows app's) the same day (above). The user approved steps 2 to 6; step 5 (the Android window) builds on the same
 model.

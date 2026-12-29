@@ -44,8 +44,6 @@ public static class HelpTopics
     public const string NtscAdjust = "manual/settings.md#ntsc-adjust";
     public const string Tilt = "manual/settings.md#tilt-controls";
     public const string VsDipSwitches = "manual/settings.md#vs-system-dip-switches";
-    public const string PlatformSettings = "manual/settings.md#plugin-platform-settings";
-    public const string Plugins = "manual/settings.md#plugins";
     public const string Vr = "manual/vr.md";
     /// <summary>The Settings window's page of the manual: one heading per page of the window, named as the page.</summary>
     public const string SettingsWindow = "manual/settings-window.md";
