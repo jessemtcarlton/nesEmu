@@ -47,7 +47,7 @@ Load the game, then **Netplay > Host game…** ("Host netplay game"):
 | Netcode: | Rollback (up to 8 frames, recommended), Rollback, deep (up to 15 frames, slow PCs stutter), Delay-based lockstep (no rollback) |
 | Input delay: | Auto (from ping), 0 frames ... 8 frames |
 | Speed: | the session speed, a percentage (presets 75 / 100 / 125 / 150 / 200%) |
-| (check box) | Send the game to players who don't have it. I have the right to share this file (e.g. homebrew or my own work). Shown when **Netplay > Allow sending games to players (host)** is on; unticked every session. |
+| (check box) | Send the game to players who don't have it. I have the right to share this file (e.g. homebrew or my own work). Shown when **Allow sending games to players (host)** (Settings > **Netplay**) is on; unticked every session. |
 
 The dialog shows your LAN addresses: "For internet play forward the UDP port on your router and give your public IP to
 the other players. ... You are player 1." Only the host needs to forward the port; the host relays everyone's input.
@@ -80,8 +80,9 @@ revision.
 
 - The joiner's recent files and library folder are searched for any equivalent dump (another header, no header, zipped).
 - The joiner's copy is rebuilt to match the host's exactly, and checked (CRC and SHA-256) before the session starts.
-- Names: with **Netplay > Game names from No-Intro DATs…** ("A folder of No-Intro .dat files: netplay names games by
-  them (title, region, revision). Read only.") games are named from the DATs; otherwise from the file name.
+- Names: with a folder in **Game names from No-Intro DATs** (Settings > **Library and folders**, also on the **Netplay**
+  page: "A folder of No-Intro .dat files: netplay names the game the same on every side.") games are named from the DATs
+  (title, region, revision); otherwise from the file name.
 - Without a match the joiner is told what is needed, for example: You need "Title" (Region) (Revision) for the NES to
   join this game, with the host's file name.
 
@@ -97,7 +98,7 @@ patch?":
 
 ## Sending the game (desktop hosts)
 
-With **Netplay > Allow sending games to players (host)** on (the default) and the box ticked in the Host dialog, a joiner
+With **Allow sending games to players (host)** (Settings > **Netplay**) on (the default) and the box ticked in the Host dialog, a joiner
 without the game is shown the offer ("BeamRacer - netplay: receive the game?") with the game's name, file, system, size and
 SHA-256, and "Only accept games you may play, for example homebrew the host made." A received game:
 

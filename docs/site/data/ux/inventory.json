@@ -1,7 +1,7 @@
 {
  "date": "2026-12-28",
  "source": "docs/site/ux-audit.md; src/NesEmu/MainForm*.cs, src/BeamRacer.Avalonia/AppMenus*.cs, src/NesAndroid/MainActivity*.cs, docs/site/manual/menus-*.md",
- "notes": "One entry per setting or action (a radio list is one entry). steps = the segments of the path: the menu or ☰, each submenu or screen, the item. closesMenu: whether choosing it closes the menu (every desktop menu item does; the Android panel stays open except for rows that open a screen or picker). step1: what the menu plan's step 1 changed (2026-12-28); the paths are the names after it.",
+ "notes": "One entry per setting or action (a radio list is one entry). steps = the segments of the path: the menu or ☰, each submenu or screen, the item. closesMenu: whether choosing it closes the menu (every desktop menu item does; the Android panel stays open except for rows that open a screen or picker). step1: what the menu plan's step 1 changed (2026-12-28); the paths are the names after it. cleanup: what the menu cleanup changed (2026-12-29, docs/site/ux-audit.md \"Cleanup done\"): the entries that left the menus for the Settings window, by app; the paths stay as step 1 left them. page: an entry a whole Settings page replaced (it has no row of its own).",
  "items": [
   {
    "id": "open",
@@ -32,7 +32,8 @@
    "duplicates": "",
    "differs": "Named Open ROM… (Windows, Android) and Open game… (Avalonia).",
    "proposed": "File > Open game…",
-   "step1": "renamed Open game… in the three apps"
+   "step1": "renamed Open game… in the three apps",
+   "cleanup": "unchanged"
   },
   {
    "id": "open-atari-cart",
@@ -53,7 +54,8 @@
    "duplicates": "",
    "differs": "Avalonia only.",
    "proposed": "File > Open game… (the file type decides)",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "patch",
@@ -84,7 +86,8 @@
    "duplicates": "",
    "differs": "Android shows Play as with each remembered patch.",
    "proposed": "File > Patch (unchanged)",
-   "step1": "the Windows item is Open a game with a patch…"
+   "step1": "the Windows item is Open a game with a patch…",
+   "cleanup": "unchanged"
   },
   {
    "id": "library",
@@ -115,7 +118,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "File > Library…",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "recent",
@@ -141,7 +145,8 @@
    "duplicates": "",
    "differs": "Recent ROMs (Windows) and Recent games (Avalonia); Android has the library's Recent view instead.",
    "proposed": "File > Recent games",
-   "step1": "renamed Recent games"
+   "step1": "renamed Recent games",
+   "cleanup": "unchanged"
   },
   {
    "id": "close",
@@ -172,7 +177,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "File > Close game",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "exit",
@@ -203,7 +209,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "File > Exit",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "save-state",
@@ -234,7 +241,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "File > Save state",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "load-state",
@@ -265,7 +273,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "File > Load state",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "state-slot",
@@ -296,7 +305,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "File > State slot (stays open: thumbnails)",
-   "step1": "stays open on a choice in both desktop apps"
+   "step1": "stays open on a choice in both desktop apps",
+   "cleanup": "unchanged"
   },
   {
    "id": "auto-load",
@@ -327,7 +337,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "File > Auto states > Load …",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "auto-on-close",
@@ -358,7 +369,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > Saves and states",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left the cross-platform menus: Settings > Saves and states only"
   },
   {
    "id": "auto-resume",
@@ -389,7 +401,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > Saves and states",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left the cross-platform menus: Settings > Saves and states only"
   },
   {
    "id": "autosave-every",
@@ -420,7 +433,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > Saves and states",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left the cross-platform menus: Settings > Saves and states only"
   },
   {
    "id": "battery-export",
@@ -451,7 +465,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "File > Battery save > Export…",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "battery-import",
@@ -482,7 +497,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "File > Battery save > Import…",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "saves-zip",
@@ -503,7 +519,8 @@
    "duplicates": "",
    "differs": "Android only.",
    "proposed": "Settings > Saves and states",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left the Android panel: Settings > Saves and states only"
   },
   {
    "id": "saves-folder",
@@ -529,7 +546,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "File > Battery save > Open saves folder",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "sync-folder",
@@ -560,7 +578,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > Saves and states",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left both desktop apps' menus: Settings > Saves and states only"
   },
   {
    "id": "sync-now",
@@ -591,7 +610,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "File > Battery save > Sync now (and a button in Settings > Saves and states)",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "stays in File > Battery Save (greyed out until a sync folder is chosen in Settings)"
   },
   {
    "id": "sync-stop",
@@ -622,7 +642,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > Saves and states",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left both desktop apps' menus: Settings > Saves and states only"
   },
   {
    "id": "movie-record",
@@ -653,7 +674,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "File > Movie > Record…",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "movie-play",
@@ -684,7 +706,8 @@
    "duplicates": "",
    "differs": "Android: Play movie… on systems other than the NES.",
    "proposed": "File > Movie > Play…",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "movie-from-start",
@@ -710,7 +733,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "File > Movie > Play from start",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "movie-stop",
@@ -741,7 +765,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "File > Movie > Stop",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "movie-readonly",
@@ -772,7 +797,8 @@
    "duplicates": "",
    "differs": "Three captions for one setting.",
    "proposed": "File > Movie > Read-only",
-   "step1": "renamed Read-only playback in the three apps"
+   "step1": "renamed Read-only playback in the three apps",
+   "cleanup": "unchanged"
   },
   {
    "id": "movie-export",
@@ -803,7 +829,8 @@
    "duplicates": "",
    "differs": "No .bk2 export in Avalonia or Android.",
    "proposed": "File > Movie > Export…",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "tas-editor",
@@ -829,7 +856,8 @@
    "duplicates": "File > Movie > TAS Editor… (Windows)",
    "differs": "Not on Android.",
    "proposed": "Tools > TAS editor…",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "screenshot",
@@ -860,7 +888,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "File > Screenshot",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "screenshot-filtered",
@@ -881,7 +910,8 @@
    "duplicates": "",
    "differs": "No menu item in Avalonia; its Screenshot (filtered) hotkey takes a plain screenshot (AppCommands.cs).",
    "proposed": "File > Screenshot (as displayed)",
-   "step1": "renamed Screenshot (as displayed)"
+   "step1": "renamed Screenshot (as displayed)",
+   "cleanup": "unchanged"
   },
   {
    "id": "screenshots-folder",
@@ -907,7 +937,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "File > Open screenshots folder",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "record-video",
@@ -938,7 +969,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "File > Record video…",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "render-movie",
@@ -964,7 +996,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "File > Movie > Render to video…",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "video-picture",
@@ -995,7 +1028,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > Recording",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left both desktop apps' menus: Settings > Recording only"
   },
   {
    "id": "video-size",
@@ -1026,7 +1060,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > Recording",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left both desktop apps' menus: Settings > Recording only"
   },
   {
    "id": "video-quality",
@@ -1057,7 +1092,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > Recording",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left both desktop apps' menus: Settings > Recording only"
   },
   {
    "id": "video-sound",
@@ -1088,7 +1124,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > Recording",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left both desktop apps' menus: Settings > Recording only"
   },
   {
    "id": "videos-folder",
@@ -1114,7 +1151,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "File > Open videos folder",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "pause",
@@ -1145,7 +1183,8 @@
    "duplicates": "Android: also ☰ > TAS tools > Pause",
    "differs": "Windows changes the caption; Avalonia ticks the item.",
    "proposed": "Emulation > Pause",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "pause-in-menu",
@@ -1166,7 +1205,8 @@
    "duplicates": "",
    "differs": "Android only.",
    "proposed": "Settings > Interface (Android: stays at the top of the panel)",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "reset",
@@ -1197,7 +1237,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Emulation > Reset",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "power",
@@ -1223,7 +1264,8 @@
    "duplicates": "",
    "differs": "Not on Android.",
    "proposed": "Emulation > Power cycle",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "frame-advance",
@@ -1254,7 +1296,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Emulation > Frame advance",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "frame-rewind",
@@ -1275,7 +1318,8 @@
    "duplicates": "",
    "differs": "Windows only in the menus.",
    "proposed": "Emulation > Frame rewind",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "tas-bar",
@@ -1296,7 +1340,8 @@
    "duplicates": "",
    "differs": "Android only.",
    "proposed": "Settings > On-screen display",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "vs-coin",
@@ -1317,7 +1362,8 @@
    "duplicates": "",
    "differs": "A hotkey only on the desktop.",
    "proposed": "Emulation > Insert coin (hotkey stays)",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "vs-dip",
@@ -1348,7 +1394,8 @@
    "duplicates": "",
    "differs": "A dialog on Windows and Android; eight tick items in Avalonia.",
    "proposed": "Settings > NES > Vs. System DIP switches",
-   "step1": "Avalonia's list stays open on a choice"
+   "step1": "Avalonia's list stays open on a choice",
+   "cleanup": "left the cross-platform menus: Settings > NES only"
   },
   {
    "id": "speed",
@@ -1379,7 +1426,8 @@
    "duplicates": "",
    "differs": "Windows 25/50/75/100/200/Unlimited; Avalonia 25/50/75/100/150/200/300/Unlimited; Android 25/50/75/100/125/150/200/300.",
    "proposed": "Emulation > Speed (stays) and Settings > Speed and rewind",
-   "step1": "the same list in the three apps (25, 50, 75, 100, 150, 200, 300 % and Unlimited); stays open on a choice in both desktop apps"
+   "step1": "the same list in the three apps (25, 50, 75, 100, 150, 200, 300 % and Unlimited); stays open on a choice in both desktop apps",
+   "cleanup": "unchanged"
   },
   {
    "id": "ff-toggle",
@@ -1405,7 +1453,8 @@
    "duplicates": "",
    "differs": "Fast-forward / Fast forward; under Speed on Windows, at the top on Avalonia.",
    "proposed": "Emulation > Fast-forward",
-   "step1": "renamed Fast-forward (the hotkey: Fast-forward on / off)"
+   "step1": "renamed Fast-forward (the hotkey: Fast-forward on / off)",
+   "cleanup": "unchanged"
   },
   {
    "id": "slow-toggle",
@@ -1431,7 +1480,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Emulation > Slow motion",
-   "step1": "renamed Slow motion (the hotkey: Slow motion on / off)"
+   "step1": "renamed Slow motion (the hotkey: Slow motion on / off)",
+   "cleanup": "unchanged"
   },
   {
    "id": "ff-speed",
@@ -1462,7 +1512,8 @@
    "duplicates": "",
    "differs": "Android: 2x, 3x, 4x, Max (no 8x).",
    "proposed": "Settings > Speed and rewind",
-   "step1": "the same list in the three apps (2x, 3x, 4x, 8x, Unlimited)"
+   "step1": "the same list in the three apps (2x, 3x, 4x, 8x, Unlimited)",
+   "cleanup": "left both desktop apps' menus: Settings > Speed and rewind only"
   },
   {
    "id": "frameskip",
@@ -1493,7 +1544,8 @@
    "duplicates": "",
    "differs": "Android: Auto, 0-3; desktop Auto, 0-9.",
    "proposed": "Settings > Speed and rewind",
-   "step1": "the same list in the three apps (Auto, 0 to 9)"
+   "step1": "the same list in the three apps (Auto, 0 to 9)",
+   "cleanup": "left both desktop apps' menus: Settings > Speed and rewind only"
   },
   {
    "id": "ff-hold-label",
@@ -1514,7 +1566,8 @@
    "duplicates": "",
    "differs": "A label in a menu on Windows only.",
    "proposed": "Settings > Input > Hotkeys (shown there)",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left the Windows menus: Settings > Input only"
   },
   {
    "id": "pitch",
@@ -1545,7 +1598,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > Sound",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left both desktop apps' menus: Settings > Sound only"
   },
   {
    "id": "pal60",
@@ -1576,7 +1630,8 @@
    "duplicates": "",
    "differs": "Under Speed on Windows, at the top of Emulation on Avalonia.",
    "proposed": "Settings > Speed and rewind",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left both desktop apps' menus: Settings > Speed and rewind only"
   },
   {
    "id": "reduce-slowdown",
@@ -1602,7 +1657,8 @@
    "duplicates": "The same idea as each system's Overclock CPU (reduce slowdown), which sits in that system's menu",
    "differs": "No menu item in Avalonia (the setting is read from settings.json).",
    "proposed": "Settings > Enhancements (with every system's overclock)",
-   "step1": "named Overclock CPU (reduce slowdown), as on the other systems; still in Speed for the NES (step 2 moves it)"
+   "step1": "named Overclock CPU (reduce slowdown), as on the other systems; still in Speed for the NES (step 2 moves it)",
+   "cleanup": "left the Windows menus: Settings > Enhancements only"
   },
   {
    "id": "run-ahead",
@@ -1633,7 +1689,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > Speed and rewind",
-   "step1": "stays open on a choice in both desktop apps"
+   "step1": "stays open on a choice in both desktop apps",
+   "cleanup": "left the cross-platform menus: Settings > Speed and rewind only"
   },
   {
    "id": "rewind-on",
@@ -1664,7 +1721,8 @@
    "duplicates": "",
    "differs": "Three captions.",
    "proposed": "Emulation > Rewind (stays; play-time) and Settings > Speed and rewind",
-   "step1": "one name: Rewind (hold <key>) on the desktop, Rewind (hold the rewind button) on Android"
+   "step1": "one name: Rewind (hold <key>) on the desktop, Rewind (hold the rewind button) on Android",
+   "cleanup": "unchanged"
   },
   {
    "id": "rewind-speed",
@@ -1695,7 +1753,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > Speed and rewind",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left both desktop apps' menus: Settings > Speed and rewind only"
   },
   {
    "id": "rewind-length",
@@ -1726,7 +1785,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > Speed and rewind",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left both desktop apps' menus: Settings > Speed and rewind only"
   },
   {
    "id": "rewind-in-states",
@@ -1757,7 +1817,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > Saves and states",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left both desktop apps' menus (Rewind settings): Settings > Saves and states only"
   },
   {
    "id": "stereo",
@@ -1788,7 +1849,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > Sound",
-   "step1": "stays open on a choice in both desktop apps (Emulation > Sound)"
+   "step1": "stays open on a choice in both desktop apps (Emulation > Sound)",
+   "cleanup": "left the cross-platform menus: Settings > Sound only"
   },
   {
    "id": "volume",
@@ -1819,7 +1881,8 @@
    "duplicates": "",
    "differs": "None of the three apps has a volume or mute setting (searched for Volume in the three apps' menus).",
    "proposed": "Settings > Sound (new) and a Mute hotkey (new)",
-   "step1": "new: a master volume (0 to 100 %) and Mute in the three apps, saved in settings, hotkeys Volume up, Volume down and Mute / unmute; not in states or movies"
+   "step1": "new: a master volume (0 to 100 %) and Mute in the three apps, saved in settings, hotkeys Volume up, Volume down and Mute / unmute; not in states or movies",
+   "cleanup": "left the cross-platform menus: Settings > Sound only"
   },
   {
    "id": "md-lowpass",
@@ -1850,7 +1913,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > Mega Drive (also listed in Settings > Sound)",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left the cross-platform menus: Settings > Mega Drive / Genesis only"
   },
   {
    "id": "md-ladder",
@@ -1881,7 +1945,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > Mega Drive (also listed in Settings > Sound)",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left the cross-platform menus: Settings > Mega Drive / Genesis only"
   },
   {
    "id": "scale",
@@ -1902,7 +1967,8 @@
    "duplicates": "",
    "differs": "No window scale item in Avalonia; Android fills the screen.",
    "proposed": "View > Scale (stays) and Settings > Video",
-   "step1": "stays open on a choice in both desktop apps"
+   "step1": "stays open on a choice in both desktop apps",
+   "cleanup": "unchanged"
   },
   {
    "id": "fullscreen",
@@ -1928,7 +1994,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "View > Fullscreen",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "integer",
@@ -1959,7 +2026,8 @@
    "duplicates": "View > Display settings… > [Integer scaling] (Windows, Avalonia)",
    "differs": "",
    "proposed": "Settings > Video",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left both desktop apps' menus: Settings > Video only"
   },
   {
    "id": "aspect",
@@ -1990,7 +2058,8 @@
    "duplicates": "View > Display settings… > [Aspect ratio]",
    "differs": "Aspect ratio / Aspect.",
    "proposed": "Settings > Video",
-   "step1": "renamed Aspect ratio in Avalonia, the same choices and names in both desktop apps; stays open on a choice in both desktop apps"
+   "step1": "renamed Aspect ratio in Avalonia, the same choices and names in both desktop apps; stays open on a choice in both desktop apps",
+   "cleanup": "unchanged"
   },
   {
    "id": "signal",
@@ -2021,7 +2090,8 @@
    "duplicates": "View > Display settings… > [Video signal]",
    "differs": "",
    "proposed": "Settings > Video",
-   "step1": "the same names in both desktop apps; stays open on a choice in both desktop apps; hotkeys Next / Previous video signal"
+   "step1": "the same names in both desktop apps; stays open on a choice in both desktop apps; hotkeys Next / Previous video signal",
+   "cleanup": "unchanged"
   },
   {
    "id": "merge-fields",
@@ -2052,7 +2122,8 @@
    "duplicates": "View > Display settings… > [Blend alternate fields] (Windows)",
    "differs": "No menu item in Avalonia; a different caption on Android.",
    "proposed": "Settings > Video",
-   "step1": "Android renamed Blend alternate fields (as seen on a CRT)"
+   "step1": "Android renamed Blend alternate fields (as seen on a CRT)",
+   "cleanup": "left the cross-platform menus: Settings > Video only"
   },
   {
    "id": "tv-knobs",
@@ -2083,7 +2154,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > Video",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left both desktop apps' menus: Settings > Video only"
   },
   {
    "id": "filter",
@@ -2114,7 +2186,8 @@
    "duplicates": "View > Display settings… > [Filter]",
    "differs": "",
    "proposed": "Settings > Video (and View > Filter, stays open)",
-   "step1": "the same names in both desktop apps; stays open on a choice in both desktop apps; hotkeys Next / Previous filter"
+   "step1": "the same names in both desktop apps; stays open on a choice in both desktop apps; hotkeys Next / Previous filter",
+   "cleanup": "unchanged"
   },
   {
    "id": "curvature",
@@ -2140,7 +2213,8 @@
    "duplicates": "",
    "differs": "No control in Avalonia: docs/AVALONIA.md says it is in Display settings, but DisplaySettingsModel has no curvature row and AppMenus has no item; the renderer reads the setting.",
    "proposed": "Settings > Video",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "scanlines",
@@ -2171,7 +2245,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > Video",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left both desktop apps' menus: Settings > Video only"
   },
   {
    "id": "bloom",
@@ -2202,7 +2277,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > Video",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left both desktop apps' menus: Settings > Video only"
   },
   {
    "id": "mask",
@@ -2233,7 +2309,8 @@
    "duplicates": "",
    "differs": "Mask strength / CRT phosphor mask strength.",
    "proposed": "Settings > Video",
-   "step1": "Android renamed CRT mask strength"
+   "step1": "Android renamed CRT mask strength",
+   "cleanup": "left both desktop apps' menus: Settings > Video only"
   },
   {
    "id": "rotation",
@@ -2264,7 +2341,8 @@
    "duplicates": "View > Display settings… > [Rotation] (Windows)",
    "differs": "",
    "proposed": "Settings > Video",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left both desktop apps' menus: Settings > Video only"
   },
   {
    "id": "tube",
@@ -2295,7 +2373,8 @@
    "duplicates": "View > Display settings… > [CRT mounting] (Windows)",
    "differs": "Monitor on its side (menu) / CRT mounting (dialogs).",
    "proposed": "Settings > Video",
-   "step1": "renamed CRT mounting: on its side (scanlines down the screen)"
+   "step1": "renamed CRT mounting: on its side (scanlines down the screen)",
+   "cleanup": "left both desktop apps' menus: Settings > Video only"
   },
   {
    "id": "overscan",
@@ -2326,7 +2405,8 @@
    "duplicates": "",
    "differs": "Android has two presets (no 8 on all sides).",
    "proposed": "Settings > Video",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left both desktop apps' menus: Settings > Video only"
   },
   {
    "id": "tvframe",
@@ -2357,7 +2437,8 @@
    "duplicates": "View > Display settings… > [TV frame]",
    "differs": "",
    "proposed": "Settings > Video",
-   "step1": "stays open on a choice in both desktop apps; hotkeys Next / Previous TV frame"
+   "step1": "stays open on a choice in both desktop apps; hotkeys Next / Previous TV frame",
+   "cleanup": "unchanged"
   },
   {
    "id": "glass",
@@ -2388,7 +2469,8 @@
    "duplicates": "View > Display settings… > [Glass over the picture]",
    "differs": "",
    "proposed": "Settings > Video",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "handheld-frame",
@@ -2419,7 +2501,8 @@
    "duplicates": "View > Display settings… > [Handheld games' frame]",
    "differs": "",
    "proposed": "Settings > Video",
-   "step1": "inside TV frame, so it stays open too"
+   "step1": "inside TV frame, so it stays open too",
+   "cleanup": "unchanged"
   },
   {
    "id": "handheld-shell",
@@ -2450,7 +2533,8 @@
    "duplicates": "View > Display settings… > [Handheld shell]",
    "differs": "",
    "proposed": "Settings > Video",
-   "step1": "inside TV frame, so it stays open too"
+   "step1": "inside TV frame, so it stays open too",
+   "cleanup": "unchanged"
   },
   {
    "id": "handheld-backlight",
@@ -2481,7 +2565,8 @@
    "duplicates": "View > Display settings… > [Backlit screen]",
    "differs": "",
    "proposed": "Settings > Video",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "gb-colours",
@@ -2512,7 +2597,8 @@
    "duplicates": "View > Display settings… > [Game Boy colours] (Avalonia: also the View menu)",
    "differs": "",
    "proposed": "Settings > Game Boy (and Settings > Video)",
-   "step1": "Avalonia's list stays open on a choice"
+   "step1": "Avalonia's list stays open on a choice",
+   "cleanup": "left both desktop apps' menus: Settings > Video only"
   },
   {
    "id": "gb-colour-correction",
@@ -2543,7 +2629,8 @@
    "duplicates": "GBA menu too",
    "differs": "A colour setting in the Emulation menu while Game Boy colours is in Display settings.",
    "proposed": "Settings > Enhancements (and the system's page)",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left the cross-platform menus: Settings > Game Boy only"
   },
   {
    "id": "nes-palette",
@@ -2569,7 +2656,8 @@
    "duplicates": "",
    "differs": "No palette menu found in Avalonia.",
    "proposed": "Settings > Video > NES palette (and View > Palette, stays open)",
-   "step1": "the Windows list stays open on a choice (Load .pal file… and NTSC adjust… close it); hotkeys Next / Previous NES palette in the three apps"
+   "step1": "the Windows list stays open on a choice (Load .pal file… and NTSC adjust… close it); hotkeys Next / Previous NES palette in the three apps",
+   "cleanup": "unchanged"
   },
   {
    "id": "pal-file",
@@ -2595,7 +2683,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > Video > NES palette",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left the Windows menus: Settings > Video only"
   },
   {
    "id": "ntsc-adjust",
@@ -2621,7 +2710,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > Video > NES palette (sliders inline)",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left the Windows menus: Settings > Video only"
   },
   {
    "id": "display-dialog",
@@ -2652,7 +2742,9 @@
    "duplicates": "View > On-screen display > Input display look > Display settings… (Windows)",
    "differs": "Android's screen has Reset to defaults and Done, no Cancel; the desktop has OK and Cancel, no reset.",
    "proposed": "Settings > Video",
-   "step1": "renamed Display settings… in the three apps"
+   "step1": "renamed Display settings… in the three apps",
+   "cleanup": "left both desktop apps' menus: Settings > Video only; the Windows dialog is deleted; its rows are the Video and On-screen display pages",
+   "page": "video"
   },
   {
    "id": "renderer",
@@ -2683,7 +2775,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > Video output",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left both desktop apps' menus: Settings > Video output only"
   },
   {
    "id": "sync",
@@ -2714,7 +2807,8 @@
    "duplicates": "",
    "differs": "Four choices on Windows; one switch on Android.",
    "proposed": "Settings > Video output",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left both desktop apps' menus: Settings > Video output only"
   },
   {
    "id": "hdr",
@@ -2735,7 +2829,8 @@
    "duplicates": "",
    "differs": "Windows only.",
    "proposed": "Settings > Video output",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left the Windows menus: Settings > Video output only"
   },
   {
    "id": "slowdown-flash",
@@ -2766,7 +2861,8 @@
    "duplicates": "",
    "differs": "Slowdown indicator (Avalonia).",
    "proposed": "Settings > On-screen display",
-   "step1": "one name: Slowdown indicator (a red mark when the emulation slows down)"
+   "step1": "one name: Slowdown indicator (a red mark when the emulation slows down)",
+   "cleanup": "left both desktop apps' menus (the Windows View > Renderer submenu, the cross-platform View item): Settings > On-screen display only; left the Android panel: Settings > On-screen display only"
   },
   {
    "id": "show-fps",
@@ -2797,7 +2893,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "View > Show FPS (stays) and Settings > On-screen display",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "cutout",
@@ -2818,7 +2915,8 @@
    "duplicates": "",
    "differs": "Android only.",
    "proposed": "Settings > Video",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "osd-toggles",
@@ -2849,7 +2947,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "View > On-screen display (stays open) and Settings > On-screen display",
-   "step1": "stays open on a choice in both desktop apps"
+   "step1": "stays open on a choice in both desktop apps",
+   "cleanup": "unchanged"
   },
   {
    "id": "input-display-look",
@@ -2880,7 +2979,8 @@
    "duplicates": "View > Display settings… > [Input display corner] (mode, corner, size, opacity; players only in the menu)",
    "differs": "Android players: Player 1, Players 1-2, All; desktop Player 1 ... Player 5.",
    "proposed": "Settings > On-screen display",
-   "step1": "inside On-screen display, so it stays open too"
+   "step1": "inside On-screen display, so it stays open too",
+   "cleanup": "left the cross-platform menus: Settings > On-screen display only"
   },
   {
    "id": "layers",
@@ -2911,7 +3011,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "View > Layers (stays open)",
-   "step1": "stays open on a choice in both desktop apps"
+   "step1": "stays open on a choice in both desktop apps",
+   "cleanup": "unchanged"
   },
   {
    "id": "sprite-limit",
@@ -2942,7 +3043,8 @@
    "duplicates": "Emulation > <system> > Remove sprite limit (each console), Android each system's section",
    "differs": "",
    "proposed": "Settings > Enhancements (View > Layers keeps a copy)",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "oam",
@@ -2973,7 +3075,8 @@
    "duplicates": "",
    "differs": "View (Windows), Emulation (Avalonia), Display (Android).",
    "proposed": "Settings > NES",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left both desktop apps' menus: Settings > NES only"
   },
   {
    "id": "hd-pack",
@@ -3004,7 +3107,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > NES > HD pack",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "vr",
@@ -3030,7 +3134,8 @@
    "duplicates": "",
    "differs": "Windows OpenXR; Android Cardboard; none in Avalonia.",
    "proposed": "View > VR headset",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "vr-settings",
@@ -3056,7 +3161,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > VR",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left the Windows menus: Settings > VR only; left the Android panel: Settings > VR only"
   },
   {
    "id": "vr-recenter",
@@ -3077,7 +3183,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "View > Recenter VR view",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "glasses",
@@ -3108,7 +3215,8 @@
    "duplicates": "",
    "differs": "A picture setting under Emulation on the desktop.",
    "proposed": "Settings > Video > 3-D",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left the cross-platform menus: Settings > Video only"
   },
   {
    "id": "anaglyph-split",
@@ -3129,7 +3237,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > VR",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "controllers",
@@ -3160,7 +3269,8 @@
    "duplicates": "",
    "differs": "Controllers / remap… on Android.",
    "proposed": "Settings > Input (its tabs become the page's tabs)",
-   "step1": "Android renamed Controllers, buttons & hotkeys…"
+   "step1": "Android renamed Controllers, buttons & hotkeys…",
+   "cleanup": "unchanged"
   },
   {
    "id": "nes-ports",
@@ -3191,7 +3301,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > Input > NES devices (Input menu keeps a copy)",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "nes-expansion",
@@ -3222,7 +3333,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > Input > NES devices",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "four-score",
@@ -3253,7 +3365,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > Input > NES devices",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left both desktop apps' menus: Settings > Input only; left the Android panel: Settings > Input only"
   },
   {
    "id": "auto-devices",
@@ -3284,7 +3397,8 @@
    "duplicates": "",
    "differs": "Two captions.",
    "proposed": "Settings > Input > NES devices",
-   "step1": "Avalonia renamed Choose devices by the game"
+   "step1": "Avalonia renamed Choose devices by the game",
+   "cleanup": "left both desktop apps' menus: Settings > Input only"
   },
   {
    "id": "turbo",
@@ -3315,7 +3429,8 @@
    "duplicates": "",
    "differs": "Android: a stepper.",
    "proposed": "Settings > Input",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left both desktop apps' menus: Settings > Input only"
   },
   {
    "id": "autofire",
@@ -3341,7 +3456,8 @@
    "duplicates": "",
    "differs": "Not on Android.",
    "proposed": "Input > Autofire / autohold (stays open)",
-   "step1": "stays open on a choice in both desktop apps"
+   "step1": "stays open on a choice in both desktop apps",
+   "cleanup": "unchanged"
   },
   {
    "id": "mic",
@@ -3367,7 +3483,8 @@
    "duplicates": "",
    "differs": "A label on Windows; an on-screen button switch on Android.",
    "proposed": "Input > Microphone",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "touch-dpad",
@@ -3388,7 +3505,8 @@
    "duplicates": "",
    "differs": "Android only.",
    "proposed": "Settings > Input",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "turbo-buttons",
@@ -3409,7 +3527,8 @@
    "duplicates": "",
    "differs": "Android only.",
    "proposed": "Settings > Input",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "kbd-capture",
@@ -3440,7 +3559,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Input > Keyboard capture",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "kbd-symbolic",
@@ -3466,7 +3586,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > Input > Computer keyboards",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "the cross-platform menu has the switch again (its moved entry went)"
   },
   {
    "id": "kbd-paste",
@@ -3497,7 +3618,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Input > Paste text",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "kbd-opacity",
@@ -3518,7 +3640,8 @@
    "duplicates": "",
    "differs": "Android only.",
    "proposed": "Settings > Input > Computer keyboards",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "family-basic",
@@ -3544,7 +3667,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Input > Family BASIC",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "media",
@@ -3575,7 +3699,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Media (unchanged)",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "fds-disk",
@@ -3606,7 +3731,8 @@
    "duplicates": "",
    "differs": "Disk menu (Windows), Media menu (Avalonia), Game section (Android).",
    "proposed": "Media > Disk",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "fds-bios",
@@ -3637,7 +3763,8 @@
    "duplicates": "Avalonia: also Emulation > FDS BIOS",
    "differs": "Disk (Windows), Media and Emulation (Avalonia), Game (Android).",
    "proposed": "Settings > NES",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left both desktop apps' menus: Settings > NES only"
   },
   {
    "id": "nes-cpu",
@@ -3668,7 +3795,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > NES",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left the cross-platform menus: Settings > NES only"
   },
   {
    "id": "gb-model",
@@ -3699,7 +3827,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > Game Boy",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left the cross-platform menus: Settings > Game Boy only"
   },
   {
    "id": "gb-boot",
@@ -3730,7 +3859,8 @@
    "duplicates": "",
    "differs": "Android also has Forget the original boot ROMs.",
    "proposed": "Settings > Game Boy",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left the cross-platform menus: Settings > Game Boy only"
   },
   {
    "id": "gb-camera",
@@ -3761,7 +3891,8 @@
    "duplicates": "",
    "differs": "Webcam device list on the desktop, front / back camera on Android.",
    "proposed": "Settings > Game Boy",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "gb-tilt",
@@ -3792,7 +3923,8 @@
    "duplicates": "",
    "differs": "Android has Tilt sensitivity; the desktop has a Tilt controls dialog.",
    "proposed": "Settings > Game Boy",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "snes-region",
@@ -3823,7 +3955,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > Super NES",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left the cross-platform menus: Settings > Super NES only"
   },
   {
    "id": "gba-bios",
@@ -3854,7 +3987,8 @@
    "duplicates": "",
    "differs": "Set gba_bios.bin… (desktop) / Import gba_bios.bin… (Android).",
    "proposed": "Settings > Game Boy Advance",
-   "step1": "Android's button renamed Set gba_bios.bin…"
+   "step1": "Android's button renamed Set gba_bios.bin…",
+   "cleanup": "left the cross-platform menus: Settings > Game Boy Advance only"
   },
   {
    "id": "sms",
@@ -3885,7 +4019,8 @@
    "duplicates": "",
    "differs": "Light Phaser on port 1: desktop only.",
    "proposed": "Settings > Master System / Game Gear",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left the cross-platform menus: Settings > Master System / Game Gear only"
   },
   {
    "id": "vb-display",
@@ -3916,7 +4051,8 @@
    "duplicates": "",
    "differs": "A picture setting under Emulation.",
    "proposed": "Settings > Virtual Boy",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left the cross-platform menus: Settings > Virtual Boy only"
   },
   {
    "id": "pm",
@@ -3947,7 +4083,8 @@
    "duplicates": "",
    "differs": "The manual's Android menu page has no Pokémon Mini section, though the app has one (MainActivity.Consoles.cs).",
    "proposed": "Settings > Pokémon Mini",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left the cross-platform menus: Settings > Pokémon Mini only"
   },
   {
    "id": "gw-artwork",
@@ -3973,7 +4110,8 @@
    "duplicates": "",
    "differs": "A path in the Emulation menu; Avalonia flattens it into Emulation.",
    "proposed": "Settings > Game & Watch",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left the cross-platform menus: Settings > Game & Watch only"
   },
   {
    "id": "md",
@@ -4004,7 +4142,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > Mega Drive",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left the cross-platform menus: Settings > Mega Drive / Genesis only"
   },
   {
    "id": "pce",
@@ -4035,7 +4174,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > PC Engine",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left the cross-platform menus: Settings > PC Engine / TurboGrafx-16 only"
   },
   {
    "id": "32x-bios",
@@ -4066,7 +4206,8 @@
    "duplicates": "",
    "differs": "Avalonia picks the three files one at a time.",
    "proposed": "Settings > 32X",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left the cross-platform menus: Settings > 32X only"
   },
   {
    "id": "scd-bios",
@@ -4097,7 +4238,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > Sega CD",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left the cross-platform menus: Settings > Sega CD only"
   },
   {
    "id": "scd-ram",
@@ -4128,7 +4270,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > Sega CD",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left the cross-platform menus: Settings > Sega CD only"
   },
   {
    "id": "c64",
@@ -4159,7 +4302,8 @@
    "duplicates": "",
    "differs": "Android lacks Forget the original ROMs.",
    "proposed": "Settings > Commodore",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left the cross-platform menus: Settings > Commodore (VIC-20 / C64) only"
   },
   {
    "id": "msx",
@@ -4190,7 +4334,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > MSX",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left the cross-platform menus: Settings > MSX / MSX2 only"
   },
   {
    "id": "towns",
@@ -4221,7 +4366,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > FM Towns",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left the cross-platform menus: Settings > FM Towns only"
   },
   {
    "id": "atari8",
@@ -4252,7 +4398,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > Atari computers",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left the cross-platform menus: Settings > Atari computers only"
   },
   {
    "id": "overclock",
@@ -4283,7 +4430,8 @@
    "duplicates": "The NES's Emulation > Speed > Reduce slowdown",
    "differs": "",
    "proposed": "Settings > Enhancements",
-   "step1": "the hardcore reason after the label, as every other item: Overclock CPU (reduce slowdown) - off in hardcore mode"
+   "step1": "the hardcore reason after the label, as every other item: Overclock CPU (reduce slowdown) - off in hardcore mode",
+   "cleanup": "left the cross-platform menus: Settings > each system's page and Enhancements only"
   },
   {
    "id": "plugin-settings",
@@ -4304,7 +4452,8 @@
    "duplicates": "",
    "differs": "Windows only (docs/AVALONIA.md).",
    "proposed": "Settings > Plugins",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left the Windows menus: Settings > that platform's page only"
   },
   {
    "id": "plugins",
@@ -4330,7 +4479,8 @@
    "duplicates": "",
    "differs": "Settings in the Help menu; none on Android.",
    "proposed": "Settings > Plugins",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left both desktop apps' menus: Settings > Plugins only"
   },
   {
    "id": "cheats",
@@ -4361,7 +4511,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Tools (unchanged)",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "ram-search",
@@ -4392,7 +4543,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Tools (unchanged)",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "lua",
@@ -4423,7 +4575,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Tools (unchanged)",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "chip-studio",
@@ -4454,7 +4607,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Tools (unchanged)",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "debugger",
@@ -4485,7 +4639,8 @@
    "duplicates": "",
    "differs": "Android: tabs of one Debug screen.",
    "proposed": "Debug (unchanged)",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "cdl",
@@ -4516,7 +4671,8 @@
    "duplicates": "",
    "differs": "Android: tabs of one Debug screen.",
    "proposed": "Debug (unchanged)",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "viewers",
@@ -4547,7 +4703,8 @@
    "duplicates": "",
    "differs": "Android: tabs of one Debug screen.",
    "proposed": "Debug (unchanged)",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "chip-debugger",
@@ -4578,7 +4735,8 @@
    "duplicates": "",
    "differs": "Android: tabs of one Debug screen.",
    "proposed": "Debug (unchanged)",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "ide-server",
@@ -4604,7 +4762,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > Debugging (Debug menu keeps the switch)",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "strict",
@@ -4635,7 +4794,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > Debugging (Debug menu keeps the switch)",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "lua-run",
@@ -4656,7 +4816,8 @@
    "duplicates": "",
    "differs": "Avalonia only.",
    "proposed": "Tools > Lua (submenu)",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "tas-options",
@@ -4677,7 +4838,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "TAS editor > Options (unchanged)",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "ra-login",
@@ -4708,7 +4870,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > Achievements",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "ra-hardcore",
@@ -4739,7 +4902,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > Achievements (Tools > RetroAchievements keeps the switch)",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "ra-sound",
@@ -4765,7 +4929,8 @@
    "duplicates": "",
    "differs": "Not on Android.",
    "proposed": "Settings > Achievements",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left the Windows menus: Settings > Achievements only"
   },
   {
    "id": "ra-notify",
@@ -4786,7 +4951,8 @@
    "duplicates": "",
    "differs": "Windows only.",
    "proposed": "Settings > Achievements",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left the Windows menus: Settings > Achievements only; Remove Windows notification registration is now in Tools > RetroAchievements itself"
   },
   {
    "id": "ra-window",
@@ -4817,7 +4983,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Tools > RetroAchievements > Achievements…",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "ra-web",
@@ -4848,7 +5015,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Tools > RetroAchievements (unchanged)",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "np-host-join",
@@ -4879,7 +5047,8 @@
    "duplicates": "",
    "differs": "One Netplay screen on Android.",
    "proposed": "Netplay (unchanged)",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "np-speed",
@@ -4910,7 +5079,8 @@
    "duplicates": "",
    "differs": "In Speed & audio on Android, in the Netplay menu on the desktop.",
    "proposed": "Netplay > Session speed",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "np-stats",
@@ -4936,7 +5106,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Netplay > Statistics…",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "np-send",
@@ -4962,7 +5133,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Settings > Netplay",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left both desktop apps' menus: Settings > Netplay only"
   },
   {
    "id": "np-dats",
@@ -4988,7 +5160,8 @@
    "duplicates": "",
    "differs": "A library naming setting in the Netplay menu.",
    "proposed": "Settings > Library and folders",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "left both desktop apps' menus: Settings > Library and folders only"
   },
   {
    "id": "library-settings",
@@ -5019,7 +5192,8 @@
    "duplicates": "",
    "differs": "Box art: a library setting on the desktop, beside the sync folder on Android.",
    "proposed": "Settings > Library and folders (the Library window keeps its button)",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "help",
@@ -5050,7 +5224,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Help > BeamRacer help…",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "licences",
@@ -5081,7 +5256,8 @@
    "duplicates": "",
    "differs": "",
    "proposed": "Help > Licences…",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   },
   {
    "id": "about",
@@ -5112,7 +5288,8 @@
    "duplicates": "",
    "differs": "Avalonia shows a status line, not a window.",
    "proposed": "Help > About BeamRacer…",
-   "step1": "unchanged (step 2 or later)"
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "unchanged"
   }
  ]
 }

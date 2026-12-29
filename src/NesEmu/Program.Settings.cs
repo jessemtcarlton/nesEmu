@@ -9,9 +9,25 @@ static partial class Program
     /// under it. Every page opens, each is shot as settings-(page).png and audited as the other windows, and F1 on it gives the
     /// page's own heading. A switch, a drop-down and a slider changed and then Cancel (and Esc) put back; OK keeps a change; Reset
     /// this page gives a new file's value; a row that restarts says so and waits for OK; a greyed row says why. The search keeps
-    /// the pages with a match. Emulation's "NES settings…" and View &gt; Picture settings… open their pages, every "(moved to
-    /// Settings &gt; …)" entry opens the page it names, and the separators follow the rule with the new items.
+    /// the pages with a match. Emulation's "NES settings…" and View &gt; Picture settings… open their pages; the menu cleanup's
+    /// removed paths (MenuNames.Removed) and the "(moved to Settings &gt; …)" entries are gone from the menus, with a game and
+    /// without, and each one's page opens and its search finds it; the separators follow the rule.
     /// </summary>
+    /// <summary>The menu item at <paramref name="path"/> ("View &gt; Renderer"): each part matches the start of a label (access keys
+    /// and "…" dropped), as MenuNames.Removed writes them; null when the menus have none.</summary>
+    static ToolStripMenuItem? FindMenuPath(ToolStripItemCollection items, string path)
+    {
+        ToolStripMenuItem? at = null;
+        foreach (var part in path.Split(" > "))
+        {
+            string want = part.Trim();
+            at = (at?.DropDownItems ?? items).OfType<ToolStripMenuItem>()
+                .FirstOrDefault(i => (i.Text ?? "").Replace("&", "", StringComparison.Ordinal).StartsWith(want, StringComparison.Ordinal));
+            if (at == null) return null;
+        }
+        return at;
+    }
+
     static int SettingsSelfTest(MainForm form, EmulatorHost host, string nesRom, string outDir, Action<Form, string> shot)
     {
         int fail = 0;
@@ -195,31 +211,46 @@ static partial class Program
             }
             Opens(FindMenuItem(roots, "NES settings…"), "nes", "Emulation > NES settings…");
             Opens(FindMenuItem(roots, "Picture settings…"), "video", "View > Picture settings…");
-            // the moved entries: the Auto states list is made when it opens
-            FindMenuItem(roots, "Auto states")?.ShowDropDown();
-            Pump(30);
-            foreach (ToolStripItem r in roots) if (r is ToolStripMenuItem m) m.HideDropDown();
-            var moved = new List<ToolStripMenuItem>();
-            void Walk(ToolStripItemCollection items)
+            // the menu cleanup: no "(moved to Settings > …)" entry is left, no path MenuNames.Removed lists for this app is in the
+            // menus (with the NES running and with no game; the Auto states and Platforms lists are made when they open), and each
+            // one's page opens in the window and its search finds it there
+            int gone = 0;
+            foreach (var running in new[] { true, false })
             {
-                foreach (ToolStripItem it in items)
+                if (!running) { form.CloseGame(false); Pump(100); }
+                foreach (var name in new[] { "Auto states", "Platforms" }) { FindMenuItem(roots, name)?.ShowDropDown(); Pump(30); }
+                foreach (ToolStripItem r in roots) if (r is ToolStripMenuItem m) m.HideDropDown();
+                var moved = new List<string>();
+                void Walk(ToolStripItemCollection items)
                 {
-                    if (it is not ToolStripMenuItem mi) continue;
-                    if (mi.Tag is string tag && tag.StartsWith(MainForm.MovedTag, StringComparison.Ordinal)) moved.Add(mi);
-                    Walk(mi.DropDownItems);
+                    foreach (ToolStripItem it in items)
+                    {
+                        if (it is not ToolStripMenuItem mi) continue;
+                        if ((mi.Text ?? "").Contains(MenuNames.MovedMark, StringComparison.Ordinal)) moved.Add((mi.Text ?? "").Replace("&", "", StringComparison.Ordinal));
+                        Walk(mi.DropDownItems);
+                    }
                 }
+                Walk(roots);
+                Check(moved.Count == 0, $"no moved entry is left ({(running ? "NES" : "no game")}): " + string.Join(", ", moved));
+                foreach (var g in MenuNames.Removed.Where(g => g.Windows))
+                    Check(FindMenuPath(roots, g.Path) is null, $"\"{g.Path}\" left the menus ({(running ? "NES" : "no game")})");
             }
-            Walk(roots);
-            var pagesMoved = moved.Select(m => ((string)m.Tag!)[MainForm.MovedTag.Length..]).ToHashSet();
-            foreach (var want in new[] { "video", "osd", "speed", "recording", "saves", "plugins" })
-                Check(pagesMoved.Contains(want), "a moved entry opens Settings > " + want);
-            foreach (var m in moved)
+            if (!host.IsLoaded) { form.OpenRom(nesRom); Pump(150); }
+            f = form.ShowSettings();
+            foreach (var g in MenuNames.Removed.Where(g => g.Windows))
             {
-                string page = ((string)m.Tag!)[MainForm.MovedTag.Length..];
-                string title = f.Model.PagesFor(null).FirstOrDefault(p => p.Id == page)?.Title ?? page;
-                Check((m.Text ?? "").Contains("(moved to Settings > " + title + ")", StringComparison.Ordinal) && !MenuStaysOpen.KeepsOpen(m), $"\"{m.Text}\" names its page and closes the menu");
-                Opens(m, page, "\"" + (m.Text ?? "").Replace("&", "", StringComparison.Ordinal) + "\"");
+                f.ShowPage(g.Page);
+                Pump(20);
+                bool shown = f.CurrentPageId == g.Page;
+                f.SetSearch(g.Find);
+                Pump(20);
+                bool found = f.ListedPageIds.Contains(g.Page);
+                f.SetSearch("");
+                Check(shown && found, $"\"{g.Path}\": Settings opens at {g.Page} ({f.CurrentPageId}) and its search \"{g.Find}\" lists the page ({found})");
+                if (shown && found) gone++;
             }
+            f.Close();
+            Pump(60);
 
             // the separators with the new items, for the NES and with no game
             foreach (var sys in new NesCore.Systems.ConsoleSystem?[] { null, NesCore.Systems.ConsoleSystem.Nes })
@@ -227,7 +258,7 @@ static partial class Program
                 var problems = form.SeparatorProblems(sys);
                 Check(problems.Count == 0, $"the separators follow the rule with {(sys?.ToString() ?? "no game")}: " + string.Join("; ", problems.Take(8)));
             }
-            if (fail == 0) Console.WriteLine($"selftest: settings: {pages} pages opened and shot, Cancel / OK / Reset / restart / greyed rows ({greyed}), search, {moved.Count} moved entries, 0 failures");
+            if (fail == 0) Console.WriteLine($"selftest: settings: {pages} pages opened and shot, Cancel / OK / Reset / restart / greyed rows ({greyed}), search, {gone} removed menu paths gone and found in Settings, 0 failures");
         }
         finally
         {

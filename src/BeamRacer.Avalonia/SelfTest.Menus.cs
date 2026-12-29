@@ -75,7 +75,7 @@ static partial class SelfTest
         // one name per thing: no menu label shows an old name
         var old = all.Select(i => Plain(i.Header)).Where(t => MenuNames.OldNameIn(t) != null).Distinct().ToList();
         Check(old.Count == 0, "menus: no menu shows an old name: " + string.Join(", ", old));
-        Check(Item("Open game…") != null && Item("Recent games") != null && Item("Aspect ratio") != null && Item(SlowdownMark.MenuText) != null && Item("Fast-forward") != null,
+        Check(Item("Open game…") != null && Item("Recent games") != null && Item("Aspect ratio") != null && Item("Fast-forward") != null,
             "menus: the chosen names are in the menus");
 
         // volume and mute: Settings > Sound's slider sets the level, the samples the device gets are scaled, mute gives silence

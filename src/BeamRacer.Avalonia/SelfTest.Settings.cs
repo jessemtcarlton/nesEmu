@@ -10,7 +10,7 @@ namespace BeamRacer.CrossPlatform;
 // The Settings window (docs/site/ux-audit.md, step 3) over the shared SettingsModel: the running system's page first, every page
 // opened with every row drawn and its F1 topic; one row changed on each page through its control (live), then Cancel puts every
 // value back; OK keeps a change; a row that restarts says so and waits for OK; a greyed row gives its reason; the search, Reset this
-// page, the crop presets and Esc; the moved menu entries open their pages; File > Settings…, the system item and View > Picture
+// page, the crop presets and Esc; the menu paths the cleanup removed are gone and their pages found; File > Settings…, the system item and View > Picture
 // settings…; the main window's one non-modal window (Ctrl+,); shots and tooltips. The separator rule: MenuChecks.
 static partial class SelfTest
 {
@@ -170,7 +170,7 @@ static partial class SelfTest
         Check(s.Display.IntegerScaling != was2 && !w.IsVisible, "settings: OK keeps the change and closes");
         model.SetValue(SettingsModel.Row("integer"), was2 ? 1 : 0);
 
-        // ---- the ways in: File > Settings…, Emulation's system item, View > Picture settings…, the moved entries
+        // ---- the ways in: File > Settings…, Emulation's system item, View > Picture settings…
         var nodes = menus.SelectMany(m => m.All()).ToList();
         void Press(MenuNode? n) { ui.SettingsPages.Clear(); n?.Click?.Invoke(); }
         Press(nodes.FirstOrDefault(n => n.Text == "Se_ttings…"));
@@ -180,15 +180,49 @@ static partial class SelfTest
         Console.WriteLine("selftest: settings: the File menu shows the shortcut as " + KeyGesture.Parse("Ctrl+OemComma").ToString("p", null));
         Check(file && picture && nodes.First(n => n.Text == "Se_ttings…").Shortcut?.Invoke() == "Ctrl+OemComma",
             "settings: File > Settings… (Ctrl+,) opens the window, View > Picture settings… at Video");
-        var entries = nodes.Where(n => n.Text.Contains(" (moved to Settings > ", StringComparison.Ordinal)).ToList();
-        var wrong = new List<string>();
-        foreach (var n in entries)
+        // ---- the menu cleanup: no "(moved to Settings > …)" entry is left and no path MenuNames.Removed lists for this app (the lists
+        // made on opening included), and each one's page opens in the window and its search finds it there
+        IEnumerable<MenuNode> Kids(MenuNode n) => n.Items.Concat(n.Dynamic?.Invoke() ?? []);
+        IEnumerable<MenuNode> Every(MenuNode n) => new[] { n }.Concat(Kids(n).SelectMany(Every));
+        static string Bare(string t) => MenuNames.Plain(t, '_').Replace("…", "", StringComparison.Ordinal);
+        MenuNode? AtPath(string path)
         {
-            string title = n.Text[(n.Text.IndexOf(" (moved to Settings > ", StringComparison.Ordinal) + 22)..^2]; // without the ")…"
-            Press(n);
-            if (ui.SettingsPages.Count != 1 || SettingsModel.Pages.FirstOrDefault(p => p.Id == ui.SettingsPages[0])?.Title != title || !n.ClosesMenu) wrong.Add(n.Text);
+            IEnumerable<MenuNode> level = menus;
+            MenuNode? at = null;
+            foreach (var part in path.Split(" > "))
+            {
+                at = level.FirstOrDefault(n => !n.IsSeparator && Bare(n.Text).StartsWith(part.Trim(), StringComparison.Ordinal));
+                if (at == null) return null;
+                level = Kids(at);
+            }
+            return at;
         }
-        Check(entries.Count >= 30 && wrong.Count == 0, $"settings: the {entries.Count} moved menu entries each open their page{(wrong.Count > 0 ? ": wrong " + string.Join(" | ", wrong) : "")}");
+        var movedLeft = menus.SelectMany(Every).Where(n => n.Text.Contains(MenuNames.MovedMark, StringComparison.Ordinal)).Select(n => n.Text).ToList();
+        Check(movedLeft.Count == 0, "settings: no moved entry is left in the menus: " + string.Join(", ", movedLeft));
+        var stillThere = MenuNames.Removed.Where(g => g.Avalonia && AtPath(g.Path) != null).Select(g => g.Path).ToList();
+        Check(stillThere.Count == 0, "settings: the paths the cleanup removed are gone from the menus: " + string.Join(", ", stillThere));
+        var lost = new List<string>();
+        var cw = new SettingsWindow(model, ConsoleSystem.Nes, null, ui.Status);
+        cw.Show();
+        Pump();
+        try
+        {
+            foreach (var g in MenuNames.Removed.Where(g => g.Avalonia))
+            {
+                cw.Select(g.Page);
+                Pump();
+                bool shown = cw.Page?.Id == g.Page;
+                cw.SearchText = g.Find;
+                Pump();
+                bool found = cw.ShownPages.Any(p => p.Id == g.Page);
+                cw.SearchText = "";
+                Pump();
+                if (!shown || !found) lost.Add($"{g.Path} ({g.Page}: shown {shown}, \"{g.Find}\" found {found})");
+            }
+        }
+        finally { cw.Cancel(); Pump(); }
+        int removed = MenuNames.Removed.Count(g => g.Avalonia);
+        Check(lost.Count == 0, $"settings: each of the {removed} removed paths opens its page and the search finds it there: " + string.Join(" | ", lost));
 
         // ---- the main window's one window: not modal, brought to the page asked for, Ctrl+,
         var main = new MainWindow(session, null);

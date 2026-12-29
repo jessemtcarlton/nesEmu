@@ -25,14 +25,13 @@ tools as below (Lua Script Window… with line numbers and the same syntax colou
 Logger…, CPU / PPU Status, Audio viewer, Chip Debugger, the IDE and GDB servers and strict hardware mode). What it still
 lacks is listed in the repository's docs/AVALONIA.md.
 
-For one release the items of the cross-platform app that moved into the Settings window stay where they were, named
-"item (moved to Settings > page)…", and open that page: Emulation's Run-ahead, Rewind settings, Sound, Run 50 Hz games
-at 60 Hz, NES: emulate OAM corruption, FDS BIOS, the per-system submenus and Game & Watch: artwork folder; Emulation >
-Speed's Fast-forward speed, Frameskip and Pitch-corrected audio; File > Battery Save's Sync folder and Stop syncing; File >
-Auto states' three settings; File > Video options; Media > FDS BIOS; View's Integer scaling, Game Boy colours, Display
-settings, Renderer and Slowdown indicator, and On-screen display > Input display look; Input's Four Score, Choose devices
-by the game, Turbo rate and Type characters; Netplay's Allow sending games to players and Game names from No-Intro DATs;
-Help > Plugins. The full list, with each page, is in [The Settings window](settings-window.md#menu-items-that-moved-here).
+The menus hold what you pick or press while you play; every other setting is a row of [the Settings
+window](settings-window.md) only. The items that were in the menus before and are now only there (the integer scaling,
+the renderer and sync, Rewind settings, Video options, the auto state settings, Four Score, Turbo rate, Help > Plugins and
+the rest) are listed, with the page each is on, in [Menu items that moved here](settings-window.md#menu-items-that-moved-here).
+The search box at the top of the Settings window finds any of them by name. In the cross-platform app Run-ahead, Sound,
+the per-system settings (Console revision, Super NES, ...), Vs. System DIP switches and On-screen display > Input display
+look are in the Settings window too; the Windows app keeps them in its menus.
 
 In the windows and dialogs the menus open, every button, check box, slider and drop-down, and every list's column
 heading, shows a tooltip saying what it does when you rest the pointer on it (the selftest lists any that has none). Menu
@@ -46,7 +45,7 @@ frame, Palette, On-screen display and Layers; Input > Autofire / autohold (TAS).
 slot; Emulation > Speed; View > Filter, Video signal, Aspect ratio, Layers, TV frame and On-screen display; Input >
 Autofire / autohold (TAS) (its Run-ahead, Sound, Game Boy colours and Vs. System DIP switches are in the Settings window).
 The tick moves and the setting applies at once. Esc or a click outside closes the menu; an item that opens a window (its
-name ends in "…") closes it as before, and so does a "(moved to Settings > …)" entry.
+name ends in "…") closes it as before.
 
 ## File
 
@@ -68,7 +67,6 @@ name ends in "…") closes it as before, and so does a "(moved to Settings > …
 | Open screenshots folder | | |
 | Record video… / Stop video recording | Ctrl+F12 (the hotkey records to the videos folder without asking) | [Recording](recording.md) |
 | Render movie to video… | | play a movie into an MP4 as fast as possible |
-| Video options (moved to Settings > Recording) | | opens the Settings window at [Recording](settings-window.md#recording) |
 | Open videos folder | | |
 | Settings… | Ctrl+, | [the Settings window](settings-window.md): every setting on a page |
 | Exit | | |
@@ -93,7 +91,11 @@ The items depend on whether a game is running:
 |---|---|
 | Load Auto (on close) - <time> | load the state written when the game was last closed (Shift+F7) |
 | Load Autosave 1 ... 3 - <time> | load a periodic autosave; newest first. "(no auto states for this game yet)" or "(no game loaded)" otherwise |
-| Auto state settings (moved to Settings > Saves and states) | opens the Settings window at [Saves and states](settings-window.md#saves-and-states): **Save a state when the game closes** (on by default: Close game, opening another game and quitting write "Auto (on close)"), **Resume when a game opens** (Ask (default), Always, Never) and **Autosave every** (Off, 1 minute, 2 minutes, 5 minutes (default), 10 minutes of running time) |
+
+When they are written is set in the Settings window at [Saves and states](settings-window.md#saves-and-states): **Save a
+state when the game closes** (on by default: Close game, opening another game and quitting write "Auto (on close)"),
+**Resume when a game opens** (Ask (default), Always, Never) and **Autosave every** (Off, 1 minute, 2 minutes, 5 minutes
+(default), 10 minutes of running time).
 
 ### File > Battery Save
 
@@ -102,9 +104,7 @@ The items depend on whether a game is running:
 | Export… | save the game's battery RAM to a file ("This game has no battery save" otherwise) |
 | Import… | load a `.sav` / `.srm` into the game (asks, then resets the game); the size must match |
 | Open saves folder | |
-| Sync folder… / Sync folder: <path>... | choose the folder to mirror saves and states with |
-| Sync now | sync at once (greyed out without a folder) |
-| Stop syncing | forget the sync folder |
+| Sync now | sync at once with the sync folder (greyed out, "- no sync folder", until one is chosen in the Settings window at [Saves and states](settings-window.md#saves-and-states), **Sync folder**) |
 
 ### File > Movie
 
@@ -134,7 +134,6 @@ Movies, recording and playback are not available during netplay ("Not available 
 | Speed | | submenu, below |
 | Run-ahead | | Off, 1 frame, 2 frames, 3 frames, 4 frames |
 | Rewind (hold Backspace) | | check item: rewind on or off. The caption names the bound key, or "(hotkey not bound)" |
-| Rewind settings (moved to Settings > Speed and rewind) | | opens the Settings window at [Speed and rewind](settings-window.md#speed-and-rewind): Rewind speed and Rewind history length. See [Speed](speed.md#rewind) |
 | Sound | | Stereo, Mono (one speaker), **Volume** (100% to 0% in steps of 10%; the caption shows the level, or "muted") and **Mute**. The volume is the sound you hear only: video recordings, states and movies are not changed. Hotkeys: Volume up, Volume down, Mute / unmute |
 | <running system> settings… | | the Settings window at the running system's page (**NES settings…**, **Game Boy settings…** and so on; **System settings…** with no game, at the NES page) |
 | Console revision | | NES only; submenu, below |
@@ -149,7 +148,7 @@ Movies, recording and playback are not available during netplay ("Not available 
 | PC Engine / TurboGrafx-16 | | submenu, below |
 | 32X | | BIOS submenu, below |
 | Sega CD | | BIOS and RAM cartridge submenus, below |
-| Platforms | | shown only when a plugin platform is loaded, below |
+| Platforms | | shown only while a plugin platform's game runs that has commands, below |
 
 **Super NES > Super FX timing**: how long the Super FX chip's loads from its RAM and its pixel cache's writes take. *Match
 emulators* (the default) times them as Mesen 2, Mesen-S and bsnes do (measured with a test cartridge: the three agree);
@@ -165,16 +164,12 @@ them with no game loaded ([Items that hide per system](#items-that-hide-per-syst
 | Item | Notes |
 |---|---|
 | 25% (slow motion), 50% (slow motion), 75% (slow motion), 100%, 150%, 200%, 300%, Unlimited | radio, stays open on a choice; slow motion is refused in RetroAchievements hardcore |
-| Fast-forward speed | 2x, 3x, 4x, 8x, Unlimited (default Unlimited) |
-| Frameskip | Auto, 0 ... 9 (default 0) |
 | Fast-forward | ` (backtick) or Shift+Tab |
-| Hold Tab = fast-forward | label showing the hold key ("Fast-forward (hold): no hotkey" when unbound) |
-| Pitch-corrected audio at non-1x speed | on by default. "On: fast-forward / slow motion keep the original pitch (time-stretched). Off: muted." |
-| Run 50 Hz games at 60 Hz | off by default; during netplay a guest sees "(netplay: set by the host)" and cannot change it |
 | Slow motion | \\ (backslash): between 100% and the last slow-motion speed (50% at first) |
-| Overclock CPU (reduce slowdown) | NES only: Off (real NES), Adaptive (only while the game slows down), Fixed: +25% CPU time, Fixed: +50% CPU time, Fixed: +100% CPU time |
 
-See [Speed](speed.md).
+The fast-forward speed, frameskip, the hold key's behaviour, pitch-corrected audio and Run 50 Hz games at 60 Hz are rows of
+the Settings window's [Speed and rewind](settings-window.md#speed-and-rewind) page, and the NES's Overclock CPU (reduce
+slowdown) of its [Enhancements](settings-window.md#enhancements) page. See [Speed](speed.md).
 
 ### Emulation > Console revision (NES only)
 
@@ -241,8 +236,8 @@ headset the Virtual Boy is always shown in 3-D, whatever is chosen here.
 | Clear the artwork folder | Search only the game's folder and the library folder |
 | Folder: … | The folder set, and what the running game shows (artwork from which file, or why not) |
 
-The Avalonia app has the folder in its Settings window (Settings > Game & Watch > Artwork folder, with Choose… and Clear;
-its Emulation menu keeps "Game & Watch: artwork folder (moved to Settings > Game & Watch)…" for one release).
+The Avalonia app has the folder in its Settings window only (Settings > Game & Watch > Artwork folder, with Choose… and
+Clear).
 
 ### Emulation > 3-D glasses
 
@@ -332,10 +327,9 @@ Every other item restarts a running game.
 
 ### Emulation > Platforms
 
-Hidden when no plugin platform is loaded, and while another system's game runs. One **<platform> settings (moved to
-Settings > <platform>)** item per plugin platform (it opens the platform's [page of the Settings
-window](settings-window.md#plugin-platforms); while a plugin platform's game runs, its own only), then the commands of the running plugin platform, with their shortcuts (plugin
-shortcuts always need Ctrl, Alt or Shift).
+Shown only while a plugin platform's game runs and the platform has commands: the commands, with their shortcuts (plugin
+shortcuts always need Ctrl, Alt or Shift). A plugin platform's settings are its [page of the Settings
+window](settings-window.md#plugin-platforms).
 
 ## Media (computers, Sega CD)
 
@@ -356,34 +350,34 @@ Rebuilt each time it opens:
 | Eject disk | | checked while no disk is in the drive |
 | Insert disk 1 side A, Insert disk 1 side B, ... | | one item per side of the loaded disk image |
 | Switch side / next disk | F9 | |
-| FDS BIOS | | Automatic (disksys.rom if found, else built-in), Built-in (BeamRacer's own), Original disksys.rom only, From library (the copy found in the library folders), then Set disksys.rom… |
 
-The FDS BIOS choice applies from the next disk game loaded.
+The FDS BIOS (disksys.rom or BeamRacer's own) is chosen in the Settings window's [NES](settings-window.md#nes) page; it
+applies from the next disk game loaded.
 
 ## View
 
 | Item | Shortcut | What it does |
 |---|---|---|
 | Scale | | 1x ... 5x (window size; default 3x) |
-| Integer scaling | | whole multiples only |
 | Show FPS | | |
 | On-screen display | | submenu, below |
 | Aspect ratio | | Square pixels (1:1), NTSC pixel aspect (8:7), 4:3 stretch |
 | Video signal | | RGB (the console's pixels), S-Video (soft colour), Composite (colour bleed, artifacts, dot crawl), RF (composite with aerial noise); then Blend alternate fields (as seen on a CRT) |
 | Filter | | Nearest (sharp), Sharp bilinear (clean, even pixels), Smooth (bilinear), Scanlines, CRT (scanlines + bloom + phosphor mask); then CRT: curved screen (Direct3D) |
-| Rotation | | None, 90° clockwise (vertical arcade games), 180° (upside down), 270° clockwise (90° anticlockwise); then CRT mounting: on its side (scanlines down the screen) |
 | TV frame | | None, 70s wood console, 80s silver portable, 90s black TV, Arcade cabinet, Grey brick handheld, Pocket colour handheld, Wide handheld, Tiny handheld (the list stays open on a choice); Glass over the picture (off = pure pixels); Handheld games (Game Boy, Color, Advance) submenu |
 | Picture settings… | | the Settings window at [Video](settings-window.md#video) |
-| Display settings (moved to Settings > Video) | | the same, for one release |
 | Fullscreen | F11, Alt+Enter | Esc also leaves fullscreen |
-| Renderer | | submenu, below |
 | Palette | | NES only, below |
 | Layers | | submenu, below: hide layers, change their order, the sprite limit |
-| Emulate OAM corruption (hardware-accurate sprite glitches) | | NES only |
 | HD pack | | NES, Super NES, Game Boy / Color, Game Boy Advance, Master System, Game Gear, Mega Drive (Sega CD, 32X) and PC Engine (CD-ROM², SuperGrafx), below |
 | VR headset | | starts or ends the VR view ([VR and Cardboard](vr.md)) |
-| VR settings… | | screen width, distance, height, head-locked, dim room, TV frame, light scanlines |
 | Recenter VR view | Ctrl+Shift+R | puts the screen straight in front of you again |
+
+Integer scaling, the rotation and CRT mounting, the renderer, the sync and HDR are rows of the Settings window's
+[Video](settings-window.md#video) and [Video output](settings-window.md#video-output) pages, the slowdown indicator of its
+[On-screen display](settings-window.md#on-screen-display) page, the NES's
+Emulate OAM corruption of its [NES](settings-window.md#nes) page and the VR view's settings of its [VR](settings-window.md#vr)
+page.
 
 **TV frame > Handheld games (Game Boy, Color, Advance)**: Auto (the matching handheld), None, Same as the TV frame, Grey
 brick handheld, Pocket colour handheld, Wide handheld; **Shell colour (pocket and wide)**: Indigo, Red, Sea blue, Yellow,
@@ -398,7 +392,7 @@ Lime, Clear purple, Clear smoke; **Backlit screen (pocket and wide handhelds)**.
 | Input display | , (comma) |
 | Rerecord count | Shift+, |
 | Movie mode (REC / PLAY RO / RW) | / (on by default) |
-| Input display look | submenu: Text (button names), Diagram (controller drawing) (Ctrl+Shift+,), Corner (Top left, Top right, Bottom left, Bottom right), Size (Small, Medium, Large), Opacity (100%, 75%, 50%, 25%), Players (Player 1 ... Player 5), Display settings (moved to Settings > On-screen display) |
+| Input display look | submenu: Text (button names), Diagram (controller drawing) (Ctrl+Shift+,), Corner (Top left, Top right, Bottom left, Bottom right), Size (Small, Medium, Large), Opacity (100%, 75%, 50%, 25%), Players (Player 1 ... Player 5) |
 
 ### View > Layers
 
@@ -422,29 +416,11 @@ Lua scripts change the same switches ([layers](../lua/reference.md#layers)). Hot
 layers and reset all ("Layers: show / hide layer 1" ... "Layers: reset all", unbound until you bind them in
 [Hotkeys](hotkeys.md)); the menu shows a bound key next to its item.
 
-### View > Renderer
-
-| Item | Notes |
-|---|---|
-| Direct3D 11 (GPU shaders, vsync) | default |
-| GDI (CPU) | fallback |
-| Sync: automatic - exact console speed (VRR pacing on variable-refresh displays) | default; the caption shows what was detected |
-| Sync: lock to display refresh (smoothest on a 60 Hz display; speed follows the display, can hitch with window moves) | |
-| Sync: timer (exact speed, no VRR) | |
-| Sync: variable refresh (G-Sync / FreeSync) | |
-| Slowdown indicator (a red mark when the emulation slows down) | on by default; the tooltip shows the counts so far |
-| (status line about HDR) | greyed out |
-| HDR displays: scRGB output that looks exactly like SDR (no Windows Auto HDR) | default |
-| HDR displays: always 8-bit SDR output (Windows Auto HDR may apply) | |
-| HDR brightness | Match Windows SDR content brightness, 80, 120, 160, 200, 240, 280, 320, 400, 480 nits |
-
-The sync and HDR items need Direct3D. See [Display](display.md) and [Troubleshooting](troubleshooting.md).
-
 ### View > Palette (NES only)
 
 Default (2C02), NTSC composite (generated), RGB 2C03/2C05, RGB 2C04-0001, RGB 2C04-0002, RGB 2C04-0003, RGB 2C04-0004,
-Greyscale, Classic green, Custom: (none) (enabled once a file is loaded), **Load .pal file…**, **NTSC adjust…** (Hue,
-Saturation, Brightness, Contrast, Gamma).
+Greyscale, Classic green, Custom: (none) (enabled once a file is loaded). The .pal file and the NTSC palette's Hue,
+Saturation, Brightness, Contrast and Gamma are rows of the Settings window's [Video](settings-window.md#video) page.
 
 ### View > HD pack
 
@@ -460,16 +436,16 @@ scale** (1x, 2x, 3x, 4x). See the [HD packs tutorial](../tools/hd-packs.md).
 | Controllers, buttons & hotkeys… | the Controllers dialog ([Controls](controls.md)) |
 | Port 1, Port 2 | NES only: Controller, Zapper (mouse: left = shoot, right = shoot off-screen), Arkanoid paddle (mouse X, left click = button), Power Pad side A (keys 1-4 / Q-R / A-F), Power Pad side B (keys 1-4 / Q-R / A-F) |
 | Expansion port (Famicom) | NES only: None, Famicom 4-player adapter (players 3/4), Arkanoid paddle (Famicom), Family BASIC keyboard and Data Recorder, Bandai Hyper Shot (with the Zapper in port 2), Jissen Mahjong controller |
-| Four Score (4 players, NES) | NES only |
-| Choose devices by the game | NES only; on by default |
 | Datach barcode… | NES only; greyed out unless a Datach game runs: the barcode window (number, Swipe, Made-up number, Close; the cross-platform app lists the numbers swiped before under the box, the Windows app in its drop-down) ([Datach barcodes](controls.md#datach-barcodes)) |
-| Turbo rate (player 1: turbo A = S; turbo B = A) | 30, 20, 15, 10 presses / second (default 15). The caption names player 1's turbo bindings |
 | Autofire / autohold (TAS) | Autohold (held every frame) and Autofire (pressed every other frame), each with Player 1 ... (A, B, Select, Start, Up, Down, Left, Right); Autofire on odd frames (instead of even); Clear all |
 | Microphone: hold M (Famicom player 2 mic) | NES only: label naming the microphone key |
 | Keyboard capture | computers (shown with no game and while a system with a keyboard runs): every PC key goes to the emulated keyboard ([Computer keyboards](controls.md#computer-keyboards)) |
 | Type characters (symbolic keyboard) | computers: while capturing, typed characters are typed with the machine's own keys |
 | Paste text into the machine | computers: types the clipboard's text |
 | Stop typing | cancels a paste |
+
+The Four Score, Choose devices by the game and the turbo rate are rows of the Settings window's [Input](settings-window.md#input)
+page.
 
 ## Tools
 
@@ -494,11 +470,11 @@ See the [tool tutorials](../tools/index.md) and the [Lua manual](../lua/index.md
 | Your profile on RetroAchievements.org | |
 | Game page on RetroAchievements.org | |
 | Hardcore mode | turning it on restarts the game |
-| Unlock sound | on by default |
-| Notifications | Windows notifications (default), In the game window, Both; Remove Windows notification registration |
+| Remove Windows notification registration | greyed out ("- nothing is registered") until a Windows notification was shown |
 | Achievements & leaderboards… | the achievements window |
 
-See [RetroAchievements](achievements.md).
+The unlock sound and where the notifications show are rows of the Settings window's [Achievements](settings-window.md#achievements)
+page. See [RetroAchievements](achievements.md).
 
 ## Netplay
 
@@ -509,10 +485,9 @@ See [RetroAchievements](achievements.md).
 | Disconnect | |
 | Session speed | 50%, 75%, 100%, 125%, 150%, 200%, 250%, 300%; host only; below 100% refused if a player is in hardcore |
 | Statistics… | live window: player, ping, input delay, netcode, session speed, rollbacks |
-| Allow sending games to players (host) | on by default; shows the "send the game" box in the Host dialog |
-| Game names from No-Intro DATs… | a folder of No-Intro `.dat` files for naming games |
 
-See [Netplay](netplay.md).
+Allow sending games to players is a row of the Settings window's [Netplay](settings-window.md#netplay) page, and the No-Intro
+DAT folder of its [Library and folders](settings-window.md#library-and-folders) page. See [Netplay](netplay.md).
 
 ## Debug
 
@@ -543,7 +518,6 @@ menu in full screen), so it never covers the items under it.
 |---|---|
 | BeamRacer Help… (F1) | the help window: this user manual, the tool tutorials and the Lua manual, with search; works offline (see [BeamRacer help](#beamracer-help) below) |
 | Licences… | BeamRacer's MIT licence and the third-party notices |
-| Plugins (moved to Settings > Plugins) | the Settings window at [Plugins](settings-window.md#plugins): loaded plugins (Name, Version, Author, Platforms, State), the built-in platforms, **Switch off** / **Switch on** (applies at the next start), **Open plugins folder** |
 | About BeamRacer… | the version, build and commit: **BeamRacer 1.0.587** is build 587, the 587th commit of the repository, and the commit (such as c30bed5) is the exact source it was built from (-modified when built with uncommitted changes); **Copy** puts "BeamRacer 1.0.587 (build 587, commit c30bed5)" on the clipboard for a bug report, **View commit** opens it on GitHub |
 
 ### BeamRacer help
@@ -595,7 +569,7 @@ item is tagged with the systems it belongs to (`ForSystems` in the code); a fami
 | Emulation > Sega CD | Sega CD |
 | Emulation > Commodore | VIC-20, Commodore 64 |
 | Emulation > MSX / MSX2 | MSX, MSX2 |
-| Emulation > Platforms | plugin platforms (while one runs: its own settings only) |
+| Emulation > Platforms | a plugin platform whose game runs and has commands |
 | View > TV frame > Handheld games | Game Boy, Game Boy Color, Game Boy Advance |
 | View > HD pack | NES, Super NES, Game Boy, Game Boy Color, Game Boy Advance, Master System, Game Gear, Mega Drive, Sega CD, 32X, PC Engine, PC Engine CD, SuperGrafx |
 | Input > Keyboard capture, Type characters, Paste text, Stop typing | systems with a keyboard |
@@ -609,11 +583,9 @@ NES only:
 
 - the **Disk** menu, and the Debug item for the CPU / PPU status (the debugger and the code/data logger also open on the systems
   in [their table](../tools/debugger.md#which-systems))
-- Emulation > Speed > **Overclock CPU (reduce slowdown)**
 - Emulation > **Console revision**
-- View > **Palette**, **Emulate OAM corruption (hardware-accurate sprite glitches)** (View > **Layers** is for every system with layer switches)
-- Input > **Port 1**, **Port 2**, **Expansion port (Famicom)**, **Four Score (4 players, NES)**, **Choose devices by the game**,
-  **Microphone**, the Family BASIC keyboard mode, **Tape** and **Datach barcode…**
+- View > **Palette** (View > **Layers** is for every system with layer switches)
+- Input > **Port 1**, **Port 2**, **Expansion port (Famicom)**, **Microphone**, the Family BASIC keyboard mode, **Tape** and **Datach barcode…**
 - Emulation > **Vs. System DIP switches…** (greyed out unless a Vs. System game runs)
 
 ![The main window while a Mega Drive game runs: the menu bar has File, Emulation, View, Input, Tools, Netplay and Help](../img/manual/main-window-mega-drive.png)

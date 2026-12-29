@@ -278,11 +278,6 @@ static partial class Program
             Modal("about", () => { using var a = new AboutForm(); a.ShowDialog(form); });
             Modal("prompt", () => Viewers.PromptDialog.Ask(form, "Rename", ("Name", "Selftest game"), ("Note", "")));
             Modeless(new LicencesForm(), "about-licences");
-            var ntsc = new NtscAdjustForm(new Settings { NoSave = true });
-            var keepNtsc = ntsc.Original;
-            Modeless(ntsc, "ntsc-adjust");
-            NesCore.Palettes.NtscSettings = keepNtsc;
-            NesCore.Palettes.Select(form.AppSettings.PaletteId);
             Modeless(new CheatPasteForm(), "cheat-paste");
             using (var session = new NesCore.Achievements.AchievementSession(new NesCore.Achievements.RaApi(RaStandIn.Url, MainForm.RaUserAgent(), new RaStandIn()), null))
                 Modeless(new RaLoginForm(session, "selftest"), "ra-login");

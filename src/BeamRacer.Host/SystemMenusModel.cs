@@ -20,8 +20,8 @@ public sealed record SettingsMenuItem(string Text, bool Checked = false, bool En
 /// <summary>
 /// The per-system settings menus of Emulation (Run-ahead, the NES console revision and Vs. System DIP switches, Game Boy, Super
 /// NES, Game Boy Advance, Master System / Game Gear, Virtual Boy, 3-D glasses, Pokémon Mini, Mega Drive, PC Engine, 32X, Sega CD,
-/// Commodore, MSX, FM Towns, the plugin platforms' commands, each family's enhancements) and the NES Disk menu's FDS BIOS, the
-/// same in the Windows app and the cross-platform app. Each builder returns the menu as it is now: the app builds it again when the
+/// Commodore, MSX, FM Towns, the plugin platforms' commands, each family's enhancements) and the FDS BIOS (a row of Settings >
+/// NES since the menu cleanup), the same in the Windows app and the cross-platform app. Each builder returns the menu as it is now: the app builds it again when the
 /// menu opens. A change saves settings.json, sets the host's setting and re-inserts the running game where a change needs a new
 /// console, as the Windows app's menus do.
 /// </summary>
@@ -185,11 +185,11 @@ public sealed partial class SystemMenusModel
         return Menu(RunAheadText, items, RunAheadTip);
     }
 
-    // ------------------------------------------------------------------ FDS BIOS (the NES Disk menu)
+    // ------------------------------------------------------------------ FDS BIOS (Settings > NES and Firmware)
 
     public const string FdsBiosText = "FDS &BIOS";
 
-    /// <summary>Disk &gt; FDS BIOS: which BIOS runs Famicom Disk System games (from the next disk game loaded), and the user's
+    /// <summary>Settings &gt; NES &gt; FDS BIOS: which BIOS runs Famicom Disk System games (from the next disk game loaded), and the user's
     /// disksys.rom.</summary>
     public SettingsMenuItem FdsBios()
     {
@@ -220,7 +220,7 @@ public sealed partial class SystemMenusModel
     public Task<bool> LocateFdsBios(bool required) => LocateFile(
         required ? "FDS BIOS is set to \"Original disksys.rom only\", and disksys.rom (8 KB) was not found.\n\n" +
                    "Place disksys.rom next to BeamRacer, next to the game, or select it now. It will be copied to:\n" + EmulatorHost.BiosPath +
-                   "\n\nTo use BeamRacer's built-in BIOS instead, choose FDS BIOS > Built-in (in the Disk menu; Emulation in the cross-platform app).\n\nSelect the BIOS file now?" : null,
+                   "\n\nTo use BeamRacer's built-in BIOS instead, choose File > Settings… > NES > FDS BIOS > Built-in.\n\nSelect the BIOS file now?" : null,
         "BeamRacer - FDS BIOS required", "Locate FDS BIOS (disksys.rom)", Types("FDS BIOS", "*.rom", "*.bin", "*.nes"),
         file => { EmulatorHost.InstallBios(file); return "FDS BIOS set: " + EmulatorHost.BiosPath; });
 

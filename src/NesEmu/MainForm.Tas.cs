@@ -96,8 +96,7 @@ public sealed partial class MainForm
             int bit = 1 << i;
             Item(players, "Player &" + (i + 1), o => (o.Players & bit) != 0, o => o with { Players = (o.Players ^ bit) == 0 ? o.Players : o.Players ^ bit }); // at least one stays on
         }
-        m.DropDownItems.AddRange(new ToolStripItem[] { corner, size, opacity, players, new ToolStripSeparator(),
-            MovedItem("Display settings", "osd") }); // the look's rows are on Settings > On-screen display (MainForm.Settings.cs)
+        m.DropDownItems.AddRange(new ToolStripItem[] { corner, size, opacity, players }); // the players only here; the rest also on Settings > On-screen display
         void Refresh() { var o = _settings.InputDisplay; foreach (var (it, on) in checks) it.Checked = on(o); }
         _inputLookRefresh = Refresh;
         m.DropDownOpening += (_, _) => Refresh();
@@ -105,7 +104,7 @@ public sealed partial class MainForm
         return m;
     }
 
-    /// <summary>Applies and keeps a new input display look (menu, Display settings, hotkey).</summary>
+    /// <summary>Applies and keeps a new input display look (menu, hotkey).</summary>
     void SetInputDisplayOptions(InputDisplayOptions o)
     {
         o = o.Normalize();

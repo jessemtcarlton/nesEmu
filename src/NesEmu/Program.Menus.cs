@@ -93,10 +93,12 @@ static partial class Program
         else Check(false, "View > Layers lists the NES's sprites");
         CloseAll();
 
-        // window items in a staying-open list close the menu; so does any item of an ordinary menu
+        // the palette list holds the palettes only since the cleanup (a .pal file and the NTSC knobs: Settings > Video); any item of
+        // an ordinary menu closes the menu
         var palette = Sub(view, "Palette");
-        Check(!MenuStaysOpen.KeepsOpen(Sub(palette, "Load .pal file")) && !MenuStaysOpen.KeepsOpen(Sub(palette, "NTSC adjust")), "Palette's Load .pal file… and NTSC adjust… close the menu");
         Check(MenuStaysOpen.KeepsOpen(Sub(palette, "Greyscale")), "a palette choice keeps the menu open");
+        Check(palette.DropDownItems.OfType<ToolStripMenuItem>().All(i => i.Tag is int), "View > Palette lists only palettes: "
+            + string.Join(", ", palette.DropDownItems.OfType<ToolStripMenuItem>().Where(i => i.Tag is not int).Select(i => Plain(i.Text))));
         bool fps = form.GameView.ShowFps;
         Open(view);
         Sub(view, "Show FPS").PerformClick();
@@ -111,7 +113,8 @@ static partial class Program
             var list = new ToolStripMenuItem("List");
             var choice = new ToolStripMenuItem("Choice");
             var action = MenuStaysOpen.Closes(new ToolStripMenuItem("Action"));
-            list.DropDownItems.AddRange(new ToolStripItem[] { choice, action });
+            var window = new ToolStripMenuItem("Window…");
+            list.DropDownItems.AddRange(new ToolStripItem[] { choice, window, action });
             strip.Items.Add(MenuStaysOpen.Apply(list));
             strip.Show(form, new Point(10, 10));
             Pump(30);
@@ -120,6 +123,7 @@ static partial class Program
             choice.PerformClick();
             Pump(30);
             Check(list.DropDown.Visible, "a choice keeps its list open (a test menu)");
+            Check(!MenuStaysOpen.KeepsOpen(window) && MenuStaysOpen.KeepsOpen(choice), "a window item (…) in a list that stays open closes the menu (a test menu)");
             action.PerformClick();
             Pump(30);
             Check(!list.DropDown.Visible && !strip.Visible, "an action marked to close closes the menu (a test menu)");
@@ -139,7 +143,7 @@ static partial class Program
         Walk(roots);
         Check(old.Count == 0, "no menu shows an old name: " + string.Join(", ", old));
         Check(FindMenuItem(roots, "Open game…") != null && FindMenuItem(roots, "Recent games") != null && FindMenuItem(roots, "Read-only playback") != null
-              && FindMenuItem(roots, "Picture settings…") != null && FindMenuItem(roots, "Settings…") != null && FindMenuItem(roots, SlowdownMark.MenuText) != null, "the chosen names are in the menus");
+              && FindMenuItem(roots, "Picture settings…") != null && FindMenuItem(roots, "Settings…") != null, "the chosen names are in the menus");
 
         // volume and mute: the items and the hotkeys set the host's level (the samples' scaling is frontendtest's)
         var emu = FindMenuItem(roots, "Emulation")!;

@@ -60,8 +60,6 @@ static class ContextHelp
         AchievementsForm => HelpTopics.Achievements,
         RaLoginForm => HelpTopics.AchievementsLogin,
         VideoRenderForm => HelpTopics.RenderVideo,
-        DisplayDialog => HelpTopics.Display,
-        NtscAdjustForm => HelpTopics.NtscAdjust,
         SettingsForm s => SettingsForm.HelpTopicFor(s.CurrentPageId), // each page its own heading on manual/settings-window.md
         // the dialogs built in place, by their titles
         _ => f.Text switch
@@ -84,7 +82,7 @@ static class ContextHelp
         HelpTopics.ControllersHotkeys, HelpTopics.ControllersKeyboard, HelpTopics.Library, HelpTopics.LibrarySystems, HelpTopics.Cheats,
         HelpTopics.CheatDatabase, HelpTopics.RamSearch, HelpTopics.Debugger, HelpTopics.CpuDebugger, HelpTopics.CodeDataLogger, HelpTopics.MemoryViewer,
         HelpTopics.Viewers, HelpTopics.PpuViewers, HelpTopics.LuaEditor, HelpTopics.LuaCanvas, HelpTopics.TasEditor, HelpTopics.Achievements,
-        HelpTopics.AchievementsLogin, HelpTopics.RenderVideo, HelpTopics.Display, HelpTopics.NtscAdjust,
+        HelpTopics.AchievementsLogin, HelpTopics.RenderVideo,
         HelpTopics.NetplayHost, HelpTopics.NetplayJoin, HelpTopics.NetplayStatistics, HelpTopics.Tilt, HelpTopics.Vr,
         HelpTopics.VsDipSwitches, .. SettingsForm.HelpTopicsAll,
     ];

@@ -51,8 +51,8 @@ whatever runs.
 - **FDS disk** (Famicom Disk System games): Eject, Disk 1A, Disk 1B, ...
 - **Insert coin (Vs.)**, **Vs. System DIP switches…** (Vs. System games; opens the Settings screen at its NES page, where the
   eight switches are)
-- **Battery saves**: **Export battery save…**, **Import battery save…** (games with a battery), **Export all saves
-  (.zip)…**, **Import all saves (.zip)…**
+- **Battery saves**: **Export battery save…**, **Import battery save…** (games with a battery). Every game's saves in one
+  zip (export and import) are in Settings > **Saves and states**.
 
 ## RetroAchievements
 
@@ -78,16 +78,16 @@ time; tap to load; "No auto states for this game yet." otherwise). Their setting
 - **Expansion port** (NES only): None, Famicom 4-player, Arkanoid (FC), Family BASIC, Hyper Shot (with Port 2 > Zapper), Jissen Mahjong.
 - **Datach barcode…** (NES only; greyed out unless a Datach game runs, "Only Datach games have a barcode reader."): type a barcode
   number or tap one swiped before, then **Swipe**; **Made-up number**, **Close** (see [Datach barcodes](controls.md#datach-barcodes)).
-- **Four Score (4 players)** (NES only), **Microphone button (Famicom)** (NES only).
-- The turbo rate, the touch d-pad, the turbo buttons and **Choose devices by the game** are in Settings > **Input**.
+- **Microphone button (Famicom)** (NES only).
+- The Four Score, the turbo rate, the touch d-pad, the turbo buttons and **Choose devices by the game** are in Settings >
+  **Input**.
 
 ## Display
 
 The picture's settings (what the old Display screen held, the palette's NTSC knobs, the renderer) are on the Settings
 screen's **Video** and **Video output** pages. Here:
 
-- **Show FPS**
-- **Slowdown indicator (a red mark when the emulation slows down)**
+- **Show FPS** (the slowdown indicator is in Settings > **On-screen display**)
 - **NES picture and palette** (NES only): **Use HD pack**, **Load HD pack (zip)…** (with a status caption), **Palette** (a list)
 - **HD pack** (Super NES, Game Boy / Color, Game Boy Advance, Master System, Game Gear, Mega Drive (Sega CD, 32X) and PC Engine
   (CD-ROM², SuperGrafx)): **Use HD pack**, **Load HD pack (zip)…**, **Record HD
@@ -106,8 +106,9 @@ switches are greyed out, the caption says why ("Layer switches off in netplay.")
 
 ## Cardboard & 3-D
 
-For every system, right after Display: **Cardboard view** (with a game loaded) and **Cardboard viewer…** (the viewer's lens
-profile: scan its QR code, or type its numbers). The caption says what the view shows for the running game: "This Virtual Boy
+For every system, right after Display: **Cardboard view** (with a game loaded). The viewer's lens profile (scan its QR
+code, or type its numbers) is Settings > **VR** > **Cardboard viewer…**; the caption names it ("Viewer: ... (Settings >
+VR)") and says what the view shows for the running game: "This Virtual Boy
 game shows in 3-D, each eye its own picture", "This game is driving its 3-D glasses: it shows in 3-D", "This game's red / blue
 picture is split between the eyes: it shows in 3-D" or "This game shows on a big flat screen." The 3-D glasses games' view is
 in Settings > **Video**, the red / blue pictures in Settings > **VR**. See [VR and Cardboard](vr.md).

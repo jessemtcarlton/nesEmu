@@ -80,6 +80,11 @@ static class SettingsPagesTest
         Check("the menu panel's first row is Settings…", build > 0 && settingsRow > build && settingsRow < firstSection
             && !Regex.IsMatch(menu[build..settingsRow], @"\b(Toggle|Choice|Dropdown|Stepper|Row|Label|Caption)\("));
         Check("the Settings screen shows every system's rows", Regex.IsMatch(menu, @"bool Shows\(MenuScope\.Item item\) => _buildingSettings \|\|"));
+        // the menu cleanup (docs/site/ux-audit.md, "Cleanup done"): the settings that left the panel are on the screen only; the
+        // panel's code (BuildPanel and every Build...Rows it calls) never reaches them again
+        string panel = string.Concat(Directory.GetFiles(dir, "MainActivity*.cs").SelectMany(f => PanelBodies(File.ReadAllText(f))));
+        foreach (var (call, key) in SettingsOnly)
+            Check($"the panel has no {key} row any more ({call} is the Settings screen's only)", panel.Length > 0 && !Regex.IsMatch(panel, @"\b" + call + @"\b"));
         foreach (var file in Directory.GetFiles(dir, "MainActivity*.cs"))
         {
             int direct = Regex.Count(File.ReadAllText(file), @"_host\.ApplyConsoleSettings\(\)");
@@ -96,6 +101,27 @@ static class SettingsPagesTest
             && SettingsPages.TitleOf(SettingsPages.For(NesCore.Systems.ConsoleSystem.GameBoyColor)[0], NesCore.Systems.ConsoleSystem.GameBoyColor) == "Game Boy (running)"
             && SettingsPages.For(null)[0].Id == "video");
         return Done(fail, android.Count, SettingsPages.All.Length, bound.Count);
+    }
+
+    /// <summary>What only the Settings screen calls since the menu cleanup, with the row it is: the panel's copies went.</summary>
+    static readonly (string Call, string Key)[] SettingsOnly =
+    [
+        ("SetFourScore", "four-score"), ("SetSlowdownMark", "slowdown-flash"), ("ShowCardboardSettings", "vr-settings"), ("ReqExportAll", "saves-zip"),
+        ("ReqImportAll", "saves-zip"),
+    ];
+
+    /// <summary>The bodies of the panel's builders in a file: BuildPanel() and every Build...Rows().</summary>
+    static IEnumerable<string> PanelBodies(string text)
+    {
+        foreach (Match m in Regex.Matches(text, @"\bvoid (BuildPanel|Build\w*Rows)\(\)\s*\{"))
+        {
+            int depth = 0, i = m.Index + m.Length - 1;
+            for (int j = i; j < text.Length; j++)
+            {
+                if (text[j] == '{') depth++;
+                else if (text[j] == '}' && --depth == 0) { yield return text[i..(j + 1)]; break; }
+            }
+        }
     }
 
     static int Done(int fail, int rows = 0, int pages = 0, int bound = 0)

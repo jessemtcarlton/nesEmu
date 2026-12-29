@@ -113,8 +113,8 @@ static partial class SelfTest
     {
         var h = session.Host;
         var model = new SettingsModel(session.Settings, h, new SettingsApp(commands), SettingApps.Avalonia);
-        Check(model.Choices(SettingsModel.Row("sync")).Count == 4 && menus.SelectMany(m => m.All()).Any(n => n.Text == AppMenus.MovedText("_Renderer", "video-output")),
-            "sync: Settings > Video output has the four sync choices (View > Renderer (moved) opens it)");
+        Check(model.Choices(SettingsModel.Row("sync")).Count == 4 && !menus.SelectMany(m => m.All()).Any(n => n.Text.StartsWith("_Renderer", StringComparison.Ordinal)),
+            "sync: Settings > Video output has the four sync choices (the View menu has no Renderer item)");
         var keep = h.Sync;
         int speed = h.SpeedPercent;
         h.SpeedPercent = 100; // the lock is only tried at normal speed

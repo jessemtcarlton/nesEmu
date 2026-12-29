@@ -1051,7 +1051,7 @@ static partial class Program
         CheatDbForm cheatDb;
         using (var cf = new CheatsForm(host)) cheatDb = cf.CreateDatabaseForm();
         Console.WriteLine("selftest: cheat database match: " + cheatDb.MatchSummary);
-        foreach (var (dlg, name) in new (Form, string)[] { (new DisplayDialog(form.GameView.Options, _ => { }, NesCore.InputDisplayOptions.Default, _ => { }), "display-dialog"), (new CheatsForm(host), "cheats"), (cheatDb, "cheat-database") })
+        foreach (var (dlg, name) in new (Form, string)[] { (new CheatsForm(host), "cheats"), (cheatDb, "cheat-database") })
         {
             dlg.StartPosition = FormStartPosition.Manual;
             dlg.Show(form);

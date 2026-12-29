@@ -9,14 +9,16 @@ in [Display](display.md#nes-picture-options), View > Layers and **Overclock CPU 
 
 ## Where
 
-- Desktop: at the end of each system's own menu in **Emulation** (shown while one of its games runs, or always when no
+- Windows: at the end of each system's own menu in **Emulation** (shown while one of its games runs, or always when no
   game is loaded): **Remove sprite limit (less flicker)**, **Overclock CPU (reduce slowdown)** with Off (the real console),
   +25% CPU time, +50% CPU time, +100% CPU time, and, for the Game Boy and the Game Boy Advance, **Colour correction (LCD
   colours)**. The running system's **Remove sprite limit** is also in **View > Layers**.
 - Android: ☰ > **Settings…** > **Enhancements** (and the system's page): **Remove sprite limit (*system*)**, **Overclock
   CPU (*system*)** (Off, +25%, +50%, +100%) and **Colour correction (*system*)**.
-- Cross-platform desktop app (preview): **Emulation > *system*: enhancements**, the same items and settings.
-- The Atari computers (Emulation > Atari computers, ☰ > Settings… > Atari computers) have **Overclock CPU** only (see below).
+- Both desktop apps: **File > Settings… > Enhancements** (and the system's page), the same settings; the cross-platform
+  app (preview) has them there only.
+- The Atari computers (Windows: Emulation > Atari computers; Settings > **Atari computers**) have **Overclock CPU** only
+  (see below).
 - libretro cores: "Sprite limit" and "Colour correction" core options ([libretro](libretro.md#core-options)); no overclock.
 
 Each family has its own setting: the Master System, Game Gear and SG-1000 share one, the Mega Drive, 32X and Sega CD share

@@ -15,7 +15,7 @@ binding next to their items.
 
 | Hotkey (as named in the dialog) | Default | Notes |
 |---|---|---|
-| Fast-forward (hold) | Tab | speed from Emulation > Speed > Fast-forward speed |
+| Fast-forward (hold) | Tab | speed from Settings > Speed and rewind > Fast-forward speed |
 | Rewind (hold) | Backspace | when Emulation > Rewind is on; refused in hardcore |
 | Fast-forward on / off | ` (backtick), Shift+Tab | |
 | Slow motion on / off | \\ (backslash) | refused in hardcore |
@@ -56,8 +56,8 @@ binding next to their items.
 | Pokémon Mini: shake (hold) | V | the Pokémon Mini's shock sensor |
 | Layers: show / hide layer 1 ... Layers: show / hide layer 8 | (none) | the running system's first eight layers in [View > Layers](menus-desktop.md#view--layers)' order (layer 1 is the top item); the status line names the layer; refused in netplay, movies and hardcore mode, and for a layer the system does not have |
 | Layers: reset all | (none) | View > Layers > Reset all: every layer shown, in the console's order |
-| Volume up, Volume down | (none) | the master volume in steps of 10% (Emulation > Sound > Volume); the picture says the level for two seconds |
-| Mute / unmute | (none) | Emulation > Sound > Mute; the volume is kept |
+| Volume up, Volume down | (none) | the master volume in steps of 10% (Settings > Sound > Volume; Windows: also Emulation > Sound > Volume); the picture says the level for two seconds |
+| Mute / unmute | (none) | Settings > Sound > Mute (Windows: also Emulation > Sound > Mute); the volume is kept |
 | Next filter, Previous filter | (none) | View > Filter's next or previous choice, round in a loop; the picture names it for two seconds |
 | Next video signal, Previous video signal | (none) | View > Video signal, the same way |
 | Next NES palette, Previous NES palette | (none) | View > Palette (NES only), the same way; a loaded .pal file is one of the stops |

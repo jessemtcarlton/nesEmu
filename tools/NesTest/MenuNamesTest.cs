@@ -7,6 +7,9 @@ using NesEmu;
 /// the user manual (docs/site/manual) still shows a name NesEmu.MenuNames lists as old, and each chosen name is used by an
 /// app. Access keys are dropped first ("&amp;" in the Windows app and the models, "_" in the cross-platform app); an old name
 /// marked exact must be a whole string (or a whole bold term on a page), the others must not appear anywhere in one.
+/// The menu cleanup (docs/site/ux-audit.md, "Cleanup done"): no app string makes a "(moved to Settings > …)" entry again, and no
+/// bold menu path on a page of the manual, the tools or the Lua manual names a path <see cref="MenuNames.Removed"/> lists as gone
+/// from every desktop app.
 /// </summary>
 static partial class MenuNamesTest
 {
@@ -61,6 +64,7 @@ static partial class MenuNamesTest
                         strings++;
                         string s = m.Groups[1].Value.Replace("\\\"", "\"", StringComparison.Ordinal); // the names hold no other escapes
                         if (MenuNames.OldNameIn(s, key) is { } r) found.Add($"{Path.GetRelativePath(root, file)}:{line}: \"{s}\" (now \"{r.Name}\")");
+                        if (s.Contains(MenuNames.MovedMark.Trim(), StringComparison.Ordinal)) found.Add($"{Path.GetRelativePath(root, file)}:{line}: \"{s}\" (the moved entries went in the menu cleanup)");
                         string plain = MenuNames.Plain(s, key);
                         foreach (var n in MenuNames.Old) if (plain.Contains(n.Name, StringComparison.Ordinal)) used.Add(n.Name);
                     }
@@ -89,12 +93,48 @@ static partial class MenuNamesTest
                             found.Add($"{Path.GetRelativePath(root, page)}:{line}: \"{r.Old}\" (now \"{r.Name}\")");
             }
         }
+        // the cleanup's removed paths: a bold menu path on a page of the manual, the tools or the Lua manual that starts with one
+        var gone = MenuNames.Removed.Where(g => g.Everywhere).ToList();
+        int docPages = 0;
+        foreach (var dir in new[] { "manual", "tools", "lua" })
+            foreach (var page in Directory.EnumerateFiles(Path.Combine(root, "docs", "site", dir), "*.md", SearchOption.AllDirectories))
+            {
+                docPages++;
+                int line = 0;
+                foreach (var text in File.ReadLines(page))
+                {
+                    line++;
+                    foreach (Match b in Bold().Matches(text))
+                    {
+                        string path = b.Groups[1].Value.Replace("…", "", StringComparison.Ordinal).Trim();
+                        if (gone.FirstOrDefault(g => Names(path, g.Path)) is { } g)
+                            found.Add($"{Path.GetRelativePath(root, page)}:{line}: \"{path}\" left the menus (now Settings > {g.Page})");
+                    }
+                }
+            }
         foreach (var f in found) Console.WriteLine("FAIL  old name: " + f);
         var unused = MenuNames.Old.Select(r => r.Name).Distinct().Where(n => !n.Contains('<', StringComparison.Ordinal) && !used.Contains(n)).ToList();
         foreach (var n in unused) Console.WriteLine($"FAIL  chosen name not used by any app: \"{n}\"");
         int fail = found.Count + unused.Count;
-        Console.WriteLine($"menunames: {MenuNames.Old.Length} old names checked in {strings} strings of {files} source files and {pages} manual pages, {fail} failure(s)");
+        Console.WriteLine($"menunames: {MenuNames.Old.Length} old names checked in {strings} strings of {files} source files and {pages} manual pages, "
+            + $"{gone.Count} removed menu paths in {docPages} manual, tools and Lua pages, {fail} failure(s)");
         return fail == 0 ? 0 : 1;
+    }
+
+    /// <summary>A bold path on a page names a removed path: the same parts, each starting as the removed one's (case ignored), and no
+    /// fewer of them.</summary>
+    static bool Names(string bold, string removed)
+    {
+        var have = bold.Split(" > ");
+        var want = removed.Split(" > ");
+        if (have.Length < want.Length) return false;
+        for (int i = 0; i < want.Length; i++)
+        {
+            string w = want[i].Trim();
+            if (i < want.Length - 1 ? !string.Equals(have[i].Trim(), w, StringComparison.OrdinalIgnoreCase)
+                                    : !have[i].Trim().StartsWith(w, StringComparison.OrdinalIgnoreCase)) return false;
+        }
+        return true;
     }
 
     static string Root()

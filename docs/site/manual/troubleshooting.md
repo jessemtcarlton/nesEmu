@@ -17,13 +17,13 @@ reason. (The one other red on screen is the optional lag counter, which turns re
 A game that slows down by itself, as on a real console, does not light the mark; the lag counter
 (View > On-screen display > Lag counter) shows those frames.
 
-- Turn it on or off: **View > Renderer > Slowdown indicator (a red mark when the emulation slows down)** (desktop), ☰ >
-  **Display** or **Settings…** > **On-screen display** > the same caption (Android). On by default. The counters run either way.
-- The menu item's tooltip gives the totals so far: "So far: slowed Nx, dropped Nx (N ms), audio gaps N".
+- Turn it on or off: Settings > **On-screen display** > **Slowdown indicator (a red mark when the emulation slows
+  down)** (File > Settings… on the desktop, ☰ > **Settings…** on Android). On by default. The counters run either way.
 
 If it lights often:
 
-1. Lower **Run-ahead** (Emulation > Run-ahead): each frame of run-ahead costs one more emulated frame.
+1. Lower **Run-ahead** (Settings > **Speed and rewind**; the Windows app also has Emulation > Run-ahead): each frame of
+   run-ahead costs one more emulated frame.
 2. Use a lighter picture: a **Video signal** other than RGB is the heaviest (it decodes the signal on the CPU every frame); CRT
    curvature and HD packs cost too.
 3. Turn off **Overclock CPU (reduce slowdown)**'s fixed amounts on the NES (or use Adaptive).
@@ -32,16 +32,16 @@ If it lights often:
 
 ## Stutter, tearing and pacing
 
-**View > Renderer** (desktop, Direct3D):
+Settings > **Video output** > **Sync** (desktop; in the Windows app with the Direct3D renderer):
 
 | Sync | When to use |
 |---|---|
-| Sync: automatic - exact console speed (VRR pacing on variable-refresh displays) | the default; right for most setups |
-| Sync: lock to display refresh | a 60 Hz display: smoothest, one frame per refresh; the game's speed follows the display (an NES runs at 60.0988 Hz, so very slightly slower); window moves can hitch |
-| Sync: timer (exact speed, no VRR) | exact speed when vsync locking misbehaves |
-| Sync: variable refresh (G-Sync / FreeSync) | a variable-refresh monitor with VRR enabled in the driver |
+| automatic - exact console speed (VRR pacing on variable-refresh displays) | the default; right for most setups |
+| lock to display refresh | a 60 Hz display: smoothest, one frame per refresh; the game's speed follows the display (an NES runs at 60.0988 Hz, so very slightly slower); window moves can hitch |
+| timer (exact speed, no VRR) | exact speed when vsync locking misbehaves |
+| variable refresh (G-Sync / FreeSync) | a variable-refresh monitor with VRR enabled in the driver |
 
-- PAL games (50 Hz) on a 60 Hz display cannot be smooth; **Run 50 Hz games at 60 Hz** (Emulation > Speed) runs them at the
+- PAL games (50 Hz) on a 60 Hz display cannot be smooth; **Run 50 Hz games at 60 Hz** (Settings > **Speed and rewind**) runs them at the
   NTSC rate, locked to the display.
 - If Direct3D 11 is not available, BeamRacer switches to **GDI (CPU)** and says so: "Direct3D 11 unavailable (...) - using
   GDI". Update the graphics driver.
@@ -49,13 +49,13 @@ If it lights often:
 
 ## Audio crackle or gaps
 
-- An audio gap also lights the red mark, and is counted in its tooltip ("audio gaps N").
+- An audio gap also lights the red mark.
 - BeamRacer tunes its sound latency automatically: after a gap the buffer grows by one device period (desktop: at most
   100 ms) and shrinks again after 30 seconds without one. A few gaps right after starting are normal while it settles.
 - If gaps keep coming, the emulation is too slow: see the red mark section above.
 - Bluetooth headphones add their own delay and may cut out; try wired output.
 - Changing the Windows default output device is followed automatically.
-- At non-1x speed, **Pitch-corrected audio at non-1x speed** off mutes the sound instead of time-stretching it.
+- At non-1x speed, **Pitch-corrected audio at other speeds** (Settings > **Sound**) off mutes the sound instead of time-stretching it.
 
 ## Controller not detected
 
@@ -82,7 +82,7 @@ use BeamRacer's own BIOS, or point it at your file. See [Firmware](firmware.md).
 
 | Message | Fix |
 |---|---|
-| "BeamRacer - FDS BIOS required" | Disk > FDS BIOS > Set disksys.rom…, or put `disksys.rom` next to `BeamRacer.exe` or the game |
+| "BeamRacer - FDS BIOS required" | Settings > **NES** (or **Firmware**) > **Set disksys.rom**, or put `disksys.rom` next to `BeamRacer.exe` or the game |
 | "BeamRacer - Game Boy Advance BIOS required" | Emulation > Game Boy Advance > BIOS > Set gba_bios.bin… (Android: Game Boy Advance > Set gba_bios.bin…) |
 | "BeamRacer - 32X BIOS required" | Emulation > 32X > BIOS > Set the 32X BIOS files… (all three files) |
 | a plugin's "... needs ... (file): choose it in ... or put it next to the game." | the platform's settings (Windows: its page of File > Settings…) |

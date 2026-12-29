@@ -254,7 +254,6 @@ public sealed partial class SettingsModel
             Ntsc("ntsc-contrast", "NTSC contrast", null, "ntsc-adjust", 50, 150, "%", n => n.NtscContrast, (n, v) => n.NtscContrast = v, 100),
             Ntsc("ntsc-gamma", "NTSC gamma", null, "ntsc-adjust", 50, 250, "%", n => n.NtscGamma, (n, v) => n.NtscGamma = v, 100),
             FromMenu("glasses", "3-D glasses games", SettingRowKind.Choice, m => m.Glasses(), SystemScope.Glasses, entry: "glasses", words: "3d stereo anaglyph"),
-            Opens("display-dialog", "Display settings window", "The picture's options in one window, as before this Settings window.", entry: "display-dialog"), // Android: its Settings screen replaced the Display screen
             AndroidOnly("cutout", "Keep clear of camera cutout & rounded corners", SettingRowKind.Switch, "The picture stays inside the screen's safe area.", "cutout"),
 
             // ---- Video output
@@ -303,7 +302,12 @@ public sealed partial class SettingsModel
             PickOf("frameskip", "Frameskip", "Frames skipped between the frames shown. Auto: only when the PC falls behind.", SpeedChoices.Frameskip, SpeedChoices.FrameskipName,
                 m => m.S.FrameSkip, (m, f) => m.H.FrameSkip = m.S.FrameSkip = f, entry: "frameskip", apps: SettingApps.All),
             Switch("pal60", "Run 50 Hz games at 60 Hz", "PAL games run at the NTSC speed: faster, like a 60 Hz PAL console.",
-                m => m.S.Pal60, (m, on) => m.H.Pal60 = m.S.Pal60 = on, entry: "pal60", limits: SettingLimits.HostSets, apps: SettingApps.All, words: "pal ntsc"),
+                m => m.S.Pal60, (m, on) =>
+                {
+                    m.H.Pal60 = m.S.Pal60 = on;
+                    // a netplay host's choice is the session's: every player changes on the same frame (as the old menu item did)
+                    if (m.H.Netplay is { Role: NetplayRole.Host } np && m.H.SetSessionSpeed(np.SpeedPercent, on) is { } err) m.A.Status(err);
+                }, entry: "pal60", limits: SettingLimits.HostSets, apps: SettingApps.All, words: "pal ntsc"),
             FromMenu("run-ahead", "Run-ahead", SettingRowKind.Choice, m => m.RunAhead(), null, entry: "run-ahead", words: "input lag latency"),
             Switch("rewind-on", "Rewind", "Hold the rewind key to go back in time.", m => m.S.RewindEnabled, (m, on) => m.H.RewindEnabled = m.S.RewindEnabled = on,
                 entry: "rewind-on", limits: SettingLimits.Hardcore, apps: SettingApps.All),
@@ -594,7 +598,7 @@ public sealed partial class SettingsModel
     [
         ("video", "Video", null, ["scale", "aspect", "integer", "signal", "merge", "hue", "saturation", "sharpness", "filter", "curvature", "scanlines", "bloom", "mask", "masktype",
             "rotation", "tube", "top", "bottom", "left", "right", "tvframe", "glass", "handheld", "shell", "backlight", "gbpalette", "nes-palette", "pal-file", "ntsc-hue",
-            "ntsc-saturation", "ntsc-brightness", "ntsc-contrast", "ntsc-gamma", "glasses", "display-dialog", "cutout"], []),
+            "ntsc-saturation", "ntsc-brightness", "ntsc-contrast", "ntsc-gamma", "glasses", "cutout"], []),
         ("video-output", "Video output", null, ["renderer", "sync", "hdr", "hdr-nits"], []),
         ("osd", "On-screen display", null, ["show-fps", "slowdown-flash", "osd-frame", "osd-lag", "osd-input", "osd-rerecords", "osd-movie", "idmode", "idcorner", "idsize",
             "idopacity", "tas-bar"], []),

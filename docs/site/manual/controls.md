@@ -195,7 +195,7 @@ PlayStation or Nintendo), setup uses that family's button names; with a mix, gen
 | Famicom microphone | Famicom | hold M (player 2's mic) | the MIC touch button (☰ > Input > Microphone button) |
 | Light Phaser | Master System | Emulation > Master System / Game Gear > Light Phaser on port 1 (mouse): aim with the mouse, left click fires, right click fires off-screen | not offered |
 
-With **Choose devices by the game** on (the default), NES games that need a Zapper, paddle, Power Pad, Hyper Shot, Jissen
+With **Choose devices by the game** (Settings > **Input**) on (the default), NES games that need a Zapper, paddle, Power Pad, Hyper Shot, Jissen
 Mahjong controller or Four Score get it when they load (from the NES 2.0 header's expansion device byte, or the game database).
 
 ## Jissen Mahjong controller
@@ -259,8 +259,8 @@ press the console's SELECT and START.
 
 
 
-- Turbo A and Turbo B press A or B repeatedly while held. **Input > Turbo rate**: 30, 20, 15 (default) or 10 presses /
-  second. The **Cycle turbo rate** hotkey (unbound by default) steps through them.
+- Turbo A and Turbo B press A or B repeatedly while held. Settings > **Input** > **Turbo rate**: 30, 20, 15 (default) or
+  10 presses / second. The **Cycle turbo rate** hotkey (unbound by default) steps through them.
 - **Input > Autofire / autohold (TAS)**: hold or alternate a button on every frame, per player, without holding a key.
 
 ## Android controls

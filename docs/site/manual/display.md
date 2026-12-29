@@ -2,17 +2,16 @@
 
 [Manual contents](index.md)
 
-Picture settings are in the **View** menu and the Settings window's **Video** page (Windows: **View > Picture
-settings…**, see [The Settings window](settings-window.md#video)), the **Display settings** dialog (the cross-platform app,
-and on Windows from the Video page), and on the **Video** and **Video output** pages of ☰ > **Settings…** (Android). The
-full lists of choices are in [Settings](settings.md#display-settings) and, for Android,
-[The Settings screen](menus-android.md#the-settings-screen).
+The **View** menu has the quick picks (scale, aspect ratio, video signal, filter, TV frame, palette, layers, on-screen
+display). Every picture setting is on the **Video** and **Video output** pages of the Settings window (**View > Picture
+settings…** opens Video; see [The Settings window](settings-window.md#video)) and of ☰ > **Settings…** on Android
+([The Settings screen](menus-android.md#the-settings-screen)). "Settings > **Video**" below means that page in every app.
 
 ## Window size and scaling
 
 - **View > Scale**: 1x to 5x the console's picture (default 3x). The window resizes for each system's picture size.
-- **View > Integer scaling** (Android: **Integer scaling** in Settings > **Video**): only whole multiples of the picture, with
-  black bars around it, so every pixel is the same size.
+- **Integer scaling (largest whole multiple, black bars)** (Settings > **Video**): only whole multiples of the picture,
+  with black bars around it, so every pixel is the same size.
 - **View > Aspect ratio**:
   - **Square pixels (1:1)**: each console pixel square.
   - **NTSC pixel aspect (8:7)**: the slightly wide pixels of an NTSC TV.
@@ -46,7 +45,7 @@ Under the video signal:
 
 - **Blend alternate fields (as seen on a CRT)**: averages the two
   alternating carrier phases of consecutive frames, as the eye does on a CRT. Off shows the dot crawl.
-- In Display settings, **TV tint** (-45° to +45°), **TV colour** (0 to 200 %) and **TV sharpness** (0 to 100 %, default
+- In Settings > **Video**, **TV tint** (-45° to +45°), **TV colour** (0 to 200 %) and **TV sharpness** (0 to 100 %, default
   50 %: the old composite filter's look): the TV's knobs, for S-Video, composite and RF.
 
 Settings made before the video signal existed, with the old **NTSC composite** filter, read as the composite signal with
@@ -59,8 +58,8 @@ the Nearest filter: the picture looks as it did.
 | Nearest (sharp) | hard square pixels |
 | Sharp bilinear (clean, even pixels) | sharp pixels without uneven widths at non-integer sizes |
 | Smooth (bilinear) | soft, blended pixels |
-| Scanlines | dark lines between the picture's lines; **Scanline darkness** in Display settings |
-| CRT (scanlines + bloom + phosphor mask) | a CRT look: scanlines, glow and a phosphor mask; **CRT glow (bloom)**, **CRT mask strength** and **CRT phosphor mask** (Auto (the TV frame's era), Aperture grille, Slot mask, Dot (shadow mask), None) in Display settings |
+| Scanlines | dark lines between the picture's lines; **Scanline darkness** in Settings > **Video** |
+| CRT (scanlines + bloom + phosphor mask) | a CRT look: scanlines, glow and a phosphor mask; **CRT glow (bloom)**, **CRT mask strength** and **CRT phosphor mask** (Auto (the TV frame's era), Aperture grille, Slot mask, Dot (shadow mask), None) in Settings > **Video** |
 
 Over a decoded video signal (about 2.7 columns per console pixel) Nearest draws sharp bilinear, as the composite filter
 always did, and Scanlines and CRT still draw one scanline per console line.
@@ -79,11 +78,13 @@ and CRT filters and the video signal (RGB).
 ## Palettes (NES)
 
 **View > Palette**: Default (2C02), NTSC composite (generated), RGB 2C03/2C05, RGB 2C04-0001 to RGB 2C04-0004 (the Vs.
-System's scrambled RGB palettes), Greyscale, Classic green, a custom palette after **Load .pal file…** (a `.pal` file of 192 bytes, 64 colours with
-emphasis approximated, or 1536 bytes, 512 colours with exact emphasis), and **NTSC adjust…** (Hue, Saturation, Brightness, Contrast, Gamma; on Android the
-**NTSC hue** ... **NTSC gamma** sliders in Settings > **Video**).
+System's scrambled RGB palettes), Greyscale, Classic green, and Custom: the `.pal` file chosen in Settings > **Video** >
+**Palette file (.pal)** (192 bytes, 64 colours with emphasis approximated, or 1536 bytes, 512 colours with exact
+emphasis). The generated NTSC palette's knobs are the **NTSC hue**, **NTSC saturation**, **NTSC brightness**, **NTSC
+contrast** and **NTSC gamma** sliders in Settings > **Video**.
 
-**Game Boy colours** (Display settings): Greyscale or Classic green (the original screen), for original Game Boy games.
+**Game Boy colours** (Settings > **Video**, also on the **Game Boy** page): Greyscale or Classic green (the original
+screen), for original Game Boy games.
 Game Boy Color games use their own colours.
 
 ## TV and handheld frames
@@ -107,23 +108,23 @@ A rotated picture has no handheld frame.
 
 ## Rotation
 
-**View > Rotation**: None, 90° clockwise (vertical arcade games), 180° (upside down), 270° clockwise (90° anticlockwise).
+**Rotation** (Settings > **Video**): None, 90° clockwise (vertical arcade games), 180° (upside down), 270° clockwise (90°
+anticlockwise).
 
-**CRT mounting: on its side (scanlines down the screen)** (the same name in Display settings): as on the
-monitor of a vertical arcade cabinet. "With the picture turned 90° too, a vertical game gets one scanline per line it
+**CRT mounting** (Settings > **Video**), **On its side (scanlines down the screen)**: as on the monitor of a vertical
+arcade cabinet. "With the picture turned 90° too, a vertical game gets one scanline per line it
 draws."
 
 ## Overscan
 
-**Display settings > Overscan crop (px)**: Top, Bottom, Left, Right, with the buttons **No crop**, **TV-like (8 top/bottom)**
-and **8 on all sides**. Many NES games draw garbage at the edges that a TV hid.
+Settings > **Video** > the crop rows **Top**, **Bottom**, **Left** and **Right** (pixels), with the buttons **No crop**,
+**TV-like (8 top/bottom)** and **8 on all sides** under them. Many NES games draw garbage at the edges that a TV hid.
 
 ## NES picture options
 
 - **View > Layers > Remove sprite limit (less flicker)** (☰ > Layers on Android): draws all sprites on a line instead of
   the hardware's 8, removing flicker in many games (and some intended effects).
-- **View > Emulate OAM corruption (hardware-accurate sprite glitches)**: reproduces a real-console sprite glitch a few
-  games show.
+- **Emulate OAM corruption** (Settings > **NES**): reproduces a real-console sprite glitch a few games show.
 
 The other consoles' sprite limit and the Game Boy Color and Game Boy Advance colour correction are in each system's menu:
 see [Enhancements](enhancements.md).
@@ -174,19 +175,19 @@ the console's, and the choice comes back afterwards.
 
 ## Renderer and sync (desktop)
 
-**View > Renderer**:
+Settings > **Video output** (both desktop apps):
 
-- **Direct3D 11 (GPU shaders, vsync)** (default) or **GDI (CPU)**.
-- Sync (Direct3D only):
-  - **Sync: automatic - exact console speed (VRR pacing on variable-refresh displays)** (default).
-  - **Sync: lock to display refresh (smoothest on a 60 Hz display; speed follows the display, can hitch with window
-    moves)**.
-  - **Sync: timer (exact speed, no VRR)**.
-  - **Sync: variable refresh (G-Sync / FreeSync)**.
-- **Slowdown indicator (a red mark when the emulation slows down)**: see [Troubleshooting](troubleshooting.md#the-red-slowdown-mark).
+- **Renderer**: **GPU** or **CPU**. In the Windows app GPU is Direct3D 11 (shaders, vsync; the default) and CPU is GDI.
+- **Sync** (Windows: Direct3D only):
+  - **automatic - exact console speed (VRR pacing on variable-refresh displays)** (default).
+  - **lock to display refresh (smoothest on a 60 Hz display; speed follows the display, can hitch with window moves)**.
+  - **timer (exact speed, no VRR)**.
+  - **variable refresh (G-Sync / FreeSync)**.
 
-Cross-platform app (preview): **Settings > Video output** has **Renderer**: **GPU** (Skia's shaders, preview) or **CPU**
-(the CPU filters, default). The GPU shaders are the same filter programs, run by Skia where it draws on a GPU; without a
+The red slowdown mark is a row of Settings > **On-screen display**: see
+[Troubleshooting](troubleshooting.md#the-red-slowdown-mark).
+
+In the cross-platform app (preview) **GPU** is Skia's shaders (preview) and **CPU** the CPU filters (the default). The GPU shaders are the same filter programs, run by Skia where it draws on a GPU; without a
 GPU the CPU filters draw. Running the shaders on a GPU is not yet tested (unverified). Its **Sync** row has the same four
 sync choices, with either renderer. **lock to display refresh** waits for the vertical blank of the monitor the window is on
 (Windows only; elsewhere the choice is greyed out); the picture is still drawn by the window, so this locks the game's speed
@@ -198,13 +199,14 @@ Android: Settings > **Video output** > **Renderer** (OpenGL ES (GPU shaders), Ca
 
 ## HDR displays (desktop)
 
-When the window's monitor is in Windows HDR mode, BeamRacer by default outputs scRGB that looks exactly like SDR:
+When the window's monitor is in Windows HDR mode, BeamRacer by default outputs scRGB that looks exactly like SDR (the
+Windows app's Settings > **Video output**, **HDR displays** and **HDR brightness**):
 
 - **HDR displays: scRGB output that looks exactly like SDR (no Windows Auto HDR)** (default).
 - **HDR displays: always 8-bit SDR output (Windows Auto HDR may apply)**.
 - **HDR brightness**: Match Windows SDR content brightness, or 80 to 480 nits.
 
-A greyed-out line in the menu shows whether HDR is in use. Screenshots stay 8-bit sRGB.
+Screenshots stay 8-bit sRGB.
 
 ## HD packs
 
@@ -229,7 +231,8 @@ can record a pack from the game for an artist to edit (the [HD packs tutorial](.
 ## On-screen display
 
 **View > On-screen display** draws information over the picture: frame counter (.), lag counter (Shift+.), input display
-(,), rerecord count (Shift+,), movie mode (/). **Input display look** sets text or a controller drawing, corner, size,
-opacity and how many players. **Show FPS** puts the frame rate in the title bar (desktop) or on screen (Android).
+(,), rerecord count (Shift+,), movie mode (/). In the Windows app its **Input display look** submenu sets text or a
+controller drawing, corner, size, opacity and how many players; the look (not the players) is also on Settings >
+**On-screen display**, the cross-platform app's only place for it. **Show FPS** puts the frame rate in the title bar (desktop) or on screen (Android).
 
 Next: [Sound](sound.md)

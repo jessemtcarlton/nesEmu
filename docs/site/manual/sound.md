@@ -4,8 +4,8 @@
 
 ## Stereo or mono
 
-- Desktop: **Emulation > Sound > Stereo** (default) or **Mono (one speaker)**.
-- Android: ☰ > **Settings…** > **Sound** > **Sound**: Stereo, Mono.
+- Settings > **Sound** > **Sound**: Stereo (default) or Mono (desktop: **File > Settings…**; Android: ☰ > **Settings…**).
+- The Windows app also has **Emulation > Sound > Stereo** or **Mono (one speaker)**.
 
 | System | Sound |
 |---|---|
@@ -24,9 +24,9 @@
 
 ## Volume and mute
 
-- Desktop: **Emulation > Sound > Volume** (100% to 0% in steps of 10%; the menu shows the level) and **Mute**. The Sound
-  menu stays open on a choice, so levels can be tried while the game plays.
-- Android: ☰ > **Settings…** > **Sound** > **Volume** and **Mute**.
+- Settings > **Sound** > **Volume** and **Mute** (desktop and Android).
+- The Windows app also has **Emulation > Sound > Volume** (100% to 0% in steps of 10%; the menu shows the level) and
+  **Mute**. The Sound menu stays open on a choice, so levels can be tried while the game plays.
 - Hotkeys (unbound by default): **Volume up**, **Volume down** and **Mute / unmute**. The new level shows in the picture
   for two seconds on the desktop and in a short message on Android.
 
@@ -35,8 +35,8 @@ movies are the same at any volume. Mute keeps the volume, so unmuting brings bac
 
 ## Speed and pitch
 
-**Pitch-corrected audio at non-1x speed** (Emulation > Speed; Android: Settings > Sound, **Pitch-corrected audio at other speeds**), on by default: "fast-forward / slow
-motion keep the original pitch (time-stretched). Off: muted."
+**Pitch-corrected audio at other speeds** (Settings > **Sound**), on by default: "Away from 100% speed the sound keeps
+its pitch instead of speeding up or slowing down." Fast-forward and slow motion are time-stretched; off, they are muted.
 
 - With **Run 50 Hz games at 60 Hz**, the music plays faster but keeps its pitch, even with pitch correction off.
 - In a netplay session at another speed, the music keeps its pitch.

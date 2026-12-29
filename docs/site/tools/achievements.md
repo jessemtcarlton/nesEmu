@@ -11,9 +11,9 @@ hardcore changes, from the code: `src/NesCore/Achievements/AchievementSession.cs
 
 Desktop: Tools > RetroAchievements > Log in… (the dialog "RetroAchievements login" asks for **Username** and the password;
 only the API token the server returns is kept). Then load a game. The menu then reads "RetroAchievements: <user>" and offers
-Switch user…, Your profile on RetroAchievements.org, Game page on RetroAchievements.org, **Hardcore mode**, Unlock sound,
-Notifications (Windows notifications / In the game window / Both, and Remove Windows notification registration) and
-Achievements & leaderboards….
+Switch user…, Your profile on RetroAchievements.org, Game page on RetroAchievements.org, **Hardcore mode**, Remove Windows
+notification registration and Achievements & leaderboards… (the Windows app; the unlock sound and where notifications
+show are on File > Settings… > Achievements; the cross-platform app has a Notifications submenu instead).
 
 Android: Menu > RetroAchievements: **Log in…**, Switch user…, **Achievements…**, Profile (web), Game page (web) and the
 **Hardcore mode** switch.
@@ -78,8 +78,8 @@ The one caption, shared by the desktop confirmation and Android's switch (`Hardc
 
 On the desktop the menu items that hardcore turns off are greyed out while it is on, with " - off in hardcore mode" added to
 their labels (Tools, Debug, File > Load state, Emulation > Frame advance, Frame rewind, Rewind and the speeds below 100%,
-Movie > Play, Play from start and the TAS editor, Emulation > Speed > Slow motion and Overclock CPU (reduce slowdown)). Ctrl+F, Ctrl+L and
-Ctrl+D are refused with the same message. Their menu description says the rest.
+Movie > Play, Play from start and the TAS editor, Emulation > Speed > Slow motion); in the Settings window the Overclock
+CPU rows are greyed with "Off in hardcore mode.". Ctrl+F, Ctrl+L and Ctrl+D are refused with the same message. Their menu description says the rest.
 
 ## Also true in softcore
 

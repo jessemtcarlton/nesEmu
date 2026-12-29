@@ -42,11 +42,11 @@ default), the Library window opens at start. On a first run there is no folder y
 | Setting | Default |
 |---|---|
 | Window scale | 3x (View > Scale) |
-| Renderer | Direct3D 11, sync automatic (View > Renderer) |
-| Red slowdown mark | on (View > Renderer > Slowdown indicator (a red mark when the emulation slows down)) |
+| Renderer | Direct3D 11, sync automatic (File > Settings… > Video output) |
+| Red slowdown mark | on (File > Settings… > On-screen display) |
 | Rewind | on, hold Backspace |
 | Run-ahead | 1 frame |
-| Pitch-corrected audio at non-1x speed | on |
+| Pitch-corrected audio at other speeds | on |
 | Sound | Stereo |
 | Fast-forward speed | Unlimited |
 | Choose devices by the game | on |

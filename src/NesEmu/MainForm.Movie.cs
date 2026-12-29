@@ -145,8 +145,8 @@ public sealed partial class MainForm
         _npDisconnect = new ToolStripMenuItem("&Disconnect", null, (_, _) => Host.DisconnectNetplay());
         _npStats = new ToolStripMenuItem("&Statistics…", null, (_, _) => ShowNetplayStats());
         var speed = BuildSessionSpeedMenu(); // MainForm.Pal60.cs
-        m.DropDownItems.AddRange(new ToolStripItem[] { _npHost, _npJoin, _npDisconnect, new ToolStripSeparator(), speed, _npStats, new ToolStripSeparator() });
-        m.DropDownItems.AddRange(BuildNetplayGameItems()); // MainForm.NetplayGame.cs
+        m.DropDownItems.AddRange(new ToolStripItem[] { _npHost, _npJoin, _npDisconnect, new ToolStripSeparator(), speed, _npStats });
+        // sending games and the No-Intro DATs: Settings > Netplay and Library and folders
         m.DropDownOpening += (_, _) =>
         {
             bool on = Host.NetplayActive;
@@ -221,7 +221,7 @@ public sealed partial class MainForm
         var speedLbl = new Label { Left = 12, Top = y + 3, Width = 110, Text = "Speed", Visible = host };
         var speed = new ComboBox { Left = 130, Top = y, Width = 200, DropDownStyle = ComboBoxStyle.DropDown, Visible = host, Text = _lastNetplaySpeed };
         speed.Items.AddRange(NetplayDialog.SpeedChoices());
-        // sending the game: off by default, confirmed per session (MainForm.NetplayGame.cs; Netplay > Allow sending games hides it)
+        // sending the game: off by default, confirmed per session (MainForm.NetplayGame.cs; Settings > Netplay > Allow sending games hides it)
         var share = new CheckBox { Left = 12, Top = y + 30, Width = 416, Height = 44, Visible = canSend, Checked = false,
             Text = NetplayDialog.ShareText };
         y = host ? y + (canSend ? 84 : 34) : addrRowY + 30;

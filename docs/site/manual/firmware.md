@@ -45,7 +45,8 @@ shows a note and keeps the old choice.
 
 Where the settings are:
 
-- FDS: desktop **Disk > FDS BIOS**; Android ☰ > **Settings…** > **NES** (or **Firmware**) > **FDS BIOS** and **Set disksys.rom…**.
+- FDS: Settings > **NES** (or **Firmware**) > **FDS BIOS** and **Set disksys.rom** (desktop: **File > Settings…**; Android:
+  ☰ > **Settings…**, where the button is **Set disksys.rom…**).
 - GBA: desktop **Emulation > Game Boy Advance > BIOS**; Android ☰ > **Settings…** > **Game Boy Advance** > **BIOS** and
   **Set gba_bios.bin…**.
 - 32X: desktop **Emulation > 32X > BIOS**; Android ☰ > **Settings…** > **32X** > **BIOS** and **Import the 32X BIOS files…**.
@@ -157,9 +158,8 @@ With "Original only" chosen and no file found:
   it. Choose Automatic or Built-in to play with BeamRacer's own BIOS instead.
 - Android: "Cannot run this game", for example "...Set it in the menu (Game Boy Advance > Set gba_bios.bin), or
   choose Auto or Built-in." For the FDS the app asks for the BIOS file.
-- A plugin platform: "<platform> needs <description> (<file>): choose it in Emulation > Platform settings > <platform>, or
-  put it next to the game." (On Windows the platform's settings are its page of **File > Settings…**, which **Emulation > Platforms > <platform>
-settings** opens.)
+- A plugin platform: "<platform> needs <description> (<file>): choose it in File > Settings… > <platform>, or
+  put it next to the game." (The platform's settings are its page of **File > Settings…**, under **Plugin platforms** in the Windows app.)
 
 ## Game Boy boot ROMs
 

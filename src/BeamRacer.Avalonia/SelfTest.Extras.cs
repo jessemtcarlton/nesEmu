@@ -3,9 +3,9 @@ using NesEmu;
 
 namespace BeamRacer.CrossPlatform;
 
-// Round 5's parity items, now partly in the Settings window: the system settings (its NES page, the moved entries) with the FDS BIOS
-// choice, the keyboard and TAS input items (KeyboardMenuModel), File > Auto states with the resume question, the speed settings,
-// View > Fullscreen and its hotkey, and the Help > Licences… and Plugins… windows drawn headless.
+// Round 5's parity items, now partly in the Settings window: the system settings (its NES page; no per-system submenus) with the
+// FDS BIOS choice, the keyboard and TAS input items (KeyboardMenuModel), File > Auto states with the resume question, the speed
+// settings, View > Fullscreen and its hotkey, and the Help > Licences… and Plugins… windows drawn headless.
 static partial class SelfTest
 {
     static void ExtrasChecks(AppSession session, AppCommands commands, TestUi ui, List<MenuNode> menus, string rom)
@@ -18,18 +18,17 @@ static partial class SelfTest
         if (!commands.OpenGame(rom)) { Check(false, "extras: the NES test game opens"); return; }
         var emu = Top("_Emulation");
 
-        // the system settings moved to the Settings window: one item at the running system's page, and for one release an entry
-        // in place of each submenu, shown for its systems; the FDS BIOS choice (Settings > NES) sets the core's and the setting
+        // the system settings are in the Settings window: one item at the running system's page and no per-system submenu; the
+        // FDS BIOS choice (Settings > NES) sets the core's and the setting
         var model = new SettingsModel(s, h, new SettingsApp(commands), SettingApps.Avalonia);
         var systemItem = emu.Items.FirstOrDefault(n => n.Text == "System se_ttings…");
         ui.SettingsPages.Clear();
         systemItem?.Click?.Invoke();
         Check(systemItem?.Label?.Invoke() == "NES se_ttings…" && ui.SettingsPages.SequenceEqual(["nes"]),
             $"system menus: Emulation > NES settings… opens Settings > NES ({systemItem?.Label?.Invoke()}, {string.Join(",", ui.SettingsPages)})");
-        var revision = Find(emu, "Console revision");
-        var snes = Find(emu, "Super NES");
-        Check(revision != null && revision.ShowsFor(ConsoleSystem.Nes) && snes != null && !snes.ShowsFor(ConsoleSystem.Nes) && snes.ShowsFor(ConsoleSystem.SuperNes),
-            $"system menus: the moved Console revision shows for the NES and Super NES only for its games ({revision?.Text}, {snes?.Text})");
+        var leftover = emu.All().Where(n => n.Text is { } t && (Plain(t).StartsWith("Console revision", StringComparison.Ordinal) || Plain(t).StartsWith("Super NES", StringComparison.Ordinal)
+            || Plain(t).StartsWith("Run-ahead", StringComparison.Ordinal) || Plain(t).StartsWith("Rewind settings", StringComparison.Ordinal) || Plain(t) == "Sound")).Select(n => n.Text).ToList();
+        Check(leftover.Count == 0, "system menus: Emulation has no per-system submenu, Run-ahead, Rewind settings or Sound left: " + string.Join(", ", leftover));
         Check(model.Choices(SettingsModel.Row("run-ahead")).Count >= 5, "system menus: Settings > Speed and rewind > Run-ahead lists Off and 1 to 4 frames");
         var fds = SettingsModel.Row("fds-bios");
         var fdsChoices = model.Choices(fds);
@@ -71,12 +70,10 @@ static partial class SelfTest
         var auto = input.All().FirstOrDefault(n => n.Text.Replace("_", "", StringComparison.Ordinal).StartsWith("Autofire / autohold", StringComparison.Ordinal));
         Check(rewind != null && auto != null, "TAS input: Emulation > Frame rewind and Input > Autofire / autohold are there");
 
-        // the speed settings (Settings > Speed and rewind, and Sound's pitch); Emulation > Speed keeps entries that open the pages
+        // the speed settings (Settings > Speed and rewind, and Sound's pitch); Emulation > Speed keeps only the speeds
         var speed = emu.Items.First(n => n.Text == "Spee_d");
-        var ffEntry = speed.Items.FirstOrDefault(n => n.Text.StartsWith("Fast-forward speed (moved to Settings > Speed and rewind)", StringComparison.Ordinal));
-        ui.SettingsPages.Clear();
-        ffEntry?.Click?.Invoke();
-        Check(ffEntry is { ClosesMenu: true } && ui.SettingsPages.SequenceEqual(["speed"]), $"speed: Speed > Fast-forward speed (moved) opens Settings > Speed and rewind ({ffEntry?.Text})");
+        Check(speed.Items.Count == NesCore.Pacing.SpeedChoices.Speeds.Length && speed.Items.All(n => !n.IsSeparator && n.Items.Count == 0),
+            $"speed: Emulation > Speed lists the speeds only ({string.Join(", ", speed.Items.Select(n => n.Text))})");
         var ff = SettingsModel.Row("ff-speed");
         int ffWas = model.Value(ff);
         int four = model.Choices(ff).ToList().IndexOf("4x");
@@ -96,9 +93,8 @@ static partial class SelfTest
         var autoMenu = Find(Top("_File"), "Auto states")!;
         h.SaveExitState();
         var autoItems = autoMenu.Dynamic!().ToList();
-        Check(autoItems.Any(n => n.Text.StartsWith("Load Auto", StringComparison.Ordinal)) && autoItems.Any(n => n.Text == "_Resume when a game opens (moved to Settings > Saves and states)…")
-              && autoItems.Any(n => n.Text == "Autosave _every (moved to Settings > Saves and states)…"),
-            $"auto states: File > Auto states lists the on-close state, and Resume and Autosave moved ({string.Join(" | ", autoItems.Select(n => n.Text).Take(3))})");
+        Check(autoItems.Any(n => n.Text.StartsWith("Load Auto", StringComparison.Ordinal)) && autoItems.All(n => n.Text.StartsWith("Load ", StringComparison.Ordinal) || n.Text.StartsWith('(')),
+            $"auto states: File > Auto states lists the on-close state and only states ({string.Join(" | ", autoItems.Select(n => n.Text).Take(3))})");
         s.AutoResume = "ask";
         ui.Answer = false;
         int asked = ui.Questions.Count;
@@ -118,14 +114,12 @@ static partial class SelfTest
         commands.RunHotkey(Hotkey.Fullscreen);
         Check(on && !ui.IsFullscreen, "fullscreen: View > Fullscreen and the Fullscreen hotkey toggle it");
 
-        // Help > Licences… and Plugins…
+        // Help > Licences…, and the Plugins window from Settings > Plugins only
         var help = Top("_Help");
         help.Items.First(n => n.Text == "_Licences…").Click!();
-        ui.SettingsPages.Clear();
-        help.Items.First(n => n.Text == "_Plugins (moved to Settings > Plugins)…").Click!();
         model.Press(SettingsModel.Row("plugins"));
-        Check(ui.Infos.SequenceEqual([InfoWindow.Licences, InfoWindow.Plugins]) && ui.SettingsPages.SequenceEqual(["plugins"]),
-            "help: Licences… opens its window; Plugins (moved) opens Settings > Plugins, whose button opens the Plugins window");
+        Check(ui.Infos.SequenceEqual([InfoWindow.Licences, InfoWindow.Plugins]) && !help.Items.Any(n => Plain(n.Text).StartsWith("Plugins", StringComparison.Ordinal)),
+            "help: Licences… opens its window; Help has no Plugins item, Settings > Plugins' button opens the Plugins window");
         var lic = new LicencesWindow();
         lic.Show();
         Pump();

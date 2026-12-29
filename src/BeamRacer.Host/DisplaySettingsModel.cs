@@ -4,9 +4,9 @@ using NesCore.Display;
 namespace NesEmu;
 
 /// <summary>
-/// View > Display settings in both desktop apps (the Windows app's DisplayDialog, the cross-platform app's
-/// DisplaySettingsWindow): every row's label, choices, range and tip, and how it reads and writes the display options or the
-/// input display's look. The dialogs lay the rows out; this is the one place their wording and meaning live.
+/// The picture's rows of the Settings window's Video and On-screen display pages (SettingsModel.FromDisplay; the old Display
+/// settings dialogs went in the menu cleanup): every row's label, choices, range and tip, and how it reads and writes the
+/// display options or the input display's look, with the crop presets. This is the one place their wording and meaning live.
 /// </summary>
 public static class DisplaySettingsModel
 {
@@ -26,12 +26,6 @@ public static class DisplaySettingsModel
         public string ValueText(int v) => Unit == "°" ? (v > 0 ? "+" : "") + v + "°" : v + Unit;
     }
 
-    public const string Title = "Display settings";
-    public const string MenuText = "&Display settings…";
-    public const string MenuDescription = "Aspect, signal, filter, frames, crop, CRT look, Game Boy colours and the input display.";
-    public const string OkTip = "Keep these settings.";
-    public const string CancelTip = "Put the settings back as they were when the window opened.";
-    public const string CropLabel = "Overscan crop (px)";
     public const string CropTip = "Hide this edge of the picture, where many games draw garbage (pixels).";
     public const string InputTip = "Shown when View > On-screen display > Input display is on.";
     public static readonly (string Name, string Tip, int Top, int Bottom, int Left, int Right)[] CropPresets =

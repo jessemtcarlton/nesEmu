@@ -3,8 +3,8 @@ using NesCore.Systems;
 namespace NesEmu;
 
 // The Settings window (SettingsForm.cs, over the shared SettingsModel; docs/site/ux-audit.md, "Step 4 done"): File > Settings…
-// (Ctrl+,), Emulation > (running system) settings…, View > Picture settings…, and the "(moved to Settings > …)" entries that
-// stand for one release where the windows and lists it replaces were. The model changes the settings and the host; this file is
+// (Ctrl+,), Emulation > (running system) settings… and View > Picture settings… (the "(moved to Settings > …)" entries of step 4
+// went in the menu cleanup). The model changes the settings and the host; this file is
 // the app's side: the picture, the renderer, the on-screen display, achievements, the debug servers and the plugins, and the
 // menus' ticks, which follow whatever the window changed.
 public sealed partial class MainForm
@@ -90,23 +90,6 @@ public sealed partial class MainForm
         return it;
     }
 
-    /// <summary>
-    /// An entry where a list or window the Settings window replaces was (for one release, docs/site/ux-audit.md "Risks"):
-    /// "(name) (moved to Settings &gt; (page))", which opens the window at that page and closes the menu. Its Tag is the page id.
-    /// </summary>
-    ToolStripMenuItem MovedItem(string name, string pageId)
-    {
-        string title = SettingsModel.Pages.FirstOrDefault(p => p.Id == pageId)?.Title ?? Platforms.Plugins.FirstOrDefault(p => SettingsForm.PluginPrefix + p.Id == pageId)?.Name ?? pageId;
-        return MenuStaysOpen.Closes(new ToolStripMenuItem(name + " (moved to Settings > " + title.Replace("&", "&&", StringComparison.Ordinal) + ")", null, (_, _) => ShowSettings(pageId))
-        {
-            Tag = MovedTag + pageId,
-            ToolTipText = "Now on the " + title + " page of the Settings window (File > Settings).",
-        });
-    }
-
-    /// <summary>The Tag prefix of the moved entries (selftest).</summary>
-    internal const string MovedTag = "moved-to:";
-
     /// <summary>A menu item whose tick follows a setting (the Settings window can change it while the menu is closed).</summary>
     ToolStripMenuItem Tick(ToolStripMenuItem item, Func<bool> on)
     {
@@ -122,18 +105,13 @@ public sealed partial class MainForm
         RefreshDisplayChecks();
         _showFps.Checked = _settings.ShowFps;
         _rewindItem.Checked = Host.RewindEnabled;
-        _slowdownItem.Checked = _settings.ShowSlowdownIndicator;
-        _autoDevices.Checked = _settings.AutoDevices;
         _kbSymbolic.Checked = _settings.KeyboardSymbolic;
-        _raSound.Checked = _settings.RaSound;
-        foreach (var (r, it) in _turboItems) it.Checked = r == _settings.TurboRate;
         SetVolume(_settings.Volume, _settings.Muted, false);
         _manualConfig = InputSetup.Manual(_settings);
         var c = Host.Nes.InputConfig;
         for (int p = 0; p < 2; p++)
             foreach (var (d, it) in _portItems[p]) it.Checked = !c.FourScore && (int)(p == 0 ? c.Port1 : c.Port2) == d;
         foreach (var (e, it) in _expItems) it.Checked = (int)c.Expansion == e;
-        _fourScore.Checked = c.FourScore;
         RaUpdateMenu();
         UpdateIdeUi();
     }
@@ -205,7 +183,6 @@ public sealed partial class MainForm
                 break;
             case "gb-tilt": ShowTiltControls(); break;
             case "vr-settings": ShowVrSettings(); break;
-            case "display-dialog": ShowDisplayDialog(); break;
             case "sync-now": SyncNow(); break;
             case "sync-stop": _statusLabel.Text = BatterySyncModel.StopSync(_settings); break;
             case "plugins": SettingsWindow?.ShowPage("plugins"); break;

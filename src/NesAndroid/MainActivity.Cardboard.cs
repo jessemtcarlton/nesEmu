@@ -58,7 +58,7 @@ public partial class MainActivity
     void BuildStereoRows()
     {
         Section(MenuScope.Cardboard);
-        Row(PanelButton("Cardboard view", Leave(EnterCardboard), () => _host.IsLoaded, primary: true), PanelButton("Cardboard viewer…", Leave(ShowCardboardSettings)));
+        Row(PanelButton("Cardboard view", Leave(EnterCardboard), () => _host.IsLoaded, primary: true)); // the viewer: Settings > VR
         Caption(CardboardHint);
     }
 
@@ -72,7 +72,7 @@ public partial class MainActivity
             : Shows(MenuScope.Glasses) ? "This game shows on a big flat screen (3-D glasses games show in 3-D while their 3-D mode is on)."
             : "This game shows on a big flat screen.";
         return "Put the phone in a Cardboard-style viewer and play with a controller. " + how
-            + " Leave with Back or a long press on the screen. Viewer: " + ViewerName(ViewerProfile) + ".";
+            + " Leave with Back or a long press on the screen. Viewer: " + ViewerName(ViewerProfile) + " (Settings > VR).";
     }
 
     /// <summary>The 3-D glasses row's caption for the running system.</summary>

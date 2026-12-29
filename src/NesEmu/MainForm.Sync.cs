@@ -3,42 +3,24 @@ using System.Globalization;
 
 namespace NesEmu;
 
-// Save sync folder (File > Battery Save): battery saves and save states mirrored both ways with a folder the user picks (e.g. in
+// Save sync folder (Settings > Saves and states; File > Battery save > Sync now): battery saves and save states mirrored both ways with a folder the user picks (e.g. in
 // Google Drive / OneDrive / Syncthing), newest wins, see NesCore/Sync/SaveSync.cs. Same file names and formats as the Android app,
 // which can use the same folder. Also the state slot menu's thumbnails + times (NesCore.StateThumbnail).
 public sealed partial class MainForm
 {
-    ToolStripMenuItem? _syncNow, _syncOff;
+    ToolStripMenuItem? _syncNow;
 
+    /// <summary>File &gt; Battery save &gt; Sync now (choosing the folder and stopping are on the Settings window's Saves and states page).</summary>
     void AddSyncMenu(ToolStripMenuItem battery)
     {
         battery.DropDownItems.Add(new ToolStripSeparator());
-        var choose = new ToolStripMenuItem(BatterySyncModel.SyncFolderText(_settings), null, (_, _) => ChooseSyncFolder());
         _syncNow = new ToolStripMenuItem(BatterySyncModel.SyncNowText, null, (_, _) => SyncNow());
-        _syncOff = new ToolStripMenuItem(BatterySyncModel.SyncOffText, null, (_, _) => _statusLabel.Text = BatterySyncModel.StopSync(_settings));
-        battery.DropDownItems.AddRange(new ToolStripItem[] { choose, _syncNow, _syncOff });
+        battery.DropDownItems.Add(_syncNow);
         battery.DropDownOpening += (_, _) =>
         {
-            choose.Text = BatterySyncModel.SyncFolderText(_settings);
-            _syncNow.Enabled = _syncOff.Enabled = BatterySyncModel.SyncFolder(_settings) != null;
+            _syncNow.Enabled = BatterySyncModel.SyncFolder(_settings) != null;
+            _syncNow.Text = BatterySyncModel.SyncNowText + (_syncNow.Enabled ? "" : " - no sync folder");
         };
-    }
-
-    void ChooseSyncFolder()
-    {
-        using var dlg = new FolderBrowserDialog
-        {
-            Description = BatterySyncModel.SyncFolderTitle + ". The Android app can use the same folder.",
-            UseDescriptionForTitle = true,
-            SelectedPath = _settings.SyncFolder ?? "",
-        };
-        if (dlg.ShowDialog(this) != DialogResult.OK) return;
-        if (BatterySyncModel.SetSyncFolder(_settings, dlg.SelectedPath) is { } refusal)
-        {
-            MessageBox.Show(this, refusal, "BeamRacer", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            return;
-        }
-        SyncNow();
     }
 
     void SyncGameBeforeLoad(string game)

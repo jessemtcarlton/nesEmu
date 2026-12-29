@@ -69,7 +69,7 @@ public sealed partial class MainForm
             if (kb.IsDefault) _settings.KeyboardMaps.Remove(id); else _settings.KeyboardMaps[id] = kb.ToString();
             Host.ReloadKeyboardBindings();
         }
-        _settings.AutoDevices = _autoDevices.Checked = dlg.AutoDevices;
+        _settings.AutoDevices = dlg.AutoDevices;
         if (!dlg.Config.Equals(Host.Nes.InputConfig)) SetInputConfig(dlg.Config, true);
         _settings.Save();
     }
@@ -192,11 +192,9 @@ public sealed partial class MainForm
         _closeGameItem.ShortcutKeyDisplayString = T(Hotkey.CloseGame);
         _muteItem.ShortcutKeyDisplayString = T(Hotkey.Mute); // MainForm.Sound.cs
         for (int i = 0; i < 10; i++) _slotItems[i].ShortcutKeyDisplayString = T(Hotkey.Slot0 + i);
-        string ff = T(Hotkey.FastForward), rw = T(Hotkey.Rewind), mic = T(Hotkey.Microphone);
-        _ffHoldItem.Text = ff.Length > 0 ? "Hold " + ff + " = fast-forward" : "Fast-forward (hold): no hotkey";
+        string rw = T(Hotkey.Rewind), mic = T(Hotkey.Microphone);
         _rewindItem.Text = "Re&wind" + (rw.Length > 0 ? " (hold " + rw + ")" : " (hotkey not bound)");
         _micItem.Text = mic.Length > 0 ? "Microphone: hold " + mic + " (Famicom player 2 mic)" : "Microphone: not bound (Input > Controllers > Hotkeys)";
-        _turboMenu.Text = "Turbo rate (player 1: turbo A = " + m.ButtonText(0, NesButton.TurboA) + "; turbo B = " + m.ButtonText(0, NesButton.TurboB) + ")";
         RefreshTasTexts();
         RefreshVideoUi();
         UpdateSlotUi();

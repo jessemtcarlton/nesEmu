@@ -30,7 +30,7 @@ the same model. Desktop and Android play together.
    | **Speed** | 75% - 100% - 125% - 150% - 200%, or type a percentage 50-300 |
 
 3. Optionally tick "Send the game to players who don't have it. I have the right to share this file (e.g. homebrew or my own
-   work)." (shown when Netplay > Allow sending games to players (host) is on; it is unticked every session).
+   work)." (shown when Settings > Netplay > Allow sending games to players (host) is on; it is unticked every session).
 4. **Start**. Waiting players can be removed with **Turn away waiting players**.
 
 For internet play only the host forwards the UDP port on the router; the host relays everyone's input.

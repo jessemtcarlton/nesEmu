@@ -4,8 +4,8 @@ using NesEmu;
 namespace BeamRacer.CrossPlatform;
 
 // Emulation's plugin platform commands, made from SystemMenusModel (shared with the Windows app's menus) again whenever their
-// parent menu opens, and, for one release, an entry in place of each per-system settings submenu that moved into the Settings
-// window (whose system pages are the same model's items: SettingsModel).
+// parent menu opens. Every system's settings are pages of the Settings window (the same model's items: SettingsModel), reached
+// from Emulation > <system> settings….
 static partial class AppMenus
 {
     /// <summary>The model's &amp; before an access key as Avalonia's _ (a name's own _ doubled, its doubled &amp; single).</summary>
@@ -61,40 +61,5 @@ static partial class AppMenus
         var m = SystemModel(c);
         var h = c.Session.Host;
         yield return SettingsSubmenu(m.PlatformCommands, null, () => h.IsLoaded && Platforms.IsPlugin(h.RunningSystem));
-    }
-
-    /// <summary>For one release, the per-system submenus that moved into the Settings window, each where it was and shown for its
-    /// systems as before, opening the system's page (the 3-D glasses: Video).</summary>
-    static IEnumerable<MenuNode> MovedSystemMenus(AppCommands c)
-    {
-        var m = SystemModel(c);
-        // the submenu's own label, without the reason a greyed one carries after " - "
-        static string Label(SettingsMenuItem it)
-        {
-            string t = AccessKeys(it.Text);
-            int at = t.IndexOf(" - ", StringComparison.Ordinal);
-            return at > 0 ? t[..at] : t;
-        }
-        MenuNode From(Func<SettingsMenuItem> build, string page, ConsoleSystem[] systems) => Moved(c, Label(build()), page, systems);
-        yield return Moved(c, "NES: emulate OAM corruption", "nes", SystemScope.Nes);
-        yield return From(m.FdsBios, "nes", SystemScope.Nes);
-        yield return From(m.ConsoleRevision, "nes", SystemScope.Nes);
-        yield return From(m.VsDipSwitches, "nes", SystemScope.Nes);
-        yield return From(m.GameBoy, "gameboy", SystemScope.GameBoy);
-        yield return From(m.SuperNes, "snes", SystemScope.SuperNes);
-        yield return From(m.GameBoyAdvance, "gba", SystemScope.GameBoyAdvance);
-        yield return From(m.Sega8, "sega8", SystemScope.Sega8);
-        yield return From(m.VirtualBoy, "virtualboy", SystemScope.VirtualBoy);
-        yield return From(m.Glasses, "video", SystemScope.Glasses);
-        yield return From(m.PokemonMini, "pokemonmini", SystemScope.PokemonMini);
-        yield return From(m.MegaDrive, "megadrive", SystemScope.MegaDrive);
-        yield return From(m.PcEngine, "pcengine", SystemScope.PcEngine);
-        yield return From(m.Sega32X, "32x", SystemScope.Sega32X);
-        yield return From(m.SegaCd, "segacd", SystemScope.SegaCd);
-        yield return From(m.Commodore, "commodore", SystemScope.Commodore);
-        yield return From(m.Msx, "msx", SystemScope.Msx);
-        yield return From(m.FmTowns, "towns", [ConsoleSystem.FmTowns]);
-        yield return Moved(c, "Game & Watch: _artwork folder", "gameandwatch", SystemScope.GameAndWatch);
-        yield return From(m.Atari8, "atari8", SystemScope.Atari8);
     }
 }

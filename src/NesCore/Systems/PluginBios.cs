@@ -30,7 +30,7 @@ public static class PluginBios
         }
         if (mode == "auto" && lib != null) return lib;
         if (mode == "original" || !spec.HasBuiltIn)
-            throw new InvalidDataException($"{platform.Name} needs {spec.Description} ({spec.FileName}): choose it in Emulation > Platform settings > {platform.Name}, or put it next to the game.");
+            throw new InvalidDataException($"{platform.Name} needs {spec.Description} ({spec.FileName}): choose it in File > Settings… > {platform.Name}, or put it next to the game.");
         return null;
     }
 

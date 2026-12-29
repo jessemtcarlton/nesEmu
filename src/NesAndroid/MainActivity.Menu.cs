@@ -311,8 +311,7 @@ public partial class MainActivity
         Label("Battery saves");
         Row(PanelButton("Export battery save…", Leave(() => BatteryTransfer.Start(this, _host, BatteryTransfer.ReqExportOne)), () => _host.HasBattery),
             PanelButton("Import battery save…", Leave(() => BatteryTransfer.Start(this, _host, BatteryTransfer.ReqImportOne)), () => _host.HasBattery));
-        Row(PanelButton("Export all saves (.zip)…", Leave(() => BatteryTransfer.Start(this, _host, BatteryTransfer.ReqExportAll))),
-            PanelButton("Import all saves (.zip)…", Leave(() => BatteryTransfer.Start(this, _host, BatteryTransfer.ReqImportAll))));
+        // all saves as a .zip: Settings > Saves and states
 
         // ---- RetroAchievements
         Section(MenuScope.Achievements);
@@ -344,21 +343,19 @@ public partial class MainActivity
             Dropdown("Port 2", devNames, () => (int)_host.Nes.InputConfig.Port2, i => SetPortDevice(2, (PortDevice)i), () => !_host.Nes.InputConfig.FourScore);
             Caption(() => _host.Nes.InputConfig.FourScore ? "Four Score is plugged into both ports (4 controllers)." : "");
             Choice("Expansion port", new[] { "None", "Famicom 4-player", "Arkanoid (FC)", "Family BASIC", "Hyper Shot", "Jissen Mahjong" }, () => (int)_host.Nes.InputConfig.Expansion, i => SetExpansion((ExpansionDevice)i), perRow: 2);
-            Toggle("Four Score (4 players)", () => _host.Nes.InputConfig.FourScore, SetFourScore);
             BuildFamilyBasicRows(); // MainActivity.FamilyBasic.cs
             BuildBarcodeRows(); // MainActivity.Barcode.cs
         }
-        // the turbo rate, the touch d-pad and turbo buttons, choosing devices by the game: Settings > Input
+        // Four Score, the turbo rate, the touch d-pad and turbo buttons, choosing devices by the game: Settings > Input
         if (Shows(MenuScope.Microphone)) Toggle("Microphone button (Famicom)", () => _micBtn, SetMicButton);
 
         BuildKeyboardRows(); // computers and drives: MainActivity.Keyboard.cs
 
         // ---- Display
         Section(MenuScope.Display);
-        // the picture's settings are on the Video pages of Settings; here what is changed while watching the game
+        // the picture's settings are on the Video pages of Settings, the slowdown mark on On-screen display; here what is changed
+        // while watching the game
         Toggle("Show FPS", () => _showFps, SetShowFps);
-        Toggle(NesCore.Display.SlowdownMark.MenuText, () => _host.Slowdown.Enabled, SetSlowdownMark, help: NesCore.Display.SlowdownMark.MenuTip);
-        Caption(() => "So far: " + _host.Slowdown.Summary);
         if (Shows(MenuScope.NesPicture))
         {
             Label("NES picture and palette");
