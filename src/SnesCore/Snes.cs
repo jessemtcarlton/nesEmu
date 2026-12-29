@@ -67,6 +67,8 @@ public sealed partial class Snes : ICpuBus
     bool _joyLatch;
     long _autoJoyStart, _autoJoyEnd;
     bool _joyPolled;
+    /// <summary>The auto-joypad read of the vblank that ended the last frame is still to take the pads (<see cref="LatchPads"/>).</summary>
+    bool _joyLatchPending;
 
     public Snes()
     {
@@ -154,7 +156,7 @@ public sealed partial class Snes : ICpuBus
         _mdr = 0; _nmitimen = 0; Wrio = 0xFF; _wrmpya = _wrmpyb = _wrdivb = 0xFF; _wrdiv = 0xFFFF;
         _htime = _vtime = 0x1FF; _memsel = 0; _hdmaen = 0; _rddiv = _rdmpy = 0;
         _nmiFlag = _irqFlag = false; InVblank = false; _wramAddr = 0;
-        _joyLatch = false; Array.Clear(_joy); Array.Clear(_shift); _autoJoyStart = _autoJoyEnd = 0; _frameDone = false;
+        _joyLatch = false; _joyLatchPending = false; Array.Clear(_joy); Array.Clear(_shift); _autoJoyStart = _autoJoyEnd = 0; _frameDone = false;
         _mdmaPending = 0;
         Msu?.Reset();
         Array.Clear(_dma); Array.Fill(_dma, (byte)0xFF);
@@ -173,6 +175,7 @@ public sealed partial class Snes : ICpuBus
         if (Cart == null) return;
         _frameDone = false;
         _joyPolled = false;
+        if (_joyLatchPending) LatchPads();
         while (!_frameDone)
         {
             StepHook?.Invoke();
@@ -322,7 +325,7 @@ public sealed partial class Snes : ICpuBus
             _nmiFlag = true;
             if ((_nmitimen & 0x80) != 0) Cpu.NmiPending = true;
             Ppu.StartVblank();
-            if ((_nmitimen & 1) != 0) AutoJoypad();
+            if ((_nmitimen & 1) != 0) AutoJoypad(); // the pads themselves at the next frame's start (LatchPads)
             ComposeFrame();
             FrameCount++;
             _frameDone = true;
@@ -368,10 +371,23 @@ public sealed partial class Snes : ICpuBus
         _frameBufferUsed = used;
     }
 
+    /// <summary>The auto-joypad read of this vblank: its busy time from H=32.5-95.5 (see <see cref="AutoJoypadStart"/>). The frame
+    /// ends at the vblank's start, before the read begins, so the pads it takes are the ones the host sets for the next frame:
+    /// <see cref="LatchPads"/> runs when that frame starts. Taken at the vblank's start instead, a button reached the game a frame
+    /// after the frame it was pressed for (one frame later than Mesen 2 and Mesen-S, measured on a Super FX 2 homebrew with
+    /// recorded inputs: docs/cleanroom/SNESCORE.md "Input lag").</summary>
     void AutoJoypad()
     {
         _autoJoyStart = AutoJoypadStart(_clock - _h);
         _autoJoyEnd = _autoJoyStart + 4224;
+        _joyLatchPending = true;
+        if (_latchAtVblank) LatchPads(); // a movie of an earlier build (Snes.Movie.cs)
+    }
+
+    /// <summary>The auto-joypad read takes the pads (the host's buttons for the frame that is starting).</summary>
+    void LatchPads()
+    {
+        _joyLatchPending = false;
         for (int p = 0; p < 2; p++)
         {
             _joy[p] = Reverse16(_pad[p]);

@@ -71,8 +71,11 @@ public sealed partial class SnesSuperFx
     /// (fullsnes "GSU Multiply Opcodes").</summary>
     int MulClocks(int fast, int standard) => (_cfgr & 0x20) != 0 ? fast : standard;
 
-    /// <summary>Executes one opcode (its prefixes are already applied). Clocks are the documented first figure of each
-    /// opcode; see the cleanroom file for the waits that are not modelled.</summary>
+    /// <summary>Executes one opcode (its prefixes are already applied). Clocks are the documented first figure of each opcode
+    /// from the cache, less the prefix byte that is part of it: the tables' figure for an ALT1 / ALT2 / ALT3 opcode (3D 5n ADC
+    /// is 2) and for MOVE and MOVES (2s 1d is 2) counts the prefix (fullsnes "GSU ALU Opcodes"; book II's instruction pages give
+    /// 6 clocks from ROM for ADC Rn, two bytes at 3), and the prefix's own clock is spent when it is read (Step). The waits come
+    /// on top: the ROM buffer (GETx, ROMB), the RAM write buffer (stores, loads, RAMB) and the pixel cache.</summary>
     void Execute(int op)
     {
         int n = op & 15;
@@ -122,7 +125,7 @@ public sealed partial class SnesSuperFx
 
             case 0x1: // 1n with WITH set: MOVE Rd,Rs (fullsnes "GSU Prefix Opcodes"); without it the TO prefix was taken
                 SetReg(n, (ushort)src);
-                Spend(2);
+                Spend(1); // 2 with WITH
                 break;
 
             case 0x3:
@@ -131,7 +134,7 @@ public sealed partial class SnesSuperFx
                     // STW (Rn) / STB (Rn): store Rs at the address in Rn
                     if (alt == 1) StoreByte(_ramb, _r[n], (byte)src);
                     else StoreWord(_ramb, _r[n], (ushort)src);
-                    Spend(alt == 1 ? 2 : 1);
+                    Spend(1); // STW 1, STB 2 with its prefix
                 }
                 else if (n == 0xC) // LOOP: R12 - 1, branch to R13 while not zero (flags S and Z only)
                 {
@@ -148,8 +151,8 @@ public sealed partial class SnesSuperFx
                 if (n <= 11)
                 {
                     // LDW (Rn) / LDB (Rn): Rd from the address in Rn
-                    if (alt == 1) { SetReg(_dreg, LoadByte(_ramb, _r[n])); Spend(6); }
-                    else { SetReg(_dreg, LoadWord(_ramb, _r[n])); Spend(7); }
+                    if (alt == 1) { SetReg(_dreg, LoadByte(_ramb, _r[n])); Spend(LoadClocks(5, 1, false)); } // LDB 6 with its prefix
+                    else { SetReg(_dreg, LoadWord(_ramb, _r[n])); Spend(LoadClocks(7, 1, true)); } // LDW 7
                     break;
                 }
                 switch (n)
@@ -160,7 +163,8 @@ public sealed partial class SnesSuperFx
                             ushort r = ReadPixel();
                             SetZs(r);
                             SetReg(_dreg, r);
-                            Spend(20); // the manual's least figure from the cache, the cache waits on top
+                            // the manual's least figure from the cache, 20 with the prefix; the waits on top (the references 22)
+                            Spend(Timing == SuperFxTiming.Emulators ? 21 : 19);
                         }
                         else
                         {
@@ -180,7 +184,7 @@ public sealed partial class SnesSuperFx
                         if (alt == 1)
                         {
                             _por = (byte)(src & 0x1F);
-                            Spend(2);
+                            Spend(1); // 2 with the prefix
                         }
                         else
                         {
@@ -205,7 +209,7 @@ public sealed partial class SnesSuperFx
                     int operand = immediate ? n : _r[n];
                     int carry = alt is 1 or 3 ? (Flag(FlagCy) ? 1 : 0) : 0;
                     SetReg(_dreg, AddWithCarry((ushort)src, (ushort)operand, carry));
-                    Spend(alt == 0 ? 1 : 2);
+                    Spend(1);
                     break;
                 }
 
@@ -216,12 +220,12 @@ public sealed partial class SnesSuperFx
                     if (alt == 3)
                     {
                         SubWithBorrow((ushort)_r[_sreg], (ushort)operand, 0);
-                        Spend(2);
+                        Spend(1);
                         break;
                     }
                     int borrow = alt == 1 ? (Flag(FlagCy) ? 0 : 1) : 0;
                     SetReg(_dreg, SubWithBorrow((ushort)src, (ushort)operand, borrow));
-                    Spend(alt == 0 ? 1 : 2);
+                    Spend(1);
                     break;
                 }
 
@@ -245,7 +249,7 @@ public sealed partial class SnesSuperFx
                     ushort r = (ushort)(src & operand);
                     SetZs(r);
                     SetReg(_dreg, r);
-                    Spend(alt == 0 ? 1 : 2);
+                    Spend(1);
                     break;
                 }
 
@@ -259,7 +263,7 @@ public sealed partial class SnesSuperFx
                     ushort r = (ushort)product;
                     SetZs(r);
                     SetReg(_dreg, r);
-                    Spend(alt == 0 ? MulClocks(1, 2) : MulClocks(2, 3));
+                    Spend(MulClocks(1, 2)); // MULT Rn 1 / 2; MULT #n and UMULT 2 / 3 with their prefix
                     break;
                 }
 
@@ -288,7 +292,7 @@ public sealed partial class SnesSuperFx
                             SetFlag(FlagCy, (src & 1) != 0);
                             SetZs(r);
                             SetReg(_dreg, r);
-                            Spend(alt == 1 ? 2 : 1);
+                            Spend(1); // DIV2 2 with its prefix
                             break;
                         }
                     case 0x7: // ROR: through carry
@@ -304,7 +308,7 @@ public sealed partial class SnesSuperFx
                         if (alt == 1)
                         {
                             JumpTo((ushort)src, true, (byte)_r[n]);
-                            Spend(2);
+                            Spend(1); // 2 with the prefix
                         }
                         else
                         {
@@ -332,7 +336,7 @@ public sealed partial class SnesSuperFx
                             {
                                 _r[4] = low;
                                 SetReg(_dreg, high);
-                                Spend(MulClocks(5, 9));
+                                Spend(MulClocks(4, 8)); // 5 / 9 with the prefix
                             }
                             else
                             {
@@ -352,12 +356,12 @@ public sealed partial class SnesSuperFx
                     if (alt == 1)
                     {
                         SetReg(n, LoadWord(_ramb, (ushort)(operand * 2)));
-                        Spend(10);
+                        Spend(LoadClocks(9, 2, true)); // LMS 10 with the prefix
                     }
                     else if (alt == 2)
                     {
                         StoreWord(_ramb, (ushort)(operand * 2), _r[n]);
-                        Spend(3);
+                        Spend(2); // SMS 3 with the prefix
                     }
                     else
                     {
@@ -374,7 +378,7 @@ public sealed partial class SnesSuperFx
                     SetFlag(FlagOv, (v & 0x80) != 0);
                     SetFlag(FlagS, (v & 0x8000) != 0);
                     SetFlag(FlagZ, v == 0);
-                    Spend(2);
+                    Spend(1); // 2 with WITH
                     break;
                 }
 
@@ -395,7 +399,7 @@ public sealed partial class SnesSuperFx
                     ushort r = (ushort)(alt is 1 or 3 ? src ^ operand : src | operand);
                     SetZs(r);
                     SetReg(_dreg, r);
-                    Spend(alt == 0 ? 1 : 2);
+                    Spend(1);
                     break;
                 }
 
@@ -410,8 +414,10 @@ public sealed partial class SnesSuperFx
                     break;
                 }
                 // GETC (ROM byte to COLR), RAMB and ROMB with ALT2 / ALT3
-                if (alt == 2) { _ramb = src & 1; Spend(2); }
-                else if (alt == 3) { _romb = (byte)src; Spend(2); }
+                // RAMB waits for the RAM write buffer and ROMB for the ROM buffer's load (book II 7.2.1 and 7.1.1); 2 clocks
+                // with the prefix
+                if (alt == 2) { RamWait(); _ramb = src & 1; Spend(1); }
+                else if (alt == 3) { if (_clock < _romReadyAt) _clock = _romReadyAt; _romb = (byte)src; Spend(1); }
                 else { SetColor(RomData()); Spend(1); } // GETC: COLR from the ROM buffer, through POR
                 break;
 
@@ -437,7 +443,7 @@ public sealed partial class SnesSuperFx
                         _ => v,
                     };
                     SetReg(_dreg, r);
-                    Spend(alt == 0 ? 1 : 2);
+                    Spend(1); // GETB 1, GETBH / GETBL / GETBS 2 with the prefix
                     break;
                 }
 
@@ -449,12 +455,12 @@ public sealed partial class SnesSuperFx
                     if (alt == 1)
                     {
                         SetReg(n, LoadWord(_ramb, address));
-                        Spend(11);
+                        Spend(LoadClocks(10, 3, true)); // LM 11 with the prefix (14 at 21.4 MHz, book II 7.3 example 5)
                     }
                     else if (alt == 2)
                     {
                         StoreWord(_ramb, address, _r[n]);
-                        Spend(4);
+                        Spend(3); // SM 4 with the prefix
                     }
                     else
                     {

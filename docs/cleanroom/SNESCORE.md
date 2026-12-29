@@ -57,6 +57,137 @@ Before, $FFC9 fell inside the clear loop's branch, the program wrote $0000 to th
 a black screen. Entering the original ROM at other addresses is not supported. `snestest --part boards` sends the SPC700
 to $FFC9 and checks for $AA/$BB.
 
+The transfer loop (branch `gsu-timing`, from $FFD5) was rewritten for its speed. The first version took 27 SPC700 cycles a
+byte; a game that uploads its sound program byte by byte (the Super FX 2 homebrew below, 61775 bytes) reached its main loop
+at frame 114 against 102 in Mesen-S. The upload rate was measured as a black box: `gsutest --probe-rom` writes a cartridge
+that uploads 256 bytes twelve times through the boot ROM, with 0 to 11 NOPs after each acknowledge, and times each upload
+with the H/V counter latch. Mesen-S 0.4.0, bsnes 115 (libretro cores) and Mesen 2.2.1 all take 525 master clocks a byte
+(25 SPC700 cycles) with up to 3 NOPs, and more after; the old program took 567.5 up to 2 NOPs. The new loop is still original
+code, laid out to meet both measured figures: 25 cycles a byte, and 16 cycles from the acknowledge's write to the next read
+of port 0 (a first layout with 14 met the rate but missed the homebrew's slower CPU loop on every byte, main loop at frame
+120). It now takes 526 master clocks a byte up to 2 NOPs, 532 at 3, and the homebrew's main loop starts at frame 103.
+$FFC0-$FFD4 (the clear, the signature, the wait for the $CC kick) did not move, so a state saved while the SPC700 waits
+for the kick still runs; a state of an older build saved in the middle of an upload does not (`statecompat` passes).
+
+## Super FX timing against other emulators (branch `gsu-timing`)
+
+The test case was the user's own Super FX 2 homebrew (a GSU-2 world renderer; the ROM is not in the repository). Its world
+redraw counter is WRAM $16. The same per-frame inputs (recorded from Mesen 2.2.1 playing the level with the project's bot)
+were replayed in each emulator with `NesTest lrcompare replay <core.dll|ours> <rom> <inputs> --words 5A,5C,5E,16`
+(`tools/NesTest/Libretro/LrReplay.cs`; bsnes's libretro core exposes no system RAM, so its RAM was found in its save state:
+`--locate`, which votes on 32-byte pieces of a RAM dump from Mesen-S). Frames per redraw are the frames between two
+redraws, averaged; the first redraw is the first frame with $16 = 1. Mesen 2's figures are from the recording itself.
+
+| Emulator | frames per redraw, frames 400-1300 | frames 400-2400 | first redraw |
+|---|---|---|---|
+| Mesen 2.2.1 (the recording) | 5.96 | 5.88 | 106 |
+| Mesen-S 0.4.0 (libretro) | 5.96 | 5.81 | 106 |
+| bsnes 115 (libretro) | 5.81 | (the core stopped at frame 1312) | 106 |
+| BeamRacer before (main 7028459e) | 5.59 | 5.49 | 117 |
+| BeamRacer, book II timing, before the input lag fix | 6.29 | 6.13 | 108 |
+| BeamRacer now, Match emulators (the default) | 5.81 | 5.68 | 107 |
+| BeamRacer now, Match documentation | 6.25 | 6.12 | 108 |
+
+ares v148 and higan v104-v107 have no scripting or command-line test runner, and reading their RAM would need the screen or a
+long interactive session, so they were not measured. A check by eye in ares: load the ROM with no input, open Tools > Memory
+(unverified that v148's viewer shows WRAM), pause at about 10 s and 20 s (frames 600 and 1200, with frame advance) and read
+the word at $7E0016 against these idle values (no buttons from power-on; `lrcompare replay ... <empty inputs file>`, Mesen 2 by
+its test runner): Mesen 2 86 and 194, Mesen-S 86 and 195, BeamRacer before 90 and 205, now 88 and 199 with Match emulators and 81 and 183 with Match documentation. bsnes's core stopped
+the process when its state was taken every frame, so it has no idle figures.
+
+The first redraw came 12 frames late because of the SPC700 boot ROM, not the Super FX (see "The IPL boot ROM" above); with the
+new transfer loop it comes 2 frames late.
+
+The frames per redraw: the old Super FX timing was faster than the three references, and the new one, which follows the SNES
+Development Manual book II (docs/cleanroom/SNESCHIPS.md "Instruction timing"), is slower than them. A probe cartridge
+(`gsutest --probe-rom`) times 39 GSU snippets, 512 rounds each in a LOOP, with the H/V counter latch, minus an empty loop. The
+three references agree with each other to 0.15 clock. GSU clocks a round (21.4 MHz unless marked):
+
+| Snippet | book II | BeamRacer, Match documentation | Mesen-S, bsnes, Mesen 2 |
+|---|---|---|---|
+| ADC R3 (3D 53) | 2 | 1.94 | 2.20 |
+| STW (R1); STW (R2) | 1 + 10 | 17.95 | 18.08-18.21 |
+| example 1: MOVE R14 + GETB | 14 | 14.02 | 14.28 |
+| example 2 | 10 | 10.14 | 10.27 |
+| example 3: STW, STW | 17 | 17.95 | 22.35 |
+| example 4: STW 3 clocks after STW | 14 | 17.95 | 19.35 |
+| example 5: LM, INC, SM | 19 | 23.02 | 14.28 |
+| example 6: LM, INC, SBK | 16 | 21.95 | 11.28 |
+| LDW (R3) | 7 (10.7 MHz page) | 10.94 | 1.14 |
+| LM R3,(0000) | 14 (example 5) | 14.02 | 4.14 |
+| SM (0000),R3 | 4-9 (10.7 MHz) | 7.94 | 9.08-9.21 |
+| STW (R1); LDW (R2) | - | 20.95 | 11.28 |
+| INC R14; GETB | - | 6.08 | 6.08-6.21 |
+| STW (R1); RAMB | - | 10.94 | 11.28 |
+| 8 PLOTs, 4 bpp (a whole row) | 1~48 | 18.08 | 28.22-28.35 |
+| PLOT, one pixel a row | 1~48 | 37.96 | 42.02-42.16 |
+| RPIX | 20-74 | 20.02 | 22.35 |
+| 4 NOPs from ROM | 3 a byte | 20.02 | -3.93 |
+| LDW (R3), 10.7 MHz | 7 | 7.04 | 1.10 |
+| LM, 10.7 MHz | 11 | 11.00 | 4.10 |
+| 8 PLOTs, 10.7 MHz | 1~48 | 10.07 | 20.18 |
+
+(The snippet rows inside a loop include the loop's own interaction with the buffers, so "example 4" in a loop is not the
+book's 14; ours gives 14 with the snippet run once, which `gsutest` checks. The "from ROM" rows of the references are not
+usable: their uncached loop came out faster than the cached one.)
+
+So the references take about 1 clock for a load from game RAM at both clock speeds, against book II's 7 at 10.7 MHz and its
+example 5 (LM 14 clocks at 21.4 MHz), and they stall the GSU while the pixel cache writes a row, where book II 8.1.3 has the
+secondary cache write it while the primary one takes the next pixels. The homebrew does about 41000 loads, 28000 stores
+and 53000 PLOTs a redraw (counted in this core), so loads alone make up the difference. Match documentation follows the manual, which is the
+only public source with figures for these; which one a console matches is open (no hardware was available). The changes
+that made the old timing faster, each measured alone on the homebrew (frames per redraw, 400-2400): no RAM write buffer
+(5.78 with only it left out), the 10.7 MHz load figures used at 21.4 MHz (5.70), a 2-clock line fill and the 3-clock
+uncached byte at 21.4 MHz (6.09 and 6.09 with only those left out), against the prefix charged twice, which made it slower
+(6.31 without that fix).
+
+**The setting (Emulation > Super NES > Super FX timing).** As the user chose, both timings are kept: *Match emulators*, the
+default, and *Match documentation* (`SuperFxTiming`, `SnesSuperFx.Timing`). They differ in two places only, both fitted to
+the probe as a black box: a load from game RAM costs its opcode bytes (LDW 1, LDB 2, LMS 3, LM 4 clocks with the prefix, at
+either clock; it still waits for the RAM write buffer), and a row the pixel cache writes stalls the GSU until it is written
+(8 PLOTs of a 4 bpp row 8 + 4 x 5 = 28 clocks, one pixel a row 1 + 1 + 8 x 5 = 42, at 10.7 MHz 8 + 4 x 3 = 20: the
+references' 28.2, 42.0 and 20.2), with RPIX 2 clocks more (22). The stores, the ROM buffer, the code cache and everything else
+are the same in both. The probe with Match emulators (clocks, the references' figure in brackets): book II example 5 13.0
+(14.3), example 6 11.9 (11.3), LDW 1.0 (1.1), LDB 1.9 (2.2), LM 4.0 (4.1), LMS 3.0 (3.2), STW then LDW 10.9 (11.3), 8 PLOTs
+28.1 (28.2), one pixel a row 41.9 (42.0), RPIX 22.1 (22.4); at 10.7 MHz LDW 1.0 (1.1), LM 4.0 (4.1), 8 PLOTs 20.1 (20.2); every
+other row as in the table above. Left as they were, against the references: STW followed by 8 NOPs (ours 9, theirs 14.3), book II's
+examples 3 and 4 in a loop (18 against 22.4 and 19.4) and SM (7.9 against 9.1): the references take longer after a store in
+some sequences in a way no simple rule fitted. The timing is the chip's, kept in the save state, so a state replays with the
+timing it was made with whatever the setting; a movie records it ("options" block, below). With *Match emulators* the
+homebrew redraws at 5.81 frames over frames 400-1300 (bsnes 5.81, Mesen-S and Mesen 2 5.96) and 5.68 over 400-2400 (Mesen-S
+5.81, Mesen 2 5.88). `gsutest` checks both (the loads, the pixel row stall at both clocks and its absence in the other mode,
+the default, the timing kept by a state), each check shown to fail by breaking the code.
+
+**The user's bot**, unchanged (the project's Mesen script, run by `NesTest luarun <rom> <script> --superfx-timing <mode>`):
+it clears the level with no death at frame 4819 with Match emulators and 4822 with Match documentation (Mesen 2: clears at
+5350 after one death). Before the input lag fix it died at frames 691 and 1142 and timed out at 1590, in both timings: the
+lag, not the Super FX, sent it off its path. At frame 600 its position is now Mesen's exactly.
+
+## Input lag: the auto-joypad read takes the next frame's pads (branch `gsu-timing`)
+
+A frame here ends at the start of vblank (line 225). The auto-joypad read begins later, at H=32.5-95.5 of that line
+(fullsnes "Automatic Reading"), but the core took the pads at the vblank's start, before the host set the next frame's
+buttons, so a button reached the game one frame after the frame it was pressed for. Replaying Mesen's recorded inputs, our
+player positions were Mesen-S's shifted by exactly one frame (equal through frame 1426 with the shift, different without
+it), and the user's bot, which steers from the position every frame, died. Now `AutoJoypad` sets the read's busy time at
+the vblank and `LatchPads` takes the pads when the next frame starts (`RunFrame`), the moment the read begins on a console
+in the host's terms. The frame boundary, the picture and the frame count did not move. `snestest --part joypad` checks that a
+button set for a frame is in a game's $4219 read during that frame.
+
+Movies: a Super NES movie now has an "options" block (`IMovieOptionsCore`: byte 0 the pad latch, 1; byte 1 the Super FX
+timing, FFh without the chip). A movie without it was made by an earlier build: it plays with the earlier latch (the pads
+taken at the vblank), so it stays in sync; the core goes back to the new latch when the movie ends (`movietest` checks the
+block's round trip and both latches). A Super FX game's movie from before branch `gsu-timing` still plays with the new Super
+FX timing, so it may go out of sync. Save states are unaffected: the pending read is part of the state, and a state of an
+earlier build simply takes the next frame's pads. Netplay, rollback and run-ahead run on states and the same inputs on every
+side.
+
+The other cores were checked for the same thing (where each frame ends against where the host's buttons reach the game): in
+the NES, Game Boy, GBA, Mega Drive / 32X / Mega CD, Master System / Game Gear / SG-1000, PC Engine, Virtual Boy, Pokemon Mini,
+Game & Watch, Atari 2600 / 5200 / 7800 / 8-bit / Lynx / Jaguar, C64, VIC-20, MSX and FM Towns cores the pads are read live
+when the game reads its port, or copied in when the frame starts; none takes them before its frame ends, so none has this
+lag (code read, not measured against another emulator).
+
 ## Gaussian interpolation table
 
 `GaussTable.cs` holds the 512 values printed in fullsnes ("4-Point Gaussian Interpolation"). They are measurements of the

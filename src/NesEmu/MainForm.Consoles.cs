@@ -31,9 +31,33 @@ public sealed partial class MainForm
         }
         menu.DropDownOpening += (_, _) => { foreach (var (k, it) in items) it.Checked = k == _settings.SnesRegion; };
         menu.DropDownItems.Add(new ToolStripSeparator());
+        menu.DropDownItems.Add(BuildSuperFxTimingMenu());
         menu.DropDownItems.Add(BuildAddOnBiosMenu());
         menu.DropDownItems.Add(BuildSlotBMenu());
         AddEnhancementItems(menu, NesCore.Systems.EnhancementFamily.SuperNes); // MainForm.Enhancements.cs
+        return menu;
+    }
+
+    /// <summary>Emulation &gt; Super NES &gt; Super FX timing (SystemMenusModel.SuperFxTimingNames). A change restarts a running Super
+    /// FX game.</summary>
+    ToolStripMenuItem BuildSuperFxTimingMenu()
+    {
+        var menu = new ToolStripMenuItem(SystemMenusModel.SuperFxTimingText) { ToolTipText = SystemMenusModel.SuperFxTimingTip };
+        var items = new List<ToolStripMenuItem>();
+        for (int i = 0; i < SystemMenusModel.SuperFxTimingNames.Length; i++)
+        {
+            var t = (SnesCore.SuperFxTiming)i;
+            var it = new ToolStripMenuItem(SystemMenusModel.SuperFxTimingNames[i], null, (_, _) =>
+            {
+                SnesCore.SnesSuperFx.DefaultTiming = t;
+                _settings.SnesSuperFxTiming = (int)t;
+                _settings.Save();
+                if (Host.SnesActive && Host.Snes.SuperFx != null && Host.ApplyConsoleSettings()) UpdateSystemUi();
+            });
+            items.Add(it);
+            menu.DropDownItems.Add(it);
+        }
+        menu.DropDownOpening += (_, _) => { for (int i = 0; i < items.Count; i++) items[i].Checked = (int)SnesCore.SnesSuperFx.DefaultTiming == i; };
         return menu;
     }
 

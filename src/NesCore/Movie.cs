@@ -19,7 +19,8 @@ namespace NesCore;
 /// games that run on a BIOS: FDS disks, the GBA), "tail" (the frames' bytes after the first 12, <see cref="PortInput.Tail"/>: a
 /// computer's keyboard; u8 compression 1, u32 raw size, then the 20 bytes of every frame column-wise, Brotli; written only
 /// when a frame uses them, so a movie of a console is the same file as before keyboards existed), "enhance" (the core's
-/// <see cref="Enhancements"/> the movie was recorded with, <see cref="Enhancements.Write"/>; only when one was on).
+/// <see cref="Enhancements"/> the movie was recorded with, <see cref="Enhancements.Write"/>; only when one was on), "options"
+/// (the core's <see cref="IMovieOptionsCore.MovieOptions"/>, at most 64 bytes; only for such a core).
 /// Version 1 files load unchanged. A movie of another system stores that system's <see cref="InputFrame"/> bytes in the same
 /// 12-byte records (<see cref="Frames"/> holds them as <see cref="PortInput"/> values, converted losslessly with
 /// <see cref="PortInput.FromFrame"/>); the NES-only header fields (region, input devices, revisions) are left at their defaults.
@@ -56,6 +57,9 @@ public sealed partial class Movie
     /// <summary>The enhancements (sprite limit, overclock) the movie was recorded with, applied during playback; off when the
     /// file has no "enhance" block.</summary>
     public Enhancements Enhancements;
+    /// <summary>The core's emulation choices the movie was recorded with (<see cref="IMovieOptionsCore"/>), in an "options" block;
+    /// null for a movie without it.</summary>
+    public byte[]? Options;
     public string Author = "", Description = "";
     public readonly List<PortInput> Frames = new();
     /// <summary>Lag flag per frame (true = the game did not read the controllers in that frame); may be shorter than
@@ -134,6 +138,7 @@ public sealed partial class Movie
         if (PicturesBlock() is { } pictures) blocks.Add(("pictures", pictures));
         if (Bios is { } bios) blocks.Add(("bios", BitConverter.GetBytes(bios)));
         if (MsuChip) blocks.Add(("msu1", new byte[] { 1 }));
+        if (Options is { Length: > 0 and <= 64 } options) blocks.Add(("options", options));
         if (!Enhancements.Shared.IsOff)
         {
             var m = new MemoryStream();
@@ -210,6 +215,9 @@ public sealed partial class Movie
                     break;
                 case "msu1":
                     MsuChip = len >= 1 && data[0] == 1;
+                    break;
+                case "options":
+                    Options = data.AsSpan(0, Math.Min(data.Length, 64)).ToArray();
                     break;
                 case "enhance":
                     if (len >= 2) Enhancements = Enhancements.Read(br);
@@ -523,7 +531,8 @@ public sealed class MovieSession
         ArgumentNullException.ThrowIfNull(core);
         if (!core.IsLoaded) throw new InvalidOperationException("No ROM loaded");
         Stop(core);
-        var m = new Movie { RomCrc = core.ContentCrc, System = core.System, Author = author, Description = description, Bios = (core as IBiosCore)?.BiosId };
+        var m = new Movie { RomCrc = core.ContentCrc, System = core.System, Author = author, Description = description, Bios = (core as IBiosCore)?.BiosId,
+            Options = (core as IMovieOptionsCore)?.MovieOptions };
         if (core is Nes nes) { m.Region = nes.Region; m.CpuRevision = nes.CpuRevision; m.PpuRevision = nes.PpuRevision; m.InputConfig = nes.InputConfig; }
         if (core is IEnhancedCore ec)
         {
@@ -551,6 +560,7 @@ public sealed class MovieSession
         var nes = core as Nes;
         InputConfig? cfg = nes?.InputConfig;
         if (nes != null) nes.InputConfig = m.InputConfig;
+        (core as IMovieOptionsCore)?.PlayMovieOptions(m.Options); // before the start: a start state then has its own chip timing
         try
         {
             if (m.StartState != null) core.LoadState(m.StartState);
@@ -564,7 +574,7 @@ public sealed class MovieSession
                 core.PowerOn();
             }
         }
-        catch { if (nes != null) nes.InputConfig = cfg!.Value; throw; }
+        catch { if (nes != null) nes.InputConfig = cfg!.Value; (core as IMovieOptionsCore)?.EndMovieOptions(); throw; }
         // the movie's enhancements (the user's colour choice stays); the hosts put their own back when it ends (EnhancementGate)
         if (core is IEnhancedCore ec) ec.Enhancements = m.Enhancements.Shared with { ColourCorrection = ec.Enhancements.ColourCorrection };
         ReadOnly = readOnly;
@@ -594,6 +604,7 @@ public sealed class MovieSession
     {
         if (Mode == MovieMode.Idle) return;
         if (core is Nes nes) nes.InputConfig = _savedCfg;
+        (core as IMovieOptionsCore)?.EndMovieOptions();
         Mode = MovieMode.Idle;
     }
 

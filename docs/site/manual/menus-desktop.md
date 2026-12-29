@@ -133,7 +133,7 @@ file**, **Quality: Good**, **Quality: High**, **Quality: Best**, and **Record so
 | Console revision | | NES only; submenu, below |
 | Vs. System DIP switches… | | NES only; greyed out unless a Vs. System game runs |
 | Game Boy | | submenu, below |
-| Super NES | | Auto (the cartridge's region), NTSC (60 Hz), PAL (50 Hz) |
+| Super NES | | Auto (the cartridge's region), NTSC (60 Hz), PAL (50 Hz); Super FX timing: Match emulators (Mesen, bsnes), the default, or Match documentation (Nintendo's manual), see below |
 | Game Boy Advance | | BIOS submenu, below |
 | Master System / Game Gear | | submenu, below |
 | Virtual Boy | | Display submenu, below |
@@ -143,6 +143,12 @@ file**, **Quality: Good**, **Quality: High**, **Quality: Best**, and **Record so
 | 32X | | BIOS submenu, below |
 | Sega CD | | BIOS and RAM cartridge submenus, below |
 | Platforms | | shown only when a plugin platform is loaded, below |
+
+**Super NES > Super FX timing**: how long the Super FX chip's loads from its RAM and its pixel cache's writes take. *Match
+emulators* (the default) times them as Mesen 2, Mesen-S and bsnes do (measured with a test cartridge: the three agree);
+*Match documentation* follows Nintendo's SNES Development Manual, where loads take longer and the pixel cache writes in the
+background (a Super FX 2 game measured drew about 6% slower). Which one a console matches has not been measured. A change restarts a
+running Super FX game; a save state and a movie keep the timing they were made with.
 
 Each system's submenu shows only while that system's game runs (the Mega Drive's also for the 32X and Sega CD), and all of
 them with no game loaded ([Items that hide per system](#items-that-hide-per-system)).

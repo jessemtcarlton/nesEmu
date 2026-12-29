@@ -331,8 +331,10 @@ byte of a line (3xxFh) marks the line as holding code. The cache has no bank: a 
 CBR = 0 the lines are the code at PBR:0000-01FF in any bank (fullsnes "Code-Cache Loading Notes" says one must clear the
 cache by writing GO = 0 after a change of PBR, which only makes sense if the lines do not follow the bank). Step 1 tied the
 lines to the bank they were loaded from; Star Fox runs its main loop from lines loaded under another PBR and stayed on a
-black screen until that was dropped. A line fill is charged two clocks; the timing of a fill during execution is not
-documented (unverified).
+black screen until that was dropped. A line fill is charged at the miss as 16 bytes from ROM or RAM (the uncached figure
+below for each): the hardware loads the line as the code runs through it, and after a jump the rest of the line and the
+bytes before the target (fullsnes "Code-Cache Loading Notes"); charging it at once is a simplification (unverified). Until
+branch `gsu-timing` a fill cost two clocks.
 
 ROM and RAM: ROM at 00-3F is LoROM (0000-7FFF mirrors 8000-FFFF, the GSU memory map), at 40-5F HiROM, and the image wraps
 when the address is past its end (unverified for the real wiring). RAM is bank 70h or 71h (RAMBR), wrapped to its size. A
@@ -343,9 +345,34 @@ GETx opcodes read that byte; a change of ROMBR alone does not refetch, so a GETx
 (fullsnes "ROM-Read-Data Cache": "following GETxx will receive [OldROMBR:R14]"). The fetch takes 3 clocks at 10.7 MHz and 5 at
 21.4 MHz; a GETx that comes earlier waits. Step 1 read ROM at GETx time with the current ROMBR; Doom sets R14 before ROMB and
 drew its wall textures from the wrong bank until the buffer was fetched at the R14 write. Whether a Super NES write of R14
-(301Ch-301Dh) also fetches is not documented (fullsnes asks); it does here (unverified). The RAM write buffer is not
-modelled: a store costs the first figure of its table (unverified). An opcode fetch outside the cache costs two clocks
-more than the table's figure (unverified).
+(301Ch-301Dh) also fetches is not documented (fullsnes asks); it does here (unverified). ROMB waits for the buffer's
+fetch (book II 7.1.1), and so does an opcode fetch from ROM (book II 7.1.2: running from ROM, the instruction after an R14
+change waits).
+
+Instruction timing (branch `gsu-timing`; SNES Development Manual book II, the instruction pages of chapter 9 and the
+examples of chapter 7, read from the text layer of archive.org's SNESDevManual):
+- The tables' figures are for the 10.7 MHz chip of that manual (cache / ROM / RAM columns), and an opcode's figure counts
+  its ALT / WITH prefix byte: ADC Rn (3D 5n) is 2 from the cache and 6 from ROM (two bytes at 3). Each prefix costs its
+  own clock when it is read, so the opcode is charged its figure less one; until branch `gsu-timing` the prefix was
+  charged twice (ADC 3, MOVE 3, LM 12).
+- At 21.4 MHz a cached opcode takes the same number of clocks. An opcode byte from ROM or RAM costs 3 at 10.7 MHz (the
+  pages) and is taken as the 5-clock ROM read at 21.4 MHz (book II 7.1.1; fullsnes asks whether it is 3 at both; book II's
+  "six times as fast" for the cache fits 5 at 21.4 MHz better; unverified).
+- RAM write buffer (book II 7.2.1): a store hands its data to the buffer and goes on; a second store, a load, RAMB, a pixel
+  cache row and an opcode fetch from RAM wait until the buffer has written. A word takes 10 clocks at 21.4 MHz (example 3:
+  STW right after STW 10 clocks; example 4: 7 when three clocks come between) and 6 at 10.7 MHz (the pages' STW "1-6",
+  SM "4-9"); a byte 5 / 3 (fullsnes's guess, unverified). That loads wait for it is not stated (fullsnes asks; unverified).
+- Loads at 10.7 MHz take the pages' figures (LDW 7, LDB 6, LM 11, LMS 10). At 21.4 MHz the opcode's bytes plus the RAM
+  read, 10 for a word and 5 for a byte: example 5 gives LM 14 clocks at 21.4 MHz (LM 14, INC 1, SM 4 = 19), and example 6
+  (LM, INC, SBK = 16) agrees; LDW, LDB and LMS at 21.4 MHz follow the same rule (unverified).
+- The figures above are the "Match documentation" timing. The default, "Match emulators" (Emulation > Super NES > Super FX
+  timing, `SuperFxTiming`), differs in two places, fitted to Mesen 2, Mesen-S and bsnes measured as black boxes: a load costs
+  only its opcode bytes, and a pixel cache row stalls the GSU until it is written (docs/cleanroom/SNESCORE.md "Super FX
+  timing against other emulators"). The chip's timing is kept in its save state.
+- Every figure above has a check in `tools/NesTest/SuperFxTest.Timing.cs`, the six examples of chapter 7 among them.
+- fullsnes's tables give the same figures without saying which clock or that the prefix is counted, and ask about the RAM
+  timings; an erratum entry is drafted (docs/site/errata.md "Super FX: the opcode table's clocks ..."). The comparison with
+  three other emulators measured as black boxes is in docs/cleanroom/SNESCORE.md "Super FX timing against other emulators".
 
 Multiplies: MULT, UMULT, FMULT and LMULT as the tables give; CFGR bit 5 (MS0) selects the fast figures (an inference,
 unverified). Chosen here (unverified on hardware): FMULT and LMULT set CY from bit 15 of the low word. FMULT with Dreg = R4
@@ -365,7 +392,8 @@ the OBJ layout (fullsnes "Tile Number"). SCMR MD = 2 ("reserved") is taken as 4 
 Pixel cache (manual 8.1.3): the primary cache holds one 8-pixel row of one character. A PLOT in another row or character, or
 the eighth pixel of the row, moves it to the secondary cache, which writes it to RAM; a row with pixels missing is merged
 with the RAM's bytes (a read and a write of each plane). The secondary cache is modelled by the end time of its RAM write
-only: the bytes land at once, and the next row waits for that time. A plane byte costs the ROM read figure (3 or 5 clocks;
+only: the bytes land at once, and the next row, a load or store, RAMB or RPIX waits for that time (the RAM write
+buffer's time too, the bus they share). A plane byte costs the ROM read figure (3 or 5 clocks;
 inferred from PLOT's worst case of 48 clocks in 8 bpp, unverified). RPIX flushes both caches, waits for them, and reads the
 pixel from RAM, never from the cache (manual's caution); it is charged 20 clocks plus the waits (the manual gives 20 to 74).
 RPIX sets S and Z from the 16-bit result, so S is always clear (unverified: fullsnes asks whether it ever is set). CMODE
@@ -466,7 +494,7 @@ looked at:
 
 ### Checks
 
-`NesTest gsutest` (184 checks, `tools/NesTest/SuperFxTest.cs` and `SuperFxTest.Bus.cs`): the ALU and flags of each group,
+`NesTest gsutest` (212 checks, `tools/NesTest/SuperFxTest.cs`, `SuperFxTest.Bus.cs` and `SuperFxTest.Timing.cs`): the ALU and flags of each group,
 the ALT prefixes, the branches with their delay byte, LOOP, LINK, JMP and LJMP, the code cache (CACHE and CBR, the cache with
 no bank, the Super NES's reads and writes of the cache, the write of GO = 0), the ROM buffer (its wait at both clocks, the old
 bank after ROMB, the refetch on INC / DEC R14), RAM words and bytes with odd addresses, RAMBR, the multiplies (FMULT into R4 too), STOP with
@@ -474,7 +502,9 @@ R15, the IRQ and its read, GETBH and GETBL; PLOT in 2, 4 and 8 bpp with the plan
 transparency, the high-nibble and freeze-high options, the pixel cache's flush rules and merge, RPIX and its wait; the
 header (chipsets, RAM size, battery, GSU-1 / GSU-2), the bus ownership (the dummy bytes, open bus and lost writes, the GSU's
 waits for a bus, code from the cache without the buses), the window's mirrors, STOP's IRQ through the console (and masked
-by CFGR) within two rounds of a counting loop, the H/V IRQ in the refresh, the battery RAM, CLSR's clock ratio, and a save
+by CFGR) within two rounds of a counting loop, the H/V IRQ in the refresh, the battery RAM, CLSR's clock ratio, the
+instruction timing (the six examples of book II chapter 7 at 21.4 MHz, the pages' figures at 10.7 MHz with their prefix,
+loads, stores and the RAM write buffer, ROMB and RAMB waits, opcodes from ROM, a line fill), and a save
 state in the middle of a program (the registers, the ROM buffer and the RAM after five more frames, the raw state too).
 Every program is built by the test in its own image; no commercial ROM byte is used.
 

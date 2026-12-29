@@ -12,6 +12,7 @@ public partial class MainActivity
     // request codes are unique across MainActivity's partial files (RequestSyncTree is 95, BatteryTransfer 76-79)
     const int RequestGbaBios = 94, RequestMarsBios = 93, RequestPmBios = 100;
     const string PrefPmBios = "pm_bios", PrefPmShake = "pm_shake", PrefPmRumble = "pm_rumble";
+    const string PrefSuperFxTiming = "snes_superfx_timing";
     const string PrefSnesRegion = "snes_region", PrefGbaBios = "gba_bios", PrefSmsVideo = "sms_video", PrefSmsRegion = "sms_region", PrefSmsFm = "sms_fm", PrefVbDisplay = "vb_display";
     const string PrefMarsBios = "mars_bios", PrefMdRegion = "md_region", PrefMdSix = "md_six", PrefMdLowPass = "md_lowpass", PrefMdLadder = "md_ladder";
     static readonly string[] MdRegionKeys = ["auto", "usa", "japan", "europe"];
@@ -23,6 +24,7 @@ public partial class MainActivity
     void LoadSnesGbaPrefs()
     {
         _host.SnesRegionSetting = Store.GetString(PrefSnesRegion, "auto") switch { "ntsc" => false, "pal" => true, _ => null };
+        SnesCore.SnesSuperFx.DefaultTiming = (SnesCore.SuperFxTiming)Math.Clamp(Store.GetInt(PrefSuperFxTiming, 0), 0, 1);
         GbaBiosFile.Mode = (GbaBiosMode)Math.Clamp(Store.GetInt(PrefGbaBios, 0), 0, 3);
         LoadAddOnPrefs();
         MdCore.MarsBiosFile.Mode = (MdCore.MarsBiosMode)Math.Clamp(Store.GetInt(PrefMarsBios, 0), 0, 3);
@@ -70,6 +72,9 @@ public partial class MainActivity
         Choice("Video standard", new[] { "Auto", "NTSC (60 Hz)", "PAL (50 Hz)" },
             () => _host.SnesRegionSetting switch { false => 1, true => 2, _ => 0 }, SetSnesRegion, () => !_host.NetplayActive);
         Caption(() => "Auto: the one the cartridge was made for. A change restarts a running Super NES game.");
+        Choice("Super FX timing", new[] { "Match emulators", "Match documentation" },
+            () => (int)SnesCore.SnesSuperFx.DefaultTiming, SetSuperFxTiming, () => !_host.NetplayActive);
+        Caption(() => "Emulators: as Mesen and bsnes. Documentation: as Nintendo's manual. Restarts a running Super FX game.");
         BuildAddOnRows(); // MainActivity.SnesAddOn.cs
         EnhancementRows(NesCore.Systems.EnhancementFamily.SuperNes); // MainActivity.Enhancements.cs
 
@@ -229,6 +234,13 @@ public partial class MainActivity
         Store.Edit()!.PutString(pref, i switch { 1 => one, 2 => two, _ => "auto" })!.Apply();
         LoadSnesGbaPrefs();
         if (_host.SmsActive) _host.ApplyConsoleSettings();
+    }
+
+    void SetSuperFxTiming(int i)
+    {
+        SnesCore.SnesSuperFx.DefaultTiming = (SnesCore.SuperFxTiming)Math.Clamp(i, 0, 1);
+        Store.Edit()!.PutInt(PrefSuperFxTiming, i)!.Apply();
+        if (_host.SnesActive && _host.Snes.SuperFx != null) _host.ApplyConsoleSettings();
     }
 
     void SetSnesRegion(int i)

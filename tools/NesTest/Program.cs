@@ -77,6 +77,7 @@ using NesCore;
 //   NesTest strictsweep <set dir>... [--sample 100] [--seconds 20] [--jobs 2] [--examples K] [--tsv f] [--match text] [--context]   (strict-hardware mode on licensed games: warnings per rule, a survey, StrictSweep.cs)
 //   NesTest lrtest [--dll dir] [--frames N] [--sets dir] [--only fam,...]   (libretro binding, host, exported cores vs the direct cores; Libretro/LrTest.cs)
 //   NesTest lrcompare run [--system id,...] [--count 20] [--frames 1800] [--jobs 2] [--json docs/site/data/compare]   (BeamRacer vs reference libretro cores; Libretro/LrCompare.cs)
+//   NesTest lrcompare replay <core.dll|ours> <rom> <inputs> [--frames N] [--words 16,5A] [--locate ram.bin --at F] [--dump-ram f --at F]   (one game under recorded inputs, RAM words each frame; Libretro/LrReplay.cs)
 //   NesTest helptest [--root <repo>] [--verbose]   (the in-app help: every embedded page parsed, links, anchors, pictures, context topics, search; HelpTest.cs)
 //   NesTest docsite [--html <outdir>]; docsite import <file> --set <id> ...   (documentation site pages from docs/site/data, DocSite.cs, CompatJson.cs)
 //   NesTest diagrams [--root <repo>] [--check] [--only <name>]   (block diagrams: docs/site/diagrams/*.txt drawn to docs/site/img/diagrams/*.png and .svg; Diagrams/)

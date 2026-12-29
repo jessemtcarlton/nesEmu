@@ -91,10 +91,36 @@ public sealed partial class SystemMenusModel
             }));
         }
         items.Add(SettingsMenuItem.Separator);
+        items.Add(SuperFxTimingMenu());
         items.Add(AddOnBios());
         items.Add(SlotB());
         items.AddRange(EnhancementItems(EnhancementFamily.SuperNes));
         return Menu(SnesText, items, SnesTip);
+    }
+
+    public const string SuperFxTimingText = "Super F&X timing";
+    public const string SuperFxTimingTip = "How long Super FX loads and pixel writes take. Changing it restarts a running game.";
+
+    /// <summary>The Super FX timing choices, in the order of <see cref="SnesCore.SuperFxTiming"/>.</summary>
+    public static readonly string[] SuperFxTimingNames =
+        ["Match &emulators (Mesen, bsnes)", "Match &documentation (Nintendo's manual)"];
+
+    /// <summary>Super NES &gt; Super FX timing: as three other emulators measure, or as the SNES Development Manual gives it
+    /// (docs/cleanroom/SNESCORE.md "Super FX timing against other emulators"). A change restarts a running Super FX game.</summary>
+    SettingsMenuItem SuperFxTimingMenu()
+    {
+        var items = new List<SettingsMenuItem>();
+        for (int i = 0; i < SuperFxTimingNames.Length; i++)
+        {
+            var t = (SnesCore.SuperFxTiming)i;
+            items.Add(new SettingsMenuItem(SuperFxTimingNames[i], SnesCore.SnesSuperFx.DefaultTiming == t, true, () =>
+            {
+                SnesCore.SnesSuperFx.DefaultTiming = t;
+                _settings.SnesSuperFxTiming = (int)t;
+                Changed(_host.SnesActive && _host.Snes.SuperFx != null);
+            }));
+        }
+        return Menu(SuperFxTimingText, items, SuperFxTimingTip);
     }
 
     /// <summary>Super NES &gt; Sufami Turbo / Satellaview BIOS: BeamRacer's built-in BIOS cartridges or the user's.</summary>

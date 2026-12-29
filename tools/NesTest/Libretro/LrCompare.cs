@@ -11,6 +11,7 @@ using BeamRacer.Libretro.Abi;
 ///                         [--roms dir] [--json docs/site/data/compare] [--keep]
 ///                         [--ours-opt key=value ...] (a BeamRacer core option for this run, e.g. beamracer_mcd_bios=builtin)
 ///   NesTest lrcompare capture ...      (one side of one game, run by "run" in a child process; LrCapture.cs)
+///   NesTest lrcompare replay &lt;core.dll|ours&gt; &lt;rom&gt; &lt;inputs&gt; ... (one game with a recorded pad, RAM words per frame; LrReplay.cs)
 ///   NesTest lrcompare pair &lt;oursDir&gt; &lt;refDir&gt; &lt;outDir&gt;   (compare two captures again)
 /// Per game both sides run from power-on with the same scripted pad (the compat sweep's: <see cref="CompatTest.ScriptedInput"/>,
 /// buttons translated through each core's input descriptors) for N frames. Compared per frame, each after finding the frame offset
@@ -71,6 +72,7 @@ static class LrCompare
     public static int Run(string[] a)
     {
         if (a.Length > 1 && a[1] == "capture") return LrCapture.Run(a);
+        if (a.Length > 1 && a[1] == "replay") return LrReplay.Run(a);
         if (a.Length > 4 && a[1] == "pair")
         {
             var r = Compare(a[2], a[3], a[4], Path.GetFileName(a[2]), 10, Arg(a, "--ram-region"));

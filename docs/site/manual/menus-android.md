@@ -139,6 +139,11 @@ See [VR and Cardboard](vr.md).
 **Video standard**: Auto, NTSC (60 Hz), PAL (50 Hz). "Auto: the one the cartridge was made for. A change restarts a
 running Super NES game."
 
+**Super FX timing**: Match emulators (the default), Match documentation. How long the Super FX's loads from its RAM and its
+pixel cache's writes take: as Mesen 2, Mesen-S and bsnes give them (measured, they agree), or as Nintendo's SNES Development
+Manual gives them (a Super FX 2 game measured drew about 6% slower). A change restarts a running Super FX game; a save state and a
+movie keep the timing they were made with. Not during netplay.
+
 ## Game Boy Advance
 
 **BIOS**: Auto, Built-in, gba_bios.bin, Library; **Set gba_bios.bin…** ("(set)" once set).
