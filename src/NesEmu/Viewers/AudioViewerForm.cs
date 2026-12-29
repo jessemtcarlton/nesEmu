@@ -40,6 +40,7 @@ public sealed class AudioViewerForm : ViewerForm
     }
 
     readonly ISoundInspector _snd;
+    readonly IConsoleCore _core; // the core the viewer opened on (a plugin platform's own core is _snd, inside it)
     readonly int _channels, _rows;
     readonly CheckBox[] _mute, _solo;
     readonly Scope[] _scopes;
@@ -58,7 +59,8 @@ public sealed class AudioViewerForm : ViewerForm
     public AudioViewerForm(EmulatorHost host) : base(host, "Audio Viewer")
     {
         Disposed += (_, _) => _tips.Dispose(); // the window's one ToolTip
-        _snd = (ISoundInspector)InspectTarget.Of(host.Core)!;
+        _core = host.Core;
+        _snd = (ISoundInspector)InspectTarget.Of(_core)!;
         lock (host.EmuLock) _channels = _snd.SoundChannelCount;
         _rows = _channels + 1; // the master mix is the last row
         _mute = new CheckBox[_channels];
@@ -128,7 +130,7 @@ public sealed class AudioViewerForm : ViewerForm
         // the mask asked for is kept: the boxes are the request, and RefreshView unticks them when the core does not match
         _asked = mask;
         // one host call per click: a refused mute is reported once
-        Host.SetDebugSoundMutes((IConsoleCore)_snd, mask);
+        Host.SetDebugSoundMutes(_core, mask);
     }
 
     protected override void RefreshView()

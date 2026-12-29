@@ -198,7 +198,7 @@ static partial class SelfTest
 
     static void AudioViewerChecks(EmulatorHost h, string tag)
     {
-        var snd = (ISoundInspector)h.Core;
+        var snd = (ISoundInspector)InspectTarget.Of(h.Core)!;
         var w = new AudioViewerWindow(h);
         w.Show();
         Pump();
