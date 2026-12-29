@@ -51,11 +51,10 @@ static partial class Program
             if (!form.OpenRom(gbRom)) { Console.Error.WriteLine("selftest: viewers: could not open " + gbRom); return 31; }
             Pump(200);
             Check(host.RunningSystem == ConsoleSystem.GameBoy, "the Game Boy viewers run on the Game Boy");
-            Check(form.OtherSystemItemsAvailable == 0, "no NES-only item (status, logger) is offered on the Game Boy");
-            foreach (var item in new[] { "&Memory Viewer", "&Pattern Tables", "&Nametable (Background) Viewer", "&Audio Viewer", "&Debugger" })
+            Check(form.OtherSystemItemsAvailable == 0, "no NES-only item (the status) is offered on the Game Boy");
+            foreach (var item in new[] { "&Memory Viewer", "&Pattern Tables", "&Nametable (Background) Viewer", "&Audio Viewer", "&Debugger", "&Code/Data Logger" })
                 Check(form.SystemItemOffered(item), $"the Game Boy offers {item.Replace("&", "")}");
-            foreach (var item in new[] { "&Code/Data Logger", "CPU / PPU &Status" })
-                Check(!form.SystemItemOffered(item), $"the Game Boy does not offer {item.Replace("&", "")}");
+            Check(!form.SystemItemOffered("CPU / PPU &Status"), "the Game Boy does not offer CPU / PPU Status");
             fail += OpenEachViewer("gb", new (string, Func<ViewerForm>)[]
             {
                 ("memory", () => form.ShowMemory()), ("sprites-and-palettes", () => form.ShowPatterns()),

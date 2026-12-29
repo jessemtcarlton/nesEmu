@@ -269,6 +269,48 @@ static partial class SelfTest
             w.TestRemoveRow(0);
             w.SafeRefresh();
             Check(w.Breakpoints.Count == 0, $"processor debugger: toggling again and Remove clear them ({string.Join("; ", w.Breakpoints)})");
+            // the extras: a hit count with a logpoint, the frame step, the trace filter, the code/data logger
+            w.TestAdd(0, "0000-7FFF", "", "3", "A={A:X2}");
+            w.SafeRefresh();
+            Check(w.Breakpoints.Count == 1 && w.Breakpoints[0].BreakAfter == 3 && w.Breakpoints[0].LogMessage == "A={A:X2}",
+                $"processor debugger: a hit count and a logpoint message are added ({string.Join("; ", w.Breakpoints)})");
+            s.Continue();
+            Thread.Sleep(150);
+            Pump();
+            s.RequestBreak();
+            Check(s.WaitForStop(3000), "processor debugger: Break stops the console again");
+            Pump();
+            w.SafeRefresh();
+            Check(w.LogText.Contains("SM83", StringComparison.Ordinal) && w.LogText.Contains("A=", StringComparison.Ordinal), $"processor debugger: the logpoint writes the log ({w.LogText.Split('\n')[0]})");
+            w.TestRemoveRow(0);
+            long frame = h.Core is NesCore.Inspect.Cpu.IDebugRaster r ? r.DebugFrame : -1;
+            w.TestRunToFrame();
+            Check(s.WaitForStop(3000) && h.Core is NesCore.Inspect.Cpu.IDebugRaster r2 && r2.DebugFrame == frame + 1, "processor debugger: Frame runs to the next frame");
+            w.TestTraceFilter(0, "0000-3FFF", "");
+            string tracePath = Path.Combine(_outDir, "avalonia-debugger-trace.txt");
+            w.StartTrace(tracePath);
+            Check(s.Tracing && s.TraceFilter is { HasRange: true } && w.StatusText.StartsWith("Tracing SM83, $0-$3FFF", StringComparison.Ordinal), $"processor debugger: the trace starts with its filter ({w.StatusText})");
+            lock (h.EmuLock) s.StopTrace();
+            Check(ToolWindows.Offered(ToolWindow.Cdl, h), "code/data logger: offered on the Game Boy");
+            var cdl = new CpuCdlWindow(h, ui);
+            cdl.Show();
+            Pump();
+            cdl.Toggle();
+            s.Continue();
+            Thread.Sleep(300);
+            Pump();
+            cdl.SafeRefresh();
+            Check(ReferenceEquals(cdl.Session, s) && s.Cdl is { Logging: true } && cdl.StatsText.StartsWith("LOGGING", StringComparison.Ordinal) && s.Cdl.Count(NesCore.Inspect.Cpu.CodeDataLog.Code) > 0,
+                $"code/data logger: logs the Game Boy's code through the debugger's session ({s.Cdl?.Count(NesCore.Inspect.Cpu.CodeDataLog.Code)} bytes of code)");
+            string cdlPath = Path.Combine(_outDir, "avalonia-dmg-acid2.cdl");
+            cdl.SaveTo(cdlPath);
+            cdl.LoadFrom(cdlPath);
+            Check(File.Exists(cdlPath) && cdl.StatusText.StartsWith("Loaded", StringComparison.Ordinal), $"code/data logger: saves and loads its .cdl ({cdl.StatusText})");
+            TipsAudit(cdl, "Code/data logger");
+            cdl.Close();
+            Pump();
+            s.RequestBreak();
+            s.WaitForStop(3000);
             using (var shot = Shot(w, "avalonia-debugger-gb")) Check(shot != null && DarkCorner(shot), "processor debugger: drawn in the dark theme");
             TipsAudit(w, "Processor debugger");
             s.Continue();

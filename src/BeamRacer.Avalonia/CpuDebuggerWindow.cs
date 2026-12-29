@@ -26,7 +26,11 @@ sealed class CpuDebuggerWindow : ViewerWindow
     readonly TextBox _regs = new() { IsReadOnly = true, AcceptsReturn = true, Height = 250, FontFamily = DisasmView.Mono.FontFamily, Margin = new Thickness(4) };
     readonly TextTable _list;
     readonly ComboBox _kind;
-    readonly TextBox _addr, _cond, _goto;
+    readonly TextBox _addr, _cond, _goto, _after, _logMsg, _line;
+    readonly TextBox _logList = new() { IsReadOnly = true, AcceptsReturn = true, Height = 110, FontFamily = DisasmView.Mono.FontFamily, Margin = new Thickness(4) };
+    int _logVersion = -1;
+    readonly ComboBox _traceCpu = new() { Width = 160 };
+    readonly TextBox _traceRange, _traceCond;
     readonly TextBlock _status = new() { Margin = new Thickness(8, 4), FontFamily = DisasmView.Mono.FontFamily };
     readonly Button _trace;
     readonly TextBlock _sourceTitle = new() { Margin = new Thickness(6, 2) };
@@ -50,7 +54,10 @@ sealed class CpuDebuggerWindow : ViewerWindow
             Btn("Step into", "Run one instruction of this processor (F11).", () => Step(s => _session!.StepInto(s))),
             Btn("Step over", "Run a call whole (F10).", () => Step(s => _session!.StepOver(s))),
             Btn("Step out", "Run until this subroutine returns (Shift+F11).", () => Step(s => _session!.StepOut(s))),
-            Btn("Run to cursor", "Run to the selected line (F4).", RunToCursor), _trace);
+            Btn("Run to cursor", "Run to the selected line (F4).", RunToCursor),
+            Btn("Frame", M.CpuFrameTip, () => Raster(s => _session!.RunToFrame(s))), Btn("Scanline", M.CpuScanlineTip, RunToLine),
+            _line = Box(60, M.CpuLineTip, "line"), _trace,
+            Btn("CDL…", M.CpuCdlTip, () => _ui.ShowTool(ToolWindow.Cdl)), Btn("Symbols…", M.CpuSymbolsTip, () => _ = LoadSymbols()));
 
         _disasm = new TextTable(("Disassembly", 900, "Double-click a line or press F9 to toggle a breakpoint; F4 runs to it."))
         {
@@ -70,6 +77,12 @@ sealed class CpuDebuggerWindow : ViewerWindow
         _kind = Choice(["exec", "read", "write"], M.CpuKindTip, 100);
         _addr = Box(160, M.CpuAddressTip, "addr[-addr] (hex)");
         _cond = Box(230, M.CpuConditionTip, "condition, e.g. A == $10");
+        _after = Box(80, M.CpuAfterTip, "after n");
+        _traceRange = Box(130, M.CpuTraceRangeTip, "trace first-last");
+        _traceCond = Box(160, M.CpuTraceCondTip, "trace condition");
+        ToolTip.SetTip(_traceCpu, M.CpuTraceCpuTip);
+        _logMsg = Box(230, M.CpuLogTip, "log message (logpoint)");
+        ToolTip.SetTip(_logList, M.CpuLogListTip);
         _list = new TextTable(("Breakpoint", 320, M.CpuListTip), ("Hits", 60, M.CpuHitsTip))
         {
             RowCount = () => _bps.Count,
@@ -82,11 +95,15 @@ sealed class CpuDebuggerWindow : ViewerWindow
         var right = new DockPanel { Width = 450 };
         var addRows = new StackPanel();
         addRows.Children.Add(Row(_kind, _addr, Btn("Add", M.CpuAddTip, AddBreakpoint), Btn("Remove", M.CpuRemoveTip, RemoveSelected)));
-        addRows.Children.Add(Row(_cond));
+        addRows.Children.Add(Row(_cond, _after));
+        addRows.Children.Add(Row(_logMsg, Btn("Clear log", M.ClearLogTip, () => { _session?.ClearLog(); SafeRefresh(); })));
+        addRows.Children.Add(Row(_traceCpu, _traceRange, _traceCond));
         DockPanel.SetDock(_regs, Dock.Top);
         DockPanel.SetDock(addRows, Dock.Top);
+        DockPanel.SetDock(_logList, Dock.Bottom);
         right.Children.Add(_regs);
         right.Children.Add(addRows);
+        right.Children.Add(_logList);
         right.Children.Add(_list);
 
         var left = new DockPanel();
@@ -122,6 +139,8 @@ sealed class CpuDebuggerWindow : ViewerWindow
         {
             _cpu.ItemsSource = _session.Hooks.Select(h => h.Cpu.Name).ToList();
             _cpu.SelectedIndex = 0;
+            _traceCpu.ItemsSource = new[] { "Trace every processor" }.Concat(_session.Hooks.Select(h => "Trace " + h.Cpu.Name)).ToList();
+            _traceCpu.SelectedIndex = 0;
         }
         else _status.Text = refusal ?? "No processor debugger";
         KeyDown += OnKey;
@@ -158,10 +177,54 @@ sealed class CpuDebuggerWindow : ViewerWindow
     {
         if (Hook is not { } h) return;
         string? error;
-        lock (Host.EmuLock) error = CpuDebugView.AddTyped(h, (CpuBreakKind)Math.Max(0, _kind.SelectedIndex), _addr.Text, _cond.Text);
+        lock (Host.EmuLock) error = CpuDebugView.AddTyped(h, (CpuBreakKind)Math.Max(0, _kind.SelectedIndex), _addr.Text, _cond.Text, _after.Text, _logMsg.Text);
         _message = error ?? "Breakpoint added";
         _status.Text = _message;
         _listKey = "";
+        SafeRefresh();
+    }
+
+    void Raster(Func<CpuDebugHook, bool> run)
+    {
+        if (_session is not { Broken: true } || Hook is not { } h) { _message = M.StopFirst; _status.Text = _message; return; }
+        if (_session.Raster == null) { _message = M.CpuNoRaster; _status.Text = _message; return; }
+        _viewAt = null;
+        run(h);
+    }
+
+    void RunToLine()
+    {
+        int line = -1;
+        string t = (_line.Text ?? "").Trim();
+        if (t.Length > 0 && (!int.TryParse(t, NumberStyles.None, CultureInfo.InvariantCulture, out line) || line < 0))
+        {
+            _message = "The line is not a number";
+            _status.Text = _message;
+            return;
+        }
+        Raster(s => _session!.RunToScanline(s, line));
+    }
+
+    async Task LoadSymbols()
+    {
+        if (_session is not { Hooks.Count: > 0 }) return;
+        var path = await _ui.PickFile("Symbol file", [("Symbol files", ["*.dbg", "*.elf", "*.sym", "*.map", "*.noi", "*.cdb"]), ("All files", ["*.*"])], null).ConfigureAwait(true);
+        if (path != null) LoadSymbolsFrom(path);
+    }
+
+    /// <summary>Adds the labels of <paramref name="path"/> (the selftest's way past the dialog).</summary>
+    internal void LoadSymbolsFrom(string path)
+    {
+        if (_session is not { Hooks.Count: > 0 }) return;
+        try
+        {
+            SourceMapLoader.Load(_symbols, path, SourceMapLoader.SystemFor(_session.Hooks[0].Cpu.Disassembler.Name));
+            _message = $"Symbols: {_symbols.Symbols.Count} labels from {Path.GetFileName(path)}";
+        }
+        catch (InvalidDataException ex) { _message = ex.Message; }
+        catch (IOException ex) { _message = ex.Message; }
+        catch (UnauthorizedAccessException ex) { _message = ex.Message; }
+        _status.Text = _message;
         SafeRefresh();
     }
 
@@ -194,9 +257,11 @@ sealed class CpuDebuggerWindow : ViewerWindow
         if (_session == null) return;
         try
         {
-            lock (Host.EmuLock) _session.StartTrace(path);
-            _message = "Tracing to " + Path.GetFileName(path);
+            var filter = CpuTraceFilter.Parse(Math.Max(0, _traceCpu.SelectedIndex) - 1, _traceRange.Text, _traceCond.Text);
+            lock (Host.EmuLock) _session.StartTrace(path, filter);
+            _message = "Tracing " + (_session.TraceFilter?.Describe(_session.Hooks.Select(h => h.Cpu).ToList()) ?? "everything") + " to " + Path.GetFileName(path);
         }
+        catch (FormatException ex) { _message = ex.Message; }
         catch (IOException ex) { _message = ex.Message; }
         catch (UnauthorizedAccessException ex) { _message = ex.Message; }
         _status.Text = _message;
@@ -238,6 +303,13 @@ sealed class CpuDebuggerWindow : ViewerWindow
             _message = null;
             if (_session.StoppedOn is { } on && !ReferenceEquals(on, hook)) _cpu.SelectedIndex = _session.Hooks.ToList().IndexOf(on);
         }
+        if (_session.LogVersion != _logVersion)
+        {
+            _logVersion = _session.LogVersion;
+            var log = _session.Log();
+            _logList.Text = string.Join("\n", log.Skip(Math.Max(0, log.Length - 200)));
+            _logList.CaretIndex = _logList.Text.Length;
+        }
         string st = _message ?? CpuDebugView.Status(_session);
         if (_status.Text != st) _status.Text = st;
     }
@@ -272,13 +344,18 @@ sealed class CpuDebuggerWindow : ViewerWindow
     internal IReadOnlyList<DisasmRow> Rows => _rows;
     internal IReadOnlyList<CpuBreakpoint> Breakpoints => _bps;
     internal string StatusText => _status.Text ?? "";
-    internal void TestAdd(int kind, string address, string condition)
+    internal void TestAdd(int kind, string address, string condition, string after = "", string log = "")
     {
         _kind.SelectedIndex = kind;
         _addr.Text = address;
         _cond.Text = condition;
+        _after.Text = after;
+        _logMsg.Text = log;
         AddBreakpoint();
     }
+    internal string LogText => _logList.Text ?? "";
+    internal void TestTraceFilter(int cpu, string range, string condition) { _traceCpu.SelectedIndex = cpu + 1; _traceRange.Text = range; _traceCond.Text = condition; }
+    internal void TestRunToFrame() => Raster(s => _session!.RunToFrame(s));
     internal void TestToggleRow(int row) { _disasm.Select(row); ToggleAtSelection(); }
     internal void TestRemoveRow(int row) { _list.Select(row); RemoveSelected(); }
 }

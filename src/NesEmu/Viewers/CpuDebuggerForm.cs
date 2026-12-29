@@ -23,6 +23,11 @@ public sealed class CpuDebuggerForm : ViewerForm
     readonly ComboBox _kind = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 100 };
     readonly TextBox _addr = new() { Width = 150, Font = new Font("Consolas", 10f), PlaceholderText = "addr[-addr] (hex)" };
     readonly TextBox _cond = new() { Width = 200, Font = new Font("Consolas", 10f), PlaceholderText = "condition, e.g. A == $10" };
+    readonly TextBox _after = new() { Width = 70, Font = new Font("Consolas", 10f), PlaceholderText = "after n" };
+    readonly TextBox _logMsg = new() { Width = 200, Font = new Font("Consolas", 10f), PlaceholderText = "log message (logpoint)" };
+    readonly TextBox _line = new() { Width = 60, Font = new Font("Consolas", 10f), PlaceholderText = "line" };
+    readonly ListBox _logList = new() { Dock = DockStyle.Bottom, Height = 110, Font = new Font("Consolas", 9f), IntegralHeight = false, BorderStyle = BorderStyle.FixedSingle };
+    int _logVersion = -1;
     readonly TextBox _goto = new() { Width = 110, Font = new Font("Consolas", 10f), PlaceholderText = "go to (hex)" };
     readonly Label _status = new() { Dock = DockStyle.Bottom, Height = 22, Font = new Font("Consolas", 10f), Padding = new Padding(4, 3, 0, 0), BackColor = Theme.Night };
     readonly ToolStripButton _traceBtn = new("Trace…") { ToolTipText = DebugToolsModel.CpuTraceTip };
@@ -56,8 +61,15 @@ public sealed class CpuDebuggerForm : ViewerForm
         B("Step Out", "Run until this subroutine returns (Shift+F11)", () => Step(s => _session!.StepOut(s)));
         B("Run to Cursor", "Run to the selected line (F4)", RunToCursor);
         tb.Items.Add(new ToolStripSeparator());
+        B("Frame", DebugToolsModel.CpuFrameTip, () => Raster(s => _session!.RunToFrame(s)));
+        B("Scanline", DebugToolsModel.CpuScanlineTip, RunToLine);
+        FitHint(_line);
+        tb.Items.Add(new ToolStripControlHost(_line) { AutoSize = false, Width = _line.Width, ToolTipText = DebugToolsModel.CpuLineTip });
+        tb.Items.Add(new ToolStripSeparator());
         _traceBtn.Click += (_, _) => ToggleTrace();
         tb.Items.Add(_traceBtn);
+        B("CDL…", DebugToolsModel.CpuCdlTip, () => (Owner as MainForm ?? Application.OpenForms.OfType<MainForm>().FirstOrDefault())?.ShowCpuCdl());
+        B("Symbols…", DebugToolsModel.CpuSymbolsTip, LoadSymbols);
 
         _kind.Items.AddRange(["exec", "read", "write"]);
         _kind.SelectedIndex = 0;
@@ -72,6 +84,9 @@ public sealed class CpuDebuggerForm : ViewerForm
         _tips.SetToolTip(_cond, DebugToolsModel.CpuConditionTip);
         _tips.SetToolTip(_addr, DebugToolsModel.CpuAddressTip);
         _tips.SetToolTip(_goto, DebugToolsModel.CpuGotoTip);
+        _tips.SetToolTip(_after, DebugToolsModel.CpuAfterTip);
+        _tips.SetToolTip(_logMsg, DebugToolsModel.CpuLogTip);
+        _tips.SetToolTip(_logList, DebugToolsModel.CpuLogListTip);
         _goto.KeyDown += (_, e) =>
         {
             if (e.KeyCode != Keys.Enter) return;
@@ -79,11 +94,18 @@ public sealed class CpuDebuggerForm : ViewerForm
             _viewAt = CpuDebugView.TryHex(_goto.Text, out long a) ? a : null;
             SafeRefresh();
         };
-        FitHint(_addr); FitHint(_cond); FitHint(_goto);
+        FitHint(_addr); FitHint(_cond); FitHint(_goto); FitHint(_after); FitHint(_logMsg);
         var addRow = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, WrapContents = true };
         addRow.Controls.AddRange([_kind, _addr, add, remove]);
         addRow.SetFlowBreak(remove, true);
         addRow.Controls.Add(_cond);
+        addRow.Controls.Add(_after);
+        addRow.SetFlowBreak(_after, true);
+        addRow.Controls.Add(_logMsg);
+        var clearLog = new Button { Text = "Clear log", AutoSize = true };
+        clearLog.Click += (_, _) => { _session?.ClearLog(); SafeRefresh(); };
+        _tips.SetToolTip(clearLog, DebugToolsModel.ClearLogTip);
+        addRow.Controls.Add(clearLog);
         _list.Columns.Add("Breakpoint", 330);
         _list.Columns.Add("Hits", 60);
         _list.Resize += (_, _) => FitColumns();
@@ -95,6 +117,7 @@ public sealed class CpuDebuggerForm : ViewerForm
         };
         var right = new Panel { Dock = DockStyle.Right, Width = 440 };
         right.Controls.Add(_list);
+        right.Controls.Add(_logList);
         right.Controls.Add(addRow);
         right.Controls.Add(_regs);
         var gotoRow = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 30 };
@@ -151,12 +174,54 @@ public sealed class CpuDebuggerForm : ViewerForm
     internal string ProcessorNameForTest => Hook?.Cpu.Name ?? "";
     internal void SelectProcessorForTest(int i) => _cpu.SelectedIndex = i;
     internal void StepIntoForTest() => Step(s => _session!.StepInto(s));
+    internal string StatusForTest => _status.Text;
+    internal void RunToFrameForTest() => Raster(s => _session!.RunToFrame(s));
+    internal string? AddForTest(CpuBreakKind kind, string range, string cond, string after, string log)
+    {
+        _kind.SelectedIndex = (int)kind; _addr.Text = range; _cond.Text = cond; _after.Text = after; _logMsg.Text = log;
+        return AddBreakpoint();
+    }
 
     void Step(Action<CpuDebugHook> step)
     {
         if (_session is not { Broken: true } || Hook is not { } h) { _status.Text = DebugToolsModel.StopFirst; return; }
         _viewAt = null;
         step(h);
+    }
+
+    void Raster(Func<CpuDebugHook, bool> run)
+    {
+        if (_session is not { Broken: true } || Hook is not { } h) { _status.Text = DebugToolsModel.StopFirst; return; }
+        if (_session.Raster == null) { _status.Text = DebugToolsModel.CpuNoRaster; return; }
+        _viewAt = null;
+        run(h);
+    }
+
+    void RunToLine()
+    {
+        int line = -1;
+        if (_line.Text.Trim().Length > 0 && (!int.TryParse(_line.Text.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out line) || line < 0))
+        {
+            _status.Text = "The line is not a number";
+            return;
+        }
+        Raster(s => _session!.RunToScanline(s, line));
+    }
+
+    void LoadSymbols()
+    {
+        if (_session is not { Hooks.Count: > 0 }) return;
+        using var dlg = new OpenFileDialog { Filter = "Symbol files|*.dbg;*.elf;*.sym;*.map;*.noi;*.cdb|All files|*.*", Title = "Symbol file" };
+        if (dlg.ShowDialog(this) != DialogResult.OK) return;
+        try
+        {
+            SourceMapLoader.Load(_symbols, dlg.FileName, SourceMapLoader.SystemFor(_session.Hooks[0].Cpu.Disassembler.Name));
+            _status.Text = $"Symbols: {_symbols.Symbols.Count} labels from {Path.GetFileName(dlg.FileName)}";
+        }
+        catch (InvalidDataException ex) { _status.Text = ex.Message; }
+        catch (IOException ex) { _status.Text = ex.Message; }
+        catch (UnauthorizedAccessException ex) { _status.Text = ex.Message; }
+        SafeRefresh();
     }
 
     void RunToCursor()
@@ -174,14 +239,17 @@ public sealed class CpuDebuggerForm : ViewerForm
         SafeRefresh();
     }
 
-    void AddBreakpoint()
+    /// <summary>Adds the typed breakpoint; returns what the status line said ("Breakpoint added" or why not).</summary>
+    string AddBreakpoint()
     {
-        if (Hook is not { } h) return;
+        if (Hook is not { } h) return DebugToolsModel.StopFirst;
         string? error;
-        lock (Host.EmuLock) error = CpuDebugView.AddTyped(h, (CpuBreakKind)_kind.SelectedIndex, _addr.Text, _cond.Text);
-        _status.Text = error ?? "Breakpoint added";
+        lock (Host.EmuLock) error = CpuDebugView.AddTyped(h, (CpuBreakKind)_kind.SelectedIndex, _addr.Text, _cond.Text, _after.Text, _logMsg.Text);
+        string said = error ?? "Breakpoint added";
+        _status.Text = said;
         _listKey = "";
         SafeRefresh();
+        return said;
     }
 
     void RemoveSelected()
@@ -204,11 +272,17 @@ public sealed class CpuDebuggerForm : ViewerForm
             _status.Text = "Trace stopped";
             return;
         }
+        CpuTraceFilter? filter;
+        using (var fd = new CpuTraceFilterDialog(_session, _cpu.SelectedIndex))
+        {
+            if (fd.ShowDialog(this) != DialogResult.OK) return;
+            filter = fd.Filter;
+        }
         using var dlg = new SaveFileDialog { Filter = "Trace log (*.txt)|*.txt", FileName = (Host.RomName ?? "trace") + ".trace.txt", Title = "Trace log" };
         if (dlg.ShowDialog(this) != DialogResult.OK) return;
         try
         {
-            lock (Host.EmuLock) _session.StartTrace(dlg.FileName);
+            lock (Host.EmuLock) _session.StartTrace(dlg.FileName, filter);
             _traceBtn.Checked = true;
             _status.Text = "Tracing to " + Path.GetFileName(dlg.FileName);
         }
@@ -280,6 +354,16 @@ public sealed class CpuDebuggerForm : ViewerForm
             if (_session.StoppedOn is { } on && !ReferenceEquals(on, hook)) _cpu.SelectedIndex = _session.Hooks.ToList().IndexOf(on);
         }
         _status.Text = CpuDebugView.Status(_session);
+        if (_session.LogVersion != _logVersion)
+        {
+            _logVersion = _session.LogVersion;
+            var log = _session.Log();
+            _logList.BeginUpdate();
+            _logList.Items.Clear();
+            foreach (var l in log.Skip(Math.Max(0, log.Length - 200))) _logList.Items.Add(l);
+            if (_logList.Items.Count > 0) _logList.TopIndex = _logList.Items.Count - 1;
+            _logList.EndUpdate();
+        }
     }
 
     /// <summary>The source pane: the lines around <paramref name="at"/> (the processor's line), marked.</summary>

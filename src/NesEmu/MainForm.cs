@@ -46,6 +46,7 @@ public sealed partial class MainForm : Form
     DebuggerForm? _debugger;
     CpuDebuggerForm? _cpuDebugger;
     CdlForm? _cdl;
+    CpuCdlForm? _cpuCdl;
     RamSearchForm? _ramSearch;
 
     /// <summary>The BeamRacer icon (embedded BeamRacer.ico with all its sizes; the exe icon is the same file), or null
@@ -338,13 +339,13 @@ public sealed partial class MainForm : Form
         var dbg = new ToolStripMenuItem("&Debug");
         var debugger = new ToolStripMenuItem("&Debugger…", null, (_, _) => { if (!HardcoreBlocked("The debugger")) { if (Host.NesActive || !Host.IsLoaded) ShowDebugger(); else ShowCpuDebugger(); } }) { ShortcutKeys = Keys.Control | Keys.D };
         debugger.ToolTipText = DebugToolsModel.DebuggerTip;
-        var cdl = new ToolStripMenuItem("&Code/Data Logger…", null, (_, _) => { if (!HardcoreBlocked("The code/data logger")) ShowCdl(); });
+        var cdl = new ToolStripMenuItem("&Code/Data Logger…", null, (_, _) => { if (!HardcoreBlocked("The code/data logger")) { if (Host.NesActive || !Host.IsLoaded) ShowCdl(); else ShowCpuCdl(); } });
         cdl.ToolTipText = DebugToolsModel.CdlTip;
         var memory = new ToolStripMenuItem("&Memory Viewer", null, (_, _) => { if (!HardcoreBlocked("The memory viewer")) ShowMemory(); });
         memory.ToolTipText = "View and edit the console's memory.";
         MarkHardcoreOff(debugger, cdl, memory);
-        dbg.DropDownItems.Add(ForSystemsWhere(debugger, running => running == null || NesCore.Systems.SystemScope.Shows(NesCore.Systems.SystemScope.Nes, running) || Host.Core is NesCore.Inspect.Cpu.ICpuDebugger));
-        dbg.DropDownItems.Add(NesOnly(cdl));
+        dbg.DropDownItems.Add(ForSystemsWhere(debugger, running => running == null || NesCore.Systems.SystemScope.Shows(NesCore.Systems.SystemScope.Nes, running) || NesCore.Inspect.Cpu.CpuDebugOwner.DebuggerOf(Host.Core) != null));
+        dbg.DropDownItems.Add(ForSystemsWhere(cdl, running => running == null || NesCore.Systems.SystemScope.Shows(NesCore.Systems.SystemScope.Nes, running) || DebugToolsModel.CpuCanLog(Host.Core)));
         dbg.DropDownItems.Add(NesOnly(new ToolStripSeparator())); // NES-only items above: no leading separator elsewhere
         // the viewers that work on any system: each shows when the running core implements the interfaces it reads (NesCore.Inspect)
         dbg.DropDownItems.Add(ForSystemsWhere(memory, r => r == null || Host.Core != null));
@@ -845,7 +846,8 @@ public sealed partial class MainForm : Form
     public DebuggerForm ShowDebugger() => NetBlocked() ? _debugger! : Show(ref _debugger, () => new DebuggerForm(Host), new Point(30, 30));
     public CpuDebuggerForm ShowCpuDebugger() => NetBlocked() ? _cpuDebugger! : Show(ref _cpuDebugger, () => new CpuDebuggerForm(Host), new Point(30, 30));
     public CdlForm ShowCdl() => NetBlocked() ? _cdl! : Show(ref _cdl, () => new CdlForm(Host), new Point(50, 50));
+    public CpuCdlForm ShowCpuCdl() => NetBlocked() ? _cpuCdl! : Show(ref _cpuCdl, () => new CpuCdlForm(Host), new Point(50, 50));
     public RamSearchForm ShowRamSearch() => Show(ref _ramSearch, () => new RamSearchForm(Host), new Point(70, 70));
 
-    public IEnumerable<ViewerForm> OpenViewers => new ViewerForm?[] { _mem, _pat, _nt, _status, _audio, _debugger, _cpuDebugger, _cdl, _ramSearch }.Where(v => v != null && !v.IsDisposed)!;
+    public IEnumerable<ViewerForm> OpenViewers => new ViewerForm?[] { _mem, _pat, _nt, _status, _audio, _debugger, _cpuDebugger, _cdl, _cpuCdl, _ramSearch }.Where(v => v != null && !v.IsDisposed)!;
 }
