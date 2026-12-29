@@ -145,6 +145,7 @@ public class DebugActivity : Activity
         foreach (var p in _panels)
         {
             if (requestCode == CpuDebugPanel.RequestSymbols && p is CpuDebugPanel cp) cp.SymbolsPicked(uri);
+            if (requestCode == CpuDebugPanel.RequestCdl && p is CpuDebugPanel cc) cc.CdlPicked(uri);
             if (requestCode == ChipDebugPanel.RequestOpen && p is ChipDebugPanel ch) ch.Opened(uri);
         }
     }

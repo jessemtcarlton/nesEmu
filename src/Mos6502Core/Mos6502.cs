@@ -125,6 +125,7 @@ public sealed partial class Mos6502
         }
         else
         {
+            Debug?.Exec(PC); // Mos6502.Debug.cs: breakpoints, stepping, the trace
             Script?.Exec(PC); // Lua exec hooks (NesCore.Scripting)
             Execute(Fetch());
         }
@@ -144,13 +145,16 @@ public sealed partial class Mos6502
         Cycles++;
         byte v = _bus.Read(address);
         Poll();
-        return Script is { Access: true } s ? (byte)s.Read(address, v) : v;
+        if (Script is { Access: true } s) v = (byte)s.Read(address, v);
+        if (Debug is { WatchesAccess: true } d) d.Access(address, v, false);
+        return v;
     }
 
     void Write(ushort address, byte value)
     {
         Cycles++;
         if (Script is { Access: true } s) s.Write(address, value);
+        if (Debug is { WatchesAccess: true } d) d.Access(address, value, true);
         _bus.Write(address, value);
         Poll();
     }

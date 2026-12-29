@@ -190,6 +190,25 @@ public static class DebugToolsModel
     public const string CpuListTip = "The breakpoint: its kind, its address or range and its condition. Tick it to enable it.";
     public const string CpuHitsTip = "How many times it has stopped the console.";
     public const string StopFirst = "Stop the console first (Break or a breakpoint)";
+    public const string CpuAfterTip = "Stop only from this hit on (empty or 0: every time).";
+    public const string CpuLogTip = "A logpoint: write this to the log and run on. {A} puts in a value in hex, {A:D} in decimal.";
+    public const string CpuFrameTip = "Run to the first instruction of the next frame.";
+    public const string CpuScanlineTip = "Run to the next line, or to the line typed beside it.";
+    public const string CpuLineTip = "A line number (decimal) for Scanline; empty: the next line.";
+    public const string CpuCdlTip = "Log which ROM bytes run as code and which are read as data; save and load .cdl files.";
+    public const string CpuSymbolsTip = "Load labels from a symbol file: dbg, elf, sym, map, noi or cdb.";
+    public const string CpuLogListTip = "What the logpoints wrote, newest last.";
+    public const string CpuTraceCpuTip = "Log only this processor's instructions, or every processor's.";
+    public const string CpuTraceRangeTip = "Log only instructions in this hex range (first-last); empty: everywhere.";
+    public const string CpuTraceCondTip = "Log only while this condition holds; empty: always.";
+    public const string CpuNoRaster = NesCore.Inspect.Cpu.CpuDebugView.NoRaster;
+    public const string CpuNoCdl = NesCore.Inspect.Cpu.CpuDebugView.NoCdl;
+    public const string CpuCdlFileType = "Code/data log (*.cdl)";
+    public const string CpuCdlHelp = NesCore.Inspect.Cpu.CpuDebugView.CdlHelp;
+
+    /// <summary>The processor debugger can log <paramref name="core"/>'s ROM.</summary>
+    public static bool CpuCanLog(NesCore.Systems.IConsoleCore? core) =>
+        NesCore.Inspect.Cpu.CpuDebugOwner.DebuggerOf(core) is NesCore.Inspect.Cpu.ICodeDataMap { CdlRomLength: > 0 };
 
     // ---- the code/data logger
     public const string CdlToggleTip = "Mark each byte of the game as code or data as the game runs it or reads it.";
@@ -212,7 +231,19 @@ public static class DebugToolsModel
     public static uint[] CdlMap(Cdl cdl, out int rows)
     {
         ArgumentNullException.ThrowIfNull(cdl);
-        int len = cdl.Prg.Length;
+        return CdlMap(cdl.Prg, Cdl.Code | Cdl.IndirectCode, Cdl.Data | Cdl.IndirectData | Cdl.Pcm, out rows);
+    }
+
+    /// <summary>The processor debugger's logger map (<see cref="NesCore.Inspect.Cpu.CodeDataLog"/>), drawn as the NES's.</summary>
+    public static uint[] CdlMap(NesCore.Inspect.Cpu.CodeDataLog cdl, out int rows)
+    {
+        ArgumentNullException.ThrowIfNull(cdl);
+        return CdlMap(cdl.Flags, NesCore.Inspect.Cpu.CodeDataLog.Code, NesCore.Inspect.Cpu.CodeDataLog.Data, out rows);
+    }
+
+    static uint[] CdlMap(byte[] flags, int codeMask, int dataMask, out int rows)
+    {
+        int len = flags.Length;
         rows = 0;
         if (len == 0) return [];
         int bytesPerCell = Math.Max(64, len / (CdlMapColumns * 64));
@@ -224,9 +255,9 @@ public static class DebugToolsModel
             int code = 0, data = 0, st = c * bytesPerCell, en = Math.Min(len, st + bytesPerCell);
             for (int i = st; i < en; i++)
             {
-                byte b = cdl.Prg[i];
-                if ((b & (Cdl.Code | Cdl.IndirectCode)) != 0) code++;
-                else if ((b & (Cdl.Data | Cdl.IndirectData | Cdl.Pcm)) != 0) data++;
+                byte b = flags[i];
+                if ((b & codeMask) != 0) code++;
+                else if ((b & dataMask) != 0) data++;
             }
             if (code + data == 0) continue;
             double cf = code / (double)(en - st), df = data / (double)(en - st);

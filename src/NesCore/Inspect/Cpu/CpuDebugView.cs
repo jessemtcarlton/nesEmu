@@ -15,6 +15,15 @@ public readonly record struct DisasmRow(long Address, int Length, string Instruc
 /// </summary>
 public static class CpuDebugView
 {
+    /// <summary>The refusal of a frame or line step on a core without <see cref="IDebugRaster"/>.</summary>
+    public const string NoRaster = "This system has no frame or line steps";
+    /// <summary>The refusal of the code/data logger on a core without <see cref="ICodeDataMap"/>.</summary>
+    public const string NoCdl = "This system has no code/data logger yet";
+    /// <summary>The logger's note, in every app.</summary>
+    public const string CdlHelp = "Every processor marks the same log. Known data shows as .db in the debugger. Rewind is off while logging.";
+    /// <summary>The logger before anything is logged.</summary>
+    public const string CdlIdle = "Not logging. Press Start, play the game, then save the .cdl.";
+
     /// <summary>Reads a hex number ("1F", "$1F", "0x1F"); false for anything else.</summary>
     public static bool TryHex(string? text, out long value)
     {
@@ -81,8 +90,17 @@ public static class CpuDebugView
         foreach (var b in hook.Breakpoints) if (b.Kind == CpuBreakKind.Exec && b.Enabled) exec.Add(b);
         var rows = new List<DisasmRow>(Math.Max(0, count));
         at &= mask;
+        var cdl = hook.Session.Cdl;
+        var map = hook.Session.CdlMap;
         for (int i = 0; i < count; i++)
         {
+            if (cdl != null && map != null && at != pc && DataRow(hook, cdl, map, at, mask) is { } data)
+            {
+                string dl = symbols is { Symbols.Count: > 0 } && symbols.SymbolAt(at) is { } ds ? ds.Name : "";
+                rows.Add(data with { Label = dl, IsPc = false });
+                at = (at + data.Length) & mask;
+                continue;
+            }
             var line = cpu.Disassemble(at);
             bool bp = false;
             foreach (var b in exec) if (at >= b.Start && at <= b.End) { bp = true; break; }
@@ -92,6 +110,25 @@ public static class CpuDebugView
             at = (at + len) & mask;
         }
         return rows;
+    }
+
+    /// <summary>Bytes the code/data log knows as data only, from <paramref name="at"/> (up to 8, stopping at code or at the
+    /// processor's PC): a ".db" row, or null when the byte at <paramref name="at"/> is not data only.</summary>
+    static DisasmRow? DataRow(CpuDebugHook hook, CodeDataLog cdl, ICodeDataMap map, long at, long mask)
+    {
+        var cpu = hook.Cpu;
+        if (!cdl.IsDataOnly(map.CdlOffsetOf(hook.Index, at))) return null;
+        var sb = new StringBuilder(".db ");
+        int n = 0;
+        long pc = cpu.Pc;
+        for (long a = at; n < 8; a = (a + 1) & mask)
+        {
+            if (n > 0 && (a == pc || !cdl.IsDataOnly(map.CdlOffsetOf(hook.Index, a)))) break;
+            if (n > 0) sb.Append(',');
+            sb.Append('$').Append(cpu.Peek(a).ToString("X2", CultureInfo.InvariantCulture));
+            n++;
+        }
+        return new DisasmRow(at, n, sb.ToString(), "", false, false);
     }
 
     /// <summary>A row as the desktop window lists it: "● ▶ 00FF0010  move.w d0,d1   ; label".</summary>
@@ -122,7 +159,7 @@ public static class CpuDebugView
         ArgumentNullException.ThrowIfNull(session);
         return session.Broken
             ? $"Stopped: {session.Reason} ({session.StoppedOn?.Cpu.Name} at ${session.StoppedPc.ToString("X", CultureInfo.InvariantCulture)})"
-            : session.Tracing ? "Running (tracing)" : "Running";
+            : (session.Tracing ? "Running (tracing)" : "Running") + (session.Cdl is { Logging: true } ? " (logging code/data)" : "");
     }
 
     /// <summary>Toggles an execute breakpoint on exactly <paramref name="address"/>; true when one is now set (under the lock).</summary>
@@ -137,12 +174,25 @@ public static class CpuDebugView
 
     /// <summary>Adds a breakpoint from what a user typed: the kind, "first" or "first-last" in hex and a condition (empty: always).
     /// Returns null when added, else what is wrong (under the lock).</summary>
-    public static string? AddTyped(CpuDebugHook hook, CpuBreakKind kind, string? range, string? condition)
+    public static string? AddTyped(CpuDebugHook hook, CpuBreakKind kind, string? range, string? condition) =>
+        AddTyped(hook, kind, range, condition, null, null);
+
+    /// <summary>As <see cref="AddTyped(CpuDebugHook, CpuBreakKind, string?, string?)"/>, with a hit count (<paramref name="breakAfter"/>:
+    /// a decimal number, empty or 0 for every time) and a logpoint message (<paramref name="log"/>: empty for a breakpoint that
+    /// stops; see <see cref="CpuBreakpoint.SetLogMessage"/>).</summary>
+    public static string? AddTyped(CpuDebugHook hook, CpuBreakKind kind, string? range, string? condition, string? breakAfter, string? log)
     {
         ArgumentNullException.ThrowIfNull(hook);
         if (!TryParseRange(range, out long a, out long b)) return "The address is not hex (first or first-last)";
-        try { hook.Add(kind, a, b, condition); }
+        int after = 0;
+        if (!string.IsNullOrWhiteSpace(breakAfter) && (!int.TryParse(breakAfter.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out after) || after < 0))
+            return "The hit count is not a whole number (0: every time)";
+        CpuBreakpoint bp;
+        try { bp = hook.Add(kind, a, b, condition); }
         catch (FormatException ex) { return "Condition: " + ex.Message; }
+        try { bp.SetLogMessage(log); }
+        catch (FormatException ex) { hook.Remove(bp); return "Log message: " + ex.Message; }
+        bp.BreakAfter = after;
         return null;
     }
 

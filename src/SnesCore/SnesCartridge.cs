@@ -425,6 +425,13 @@ public sealed partial class SnesCartridge
         }
     }
 
+    /// <summary>The ROM offset a 24-bit address reads, or -1 where the page is not ROM (the code/data logger).</summary>
+    public long RomOffsetAt(uint address)
+    {
+        int page = (int)(address >> 12 & 0xFFF);
+        return _pageKind[page] == PageRom ? RomOffset(_pageBase[page] + (int)(address & 0xFFF)) : -1;
+    }
+
     /// <summary>The page kind at a 24-bit address (for the bus's speed and open-bus decisions).</summary>
     public byte KindAt(uint address) => _pageKind[address >> 12];
 

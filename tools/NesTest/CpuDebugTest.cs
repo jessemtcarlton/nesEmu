@@ -48,8 +48,14 @@ static partial class CpuDebugTest
 
     public static int Run(string[] args)
     {
-        _ = args;
         _fail = 0;
+        if (args.Contains("--extras"))
+        {
+            // the per-processor checks alone (a mutation that stops everything hangs the older checks before them)
+            Extras();
+            Console.WriteLine(_fail == 0 ? "cpudebugtest: all passed" : $"cpudebugtest: {_fail} check(s) FAILED");
+            return _fail == 0 ? 0 : 1;
+        }
         var (rom, asm) = Program();
         var md = new Md();
         md.Load(rom, "debugtest.bin");
@@ -74,6 +80,7 @@ static partial class CpuDebugTest
         Check(md.Cpu.Debug == null && md.Z80.Debug == null, "mega drive: releasing the session takes every processor's hook away");
         Untouched(rom);
         Pce(); // CpuDebugTest.Pce.cs
+        Extras(); // CpuDebugTest.Extras.cs
         Console.WriteLine(_fail == 0 ? "cpudebugtest: all passed" : $"cpudebugtest: {_fail} check(s) FAILED");
         return _fail == 0 ? 0 : 1;
     }

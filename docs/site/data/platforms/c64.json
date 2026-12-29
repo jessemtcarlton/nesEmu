@@ -104,6 +104,7 @@
     "c64-pp"
   ],
   "improvements": [
+    {"title": "Processor debugger extras", "detail": "Debug > Debugger: hit counts and logpoints (a message with {register} values, no stop), Frame and Scanline steps (the next frame, the next line or line n), a trace filter (one processor, an address range, a condition) and Symbols… to load a symbol file; NesTest cpudebugtest checks a range, a condition, a hit count, a logpoint, the trace filter and the frame and line steps. New: the processor debugger itself (the 6510, and the true 1541's 6502 when the original drive ROM runs: unverified, the test runs the built-in firmware). No code/data logger: programs run from RAM. Checked on the 6510 with a loop in RAM (docs/site/tools/debugger.md; src/NesCore/Inspect/Cpu)."},
     {
       "title": "Fixed: a held CPU read cleared the CIA's ICR",
       "detail": "While the VIC-II holds the 6510 (RDY low, AEC still high) its read is not performed (Bauer 2.4.3: the held \"p\" accesses are only performed if they are writes); the held cycles used to read with side effects, so a turbo loader polling DC0Dh with the screen on lost a FLAG edge that fell just before one (Silent Service: one edge in 4,000, its checksum failed and the loader reset the machine). Fixed on branch c64-fixes; NesTest cbmtest checks that loops of 9 to 15 cycles see every FLAG edge of a synthetic tape (the 15-cycle loop lost 14 of 6,000 before the fix; src/CommodoreCore/C64.cs). With it 124 of the 153 sampled tapes run after 60 s (110 with the new judging alone)."

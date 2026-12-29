@@ -72,6 +72,30 @@ static partial class Program
             Check(v.RefreshFailures == 0, $"{tag} debugger refreshes without an error");
             shot(v, $"viewer-{tag}-debugger-{i}");
         }
+        // the extras: a hit count with a logpoint, the frame step, the code/data logger
+        string? added = v.AddForTest(NesCore.Inspect.Cpu.CpuBreakKind.Exec, "0-FFFFFF", "", "4", "pc={PC}");
+        Check(added == "Breakpoint added", $"{tag} debugger: a hit count with a logpoint is added ({added})");
+        if (session.Raster != null)
+        {
+            long f0 = session.Raster.DebugFrame;
+            v.RunToFrameForTest();
+            Check(session.WaitForStop(3000) && session.Raster.DebugFrame == f0 + 1, $"{tag} debugger: Frame runs to the next frame");
+        }
+        if (session.CanLogCodeData)
+        {
+            var c = form.ShowCpuCdl();
+            Pump(100);
+            c.ToggleForTest();
+            session.Continue();
+            Pump(300);
+            c.SafeRefresh();
+            long code = session.Cdl?.Count(NesCore.Inspect.Cpu.CodeDataLog.Code) ?? 0;
+            Check(session.Cdl is { Logging: true } && code > 0 && c.StatsForTest.StartsWith("LOGGING", StringComparison.Ordinal) && c.RefreshFailures == 0,
+                $"{tag} code/data logger logs ({code} bytes of code)");
+            shot(c, $"viewer-{tag}-cdl");
+            c.Close();
+            Pump(50);
+        }
         v.Close();
         Pump(100);
         Check(host.CpuDebug == null, $"{tag} debugger: closing the window ends the session");

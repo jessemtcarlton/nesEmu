@@ -40,6 +40,8 @@ public sealed class CpuDebugPanel : DebugPanel
 
     /// <summary>The request code of the symbol file picker (DebugActivity routes the result here).</summary>
     public const int RequestSymbols = 0x5D01;
+    /// <summary>The request code of the code/data log picker.</summary>
+    public const int RequestCdl = 0x5D02;
 
     public CpuDebugPanel(Activity act, EmulatorHost host)
     {
@@ -66,7 +68,7 @@ public sealed class CpuDebugPanel : DebugPanel
         _status.SetTextColor(UiUtil.Warn);
         _regs = UiUtil.Mono(act, 12);
 
-        var r1 = Row(); var r2 = Row();
+        var r1 = Row(); var r2 = Row(); var r3 = Row();
         Add(r1, "Continue", Continue);
         Add(r1, "Break", Break);
         Add(r1, "Into", () => Step(h => _session!.StepInto(h)));
@@ -76,6 +78,10 @@ public sealed class CpuDebugPanel : DebugPanel
         Add(r2, "Go to", GoTo);
         _traceBtn = Add(r2, "Trace", ShowTrace);
         Add(r2, "Symbols", PickSymbols);
+        Add(r3, "Frame", () => Raster(h => _session!.RunToFrame(h)));
+        Add(r3, "Line", () => Raster(h => _session!.RunToScanline(h)));
+        Add(r3, "CDL", ShowCdl);
+        Add(r3, "Log", ShowLog);
 
         _canvas = new Canvas2(act, this);
         _root.AddView(top);
@@ -83,6 +89,7 @@ public sealed class CpuDebugPanel : DebugPanel
         _root.AddView(_regs);
         _root.AddView(r1);
         _root.AddView(r2);
+        _root.AddView(r3);
         _root.AddView(_canvas, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, 0, 1f));
     }
 
@@ -170,6 +177,16 @@ public sealed class CpuDebugPanel : DebugPanel
         Refresh();
     }
 
+    void Raster(Func<CpuDebugHook, bool> run)
+    {
+        if (_session is not { Broken: true } || Hook is not { } h) { Toast("Stop the console first (Break or a breakpoint)"); return; }
+        if (_session.Raster == null) { Toast(CpuDebugView.NoRaster); return; }
+        _viewAt = null;
+        run(h);
+        _host.UserPaused = false;
+        Refresh();
+    }
+
     void RunTo(long address)
     {
         if (_session == null || Hook is not { } h) return;
@@ -238,7 +255,10 @@ public sealed class CpuDebugPanel : DebugPanel
         kind.Adapter = new ArrayAdapter<string>(_act, Android.Resource.Layout.SimpleSpinnerDropDownItem, kinds);
         var addr = UiUtil.StyleInput(_act, new EditText(_act) { Hint = "Address or first-last (hex)" }, mono: true);
         var cond = UiUtil.StyleInput(_act, new EditText(_act) { Hint = $"Condition, e.g. {h.Cpu.RegisterNames[0]} == $10 (empty: always)" }, mono: true);
-        addr.InputType = cond.InputType = Android.Text.InputTypes.ClassText | Android.Text.InputTypes.TextFlagNoSuggestions;
+        var after = UiUtil.StyleInput(_act, new EditText(_act) { Hint = "Stop from hit n (empty: every time)" }, mono: true);
+        after.InputType = Android.Text.InputTypes.ClassNumber;
+        var logMsg = UiUtil.StyleInput(_act, new EditText(_act) { Hint = "Log message, e.g. A={A:X2} (logpoint: no stop)" }, mono: true);
+        addr.InputType = cond.InputType = logMsg.InputType = Android.Text.InputTypes.ClassText | Android.Text.InputTypes.TextFlagNoSuggestions;
         var msg = UiUtil.Label(_act, 12);
         msg.SetTextColor(UiUtil.Warn);
         var add = UiUtil.Btn(_act, "Add");
@@ -263,9 +283,9 @@ public sealed class CpuDebugPanel : DebugPanel
         add.Click += (_, _) =>
         {
             string? error;
-            lock (_host.EmuLock) error = CpuDebugView.AddTyped(h, (CpuBreakKind)Math.Max(0, kind.SelectedItemPosition), addr.Text, cond.Text);
+            lock (_host.EmuLock) error = CpuDebugView.AddTyped(h, (CpuBreakKind)Math.Max(0, kind.SelectedItemPosition), addr.Text, cond.Text, after.Text, logMsg.Text);
             msg.Text = error ?? "Added.";
-            if (error == null) { addr.Text = ""; cond.Text = ""; }
+            if (error == null) { addr.Text = ""; cond.Text = ""; after.Text = ""; logMsg.Text = ""; }
             Fill();
         };
         Fill();
@@ -273,6 +293,8 @@ public sealed class CpuDebugPanel : DebugPanel
         box.AddView(kind);
         box.AddView(addr);
         box.AddView(cond);
+        box.AddView(after);
+        box.AddView(logMsg);
         box.AddView(add);
         box.AddView(msg);
         box.AddView(list);
@@ -296,8 +318,13 @@ public sealed class CpuDebugPanel : DebugPanel
         var b = new AlertDialog.Builder(_act).SetTitle(s.Tracing ? "Trace (running)" : "Trace")!.SetView(scroll)!
             .SetPositiveButton(s.Tracing ? "Stop" : "Start", (_, _) => ToggleTrace())!
             .SetNegativeButton("Close", (_, _) => { })!;
-        if (!s.Tracing && _traceFile.Length > 0 && File.Exists(_traceFile))
-            b.SetNeutralButton("Share", (_, _) => ShareFiles.SharePath(_act, _traceFile, "text/plain", "Share the trace"));
+        if (!s.Tracing)
+        {
+            // three buttons at most: Filter, and Share in Close's place once a file exists (Back still closes the dialog)
+            b.SetNeutralButton("Filter", (_, _) => ShowTraceFilter());
+            if (_traceFile.Length > 0 && File.Exists(_traceFile))
+                b.SetNegativeButton("Share", (_, _) => ShareFiles.SharePath(_act, _traceFile, "text/plain", "Share the trace"));
+        }
         var dlg = b.Create()!;
         dlg.Show();
         UiUtil.StyleDialog(_act, dlg);
@@ -312,12 +339,124 @@ public sealed class CpuDebugPanel : DebugPanel
             else
             {
                 _traceFile = Path.Combine(ShareFiles.Folder(_act), TraceFileName(_host.RomName));
-                lock (_host.EmuLock) s.StartTrace(_traceFile);
-                Toast("Tracing every instruction");
+                lock (_host.EmuLock) s.StartTrace(_traceFile, _traceFilter);
+                Toast(_traceFilter == null ? "Tracing every instruction" : "Tracing " + _traceFilter.Describe(s.Hooks.Select(x => x.Cpu).ToList()));
             }
         }
         catch (IOException ex) { Toast(ex.Message); }
         catch (UnauthorizedAccessException ex) { Toast(ex.Message); }
+        Refresh();
+    }
+
+    CpuTraceFilter? _traceFilter;
+
+    /// <summary>What the next trace keeps: this processor only, an address range, a condition.</summary>
+    void ShowTraceFilter()
+    {
+        if (_session is not { } s || Hook is not { } h) return;
+        var box = new LinearLayout(_act) { Orientation = Android.Widget.Orientation.Vertical };
+        box.SetPadding((int)(16 * _d), (int)(8 * _d), (int)(16 * _d), 0);
+        var only = UiUtil.StyleCheck(_act, new CheckBox(_act) { Text = "Only " + h.Cpu.Name, Checked = _traceFilter is { Cpu: >= 0 } });
+        var range = UiUtil.StyleInput(_act, new EditText(_act) { Hint = "Addresses first-last (hex; empty: all)" }, mono: true);
+        var cond = UiUtil.StyleInput(_act, new EditText(_act) { Hint = "Condition (empty: always)" }, mono: true);
+        range.InputType = cond.InputType = Android.Text.InputTypes.ClassText | Android.Text.InputTypes.TextFlagNoSuggestions;
+        if (_traceFilter is { } f) { range.Text = f.HasRange ? $"{f.Start:X}-{f.End:X}" : ""; cond.Text = f.Condition ?? ""; }
+        box.AddView(only);
+        box.AddView(range);
+        box.AddView(cond);
+        var dlg = new AlertDialog.Builder(_act).SetTitle("Trace filter")!.SetView(box)!
+            .SetPositiveButton("Set", (_, _) =>
+            {
+                try
+                {
+                    var nf = CpuTraceFilter.Parse(only.Checked ? h.Index : -1, range.Text, cond.Text);
+                    _traceFilter = nf.KeepsAll ? null : nf;
+                    Toast(_traceFilter == null ? "The trace keeps every instruction" : "The trace keeps " + nf.Describe(s.Hooks.Select(x => x.Cpu).ToList()));
+                }
+                catch (FormatException ex) { Toast(ex.Message); }
+            })!.SetNegativeButton("Cancel", (_, _) => { })!.Create()!;
+        dlg.Show();
+        UiUtil.StyleDialog(_act, dlg);
+    }
+
+    /// <summary>The logpoints' log.</summary>
+    void ShowLog()
+    {
+        if (_session is not { } s) { Toast(_refusal ?? "No processor debugger"); return; }
+        var text = UiUtil.Mono(_act, 10);
+        text.SetTextIsSelectable(true);
+        var log = s.Log();
+        text.Text = log.Length == 0 ? "No logpoint has written yet. Add a breakpoint with a log message: it writes here and runs on." : string.Join("\n", log.Skip(Math.Max(0, log.Length - 400)));
+        var scroll = DebuggerPanel.TraceScroll(_act, text, wrap: log.Length == 0);
+        var dlg = new AlertDialog.Builder(_act).SetTitle("Logpoints")!.SetView(scroll)!
+            .SetPositiveButton("Close", (_, _) => { })!.SetNeutralButton("Clear", (_, _) => s.ClearLog())!.Create()!;
+        dlg.Show();
+        UiUtil.StyleDialog(_act, dlg);
+    }
+
+    /// <summary>The code/data logger: start or stop, reset, save (and share), load; the coverage.</summary>
+    void ShowCdl()
+    {
+        if (_session is not { } s) { Toast(_refusal ?? "No processor debugger"); return; }
+        if (!s.CanLogCodeData) { Toast(CpuDebugView.NoCdl); return; }
+        var text = UiUtil.Mono(_act, 11);
+        string summary;
+        bool on;
+        lock (_host.EmuLock) { on = s.Cdl is { Logging: true }; summary = s.Cdl?.Summary() ?? CpuDebugView.CdlIdle; }
+        text.Text = (on ? "LOGGING\n" : "Stopped\n") + summary + "\n\n" + CpuDebugView.CdlHelp;
+        var dlg = new AlertDialog.Builder(_act).SetTitle("Code/Data Logger")!.SetView(Pad(text))!
+            .SetPositiveButton(on ? "Stop" : "Start", (_, _) => { lock (_host.EmuLock) { if (on) s.StopCdl(); else s.StartCdl(); } Refresh(); })!
+            .SetNeutralButton("Save", (_, _) => SaveCdl(s))!
+            .SetNegativeButton("Load", (_, _) => PickCdl())!.Create()!;
+        dlg.Show();
+        UiUtil.StyleDialog(_act, dlg);
+    }
+
+    void SaveCdl(CpuDebugSession s)
+    {
+        if (s.Cdl is not { } cdl) { Toast("Nothing logged yet"); return; }
+        string path = Path.Combine(ShareFiles.Folder(_act), TraceFileName(_host.RomName)[..^".trace.txt".Length] + ".cdl");
+        try
+        {
+            lock (_host.EmuLock) cdl.Save(path, _host.Core.ContentCrc);
+            ShareFiles.SharePath(_act, path, "application/octet-stream", "Share the code/data log");
+        }
+        catch (IOException ex) { Toast(ex.Message); }
+        catch (UnauthorizedAccessException ex) { Toast(ex.Message); }
+    }
+
+    void PickCdl()
+    {
+        var intent = new Intent(Intent.ActionOpenDocument);
+        intent.AddCategory(Intent.CategoryOpenable);
+        intent.SetType("*/*");
+        try { _act.StartActivityForResult(intent, RequestCdl); }
+        catch (ActivityNotFoundException) { Toast("No file picker on this device"); }
+    }
+
+    /// <summary>The picked code/data log (DebugActivity.OnActivityResult).</summary>
+    public void CdlPicked(Android.Net.Uri uri)
+    {
+        if (_session is not { CanLogCodeData: true } s) return;
+        try
+        {
+            using var stream = _act.ContentResolver!.OpenInputStream(uri) ?? throw new IOException("The file could not be opened");
+            using var ms = new MemoryStream();
+            var buf = new byte[1 << 16];
+            int n;
+            while ((n = stream.Read(buf, 0, buf.Length)) > 0)
+            {
+                if (ms.Length + n > CodeDataLog.MaxLength + CodeDataLog.HeaderSize) throw new InvalidDataException("The file is larger than a code/data log can be");
+                ms.Write(buf, 0, n);
+            }
+            ms.Position = 0;
+            lock (_host.EmuLock) s.EnsureCdl()!.Load(ms, _host.Core.ContentCrc);
+            Toast("Code/data log loaded");
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or Java.Lang.Exception)
+        {
+            Toast("Code/data log: " + ex.Message);
+        }
         Refresh();
     }
 

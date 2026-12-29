@@ -423,6 +423,14 @@ public sealed partial class MegaCd : IM68kBus
         return 0;
     }
 
+    /// <summary>A sub-CPU byte without side effects (the debugger): PRG-RAM; Word RAM, the PCM, backup RAM and the registers read
+    /// as 0 here (their reads go through the gate array's state).</summary>
+    internal byte SubPeek(uint a)
+    {
+        a &= 0xFFFFFF;
+        return a < 0x80000 ? _prg[a] : (byte)0;
+    }
+
     /// <summary>A main-CPU byte without side effects (debuggers, RAM search's bus view).</summary>
     internal byte Peek(uint a)
     {

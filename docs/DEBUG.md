@@ -68,26 +68,35 @@ The desktop Pattern, Nametable, Audio and Memory viewers read only these interfa
 (the Debug menu shows each one only for a running core that offers it). The NES keeps its own debugger, status
 and code/data logger; the other systems with a CPU debug interface (below) get the processor debugger. On Android the Debug screen
 reads the NES directly on the NES, and shows the shared viewers through these interfaces on the other systems
-(`src/NesAndroid/Debug/InspectPanels.cs`); the processor debugger is desktop only.
+(`src/NesAndroid/Debug/InspectPanels.cs`) with the processor debugger (`src/NesAndroid/Debug/CpuDebugPanel.cs`).
 
 ## The processor debugger (`NesCore.Inspect.Cpu`)
 
 A core whose processors can be debugged implements `ICpuDebugger`: `DebugCpus` lists one `DebugCpu` per processor, by the name
-the window shows ("Main 65816", "SPC700", "SA-1", "ARM7TDMI", "SM83", "Main 68000", "Z80", "HuC6280").
+the window shows ("Main 65816", "SPC700", "SA-1", "ARM7TDMI", "SM83", "Main 68000", "Z80", "Sub 68000", "HuC6280", "6510",
+"6502", "6507", "65SC02", "1541 drive"). A plugin core (the Atari systems) offers it through `PluginConsoleCore.Inner`; the hosts
+find it with `CpuDebugOwner.DebuggerOf(core)`. Two optional interfaces add the extras: `ICodeDataMap` (`CdlRomLength`,
+`CdlOffsetOf(cpu, address)`: the ROM offset an address maps to now, or -1) for the code/data logger, and `IDebugRaster`
+(`DebugFrame`, `DebugScanline`) for the Frame and Scanline steps.
 
 | Type | What it is |
 |---|---|
 | `DebugCpu` | One processor: `Name`, `Disassembler` and `DisasmMode` (the 65816's M/X/E bits, the ARM7's Thumb bit), `AddressBits`, `RegisterNames` / `GetRegister` / `RegisterDigits`, `Pc`, `StackPointer`, `Cycles`, `FlagsText`, a side-effect-free `Peek`, `Disassemble(address)`. `DebugCpuOf` builds one from functions, so a core adds a processor in a few lines (`*.Debug.cs`). |
 | `CpuDebugHook` | Set on a processor while a session is open (`[NonState]`, null otherwise). The processor calls `Debug?.Exec(pc)` before each instruction and, only when a read or write breakpoint is set (`WatchesAccess`), `Access(address, value, write)` from its memory funnels. It holds the processor's breakpoints and its step mode (into, over, out, to an address; over and out use the disassembler's `DisasmFlow.Call` / `Return`). |
 | `CpuDebugSession` | Every processor of one console. A stop parks the emulation thread inside the frame with `Monitor.Wait` on the host's `EmuLock`, so the UI and the viewers read the console while it is stopped; `Continue`, `StepInto`, `StepOver`, `StepOut`, `RunTo` and `RequestBreak` resume or stop it; `Release` removes every hook. `StartTrace` logs every instruction (processor, address, text, registers) to a file and keeps the newest 2000 lines. |
-| `CpuBreakpoint` | Exec, read or write, over an address range, enabled or not, with a `DebugCondition` and a hit count. An exec breakpoint stops before its instruction; a read or write breakpoint stops at the next instruction boundary after the access. |
+| `CpuBreakpoint` | Exec, read or write, over an address range, enabled or not, with a `DebugCondition`, a hit count (`BreakAfter`) and a log message (`SetLogMessage`: `{expr}`, `{expr:D}`, `{expr:X4}`; a logpoint never stops, it adds a line to the session's log). An exec breakpoint stops before its instruction; a read or write breakpoint stops at the next instruction boundary after the access. |
+| `CodeDataLog` | One flag byte per ROM byte (code, data, jump target, subroutine entry), filled by the hooks through the core's `ICodeDataMap` while `Logging`; `Save` / `Load` write and read the `BRCDL` file (docs/site/tools/debugger.md). The session's `StartCdl` / `StopCdl` own it; it makes `WatchesAccess` true so data reads reach the hook. |
+| `CpuTraceFilter` | What the trace keeps: one processor or all, an address range, a condition (`Parse` checks the text). |
 | `DebugCondition` | A C-like expression over the processor's registers by name, numbers (`$FF`, `0xFF`, `255`), `[address]` (a byte through `Peek`) and the operators `! ~ - * / % + - << >> < <= > >= == != & ^ \| && \|\|`. An unknown register makes it false. |
 | `IDisassembler` | One per instruction set, shared by every core that has it: `Disasm6502` (NMOS 6502, 65C02, HuC6280), `Disasm65816`, `DisasmSpc700`, `DisasmZ80`, `DisasmSm83`, `Disasm68000`, `DisasmArm7` (ARM and Thumb). `Decode(code, pc, mode)` gives the length, the text, the flow (jump, call, return, conditional) and the target. |
 
 Rules:
 
 - **No cost without a session.** With the window closed every hook is null: the processors pay one null test per instruction
-  and per memory access (not measured yet: unverified).
+  and per memory access. `NesTest consolebench --no-input` with the debugger closed, main against this branch on a shared, busy
+  machine (2026-12-28): Atari 2600 River Raid 885 / 904 fps, Atari 7800 Galaga 1270 / 1301, Lynx California Games 731 / 707,
+  PC Engine Blazing Lazers 781 / 788 (eight runs each), Game Boy Tetris 612 / 600: the same within the noise, which was large
+  (one build gave 400 to 1043 fps from run to run).
 - **Watches see what the processor's own funnel sees.** On the SM83 and the SPC700 the funnel also carries the instruction fetches,
   so a read breakpoint on code fires on its fetch; on the 65816, 68000, ARM7, Z80 and HuC6280 the opcode fetches do not go through the
   watch. The HuC6280's addresses are logical (as the program sees them through the MPRs).
@@ -95,9 +104,9 @@ Rules:
   breakpoints); a state load or a reset resumes the parked thread first and keeps the session; a game change, hardcore mode, a
   netplay session and closing the app release it. A save state taken while stopped is taken at an instruction boundary, and a
   processor fetches its opcode only after `Exec` returns, so a state loaded while parked runs on correctly.
-- **Not yet:** the processors of the other cores (the V810, Jaguar RISC, x86, the Sega CD and 32X processors, the
-  Super FX), logpoints and a code/data logger outside the NES. Hit counts (`CpuBreakpoint.BreakAfter`) and symbols in conditions
-  (`DebugCondition.Parse(text, symbols)`) are there for the IDE servers; the window does not offer them yet.
+- **Not yet:** the processors of the other cores (the V810, Jaguar RISC, x86, the 32X's SH-2s, the Super FX, the Pokémon mini
+  and Game & Watch processors), a code/data logger on the Commodore machines, the Atari 7800, 5200, 8-bit and Lynx and the Sega
+  CD, user labels, and breaking on an interrupt. The window offers hit counts, logpoints and symbol files.
 
 ## Debugging from an IDE (`NesEmu.DebugServer`, `NesCore.Inspect.Source`, `NesCore.Inspect.Strict`)
 
