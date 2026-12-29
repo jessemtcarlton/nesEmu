@@ -34,14 +34,16 @@ static partial class InspectTest
         AddFile(games, "md 240p suite", Path.Combine(_root, "testroms", "md", "240p", "240pSuite-1.21.bin"), LoadMd, 240, 0x6BE88D0C);
         AddFile(games, "md Sonic", Path.Combine(RomSets, "Sega - Mega Drive - Genesis", "Sonic The Hedgehog (Japan, Europe, Korea) (En).zip"), LoadMd, 900, 0x84E87C8B);
         AddOtherGames(games);
+        AddNewerGames(games);
 
+        if (_only != null) games.RemoveAll(g => !g.Name.Contains(_only, StringComparison.OrdinalIgnoreCase));
         var seen = new HashSet<ConsoleSystem>();
         foreach (var g in games)
         {
             IConsoleCore core;
             try { core = g.Make(); }
             catch (Exception e) { Check(false, $"{g.Name}: loads ({e.GetType().Name}: {e.Message})"); continue; }
-            Check(core is ISpriteInspector && core is ITileInspector && core is ILayerInspector && core is IPaletteInspector && core is ISoundInspector,
+            Check(V(core) is ISpriteInspector && V(core) is ITileInspector && V(core) is ILayerInspector && V(core) is IPaletteInspector && V(core) is ISoundInspector,
                 $"{g.Name}: implements every viewer interface");
             for (int f = 0; f < g.Frames; f++) core.RunFrame();
             MemorySpacesRead(core, g.Name);
@@ -49,6 +51,7 @@ static partial class InspectTest
             ImagesHashAsRecorded(core, g);
             if (_dump != null) Dump(core, g.Name);
             ViewingKeepsTheTimeline(g);
+            DrawsWhatTheCoreDrew(core, g);
             if (seen.Add(core.System))
             {
                 RefusesBadIndexes(core, g.Name);
@@ -58,8 +61,11 @@ static partial class InspectTest
                 HistoryFollowsTheViewer(g);
             }
         }
-        foreach (var sys in new[] { ConsoleSystem.SuperNes, ConsoleSystem.GameBoyAdvance, ConsoleSystem.MegaDrive, ConsoleSystem.MasterSystem })
-            Check(seen.Contains(sys), $"{ConsoleSystems.Name(sys)}: at least one game ran the viewer checks");
+        foreach (var sys in new[] { ConsoleSystem.SuperNes, ConsoleSystem.GameBoyAdvance, ConsoleSystem.MegaDrive, ConsoleSystem.MasterSystem,
+            ConsoleSystem.VirtualBoy, ConsoleSystem.PokemonMini, ConsoleSystem.GameAndWatch, ConsoleSystem.Msx, ConsoleSystem.Msx2, ConsoleSystem.Commodore64,
+            ConsoleSystem.Vic20, ConsoleSystem.Atari8Bit, ConsoleSystem.Sega32X, ConsoleSystem.SegaCd, ConsoleSystem.FmTowns })
+            if (_only == null) Check(seen.Contains(sys), $"{ConsoleSystems.Name(sys)}: at least one game ran the viewer checks");
+        CleanScratch();
     }
 
     static void AddFile(List<ViewerGame> games, string name, string path, Func<byte[], string, IConsoleCore> load, int frames, uint hash)
@@ -115,8 +121,8 @@ static partial class InspectTest
             {
                 int at = m.Size / 3;
                 byte was = m.Peek(at);
-                m.Poke(at, (byte)(was ^ 0x5A));
-                ok &= m.Peek(at) == (byte)(was ^ 0x5A);
+                m.Poke(at, (byte)(was ^ 0x05)); // the low bits: a Game & Watch's memory holds nibbles
+                ok &= m.Peek(at) == (byte)(was ^ 0x05);
                 m.Poke(at, was);
                 ok &= m.Peek(at) == was;
             }
@@ -132,9 +138,9 @@ static partial class InspectTest
     {
         uint h = 2166136261;
         void Mix(ReadOnlySpan<uint> px) { h = (h ^ Hash(px)) * 16777619; }
-        var pal = (IPaletteInspector)core;
+        var pal = (IPaletteInspector)V(core);
         var buf = new uint[1024 * 1024];
-        var t = (ITileInspector)core;
+        var t = (ITileInspector)V(core);
         for (int s = 0; s < t.TileSheetCount; s++)
         {
             t.GetTileSheet(s, out var info);
@@ -142,7 +148,7 @@ static partial class InspectTest
             t.RenderTileSheet(s, 0, span); Mix(span);
             t.RenderTileSheet(s, pal.PaletteCount - 1, span); Mix(span);
         }
-        var l = (ILayerInspector)core;
+        var l = (ILayerInspector)V(core);
         for (int i = 0; i < l.LayerCount; i++)
         {
             l.GetLayer(i, out var info);
@@ -150,7 +156,7 @@ static partial class InspectTest
             l.RenderLayer(i, span); Mix(span);
             Mix([(uint)info.ScrollX, (uint)info.ScrollY, info.Enabled ? 1u : 0]);
         }
-        var sp = (ISpriteInspector)core;
+        var sp = (ISpriteInspector)V(core);
         for (int i = 0; i < sp.SpriteCount; i++)
         {
             sp.GetSprite(i, out var info);
@@ -182,7 +188,7 @@ static partial class InspectTest
     {
         var viewed = g.Make();
         var plain = g.Make();
-        var snd = (ISoundInspector)viewed;
+        var snd = (ISoundInspector)V(viewed);
         snd.SetSoundHistory(true);
         var hist = new float[SoundHistory.Size];
         int frames = Math.Min(g.Frames, 120), differ = -1;
@@ -204,11 +210,11 @@ static partial class InspectTest
     /// <summary>Past-the-end indexes are refused too (RefusesBadIndexes checks -1).</summary>
     static void RefusesPastTheEnd(IConsoleCore core, string name)
     {
-        var sp = (ISpriteInspector)core;
-        var ti = (ITileInspector)core;
-        var li = (ILayerInspector)core;
-        var pi = (IPaletteInspector)core;
-        var si = (ISoundInspector)core;
+        var sp = (ISpriteInspector)V(core);
+        var ti = (ITileInspector)V(core);
+        var li = (ILayerInspector)V(core);
+        var pi = (IPaletteInspector)V(core);
+        var si = (ISoundInspector)V(core);
         Refuses($"{name}: sprite {sp.SpriteCount}", () => sp.GetSprite(sp.SpriteCount, out _));
         Refuses($"{name}: tile sheet {ti.TileSheetCount}", () => ti.GetTileSheet(ti.TileSheetCount, out _));
         Refuses($"{name}: palette {pi.PaletteCount} for a sheet", () => ti.RenderTileSheet(0, pi.PaletteCount, new uint[256 * 256]));
@@ -224,7 +230,7 @@ static partial class InspectTest
     {
         var muted = g.Make();
         var plain = g.Make();
-        var snd = (ISoundInspector)muted;
+        var snd = (ISoundInspector)V(muted);
         int frames = Math.Min(g.Frames, 300);
         for (int f = 0; f < frames; f++) { muted.RunFrame(); plain.RunFrame(); }
         byte[] before = muted.SaveState();
@@ -267,7 +273,7 @@ static partial class InspectTest
     static void HistoryFollowsTheViewer(ViewerGame g)
     {
         var core = g.Make();
-        var snd = (ISoundInspector)core;
+        var snd = (ISoundInspector)V(core);
         var hist = new float[SoundHistory.Size];
         core.RunFrame();
         bool offEmpty = snd.SoundChannelHistory(0, hist) == 0;
@@ -288,7 +294,7 @@ static partial class InspectTest
         string dir = Path.Combine(_dump!, string.Concat(name.Split(Path.GetInvalidFileNameChars())).Replace(' ', '-'));
         Directory.CreateDirectory(dir);
         PaletteTest.WritePng((uint[])core.FrameBuffer.Clone(), core.FrameWidth, core.FrameHeight, Path.Combine(dir, "screen.png"));
-        var t = (ITileInspector)core;
+        var t = (ITileInspector)V(core);
         for (int s = 0; s < t.TileSheetCount; s++)
         {
             t.GetTileSheet(s, out var info);
@@ -296,7 +302,7 @@ static partial class InspectTest
             t.RenderTileSheet(s, 0, px);
             PaletteTest.WritePng(px, info.Columns * 8, info.Rows * 8, Path.Combine(dir, $"sheet{s}.png"));
         }
-        var l = (ILayerInspector)core;
+        var l = (ILayerInspector)V(core);
         for (int i = 0; i < l.LayerCount; i++)
         {
             l.GetLayer(i, out var info);
@@ -306,7 +312,7 @@ static partial class InspectTest
             File.AppendAllText(Path.Combine(dir, "layers.txt"), $"{i}: {info.Name} {info.MapWidth}x{info.MapHeight} scroll {info.ScrollX},{info.ScrollY} view {info.ViewWidth}x{info.ViewHeight} enabled {info.Enabled} | {info.Note}\n");
         }
         // the sprites as the viewer's sprite layer draws them: last first, over grey
-        var sp = (ISpriteInspector)core;
+        var sp = (ISpriteInspector)V(core);
         int fw = core.FrameWidth, fh = core.FrameHeight;
         var screen = new uint[fw * fh];
         Array.Fill(screen, 0xFF303038u);

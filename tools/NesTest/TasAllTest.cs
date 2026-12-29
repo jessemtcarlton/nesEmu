@@ -75,7 +75,7 @@ static class TasAllTest
     }
 
     /// <summary>The game in its core as the apps run it.</summary>
-    static IConsoleCore? Open(string path, out string why)
+    internal static IConsoleCore? Open(string path, out string why)
     {
         why = "";
         var sys = RomFiles.Detect(path);
