@@ -455,7 +455,7 @@ status line ("No HD pack active" or "Active: <name> (<n>x, last frame <ms> ms)")
 | RetroAchievements | | submenu, below. Reads "RetroAchievements: <user>" when logged in |
 | Cheats… | | NES only; blocked in hardcore |
 | RAM Search… | Ctrl+F | all systems; blocked in hardcore |
-| Lua Script Window… | Ctrl+L | all systems (the NES-only functions raise an error elsewhere); blocked in hardcore |
+| Lua Script Window… | Ctrl+L | all systems (hooks, registers and the Mesen API on every system; the few NES-only functions raise an error elsewhere); blocked in hardcore |
 | TAS Editor… | Ctrl+Shift+T | NES only; blocked in hardcore |
 | Chip Studio… | | all systems, with or without a game: a tracker for any emulated sound chip ([Chip studio](../tools/chip-studio.md)) |
 

@@ -13,17 +13,71 @@ raises; every error stops the script (unless caught with `pcall`).
 ## Which systems
 
 Scripts run on every system. The NES (with the Famicom Disk System and NSF files, which run on the NES core) has the
-whole API; on the other systems a script gets the parts that do not depend on the NES's chips:
+whole API; the other systems have the same API with their own processors, memory and video chip:
 
 | part of the API | NES | other systems |
 |---|---|---|
 | `memory.read*` / `write*`, `memory.getmemorydomainlist`, `memory.usememorydomain`, `mainmemory.*` and the other BizHawk memory functions | yes | yes: the system's memory domains (below); an optional last argument names the domain |
 | `joypad.read` / `set` / `get` | yes | yes, with the system's own button names (`input.layout()` lists them; any case, optional `"P1 "` prefix) |
-| `savestate.*`, `memorysavestate.*`, `emu.framecount`, `emu.frameadvance`, `emu.pause`, `emu.reset`, `emu.getsystemid`, `emu.lagged` | yes | yes (the core's own state and frame counter) |
+| `savestate.*`, `memorysavestate.*`, `emu.framecount`, `emu.frameadvance`, `emu.pause`, `emu.reset`, `emu.getsystemid`, `emu.lagged`, `emu.lagcount` | yes | yes (the core's own state and frame counter; off the NES `emu.lagcount` counts the lag frames since the script started) |
 | `gui.*`, canvases, `inputdisplay.*`, `input.layout()`, `emu.register*` (before / after frame, exit) | yes | yes; `gui.*` draws in the system's picture pixels (`gui.screenwidth()` / `screenheight()` give its size) |
-| `memory.registerwrite` / `registerread` / `registerexec`, `event.onmemory*`, Mesen memory callbacks | yes | the Game Boy and Game Boy Color only; elsewhere they raise `<name>: memory and execution hooks are not on <system> (read memory each frame instead)` |
+| `memory.registerwrite` / `registerread` / `registerexec`, `event.onmemory*`, Mesen memory callbacks | yes | yes, on every processor of the system ([processors](#processors-per-system)); a last argument names the processor (`"spc"`, `"gsu"`, `"mdZ80"`, ...; the main one by default) |
+| registers: `emu.getregisters([cpu])`, `memory.getregister(name, [cpu])` / `setregister(name, value, [cpu])`, `debugger.getregister*`, `emu.totalexecutedcycles([cpu])` | the 6502's | each processor's ([below](#processors-per-system)); a name may carry the processor: `"spc.A"`, `"gsu:R15"` |
+| `rom.readbyte` / `readbytesigned` / `readbyterange` / `size` / `gethash` | yes | the game's ROM image as the core loaded it on the Super NES, Game Boy, Game Boy Advance, Mega Drive, Master System, PC Engine, Virtual Boy, Pokémon Mini, Game & Watch, Atari 2600 and Jaguar; elsewhere (MSX, Commodore, FM Towns, the other Atari systems) `rom.size()` is 0; `rom.writebyte` raises an error |
+| `ppu.getregisters()` | the PPU's | the video chip's state ([below](#video-state-per-system)); `ppu.readbyte` / `writebyte` read and write the video RAM, `oam.readbyte` the sprite RAM |
 | `layers.*` | yes | yes, on every system with layer switches (empty lists elsewhere) |
-| `ppu.*`, `oam.*`, `debugger.*`, `zapper.*`, `sound.*`, `rom.*`, the 6502 registers (`emu.getregisters`, `memory.getregister` / `setregister`), `emu.lagcount`, the NES parts of the Mesen API | yes | raise `<name> is only on the NES (this script runs on <system>)` |
+| the Mesen API | yes | yes, with Mesen 2's memory type names for the systems Mesen has ([Mesen page](reference-mesen.md#other-systems)) |
+| `debugger.*` (but the register functions), `zapper.*`, `sound.*`, `ppu.*` and `oam.*` (but the functions above), `emu.setlagflag` | yes | raise `<name> is only on the NES (this script runs on <system>)` |
+
+Hooks cost nothing while no script installs one: each processor has a hook field that is empty until a script asks for a
+read, write or exec callback on it, and the core checks only that. Exec hooks use a page map of the ranges asked for, so a
+hook on one routine does not call into Lua for every instruction. Read hooks see the data reads the processor makes (not
+its instruction fetches) on the 65816, SPC700, Super FX, 68000, Z80, HuC6280, ARM7, SH-2, V810, 386 and S1C88; on the Game
+Boy and the 6502 family they see every read. A read hook that returns a number replaces the value the processor reads.
+
+### Processors per system
+
+`emu.cpuType` lists the processors of the game that is running (the number is what `emu.addMemoryCallback` takes); the
+names are Mesen 2's where Mesen has the processor. Addresses are the processor's own (the 65816's 24-bit address, the Super
+FX's bank:address, the HuC6280's 16-bit logical address, the 386's physical address for reads and writes and its linear
+address, CS base + EIP, for exec).
+
+| system | processors (`cpuType`) | registers |
+|---|---|---|
+| NES | `nes` | A, X, Y, S, P, PC |
+| Super NES | `snes` (65816), `spc` (SPC700), and on cartridges with them `sa1`, `gsu` (Super FX) | 65816: A, X, Y, S, D, DBR, PBR, P, E, PC; SPC700: A, X, Y, SP, PSW, PC; Super FX: R0-R15, SFR (read only) |
+| Game Boy / Color | `gameboy` | A, F, B, C, D, E, H, L, SP, PC |
+| Game Boy Advance | `gba` (ARM7TDMI) | R0-R12, SP, LR, PC, CPSR |
+| Mega Drive | `md` (68000), `mdZ80` | 68000: D0-D7, A0-A7, USP, SSP, SR, PC; Z80: AF, BC, DE, HL, IX, IY, SP, PC, AF', BC', DE', HL', I, R |
+| Mega-CD | as the Mega Drive, and `segaCd` (the second 68000) | |
+| 32X | as the Mega Drive, and `sh2Master`, `sh2Slave` | SH-2: R0-R15, PC, SR, GBR, VBR, MACH, MACL, PR (R0-R15 can be set) |
+| Master System, Game Gear, SG-1000 | `sms` (Z80) | the Z80's |
+| PC Engine, SuperGrafx, PC Engine CD | `pce` (HuC6280) | A, X, Y, S, P, PC, MPR0-7 |
+| Virtual Boy | `vb` (V810) | R0-R31, PC, PSW |
+| Pokémon Mini | `pokemonMini` (S1C88) | A, B, H, L, BA, HL, IX, IY, SP, PC, BR, EP, XP, YP, CB, NB, SC |
+| Game & Watch | `gameAndWatch` (SM510 / SM5A) | PC, PU, PM, PL, ACC, BM, BL, C; exec hooks only (the chip has no memory bus) |
+| MSX, MSX2 | `msx` (Z80) | the Z80's |
+| Commodore 64, VIC-20 | `c64` / `vic20` (6510 / 6502), and `c64Drive` (the 1541's 6502) with the true drive on | A, X, Y, S, P, PC |
+| Atari 2600, 5200, 7800, 8-bit, Lynx | `a2600`, `a5200`, `a7800`, `atari8`, `lynx` (6502 family) | A, X, Y, S, P, PC |
+| Atari Jaguar | `jaguar` (68000) | the 68000's |
+| FM Towns | `fmTowns` (386) | EAX, ECX, EDX, EBX, ESP, EBP, ESI, EDI, EIP, EFLAGS, ES, CS, SS, DS, FS, GS, CR0, CR3 (the eight general registers can be set) |
+
+The register lists come from the debugger, so the names are the ones its register view shows (case-insensitive here).
+
+### Video state per system
+
+`ppu.getregisters()` (and the `ppu` part of Mesen's `emu.getState()`) gives `frameCount` on every system, and:
+
+| system | fields |
+|---|---|
+| Super NES | scanline, cycle, forcedBlank, brightness, bgMode, overscan, interlace, vramAddress, oamAddress, cgramAddress |
+| Game Boy / Color | scanline, cycle, mode, lcdc, scx, scy, wx, wy, lyc, bgp, obp0, obp1 |
+| Game Boy Advance | scanline, bitmapMode, forcedBlank |
+| Mega Drive, Mega-CD, 32X | scanline, displayOn, h40, v30, reg0, reg1, reg12 |
+| Master System, Game Gear, SG-1000 | scanline, displayOn, reg0, reg1, scrollX, scrollY |
+| PC Engine | scanline, backgroundOn, spritesOn, status, control, scrollX, scrollY |
+| Virtual Boy | dpctrl, intpnd, intenb, frmcyc, brta, brtb, brtc, bkcol |
+| other systems | frameCount only |
 
 The Lua menus open for every system's game (desktop, cross-platform app and Android). Loading another game of the same
 system keeps the script running (its memory domains are found again); loading a game for another system stops it with
@@ -49,9 +103,9 @@ viewer shows it, for example `aram`) works too. `mainmemory` is the work RAM.
 | plugin cores (Atari, computers, …) | the spaces the plugin offers (`memory.getmemorydomainlist()` lists them) |
 
 `NesTest luatest` checks the domains, reads and writes, the hardcore block, savestates, the frame count, the picture size,
-`joypad.set` / `read` with the system's names, the NES-only error, the hooks (Game Boy) or their error, and the stop on a
-change of system, on the Super NES, Game Boy Advance, Game Boy, Mega Drive, Master System, Game Gear and PC Engine.
-(Unverified: the Virtual Boy, Pokémon Mini, Game & Watch and plugin cores are not in that test.)
+`joypad.set` / `read` with the system's names, registers, `rom.*`, `ppu.getregisters`, `emu.lagcount`, read / write / exec
+hooks on every processor (each by its cpuType), the Mesen memory types, and the stop on a change of system, on the Super NES,
+Game Boy Advance, Game Boy, Mega Drive, Master System, Game Gear and PC Engine.
 
 ## Arguments and errors
 

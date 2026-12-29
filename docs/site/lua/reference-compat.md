@@ -5,7 +5,8 @@
 Common scripts written for BizHawk or FCEUX run unchanged through the aliases and shims on this page
 (`src/NesCore/Scripting/LuaHost.Compat.cs` and `LuaHost.Tas.cs`). On the NES they address the NES as described here; on
 the other systems the memory, joypad, savestate and emu functions use that system's memory domains, buttons and state, and
-the NES-only parts raise "only on the NES" (see [Which systems](reference.md#which-systems)).
+the hooks take a processor (see [Which systems](reference.md#which-systems)); the few NES-only parts raise "only on the
+NES".
 
 ## mainmemory
 
@@ -77,7 +78,9 @@ Every `on*` function returns an id (a string) for `event.unregisterbyid`; the op
 | `event.unregisterbyname(name)` -> boolean | Removes every registration with that name. |
 | `event.availableScopes()` -> table | `{[0] = "System Bus"}`. |
 
-Hooking another domain raises `onmemorywrite: only the System Bus / RAM / WRAM domains can be hooked`.
+Hooking another domain raises `onmemorywrite: only the System Bus / RAM / WRAM domains can be hooked`. On another system the last argument names the processor instead (its cpuType, `"spc"`, `"mdZ80"`, ..., or
+`"System Bus"` for the main one); `memory.registerwrite(address, [size], fn, [cpu])` and the other FCEUX hooks take it last
+too.
 
 ## emu extras
 
