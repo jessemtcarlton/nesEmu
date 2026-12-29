@@ -56,7 +56,7 @@ public class DisplayActivity : Activity
         frame.AddView(root, new FrameLayout.LayoutParams(-1, -1));
 
         var title = UiUtil.TitleText(this, "", 22);
-        title.Text = "Display";
+        title.Text = "Display settings";
         root.AddView(HelpActivity.TitleRow(this, title, NesCore.Help.HelpTopics.AndroidDisplay)); // context help
 
         var list = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Vertical };
@@ -84,7 +84,7 @@ public class DisplayActivity : Activity
         AddChoice(list, new[] { "RGB", "S-Video", "Composite", "RF" }, () => (int)_o.Signal, i => _o.Signal = (SignalMode)i);
         var merge = UiUtil.Btn(this, "");
         merge.Click += (_, _) => { _o.NtscMergeFields = !_o.NtscMergeFields; Changed(); };
-        _refresh.Add(() => merge.Text = "Composite: blend alternate fields (CRT look): " + (_o.NtscMergeFields ? "ON" : "off"));
+        _refresh.Add(() => merge.Text = "Blend alternate fields (as seen on a CRT): " + (_o.NtscMergeFields ? "ON" : "off"));
         list.AddView(merge, new LinearLayout.LayoutParams(-1, -2) { TopMargin = _p4 });
         AddSlider(list, "TV tint", () => _o.SignalHue, v => _o.SignalHue = v, -45, 45, "\u00b0");
         AddSlider(list, "TV colour", () => _o.SignalSaturation, v => _o.SignalSaturation = v, 0, 200);
@@ -138,7 +138,7 @@ public class DisplayActivity : Activity
         list.AddView(scanLabel);
         list.AddView(seek);
         AddSlider(list, "CRT glow (bloom)", () => _o.CrtBloom, v => _o.CrtBloom = v);
-        AddSlider(list, "CRT phosphor mask strength", () => _o.CrtMaskStrength, v => _o.CrtMaskStrength = v);
+        AddSlider(list, "CRT mask strength", () => _o.CrtMaskStrength, v => _o.CrtMaskStrength = v);
         AddHeader(list, "CRT phosphor mask (Auto: the TV frame's era)");
         AddChoice(list, new[] { "Auto", "Aperture grille", "Slot" }, () => (int)_o.CrtMaskType, i => _o.CrtMaskType = (CrtMaskChoice)i);
         AddChoice(list, new[] { "Dot (shadow mask)", "None" }, () => (int)_o.CrtMaskType - 3, i => _o.CrtMaskType = (CrtMaskChoice)(i + 3));

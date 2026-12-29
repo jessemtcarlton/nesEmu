@@ -197,7 +197,7 @@ public partial class MainActivity : Activity
     const int RequestOpen = 1, RequestPatch = 2, RequestBios = 3, RequestLibrary = 70;
     const string PrefFdsBios = "fds_bios";   // NesCore.FdsBiosChoice: 0 auto, 1 built-in, 2 original only, 3 library
     const string Prefs = "nesemu", PrefUri = "last_uri", PrefPatch = "last_patch", PrefFps = "show_fps", PrefRewind = "rewind",
-        PrefFfSpeed = "ff_speed", PrefSpeed = "emu_speed", PrefPitchAudio = "pitch_audio", PrefStereoAudio = "stereo_audio", PrefSkip = "frameskip", PrefRunAhead = "run_ahead", PrefZapper = "zapper", PrefNoSpriteLimit = "no_sprite_limit", PrefOamCorruption = "oam_corruption", PrefCpuRev = "cpu_revision", PrefPpuRev = "ppu_revision", PrefSuggestedRev = "suggested_revisions", PrefRegion = "console_region", PrefHdPacks = "hd_packs",
+        PrefFfSpeed = "ff_speed", PrefSpeed = "emu_speed", PrefPitchAudio = "pitch_audio", PrefStereoAudio = "stereo_audio", PrefVolume = "volume", PrefMuted = "muted", PrefSkip = "frameskip", PrefRunAhead = "run_ahead", PrefZapper = "zapper", PrefNoSpriteLimit = "no_sprite_limit", PrefOamCorruption = "oam_corruption", PrefCpuRev = "cpu_revision", PrefPpuRev = "ppu_revision", PrefSuggestedRev = "suggested_revisions", PrefRegion = "console_region", PrefHdPacks = "hd_packs",
         PrefPort1 = "port1", PrefPort2 = "port2", PrefExp = "expansion", PrefFourScore = "fourscore", PrefAutoDev = "auto_devices",
         PrefTurbo = "turbo_rate", PrefShowTurbo = "show_turbo", PrefMic = "mic_button", PrefSafeZone = "safe_zone", PrefFourWay = "dpad_4way",
         PrefSlowdownMark = "slowdown_mark", PrefReduceSlowdown = "reduce_slowdown", PrefPal60 = "pal60",
@@ -285,6 +285,8 @@ public partial class MainActivity : Activity
             _host.SpeedPercent = p.GetInt(PrefSpeed, 100);
             _host.PitchCorrectAudio = p.GetBoolean(PrefPitchAudio, true);
             _host.StereoAudio = p.GetBoolean(PrefStereoAudio, true);
+            _host.Volume = NesCore.Audio.MasterVolume.Clamp(p.GetInt(PrefVolume, NesCore.Audio.MasterVolume.Max));
+            _host.Muted = p.GetBoolean(PrefMuted, false);
             _host.Pal60 = p.GetBoolean(PrefPal60, false);
             _host.Slowdown.Enabled = p.GetBoolean(PrefSlowdownMark, true);
             LoadInputPrefs(p);
@@ -302,7 +304,7 @@ public partial class MainActivity : Activity
         GamepadInput.PadUsed = GamepadUsed;
         ApplyTouchMode();
 
-        _openButton = UiUtil.StyleBtn(this, new Button(this) { Text = "Open ROM…" });
+        _openButton = UiUtil.StyleBtn(this, new Button(this) { Text = "Open game…" });
         _openButton.Click += (_, _) => OpenRomPicker();
 
         _fpsText = new TextView(this) { Typeface = UiUtil.MonoFace(this), TextSize = 11 }; // small: the timing lines under it fit a phone held upright
@@ -471,7 +473,7 @@ public partial class MainActivity : Activity
     void OpenNetplay() => StartActivity(new Intent(this, typeof(NetplayActivity)));
     void TogglePause() { _host.SetPausedSynced(!_host.UserPaused); UpdateTasBar(); }
 
-    /// <summary>Game speed while fast-forward is not held: 100 normal, 25-75 slow motion, 125-300 faster.</summary>
+    /// <summary>Game speed while fast-forward is not held: 100 normal, 25-75 slow motion, 150-300 faster, 0 unlimited (NesCore.Pacing.SpeedChoices).</summary>
     /// <summary>A turned picture, or a portrait handheld frame (the whole case is shown above the touch controls), changes the
     /// portrait game area's height (<see cref="GameLayout.PictureAspect"/>): re-places the picture and the touch controls when
     /// it changed.</summary>
@@ -506,6 +508,14 @@ public partial class MainActivity : Activity
     }
     void SetPitchAudio(bool on) { _host.PitchCorrectAudio = on; Store.Edit()!.PutBoolean(PrefPitchAudio, on)!.Apply(); }
     void SetStereoAudio(bool on) { _host.StereoAudio = on; Store.Edit()!.PutBoolean(PrefStereoAudio, on)!.Apply(); }
+    /// <summary>The master volume and mute (Speed &amp; audio, the Volume / Mute hotkeys); <paramref name="announce"/>: a toast names the level.</summary>
+    void SetVolume(int volume, bool muted, bool announce)
+    {
+        _host.Volume = NesCore.Audio.MasterVolume.Clamp(volume);
+        _host.Muted = muted;
+        Store.Edit()!.PutInt(PrefVolume, _host.Volume)!.PutBoolean(PrefMuted, muted)!.Apply();
+        if (announce) Toast.MakeText(this, NesCore.Audio.MasterVolume.Message(_host.Volume, muted), ToastLength.Short)!.Show();
+    }
     void SetPal60(bool on)
     {
         _host.Pal60 = on; Store.Edit()!.PutBoolean(PrefPal60, on)!.Apply();
@@ -979,6 +989,10 @@ public partial class MainActivity : Activity
             case HotkeyAction.Reset: if (_host.IsLoaded) { _host.Reset(); Toast.MakeText(this, "Reset", ToastLength.Short)!.Show(); } break;
             case HotkeyAction.VsCoin: if (_host.Nes.Vs != null) InsertVsCoin(); break;
             case HotkeyAction.RecordVideo: ToggleVideo(); break; // MainActivity.Video.cs
+            case HotkeyAction.VolumeUp: SetVolume(NesCore.Audio.MasterVolume.Up(_host.Volume), false, true); break;
+            case HotkeyAction.VolumeDown: SetVolume(NesCore.Audio.MasterVolume.Down(_host.Volume), false, true); break;
+            case HotkeyAction.Mute: SetVolume(_host.Volume, !_host.Muted, true); break;
+            case >= HotkeyAction.NextFilter and <= HotkeyAction.PreviousTvFrame: CycleDisplay(h); break; // MainActivity.Palette.cs
         }
     }
 

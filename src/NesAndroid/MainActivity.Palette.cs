@@ -47,6 +47,43 @@ public partial class MainActivity
         SavePalettePrefs();
     }
 
+    /// <summary>The cycle hotkeys (Next / Previous filter, video signal, NES palette, TV frame), as on the desktop: the next choice
+    /// of the list, wrapping round, kept in the display settings and named in a toast (NesCore.Display.DisplayChoices).</summary>
+    void CycleDisplay(HotkeyAction h)
+    {
+        int step = h is HotkeyAction.NextFilter or HotkeyAction.NextVideoSignal or HotkeyAction.NextPalette or HotkeyAction.NextTvFrame ? 1 : -1;
+        string message;
+        if (h is HotkeyAction.NextPalette or HotkeyAction.PreviousPalette)
+        {
+            int id = NesCore.Display.DisplayChoices.NextPalette(Palettes.ActiveId, step, Palettes.HasCustom);
+            SelectPalette(id);
+            message = NesCore.Display.DisplayChoices.Message("NES palette", Palettes.Names[id]);
+        }
+        else
+        {
+            var o = DisplayPrefs.Load(this);
+            if (h is HotkeyAction.NextFilter or HotkeyAction.PreviousFilter)
+            {
+                o.Filter = NesCore.Display.DisplayChoices.Next(NesCore.Display.DisplayChoices.Filters, o.Filter, step);
+                message = NesCore.Display.DisplayChoices.Message("Filter", NesCore.Display.DisplayChoices.FilterName(o.Filter));
+            }
+            else if (h is HotkeyAction.NextVideoSignal or HotkeyAction.PreviousVideoSignal)
+            {
+                o.Signal = NesCore.Display.DisplayChoices.Next(NesCore.Display.DisplayChoices.Signals, o.Signal, step);
+                message = NesCore.Display.DisplayChoices.Message("Video signal", NesCore.Display.DisplayChoices.SignalName(o.Signal));
+            }
+            else
+            {
+                o.TvFrame = NesCore.Display.DisplayChoices.Next(NesCore.Display.DisplayChoices.TvFrames, o.TvFrame, step);
+                message = NesCore.Display.DisplayChoices.Message("TV frame", NesCore.Display.TvFrame.Name(o.TvFrame));
+            }
+            DisplayPrefs.Save(this, o);
+            _host.ApplyDisplay(o);
+            UpdatePictureArea(); // a handheld frame changes the portrait game area
+        }
+        Toast.MakeText(this, message, ToastLength.Short)!.Show();
+    }
+
     void PickPalFile()
     {
         var intent = new Intent(Intent.ActionOpenDocument);
