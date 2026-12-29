@@ -436,6 +436,13 @@ through `SettingsModel.IApp.Changed`. The Android app does not reference `BeamRa
 same keys, and the rows marked Android-only are its own preferences. `NesTest settingsmodel` checks the model against
 `docs/site/data/ux/inventory.json`.
 
+The cross-platform app's window is `src/BeamRacer.Avalonia/SettingsWindow.cs` (step 3): it draws each row by its kind,
+keeps no state of its own beyond the controls (every value is read back from the model after each change, and every half
+second for changes made in the menus), and opens no dialog itself: its `SettingsModel.IApp` is `SettingsApp.cs`, which
+reaches the app's dialogs and windows through `IAppUi`. A setting that leaves the menus keeps a "(moved to Settings >
+page)…" entry for one release (`AppMenus.Settings.cs`, `Moved`). Each page's help topic is its heading on
+`manual/settings-window.md` (`HelpTopics.SettingsPage(title)`).
+
 ### Close game and auto states
 
 `EmulatorHost.Close.cs` (both apps) ends a game in a fixed order: the "on close" auto state (`NesCore.AutoStates`), the video

@@ -3,8 +3,8 @@ using NesEmu;
 
 namespace BeamRacer.CrossPlatform;
 
-// Round 5's parity items: the per-system Emulation submenus (SystemMenusModel, shared with the Windows app) with the FDS BIOS
-// choice, the keyboard and TAS input items (KeyboardMenuModel), File > Auto states with the resume question, the Speed extras,
+// Round 5's parity items, now partly in the Settings window: the system settings (its NES page, the moved entries) with the FDS BIOS
+// choice, the keyboard and TAS input items (KeyboardMenuModel), File > Auto states with the resume question, the speed settings,
 // View > Fullscreen and its hotkey, and the Help > Licences… and Plugins… windows drawn headless.
 static partial class SelfTest
 {
@@ -18,20 +18,27 @@ static partial class SelfTest
         if (!commands.OpenGame(rom)) { Check(false, "extras: the NES test game opens"); return; }
         var emu = Top("_Emulation");
 
-        // the system submenus follow the running system; the FDS BIOS choice sets the core's and the setting
+        // the system settings moved to the Settings window: one item at the running system's page, and for one release an entry
+        // in place of each submenu, shown for its systems; the FDS BIOS choice (Settings > NES) sets the core's and the setting
+        var model = new SettingsModel(s, h, new SettingsApp(commands), SettingApps.Avalonia);
+        var systemItem = emu.Items.FirstOrDefault(n => n.Text == "System se_ttings…");
+        ui.SettingsPages.Clear();
+        systemItem?.Click?.Invoke();
+        Check(systemItem?.Label?.Invoke() == "NES se_ttings…" && ui.SettingsPages.SequenceEqual(["nes"]),
+            $"system menus: Emulation > NES settings… opens Settings > NES ({systemItem?.Label?.Invoke()}, {string.Join(",", ui.SettingsPages)})");
         var revision = Find(emu, "Console revision");
         var snes = Find(emu, "Super NES");
         Check(revision != null && revision.ShowsFor(ConsoleSystem.Nes) && snes != null && !snes.ShowsFor(ConsoleSystem.Nes) && snes.ShowsFor(ConsoleSystem.SuperNes),
-            $"system menus: Console revision shows for the NES and Super NES only for its games ({revision?.Text}, {snes?.Text})");
-        Check(Find(emu, "Run-ahead") is { } ra && ra.Dynamic != null && ra.Dynamic().Count() >= 5, "system menus: Emulation > Run-ahead lists Off and 1 to 4 frames");
-        var fds = Find(emu, "FDS BIOS");
-        var fdsItems = fds?.Dynamic?.Invoke().ToList() ?? [];
-        var builtIn = fdsItems.FirstOrDefault(n => Plain(n.Text).StartsWith("Built-in", StringComparison.Ordinal));
+            $"system menus: the moved Console revision shows for the NES and Super NES only for its games ({revision?.Text}, {snes?.Text})");
+        Check(model.Choices(SettingsModel.Row("run-ahead")).Count >= 5, "system menus: Settings > Speed and rewind > Run-ahead lists Off and 1 to 4 frames");
+        var fds = SettingsModel.Row("fds-bios");
+        var fdsChoices = model.Choices(fds);
+        int builtIn = fdsChoices.ToList().FindIndex(t => Plain(t).StartsWith("Built-in", StringComparison.Ordinal));
         var choice = NesCore.FdsBios.Choice;
-        builtIn?.Click?.Invoke();
-        Check(builtIn != null && NesCore.FdsBios.Choice == NesCore.FdsBiosChoice.BuiltIn && s.FdsBios == (int)NesCore.FdsBiosChoice.BuiltIn
-              && fdsItems.Any(n => Plain(n.Text).StartsWith("Set disksys.rom", StringComparison.Ordinal)),
-            $"FDS BIOS: Emulation > FDS BIOS > Built-in sets the BIOS choice and the setting, with Set disksys.rom… ({fdsItems.Count} items)");
+        if (builtIn >= 0) model.SetValue(fds, builtIn);
+        Check(builtIn >= 0 && NesCore.FdsBios.Choice == NesCore.FdsBiosChoice.BuiltIn && s.FdsBios == (int)NesCore.FdsBiosChoice.BuiltIn
+              && model.Offers(SettingsModel.Row("fds-bios-set")),
+            $"FDS BIOS: Settings > NES > FDS BIOS: Built-in sets the BIOS choice and the setting, with Set disksys.rom ({fdsChoices.Count} choices)");
         // "Original disksys.rom only" with none to be found: opening a disk game asks for the file, as the Windows app does
         // (a one-side image made here: the FDS header and the disk info block's check string, nothing that runs)
         string disk = Path.Combine(Path.GetTempPath(), "BeamRacer-avalonia-test-" + Environment.ProcessId, "selftest.fds");
@@ -64,28 +71,34 @@ static partial class SelfTest
         var auto = input.All().FirstOrDefault(n => n.Text.Replace("_", "", StringComparison.Ordinal).StartsWith("Autofire / autohold", StringComparison.Ordinal));
         Check(rewind != null && auto != null, "TAS input: Emulation > Frame rewind and Input > Autofire / autohold are there");
 
-        // speed extras
+        // the speed settings (Settings > Speed and rewind, and Sound's pitch); Emulation > Speed keeps entries that open the pages
         var speed = emu.Items.First(n => n.Text == "Spee_d");
-        var ff = speed.Items.First(n => n.Text == "Fast-forward speed");
-        int ffWas = h.FastForwardPercent;
-        ff.Items.First(n => n.Text == "4x").Click!();
-        Check(h.FastForwardPercent == 400 && s.FastForwardSpeed == 400 && ff.Items.First(n => n.Text == "4x").Checked!(), "speed: Fast-forward speed 4x sets the host and the setting");
-        commands.Set(x => x.FastForwardSpeed = ffWas, (hh, x) => hh.FastForwardPercent = x.FastForwardSpeed);
-        var skip = speed.Items.First(n => n.Text == "Frameskip");
-        skip.Items.First(n => n.Text == "2").Click!();
+        var ffEntry = speed.Items.FirstOrDefault(n => n.Text.StartsWith("Fast-forward speed (moved to Settings > Speed and rewind)", StringComparison.Ordinal));
+        ui.SettingsPages.Clear();
+        ffEntry?.Click?.Invoke();
+        Check(ffEntry is { ClosesMenu: true } && ui.SettingsPages.SequenceEqual(["speed"]), $"speed: Speed > Fast-forward speed (moved) opens Settings > Speed and rewind ({ffEntry?.Text})");
+        var ff = SettingsModel.Row("ff-speed");
+        int ffWas = model.Value(ff);
+        int four = model.Choices(ff).ToList().IndexOf("4x");
+        model.SetValue(ff, four);
+        Check(four >= 0 && h.FastForwardPercent == 400 && s.FastForwardSpeed == 400, "speed: Fast-forward speed 4x sets the host and the setting");
+        model.SetValue(ff, ffWas);
+        var skip = SettingsModel.Row("frameskip");
+        model.SetValue(skip, model.Choices(skip).ToList().IndexOf("2"));
         Check(h.FrameSkip == 2, "speed: Frameskip 2 sets the host");
-        skip.Items.First(n => n.Text == "Auto").Click!();
+        model.SetValue(skip, model.Choices(skip).ToList().IndexOf("Auto"));
         bool pitch = h.PitchCorrectAudio;
-        speed.Items.First(n => n.Text.StartsWith("Pitch-corrected", StringComparison.Ordinal)).Click!();
+        model.SetValue(SettingsModel.Row("pitch"), pitch ? 0 : 1);
         Check(h.PitchCorrectAudio != pitch && s.PitchCorrectAudio == h.PitchCorrectAudio, "speed: Pitch-corrected audio toggles");
-        speed.Items.First(n => n.Text.StartsWith("Pitch-corrected", StringComparison.Ordinal)).Click!();
+        model.SetValue(SettingsModel.Row("pitch"), pitch ? 1 : 0);
 
         // File > Auto states and the resume question
         var autoMenu = Find(Top("_File"), "Auto states")!;
         h.SaveExitState();
         var autoItems = autoMenu.Dynamic!().ToList();
-        Check(autoItems.Any(n => n.Text.StartsWith("Load Auto", StringComparison.Ordinal)) && autoItems.Any(n => n.Text == "_Resume when a game opens") && autoItems.Any(n => n.Text == "Autosave _every"),
-            $"auto states: File > Auto states lists the on-close state, Resume and Autosave ({string.Join(" | ", autoItems.Select(n => n.Text).Take(3))})");
+        Check(autoItems.Any(n => n.Text.StartsWith("Load Auto", StringComparison.Ordinal)) && autoItems.Any(n => n.Text == "_Resume when a game opens (moved to Settings > Saves and states)…")
+              && autoItems.Any(n => n.Text == "Autosave _every (moved to Settings > Saves and states)…"),
+            $"auto states: File > Auto states lists the on-close state, and Resume and Autosave moved ({string.Join(" | ", autoItems.Select(n => n.Text).Take(3))})");
         s.AutoResume = "ask";
         ui.Answer = false;
         int asked = ui.Questions.Count;
@@ -108,8 +121,11 @@ static partial class SelfTest
         // Help > Licences… and Plugins…
         var help = Top("_Help");
         help.Items.First(n => n.Text == "_Licences…").Click!();
-        help.Items.First(n => n.Text == "_Plugins…").Click!();
-        Check(ui.Infos.SequenceEqual([InfoWindow.Licences, InfoWindow.Plugins]), "help: Licences… and Plugins… open their windows");
+        ui.SettingsPages.Clear();
+        help.Items.First(n => n.Text == "_Plugins (moved to Settings > Plugins)…").Click!();
+        model.Press(SettingsModel.Row("plugins"));
+        Check(ui.Infos.SequenceEqual([InfoWindow.Licences, InfoWindow.Plugins]) && ui.SettingsPages.SequenceEqual(["plugins"]),
+            "help: Licences… opens its window; Plugins (moved) opens Settings > Plugins, whose button opens the Plugins window");
         var lic = new LicencesWindow();
         lic.Show();
         Pump();

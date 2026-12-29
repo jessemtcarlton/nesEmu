@@ -1,0 +1,237 @@
+# The Settings window
+
+[Manual contents](index.md)
+
+The cross-platform desktop app (preview) keeps its settings in one window, **Settings**, drawn from the settings model the
+three apps share (`src/BeamRacer.Host/SettingsModel.cs`; the window is `src/BeamRacer.Avalonia/SettingsWindow.cs`). The
+Windows and Android apps keep their menus and dialogs for now ([Settings](settings.md)); they get the same window in the
+next steps of the menu plan.
+
+![The Settings window at the NES page: the page list with its search box on the left, the NES's rows on the right with "Restarts the game." beside the revisions and the region, and Reset this page, OK and Cancel at the bottom](../img/manual/settings-window.png)
+
+## Opening it
+
+- **File > Settings…** (Ctrl+,): at the running system's page, or the first page with no game.
+- **Emulation > "system" settings…**: named after the running system's page ("NES settings…", "Game Boy settings…"); with
+  no game, or a system without a page, "System settings…" opens the NES page.
+- **View > Picture settings…**: at the Video page.
+- The menu entries that moved into the window (below) open their page.
+
+There is one Settings window: opening it again brings it to the front at the page asked for. It is not modal: the game
+keeps running, and the menus and hotkeys keep working while it is open, so a change can be judged while playing. Its rows
+follow changes made in the menus or by a hotkey. F1 opens this page of the help at the heading of the page shown.
+
+## How it works
+
+- **The page list** on the left has every page that holds a setting of this app. The running system's page is first and
+  marked "(running)"; every other system's page stays in the list, so a setting has one place whatever runs.
+- **Search settings**: the box over the list finds a setting by its words (its name, its description, its choices and its
+  other names; case and accents do not matter). The list then shows only the pages with a hit, each with its number of
+  hits, the hits are marked with a bar beside their name, and the line under the box says how many were found ("No
+  setting has these words." when none). Clear the box for every page again.
+- **Rows**: a drop-down for a choice, a check box for a switch, a slider with its value beside it, a number box, a path
+  with **Choose…** and **Clear** for a folder or file, or a button that opens a window (Controllers, buttons &
+  hotkeys…, Tilt controls…, the RetroAchievements account, Plugins…) or does something (Sync now, Set disksys.rom). Every
+  row's tooltip says what it does. A page's rows that belong to another page too are under **Also on other pages**, with
+  that page's name after the label when the label does not say it ("BIOS (Game Boy Advance)" on the Firmware page).
+- **Changes apply at once** and are saved, as a menu item's are.
+- **"Restarts the game."** beside a row (a console's region, model, revision, BIOS or memory) means the change needs a new
+  console: it waits, and **OK** restarts the game once for every such change ("OK restarts the game to apply the changes
+  that need it." shows beside OK while one waits).
+- **Greyed rows** give the reason beside them, in the house wording: "Off in hardcore mode.", "Off in netplay.", "Off
+  while a movie plays or records.", "Set by the host.", or the row's own reason.
+- **OK** keeps the changes and closes the window. **Cancel**, Esc, or closing the window puts every setting on every page
+  back as it was when the window opened (also what was changed in the menus meanwhile) and forgets a waiting restart.
+- **Reset this page** puts the page's own rows (not those under "Also on other pages") back to a new settings file's
+  values; a row that restarts the game still waits for OK. Rows that are greyed are left as they are.
+- Turning on **Hardcore mode** while a game with achievements runs asks first, as the menu does.
+
+The window has no **Window scale**, **HDR**, **Achievement notifications**, **VR settings**, **Hold key = fast-forward**
+or **Plugin platform settings** rows: those are the Windows app's. It has no **Unlock sound** row either (this app plays
+no unlock sound), and no **Display settings window** row: this window took that window's place.
+
+## The pages
+
+### Video
+
+The picture: aspect ratio, integer scaling, video signal and its tint, colour and sharpness, blend alternate fields, filter,
+CRT curved screen, scanline darkness, CRT glow, CRT mask strength and type, rotation, CRT mounting, the overscan crop
+(top, bottom, left, right, with the crop presets under them), TV frame, glass, handheld frame, shell colour and backlight,
+Game Boy colours, the NES palette, a palette file (.pal) and the NTSC adjust sliders, and 3-D glasses games. See
+[Display](display.md). The menus keep the quick picks (View > Filter, Video signal, Aspect ratio, TV frame).
+
+### Video output
+
+**Renderer** (GPU shaders or CPU filters) and **Sync** (how the emulation keeps time; lock to display refresh is greyed
+where this system has no display clock yet).
+
+### On-screen display
+
+Show FPS, the slowdown indicator, the frame and lag counters, the input display, the rerecord count and the movie mode, and
+the input display's look (a second "Input display" row: text or diagram; its corner, size and opacity). View > On-screen
+display keeps the switches.
+
+### Sound
+
+Stereo or mono, **Volume**, **Mute**, and pitch-corrected audio at other speeds; the Mega Drive's low-pass filter and ladder
+effect are under "Also on other pages". See [Sound](sound.md).
+
+### Speed and rewind
+
+Game speed, fast-forward speed, frameskip, Run 50 Hz games at 60 Hz, run-ahead, and rewind (on or off, its speed and its
+history length). Emulation > Speed keeps the speeds. See [Speed](speed.md).
+
+### Enhancements
+
+Remove sprite limit for the NES, Master System / Game Gear, Mega Drive, PC Engine, Game Boy, Super NES, Game Boy Advance
+and MSX; Overclock CPU for the same systems but the NES, and the Atari computers; colour correction for the Game Boy and
+the Game Boy Advance. See [Enhancements](enhancements.md).
+
+### Input
+
+Controllers, buttons & hotkeys… (opens the Controllers window), the NES ports, the expansion port, the Four Score, Choose
+devices by the game, the turbo rate and typing characters on a computer's keyboard. See [Controls](controls.md).
+
+### NES
+
+The CPU and PPU revisions, the region, the game's suggested revisions, the FDS BIOS and Set disksys.rom, the Vs. System
+DIP switches 1 to 8 (greyed with "Vs. System games only." unless a Vs. game runs), Emulate OAM corruption and Use HD
+packs, with the NES palette, Remove sprite limit and 3-D glasses under "Also on other pages". (The NES's Overclock CPU
+(reduce slowdown) is the Windows and Android apps' row.)
+
+### Game Boy
+
+The model, the start-up (boot ROM or none), the original boot ROMs, what the camera sees and Tilt controls…, with the
+Game Boy colours and the Game Boy's enhancements.
+
+### Super NES
+
+The video standard, Super FX timing, the Sufami Turbo / Satellaview BIOS and its Set buttons, and the Sufami Turbo's slot
+B, with the Super NES's enhancements.
+
+### Game Boy Advance
+
+The BIOS and Set the BIOS file, with the Game Boy Advance's enhancements.
+
+### Master System / Game Gear
+
+The video standard, console region, FM sound unit and Light Phaser, with the system's enhancements and 3-D glasses.
+
+### Virtual Boy
+
+How the Virtual Boy's two pictures are shown (**Display**). See [VR and Cardboard](vr.md).
+
+### Pokémon Mini
+
+The BIOS, Set the BIOS file and rumble on the controller.
+
+### Game & Watch
+
+The artwork folder searched first for a game's `.mgw` file (see
+[Opening games](opening-games.md#game--watch-artwork-mgw)).
+
+### Mega Drive / Genesis
+
+The console (region), six-button pads, the low-pass filter and the ladder effect, with the Mega Drive's enhancements.
+
+### PC Engine / TurboGrafx-16
+
+The console (region), the multitap and six-button pads, with the PC Engine's enhancements.
+
+### 32X
+
+The BIOS and Set the 32X BIOS files.
+
+### Sega CD
+
+The BIOS, a Set button for each region's BIOS, and the RAM cartridge.
+
+### Commodore (VIC-20 / C64)
+
+The video standard, the firmware and the Set buttons for the original ROMs, Forget the original ROMs, the C64's SID, the
+VIC-20's memory, the border and the C64's joystick port.
+
+### MSX / MSX2
+
+The machine, region, video, BIOS and the Set buttons for its ROMs, Forget the original ROMs, the FM unit and the mouse,
+with the MSX's enhancements.
+
+### FM Towns
+
+The firmware, Set the ROMs, Forget the ROMs and the mouse in pad port 2.
+
+### Atari computers
+
+The model, video standard, operating system, Set the original ROMs and Forget the original ROMs, with the overclock.
+
+### Firmware
+
+Every system's BIOS and boot ROM choice in one page, each also on its system's page. See
+[Firmware](firmware.md).
+
+### Saves and states
+
+Save a state when the game closes, Resume when a game opens, Autosave every, save states keep rewind history, the sync
+folder, Sync now and Stop syncing. See [Saves and states](saves-and-states.md).
+
+### Recording
+
+The recordings' picture, size, quality and sound. See [Recording](recording.md).
+
+### Library and folders
+
+The library folder, Show the library at start, box art and the folder of No-Intro DATs, with the Game & Watch artwork
+folder. See [The library](library.md).
+
+### Achievements
+
+The RetroAchievements account (log in, or the account window when logged in) and hardcore mode. See
+[RetroAchievements](achievements.md).
+
+### Netplay
+
+Allow sending games to players (host), with the No-Intro DAT folder. See [Netplay](netplay.md).
+
+### VR
+
+3-D glasses games and the Virtual Boy display, both also on other pages (the VR headset's settings and the red / blue
+split are the Windows and Android apps' rows).
+
+### Debugging
+
+The IDE debug server, the GDB server and strict hardware mode (the servers are off in hardcore mode and netplay).
+
+### Plugins
+
+**Plugins…** opens the Plugins window.
+
+### Interface
+
+The Android app's page (pause while the menu is open); the cross-platform app's list does not show it.
+
+## Menu items that moved here
+
+For one release the items that moved into the window stay where they were, named "item (moved to Settings > page)…";
+each opens its page. In the cross-platform app:
+
+- **File**: Battery Save > Sync folder and Stop syncing (Saves and states); Auto states > Save a state when the game
+  closes, Resume when a game opens and Autosave every (Saves and states); Video options (Recording).
+- **Emulation**: Speed > Fast-forward speed and Frameskip (Speed and rewind), Pitch-corrected audio at non-1x speed
+  (Sound); Run-ahead, Rewind settings and Run 50 Hz games at 60 Hz (Speed and rewind); Sound (Sound); NES: emulate OAM
+  corruption, FDS BIOS, Console revision and Vs. System DIP switches (NES); the Game Boy, Super NES, Game Boy Advance,
+  Master System / Game Gear, Virtual Boy, Pokémon Mini, Mega Drive / Genesis, PC Engine / TurboGrafx-16, 32X, Sega CD,
+  Commodore, MSX / MSX2, FM Towns and Atari computers submenus (their pages); 3-D glasses (Video); Game & Watch: artwork
+  folder (Game & Watch). Each shows for its systems, as the submenu did.
+- **Media**: FDS BIOS (NES).
+- **View**: Integer scaling, Display settings (Video); Game Boy colours (Game Boy); Renderer (Video output); Slowdown
+  indicator and On-screen display > Input display look (On-screen display).
+- **Input**: Four Score, Choose devices by the game, Turbo rate and Type characters (Input).
+- **Netplay**: Allow sending games to players (Netplay); Game names from No-Intro DATs (Library and folders).
+- **Help**: Plugins (Plugins).
+
+The menus keep what you do while playing and the quick picks: Emulation > Speed's speeds, Rewind on / off and Game Boy:
+camera and tilt; View > Filter, Video signal, Aspect ratio, Layers, TV frame, Show FPS, On-screen display and HD pack;
+Input > the NES ports and expansion port, Datach barcode, the keyboard items and Autofire / autohold; Tools >
+RetroAchievements; Netplay's Host, Join and session items.
+
+Next: [Controls](controls.md)

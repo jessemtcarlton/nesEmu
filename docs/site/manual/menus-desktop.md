@@ -11,17 +11,28 @@ access-key markers. Shortcuts shown in the menus follow your bindings; the defau
 The menu bar: **File, Emulation, Disk** (NES only), **View, Input, Tools, Netplay, Debug**, **Help**.
 
 The cross-platform (Avalonia) app's menu bar is **File, Emulation, Media, View, Input, Tools, Debug, Netplay, Help**. Its
-**Media** menu holds the Famicom Disk System's sides (Eject disk, Insert disk n side A/B, Switch side / next disk) above the
-drives that the Windows app's Media menu lists, and the **FDS BIOS** choice (also in **Emulation**, so it can be set before a
-disk game opens). Its **Emulation** menu has the Windows app's per-system submenus (Run-ahead, Console revision, Vs. System
-DIP switches as tick items, Game Boy, Super NES, Game Boy Advance, Master System / Game Gear, Virtual Boy, 3-D glasses,
-Pokémon Mini, Mega Drive, PC Engine, 32X, Sega CD, Commodore, MSX, FM Towns, Platforms), Frame rewind, and under **Speed** the
-fast-forward speed, frameskip and pitch correction. **File** has **Battery Save** (with the sync folder), **Auto states** and **Open screenshots folder**; **View** has
-**Fullscreen** and **HD pack**; **Input** has the Family BASIC keyboard mode and tape, keyboard capture, symbolic typing,
-Paste text into the machine, Stop typing and Autofire / autohold (TAS); **Help** has **Licences…** and **Plugins…**. Its Tools
-and Debug menus have the same tools as below (Lua Script Window… with line numbers and the same syntax colours; Chip Studio…;
-Debugger…, Code/Data Logger…, CPU / PPU Status, Audio viewer, Chip Debugger, the IDE and GDB servers and strict hardware mode).
-What it still lacks is listed in the repository's docs/AVALONIA.md.
+settings are in one window, [the Settings window](settings-window.md): **File > Settings…** (Ctrl+,), the **Emulation**
+menu's item named after the running system ("NES settings…"; "System settings…" with no game) and **View > Picture
+settings…** (the Video page) open it. Its **Media** menu holds the Famicom Disk System's sides (Eject disk, Insert disk n
+side A/B, Switch side / next disk) above the drives that the Windows app's Media menu lists. Its **Emulation** menu has
+Pause, Frame advance, Frame rewind, Reset, Power cycle, Fast-forward, Slow motion, Speed (the speeds), Rewind, the plugin
+platform's commands (Platforms) and Game Boy: camera and tilt. **File** has **Battery Save** (Export, Import, the saves
+folder, Sync now), **Auto states** (this game's states), **Open screenshots folder** and **Settings…**; **View** has
+**Fullscreen**, Filter, Video signal, Aspect ratio, Layers, TV frame, Show FPS, On-screen display, **HD pack** and
+**Picture settings…**; **Input** has the Family BASIC keyboard mode and tape, keyboard capture, Paste text into the
+machine, Stop typing and Autofire / autohold (TAS); **Help** has **Licences…**. Its Tools and Debug menus have the same
+tools as below (Lua Script Window… with line numbers and the same syntax colours; Chip Studio…; Debugger…, Code/Data
+Logger…, CPU / PPU Status, Audio viewer, Chip Debugger, the IDE and GDB servers and strict hardware mode). What it still
+lacks is listed in the repository's docs/AVALONIA.md.
+
+For one release the items of the cross-platform app that moved into the Settings window stay where they were, named
+"item (moved to Settings > page)…", and open that page: Emulation's Run-ahead, Rewind settings, Sound, Run 50 Hz games
+at 60 Hz, NES: emulate OAM corruption, FDS BIOS, the per-system submenus and Game & Watch: artwork folder; Emulation >
+Speed's Fast-forward speed, Frameskip and Pitch-corrected audio; File > Battery Save's Sync folder and Stop syncing; File >
+Auto states' three settings; File > Video options; Media > FDS BIOS; View's Integer scaling, Game Boy colours, Display
+settings, Renderer and Slowdown indicator, and On-screen display > Input display look; Input's Four Score, Choose devices
+by the game, Turbo rate and Type characters; Netplay's Allow sending games to players and Game names from No-Intro DATs;
+Help > Plugins. The full list, with each page, is in [The Settings window](settings-window.md#menu-items-that-moved-here).
 
 In the windows and dialogs the menus open, every button, check box, slider and drop-down, and every list's column
 heading, shows a tooltip saying what it does when you rest the pointer on it (the selftest lists any that has none). Menu
@@ -31,9 +42,11 @@ In fullscreen the menu bar is hidden until the mouse touches the top edge of the
 
 The lists you try one choice after another stay open when you pick a choice, so you can watch the game change and pick
 the next: File > State slot; Emulation > Speed, Run-ahead and Sound; View > Scale, Aspect ratio, Video signal, Filter, TV
-frame, Palette, On-screen display and Layers; Input > Autofire / autohold (TAS); in the cross-platform app also View > Game
-Boy colours and Emulation > Vs. System DIP switches. The tick moves and the setting applies at once. Esc or a click outside
-closes the menu; an item that opens a window (its name ends in "…") closes it as before.
+frame, Palette, On-screen display and Layers; Input > Autofire / autohold (TAS). In the cross-platform app: File > State
+slot; Emulation > Speed; View > Filter, Video signal, Aspect ratio, Layers, TV frame and On-screen display; Input >
+Autofire / autohold (TAS) (its Run-ahead, Sound, Game Boy colours and Vs. System DIP switches are in the Settings window).
+The tick moves and the setting applies at once. Esc or a click outside closes the menu; an item that opens a window (its
+name ends in "…") closes it as before, and so does a "(moved to Settings > …)" entry.
 
 ## File
 
@@ -234,8 +247,8 @@ headset the Virtual Boy is always shown in 3-D, whatever is chosen here.
 | Clear the artwork folder | Search only the game's folder and the library folder |
 | Folder: … | The folder set, and what the running game shows (artwork from which file, or why not) |
 
-The Avalonia app has the same two settings in its Emulation menu ("Game & Watch: artwork folder…", "Game & Watch: clear the
-artwork folder").
+The Avalonia app has the folder in its Settings window (Settings > Game & Watch > Artwork folder, with Choose… and Clear;
+its Emulation menu keeps "Game & Watch: artwork folder (moved to Settings > Game & Watch)…" for one release).
 
 ### Emulation > 3-D glasses
 
@@ -390,7 +403,7 @@ Lime, Clear purple, Clear smoke; **Backlit screen (pocket and wide handhelds)**.
 | Input display | , (comma) |
 | Rerecord count | Shift+, |
 | Movie mode (REC / PLAY RO / RW) | / (on by default) |
-| Input display look | submenu: Text (button names), Diagram (controller drawing) (Ctrl+,), Corner (Top left, Top right, Bottom left, Bottom right), Size (Small, Medium, Large), Opacity (100%, 75%, 50%, 25%), Players (Player 1 ... Player 5), Display settings… |
+| Input display look | submenu: Text (button names), Diagram (controller drawing) (Ctrl+Shift+,), Corner (Top left, Top right, Bottom left, Bottom right), Size (Small, Medium, Large), Opacity (100%, 75%, 50%, 25%), Players (Player 1 ... Player 5), Display settings… |
 
 ### View > Layers
 

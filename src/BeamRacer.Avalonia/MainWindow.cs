@@ -272,6 +272,7 @@ sealed class MainWindow : Window, IAppUi
         if (!repeat && e.Key == Key.O && e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift)) { ShowLibrary(); e.Handled = true; return; }
         if (!repeat && e.Key == Key.D && e.KeyModifiers == KeyModifiers.Control && _session.Host.IsLoaded) { ShowTool(ToolWindow.Debugger); e.Handled = true; return; }
         if (!repeat && e.Key == Key.L && e.KeyModifiers == KeyModifiers.Control) { ShowTool(ToolWindow.Lua); e.Handled = true; return; }
+        if (!repeat && e.Key == Key.OemComma && e.KeyModifiers == KeyModifiers.Control) { ShowSettings(null); e.Handled = true; return; }
         // a game's keys must not move the focus or open the menu (Alt, F10, arrows, Tab)
         if (_session.Host.IsLoaded) e.Handled = true;
     }
@@ -381,21 +382,24 @@ sealed class MainWindow : Window, IAppUi
     /// <summary>Emulation &gt; Game Boy &gt; Tilt controls: modal; OK keeps the keys, stick and strengths.</summary>
     public async void ShowTiltControls() => await new TiltControlsWindow(_commands.Sensors, _session.Settings).ShowDialog(this).ConfigureAwait(true);
 
-    bool _displayOpen;
+    SettingsWindow? _settingsWindow;
 
-    /// <summary>View &gt; Display settings: modal; every change shows at once, Cancel puts them back; OK saves them.</summary>
-    public async void ShowDisplaySettings()
+    /// <summary>File &gt; Settings… (Ctrl+,), the Emulation menu's system settings item, View &gt; Picture settings… and the items that
+    /// moved into the window: one window, not modal (the game and the hotkeys keep running), brought to the front at the page
+    /// asked for when it is open.</summary>
+    public void ShowSettings(string? pageId)
     {
-        if (_displayOpen) return;
-        _displayOpen = true;
-        try
-        {
-            var w = new DisplaySettingsWindow(_session.Settings.Display, o => _commands.SetDisplayOptions(o, save: false), _session.Settings.InputDisplay, _commands.SetInputDisplay);
-            await w.ShowDialog(this).ConfigureAwait(true);
-            _commands.SetDisplayOptions(_session.Settings.Display, save: true);
-        }
-        finally { _displayOpen = false; }
+        if (_settingsWindow != null) { if (pageId != null) _settingsWindow.Select(pageId); _settingsWindow.Activate(); return; }
+        var running = Running();
+        var model = new SettingsModel(_session.Settings, _session.Host, new SettingsApp(_commands), SettingApps.Avalonia);
+        _settingsWindow = new SettingsWindow(model, running, pageId ?? AppMenus.SystemPageId(running), Status) { HardcoreQuestion = _commands.ConfirmHardcore };
+        ContextHelp.Attach(_settingsWindow, ShowHelp); // F1: the shown page's topic
+        _settingsWindow.Closed += (_, _) => { _settingsWindow = null; foreach (var item in _menu.Items.OfType<MenuItem>()) MenuBuilder.Refresh(item, Running()); };
+        _settingsWindow.Show(this);
     }
+
+    /// <summary>The open Settings window (selftest), or null.</summary>
+    internal SettingsWindow? OpenSettings => _settingsWindow;
 
     /// <summary>Input &gt; Controllers: modal; OK applies the bindings, devices and auto-select choice.</summary>
     public async void ShowControllers()

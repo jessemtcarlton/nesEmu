@@ -107,7 +107,8 @@ Where each figure sits on the unit's picture was judged by eye against the print
 Put the `.mgw` file, with its name unchanged, in one of these places (searched in this order; in each, its
 `Nintendo - Game & Watch` subfolder is searched right after the folder itself):
 
-- the folder set in **Emulation > Game & Watch > Artwork folder** (Windows app and Avalonia app);
+- the folder set in **Emulation > Game & Watch > Artwork folder** (Windows app) or **Settings > Game & Watch > Artwork
+  folder** (Avalonia app);
 - the game's own folder;
 - the library folder.
 
