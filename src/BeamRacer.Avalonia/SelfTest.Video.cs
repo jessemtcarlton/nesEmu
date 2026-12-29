@@ -106,14 +106,15 @@ static partial class SelfTest
 
 static partial class SelfTest
 {
-    /// <summary>View &gt; Renderer &gt; Sync: the four choices are in the menu; lock to display refresh hands the host the window's
+    /// <summary>Settings &gt; Video output &gt; Sync: the four choices are offered; lock to display refresh hands the host the window's
     /// vblank clock (Windows), which cannot wait without a native window (headless: no handle), so the game keeps running on the
     /// timer; any other choice takes the clock away. The real lock needs a display and is checked by hand (unverified here).</summary>
     static void SyncChecks(AppSession session, AppCommands commands, List<MenuNode> menus)
     {
         var h = session.Host;
-        var names = EmulatorHost.SyncChoices.Select(x => x.Name).ToHashSet();
-        Check(menus.SelectMany(m => m.All()).Count(n => names.Contains(n.Text)) == 4, "sync: View > Renderer has the four sync choices");
+        var model = new SettingsModel(session.Settings, h, new SettingsApp(commands), SettingApps.Avalonia);
+        Check(model.Choices(SettingsModel.Row("sync")).Count == 4 && menus.SelectMany(m => m.All()).Any(n => n.Text == AppMenus.MovedText("_Renderer", "video-output")),
+            "sync: Settings > Video output has the four sync choices (View > Renderer (moved) opens it)");
         var keep = h.Sync;
         int speed = h.SpeedPercent;
         h.SpeedPercent = 100; // the lock is only tried at normal speed

@@ -15,8 +15,8 @@ interface IAppUi
     void ShowControllers();
     /// <summary>Input &gt; Datach barcode: the barcode window (Datach games).</summary>
     void ShowBarcode();
-    /// <summary>View &gt; Display settings.</summary>
-    void ShowDisplaySettings();
+    /// <summary>The Settings window (File &gt; Settings…) at a page by its id (SettingsModel.Pages; null: the running system's page, else the first).</summary>
+    void ShowSettings(string? pageId);
     /// <summary>Emulation &gt; Game Boy &gt; Tilt controls.</summary>
     void ShowTiltControls();
     /// <summary>The help window at a page ("manual/controls.md#players"; "" = the contents).</summary>

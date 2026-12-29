@@ -446,6 +446,13 @@ logins, imported files and the sync folder) and reloads them (`ReloadSettings`).
 `androidinputtest`) fails when the generated file is stale, a model row for Android has no binding, a binding names no
 such row or a key is bound twice.
 
+The cross-platform app's window is `src/BeamRacer.Avalonia/SettingsWindow.cs` (step 3): it draws each row by its kind,
+keeps no state of its own beyond the controls (every value is read back from the model after each change, and every half
+second for changes made in the menus), and opens no dialog itself: its `SettingsModel.IApp` is `SettingsApp.cs`, which
+reaches the app's dialogs and windows through `IAppUi`. A setting that leaves the menus keeps a "(moved to Settings >
+page)…" entry for one release (`AppMenus.Settings.cs`, `Moved`). Each page's help topic is its heading on
+`manual/settings-window.md` (`HelpTopics.SettingsPage(title)`).
+
 ### Close game and auto states
 
 `EmulatorHost.Close.cs` (both apps) ends a game in a fixed order: the "on close" auto state (`NesCore.AutoStates`), the video

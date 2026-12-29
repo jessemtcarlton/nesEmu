@@ -16,11 +16,15 @@ static class ContextHelp
     public static string TopicFor(Window w) => w switch
     {
         LibraryWindow => HelpTopics.CrossPlatform,
+        SettingsWindow { Page: { } page } => HelpTopics.SettingsPage(page.Title), // each page its own heading
+        SettingsWindow => HelpTopics.SettingsWindow,
         _ => HelpTopics.Contents,
     };
 
-    /// <summary>Every window type the map names, with its target (selftest: each opens at its heading).</summary>
-    public static IReadOnlyList<string> Targets { get; } = [HelpTopics.Contents, HelpTopics.CrossPlatform];
+    /// <summary>Every window type the map names, with its target (selftest: each opens at its heading), the Settings window's
+    /// pages too.</summary>
+    public static IReadOnlyList<string> Targets { get; } =
+        [HelpTopics.Contents, HelpTopics.CrossPlatform, HelpTopics.SettingsWindow, .. NesEmu.SettingsModel.Pages.Select(p => HelpTopics.SettingsPage(p.Title))];
 
     /// <summary>Gives a window F1: <paramref name="open"/> is called with its topic.</summary>
     public static void Attach(Window w, Action<string> open)

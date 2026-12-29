@@ -25,12 +25,8 @@ static partial class AppMenus
             Enabled = Kb, DisabledReason = () => KeyboardMenuModel.NoKeyboardReason, Description = KeyboardMenuModel.CaptureTip,
             Shortcut = () => KeyboardMenuModel.CaptureHotkeyText(c.Session.Map) is { Length: > 0 } k ? k : null,
         };
-        // a setting: it can be made before a computer game runs
-        yield return new MenuNode
-        {
-            Text = Access(KeyboardMenuModel.SymbolicText), Visible = Shows, Checked = () => c.Session.Settings.KeyboardSymbolic,
-            Click = c.ToggleSymbolicKeyboard, Description = KeyboardMenuModel.SymbolicTip,
-        };
+        // a setting: for one release an entry where it was, opening Settings > Input (it can be made before a computer game runs)
+        yield return Moved(c, Access(KeyboardMenuModel.SymbolicText), "input", visible: Shows);
         yield return new MenuNode
         {
             Text = Access(KeyboardMenuModel.PasteText), Visible = Shows, Click = () => _ = c.PasteToMachine(), Enabled = Kb,

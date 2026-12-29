@@ -75,7 +75,7 @@ static partial class SelfTest
         if (commands.OpenGame(rom)) SyncChecks(session, commands, menus); // SelfTest.Video.cs
         if (commands.OpenGame(rom)) MusicChecks(session, commands, rom, outDir); // SelfTest.Music.cs
         if (commands.OpenGame(rom)) NsfChecks(session, commands, rom, outDir); // SelfTest.Nsf.cs
-        DisplaySettingsChecks(session, commands); // SelfTest.Display.cs
+        SettingsChecks(session, commands, ui, menus, rom); // SelfTest.Settings.cs: the Settings window
         SensorChecks(session, commands, ui, menus, outDir); // SelfTest.Sensors.cs
         CpuDebuggerChecks(session, commands, ui, menus, rom); // SelfTest.Debug.cs
         NewerViewerChecks(session, commands, rom); // SelfTest.Viewers.cs
@@ -426,7 +426,9 @@ static partial class SelfTest
         public void ShowLibrary(bool systemsIfMany = false) { }
         public void ShowControllers() { }
         public void ShowBarcode() { }
-        public void ShowDisplaySettings() { }
+        /// <summary>The Settings pages asked for (null: the default page).</summary>
+        public List<string?> SettingsPages { get; } = [];
+        public void ShowSettings(string? pageId) => SettingsPages.Add(pageId);
         public void ShowTiltControls() { }
         public void ShowHelp(string target) => HelpTarget = target;
         public void Exit() { }
