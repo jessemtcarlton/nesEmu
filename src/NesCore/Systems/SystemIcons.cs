@@ -58,6 +58,7 @@ public static class SystemIcons
             case ConsoleSystem.Commodore64: c.Computer(0xFF8C7F6A, Brown, DarkGrey); break;
             case ConsoleSystem.FmTowns: c.Computer(DarkGrey, Black, Blue); break;
             case ConsoleSystem.PlayStation: c.Console(Grey, DarkGrey, Blue); c.Disc(16, 14, 5, White, DarkGrey); break;
+            case ConsoleSystem.Saturn: c.Console(DarkGrey, Black, Blue); c.Disc(16, 14, 5, Grey, Black); break;
             case ConsoleSystem.Atari8Bit: c.Computer(Grey, Black, Gold); c.Fill(10, 9, 12, 3, DarkGrey); break; // a cartridge slot above the keys
             case ConsoleSystem.Music: // an eighth note
                 c.Fill(19, 6, 2, 16, White); c.Fill(21, 6, 4, 2, White); c.Fill(23, 8, 3, 3, White);

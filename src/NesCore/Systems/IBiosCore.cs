@@ -43,6 +43,7 @@ public static class BiosIds
             ConsoleSystem.Commodore64 => "the Commodore 64 KERNAL, BASIC and character ROM from your own files",
             ConsoleSystem.Vic20 => "the VIC-20 KERNAL, BASIC and character ROM from your own files",
             ConsoleSystem.PlayStation => "a PlayStation BIOS (SCPH-xxxx)",
+            ConsoleSystem.Saturn => "a Saturn BIOS (sega_101.bin, mpr-17933.bin ...)",
             _ => Platforms.Find(system)?.Info?.Bios is { Count: > 0 } pb ? pb[0].FileName : "disksys.rom",
         };
         return $"the original BIOS ({file}, CRC {id:X8})";
@@ -69,6 +70,7 @@ public static class BiosIds
             ConsoleSystem.Commodore64 => "To use it, set those ROMs in the Firmware setting (desktop: Firmware, Set C64 ROMs; Android: Import C64 ROM set) or put them next to the game.",
             ConsoleSystem.Vic20 => "To use it, set those ROMs in the Firmware setting (desktop: Firmware, Set VIC-20 ROMs; Android: Import VIC-20 ROM set) or put them next to the game.",
             ConsoleSystem.PlayStation => "To use it, choose that BIOS in the PlayStation settings, add its folder to the library, or put it next to the disc.",
+            ConsoleSystem.Saturn => "To use it, choose that BIOS in the Saturn settings, add its folder to the library, or put it next to the disc.",
             _ => Platforms.Find(system)?.Info?.Bios is { Count: > 0 } pb
                 ? $"To use it, choose that {pb[0].FileName} in File > Settings… > {ConsoleSystems.Name(system)}, or put it next to the game."
                 : "To use it, set that disksys.rom as the FDS BIOS or put it next to the game.",

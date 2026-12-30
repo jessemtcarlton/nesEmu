@@ -253,3 +253,8 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **Speed on Android not measured.** Headless on the desktop the boot checks run 3.3-6 times faster than the console; Android has not been measured. (`docs/site/cores/ps1.md`)
 - **Sweep, PlayStation.** 3 fail, 0 unsupported, 0 flagged of 11 (2026-12-30): [list](compat/ps1.md).
 
+## Saturn
+
+- **Not run on a real BIOS or disc.** No Saturn BIOS or disc was at hand; the hardware is checked only on hand-worked cases. (`docs/site/cores/saturn.md`)
+- **No app opens Saturn discs yet.** The core is not registered in the apps or libretro yet. (`docs/site/cores/saturn.md`)
+

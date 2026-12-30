@@ -1157,3 +1157,18 @@ sources in `docs/cleanroom/FMTOWNS.md`).
   `docs/cleanroom/JAGUAR.md`.
 - **Confidence**: confirmed (two games, and the manual's example agrees once its top byte is ignored).
 - **Status**: drafted, not offered (2026-12-27).
+
+## Sega Saturn: which bits of the SCU DSP's ALU MOV ALH reads
+
+- **Document**: Sega, *SCU User's Manual* (ST-097-R5-072694), chapter 4, "MOV [s],[d]" (D1-bus source codes 1001 "ALU LOW"
+  and 1010 "ALU HIGH") and the ALU description ("able to output up to 48 bits").
+- **Says**: the source codes name ALL and ALH as the ALU's low and high parts, and the ALU is 48 bits wide, but the passage
+  does not say which bits ALH is: the upper 16 bits (47-32) or the upper 32 bits (47-16).
+- **Shown**: nothing yet. No Saturn game or test program was at hand; this is a gap in the document, recorded so it can be
+  settled when games run.
+- **Evidence**: the manual's pages only. `NesTest saturntest` does not depend on ALH.
+- **Proposed correction**: none until games or a test program show which is right.
+- **In BeamRacer**: `src/SaturnCore/ScuDsp.cs` reads ALH as bits 47-32 (marked unverified); clean-room note in
+  `docs/cleanroom/SATURN.md`.
+- **Confidence**: open (no evidence).
+- **Status**: drafted, not offered (2026-12-30).

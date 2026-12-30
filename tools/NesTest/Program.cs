@@ -55,6 +55,7 @@ using NesCore;
 //   NesTest fmtownssweep <folder> --roms <folder> [--seconds N] [--jobs 1|2] [--json <file>]   (FM Towns: boots every disc image in a folder, no pictures kept; FmTownsProbe.cs)
 //   NesTest fmtownstest [--roms <folder or zip>]   (FM Towns: chips, floppy and CD images, input; with the user's ROMs a self-written boot floppy, states, determinism, FmTownsTest.cs)
 //   NesTest ps1test [--bios file] [--disc path]... [--frames N] [--shots dir] [--json file]   (PlayStation: CPU, GTE, GPU pixels, DMA, timers, CD on a synthetic disc, pad and card, states; with the BIOS boot checks, Ps1Test.cs)
+//   NesTest saturntest [--bios file] [--disc path] [--frames N]   (Saturn: SH-2 fetch, SCU DSP / DMA / interrupts, SMPC, VDP2 and VDP1 pixels, CD block on a synthetic disc, SCSP and 68EC000, states; with a BIOS a boot check, SaturnTest.cs)
 //   NesTest ps1probe <disc|none|file.exe> --bios <file> [--frames N] [--every K] [--shots dir] [--fast] [--tty]   (PlayStation boot investigation, Ps1Probe.cs)
 //   NesTest sh2test [--root <dir with testroms/>] [--only <file>|extra] [--max N] [--show N] [--bench]   (SH-2: SH-4 single-step data + hand-written, Sh2Test.cs)
 //   NesTest mdtest [--part units|roms|state|audio] [--sets <ROM-set root>] [--shots dir]; mdshot <rom|zip> <frames> <out.png>; mdprobe <rom|zip> [--frames n] [--pc lo-hi] [--watch addr] [--vdpregs] [--trail] ... (where a cartridge stops, MdProbe.cs); mdbench <rom|zip>... [--frames N]   (Mega Drive core)
@@ -247,6 +248,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "x86test" => X86Test.Run(args),
     "fmtownstest" => FmTownsTest.Run(args),
     "ps1test" => Ps1Test.Run(args),
+    "saturntest" => SaturnTest.Run(args),
     "ps1probe" => Ps1Probe.Run(args),
     "fmtownsprobe" => FmTownsProbe.Run(args),
     "fmtownssweep" => FmTownsSweep.Run(args, (path, list) => CompatJson.Write(path, "fmtowns", "FM Towns", "NesTest fmtownssweep, 60 s per disc, original ROMs",
