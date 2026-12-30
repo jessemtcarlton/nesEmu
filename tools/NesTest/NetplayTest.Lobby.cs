@@ -209,11 +209,11 @@ static partial class NetplayTest
             // every console the apps sell runs now; the headless test core is the one they never run (a host announcing it is
             // refused the same way any unsupported system would be); the PC Engine CD has its number but no emulation yet, so it is
             // refused too
-            // a Sega CD disc is carried but never sent (each player opens their own copy, matched by the disc's identity)
+            // a Sega CD or PlayStation disc is carried but never sent (each player opens their own copy, matched by the disc's identity)
             var real = Enum.GetValues<ConsoleSystem>().Where(c => c is not (ConsoleSystem.Test or ConsoleSystem.PcEngineCd or ConsoleSystem.Music)).ToList();
-            NetKit.Check(real.All(c => !NetplayGameOffer.Unsupported(c) && (NetplayGameOffer.MaxRomBytes(c) > 0) == (c != ConsoleSystem.SegaCd))
+            NetKit.Check(real.All(c => !NetplayGameOffer.Unsupported(c) && (NetplayGameOffer.MaxRomBytes(c) > 0) == (c is not (ConsoleSystem.SegaCd or ConsoleSystem.PlayStation)))
                 && NetplayGameOffer.Unsupported(ConsoleSystem.Test) && NetplayGameOffer.Unsupported(ConsoleSystem.PcEngineCd) && NetplayGameOffer.Unsupported(ConsoleSystem.Music),
-                "every real console is carried (with a size cap, a Sega CD disc never sent); only the test core and the PC Engine CD (not emulated yet) are not");
+                "every real console is carried (with a size cap, a Sega CD or PlayStation disc never sent); only the test core and the PC Engine CD (not emulated yet) are not");
             {
                 const ConsoleSystem unsupported = ConsoleSystem.Test;
                 var hn = Loaded(file, hostPath);

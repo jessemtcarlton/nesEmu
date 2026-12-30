@@ -264,7 +264,7 @@ public static partial class SettingsPages
         new("ps1", "PlayStation", [ConsoleSystem.PlayStation],
         [
             new("ps1-bios-set", "Set the BIOS file", "firmware scph", "", true),
-            new("ps1-bios-forget", "Forget the imported BIOS", "firmware scph", "", true),
+            new("ps1-bios-forget", "Use the library's BIOS (forget the file)", "firmware scph", "", true),
             new("ps1-fastboot", "Fast boot (skip the BIOS intro)", "intro logo", "", true),
         ],
         []),
