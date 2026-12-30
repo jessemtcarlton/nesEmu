@@ -84,6 +84,7 @@ public sealed record CoreFamily(string Id, string Name, IReadOnlyList<string> Ex
         new("ps1", "BeamRacer PlayStation", ["cue", "ccd", "iso", "chd", "m3u", "exe", "psx"], [ConsoleSystem.PlayStation],
         [
             new("beamracer_ps1_fast_boot", "Fast boot (skip the BIOS intro)", ["off", "on"]),
+            new("beamracer_ps1_analog", "Pads start in analog mode (DualShock; the RetroPad has no Analog button)", ["off", "on"]),
         ], [.. Ps1Core.Ps1Bios.KnownFileNames]),
         new("atari", "BeamRacer Atari", ["a26", "a78", "a52", "lnx", "lyx", "j64", "jag", "abs"], [], [], ["5200.rom", "lynxboot.img", "jagboot.rom"]),
     ];

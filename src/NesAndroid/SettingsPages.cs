@@ -264,8 +264,10 @@ public static partial class SettingsPages
         new("ps1", "PlayStation", [ConsoleSystem.PlayStation],
         [
             new("ps1-bios-set", "Set the BIOS file", "firmware scph", "", true),
-            new("ps1-bios-forget", "Forget the imported BIOS", "firmware scph", "", true),
+            new("ps1-bios-forget", "Use the library's BIOS (forget the file)", "firmware scph", "", true),
             new("ps1-fastboot", "Fast boot (skip the BIOS intro)", "intro logo", "", true),
+            new("ps1-card2", "Memory card in slot 2", "memory card save slot", "", false),
+            new("ps1-analog", "Pads start in analog mode (DualShock)", "dualshock sticks analog", "", false),
         ],
         []),
         new("atari8", "Atari computers", [ConsoleSystem.Atari8Bit],

@@ -241,6 +241,10 @@ public sealed class Settings
     /// disc's region; the file is read where it is) and fast boot (the disc's program starts where the BIOS shows its intro).</summary>
     public string Ps1Bios { get; set; } = "";
     public bool Ps1FastBoot { get; set; }
+    /// <summary>PlayStation: a memory card in slot 2 too (its contents follow slot 1's in the game's battery save), and the pads
+    /// start in analog mode (DualShock) instead of digital.</summary>
+    public bool Ps1Card2 { get; set; }
+    public bool Ps1Analog { get; set; }
     /// <summary>Six-button pads on the Mega Drive (else three-button pads, for the few games that misread a six-button pad).</summary>
     public bool MdSixButton { get; set; } = true;
     /// <summary>The Mega Drive Model 1's output low-pass filter (a softer, console-like sound).</summary>

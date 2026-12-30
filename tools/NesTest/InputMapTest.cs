@@ -137,6 +137,53 @@ static class InputMapTest
         Check(InputMap.RowsFor(gw).Count == 10 && InputMap.ButtonLabel(NesButton.A, gw) == "Action" && InputMap.ButtonLabel(NesButton.B, gw) == "Time"
               && InputMap.ButtonLabel(NesButton.Start, gw) == "Game A" && InputMap.ButtonLabel(NesButton.Select, gw) == "Game B"
               && InputMap.ButtonLabel(NesButton.TurboB, gw) == "Alarm" && InputMap.ButtonLabel(NesButton.TurboA, gw) == "Turbo Action", "Game & Watch rows and labels");
+        PlayStation(r, k, P);
+    }
+
+    /// <summary>The PlayStation's own rows: the face buttons on the Super NES rows by position, L1-R3 and Analog of its own, the
+    /// sticks following the controller's sticks (and keys pushing them all the way), the frame the sampler and the host make.</summary>
+    static void PlayStation(InputResolver r, FakeKeys k, Func<int[], ulong> P)
+    {
+        var ps = NesCore.Systems.ConsoleSystem.PlayStation;
+        int R(params int[] vks) => r.Resolve(0, k.Set(vks), 0, false, ps);
+        Check(NesCore.Systems.ConsoleSystems.InputFamily(ps) == ps && InputMap.RowsFor(ps).Count == 25 && ControllersEditor.ShownRows >= 25
+              && ControllersEditor.Consoles.Any(c => c.System == ps), "PlayStation: rows of its own (25), shown in the controller settings");
+        Check(R(Vk.Up) == 1 << 0 && R(Vk.Right) == 1 << 3 && R('Z') == 1 << 4 && R('X') == 1 << 5 && R('A') == 1 << 6 && R('S') == 1 << 7
+              && R(Vk.Return) == 1 << 8 && R(Vk.RShift) == 1 << 9, "PlayStation: d-pad, Cross Circle Square Triangle on Z X A S, Start, Select");
+        Check(R('Q') == 1 << 10 && R('W') == 1 << 11 && R('C') == 1 << 12 && R('F') == 1 << 13 && R('B') == 1 << 14 && R('N') == 1 << 15
+              && R(0xBA) == InputResolver.Ps1AnalogBit, "PlayStation: L1 R1 L2 R2 L3 R3 on Q W C F B N, Analog on ;");
+        Check(r.Resolve(0, null, P([PadElem.A]), false, ps) == 1 << 4 && r.Resolve(0, null, P([PadElem.B]), false, ps) == 1 << 5
+              && r.Resolve(0, null, P([PadElem.X]), false, ps) == 1 << 6 && r.Resolve(0, null, P([PadElem.Y]), false, ps) == 1 << 7
+              && r.Resolve(0, null, P([PadElem.LB]), false, ps) == 1 << 10 && r.Resolve(0, null, P([PadElem.RT]), false, ps) == 1 << 13
+              && r.Resolve(0, null, P([PadElem.LS]), false, ps) == 1 << 14 && r.Resolve(0, null, P([PadElem.RS]), false, ps) == 1 << 15,
+            "PlayStation pad: Cross bottom, Circle right, Square left, Triangle top; L1 on LB, R2 on RT, L3 / R3 on the stick clicks");
+        Check(InputMap.ButtonLabel(NesButton.SnesB, ps) == "Cross" && InputMap.ButtonLabel(NesButton.SnesX, ps) == "Triangle"
+              && InputMap.ButtonLabel(NesButton.PsR2, ps) == "R2" && InputMap.ButtonLabel(NesButton.PsLStickUp, ps) == "Left stick Up",
+            "PlayStation labels");
+        Check(!InputConflicts.All(InputMap.Defaults(), false).Any(c => c.Contains("PlayStation", StringComparison.Ordinal) || c.Contains("stick Up", StringComparison.Ordinal)
+                || c.Contains("Cross", StringComparison.Ordinal)),
+            "the PlayStation defaults clash with nothing: " + string.Join("; ", InputConflicts.All(InputMap.Defaults(), false)));
+        Check(r.Shoulders(ps).Rewind == 0 && r.Shoulders(ps).FastForward == 0, "PlayStation: the triggers are L2 / R2, not rewind / fast-forward");
+        // the sticks: half way on the controller's left stick is half way; a key pushes all the way
+        var half = new PadState { LX = 16384, LY = -32768 }; // right half way, down all the way (Y up = positive)
+        Check(r.AxisAmount(0, NesButton.PsLStickRight, half) == 16384 && r.AxisAmount(0, NesButton.PsLStickDown, half) == 32767
+              && r.AxisAmount(0, NesButton.PsLStickLeft, half) == 0 && r.AxisAmount(0, NesButton.PsRStickUp, half) == 0,
+            "PlayStation: a stick row follows the controller's stick by how far it is moved");
+        ulong stick = r.Ps1StickElems(0);
+        Check((stick >> PadElem.LStickUp & 1) != 0 && (stick >> PadElem.RStickLeft & 1) != 0 && (stick >> PadElem.DUp & 1) == 0
+              && r.Resolve(0, null, P([PadElem.LStickUp]) & ~stick, false, ps) == 0 && r.Resolve(0, null, P([PadElem.DUp]) & ~stick, false, ps) == 1,
+            "PlayStation: the left stick moves the stick and presses no d-pad (the d-pad rows share it for the other consoles); the d-pad still does");
+        var s = new InputSampler { Ps1Pads = true, Pad1 = 0x1_0010, Pad2 = 1 << 15, Pad3 = 0x7F_81_40_C0, Pad4 = 0x80_7F };
+        var f = Ps1Core.Ps1PadFrame.Frame(s.Sample() with { Flags = PortInput.FlagReset | PortInput.FlagTrigger }).ToFrame();
+        Check(f[0] == 0x10 && f[1] == 0 && f[2] == 0 && f[3] == 0x80 && f[4] == 1 && (sbyte)f[5] == -64 && (sbyte)f[6] == 0x40
+              && (sbyte)f[7] == -127 && f[8] == 0x7F && f[9] == 0x7F && f[10] == 0x80 && f[11] == PortInput.FlagReset,
+            "PlayStation frame: pads in bytes 0-3, Analog in 4, sticks in 5-10, only reset / power in 11");
+        var m = InputMap.Defaults();
+        var t = new InputResolver(m);
+        var frame = new NesCore.Systems.InputFrame();
+        frame[0] = 0x10; frame[4] = 1; frame[5] = unchecked((byte)-64);
+        Check(Ps1Core.Playstation.Layout.GetButtons(frame, 0) == 0x10 && Ps1Core.Playstation.Layout.Controls.First(c => c.Name == "Left stick X").Read(frame) == -64
+              && t.Resolve(1, null, 0, false, ps) == 0, "PlayStation layout reads the frame the host makes");
     }
 
     // ---------------------------------------------------------------- the original Input.cs, as reference
@@ -379,10 +426,10 @@ static class InputMapTest
         Check(all.Count == 0, "defaults have no conflicts: " + string.Join("; ", all));
         m.Player[1].Keyboard = 2; // profile 2 (W/A/S/D) next to profile 1 (turbo S/A)
         all = InputConflicts.All(m);
-        // S / A: keyboard 1's turbo keys (and the Super NES's X / Y on them), Q / W: its Super NES L / R,
+        // S / A: keyboard 1's turbo keys (and the Super NES's X / Y on them), Q / W: its Super NES L / R and PlayStation L1 / R1,
         // E / Q: its Jissen Mahjong E and Kan (used only while that controller is plugged in)
-        Check(all.Count == 8 && all.All(c => c.StartsWith("S:") || c.StartsWith("A:") || c.StartsWith("Q:") || c.StartsWith("W:") || c.StartsWith("E: Keyboard 1: Mahjong")),
-            "keyboard 2 in use: S, A, Q, W and E collide with keyboard 1's turbo, Super NES and Jissen Mahjong keys: " + string.Join("; ", all));
+        Check(all.Count == 10 && all.All(c => c.StartsWith("S:") || c.StartsWith("A:") || c.StartsWith("Q:") || c.StartsWith("W:") || c.StartsWith("E: Keyboard 1: Mahjong")),
+            "keyboard 2 in use: S, A, Q, W and E collide with keyboard 1's turbo, Super NES, PlayStation and Jissen Mahjong keys: " + string.Join("; ", all));
         m = InputMap.Defaults();
         var t = new BindTarget(BindTarget.Keyboard1, (int)NesButton.B, 0);
         var uses = InputConflicts.UsesOf(m, t, Bind.Key('X'));
@@ -405,6 +452,7 @@ static class InputMapTest
         Check(InputConflicts.UsesOf(m, ht, Bind.Pad(PadElem.Back, PadElem.RB)).Count == 0, "a combo hotkey does not collide with game buttons");
         {
             var mp = InputMap.Defaults();
+            for (int p = 0; p < 4; p++) mp.Player[p].Pad[(int)NesButton.PsL3, 0] = default; // LS free: the PlayStation's L3 has it by default
             mp.Player[0].Pad[(int)NesButton.B, 1] = Bind.Pad(PadElem.LS);
             for (int p = 1; p < 4; p++) mp.Player[p].Pad[(int)NesButton.TurboB, 0] = Bind.Pad(PadElem.LS);
             var one = new[] { true, false, false, false };

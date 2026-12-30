@@ -63,7 +63,7 @@ static partial class InspectTest
         }
         foreach (var sys in new[] { ConsoleSystem.SuperNes, ConsoleSystem.GameBoyAdvance, ConsoleSystem.MegaDrive, ConsoleSystem.MasterSystem,
             ConsoleSystem.VirtualBoy, ConsoleSystem.PokemonMini, ConsoleSystem.GameAndWatch, ConsoleSystem.Msx, ConsoleSystem.Msx2, ConsoleSystem.Commodore64,
-            ConsoleSystem.Vic20, ConsoleSystem.Atari8Bit, ConsoleSystem.Sega32X, ConsoleSystem.SegaCd, ConsoleSystem.FmTowns })
+            ConsoleSystem.Vic20, ConsoleSystem.Atari8Bit, ConsoleSystem.Sega32X, ConsoleSystem.SegaCd, ConsoleSystem.FmTowns, ConsoleSystem.PlayStation })
             if (_only == null) Check(seen.Contains(sys), $"{ConsoleSystems.Name(sys)}: at least one game ran the viewer checks");
         CleanScratch();
     }

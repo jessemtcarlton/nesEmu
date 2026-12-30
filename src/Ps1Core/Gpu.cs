@@ -390,7 +390,7 @@ public sealed partial class Gpu
 
     // ------------------------------------------------------------------ the picture
 
-    static uint Rgb15(ushort p)
+    internal static uint Rgb15(ushort p)
     {
         uint r = (uint)(p & 0x1F), g = (uint)((p >> 5) & 0x1F), b = (uint)((p >> 10) & 0x1F);
         r = r << 3 | r >> 2; g = g << 3 | g >> 2; b = b << 3 | b >> 2;

@@ -52,6 +52,9 @@ public sealed partial class R3000A
 
     /// <summary>A hook called before every instruction while a debugger is attached (null otherwise: one test per instruction).</summary>
     [NonState] public Func<uint, bool>? BeforeInstruction;
+    /// <summary>The processor debugger's hook (Playstation.Debug.cs): told of every instruction and, while it watches them, of
+    /// every load and store (null otherwise).</summary>
+    [NonState] public NesCore.Inspect.Cpu.CpuDebugHook? Debug;
 
     // KUSEG, KSEG0, KSEG1, KSEG2 masks by the top three address bits
     static readonly uint[] SegmentMask = [0x1FFFFFFF, 0x1FFFFFFF, 0x1FFFFFFF, 0x1FFFFFFF, 0x1FFFFFFF, 0x1FFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF];
@@ -154,6 +157,7 @@ public sealed partial class R3000A
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     uint Load32(uint a)
     {
+        if (Debug is { WatchesAccess: true } dbg) dbg.Access(a, 0, false, 32 / 8); // the debugger's read breakpoints (the value is not read twice)
         uint p = Physical(a);
         if (p < 0x00800000) { _m.Cycles += 4; return BinaryPrimitives.ReadUInt32LittleEndian(_ram.AsSpan((int)(p & 0x1FFFFC))); }
         if ((p & 0xFFFFFC00) == 0x1F800000 && a < 0xA0000000) return BinaryPrimitives.ReadUInt32LittleEndian(_scratch.AsSpan((int)(p & 0x3FC)));
@@ -163,6 +167,7 @@ public sealed partial class R3000A
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     uint Load16(uint a)
     {
+        if (Debug is { WatchesAccess: true } dbg) dbg.Access(a, 0, false, 16 / 8); // the debugger's read breakpoints (the value is not read twice)
         uint p = Physical(a);
         if (p < 0x00800000) { _m.Cycles += 4; return BinaryPrimitives.ReadUInt16LittleEndian(_ram.AsSpan((int)(p & 0x1FFFFE))); }
         if ((p & 0xFFFFFC00) == 0x1F800000 && a < 0xA0000000) return BinaryPrimitives.ReadUInt16LittleEndian(_scratch.AsSpan((int)(p & 0x3FE)));
@@ -172,6 +177,7 @@ public sealed partial class R3000A
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     uint Load8(uint a)
     {
+        if (Debug is { WatchesAccess: true } dbg) dbg.Access(a, 0, false, 8 / 8); // the debugger's read breakpoints (the value is not read twice)
         uint p = Physical(a);
         if (p < 0x00800000) { _m.Cycles += 4; return _ram[p & 0x1FFFFF]; }
         if ((p & 0xFFFFFC00) == 0x1F800000 && a < 0xA0000000) return _scratch[p & 0x3FF];
@@ -181,6 +187,7 @@ public sealed partial class R3000A
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     void Store32(uint a, uint v)
     {
+        if (Debug is { WatchesAccess: true } dbg) dbg.Access(a, (int)v, true, 32 / 8);
         if ((Sr & 0x10000) != 0) { IsolatedStore(a); return; }
         uint p = Physical(a);
         if (p < 0x00800000)
@@ -197,6 +204,7 @@ public sealed partial class R3000A
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     void Store16(uint a, uint v)
     {
+        if (Debug is { WatchesAccess: true } dbg) dbg.Access(a, (int)v, true, 16 / 8);
         if ((Sr & 0x10000) != 0) { IsolatedStore(a); return; }
         uint p = Physical(a);
         if (p < 0x00800000)
@@ -213,6 +221,7 @@ public sealed partial class R3000A
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     void Store8(uint a, uint v)
     {
+        if (Debug is { WatchesAccess: true } dbg) dbg.Access(a, (int)v, true, 8 / 8);
         if ((Sr & 0x10000) != 0) { IsolatedStore(a); return; }
         uint p = Physical(a);
         if (p < 0x00800000)

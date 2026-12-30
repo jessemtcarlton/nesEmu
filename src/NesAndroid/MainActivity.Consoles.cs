@@ -351,7 +351,9 @@ public partial class MainActivity
     {
         var sys = NesCore.Systems.ConsoleSystems.InputFamily(_host.RunningSystem); // the 32X is played on the Mega Drive's pads
         _controls.SixButtons = SixButtonsFor(sys);
-        _controls.ConsoleLayout = sys;
+        // the PlayStation on the Super NES layout: its diamond and L / R are Cross / Circle / Square / Triangle and L1 / R1 (TouchControlsView.Ps1Bits)
+        _controls.Ps1 = sys == NesCore.Systems.ConsoleSystem.PlayStation;
+        _controls.ConsoleLayout = _controls.Ps1 ? NesCore.Systems.ConsoleSystem.SuperNes : sys;
         if (GamepadInput.Ready) GamepadInput.Router.System = sys;
         // controllers claim players 3 and 4 with the NES's Four Score, or on the PC Engine with its multitap
         GamepadInput.PlayerCount = sys == NesCore.Systems.ConsoleSystem.PcEngine ? (_host.PceMultitapSetting ? 4 : 2) : _host.Nes.InputConfig.PlayerCount;

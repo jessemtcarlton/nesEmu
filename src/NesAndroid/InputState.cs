@@ -17,6 +17,8 @@ public sealed class InputState
     public volatile bool FastForward, PadFastForward;
     /// <summary>Players 3 and 4 (gamepads assigned to those slots; only used with a Four Score / Famicom 4-player adapter).</summary>
     public volatile int Pad3, Pad4;
+    /// <summary>The PlayStation's sticks of players 1 and 2 (InputOutput.Sticks1 / Sticks2).</summary>
+    public volatile int Sticks1, Sticks2;
     /// <summary>The Jissen Mahjong controller's held buttons (NesCore.JissenMahjong.Buttons bits), from player 1's bindings while it is plugged in.</summary>
     public volatile int Mahjong;
     /// <summary>Held turbo buttons: on-screen (player 1, bit0 = A, bit1 = B) and gamepad (2 bits per player slot).</summary>

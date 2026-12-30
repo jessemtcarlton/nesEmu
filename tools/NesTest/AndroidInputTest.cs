@@ -447,6 +447,44 @@ static class AndroidInputTest
                 && vs.Conflicts(1).Count == 0 && vs.Conflicts(2).Count == 0, string.Join("; ", vs.Conflicts(1).Concat(vs.Conflicts(2))));
         }
         {
+            // the PlayStation: its own bits (Ps1Core.Playstation.PadButtons), L1 / R1 on the shoulders winning over the rewind /
+            // fast-forward hotkeys there, the sticks following the controller's sticks
+            var ps1 = NesCore.Systems.ConsoleSystem.PlayStation;
+            var qs = new InputSettings();
+            var qr = new InputRouter(qs) { System = ps1 };
+            var qd = qr.Device("p1", "d", "pad", DevKind.Pad);
+            bool rewind = false;
+            int QPress(InputRef x) { qr.Input(qd, x, true); int v = qr.Output.P1; rewind |= qr.Output.Rewind; qr.Input(qd, x, false); return v; }
+            Check("PlayStation: Cross bottom, Circle right, Square left, Triangle top, Start, Select",
+                QPress(InputRef.Key(AKey.ButtonA)) == 1 << 4 && QPress(InputRef.Key(AKey.ButtonB)) == 1 << 5 && QPress(InputRef.Key(AKey.ButtonX)) == 1 << 6
+                && QPress(InputRef.Key(AKey.ButtonY)) == 1 << 7 && QPress(InputRef.Key(AKey.Start)) == 1 << 8 && QPress(InputRef.Key(AKey.Select)) == 1 << 9);
+            Check("PlayStation: L1 / R1 / L2 / R2 / L3 / R3 on the shoulders and stick clicks; L1 does not rewind there",
+                QPress(InputRef.Key(AKey.L1)) == 1 << 10 && QPress(InputRef.Key(AKey.R1)) == 1 << 11 && QPress(InputRef.Key(AKey.L2)) == 1 << 12
+                && QPress(InputRef.Key(AKey.R2)) == 1 << 13 && QPress(InputRef.Key(AKey.ThumbL)) == 1 << 14 && QPress(InputRef.Key(AKey.ThumbR)) == 1 << 15 && !rewind);
+            qr.Axis(qd, AKey.AxisX, 0.25f); // inside the dead zone: the stick still moves
+            qr.Axis(qd, AKey.AxisY, -1f);
+            qr.Axis(qd, AKey.AxisZ, -0.5f);
+            int st = qr.Output.Sticks1;
+            Check("PlayStation: the sticks follow the controller's (inside the dead zone too), up and left negative; the left stick presses no d-pad there",
+                (sbyte)st == 31 && (sbyte)(st >> 8) == -127 && (sbyte)(st >> 16) == -63 && (sbyte)(st >> 24) == 0 && (qr.Output.P1 & 0xF) == 0, $"{st:X8} {qr.Output.P1:X}");
+            qr.Axis(qd, AKey.AxisX, 0f); qr.Axis(qd, AKey.AxisY, 0f); qr.Axis(qd, AKey.AxisZ, 0f);
+            Check("PlayStation: sticks back at the centre", qr.Output.Sticks1 == 0, $"{qr.Output.Sticks1:X8}");
+            var qk = qr.Device("k1", "k", "keyboard", DevKind.Keyboard);
+            qr.Input(qk, InputRef.Key(AKey.I), true);
+            Check("PlayStation: a key pushes the right stick all the way up", (sbyte)(qr.Output.Sticks1 >> 24) == -127, $"{qr.Output.Sticks1:X8}");
+            qr.Input(qk, InputRef.Key(AKey.I), false);
+            qr.Input(qk, InputRef.Key(AKey.A + ('B' - 'A')), true);
+            Check("PlayStation: Analog on B", qr.Output.P1 == InputRouter.Ps1AnalogBit);
+            qr.Input(qk, InputRef.Key(AKey.A + ('B' - 'A')), false);
+            Check("PlayStation rows and labels, no conflicts", InputSettings.RowsFor(ps1).Count == 25
+                && InputSettings.ActionLabel((int)GameAction.SnesB, ps1) == "Cross" && InputSettings.ActionLabel((int)GameAction.PsR2, ps1) == "R2"
+                && qs.Conflicts(1).Count == 0 && qs.Conflicts(2).Count == 0, string.Join("; ", qs.Conflicts(1).Concat(qs.Conflicts(2))));
+            var nr = new InputRouter(new InputSettings()) { System = NesCore.Systems.ConsoleSystem.SuperNes };
+            var nd = nr.Device("p1", "d", "pad", DevKind.Pad);
+            nr.Input(nd, InputRef.Key(AKey.L1), true);
+            Check("Super NES: L1 still rewinds", nr.Output.Rewind);
+        }
+        {
             // the Pokémon Mini: the NES pad (Select = C, Start = power) and its shake (keyboard V, reported as the microphone flag)
             var ps = new InputSettings();
             var pr = new InputRouter(ps);

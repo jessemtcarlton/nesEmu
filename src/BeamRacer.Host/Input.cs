@@ -134,6 +134,17 @@ public sealed class Input
                 switch (p) { case 0: s.Pad1 = c; break; case 1: s.Pad2 = c; break; case 2: s.Pad3 = c; break; default: s.Pad4 = c; break; }
                 continue;
             }
+            if (system == ConsoleSystem.PlayStation)
+            {
+                // the PlayStation's pads and sticks (InputSampler.Ps1Pads; EmulatorHost.ForCore): pads 1-2 only
+                // (a controller element bound to a stick row moves the stick only: the d-pad rows share the left stick by default)
+                if (p > 1) continue;
+                int c = InputResolver.Clean(r.Resolve(p, keys, m & ~r.Ps1StickElems(p), powerPad, system), system);
+                int sticks = Ps1Sticks(r, p, keys, m, devs);
+                if (p == 0) { s.Pad1 = c & 0x1FFFF; s.Pad3 = sticks; }
+                else { s.Pad2 = c & 0x1FFFF; s.Pad4 = sticks & 0xFFFF; }
+                continue;
+            }
             if (system is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance or ConsoleSystem.MegaDrive or ConsoleSystem.VirtualBoy || Platforms.IsPlugin(system))
             {
                 // the core's own frame bytes (EmulatorHost.ForCore): Super NES and Mega Drive pads 1-2 in bytes 0-1 / 2-3 (a plugin
@@ -158,7 +169,8 @@ public sealed class Input
             if ((v & InputResolver.TurboBBit) != 0) turbo |= PortInput.TurboB << (2 * p);
         }
         s.WidePads = system == ConsoleSystem.PcEngine;
-        if (s.WidePads) return;
+        s.Ps1Pads = system == ConsoleSystem.PlayStation;
+        if (s.WidePads || s.Ps1Pads) return;
         s.Turbo = turbo;
         // the Pokémon Mini's shock sensor travels as the microphone flag (EmulatorHost.ForCore); the Famicom's microphone otherwise
         s.Mic = r.Held(system == ConsoleSystem.PokemonMini ? Hotkey.PokemonMiniShake : Hotkey.Microphone, keys, _anyPads, powerPad);
@@ -172,6 +184,34 @@ public sealed class Input
         Span<int> held = stackalloc int[16];
         int n = _typing && active ? FamilyKeyboardKeys.Held(_platform.Keys, held) : 0;
         s.SetFamilyKeys(held[..n]);
+    }
+
+    /// <summary>
+    /// A PlayStation player's sticks, packed as <see cref="InputSampler.Ps1Pads"/> wants them (left X, Y, right X, Y: signed
+    /// bytes, up and left negative): a stick row held by a key or a controller button pushes its stick all the way; a row bound
+    /// to a stick or trigger direction moves it as far as the controller's stick is moved (<see cref="InputResolver.AxisAmount"/>).
+    /// </summary>
+    int Ps1Sticks(InputResolver r, int p, KeyReader? keys, ulong padElems, PadDevice[] devs)
+    {
+        long held = r.ResolveRows(p, keys, padElems & ((1UL << PadElem.AxisBase) - 1), false, ConsoleSystem.PlayStation);
+        int Amount(NesButton row)
+        {
+            if ((held >> (int)row & 1) != 0) return 127;
+            int best = 0;
+            foreach (int i in _assign[p])
+                if (i < devs.Length && devs[i].Connected) best = Math.Max(best, r.AxisAmount(p, row, devs[i].State));
+            return best * 127 / 32767;
+        }
+        int packed = 0;
+        for (int a = 0; a < 4; a++)
+        {
+            // rows in pairs per axis: left stick Up / Down, Left / Right, then the right stick's
+            var neg = a switch { 0 => NesButton.PsLStickLeft, 1 => NesButton.PsLStickUp, 2 => NesButton.PsRStickLeft, _ => NesButton.PsRStickUp };
+            var pos = a switch { 0 => NesButton.PsLStickRight, 1 => NesButton.PsLStickDown, 2 => NesButton.PsRStickRight, _ => NesButton.PsRStickDown };
+            int value = Math.Clamp(Amount(pos) - Amount(neg), -128, 127);
+            packed |= (value & 0xFF) << (8 * a);
+        }
+        return packed;
     }
 
     /// <summary>Emulation thread, after <see cref="Apply"/>: the state of the first connected controller that drives player 1

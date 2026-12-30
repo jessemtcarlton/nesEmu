@@ -238,8 +238,8 @@ public sealed class AchievementSession : IDisposable
     /// ("Emulator Support and Issues", "Game Identification"). The FM Towns likewise: rcheevos names console 58 (rc_consoles.h)
     /// but "Game Identification" gives no hash method for its discs or floppies. The Atari 400/800/XL/XE are left out
     /// too: no console id for them was verified in rcheevos. PC Engine CD discs have no hash method here yet (<see cref="GameHash"/>
-    /// would fall back to the NES one), nor PlayStation discs (their hash, of the boot program named by SYSTEM.CNF, is not written
-    /// yet). A platform BeamRacer does not run itself is supported only when it declares an
+    /// would fall back to the NES one), nor PlayStation discs (their hash, of the boot program named by SYSTEM.CNF, is Ps1Core's Ps1Disc.AchievementsHash; the
+    /// achievements memory map RetroAchievements reads them by is not yet verified, so they stay off). A platform BeamRacer does not run itself is supported only when it declares an
     /// achievements console id (otherwise its games would be looked up as NES games).</summary>
     public static bool SupportsSystem(ConsoleSystem system) =>
         system is not (ConsoleSystem.GameAndWatch or ConsoleSystem.FmTowns or ConsoleSystem.Atari8Bit or ConsoleSystem.PcEngineCd or ConsoleSystem.PlayStation)

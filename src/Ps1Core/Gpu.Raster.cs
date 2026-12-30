@@ -49,6 +49,7 @@ public sealed partial class Gpu
         if (_tpDepth == 3) _tpDepth = 2;
         _clutX = (int)(clut & 0x3F) * 16;
         _clutY = (int)((clut >> 6) & 0x1FF);
+        NoteClut(_clutX, _clutY, _tpDepth); // the viewers' palettes (Gpu.Inspect.cs)
         int mx = (int)(TexWindow & 0x1F), my = (int)((TexWindow >> 5) & 0x1F), ox = (int)((TexWindow >> 10) & 0x1F), oy = (int)((TexWindow >> 15) & 0x1F);
         _winAndU = ~(mx * 8) & 0xFF; _winOrU = (ox & mx) * 8;
         _winAndV = ~(my * 8) & 0xFF; _winOrV = (oy & my) * 8;

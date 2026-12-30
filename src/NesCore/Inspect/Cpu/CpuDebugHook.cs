@@ -15,6 +15,7 @@ public sealed class CpuDebugHook
     CpuBreakpoint[] _exec = [], _access = [];
     StepMode _step;
     long _stepTarget, _stepSp;
+    int _intoSlots; // delay slots a step into still runs before it stops
     bool _returned;
     Func<bool>? _until;
     CpuBreakpoint? _accessHit;
@@ -85,14 +86,18 @@ public sealed class CpuDebugHook
         WatchesAccess = _access.Length > 0 || _session.Observer is { WantsAccess: true } || _session.Cdl is { Logging: true };
     }
 
-    internal void StepInto() => _step = StepMode.Into;
+    internal void StepInto()
+    {
+        _step = StepMode.Into;
+        _intoSlots = Cpu.StepsOverDelaySlots && (Cpu.Disassemble(Cpu.Pc).Flow & (DisasmFlow.Jump | DisasmFlow.Call | DisasmFlow.Return)) != 0 ? Cpu.DelaySlots : 0;
+    }
 
     /// <summary>Step over: a call runs whole and the stop comes at the instruction after it (with the stack back where it was);
     /// any other instruction is a step into.</summary>
     internal void StepOver()
     {
         var line = Cpu.Disassemble(Cpu.Pc);
-        if ((line.Flow & DisasmFlow.Call) == 0) { _step = StepMode.Into; return; }
+        if ((line.Flow & DisasmFlow.Call) == 0) { StepInto(); return; }
         _step = StepMode.Over;
         _stepTarget = Cpu.ReturnAddress(Cpu.Pc, line) & CpuDebugView.AddressMask(Cpu);
         _stepSp = Cpu.StackPointer;
@@ -224,7 +229,9 @@ public sealed class CpuDebugHook
     {
         switch (_step)
         {
-            case StepMode.Into: return true;
+            case StepMode.Into:
+                if (_intoSlots > 0) { _intoSlots--; return false; } // the jump's delay slot runs with it (DebugCpu.StepsOverDelaySlots)
+                return true;
             case StepMode.ToAddress: return pc == _stepTarget;
             case StepMode.Over: return pc == _stepTarget && Cpu.StackPointer >= _stepSp;
             case StepMode.Until: return _until == null || !_until();

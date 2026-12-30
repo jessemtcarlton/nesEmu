@@ -25,6 +25,11 @@ public sealed partial class Playstation : ICartridgeCore, IBiosCore, IMediaCore
     [NonState] public Func<char, Ps1Bios?>? BiosFor;
     /// <summary>Skip the BIOS intro: the boot program starts when the BIOS would show its shell (no code is changed).</summary>
     [NonState] public bool FastBoot;
+    /// <summary>A memory card in slot 2 (slot 1 always has one). Its contents travel with slot 1's in the battery save once it
+    /// has been written (<see cref="GetBatteryRam"/>).</summary>
+    public bool Card2Inserted { get => Machine.Sio.CardInserted[1]; set => Machine.Sio.CardInserted[1] = value; }
+    /// <summary>The DualShocks start in analog mode at power on and reset (their Analog button still switches them).</summary>
+    public bool PadsStartAnalog { get => Machine.Sio.AnalogAtStart; set => Machine.Sio.AnalogAtStart = value; }
     [NonState] Ps1Bios? _bios;
     [NonState] byte[]? _exe;
 
@@ -334,19 +339,27 @@ public sealed partial class Playstation : ICartridgeCore, IBiosCore, IMediaCore
         Machine.Gpu.SkipPicture = false;
     }
 
-    // ------------------------------------------------------------------ battery: the memory card in slot 1
+    // ------------------------------------------------------------------ battery: the memory cards
 
     byte[]? IConsoleCore.BatteryRam => GetBatteryRam();
     public bool HasBattery => true;
 
-    public byte[]? GetBatteryRam() => Machine.Sio.Cards.AsSpan(0, Sio.CardSize).ToArray();
+    /// <summary>Slot 1's card (128 KB, a raw .mcr), followed by slot 2's once anything has been written to it (256 KB): a save
+    /// made without a second card stays a plain card image.</summary>
+    public byte[]? GetBatteryRam()
+    {
+        var cards = Machine.Sio.Cards;
+        bool second = cards.AsSpan(Sio.CardSize).IndexOfAnyExcept((byte)0) >= 0;
+        return cards.AsSpan(0, second ? 2 * Sio.CardSize : Sio.CardSize).ToArray();
+    }
 
-    /// <summary>Loads the card (a raw 128 KB .mcr / .mc; a shorter file fills the start, a DexDrive header is skipped).</summary>
+    /// <summary>Loads the cards: a raw 128 KB .mcr / .mc is slot 1's (a shorter file fills the start, a DexDrive header is
+    /// skipped), 256 KB both slots' (<see cref="GetBatteryRam"/>).</summary>
     public void LoadBatteryRam(ReadOnlySpan<byte> data)
     {
         // a .gme (DexDrive) file has a 3904-byte header before the card image
         if (data.Length == Sio.CardSize + 3904 && data[..11].SequenceEqual("123-456-STD"u8)) data = data[3904..];
-        int n = Math.Min(data.Length, Sio.CardSize);
+        int n = Math.Min(data.Length, data.Length >= 2 * Sio.CardSize ? 2 * Sio.CardSize : Sio.CardSize);
         data[..n].CopyTo(Machine.Sio.Cards);
         if (_loaded && _bootState != null)
         {

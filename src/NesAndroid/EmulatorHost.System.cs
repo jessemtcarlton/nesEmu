@@ -140,7 +140,7 @@ public sealed unsafe partial class EmulatorHost
         if (PceActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Turbo = q.Turbo, TurboPeriod = q.TurboPeriod, ZapperX = q.ZapperX, ZapperY = q.ZapperY, Paddle = q.Paddle, PowerPad = (byte)q.PowerPad, Flags = (byte)(q.Flags & (PortInput.FlagReset | PortInput.FlagPower)) };
         if (_core is PluginConsoleCore pc) return PluginFrame(pc.Platform, q); // EmulatorHost.Plugins.cs
         if (_core is FmTowns) return TownsFrame(q); // pads, the touch mouse, keys (EmulatorHost.FmTowns.cs)
-        if (_core is Ps1Core.Playstation) return Ps1Core.Ps1SnesPad.Frame(q); // the Super NES rows on the PlayStation pads
+        if (_core is Ps1Core.Playstation) return Ps1Core.Ps1PadFrame.Frame(q); // the PlayStation's pads and sticks (FillSampler, InputSampler.Ps1Pads)
         if (SmsActive)
         {
             // the NES pad's B / A / Start are the Sega pad's 1 / 2 / Pause (Start on the Game Gear)
