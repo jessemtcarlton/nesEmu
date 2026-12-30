@@ -30,6 +30,7 @@ public static class ConsoleSystems
         ConsoleSystem.Msx => "MSX",
         ConsoleSystem.Msx2 => "MSX2",
         ConsoleSystem.FmTowns => "FM Towns",
+        ConsoleSystem.PlayStation => "PlayStation",
         ConsoleSystem.Test => "Test core",
         ConsoleSystem.Music => "Music",
         _ => Platforms.Find(s)?.Name ?? "Unknown system",
@@ -62,6 +63,7 @@ public static class ConsoleSystems
         ConsoleSystem.Atari8Bit => 1789773.0 / (114 * 262),
         ConsoleSystem.Msx or ConsoleSystem.Msx2 => 3579545.0 / (228 * 262),
         ConsoleSystem.FmTowns => 59.94, // the 31 kHz modes: 525 lines; the CRTC can program others (the core keeps this pace)
+        ConsoleSystem.PlayStation => 53693175.0 / (263 * 3413), // NTSC: 263 lines of 3413 video clocks (59.83 Hz, psx-spx "GPU Timings")
         _ when Platforms.Find(s)?.Info is { } p => p.NominalFrameRate,
         _ => Pacing.HostRate.NtscFps,
     };
