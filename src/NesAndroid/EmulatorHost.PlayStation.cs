@@ -1,0 +1,46 @@
+using NesCore.Media;
+using Ps1Core;
+
+namespace NesAndroid;
+
+/// <summary>The PlayStation on Android: a disc of <see cref="DiscSource"/> read in place through its document provider (the
+/// other discs of a set in the Media menu), on the user's BIOS (the library's, or one imported in Settings > PlayStation).</summary>
+public sealed partial class EmulatorHost
+{
+    /// <summary>Skip the BIOS intro (the disc's program starts where the BIOS would show it). Applies at the next game load.</summary>
+    public volatile bool Ps1FastBootSetting;
+
+    /// <summary>The running PlayStation, or null.</summary>
+    public Playstation? Ps1 => _core as Playstation;
+
+    /// <summary>Opens the discs of <see cref="DiscSource"/>: their identity (netplay matches discs by it) and the load. Throws with
+    /// nothing changed (the discs closed) when one cannot be read; the load throws <see cref="InvalidDataException"/> without a BIOS.</summary>
+    (byte[] Identity, Action Load) PreparePs1Disc(out Playstation core)
+    {
+        var src = DiscSource ?? throw new InvalidDataException("A PlayStation disc must be opened from its folder (the cue sheet and its track files): open it from the library.");
+        var discs = new List<CdImage>();
+        var names = new List<(string, string)>();
+        try
+        {
+            foreach (var (name, open) in src.Discs)
+            {
+                discs.Add(CdImage.Open(name, open));
+                names.Add((MediaSet.DisplayName(name), name));
+            }
+        }
+        catch { foreach (var d in discs) d.Dispose(); throw; }
+        int first = Math.Clamp(src.First, 0, discs.Count - 1);
+        var ps = new Playstation { FastBoot = Ps1FastBootSetting, BiosFor = r => Ps1BiosFile.Find(r) };
+        core = ps;
+        var identity = discs[0].Identity();
+        return (identity, () =>
+        {
+            try { ps.LoadDiscs(discs, names, first); }
+            catch
+            {
+                if (ps.Discs.Count == 0 || !ReferenceEquals(ps.Discs[0], discs[0])) foreach (var d in discs) d.Dispose();
+                throw;
+            }
+        });
+    }
+}

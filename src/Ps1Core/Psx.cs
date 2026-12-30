@@ -7,7 +7,7 @@ namespace Ps1Core;
 /// ports and the chips on them, the interrupt controller (I_STAT / I_MASK, edge-set), and the event scheduler that drives
 /// the chips from the CPU's clock (33.8688 MHz). The CPU runs until the next event; an event (a scanline, a timer reaching
 /// its target, a CD-ROM response, a pad byte) runs and schedules its next time.
-/// <para>Sources: psx-spx "Memory Map", "I/O Map", "Interrupts", "Memory Control". docs/cleanroom/ps1.md.</para>
+/// <para>Sources: psx-spx "Memory Map", "I/O Map", "Interrupts", "Memory Control". docs/cleanroom/PS1.md.</para>
 /// </summary>
 public sealed partial class Psx
 {

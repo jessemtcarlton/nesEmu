@@ -13,7 +13,7 @@ namespace Ps1Core;
 /// operation number kept beside it (<see cref="_opRam"/>, <see cref="_opBios"/>), and a store to RAM clears its entry. The
 /// interpreter then switches on one byte instead of decoding the opcode fields again.</para>
 /// <para>Sources: psx-spx "CPU Specifications" (opcodes, load / branch delays, COP0, exceptions, interrupts vs GTE
-/// commands) and "Memory Map" (segments, i-cache, scratchpad). docs/cleanroom/ps1.md.</para>
+/// commands) and "Memory Map" (segments, i-cache, scratchpad). docs/cleanroom/PS1.md.</para>
 /// </summary>
 public sealed partial class R3000A
 {

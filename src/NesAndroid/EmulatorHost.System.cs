@@ -140,6 +140,7 @@ public sealed unsafe partial class EmulatorHost
         if (PceActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Turbo = q.Turbo, TurboPeriod = q.TurboPeriod, ZapperX = q.ZapperX, ZapperY = q.ZapperY, Paddle = q.Paddle, PowerPad = (byte)q.PowerPad, Flags = (byte)(q.Flags & (PortInput.FlagReset | PortInput.FlagPower)) };
         if (_core is PluginConsoleCore pc) return PluginFrame(pc.Platform, q); // EmulatorHost.Plugins.cs
         if (_core is FmTowns) return TownsFrame(q); // pads, the touch mouse, keys (EmulatorHost.FmTowns.cs)
+        if (_core is Ps1Core.Playstation) return Ps1Core.Ps1SnesPad.Frame(q); // the Super NES rows on the PlayStation pads
         if (SmsActive)
         {
             // the NES pad's B / A / Start are the Sega pad's 1 / 2 / Pause (Start on the Game Gear)
@@ -163,7 +164,7 @@ public sealed unsafe partial class EmulatorHost
         if (NesActive) { Nes.ApplyInput(p); return; }
         // the callers pass frames ForCore has made; the Sega, Pokémon Mini, Game & Watch and plugin conversions (NES pad bits to
         // the console's) must not run twice
-        var f = (SmsActive || PmActive || GwActive || PluginActive || _core is FmTowns ? p : ForCoreBase(p)).ToFrame(); // not ForCore: a movie's keys must not be replaced by live ones
+        var f = (SmsActive || PmActive || GwActive || PluginActive || _core is FmTowns || _core is Ps1Core.Playstation ? p : ForCoreBase(p)).ToFrame(); // not ForCore: a movie's keys must not be replaced by live ones
         InputDisplay.NoteApplied(f); // the NES keeps its own (Nes.LastInput)
         _core.ApplyInput(f);
     }
@@ -193,7 +194,9 @@ public sealed unsafe partial class EmulatorHost
         var cbm = RomFiles.IsCommodore(system) ? CbmContent.Open(data, displayName, patch, siblings: false) : null;
         // a Sega CD or PC Engine CD disc is read in place (EmulatorHost.SegaCd.cs, EmulatorHost.PceCd.cs): its "image" is the disc's identity
         FmTowns? townsDisc = null;
+        Ps1Core.Playstation? ps1 = null;
         var disc = system == ConsoleSystem.SegaCd ? PrepareDiscs(displayName)
+            : system == ConsoleSystem.PlayStation ? PreparePs1Disc(out ps1) // EmulatorHost.PlayStation.cs
             : system == ConsoleSystem.PcEngineCd ? PreparePceDisc(displayName) // EmulatorHost.PceCd.cs
             : system == ConsoleSystem.FmTowns && RomFiles.IsCdName(displayName) ? PrepareTownsDisc(out townsDisc) // EmulatorHost.FmTowns.cs
             : default((byte[] Identity, Action Load)?);
@@ -288,6 +291,10 @@ public sealed unsafe partial class EmulatorHost
                 };
                 break;
             }
+            case ConsoleSystem.PlayStation: // discs read in place like the Sega CD's
+                core = ps1!;
+                load = disc!.Value.Load;
+                break;
             case ConsoleSystem.FmTowns when townsDisc != null: // a disc, read in place like the Sega CD's
                 core = townsDisc;
                 load = disc!.Value.Load;
@@ -471,6 +478,7 @@ public sealed unsafe partial class EmulatorHost
         bool bigPlugin = PluginActive && (w > Ppu.Width || h > Ppu.Height) // a plugin's 320 / 512-wide or double-height picture, as the Mega Drive's / Super NES's
             || _core is CbmMachine // the VIC-20's and the C64's pictures with their borders (up to 403 wide)
             || _core is FmTowns // the FM Towns' 640 x 400 / 480
+            || _core is Ps1Core.Playstation // the PlayStation's 256-640 x 240 / 480
             || _core is MsxCore.Msx // the MSX2's 512-wide and interlaced pictures
             || _core is AtariCore.Atari8; // the Atari computers' 320-wide picture
         if (SnesActive || MdActive || PceActive || bigPlugin)
@@ -580,7 +588,7 @@ public sealed unsafe partial class EmulatorHost
     /// a Mega Drive 320-wide or double-resolution frame at its own size (320 or 256 x 240 / 480).</summary>
     void ConvertConsoleHd(uint[] src, int w, int h)
     {
-        bool md = MdActive || PceActive || _core is CbmMachine || _core is MsxCore.Msx || _core is FmTowns || _core is AtariCore.Atari8 || (PluginActive && w != 2 * Ppu.Width); // a plugin's 512-wide picture as the Super NES's, others as the Mega Drive's
+        bool md = MdActive || PceActive || _core is CbmMachine || _core is MsxCore.Msx || _core is FmTowns || _core is Ps1Core.Playstation || _core is AtariCore.Atari8 || (PluginActive && w != 2 * Ppu.Width); // a plugin's 512-wide picture as the Super NES's, others as the Mega Drive's
         int Hw = md ? w : Ppu.Width * 2, Hh = md ? FrontFrame.HdRows(h) : Ppu.Height * 2, N = Hw * Hh;
         if (_hdTmp.Length != N) _hdTmp = new uint[N];
         if (md) FrontFrame.CopyWide(src, w, h, _hdTmp);

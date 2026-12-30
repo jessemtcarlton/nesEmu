@@ -764,6 +764,7 @@ public partial class MainActivity : Activity
         if (HandleAddOnResult(requestCode, resultCode, data)) return;
         if (HandleMarsBiosResult(requestCode, resultCode, data)) return;
         if (HandleMcdBiosResult(requestCode, resultCode, data)) return; // MainActivity.SegaCd.cs
+        if (HandlePs1BiosResult(requestCode, resultCode, data)) return; // MainActivity.PlayStation.cs
         if (HandleCameraPictureResult(requestCode, resultCode, data)) return;
         if (HandleMovieResult(requestCode, resultCode, data)) return;
         if (HandleLuaResult(requestCode, resultCode, data)) return;

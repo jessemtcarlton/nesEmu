@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- PlayStation core: the R3000A CPU with its GTE, the bus and memory map, interrupts, DMA, root counters, GPU (software
        rasteriser in 1 MB of VRAM), CD-ROM controller, pads and memory cards, SPU and MDEC. Written clean-room from public
-       documentation (docs/cleanroom/ps1.md); runs on the user's original BIOS. -->
+       documentation (docs/cleanroom/PS1.md); runs on the user's original BIOS. -->
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>

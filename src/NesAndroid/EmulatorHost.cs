@@ -554,11 +554,11 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             s.Pad1 = _input.Combined; s.Pad2 = _input.Pad2; s.Pad3 = _input.Pad3; s.Pad4 = _input.Pad4;
             return s.Sample();
         }
-        if (_core.System is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance or ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X or ConsoleSystem.SegaCd or ConsoleSystem.VirtualBoy)
+        if (_core.System is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance or ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X or ConsoleSystem.SegaCd or ConsoleSystem.VirtualBoy or ConsoleSystem.PlayStation)
         {
             // the core's own frame bytes (ForCore): Super NES and Mega Drive pads 1-2 in bytes 0-1 / 2-3, the GBA's and the Virtual
             // Boy's pad in bytes 0-1
-            int p1 = _input.Combined, p2 = SnesActive || MdActive ? _input.Pad2 : 0;
+            int p1 = _input.Combined, p2 = SnesActive || MdActive || _core is Ps1Core.Playstation ? _input.Pad2 : 0;
             s.Pad1 = p1 & 0xFF; s.Pad2 = (p1 >> 8) & 0xFF; s.Pad3 = p2 & 0xFF; s.Pad4 = (p2 >> 8) & 0xFF;
             s.Turbo = 0; s.Mic = false; s.PowerPad = 0;
             return s.Sample();

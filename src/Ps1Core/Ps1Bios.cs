@@ -27,7 +27,7 @@ public sealed class Ps1Bios
     }
 
     /// <summary>The known images: CRC32, model, region. The CRCs are those of the user's files listed in
-    /// docs/cleanroom/ps1.md (hashes only); the region of each is the model number's (SCPH-xxx0 Japan, xxx1 America,
+    /// docs/cleanroom/PS1.md (hashes only); the region of each is the model number's (SCPH-xxx0 Japan, xxx1 America,
     /// xxx2 Europe) or, where marked, what the BIOS showed when run (its video standard).</summary>
     static readonly (uint Crc, string Model, char Region)[] Known =
     [
