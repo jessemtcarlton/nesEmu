@@ -30,17 +30,19 @@ public static class ConsoleSystems
         ConsoleSystem.Msx => "MSX",
         ConsoleSystem.Msx2 => "MSX2",
         ConsoleSystem.FmTowns => "FM Towns",
+        ConsoleSystem.PlayStation => "PlayStation",
         ConsoleSystem.Test => "Test core",
         ConsoleSystem.Music => "Music",
         _ => Platforms.Find(s)?.Name ?? "Unknown system",
     };
 
     /// <summary>The console whose controller and input settings a system uses: the 32X's and the Sega CD's are the Mega Drive's (add-ons
-    /// read through the Mega Drive's pads), the SuperGrafx's and the PC Engine CD's the PC Engine's; every other system its own.</summary>
+    /// read through the Mega Drive's pads), the SuperGrafx's and the PC Engine CD's the PC Engine's, the PlayStation's the Super NES's (same face-button places); every other system its own.</summary>
     public static ConsoleSystem InputFamily(ConsoleSystem s) => s switch
     {
         ConsoleSystem.Sega32X or ConsoleSystem.SegaCd => ConsoleSystem.MegaDrive,
         ConsoleSystem.SuperGrafx or ConsoleSystem.PcEngineCd => ConsoleSystem.PcEngine,
+        ConsoleSystem.PlayStation => ConsoleSystem.SuperNes, // its pads read the Super NES rows (Cross on B, Circle on A, Square on Y, Triangle on X, L1 / R1 on L / R)
         _ => s,
     };
 
@@ -62,6 +64,7 @@ public static class ConsoleSystems
         ConsoleSystem.Atari8Bit => 1789773.0 / (114 * 262),
         ConsoleSystem.Msx or ConsoleSystem.Msx2 => 3579545.0 / (228 * 262),
         ConsoleSystem.FmTowns => 59.94, // the 31 kHz modes: 525 lines; the CRTC can program others (the core keeps this pace)
+        ConsoleSystem.PlayStation => 53693175.0 / (263 * 3413), // NTSC: 263 lines of 3413 video clocks (59.83 Hz, psx-spx "GPU Timings")
         _ when Platforms.Find(s)?.Info is { } p => p.NominalFrameRate,
         _ => Pacing.HostRate.NtscFps,
     };

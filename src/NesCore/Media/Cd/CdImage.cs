@@ -111,22 +111,28 @@ public sealed partial class CdImage : IDisposable
         return new FileStream(p, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, FileOptions.RandomAccess);
     }
 
-    /// <summary>A plain image: one mode 1 data track of 2048-byte sectors, or of raw 2352-byte sectors (sync pattern at 0).</summary>
+    /// <summary>A plain image: one data track of 2048-byte sectors, or of raw 2352-byte sectors (sync pattern at 0; mode 1 or mode
+    /// 2 by the first sector's mode byte; a short last sector, as some rips end, is left out).</summary>
     public static CdImage FromIso(string name, Stream stream)
     {
         ArgumentNullException.ThrowIfNull(stream);
         long len = stream.Length;
         int size = 2048;
-        if (len >= RawSectorSize && len % RawSectorSize == 0)
+        var type = CdTrackType.Mode1;
+        if (len >= RawSectorSize && (len % RawSectorSize == 0 || len % 2048 != 0))
         {
-            Span<byte> head = stackalloc byte[12];
+            Span<byte> head = stackalloc byte[16];
             stream.Position = 0;
             stream.ReadExactly(head);
-            if (IsSync(head)) size = RawSectorSize;
+            if (IsSync(head[..12]))
+            {
+                size = RawSectorSize;
+                if (head[15] == 2) type = CdTrackType.Mode2;
+            }
         }
         long sectors = len / size;
         if (sectors <= 0 || sectors > MaxSectors) { stream.Dispose(); throw new InvalidDataException($"{name} is not a CD image ({len} bytes)."); }
-        var track = new CdTrack { Number = 1, Type = CdTrackType.Mode1, Control = 4, Start = 0, Length = (int)sectors, SectorSize = size, File = 0 };
+        var track = new CdTrack { Number = 1, Type = type, Control = 4, Start = 0, Length = (int)sectors, SectorSize = size, File = 0 };
         return new CdImage(name, [track], (int)sectors, [name], [len], _ => throw new InvalidDataException(name + " was closed"), [stream]);
     }
 

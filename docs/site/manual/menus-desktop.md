@@ -313,6 +313,15 @@ Every item restarts a running MSX game.
 - **Mouse in pad port 2**: the Towns mouse in the second pad port. It follows your mouse while the keyboard is captured
   (**Scroll Lock**); the pointer is then hidden and held in the picture.
 
+### Emulation > PlayStation
+
+- **BIOS**: **Set the BIOS file…** picks a BIOS (512 KB) used for every region, read where it is (its name is shown once set);
+  **Use the library's BIOS (forget the file)** goes back to the BIOS found in the library folders for the disc's region.
+  BeamRacer has no PlayStation BIOS of its own. See [Firmware](firmware.md).
+- **Fast boot (skip the BIOS intro)**: the game starts where the BIOS would show its intro.
+
+A change restarts a running PlayStation game.
+
 ### Emulation > Atari computers (400 / 800 / XL / XE)
 
 - **Model**: 400 / 800 (48 KB), 800XL (64 KB), 130XE (128 KB, banked).
@@ -569,6 +578,7 @@ item is tagged with the systems it belongs to (`ForSystems` in the code); a fami
 | Emulation > Sega CD | Sega CD |
 | Emulation > Commodore | VIC-20, Commodore 64 |
 | Emulation > MSX / MSX2 | MSX, MSX2 |
+| Emulation > PlayStation | PlayStation |
 | Emulation > Platforms | a plugin platform whose game runs and has commands |
 | View > TV frame > Handheld games | Game Boy, Game Boy Color, Game Boy Advance |
 | View > HD pack | NES, Super NES, Game Boy, Game Boy Color, Game Boy Advance, Master System, Game Gear, Mega Drive, Sega CD, 32X, PC Engine, PC Engine CD, SuperGrafx |

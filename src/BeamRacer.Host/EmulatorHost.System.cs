@@ -7,6 +7,7 @@ using NesCore.Display;
 using NesCore.Systems;
 using PceCore;
 using PmCore;
+using Ps1Core;
 using SmsCore;
 using SnesCore;
 using VbCore;
@@ -274,6 +275,7 @@ public sealed partial class EmulatorHost
         if (SnesActive || MdActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Flags = q.Flags, Tail = q.Tail }; // the tail: the Sega CD's media commands
         if (_core is PluginConsoleCore pc) return PluginFrame(pc.Platform, q);
         if (TownsActive) return TownsFrame(q); // pads, the mouse, keys: EmulatorHost.FmTowns.cs
+        if (Ps1Active) return Ps1SnesPad.Frame(q); // the Super NES rows on the PlayStation pads (Ps1Core)
         if (SmsActive)
         {
             q.BakeTurbo(Sms.FrameCount);
@@ -294,7 +296,7 @@ public sealed partial class EmulatorHost
         if (NesActive) { Nes.ApplyInput(p); return; }
         // the callers pass frames ForCore has made; the Sega, Pokémon Mini, Game & Watch and plugin conversions (NES pad bits to
         // the console's) must not run twice
-        var f = (SmsActive || PmActive || GwActive || PluginActive || TownsActive ? p : ForCoreBase(p)).ToFrame(); // not ForCore: a movie's keys must not be replaced by live ones
+        var f = (SmsActive || PmActive || GwActive || PluginActive || TownsActive || Ps1Active ? p : ForCoreBase(p)).ToFrame(); // not ForCore: a movie's keys must not be replaced by live ones
         InputDisplay.NoteApplied(f); // the NES keeps its own (Nes.LastInput)
         _core.ApplyInput(f);
     }
@@ -327,6 +329,7 @@ public sealed partial class EmulatorHost
         if (system == ConsoleSystem.SegaCd) { InstallMcd(path); return; } // a disc (no patches): EmulatorHost.SegaCd.cs
         if (system == ConsoleSystem.PcEngineCd) { InstallPceCd(path); return; } // a disc on BeamRacer's System Card: EmulatorHost.PceCd.cs
         if (system == ConsoleSystem.FmTowns) { InstallTowns(path, null); return; } // CD and floppy images: EmulatorHost.FmTowns.cs
+        if (system == ConsoleSystem.PlayStation) { InstallPs1(path); return; } // a disc on the user's BIOS: EmulatorHost.PlayStation.cs
         if (system == ConsoleSystem.Music) { InstallMusic(path); return; } // music rips and playlists: EmulatorHost.Music.cs
         var file = RomImage.Read(File.ReadAllBytes(path), path, RomFiles.Extensions(system), patchPath == null ? null : File.ReadAllBytes(patchPath),
             patchPath == null ? null : Path.GetFileName(patchPath), system == ConsoleSystem.SuperNes);

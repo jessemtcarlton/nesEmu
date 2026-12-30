@@ -20,6 +20,7 @@ public sealed unsafe partial class EmulatorHost
         if (!PmCore.PmBios.SearchDirs.Contains(_saveDir)) PmCore.PmBios.SearchDirs.Add(_saveDir); // bios.min (EmulatorHost.PokemonMini.cs)
         if (!MdCore.MarsBiosFile.SearchDirs.Contains(_saveDir)) MdCore.MarsBiosFile.SearchDirs.Add(_saveDir); // the 32X's three files
         if (!MdCore.McdBiosFile.SearchDirs.Contains(_saveDir)) MdCore.McdBiosFile.SearchDirs.Add(_saveDir); // the Sega CD's, by region
+        if (!Ps1Core.Ps1BiosFile.SearchDirs.Contains(_saveDir)) Ps1Core.Ps1BiosFile.SearchDirs.Add(_saveDir); // an imported PlayStation BIOS (MainActivity.PlayStation.cs)
         NesCore.Firmware.FirmwareIndex.Current = NesCore.Firmware.FirmwareIndex.Load(FirmwarePath); // the library's BIOS files (LibraryActivity.Firmware.cs)
     }
 

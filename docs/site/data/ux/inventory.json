@@ -4370,6 +4370,38 @@
    "cleanup": "left the cross-platform menus: Settings > FM Towns only"
   },
   {
+   "id": "ps1",
+   "name": "PlayStation BIOS and fast boot",
+   "kind": "choice among 2",
+   "systems": "PlayStation",
+   "category": "PlayStation",
+   "windows": {
+    "path": "Emulation > PlayStation > BIOS > (choice)",
+    "steps": 4,
+    "live": "restarts the game",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Settings > PlayStation > BIOS",
+    "steps": 3,
+    "live": "restarts the game",
+    "closesMenu": false
+   },
+   "android": {
+    "path": "☰ > Settings… > PlayStation > Import a PlayStation BIOS…",
+    "steps": 4,
+    "live": "restarts the game",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Android imports a copy of the BIOS into the app's files; the desktop apps read the chosen file where it is",
+   "proposed": "Settings > PlayStation",
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "added with the PlayStation core: Settings > PlayStation"
+  },
+  {
    "id": "atari8",
    "name": "Atari computers: model, video, OS",
    "kind": "choice among 3",

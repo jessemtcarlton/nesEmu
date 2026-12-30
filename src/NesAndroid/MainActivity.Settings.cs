@@ -558,6 +558,7 @@ public partial class MainActivity
         LoadSnesGbaPrefs();
         LoadAddOnPrefs();
         LoadSegaCdPrefs();
+        LoadPs1Prefs();
         LoadCommodorePrefs();
         LoadAtari8Prefs();
         LoadMsxPrefs();

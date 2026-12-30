@@ -75,6 +75,7 @@ public static class FirmwareCatalog
         new("fmtowns", "FM Towns", [ConsoleSystem.FmTowns],
             [new("sys", "System ROM (FMT_SYS)"), new("dos", "DOS ROM (FMT_DOS)"), new("dic", "Dictionary ROM (FMT_DIC)"), new("font", "Font ROM (FMT_FNT)"),
              new("font20", "20-dot font ROM (FMT_F20)", Required: false)], FirmwareCoupling.Set),
+        new("ps1", "PlayStation", [ConsoleSystem.PlayStation], [new("bios", "PlayStation BIOS (one per region)")], FirmwareCoupling.PerRole),
     ];
 
     // libretro-database dat/System.dat v1.20.0 (see the class comment): name, size, CRC32, SHA-1, copied as listed there
@@ -130,6 +131,18 @@ public static class FirmwareCatalog
         new("fmtowns", "dic", "", "FMT_DIC.ROM", 524288, 0x82D1DAA2, "7564020dba71deee27184824b84dbbbb7c72aa4e"),
         new("fmtowns", "font", "", "FMT_FNT.ROM", 262144, 0xDD6FD544, "a216482ea3162f348fcf77fea78e0b2e4288091a"),
         new("fmtowns", "font20", "", "FMT_F20.ROM", 524288, 0x9F55A20C, "1920711cb66340bb741a760de187de2f76040b8c"),
+        // the PlayStation BIOS images by their sizes and hashes as measured from the user's own files (docs/cleanroom/PS1.md);
+        // the region tag is the console's (U NTSC-U, E PAL, J NTSC-J)
+        new("ps1", "bios", "U", "scph1001.bin", 524288, 0x37157331, "10155d8d6e6e832d6ea66db9bc098321fb5e8ebf"),
+        new("ps1", "bios", "U", "scph101.bin", 524288, 0x171BDCEC, "dcffe16bd90a723499ad46c641424981338d8378"),
+        new("ps1", "bios", "U", "scph7001.bin", 524288, 0x502224B6, "14df4f6c1e367ce097c11deae21566b4fe5647a9"),
+        new("ps1", "bios", "U", "scph7003.bin", 524288, 0x8D8CB7E4, "0555c6fae8906f3f09baf5988f00e55f88e9f30b"),
+        new("ps1", "bios", "E", "dtlh3002.bin", 524288, 0x1E26792F, "b6a11579caef3875504fcf3831b8e3922746df2c"),
+        new("ps1", "bios", "E", "scph5502.bin", 524288, 0x4D9E7C86, "f8de9325fc36fcfa4b29124d291c9251094f2e54"),
+        new("ps1", "bios", "E", "scph7502.bin", 524288, 0x318178BF, "8d5de56a79954f29e9006929ba3fed9b6a418c1d"),
+        new("ps1", "bios", "J", "scph5000.bin", 524288, 0x8C93A399, "e340db2696274dda5fdc25e434a914db71e8b02b"),
+        new("ps1", "bios", "J", "scph5500.bin", 524288, 0xFF3EEB8C, "b05def971d8ec59f346f2d9ac21fb742e3eb6917"),
+        new("ps1", "bios", "J", "scph7000.bin", 524288, 0xEC541CD0, "77b10118d21ac7ffa9b35f9c4fd814da240eb3e9"),
     ];
 
     static readonly object _gate = new();

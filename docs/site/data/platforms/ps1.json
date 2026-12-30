@@ -1,0 +1,129 @@
+{
+  "id": "ps1",
+  "order": 170,
+  "name": "PlayStation",
+  "maker": "Sony",
+  "status": "in progress",
+  "branch": "worktree-agent-a4caaef617d63438d",
+  "summary": "Being built: the R3000A with a decoded-instruction cache, the GTE, the GPU's software rasteriser in 1 MB of VRAM, the seven DMA channels, the root counters, the CD-ROM controller with XA-ADPCM and CD-DA, the pads and memory cards, the SPU and the MDEC, written from psx-spx. Runs the user's BIOS (BeamRacer has none): commercial discs boot through the Sony intro to their movies and title screens, and several go into play.",
+  "planned": "Phase 1 (this sitting): the whole console on the user's BIOS, discs from the shared CD layer (.cue, .ccd, .iso, .chd, zips, .m3u sets), the digital pads, memory card 1 as the battery save, save states, rewind and run-ahead, in the three apps and libretro. Next: play past the title screens on every disc at hand, Tail Concerto's hang, the shell's menu artefacts, L2 / R2 / L3 / R3 and the sticks in the apps, the memory card in slot 2, the VRAM viewer and an R3000A debugger with its disassembler, GTE registers in the debugger, the RetroAchievements hash, Android speed, timing checked against public test programs.",
+  "core": "cores/ps1.md",
+  "cleanroom": [
+    "../cleanroom/PS1.md"
+  ],
+  "code": [
+    "src/Ps1Core"
+  ],
+  "variants": [
+    {
+      "name": "R3000A CPU, COP0, instruction cache timing, scratchpad",
+      "status": "in progress",
+      "notes": "load and branch delay slots, exceptions and interrupts, a cached interpreter (one decode per word of RAM and BIOS); the instruction cache is kept as tags for timing only (a store into cached code runs the new word: unverified against hardware)"
+    },
+    {
+      "name": "GTE",
+      "status": "in progress",
+      "notes": "every command with the flag and saturation rules and the UNR divide; checked by hand-worked cases, not yet against a public test suite"
+    },
+    {
+      "name": "GPU: GP0 / GP1, software rasteriser, display modes",
+      "status": "in progress",
+      "notes": "triangles, quads, rectangles, lines, Gouraud, 4 / 8 / 15-bit textures, texture window, semi-transparency, dithering, mask bit, drawing area and offset, interlace, 24-bit display; GP0(E1h) bit 10 not modelled; the 640-dot mode shown at half width; drawing takes no time"
+    },
+    {
+      "name": "DMA, interrupts, root counters",
+      "status": "in progress",
+      "notes": "all seven channels, linked-list GPU DMA, the ordering-table clear; transfers take no time"
+    },
+    {
+      "name": "CD-ROM: .cue / .ccd / .iso / .chd / zip, .m3u sets, XA-ADPCM, CD-DA",
+      "status": "in progress",
+      "notes": "the commands and their responses as psx-spx gives them; seek and spin-up times are an invented curve (unverified); XA resampled linearly. .pbp eboots are not supported (no public description was used)"
+    },
+    {
+      "name": "Pads and memory cards",
+      "status": "in progress",
+      "notes": "digital pad and DualShock (analog mode, config commands) in the core; the apps bind the digital buttons on the Super NES rows; memory card 1 is the battery save (.mcr), slot 2 is empty"
+    },
+    {
+      "name": "SPU",
+      "status": "in progress",
+      "notes": "24 voices, ADPCM, Gaussian interpolation, ADSR, noise, reverb (without its resampling filter), CD input, capture buffers, SPU IRQ; sound quality not yet compared by ear against hardware recordings"
+    },
+    {
+      "name": "MDEC",
+      "status": "in progress",
+      "notes": "the movies of the discs at hand play; decoding takes no time (unverified)"
+    },
+    {
+      "name": "Viewers, processor debugger, GTE registers",
+      "status": "queued"
+    },
+    {
+      "name": "BeamRacer BIOS",
+      "status": "queued",
+      "notes": "what it must provide: docs/cleanroom/PS1.md"
+    }
+  ],
+  "firmware": {
+    "summary": "Original only",
+    "builtIn": "None: BeamRacer has no PlayStation BIOS. A disc opened without one says so (the desktop apps ask for the file).",
+    "original": "The user's 512 KB BIOS, found by its CRC32 among the known images (docs/cleanroom/PS1.md: names, sizes and hashes only), the disc's region first: the file chosen in Settings > PlayStation (read where it is, never copied), the library's firmware store (catalog platform \"ps1\"), the settings folder, the disc's folder; Android: one imported into the app's files; libretro: the system directory. Its CRC is the IBiosCore identity in states and netplay. Fast boot starts the disc's boot file where the BIOS would start its shell, with no BIOS code changed."
+  },
+  "tests": [
+    {
+      "suite": "PlayStation unit checks: CPU delay slots and exceptions, GTE results, GPU rasteriser pixels against hand-worked cases, DMA / timers / vertical blank period, CD command sequences on a synthetic disc, pad and memory card protocol, save-state round trip and determinism; each group proven by breaking the code on purpose",
+      "command": "NesTest ps1test",
+      "result": "all passed",
+      "source": "tools/NesTest/Ps1Test.cs"
+    },
+    {
+      "suite": "Boot of the user's discs on SCPH-1001 (5400 frames each, headless, Start and Cross pressed in turn from frame 2000; what the pictures showed noted by a person)",
+      "command": "NesTest ps1test --bios <file> --disc <path>... --frames 5400 --press 2000 --notes <file> --json docs/site/data/compat/ps1.json",
+      "result": "see the compatibility list",
+      "source": "tools/NesTest/Ps1Test.cs"
+    },
+    {
+      "suite": "Core contract: determinism, rewind, run-ahead, netplay, movies (with PS1_BIOS, the BIOS shell)",
+      "command": "NesTest coretest",
+      "result": "all passed",
+      "source": "tools/NesTest/CoreTest.Ps1.cs"
+    }
+  ],
+  "compat": [
+    "ps1"
+  ],
+  "improvements": [],
+  "knownIssues": [
+    {
+      "title": "Tail Concerto freezes in its intro",
+      "detail": "The disc boots through the BIOS and the ATLUS logo to a 3-D intro scene, whose picture then stops changing after about 40 s while the game's code keeps running (cause not found).",
+      "source": "docs/site/data/compat/ps1.json"
+    },
+    {
+      "title": "Chrono Cross: black after New Game",
+      "detail": "The intro movie and the title menu work; after New Game the screen stays black (cause not found).",
+      "source": "docs/site/data/compat/ps1.json"
+    },
+    {
+      "title": "BIOS shell artefacts",
+      "detail": "The BIOS's own memory card and CD player menu shows coloured artefacts around its items (cause not found; the games' pictures look right).",
+      "source": "docs/site/cores/ps1.md"
+    },
+    {
+      "title": "No L2 / R2 / L3 / R3 or sticks in the apps",
+      "detail": "The pads are bound on the Super NES rows; the core reads the other buttons and the DualShock's sticks, but the apps have no rows for them yet.",
+      "source": "src/Ps1Core/Ps1SnesPad.cs"
+    },
+    {
+      "title": "No achievements",
+      "detail": "The RetroAchievements hash for PlayStation discs is not written yet.",
+      "source": "src/NesCore/Achievements/AchievementSession.cs"
+    },
+    {
+      "title": "Speed on Android not measured",
+      "detail": "Headless on the desktop the boot checks run 3.3-6 times faster than the console; Android has not been measured.",
+      "source": "docs/site/cores/ps1.md"
+    }
+  ]
+}

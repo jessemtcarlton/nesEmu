@@ -75,6 +75,7 @@ public static class Platforms
             B(ConsoleSystem.Msx, "msx", "Microsoft - MSX"),
             B(ConsoleSystem.Msx2, "msx2", "Microsoft - MSX2"),
             B(ConsoleSystem.FmTowns, "fmtowns", "Fujitsu - FM Towns"),
+            B(ConsoleSystem.PlayStation, "ps1", "Sony - PlayStation"),
         ];
     }
 

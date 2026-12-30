@@ -23,6 +23,7 @@ public sealed partial class EmulatorHost
         if (!PmCore.PmBios.SearchDirs.Contains(DataDir)) PmCore.PmBios.SearchDirs.Add(DataDir); // the Pokémon Mini's bios.min
         if (!MdCore.MarsBiosFile.SearchDirs.Contains(DataDir)) MdCore.MarsBiosFile.SearchDirs.Add(DataDir); // the 32X's three files
         if (!MdCore.McdBiosFile.SearchDirs.Contains(DataDir)) MdCore.McdBiosFile.SearchDirs.Add(DataDir); // the Sega CD's, by region
+        if (!Ps1Core.Ps1BiosFile.SearchDirs.Contains(DataDir)) Ps1Core.Ps1BiosFile.SearchDirs.Add(DataDir); // a PlayStation BIOS put there, by region
         NesCore.Firmware.FirmwareIndex.Current = NesCore.Firmware.FirmwareIndex.Load(FirmwarePath); // the library's BIOS files (LibraryForm.Firmware.cs)
     }
 

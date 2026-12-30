@@ -51,13 +51,14 @@ The system is chosen from the file name, and for a zip from the names of its ent
 | Atari 400/800/XL/XE | `.atr`, `.atx`, `.xex`, `.cas`, `.car`, `.rom`, `.bin` | disks (`.atx` track images keep their copy protection), binary load files, tapes, cartridges (`.car` with its header; a raw `.rom` / `.bin` of 8 or 16 KB, or 32-128 KB XEGS, when the Atari filter of the Open dialog is used or the file is in a folder named "Atari - 8-bit Family"). A "disk" holding a cartridge dump opens as the cartridge. A zip of KryoFlux flux dumps (the "00.0.raw" ... track files of a "(Kryoflux)" set, in a folder named "Atari - 8-bit Family ...") opens as the single-density disk it holds |
 | MSX, MSX2 | `.rom`, `.mx1`, `.mx2`, `.cas`, `.dsk` | cartridges (`.mx1` / `.mx2` name the machine; a `.rom` is an MSX2 one in a folder whose path names "MSX2"), tapes (`.cas`) and disks (`.dsk`, MSX2 unless the folder names the MSX; a zip of several disks is one set). The mapper of a large cartridge is found from the game's own bank writes |
 | FM Towns | `.cue`, `.ccd`, `.iso`, `.chd`, `.d88`, `.d77`, `.hdm`, `.xdf` | CD images (a `.cue` with `.bin` tracks, a CloneCD `.ccd` with its `.img`, an `.iso`, a `.chd`) and floppy images; the game's floppies in the same folder with the same title (a user disk) go into the floppy drives, the first one into drive A at the start (some games wait for it, and some start from it). Writes to a floppy go to an overlay file beside the saves, never into the image. A disc opens on the FM Towns by its boot sector ("IPL4"), or for a disc without one by its folder ("Fujitsu - FM Towns", or a folder with "FM Towns" in its name). On Android, open a CD from the library folder that holds its track files (one disc, no swaps). The original ROMs are needed (see [Firmware](firmware.md)) |
+| PlayStation | `.cue`, `.ccd`, `.iso`, `.chd`, `.m3u`, `.psx` | a `.cue` with its `.bin` tracks, a CloneCD `.ccd` with its `.img` (and `.sub`), an `.iso` (2048- or 2352-byte sectors), a `.chd`, a zip holding one; an `.m3u` listing a game's discs; a PS-X EXE program (`.psx`). Needs your BIOS ([Firmware](firmware.md)). `.pbp` files are not supported |
 | Game & Watch | `.bin`, `.zip` | program ROM dumps (1,856 bytes: SM-5A; 4,096 bytes: SM510), recognised by their size and page layout or a "Nintendo - Game & Watch" folder. Mapped games show the unit's artwork from your `.mgw` file, see "Game & Watch artwork" below |
 | Plugin platforms | each plugin's own | added to the Open dialog's "Games" filter and as a filter of their own |
 | Any of the above | `.zip` | see below |
 
 Source: `NesCore.Systems.RomFiles` and the Open dialog filter in `src/NesEmu/MainForm.cs`.
 
-## Discs (Sega CD / Mega-CD, PC Engine CD-ROM²)
+## Discs (Sega CD / Mega-CD, PC Engine CD-ROM², PlayStation)
 
 - Open the **`.cue`** (not its `.bin` track files): the tracks are read from the files the cue sheet names, in the same
   folder (names are matched without regard to case). A **`.chd`** (made by MAME's `chdman createcd`) holds the whole disc in
@@ -72,7 +73,10 @@ Source: `NesCore.Systems.RomFiles` and the Open dialog filter in `src/NesEmu/Mai
   is decoded a few sectors at a time as the drive reads them; a damaged part of a CHD reads like a scratched disc.
 - A disc is a Sega CD disc when its first sector starts "SEGADISCSYSTEM", and a PC Engine CD-ROM² / TurboGrafx-CD disc when
   the second sector of its data track has "PC Engine CD-ROM SYSTEM" (a disc in a "NEC - PC Engine CD-ROM2" folder is listed as
-  one by the library before it is opened). Any other disc is refused with a message.
+  one by the library before it is opened), and a PlayStation disc when the volume descriptor in its sector 16 names the system
+  "PLAYSTATION". Any other disc is refused with a message.
+- A PlayStation game on several discs: the other discs named like it ("(Disc 1)", "(Disc 2)", "CD1", "CD2") in the same folder,
+  or the discs an `.m3u` lists, are in the Media menu's CD drive to swap when the game asks.
 - A PC Engine CD-ROM² disc runs on BeamRacer's own System Card, built in: no original System Card is used (there is no
   setting for one yet). It is a System Card 3.0 with the Super CD-ROM² RAM and the Arcade Card's, so CD-ROM² and Super CD-ROM²
   discs start on it (Arcade CD-ROM² discs should too: unverified, none has been tried). Its backup RAM (the game saves) is saved like a battery save. A game that calls a

@@ -39,6 +39,7 @@ public partial class MainActivity
         _host.MdLowPassSetting = Store.GetBoolean(PrefMdLowPass, true);
         _host.MdLadderSetting = Store.GetBoolean(PrefMdLadder, true);
         LoadSegaCdPrefs(); // MainActivity.SegaCd.cs
+        LoadPs1Prefs(); // MainActivity.PlayStation.cs
         LoadEnhancementPrefs(); // MainActivity.Enhancements.cs
         _host.PceTurboGrafxSetting = Store.GetString(PrefPceRegion, "auto") switch { "pce" => false, "tg16" => true, _ => null };
         _host.PceMultitapSetting = Store.GetBoolean(PrefPceTap, true);
@@ -196,6 +197,7 @@ public partial class MainActivity
             Row(mpick);
         });
         BindSegaCdRows(); // MainActivity.SegaCd.cs
+        BindPs1Rows(); // MainActivity.PlayStation.cs
     }
 
     void SetPmBiosMode(PmCore.PmBiosMode m)

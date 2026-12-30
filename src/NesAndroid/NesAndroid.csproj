@@ -44,6 +44,7 @@
     <ProjectReference Include="..\MsxCore\MsxCore.csproj" />
     <ProjectReference Include="..\X86Core\X86Core.csproj" />
     <ProjectReference Include="..\FmTownsCore\FmTownsCore.csproj" />
+    <ProjectReference Include="..\Ps1Core\Ps1Core.csproj" />
     <ProjectReference Include="..\Sh2Core\Sh2Core.csproj" />
     <ProjectReference Include="..\PceCore\PceCore.csproj" />
     <ProjectReference Include="..\AtariCore\AtariCore.csproj" />

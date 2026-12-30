@@ -237,6 +237,10 @@ public sealed class Settings
     public string TownsFirmware { get; set; } = "auto";
     public string TownsRoms { get; set; } = "";
     public bool TownsMouse { get; set; }
+    /// <summary>PlayStation (Settings &gt; PlayStation): the BIOS file the user chose for every region ("" = the library's for the
+    /// disc's region; the file is read where it is) and fast boot (the disc's program starts where the BIOS shows its intro).</summary>
+    public string Ps1Bios { get; set; } = "";
+    public bool Ps1FastBoot { get; set; }
     /// <summary>Six-button pads on the Mega Drive (else three-button pads, for the few games that misread a six-button pad).</summary>
     public bool MdSixButton { get; set; } = true;
     /// <summary>The Mega Drive Model 1's output low-pass filter (a softer, console-like sound).</summary>

@@ -78,7 +78,8 @@ public static class CloneCdSheet
             sb.Append(CultureInfo.InvariantCulture, $"  TRACK {n:00} {mode switch { 0 => "AUDIO", 2 => "MODE2/2352", _ => "MODE1/2352" }}\n");
             int c = entryControl.GetValueOrDefault(n);
             if ((c & 3) != 0) sb.Append("    FLAGS").Append((c & 1) != 0 ? " PRE" : "").Append((c & 2) != 0 ? " DCP" : "").Append('\n');
-            if (index0.TryGetValue(n, out int i0) && i0 < start) sb.Append("    INDEX 00 ").Append(Frames(i0)).Append('\n');
+            // INDEX 0 before the image's start (-150: the first track's pregap, which the image does not hold) is left out
+            if (index0.TryGetValue(n, out int i0) && i0 < start && i0 >= 0) sb.Append("    INDEX 00 ").Append(Frames(i0)).Append('\n');
             sb.Append("    INDEX 01 ").Append(Frames(start)).Append('\n');
         }
         return CueSheet.Parse(sb.ToString());
