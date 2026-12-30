@@ -35,8 +35,9 @@ speed** (1×, 2×, 4×, 8×) and **Rewind history length** (30 s to 10 min); **S
 ### NTSC adjust
 
 Settings > [Video](settings-window.md#video) (NES): the **NTSC hue**, **saturation**, **brightness**, **contrast** and
-**gamma** of the generated NTSC palette and the NES's composite video signal (the NTSC adjust dialog of the Palette menu is
-gone). The Android Settings screen has them on its Video page.
+**gamma** of the generated NTSC palette and the NES's composite video signal, with the **NTSC palette preview** under
+them: the 64 colours as the sliders make them, redrawn as one moves (the NTSC adjust dialog of the Palette menu, and its
+strip of colours, is gone). The Android Settings screen has them on its Video page.
 
 ### Tilt controls
 

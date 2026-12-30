@@ -37,6 +37,7 @@ static class SettingsModelTest
         public void Changed(SettingRow? row) => Changes++;
         public void Open(string key) => Opened.Add(key);
         public Task<string?> PickFolder(string title) => Task.FromResult<string?>(null);
+        public string HdrStatus { get; set; } = "";
     }
 
     public static int Run(string[] args)
@@ -56,6 +57,7 @@ static class SettingsModelTest
             Restarts(nesRom, gbRom);
             Reasons(nesRom);
             Search();
+            ReadOnlyRows();
         }
         finally
         {
@@ -65,7 +67,7 @@ static class SettingsModelTest
         }
         int rows = SettingsModel.AllRows.Count(), pages = SettingsModel.Pages.Count;
         Console.WriteLine(_fail == 0
-            ? $"settingsmodel: {rows} rows on {pages} pages; inventory, settings.json round trip, Cancel, Reset this page, restarts, reasons, search and the separator rule: 0 failures"
+            ? $"settingsmodel: {rows} rows on {pages} pages; inventory, settings.json round trip, Cancel, Reset this page, restarts, reasons, search, the read-only rows and the separator rule: 0 failures"
             : $"settingsmodel: {_fail} failures");
         return _fail == 0 ? 0 : 1;
     }
@@ -350,6 +352,95 @@ static class SettingsModelTest
                 if (ok) found++;
             }
         Console.WriteLine($"settingsmodel: the {MenuNames.Removed.Length} paths that left the menus are found on their pages ({found} app and path pairs)");
+    }
+
+    // ------------------------------------------------------------------ the read-only rows
+
+    /// <summary>The lines and the preview the old menus showed (merge 5d55d2ad took them out with the menus): each on its page,
+    /// in the apps that have it, never kept or reset, and showing what the app, the host and the settings hold now.</summary>
+    static void ReadOnlyRows()
+    {
+        var expect = new (string Key, SettingRowKind Kind, string Page, SettingApps Apps)[]
+        {
+            ("hdr-status", SettingRowKind.Info, "video-output", SettingApps.Windows),
+            ("slowdown-counts", SettingRowKind.Info, "osd", SettingApps.All),
+            ("turbo-keys", SettingRowKind.Info, "input", SettingApps.Desktop),
+            ("ntsc-preview", SettingRowKind.Preview, "video", SettingApps.All),
+        };
+        foreach (var (key, kind, page, apps) in expect)
+        {
+            var r = SettingsModel.AllRows.FirstOrDefault(x => x.Key == key);
+            Check(r != null, $"read-only rows: {key} exists");
+            if (r == null) continue;
+            Check(r.Kind == kind && r.Page == page && r.Apps == apps && !r.Saved && SettingsModel.Bound(r),
+                $"read-only rows: {key} is a {kind} row on {page} for {apps}, not kept, bound ({r.Kind}, {r.Page}, {r.Apps}, saved {r.Saved})");
+        }
+        var settings = new Settings { NoSave = true };
+        using var host = new EmulatorHost(new MediaHostileTest.HeadlessPlatform());
+        SettingsModel.ApplyToHost(settings, host);
+        var ui = new FakeApp { HdrStatus = "Display: HDR - scRGB output, white 203 nits" };
+        var m = new SettingsModel(settings, host, ui, SettingApps.Windows);
+        Check(m.PagesFor(null).First(p => p.Id == "video-output").Rows.Any(r => r.Key == "hdr-status")
+            && !new SettingsModel(settings, host, ui, SettingApps.Avalonia).PagesFor(null).Any(p => p.Rows.Any(r => r.Key == "hdr-status")),
+            "read-only rows: the HDR line is the Windows app's only");
+
+        // the HDR line: the app's own line, as it changes
+        var hdr = SettingsModel.Row("hdr-status");
+        Check(m.Text(hdr) == "Display: HDR - scRGB output, white 203 nits", $"hdr-status shows the app's line ({m.Text(hdr)})");
+        ui.HdrStatus = "Display: SDR - standard 8-bit output";
+        Check(m.Text(hdr) == "Display: SDR - standard 8-bit output", $"hdr-status follows the app's line ({m.Text(hdr)})");
+
+        // the slowdown counts: the host's
+        var counts = SettingsModel.Row("slowdown-counts");
+        host.SlowEvents = 7;
+        host.DropEvents = 2;
+        host.DroppedMs = 1500;
+        Check(m.Text(counts) == "So far: slowed 7x, dropped 2x (1500 ms), audio gaps 0", $"slowdown-counts shows the host's counts ({m.Text(counts)})");
+        host.SlowEvents = host.DropEvents = host.DroppedMs = 0;
+
+        // player 1's turbo keys: the settings' input map
+        var turbo = SettingsModel.Row("turbo-keys");
+        var map = InputMap.Defaults();
+        map.Player[0].Keyboard = 1;
+        map.Player[0].Controller = "";
+        map.Keyboard[0][(int)NesButton.TurboA, 0] = Bind.Parse("Q");
+        map.Keyboard[0][(int)NesButton.TurboA, 1] = default;
+        map.Keyboard[0][(int)NesButton.TurboB, 0] = Bind.Parse("W");
+        map.Keyboard[0][(int)NesButton.TurboB, 1] = default;
+        settings.InputMap = map.ToSettings();
+        Check(m.Text(turbo) == "Turbo A = Q; turbo B = W", $"turbo-keys shows player 1's turbo keys ({m.Text(turbo)})");
+        map.Keyboard[0][(int)NesButton.TurboB, 0] = default;
+        settings.InputMap = map.ToSettings();
+        Check(m.Text(turbo) == "Turbo A = Q; turbo B = unbound", $"turbo-keys says an unbound turbo key ({m.Text(turbo)})");
+        settings.InputMap = null;
+
+        // the NTSC palette's preview: the 64 colours of the knobs as set, live, and the game's own colours once NTSC is chosen
+        var preview = SettingsModel.Row("ntsc-preview");
+        var hue = SettingsModel.Row("ntsc-hue");
+        m.SetValue(SettingsModel.Row("nes-palette"), NesCore.Palettes.Ntsc);
+        var plain = m.Preview(preview).ToArray();
+        Check(plain.Length == 64 && plain.Length % SettingsModel.PreviewColumns == 0 && plain.SequenceEqual(NesCore.Palettes.BuildNtsc(NesCore.NtscParams.Default).Take(64)),
+            $"ntsc-preview shows the 64 colours of the default knobs ({plain.Length})");
+        Check(m.OffReason(preview) == null, "ntsc-preview is not greyed with the NTSC palette chosen");
+        m.SetValue(hue, 90);
+        var turned = m.Preview(preview).ToArray();
+        var want = NesCore.Palettes.BuildNtsc(NesCore.NtscParams.Default with { Hue = 90 })[..64];
+        Check(!turned.SequenceEqual(plain) && turned.SequenceEqual(want), "ntsc-preview follows the hue knob at once");
+        Check(turned.SequenceEqual(NesCore.Palettes.ActiveTable.Take(64)), "ntsc-preview shows the colours the game is drawn with");
+        m.SetValue(SettingsModel.Row("nes-palette"), NesCore.Palettes.Default);
+        Check(m.OffReason(preview) == m.OffReason(hue) && m.OffReason(preview) != null, $"ntsc-preview is greyed with the knobs, for the same reason ({m.OffReason(preview)})");
+        Check(m.Preview(preview).SequenceEqual(want), "ntsc-preview still shows the NTSC knobs' colours with another palette chosen");
+
+        // never kept, never reset: Reset this page leaves them, Cancel has nothing of theirs
+        var snap = m.TakeSnapshot();
+        foreach (var r in SettingsModel.AllRows.Where(r => r.Kind is SettingRowKind.Info or SettingRowKind.Preview))
+            Check(!snap.Unsaved.ContainsKey(r.Key) && Changeable(m).All(c => c.Key != r.Key), $"{r.Key} is not in Cancel's snapshot nor changed by the round trip");
+        m.SetValue(SettingsModel.Row("nes-palette"), NesCore.Palettes.Ntsc); // greyed knobs keep their values on Reset this page
+        m.ResetPage(SettingsModel.Pages.First(p => p.Id == "video"));
+        Check(m.Preview(preview).SequenceEqual(NesCore.Palettes.BuildNtsc(NesCore.NtscParams.Default).Take(64)), "Reset this page sets the knobs, and the preview follows");
+        NesCore.Palettes.NtscSettings = NesCore.NtscParams.Default;
+        NesCore.Palettes.Select(NesCore.Palettes.Default);
+        Console.WriteLine("settingsmodel: the HDR line, the slowdown counts, player 1's turbo keys and the NTSC palette's preview show the app's, host's and settings' values");
     }
 
     static string? Arg(string[] args, string name) => args.SkipWhile(a => a != name).Skip(1).FirstOrDefault();

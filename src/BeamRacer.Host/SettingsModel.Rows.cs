@@ -91,6 +91,14 @@ public sealed partial class SettingsModel
         Saved = false, Off = off, Run = m => m.A.Open(key),
     };
 
+    /// <summary>A read-only line beside its label (<see cref="SettingRowKind.Info"/>): what <paramref name="text"/> says now. It is a
+    /// further part of <paramref name="partOf"/>'s entry, the setting it tells about, and is never kept.</summary>
+    static SettingRow Info(string key, string label, string tip, Func<SettingsModel, string> text, string partOf, SettingApps apps, ConsoleSystem[]? systems = null,
+        string words = "") => new()
+    {
+        Key = key, Label = label, Kind = SettingRowKind.Info, Tip = tip, PartOf = partOf, Apps = apps, Systems = systems, Saved = false, Words = words, GetText = text,
+    };
+
     /// <summary>A row only the Android app has (its own preferences): the model lists it so the three windows agree; Android binds it by key.</summary>
     static SettingRow AndroidOnly(string key, string label, SettingRowKind kind, string tip, string entry, string[]? choices = null) => new()
     {
@@ -253,6 +261,12 @@ public sealed partial class SettingsModel
             Ntsc("ntsc-brightness", "NTSC brightness", null, "ntsc-adjust", -50, 50, "%", n => n.NtscBrightness, (n, v) => n.NtscBrightness = v, 100),
             Ntsc("ntsc-contrast", "NTSC contrast", null, "ntsc-adjust", 50, 150, "%", n => n.NtscContrast, (n, v) => n.NtscContrast = v, 100),
             Ntsc("ntsc-gamma", "NTSC gamma", null, "ntsc-adjust", 50, 250, "%", n => n.NtscGamma, (n, v) => n.NtscGamma = v, 100),
+            new SettingRow
+            {
+                Key = "ntsc-preview", Label = "NTSC palette preview", Kind = SettingRowKind.Preview, Tip = "The NES's 64 colours as the NTSC knobs above make them.",
+                Systems = SystemScope.Nes, PartOf = "ntsc-adjust", Apps = SettingApps.All, Saved = false, Words = "ntsc adjust palette colours colors swatch",
+                GetPreview = m => Palettes.Swatch(Palettes.Ntsc, NtscOf(m.S)), Off = NtscOff,
+            }, // as the old NTSC adjust window's strip
             FromMenu("glasses", "3-D glasses games", SettingRowKind.Choice, m => m.Glasses(), SystemScope.Glasses, entry: "glasses", words: "3d stereo anaglyph"),
             AndroidOnly("cutout", "Keep clear of camera cutout & rounded corners", SettingRowKind.Switch, "The picture stays inside the screen's safe area.", "cutout"),
 
@@ -268,11 +282,15 @@ public sealed partial class SettingsModel
                 v => v == 0 ? "scRGB that looks like SDR" : "Always 8-bit SDR", m => m.S.HdrOutput, (m, v) => m.S.HdrOutput = v, entry: "hdr", apps: SettingApps.Windows, appApplies: true),
             PickOf("hdr-nits", "HDR brightness", "How bright white is on an HDR display; or as Windows shows SDR content.", [0, 80, 120, 160, 200, 240, 280, 320, 400, 480],
                 n => n == 0 ? "Match Windows SDR content brightness" : n + " nits", m => m.S.HdrWhiteNits, (m, n) => m.S.HdrWhiteNits = n, partOf: "hdr", apps: SettingApps.Windows, appApplies: true),
+            Info("hdr-status", "HDR status", "Whether the display takes HDR, and what the picture is sent as now (Direct3D 11 renderer).", m => m.A.HdrStatus, "hdr",
+                SettingApps.Windows, words: "display output scrgb sdr"), // the Windows app's Direct3D path is the only one with HDR output
 
             // ---- On-screen display
             Switch("show-fps", "Show FPS", "Frames per second in the corner.", m => m.S.ShowFps, (m, on) => m.S.ShowFps = on, entry: "show-fps", apps: SettingApps.All, appApplies: true),
             Switch("slowdown-flash", MenuNames.Plain(SlowdownMark.MenuText), "A red mark in the corner when the emulation cannot keep up.",
                 m => m.S.ShowSlowdownIndicator, (m, on) => m.H.ShowSlowdownIndicator = m.S.ShowSlowdownIndicator = on, entry: "slowdown-flash", apps: SettingApps.All),
+            Info("slowdown-counts", "Slowdown counts", "How often the emulation fell behind, lost time and the sound broke up since BeamRacer started.",
+                m => "So far: " + m.H.SlowdownSummary, "slowdown-flash", SettingApps.All, words: "slowed dropped frames stutter audio gaps"),
             Osd("osd-frame", "Frame counter", OsdItems.FrameCounter, "osd-toggles", null),
             Osd("osd-lag", "Lag counter", OsdItems.LagCounter, null, "osd-toggles"),
             Osd("osd-input", "Input display", OsdItems.InputDisplay, null, "osd-toggles"),
@@ -343,6 +361,8 @@ public sealed partial class SettingsModel
                 m => m.S.AutoDevices, (m, on) => m.S.AutoDevices = on, SystemScope.Nes, "auto-devices", apps: SettingApps.All),
             PickOf("turbo", "Turbo rate", "Presses per second of a turbo button.", InputSetup.TurboRates, hz => hz + " presses / second",
                 m => m.S.TurboRate, (m, hz) => InputSetup.SetTurbo(m.H, m.S, hz), entry: "turbo", apps: SettingApps.All, words: "autofire rapid"),
+            Info("turbo-keys", "Player 1's turbo keys", "The keys and pad buttons for turbo A and turbo B; change them in Controllers, buttons & hotkeys.",
+                m => TurboKeys(m.S), "turbo", SettingApps.Desktop, words: "autofire rapid"), // Android's turbo is the touch buttons
             AndroidOnly("touch-dpad", "Touch d-pad", SettingRowKind.Choice, "8-way takes diagonals; 4-way only up, down, left and right.", "touch-dpad", ["8-way", "4-way"]),
             AndroidOnly("turbo-buttons", "Show turbo buttons", SettingRowKind.Switch, "Turbo A and B on the touch controls.", "turbo-buttons"),
             Switch("kbd-symbolic", "Type characters (symbolic keyboard)", KeyboardMenuModel.SymbolicTip, m => m.S.KeyboardSymbolic,
@@ -564,10 +584,21 @@ public sealed partial class SettingsModel
         Slider(key, label, "The generated NTSC palette's knob, as on a TV.", min, max, unit, m => (int)Math.Round(get(m.S) * scale), (m, v) =>
         {
             set(m.S, v / (double)scale);
-            Palettes.NtscSettings = new NtscParams { Hue = m.S.NtscHue, Saturation = m.S.NtscSaturation, Brightness = m.S.NtscBrightness, Contrast = m.S.NtscContrast, Gamma = m.S.NtscGamma };
+            Palettes.NtscSettings = NtscOf(m.S);
             if (m.S.PaletteId == Palettes.Ntsc) Palettes.Select(Palettes.Ntsc);
-        }, SystemScope.Nes, entry, partOf, SettingApps.All, words: "ntsc adjust palette",
-            off: m => m.S.PaletteId == Palettes.Ntsc ? null : "For the NTSC composite palette only.");
+        }, SystemScope.Nes, entry, partOf, SettingApps.All, words: "ntsc adjust palette", off: NtscOff);
+
+    static string? NtscOff(SettingsModel m) => m.S.PaletteId == Palettes.Ntsc ? null : "For the NTSC composite palette only.";
+
+    /// <summary>The NTSC palette's knobs as the settings hold them.</summary>
+    static NtscParams NtscOf(Settings s) => new() { Hue = s.NtscHue, Saturation = s.NtscSaturation, Brightness = s.NtscBrightness, Contrast = s.NtscContrast, Gamma = s.NtscGamma };
+
+    /// <summary>Player 1's turbo buttons as bound in the settings' input map ("Turbo A = S, Pad Y; turbo B = A, Pad RB").</summary>
+    static string TurboKeys(Settings s)
+    {
+        var map = InputMap.FromSettings(s.InputMap);
+        return "Turbo A = " + map.ButtonText(0, NesButton.TurboA) + "; turbo B = " + map.ButtonText(0, NesButton.TurboB);
+    }
 
     static string SlowdownName(SlowdownReduction r) => r switch
     {
@@ -598,14 +629,14 @@ public sealed partial class SettingsModel
     [
         ("video", "Video", null, ["scale", "aspect", "integer", "signal", "merge", "hue", "saturation", "sharpness", "filter", "curvature", "scanlines", "bloom", "mask", "masktype",
             "rotation", "tube", "top", "bottom", "left", "right", "tvframe", "glass", "handheld", "shell", "backlight", "gbpalette", "nes-palette", "pal-file", "ntsc-hue",
-            "ntsc-saturation", "ntsc-brightness", "ntsc-contrast", "ntsc-gamma", "glasses", "cutout"], []),
-        ("video-output", "Video output", null, ["renderer", "sync", "hdr", "hdr-nits"], []),
-        ("osd", "On-screen display", null, ["show-fps", "slowdown-flash", "osd-frame", "osd-lag", "osd-input", "osd-rerecords", "osd-movie", "idmode", "idcorner", "idsize",
+            "ntsc-saturation", "ntsc-brightness", "ntsc-contrast", "ntsc-gamma", "ntsc-preview", "glasses", "cutout"], []),
+        ("video-output", "Video output", null, ["renderer", "sync", "hdr", "hdr-nits", "hdr-status"], []),
+        ("osd", "On-screen display", null, ["show-fps", "slowdown-flash", "slowdown-counts", "osd-frame", "osd-lag", "osd-input", "osd-rerecords", "osd-movie", "idmode", "idcorner", "idsize",
             "idopacity", "tas-bar"], []),
         ("sound", "Sound", null, ["stereo", "volume", "mute", "pitch"], ["md-lowpass", "md-ladder"]),
         ("speed", "Speed and rewind", null, ["speed", "ff-speed", "frameskip", "pal60", "run-ahead", "rewind-on", "rewind-speed", "rewind-length"], []),
         ("enhancements", "Enhancements", null, ["reduce-slowdown", "sprite-limit", "*sprites.", "*overclock.", "*colour."], []),
-        ("input", "Input", null, ["controllers", "hotkeys", "nes-port1", "nes-port2", "nes-expansion", "four-score", "auto-devices", "turbo", "touch-dpad", "turbo-buttons",
+        ("input", "Input", null, ["controllers", "hotkeys", "nes-port1", "nes-port2", "nes-expansion", "four-score", "auto-devices", "turbo", "turbo-keys", "touch-dpad", "turbo-buttons",
             "kbd-symbolic", "kbd-opacity"], []),
         ("nes", "NES", SystemScope.Nes, ["nes-cpu", "nes-ppu", "nes-region", "nes-suggested", "fds-bios", "fds-bios-set", "*vs-dip-", "oam", "hd-pack"],
             ["nes-palette", "reduce-slowdown", "sprite-limit", "glasses"]),

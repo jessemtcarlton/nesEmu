@@ -72,6 +72,7 @@ sealed class SettingsForm : Form
     readonly Button _reset = new() { Text = "&Reset this page", AutoSize = true };
     readonly Label _pending = new() { AutoSize = true, ForeColor = Theme.Amber, Anchor = AnchorStyles.Left, Margin = new Padding(12, 6, 3, 3) };
     readonly List<PageView> _all = [];
+    readonly System.Windows.Forms.Timer _infoTimer = new() { Interval = 1000 };
     readonly List<PageView> _shown = [];
     PluginsPanel? _plugins;
     ConsoleSystem? _running;
@@ -148,7 +149,10 @@ sealed class SettingsForm : Form
             _model.Restore(_snapshot); // Cancel, Esc or the close box: every page back
             _pluginRestart = false;
         };
-        Disposed += (_, _) => _tips.Dispose();
+        // the read-only lines that change while the game runs (the slowdown counts, the HDR state) follow it
+        _infoTimer.Tick += (_, _) => RefreshInfo();
+        Shown += (_, _) => _infoTimer.Start();
+        Disposed += (_, _) => { _infoTimer.Dispose(); _tips.Dispose(); };
         Theme.Apply(this);
         _list.BackColor = Theme.Void;
         _list.ItemHeight = Math.Max(_list.ItemHeight, TextRenderer.MeasureText("Ag", _list.Font).Height + 10);
@@ -379,6 +383,16 @@ sealed class SettingsForm : Form
         _main.SettingsTouched();
     }
 
+    /// <summary>The shown page's read-only lines read again (once a second).</summary>
+    void RefreshInfo()
+    {
+        if (_current == null) return;
+        foreach (var r in _current.Rows) if (r.Row.Kind == SettingRowKind.Info) r.Refresh();
+    }
+
+    /// <summary>The shown page read again, as after a change (selftest: a value changed outside the window).</summary>
+    internal void RefreshForTest() { if (_current != null) RefreshPage(_current); }
+
     void RefreshPage(PageView v)
     {
         _loading = true;
@@ -541,6 +555,20 @@ sealed class SettingsForm : Form
                 (label, main, enable) = (RowLabel(name), path, flow);
                 break;
             }
+            case SettingRowKind.Info:
+            {
+                var line = new Label { AutoSize = true, UseMnemonic = false, Anchor = AnchorStyles.Left, Margin = new Padding(3, 6, 3, 3), MaximumSize = new Size(ControlWidth + 120, 0) };
+                read = () => { string text = _model.Text(r); if (line.Text != text) line.Text = text; };
+                (label, main, enable) = (RowLabel(name), line, line);
+                break;
+            }
+            case SettingRowKind.Preview:
+            {
+                var strip = new SwatchStrip { Margin = new Padding(3, 3, 3, 3) };
+                read = () => strip.Show(_model.Preview(r));
+                (label, main, enable) = (RowLabel(name), strip, strip);
+                break;
+            }
             default:
             {
                 var b = new Button { Text = name + (Opens(r) ? "…" : ""), AutoSize = true, UseMnemonic = false, Margin = new Padding(3, 3, 3, 3) };
@@ -608,6 +636,53 @@ sealed class SettingsForm : Form
         Put(t, null, presets);
         // hidden with the crop's rows by the search
         v.Rows.Add(new RowView { Row = SettingsModel.Row("right"), Parts = [presets], Refresh = () => { } });
+    }
+
+    /// <summary>A Preview row's swatches: <see cref="SettingsModel.PreviewColumns"/> to a line, square, dimmed while the row is
+    /// greyed.</summary>
+    internal sealed class SwatchStrip : Control
+    {
+        const int Cell = 18;
+        uint[] _colours = [];
+
+        public SwatchStrip()
+        {
+            DoubleBuffered = true;
+            SetStyle(ControlStyles.Selectable, false);
+            Size = new Size(SettingsModel.PreviewColumns * Cell, 4 * Cell); // 64 colours; AutoScale96 scales it with the window
+        }
+
+        /// <summary>The colours drawn (0xAARRGGBB; selftest).</summary>
+        public IReadOnlyList<uint> Colours => _colours;
+
+        public void Show(IReadOnlyList<uint> colours)
+        {
+            if (colours.SequenceEqual(_colours)) return;
+            _colours = [.. colours];
+            Invalidate();
+        }
+
+        protected override void OnEnabledChanged(EventArgs e)
+        {
+            base.OnEnabledChanged(e);
+            Invalidate();
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e);
+            int cols = SettingsModel.PreviewColumns, lines = Math.Max(1, (_colours.Length + cols - 1) / cols);
+            int w = Width / cols, h = Height / lines;
+            using var brush = new SolidBrush(Color.Black);
+            for (int i = 0; i < _colours.Length; i++)
+            {
+                brush.Color = Color.FromArgb(unchecked((int)(_colours[i] | 0xFF000000u)));
+                e.Graphics.FillRectangle(brush, i % cols * w, i / cols * h, w - 1, h - 1);
+            }
+            if (Enabled) return;
+            brush.Color = Color.FromArgb(170, Theme.Void); // greyed with the knobs above it
+            e.Graphics.FillRectangle(brush, ClientRectangle);
+        }
     }
 
     void AddPluginsList(PageView v, SettingRow r)

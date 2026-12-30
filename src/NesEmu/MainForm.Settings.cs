@@ -217,6 +217,8 @@ public sealed partial class MainForm
         public string HotkeyText(Hotkey hotkey) => _ui.HotkeyText(hotkey);
         public void Changed(SettingRow? row) => form.SettingChanged(row);
         public void Open(string key) => form.OpenFromSettings(key);
+        // the view keeps it current (it re-detects the display once a second and on every HDR setting)
+        public string HdrStatus => form.GameView.HdrStatus;
 
         public Task<string?> PickFolder(string title)
         {

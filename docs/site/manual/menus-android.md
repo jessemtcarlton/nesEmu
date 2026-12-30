@@ -209,7 +209,7 @@ Tiny), **Glass over the picture (reflections, LCD grid; off = pure pixels)**, **
 Brick, Pocket, Wide, Tiny), **Handheld shell** (Indigo, Red, Sea blue, Yellow, Lime, Clear purple, Clear smoke), **Backlit screen
 (pocket and wide handhelds)**, **Game Boy colours** (Greyscale, Classic green), **NES palette** (a list), **Load .pal file…**,
 **NTSC hue**, **NTSC saturation**, **NTSC brightness**, **NTSC contrast**, **NTSC gamma** (sliders; a change selects the
-generated NTSC palette), **3-D glasses games** (Off, Anaglyph, Left eye, Side by side, Cross-eye: how Famicom 3D System and Master
+generated NTSC palette), **NTSC palette preview** (the 64 colours as the sliders make them, redrawn as one moves), **3-D glasses games** (Off, Anaglyph, Left eye, Side by side, Cross-eye: how Famicom 3D System and Master
 System 3-D glasses games show while they drive the glasses), **Keep clear of camera cutout & rounded corners**.
 
 ### Video output
@@ -218,7 +218,8 @@ System 3-D glasses games show while they drive the glasses), **Keep clear of cam
 
 ### On-screen display
 
-**Show FPS**, **Slowdown indicator (a red mark when the emulation slows down)** (with "So far: ..."), **Frame counter**, **Lag
+**Show FPS**, **Slowdown indicator (a red mark when the emulation slows down)**, **Slowdown counts** ("So far: slowed …x, dropped
+…x (… ms), audio gaps …"), **Frame counter**, **Lag
 counter (red on a lag frame)**, **Input display**, **Rerecord count**, **Movie mode (REC / PLAY)**, the input display's look:
 **Input display look** (Text, Diagram), **Input display players** (Player 1, Players 1-2, All), **Input display corner**, **Input
 display size**, **Input display opacity** (100%, 75%, 50%, 25%); **Pause / frame-advance bar on screen**.

@@ -81,7 +81,8 @@ and CRT filters and the video signal (RGB).
 System's scrambled RGB palettes), Greyscale, Classic green, and Custom: the `.pal` file chosen in Settings > **Video** >
 **Palette file (.pal)** (192 bytes, 64 colours with emphasis approximated, or 1536 bytes, 512 colours with exact
 emphasis). The generated NTSC palette's knobs are the **NTSC hue**, **NTSC saturation**, **NTSC brightness**, **NTSC
-contrast** and **NTSC gamma** sliders in Settings > **Video**.
+contrast** and **NTSC gamma** sliders in Settings > **Video**, with the **NTSC palette preview** of the 64 colours under them,
+redrawn as a slider moves.
 
 **Game Boy colours** (Settings > **Video**, also on the **Game Boy** page): Greyscale or Classic green (the original
 screen), for original Game Boy games.
@@ -205,6 +206,9 @@ Windows app's Settings > **Video output**, **HDR displays** and **HDR brightness
 - **HDR displays: scRGB output that looks exactly like SDR (no Windows Auto HDR)** (default).
 - **HDR displays: always 8-bit SDR output (Windows Auto HDR may apply)**.
 - **HDR brightness**: Match Windows SDR content brightness, or 80 to 480 nits.
+- **HDR status**: one line on what the monitor takes and what the picture goes out as now ("Display: SDR - standard 8-bit
+  output", "Display: HDR - scRGB output, white 240 nits", "HDR: needs the Direct3D 11 renderer"; the others are in
+  [The Settings window](settings-window.md#video-output)).
 
 Screenshots stay 8-bit sRGB.
 

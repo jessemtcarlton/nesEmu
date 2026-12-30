@@ -9,7 +9,8 @@ static partial class Program
     /// under it. Every page opens, each is shot as settings-(page).png and audited as the other windows, and F1 on it gives the
     /// page's own heading. A switch, a drop-down and a slider changed and then Cancel (and Esc) put back; OK keeps a change; Reset
     /// this page gives a new file's value; a row that restarts says so and waits for OK; a greyed row says why. The search keeps
-    /// the pages with a match. Emulation's "NES settings…" and View &gt; Picture settings… open their pages; the menu cleanup's
+    /// the pages with a match. The read-only rows (the HDR line, the slowdown counts, player 1's turbo keys, the NTSC palette's
+    /// preview) show the view's, host's and bindings' values, the preview live. Emulation's "NES settings…" and View &gt; Picture settings… open their pages; the menu cleanup's
     /// removed paths (MenuNames.Removed) and the "(moved to Settings &gt; …)" entries are gone from the menus, with a game and
     /// without, and each one's page opens and its search finds it; the separators follow the rule.
     /// </summary>
@@ -185,6 +186,52 @@ static partial class Program
                     Check(!holder.Enabled && f.CalloutOf(page.Id, r.Key) == why, $"{page.Id} > {r.Label} is greyed and says why ({why})");
                 }
             Check(greyed > 0, "a greyed row was found to check (the Vs. System switches with a non-Vs game)");
+
+            // the read-only rows the old menus showed: the HDR line (Video output), the slowdown counts (On-screen display), player
+            // 1's turbo keys (Input) and the NTSC palette's preview (Video), which follows the hue knob as it moves
+            f.ShowPage("video-output");
+            Pump(20);
+            string hdrLine = f.ControlOf("video-output", "hdr-status") is Label hl ? hl.Text : "";
+            Check(hdrLine.Length > 0 && hdrLine == form.GameView.HdrStatus, $"Video output > HDR status shows the view's HDR line (\"{hdrLine}\", view \"{form.GameView.HdrStatus}\")");
+            f.ShowPage("osd");
+            long slowWas = host.SlowEvents;
+            host.SlowEvents = 4242; // a count no run reaches, so the line is the host's and not made up
+            f.RefreshForTest();
+            string countLine = f.ControlOf("osd", "slowdown-counts") is Label cl ? cl.Text : "";
+            host.SlowEvents = slowWas;
+            Check(countLine.StartsWith("So far: slowed 4242x, dropped ", StringComparison.Ordinal) && countLine.Contains(" ms), audio gaps ", StringComparison.Ordinal),
+                $"On-screen display > Slowdown counts shows the host's counts (\"{countLine}\")");
+            f.ShowPage("input");
+            var bindings = form.InputBindings;
+            string turboWant = "Turbo A = " + bindings.ButtonText(0, NesButton.TurboA) + "; turbo B = " + bindings.ButtonText(0, NesButton.TurboB);
+            string turboLine = f.ControlOf("input", "turbo-keys") is Label tl ? tl.Text : "";
+            Check(turboLine == turboWant, $"Input > Player 1's turbo keys shows the bound keys (\"{turboLine}\", bound \"{turboWant}\")");
+            f.ShowPage("video");
+            int palWas = settings.PaletteId;
+            double hueWas = settings.NtscHue;
+            if (f.ControlOf("video", "nes-palette") is ComboBox palBox) palBox.SelectedIndex = NesCore.Palettes.Ntsc;
+            Pump(20);
+            if (f.ControlOf("video", "ntsc-preview") is SettingsForm.SwatchStrip strip && f.ControlOf("video", "ntsc-hue") is TrackBar hueBar)
+            {
+                var plain = strip.Colours.ToArray();
+                Check(plain.Length == 64 && strip.Enabled && plain.SequenceEqual(NesCore.Palettes.ActiveTable.Take(64)),
+                    $"Video > NTSC palette preview shows the game's 64 colours ({plain.Length}, enabled {strip.Enabled})");
+                hueBar.Value = hueBar.Value == 90 ? -90 : 90;
+                Pump(20);
+                var turned = strip.Colours.ToArray();
+                Check(!turned.SequenceEqual(plain) && turned.SequenceEqual(NesCore.Palettes.ActiveTable.Take(64))
+                    && turned.SequenceEqual(NesCore.Palettes.Swatch(NesCore.Palettes.Ntsc, NesCore.Palettes.NtscSettings)),
+                    "Video > NTSC palette preview follows the hue knob as it moves");
+                if (strip.Parent?.Parent is ScrollableControl page) page.ScrollControlIntoView(strip); // the page scrolls down to it
+                Pump(20);
+                shot(f, "settings-video-ntsc-preview");
+            }
+            else Check(false, "Video > NTSC palette preview is a swatch strip under the hue knob");
+            f.Close();
+            Pump(60);
+            Check(settings.PaletteId == palWas && settings.NtscHue == hueWas, "Cancel puts the palette and the hue knob back");
+            f = form.ShowSettings();
+            Pump(30);
 
             // the search
             f.SetSearch("scanline");

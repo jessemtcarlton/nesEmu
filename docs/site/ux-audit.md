@@ -934,9 +934,14 @@ went, the page that holds it and words its search finds it by; the inventory's `
   Input display look on Windows (its Players list is not a Settings row); Tools > RetroAchievements' Log in and Hardcore
   mode; Debug's switches; on Android the HD pack rows, Palette, Show FPS, Hardcore mode, Log in and Pause while the menu is
   open.
-- **What the menus showed that is gone**: the Windows Renderer submenu's greyed HDR status line, the sync item's "automatic"
-  reason, the slowdown indicator's tooltip with its counts, the turbo rate's caption naming player 1's turbo keys, and the
-  NTSC adjust dialog's palette preview. The Run 50 Hz row now also sets a netplay host's session, as the menu item did.
+- **What the menus showed that is gone**: the sync item's "automatic" reason. The Run 50 Hz row now also sets a netplay
+  host's session, as the menu item did.
+- **Back as read-only rows** (the model's `Info` and `Preview` row kinds, so the three apps draw them from one place): the
+  Windows Renderer submenu's greyed HDR status line (**HDR status**, Video output, Windows only: the other apps have no HDR
+  output), the slowdown indicator's tooltip with its counts (**Slowdown counts**, On-screen display, all three apps), the
+  turbo rate's caption naming player 1's turbo keys (**Player 1's turbo keys**, Input, both desktop apps: Android's turbo
+  is the touch buttons) and the NTSC adjust dialog's palette preview (**NTSC palette preview**, Video, all three apps, live
+  as the sliders move). `settingsmodel`, `settingspages` and both selftests' Settings passes check each shows its value.
 - **The help**: `HelpTopics.Display` and `HelpTopics.NtscAdjust` went with their windows; every other context topic resolves
   (`helptest`).
 
