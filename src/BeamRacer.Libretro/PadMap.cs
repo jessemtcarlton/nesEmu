@@ -19,6 +19,9 @@ public sealed class PadMap
     public uint[] RightStick { get; } = new uint[4];
     /// <summary>Up, down, left, right of the d-pad, which the left analog stick also drives.</summary>
     public uint[] Dpad { get; } = new uint[4];
+    /// <summary>The port's analog stick axes (left X, Y, right X, Y; an entry is null when the port lacks it), or null when the
+    /// port has none: then the left stick drives the d-pad (<see cref="Dpad"/>).</summary>
+    public InputControl?[]? Sticks { get; private set; }
     /// <summary>The port's button name of each RetroPad id ("" for none), for the input descriptors.</summary>
     public string[] Names { get; } = Enumerable.Repeat("", 16).ToArray();
 
@@ -97,6 +100,12 @@ public sealed class PadMap
         for (int d = 0; d < 4; d++) map.Dpad[d] = map.Buttons[RetroDevice.Up + d];
         if (core.System == ConsoleSystem.VirtualBoy)
             for (int d = 0; d < 4; d++) map.RightStick[d] = Bit(new[] { "Right Up", "Right Down", "Right Left", "Right Right" }[d]);
+        // analog sticks the core describes for this port ("Left stick X" ... "Right stick Y" of the port's device)
+        string[] axes = ["Left stick X", "Left stick Y", "Right stick X", "Right stick Y"];
+        var sticks = new InputControl?[4];
+        for (int a = 0; a < 4; a++)
+            sticks[a] = core.Input.Controls.FirstOrDefault(c => c.Kind == InputControlKind.Axis && c.Device == ports[port].Name && c.Name == axes[a]);
+        if (sticks.Any(s => s != null)) map.Sticks = sticks;
         return map;
     }
 

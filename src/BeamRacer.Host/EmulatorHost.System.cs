@@ -275,7 +275,7 @@ public sealed partial class EmulatorHost
         if (SnesActive || MdActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Flags = q.Flags, Tail = q.Tail }; // the tail: the Sega CD's media commands
         if (_core is PluginConsoleCore pc) return PluginFrame(pc.Platform, q);
         if (TownsActive) return TownsFrame(q); // pads, the mouse, keys: EmulatorHost.FmTowns.cs
-        if (Ps1Active) return Ps1SnesPad.Frame(q); // the Super NES rows on the PlayStation pads (Ps1Core)
+        if (Ps1Active) return Ps1PadFrame.Frame(q); // the PlayStation's pads and sticks (Input.Apply, InputSampler.Ps1Pads)
         if (SmsActive)
         {
             q.BakeTurbo(Sms.FrameCount);

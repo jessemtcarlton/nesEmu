@@ -333,6 +333,7 @@ public static class CoreFactory
                 var ps = new Ps1Core.Playstation
                 {
                     FastBoot = option("beamracer_ps1_fast_boot") == "on",
+                    PadsStartAnalog = option("beamracer_ps1_analog") == "on",
                     BiosFor = r => known.FirstOrDefault(b => b.Region == r || r == '?') ?? (r == '?' ? null : known.FirstOrDefault()),
                     SampleRate = SampleRate,
                 };

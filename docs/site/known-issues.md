@@ -245,11 +245,9 @@ Every known gap, per platform, with where it is documented in the code or the cl
 
 ## PlayStation
 
-- **Tail Concerto freezes in its intro.** The disc boots through the BIOS and the ATLUS logo to a 3-D intro scene, whose picture then stops changing after about 40 s while the game's code keeps running (cause not found). (`docs/site/data/compat/ps1.json`)
-- **Chrono Cross: black after New Game.** The intro movie and the title menu work; after New Game the screen stays black (cause not found). (`docs/site/data/compat/ps1.json`)
 - **BIOS shell artefacts.** The BIOS's own memory card and CD player menu shows coloured artefacts around its items (cause not found; the games' pictures look right). (`docs/site/cores/ps1.md`)
-- **No L2 / R2 / L3 / R3 or sticks in the apps.** The pads are bound on the Super NES rows; the core reads the other buttons and the DualShock's sticks, but the apps have no rows for them yet. (`src/Ps1Core/Ps1SnesPad.cs`)
-- **No achievements.** The RetroAchievements hash for PlayStation discs is not written yet. (`src/NesCore/Achievements/AchievementSession.cs`)
+- **No achievements.** The disc hash RetroAchievements documents is written (Ps1Disc.AchievementsHash, checked on a synthetic disc), but the memory map it reads PlayStation games by is not verified from its public documents, so achievements stay off. (`src/NesCore/Achievements/AchievementSession.cs`)
+- **No .m3u disc sets on Android.** On Android an .m3u opens as a music playlist; a disc set there is the "(Disc n)" files of one folder. The desktop apps and libretro open .m3u sets, and the Media menu swaps their discs. (`src/NesAndroid/MainActivity.cs`)
 - **Speed on Android not measured.** Headless on the desktop the boot checks run 3.3-6 times faster than the console; Android has not been measured. (`docs/site/cores/ps1.md`)
 - **Sweep, PlayStation.** 3 fail, 0 unsupported, 0 flagged of 11 (2026-12-30): [list](compat/ps1.md).
 

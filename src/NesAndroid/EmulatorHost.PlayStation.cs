@@ -9,6 +9,16 @@ public sealed partial class EmulatorHost
 {
     /// <summary>Skip the BIOS intro (the disc's program starts where the BIOS would show it). Applies at the next game load.</summary>
     public volatile bool Ps1FastBootSetting;
+    /// <summary>A memory card in slot 2 and the pads starting in analog mode (Settings &gt; PlayStation): <see cref="ApplyPs1Pads"/>.</summary>
+    public volatile bool Ps1Card2Setting, Ps1AnalogSetting;
+
+    /// <summary>Puts the slot 2 card and the analog start setting on the running PlayStation (the card at once, the pads' mode at
+    /// the next reset).</summary>
+    public void ApplyPs1Pads()
+    {
+        lock (EmuLock)
+            if (Ps1 is { } ps) { ps.Card2Inserted = Ps1Card2Setting; ps.PadsStartAnalog = Ps1AnalogSetting; }
+    }
 
     /// <summary>The running PlayStation, or null.</summary>
     public Playstation? Ps1 => _core as Playstation;
@@ -30,7 +40,7 @@ public sealed partial class EmulatorHost
         }
         catch { foreach (var d in discs) d.Dispose(); throw; }
         int first = Math.Clamp(src.First, 0, discs.Count - 1);
-        var ps = new Playstation { FastBoot = Ps1FastBootSetting, BiosFor = r => Ps1BiosFile.Find(r) };
+        var ps = new Playstation { FastBoot = Ps1FastBootSetting, BiosFor = r => Ps1BiosFile.Find(r), Card2Inserted = Ps1Card2Setting, PadsStartAnalog = Ps1AnalogSetting };
         core = ps;
         var identity = discs[0].Identity();
         return (identity, () =>

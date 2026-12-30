@@ -5,11 +5,12 @@ using Ps1Core;
 namespace NesAndroid;
 
 /// <summary>Settings > PlayStation: the BIOS (BeamRacer has none of its own: the library's for the disc's region, or one file
-/// imported into the app's files) and fast boot.</summary>
+/// imported into the app's files), fast boot, the memory card in slot 2 and the pads' analog mode at start.</summary>
 public partial class MainActivity
 {
     const int RequestPs1Bios = 181;
     const string PrefPs1FastBoot = "ps1_fast_boot";
+    const string PrefPs1Card2 = "ps1_card2", PrefPs1Analog = "ps1_analog";
 
     string Ps1BiosPath => System.IO.Path.Combine(_host.SaveFolder, "ps1-bios.bin");
 
@@ -17,10 +18,12 @@ public partial class MainActivity
     {
         FirmwareIndex.OpenLocation ??= s => ContentResolver!.OpenInputStream(Android.Net.Uri.Parse(s)!);
         _host.Ps1FastBootSetting = Store.GetBoolean(PrefPs1FastBoot, false);
+        _host.Ps1Card2Setting = Store.GetBoolean(PrefPs1Card2, false);
+        _host.Ps1AnalogSetting = Store.GetBoolean(PrefPs1Analog, false);
         Ps1BiosFile.Chosen = File.Exists(Ps1BiosPath) ? Ps1BiosPath : null; // an imported BIOS runs every region
     }
 
-    /// <summary>Settings > PlayStation: import a BIOS, forget it, fast boot.</summary>
+    /// <summary>Settings > PlayStation: import a BIOS, forget it, fast boot, the slot 2 card, the analog start.</summary>
     void BindPs1Rows()
     {
         Bind("ps1-bios-set", () =>
@@ -38,6 +41,18 @@ public partial class MainActivity
             Store.Edit()!.PutBoolean(PrefPs1FastBoot, v)!.Apply();
             Ps1Changed();
         }), [PrefPs1FastBoot]);
+        Bind("ps1-card2", () => Toggle(RL, () => _host.Ps1Card2Setting, v =>
+        {
+            Store.Edit()!.PutBoolean(PrefPs1Card2, v)!.Apply();
+            LoadPs1Prefs();
+            _host.ApplyPs1Pads();
+        }), [PrefPs1Card2]);
+        Bind("ps1-analog", () => Toggle(RL, () => _host.Ps1AnalogSetting, v =>
+        {
+            Store.Edit()!.PutBoolean(PrefPs1Analog, v)!.Apply();
+            LoadPs1Prefs();
+            _host.ApplyPs1Pads();
+        }), [PrefPs1Analog]);
     }
 
     string DescribePs1Bios()

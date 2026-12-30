@@ -197,5 +197,15 @@ static partial class IdeDebugTest
         var v = GdbArch.For(Fake(DisasmV810.Instance, ["R0", "R1", "PC", "PSW"]));
         Check(!v.GdbKnows && v.Registers.Count == 4 && v.PcIndex == 2 && v.TargetXml().Contains("org.beamracer.", StringComparison.Ordinal),
             "GDB: a processor GDB has no architecture for (the V810) gets the generic layout of the debugger's registers, PC as the pc");
+        // the PlayStation's R3000A (on the debugger's stand-in boot ROM): the generic layout of its 109 registers, its lower-case
+        // "pc" found as the pc, little-endian
+        var ps = new Ps1Core.Playstation { BiosFor = _ => CpuDebugTest.Ps1StandIn() };
+        ps.LoadBiosOnly();
+        ps.RunFrame();
+        var r3 = ((ICpuDebugger)ps).DebugCpus[0];
+        var mips = GdbArch.For(r3);
+        Check(!mips.GdbKnows && !mips.BigEndian && mips.Registers.Count == r3.RegisterNames.Count && mips.PcIndex == 32 && mips.Registers[32].Get(r3) == r3.Pc
+            && mips.Registers[29].Name == "sp" && mips.TargetXml().Contains("org.beamracer.r3000a", StringComparison.Ordinal),
+            $"GDB: the PlayStation's R3000A gets the generic layout ({mips.Registers.Count} registers, pc at {mips.PcIndex}), little-endian");
     }
 }

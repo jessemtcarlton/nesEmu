@@ -319,8 +319,12 @@ Every item restarts a running MSX game.
   **Use the library's BIOS (forget the file)** goes back to the BIOS found in the library folders for the disc's region.
   BeamRacer has no PlayStation BIOS of its own. See [Firmware](firmware.md).
 - **Fast boot (skip the BIOS intro)**: the game starts where the BIOS would show its intro.
+- **Memory card in slot 2**: a second memory card (saved with the first in the game's save once anything is on it).
+- **Pads start in analog mode (DualShock)**: the pads come up in analog mode, as if Analog were pressed (the Analog row
+  still switches it).
 
-A change restarts a running PlayStation game.
+The BIOS and fast boot restart a running PlayStation game; the card is put in or taken out at once, and the analog mode applies at
+the next reset.
 
 ### Emulation > Atari computers (400 / 800 / XL / XE)
 

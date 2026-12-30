@@ -38,6 +38,9 @@ public sealed class Sio
     /// <summary>The sticks: right X, right Y, left X, left Y per pad (80h centre).</summary>
     public readonly byte[] Sticks = [0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80];
     public readonly bool[] Analog = new bool[2], Config = new bool[2], AnalogLocked = new bool[2];
+    /// <summary>The pads start in analog mode at power on and reset (the host's setting; a DualShock itself starts digital until
+    /// its Analog button is pressed or the game switches it).</summary>
+    [NonState] public bool AnalogAtStart;
     public readonly byte[] PadCommand = new byte[2];
     public readonly byte[] Rumble = [0, 0, 0, 0];
     public readonly byte[] RumbleConfig = Enumerable.Repeat((byte)0xFF, 12).ToArray();
@@ -63,6 +66,7 @@ public sealed class Sio
         RxCount = 0; RxLast = 0; ModeReg = 0; Control = 0; Baud = 0x88; TxBusy = TxPending = Dsr = IrqFlag = false; Phase = 0;
         Device = 0; Step = 0;
         Array.Clear(Analog); Array.Clear(Config); Array.Clear(AnalogLocked);
+        if (AnalogAtStart) Array.Fill(Analog, true);
         Array.Fill(CardFlag, (byte)0x08);
         _m.Schedule(Psx.EvSio, long.MaxValue);
     }

@@ -20,6 +20,12 @@ public enum NesButton
     /// <summary>The Jissen Mahjong controller's tile buttons A-N and its call buttons (its Select and Start are the
     /// <see cref="Select"/> and <see cref="Start"/> rows); <see cref="JissenMahjong.SetupId"/> lists them.</summary>
     MjA, MjB, MjC, MjD, MjE, MjF, MjG, MjH, MjI, MjJ, MjK, MjL, MjM, MjN, MjKan, MjPon, MjChii, MjRiichi, MjRon,
+    /// <summary>The PlayStation pad's shoulder buttons, stick clicks and Analog button (its face buttons are the Super NES rows
+    /// by position: Cross on <see cref="SnesB"/>, Circle on <see cref="SnesA"/>, Square on <see cref="SnesY"/>, Triangle on
+    /// <see cref="SnesX"/>), and its sticks' directions (a key or button pushes the stick all the way; a stick bound to them
+    /// moves it as far as the stick is moved).</summary>
+    PsL1, PsR1, PsL2, PsR2, PsL3, PsR3, PsAnalog,
+    PsLStickUp, PsLStickDown, PsLStickLeft, PsLStickRight, PsRStickUp, PsRStickDown, PsRStickLeft, PsRStickRight,
 }
 
 /// <summary>Emulator hotkeys. Append only.</summary>
@@ -314,6 +320,11 @@ public sealed class InputMap
         >= NesButton.MjA and <= NesButton.MjN => "Mahjong " + (char)('A' + (b - NesButton.MjA)),
         NesButton.MjKan => "Mahjong Kan", NesButton.MjPon => "Mahjong Pon", NesButton.MjChii => "Mahjong Chii",
         NesButton.MjRiichi => "Mahjong Riichi", NesButton.MjRon => "Mahjong Ron",
+        NesButton.PsL1 => "PlayStation L1", NesButton.PsR1 => "PlayStation R1", NesButton.PsL2 => "PlayStation L2", NesButton.PsR2 => "PlayStation R2",
+        NesButton.PsL3 => "PlayStation L3", NesButton.PsR3 => "PlayStation R3", NesButton.PsAnalog => "PlayStation Analog",
+        NesButton.PsLStickUp => "Left stick Up", NesButton.PsLStickDown => "Left stick Down", NesButton.PsLStickLeft => "Left stick Left",
+        NesButton.PsLStickRight => "Left stick Right", NesButton.PsRStickUp => "Right stick Up", NesButton.PsRStickDown => "Right stick Down",
+        NesButton.PsRStickLeft => "Right stick Left", NesButton.PsRStickRight => "Right stick Right",
         _ => b.ToString(),
     };
 
@@ -352,6 +363,14 @@ public sealed class InputMap
             NesButton.Up => "Left Up", NesButton.Down => "Left Down", NesButton.Left => "Left Left", NesButton.Right => "Left Right",
             NesButton.VbRightUp => "Right Up", NesButton.VbRightDown => "Right Down", NesButton.VbRightLeft => "Right Left", NesButton.VbRightRight => "Right Right",
             NesButton.SnesA => "A", NesButton.SnesB => "B",
+            _ => ButtonName(b),
+        },
+        // the PlayStation pad's own names (Ps1Core.Playstation.PadButtons): the face buttons by position on the Super NES rows
+        ConsoleSystem.PlayStation => b switch
+        {
+            NesButton.SnesB => "Cross", NesButton.SnesA => "Circle", NesButton.SnesY => "Square", NesButton.SnesX => "Triangle",
+            NesButton.PsL1 => "L1", NesButton.PsR1 => "R1", NesButton.PsL2 => "L2", NesButton.PsR2 => "R2",
+            NesButton.PsL3 => "L3", NesButton.PsR3 => "R3", NesButton.PsAnalog => "Analog",
             _ => ButtonName(b),
         },
         // the Pokémon Mini reads the NES rows (PmCore.PmNesPad): Select is its C key, Start its power key
@@ -416,6 +435,13 @@ public sealed class InputMap
     static readonly NesButton[] MahjongRows = [NesButton.MjA, NesButton.MjB, NesButton.MjC, NesButton.MjD, NesButton.MjE, NesButton.MjF, NesButton.MjG,
         NesButton.MjH, NesButton.MjI, NesButton.MjJ, NesButton.MjK, NesButton.MjL, NesButton.MjM, NesButton.MjN, NesButton.Select, NesButton.Start,
         NesButton.MjKan, NesButton.MjPon, NesButton.MjChii, NesButton.MjRiichi, NesButton.MjRon];
+    // the PlayStation pad: the d-pad, Cross / Circle / Square / Triangle on the Super NES rows by position, the shoulders, the
+    // stick clicks, Select, Start, Analog and the sticks
+    static readonly NesButton[] Ps1Rows = [NesButton.Up, NesButton.Down, NesButton.Left, NesButton.Right,
+        NesButton.SnesB, NesButton.SnesA, NesButton.SnesY, NesButton.SnesX, NesButton.PsL1, NesButton.PsR1, NesButton.PsL2, NesButton.PsR2,
+        NesButton.PsL3, NesButton.PsR3, NesButton.Select, NesButton.Start, NesButton.PsAnalog,
+        NesButton.PsLStickUp, NesButton.PsLStickDown, NesButton.PsLStickLeft, NesButton.PsLStickRight,
+        NesButton.PsRStickUp, NesButton.PsRStickDown, NesButton.PsRStickLeft, NesButton.PsRStickRight];
 
     /// <summary>The actions a console reads, in the order the setup screen lists them: the NES and Game Boy the NES pad with turbo;
     /// the Super NES the D-pad, A B X Y, L R, Select, Start (its face buttons are rows of their own, so their defaults can sit
@@ -428,6 +454,7 @@ public sealed class InputMap
         ConsoleSystem.MegaDrive => MdRows,
         ConsoleSystem.PcEngine => PceRows,
         ConsoleSystem.VirtualBoy => VbRows,
+        ConsoleSystem.PlayStation => Ps1Rows,
         JissenMahjong.SetupId => MahjongRows,
         _ when Platforms.Find(system) is { IsBuiltIn: false } p => p.FourFaceButtons ? SnesRows : GbaRows, // a plugin platform: by the roles it declared
         _ => NesRows,
@@ -435,18 +462,19 @@ public sealed class InputMap
 
     /// <summary>Consoles reading an action (bit 0 the NES and Game Boy, 1 the Super NES, 2 the GBA, 3 the Mega Drive, 4 the Virtual
     /// Boy, 5 the PC Engine, 6 the Jissen Mahjong controller, which player 1's bindings drive instead of pad 1 while it is plugged
-    /// in): two actions on one key only clash when one console reads both.</summary>
+    /// in, 7 the PlayStation): two actions on one key only clash when one console reads both.</summary>
     public static int ConsolesOf(NesButton b) => b switch
     {
         NesButton.A or NesButton.B => 1 | 4,
         NesButton.TurboA or NesButton.TurboB => 1,
-        NesButton.SnesA or NesButton.SnesB => 2 | 8 | 16 | 32,
-        NesButton.SnesX or NesButton.SnesY => 2 | 8 | 32,
+        NesButton.SnesA or NesButton.SnesB => 2 | 8 | 16 | 32 | 128,
+        NesButton.SnesX or NesButton.SnesY => 2 | 8 | 32 | 128,
         NesButton.L or NesButton.R => 2 | 4 | 8 | 16 | 32,
         NesButton.VbRightUp or NesButton.VbRightDown or NesButton.VbRightLeft or NesButton.VbRightRight => 16,
         >= NesButton.MjA and <= NesButton.MjRon => 64,
-        NesButton.Select or NesButton.Start => 127,
-        _ => 63,
+        >= NesButton.PsL1 and <= NesButton.PsRStickRight => 128,
+        NesButton.Select or NesButton.Start => 255,
+        _ => 63 | 128,
     };
     public static string HotkeyName(Hotkey h) => h switch
     {
@@ -497,6 +525,15 @@ public sealed class InputMap
             for (int i = 0; i < 14; i++) Set(t, (int)NesButton.MjA + i, K(i == 12 ? 'O' : 'A' + i));
             Set(t, (int)NesButton.MjKan, K('Q')); Set(t, (int)NesButton.MjPon, K('W')); Set(t, (int)NesButton.MjChii, K('T'));
             Set(t, (int)NesButton.MjRiichi, K('R')); Set(t, (int)NesButton.MjRon, K('U'));
+            // the PlayStation: L1 / R1 on Q / W (the Super NES's L / R), L2 / R2 on C / F, L3 / R3 on B / N, Analog on ; (keys the
+            // second keyboard profile leaves free), the left stick on the number pad (8 / 5 / 4 / 6), the right stick on I / K / J / L
+            // (the Virtual Boy's right d-pad)
+            Set(t, (int)NesButton.PsL1, K('Q')); Set(t, (int)NesButton.PsR1, K('W')); Set(t, (int)NesButton.PsL2, K('C')); Set(t, (int)NesButton.PsR2, K('F'));
+            Set(t, (int)NesButton.PsL3, K('B')); Set(t, (int)NesButton.PsR3, K('N')); Set(t, (int)NesButton.PsAnalog, K(0xBA));
+            Set(t, (int)NesButton.PsLStickUp, K(0x68)); Set(t, (int)NesButton.PsLStickDown, K(0x65));
+            Set(t, (int)NesButton.PsLStickLeft, K(0x64)); Set(t, (int)NesButton.PsLStickRight, K(0x66));
+            Set(t, (int)NesButton.PsRStickUp, K('I')); Set(t, (int)NesButton.PsRStickDown, K('K'));
+            Set(t, (int)NesButton.PsRStickLeft, K('J')); Set(t, (int)NesButton.PsRStickRight, K('L'));
         }
         else
         {
@@ -506,6 +543,7 @@ public sealed class InputMap
             Set(t, (int)NesButton.TurboA, K('Y')); Set(t, (int)NesButton.TurboB, K('T'));
             Set(t, (int)NesButton.SnesB, K('G')); Set(t, (int)NesButton.SnesA, K('H')); Set(t, (int)NesButton.SnesY, K('T')); Set(t, (int)NesButton.SnesX, K('Y'));
             Set(t, (int)NesButton.L, K('R')); Set(t, (int)NesButton.R, K('U'));
+            Set(t, (int)NesButton.PsL1, K('R')); Set(t, (int)NesButton.PsR1, K('U')); // the PlayStation's L1 / R1 where the Super NES has L / R
             // the Virtual Boy's right d-pad on the number pad (8 / 5 / 4 / 6)
             Set(t, (int)NesButton.VbRightUp, K(0x68)); Set(t, (int)NesButton.VbRightDown, K(0x65));
             Set(t, (int)NesButton.VbRightLeft, K(0x64)); Set(t, (int)NesButton.VbRightRight, K(0x66));
@@ -528,6 +566,14 @@ public sealed class InputMap
         Set(t, (int)NesButton.L, P(PadElem.LB), P(PadElem.LT)); Set(t, (int)NesButton.R, P(PadElem.RB), P(PadElem.RT));
         Set(t, (int)NesButton.VbRightUp, P(PadElem.RStickUp)); Set(t, (int)NesButton.VbRightDown, P(PadElem.RStickDown));
         Set(t, (int)NesButton.VbRightLeft, P(PadElem.RStickLeft)); Set(t, (int)NesButton.VbRightRight, P(PadElem.RStickRight));
+        // the PlayStation: its shoulders on the pad's, the stick clicks on the stick clicks, the sticks on the sticks (Analog has no
+        // button of its own on a modern pad: it is bound to a key, and Settings > PlayStation can start the pads in analog mode)
+        Set(t, (int)NesButton.PsL1, P(PadElem.LB)); Set(t, (int)NesButton.PsR1, P(PadElem.RB)); Set(t, (int)NesButton.PsL2, P(PadElem.LT)); Set(t, (int)NesButton.PsR2, P(PadElem.RT));
+        Set(t, (int)NesButton.PsL3, P(PadElem.LS)); Set(t, (int)NesButton.PsR3, P(PadElem.RS));
+        Set(t, (int)NesButton.PsLStickUp, P(PadElem.LStickUp)); Set(t, (int)NesButton.PsLStickDown, P(PadElem.LStickDown));
+        Set(t, (int)NesButton.PsLStickLeft, P(PadElem.LStickLeft)); Set(t, (int)NesButton.PsLStickRight, P(PadElem.LStickRight));
+        Set(t, (int)NesButton.PsRStickUp, P(PadElem.RStickUp)); Set(t, (int)NesButton.PsRStickDown, P(PadElem.RStickDown));
+        Set(t, (int)NesButton.PsRStickLeft, P(PadElem.RStickLeft)); Set(t, (int)NesButton.PsRStickRight, P(PadElem.RStickRight));
     }
 
     public static void DefaultHotkeys(Bind[,] t)
@@ -852,7 +898,7 @@ public sealed class InputResolver
     {
         long rows = ResolveRows(player, keys, padElems, powerPad, system);
         int r = 0;
-        var map = system switch { ConsoleSystem.SuperNes => SnesBits, ConsoleSystem.GameBoyAdvance => GbaBits, ConsoleSystem.MegaDrive => MdBits, ConsoleSystem.VirtualBoy => VbBits, ConsoleSystem.PcEngine => PceBits, _ when Platforms.IsPlugin(system) => PluginBits, _ => NesBits };
+        var map = system switch { ConsoleSystem.SuperNes => SnesBits, ConsoleSystem.GameBoyAdvance => GbaBits, ConsoleSystem.MegaDrive => MdBits, ConsoleSystem.VirtualBoy => VbBits, ConsoleSystem.PcEngine => PceBits, ConsoleSystem.PlayStation => Ps1Bits, _ when Platforms.IsPlugin(system) => PluginBits, _ => NesBits };
         for (int b = 0; b < map.Length; b++) if ((rows >> b & 1) != 0) r |= map[b];
         return r;
     }
@@ -869,10 +915,27 @@ public sealed class InputResolver
     static readonly int[] PluginBits = [1, 2, 4, 8, 0x10, 0x20, 0x400, 0x800, 0, 0, 0x10, 0x20, 0x40, 0x80, 0x100, 0x200, 0, 0, 0, 0];
     // the Virtual Boy pad (VbCore.VbInputLayout bit order: left d-pad, right d-pad, A, B, L, R, Start, Select)
     static readonly int[] VbBits = [1 << 0, 1 << 1, 1 << 2, 1 << 3, 0, 0, 1 << 13, 1 << 12, 0, 0, 1 << 8, 1 << 9, 0, 0, 1 << 10, 1 << 11, 1 << 4, 1 << 5, 1 << 6, 1 << 7];
+    // the PlayStation pad (Ps1Core.Playstation.PadButtons: Up Down Left Right Cross Circle Square Triangle Start Select L1 R1 L2
+    // R2 L3 R3), then <see cref="Ps1AnalogBit"/> and the sticks' directions from <see cref="Ps1StickBit"/> (left up, down, left,
+    // right, then the right stick's)
+    static readonly int[] Ps1Bits = Ps1Map();
+    static int[] Ps1Map()
+    {
+        var m = new int[InputMap.Buttons];
+        m[(int)NesButton.Up] = 1 << 0; m[(int)NesButton.Down] = 1 << 1; m[(int)NesButton.Left] = 1 << 2; m[(int)NesButton.Right] = 1 << 3;
+        m[(int)NesButton.SnesB] = 1 << 4; m[(int)NesButton.SnesA] = 1 << 5; m[(int)NesButton.SnesY] = 1 << 6; m[(int)NesButton.SnesX] = 1 << 7;
+        m[(int)NesButton.Start] = 1 << 8; m[(int)NesButton.Select] = 1 << 9;
+        for (int i = 0; i < 6; i++) m[(int)NesButton.PsL1 + i] = 1 << (10 + i);
+        m[(int)NesButton.PsAnalog] = Ps1AnalogBit;
+        for (int i = 0; i < 8; i++) m[(int)NesButton.PsLStickUp + i] = Ps1StickBit << i;
+        return m;
+    }
+    /// <summary>The PlayStation's Analog button and its first stick direction in a <see cref="Resolve"/> result.</summary>
+    public const int Ps1AnalogBit = 1 << 16, Ps1StickBit = 1 << 17;
     // the rows each console reads, as masks (bit n = NesButton n): resolving allocates nothing
     static readonly long NesUse = RowMask(ConsoleSystem.Nes), SnesUse = RowMask(ConsoleSystem.SuperNes), GbaUse = RowMask(ConsoleSystem.GameBoyAdvance),
         MdUse = RowMask(ConsoleSystem.MegaDrive), VbUse = RowMask(ConsoleSystem.VirtualBoy), PceUse = RowMask(ConsoleSystem.PcEngine),
-        MahjongUse = RowMask(JissenMahjong.SetupId);
+        MahjongUse = RowMask(JissenMahjong.SetupId), Ps1Use = RowMask(ConsoleSystem.PlayStation);
     static long RowMask(ConsoleSystem system)
     {
         long m = 0;
@@ -921,6 +984,35 @@ public sealed class InputResolver
         return r;
     }
 
+    /// <summary>The controller elements bound to the PlayStation's stick rows for <paramref name="player"/>: on the PlayStation
+    /// they move its sticks and press none of its buttons (the d-pad rows' defaults share the left stick, for the other consoles).</summary>
+    public ulong Ps1StickElems(int player)
+    {
+        ulong m = 0;
+        if (!_hasPad[player]) return 0;
+        for (int b = (int)NesButton.PsLStickUp; b <= (int)NesButton.PsRStickRight && b < _buttons; b++)
+            for (int s = 0; s < InputMap.Slots; s++)
+                if (_pad[(player * _buttons + b) * InputMap.Slots + s] is int e and >= 0 and < 64) m |= 1UL << e;
+        return m;
+    }
+
+    /// <summary>How far a controller pushes a row through the row's bindings to stick or trigger directions (0-32767, the
+    /// furthest of them; 0 when none is bound to one): the PlayStation's sticks follow the controller's sticks this way.</summary>
+    public int AxisAmount(int player, NesButton row, in PadState state)
+    {
+        if (!_hasPad[player] || (int)row >= _buttons) return 0;
+        int best = 0, at = (player * _buttons + (int)row) * InputMap.Slots;
+        for (int s = 0; s < InputMap.Slots; s++)
+        {
+            int e = _pad[at + s];
+            if (e < PadElem.AxisBase || e >= PadElem.Count) continue;
+            int axis = (e - PadElem.AxisBase) / 2, v = state.Axis(axis);
+            if (((e - PadElem.AxisBase) & 1) != 0) v = -v;
+            best = Math.Max(best, Math.Min(v, 32767));
+        }
+        return best;
+    }
+
     /// <summary>Opposite directions together cancel on a console's own bits (<see cref="Resolve"/>).</summary>
     public static int Clean(int b, ConsoleSystem system)
     {
@@ -930,6 +1022,7 @@ public sealed class InputResolver
             return CleanPair(CleanPair(CleanPair(CleanPair(b, 1 << 0, 1 << 1), 1 << 2, 1 << 3), 1 << 4, 1 << 5), 1 << 6, 1 << 7) & 0x3FFF;
         if (system == ConsoleSystem.MegaDrive) return CleanPair(CleanPair(b, 1, 2), 4, 8) & 0xFFF;
         if (system == ConsoleSystem.PcEngine) return CleanPair(CleanPair(b, 1, 2), 4, 8) & 0x3FFF;
+        if (system == ConsoleSystem.PlayStation) return CleanPair(CleanPair(b, 1, 2), 4, 8) & 0x1FFFFFF; // the pad, Analog, the stick directions
         if (Platforms.IsPlugin(system)) return CleanPair(CleanPair(b, 1, 2), 4, 8) & 0xFFF; // the standard controller's bits
         return Clean(b);
     }
@@ -1028,6 +1121,7 @@ public sealed class InputResolver
     static long UseOf(ConsoleSystem system) => system switch
     {
         ConsoleSystem.SuperNes => SnesUse, ConsoleSystem.GameBoyAdvance => GbaUse, ConsoleSystem.MegaDrive => MdUse, ConsoleSystem.VirtualBoy => VbUse, ConsoleSystem.PcEngine => PceUse,
+        ConsoleSystem.PlayStation => Ps1Use,
         JissenMahjong.SetupId => MahjongUse,
         _ when Platforms.IsPlugin(system) && Platforms.Find(system) is { } p => p.FourFaceButtons ? SnesUse : GbaUse,
         _ => NesUse,
@@ -1134,7 +1228,9 @@ public static class InputConflicts
         }
         if (a.IsPad && b.IsPad)
         {
-            if (ta.IsPad && tb.IsPad) return ta.Table == tb.Table && a.Code == b.Code; // different players = different controllers
+            if (ta.IsPad && tb.IsPad) // different players = different controllers; on the PlayStation an element bound to a stick row
+                // moves the stick and presses no button (InputResolver.Ps1StickElems), so a d-pad row may share it (the default left stick)
+                return ta.Table == tb.Table && a.Code == b.Code && !(IsPs1Stick(ta.Row) && IsDpad(tb.Row) || IsPs1Stick(tb.Row) && IsDpad(ta.Row));
             if (ta.IsHotkey && tb.IsHotkey) return a == b;
             // hotkey vs game button: a single element shared; combos (Back+RB) deliberately overlap game buttons
             var (h, g) = ta.IsHotkey ? (a, b) : (b, a);
@@ -1143,6 +1239,9 @@ public static class InputConflicts
         }
         return false;
     }
+
+    static bool IsPs1Stick(int row) => row is >= (int)NesButton.PsLStickUp and <= (int)NesButton.PsRStickRight;
+    static bool IsDpad(int row) => row is (int)NesButton.Up or (int)NesButton.Down or (int)NesButton.Left or (int)NesButton.Right;
 
     static bool ProfileInUse(InputMap m, int table) => m.Player.Any(p => p.Keyboard == table + 1);
 

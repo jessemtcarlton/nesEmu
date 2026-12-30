@@ -30,11 +30,13 @@ public sealed class DebugCpuOf : DebugCpu
     /// <param name="linkRegister">Calls keep the return address in a register (<see cref="DebugCpu.LinkRegisterCalls"/>).</param>
     /// <param name="delaySlots">Instructions run after a jump before it lands (<see cref="DebugCpu.DelaySlots"/>).</param>
     /// <param name="returnAddress">Where a call comes back to (null: the next instruction; <see cref="DebugCpu.ReturnAddress"/>).</param>
+    /// <param name="stepsOverDelaySlots">A step from a jump stops where it lands (<see cref="DebugCpu.StepsOverDelaySlots"/>).</param>
     public DebugCpuOf(string name, IDisassembler disassembler, int addressBits, string[] registers, Func<int, long> register,
         Func<long> pc, Func<long> sp, Func<long> cycles, Func<long, byte> peek, Action<CpuDebugHook?> setHook,
         Func<int>? mode = null, Func<string>? flags = null, int[]? digits = null, Func<int, long, bool>? setRegister = null,
-        bool linkRegister = false, int delaySlots = 0, Func<long, DisasmLine, long>? returnAddress = null)
+        bool linkRegister = false, int delaySlots = 0, Func<long, DisasmLine, long>? returnAddress = null, bool stepsOverDelaySlots = false)
     {
+        StepsOverDelaySlots = stepsOverDelaySlots;
         _setRegister = setRegister;
         LinkRegisterCalls = linkRegister;
         DelaySlots = delaySlots;
@@ -69,6 +71,7 @@ public sealed class DebugCpuOf : DebugCpu
     public override string FlagsText => _flags?.Invoke() ?? "";
     public override bool LinkRegisterCalls { get; }
     public override int DelaySlots { get; }
+    public override bool StepsOverDelaySlots { get; }
     public override long ReturnAddress(long pc, DisasmLine line) => _returnAddress?.Invoke(pc, line) ?? base.ReturnAddress(pc, line);
     protected internal override void SetHook(CpuDebugHook? hook) => _setHook(hook);
 

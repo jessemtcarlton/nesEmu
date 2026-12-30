@@ -91,6 +91,11 @@ public enum GameAction
     /// <summary>The Jissen Mahjong controller's tiles A-N and its calls (its Select and Start are <see cref="Select"/> and
     /// <see cref="Start"/>); <see cref="JissenMahjong.SetupId"/> lists them.</summary>
     MjA, MjB, MjC, MjD, MjE, MjF, MjG, MjH, MjI, MjJ, MjK, MjL, MjM, MjN, MjKan, MjPon, MjChii, MjRiichi, MjRon,
+    /// <summary>The PlayStation pad's shoulders, stick clicks, Analog button and stick directions (its face buttons are the Super
+    /// NES buttons by position: Cross on <see cref="SnesB"/>, Circle on <see cref="SnesA"/>, Square on <see cref="SnesY"/>,
+    /// Triangle on <see cref="SnesX"/>); a stick bound to a stick direction moves the PlayStation's stick as far as it is moved.</summary>
+    PsL1, PsR1, PsL2, PsR2, PsL3, PsR3, PsAnalog,
+    PsLStickUp, PsLStickDown, PsLStickLeft, PsLStickRight, PsRStickUp, PsRStickDown, PsRStickLeft, PsRStickRight,
 }
 
 /// <summary>Global hotkeys (from any controller / keyboard).</summary>
@@ -223,11 +228,14 @@ public sealed class InputSettings
 
     public static readonly string[] ActionIds = { "up", "down", "left", "right", "a", "b", "select", "start", "turboa", "turbob", "snesa", "snesb", "snesx", "snesy", "l", "r",
         "vbrup", "vbrdown", "vbrleft", "vbrright", "pmshake",
-        "mja", "mjb", "mjc", "mjd", "mje", "mjf", "mjg", "mjh", "mji", "mjj", "mjk", "mjl", "mjm", "mjn", "mjkan", "mjpon", "mjchii", "mjriichi", "mjron" };
+        "mja", "mjb", "mjc", "mjd", "mje", "mjf", "mjg", "mjh", "mji", "mjj", "mjk", "mjl", "mjm", "mjn", "mjkan", "mjpon", "mjchii", "mjriichi", "mjron",
+        "psl1", "psr1", "psl2", "psr2", "psl3", "psr3", "psanalog", "pslup", "psldown", "pslleft", "pslright", "psrup", "psrdown", "psrleft", "psrright" };
     public static readonly string[] ActionNames = { "Up", "Down", "Left", "Right", "A", "B", "Select", "Start", "Turbo A", "Turbo B", "Super NES A", "Super NES B", "Super NES X", "Super NES Y", "L", "R",
         "Right d-pad Up", "Right d-pad Down", "Right d-pad Left", "Right d-pad Right", "Shake (Pokémon Mini)",
         "Mahjong A", "Mahjong B", "Mahjong C", "Mahjong D", "Mahjong E", "Mahjong F", "Mahjong G", "Mahjong H", "Mahjong I", "Mahjong J",
-        "Mahjong K", "Mahjong L", "Mahjong M", "Mahjong N", "Mahjong Kan", "Mahjong Pon", "Mahjong Chii", "Mahjong Riichi", "Mahjong Ron" };
+        "Mahjong K", "Mahjong L", "Mahjong M", "Mahjong N", "Mahjong Kan", "Mahjong Pon", "Mahjong Chii", "Mahjong Riichi", "Mahjong Ron",
+        "PlayStation L1", "PlayStation R1", "PlayStation L2", "PlayStation R2", "PlayStation L3", "PlayStation R3", "PlayStation Analog",
+        "Left stick Up", "Left stick Down", "Left stick Left", "Left stick Right", "Right stick Up", "Right stick Down", "Right stick Left", "Right stick Right" };
 
     static readonly GameAction[] NesRows = [GameAction.Up, GameAction.Down, GameAction.Left, GameAction.Right, GameAction.A, GameAction.B, GameAction.Select, GameAction.Start, GameAction.TurboA, GameAction.TurboB];
     static readonly GameAction[] SnesRows = [GameAction.Up, GameAction.Down, GameAction.Left, GameAction.Right, GameAction.SnesA, GameAction.SnesB, GameAction.SnesX, GameAction.SnesY, GameAction.L, GameAction.R, GameAction.Select, GameAction.Start];
@@ -247,6 +255,13 @@ public sealed class InputSettings
     static readonly GameAction[] MahjongRows = [GameAction.MjA, GameAction.MjB, GameAction.MjC, GameAction.MjD, GameAction.MjE, GameAction.MjF, GameAction.MjG,
         GameAction.MjH, GameAction.MjI, GameAction.MjJ, GameAction.MjK, GameAction.MjL, GameAction.MjM, GameAction.MjN, GameAction.Select, GameAction.Start,
         GameAction.MjKan, GameAction.MjPon, GameAction.MjChii, GameAction.MjRiichi, GameAction.MjRon];
+    // the PlayStation pad: the d-pad, Cross / Circle / Square / Triangle on the Super NES buttons by position, the shoulders, the
+    // stick clicks, Select, Start, Analog and the sticks
+    static readonly GameAction[] Ps1Rows = [GameAction.Up, GameAction.Down, GameAction.Left, GameAction.Right,
+        GameAction.SnesB, GameAction.SnesA, GameAction.SnesY, GameAction.SnesX, GameAction.PsL1, GameAction.PsR1, GameAction.PsL2, GameAction.PsR2,
+        GameAction.PsL3, GameAction.PsR3, GameAction.Select, GameAction.Start, GameAction.PsAnalog,
+        GameAction.PsLStickUp, GameAction.PsLStickDown, GameAction.PsLStickLeft, GameAction.PsLStickRight,
+        GameAction.PsRStickUp, GameAction.PsRStickDown, GameAction.PsRStickLeft, GameAction.PsRStickRight];
 
     /// <summary>The buttons a console reads, in the order the setup screen lists them: the NES and Game Boy the NES pad with turbo;
     /// the Super NES the D-pad, A B X Y, L R, Select, Start (its face buttons are rows of their own, so their defaults sit where
@@ -262,6 +277,7 @@ public sealed class InputSettings
         ConsoleSystem.PokemonMini => PmRows,
         ConsoleSystem.MegaDrive => MdRows,
         ConsoleSystem.PcEngine => PceRows,
+        ConsoleSystem.PlayStation => Ps1Rows,
         JissenMahjong.SetupId => MahjongRows,
         _ => NesRows,
     };
@@ -335,6 +351,15 @@ public sealed class InputSettings
                 case (int)GameAction.L: return "V";
                 case (int)GameAction.R: return "VI";
             }
+        if (system == ConsoleSystem.PlayStation) // Ps1Core.Playstation.PadButtons
+            switch (a)
+            {
+                case (int)GameAction.SnesB: return "Cross";
+                case (int)GameAction.SnesA: return "Circle";
+                case (int)GameAction.SnesY: return "Square";
+                case (int)GameAction.SnesX: return "Triangle";
+                case >= (int)GameAction.PsL1 and <= (int)GameAction.PsAnalog: return ActionNames[a]["PlayStation ".Length..];
+            }
         if (RomFiles.IsSega8(system))
         {
             string start = system == ConsoleSystem.GameGear ? "Start" : "Pause";
@@ -353,19 +378,20 @@ public sealed class InputSettings
 
     /// <summary>Consoles reading a button (bit 0 the NES and Game Boy (and the consoles that read the NES pad: the Sega 8-bit ones,
     /// the Pokémon Mini, whose shake counts with them), 1 the Super NES, 2 the GBA, 3 the Mega Drive, 4 the Virtual Boy, 5 the PC Engine,
-    /// 6 the Jissen Mahjong controller, which player 1's bindings drive instead of pad 1 while it is plugged in).</summary>
+    /// 6 the Jissen Mahjong controller, which player 1's bindings drive instead of pad 1 while it is plugged in, 7 the PlayStation).</summary>
     static int ConsolesOf(int a) => a switch
     {
         (int)GameAction.A or (int)GameAction.B => 1 | 4,
         (int)GameAction.TurboA or (int)GameAction.TurboB => 1,
-        (int)GameAction.SnesA or (int)GameAction.SnesB => 2 | 8 | 16 | 32,
-        (int)GameAction.SnesX or (int)GameAction.SnesY => 2 | 8 | 32,
+        (int)GameAction.SnesA or (int)GameAction.SnesB => 2 | 8 | 16 | 32 | 128,
+        (int)GameAction.SnesX or (int)GameAction.SnesY => 2 | 8 | 32 | 128,
         (int)GameAction.L or (int)GameAction.R => 2 | 4 | 8 | 16 | 32,
         >= (int)GameAction.VbRightUp and <= (int)GameAction.VbRightRight => 16,
         (int)GameAction.PmShake => 1,
         >= (int)GameAction.MjA and <= (int)GameAction.MjRon => 64,
-        (int)GameAction.Select or (int)GameAction.Start => 127,
-        _ => 63,
+        >= (int)GameAction.PsL1 and <= (int)GameAction.PsRStickRight => 128,
+        (int)GameAction.Select or (int)GameAction.Start => 255,
+        _ => 63 | 128,
     };
 
     /// <summary>Some console reads both buttons (one input on both is a conflict; on two consoles' buttons it is not).</summary>
@@ -434,6 +460,23 @@ public sealed class InputSettings
         t[(int)GameAction.VbRightDown].Add(B(InputRef.Axis(AKey.AxisRz, 1)));
         t[(int)GameAction.VbRightLeft].Add(B(InputRef.Axis(AKey.AxisZ, -1)));
         t[(int)GameAction.VbRightRight].Add(B(InputRef.Axis(AKey.AxisZ, 1)));
+        // the PlayStation: its shoulders on the pad's (L1 / R1 are also the rewind / fast-forward hotkeys: on the PlayStation the
+        // button wins, InputRouter.FireHotkeys), L2 / R2 on the triggers too, the stick clicks, the sticks on the sticks; Analog
+        // has no button of its own on a modern pad (Settings > PlayStation can start the pads in analog mode)
+        t[(int)GameAction.PsL1].Add(B(K(AKey.L1)));
+        t[(int)GameAction.PsR1].Add(B(K(AKey.R1)));
+        t[(int)GameAction.PsL2].AddRange(new[] { B(K(AKey.L2)), B(InputRef.Axis(AKey.LTrigger, 1)), B(InputRef.Axis(AKey.Brake, 1)) });
+        t[(int)GameAction.PsR2].AddRange(new[] { B(K(AKey.R2)), B(InputRef.Axis(AKey.RTrigger, 1)), B(InputRef.Axis(AKey.Gas, 1)) });
+        t[(int)GameAction.PsL3].Add(B(K(AKey.ThumbL)));
+        t[(int)GameAction.PsR3].Add(B(K(AKey.ThumbR)));
+        t[(int)GameAction.PsLStickUp].Add(B(InputRef.Axis(AKey.AxisY, -1)));
+        t[(int)GameAction.PsLStickDown].Add(B(InputRef.Axis(AKey.AxisY, 1)));
+        t[(int)GameAction.PsLStickLeft].Add(B(InputRef.Axis(AKey.AxisX, -1)));
+        t[(int)GameAction.PsLStickRight].Add(B(InputRef.Axis(AKey.AxisX, 1)));
+        t[(int)GameAction.PsRStickUp].Add(B(InputRef.Axis(AKey.AxisRz, -1)));
+        t[(int)GameAction.PsRStickDown].Add(B(InputRef.Axis(AKey.AxisRz, 1)));
+        t[(int)GameAction.PsRStickLeft].Add(B(InputRef.Axis(AKey.AxisZ, -1)));
+        t[(int)GameAction.PsRStickRight].Add(B(InputRef.Axis(AKey.AxisZ, 1)));
         return t;
     }
 
@@ -469,6 +512,19 @@ public sealed class InputSettings
         t[(int)GameAction.MjChii].Add(B(K(AKey.A + ('T' - 'A'))));
         t[(int)GameAction.MjRiichi].Add(B(K(AKey.A + ('R' - 'A'))));
         t[(int)GameAction.MjRon].Add(B(K(AKey.A + ('U' - 'A'))));
+        // the PlayStation as on the desktop where it can be: L1 / R1 on Q / E (the Super NES's L / R), L2 / R2 on R / T, L3 / R3 on
+        // F / G, Analog on B, the right stick on I / K / J / L (the arrows and WASD are the d-pad)
+        t[(int)GameAction.PsL1].Add(B(K(AKey.Q)));
+        t[(int)GameAction.PsR1].Add(B(K(AKey.E)));
+        t[(int)GameAction.PsL2].Add(B(K(AKey.A + ('R' - 'A'))));
+        t[(int)GameAction.PsR2].Add(B(K(AKey.A + ('T' - 'A'))));
+        t[(int)GameAction.PsL3].Add(B(K(AKey.A + ('F' - 'A'))));
+        t[(int)GameAction.PsR3].Add(B(K(AKey.A + ('G' - 'A'))));
+        t[(int)GameAction.PsAnalog].Add(B(K(AKey.A + ('B' - 'A'))));
+        t[(int)GameAction.PsRStickUp].Add(B(K(AKey.I)));
+        t[(int)GameAction.PsRStickDown].Add(B(K(AKey.K)));
+        t[(int)GameAction.PsRStickLeft].Add(B(K(AKey.J)));
+        t[(int)GameAction.PsRStickRight].Add(B(K(AKey.L)));
         return t;
     }
 
@@ -650,6 +706,17 @@ public sealed class InputSettings
             (int)GameAction.Start => 1 << 12, (int)GameAction.Select => 1 << 13,
             _ => 0,
         },
+        // Ps1Core.Playstation.PadButtons (Up Down Left Right Cross Circle Square Triangle Start Select L1 R1 L2 R2 L3 R3), then
+        // InputRouter.Ps1AnalogBit; the stick directions set no bit (InputRouter.Ps1Sticks reads them)
+        ConsoleSystem.PlayStation => a switch
+        {
+            (int)GameAction.Up => 1 << 0, (int)GameAction.Down => 1 << 1, (int)GameAction.Left => 1 << 2, (int)GameAction.Right => 1 << 3,
+            (int)GameAction.SnesB => 1 << 4, (int)GameAction.SnesA => 1 << 5, (int)GameAction.SnesY => 1 << 6, (int)GameAction.SnesX => 1 << 7,
+            (int)GameAction.Start => 1 << 8, (int)GameAction.Select => 1 << 9,
+            >= (int)GameAction.PsL1 and <= (int)GameAction.PsR3 => 1 << (10 + a - (int)GameAction.PsL1),
+            (int)GameAction.PsAnalog => InputRouter.Ps1AnalogBit,
+            _ => 0,
+        },
         ConsoleSystem.PokemonMini when a == (int)GameAction.PmShake => InputRouter.ShakeBit,
         _ => ActionBit(a),
     };
@@ -688,15 +755,21 @@ public sealed class InputSettings
         return res;
     }
 
+    /// <summary>A d-pad row and a PlayStation stick row: on a controller they may share a stick direction (the default left
+    /// stick), as on the PlayStation the stick takes it and elsewhere the stick rows are unused (<see cref="InputRouter"/>).</summary>
+    static bool StickShared(int a, int b) =>
+        InputRouter.IsPs1Stick(a) && b <= (int)GameAction.Right || InputRouter.IsPs1Stick(b) && a <= (int)GameAction.Right;
+
     static void ProfileConflicts(BindingTable t, string who, bool kb, List<string> res)
     {
         for (int a = 0; a < t.Count; a++)
             foreach (var b in t[a])
                 for (int a2 = a + 1; a2 < t.Count; a2++)
-                    if (SameConsole(a, a2) && t[a2].Contains(b)) res.Add($"{who}: {InputNames.Binding(b, kb)} is {ActionNames[a]} and {ActionNames[a2]}");
+                    if (SameConsole(a, a2) && t[a2].Contains(b) && !(!kb && StickShared(a, a2))) res.Add($"{who}: {InputNames.Binding(b, kb)} is {ActionNames[a]} and {ActionNames[a2]}");
     }
 
-    /// <summary>"P1 B" etc. for every game button bound to this single input.</summary>
+    /// <summary>"P1 B" etc. for every game button bound to this single input. The PlayStation's own buttons on a controller are
+    /// left out: there the button wins over a single-input hotkey (InputRouter.FireHotkeys), so the two never both happen.</summary>
     public List<string> GameUsers(InputRef r, int players)
     {
         var res = new List<string>();
@@ -704,7 +777,7 @@ public sealed class InputSettings
         for (int p = 0; p < Players && p < players; p++)
             for (int a = 0; a < ActionIds.Length; a++)
             {
-                if (Pad[p][a].Contains(b)) res.Add($"P{p + 1} {ActionNames[a]}");
+                if (Pad[p][a].Contains(b)) { if (ConsolesOf(a) != 128) res.Add($"P{p + 1} {ActionNames[a]}"); }
                 else if (Kb[p][a].Contains(b)) res.Add($"P{p + 1} {ActionNames[a]} (keyboard)");
             }
         return res;
@@ -733,7 +806,10 @@ public sealed class InputSettings
         var notes = new List<string>();
         foreach (var b in t[a])
             for (int h = 0; h < Hot.Count; h++)
-                if (Hot[h].Contains(b)) notes.Add($"{InputNames.Binding(b, kb)} is also the {HotkeyNames[h]} hotkey");
+                if (Hot[h].Contains(b))
+                    notes.Add(!kb && ConsolesOf(a) == 128 && !b.IsCombo
+                        ? $"{InputNames.Binding(b, kb)} is also the {HotkeyNames[h]} hotkey, which the PlayStation leaves to the button"
+                        : $"{InputNames.Binding(b, kb)} is also the {HotkeyNames[h]} hotkey");
         return notes.Count == 0 ? null : string.Join("; ", notes);
     }
 }
@@ -873,6 +949,8 @@ public sealed class InputDev
     /// <summary>Inputs taken by a combo hotkey: no game button until they are released.</summary>
     public readonly HashSet<InputRef> Suppressed = new();
     internal readonly Dictionary<int, int> AxisDir = new();
+    /// <summary>The last value of each axis (-1..1): the PlayStation's sticks follow them (<see cref="InputRouter.Ps1Sticks"/>).</summary>
+    internal readonly Dictionary<int, float> AxisValue = new();
     /// <summary>Axes that rest at -1 (their "-" direction is never a press).</summary>
     internal readonly HashSet<int> RestNegative = new();
     internal readonly List<(Binding b, int hot)> Active = new();
@@ -892,6 +970,8 @@ public struct InputOutput
     /// <summary>Turbo A/B held per player (2 bits per player, P1 in bits 0-1).</summary>
     public int Turbo;
     public bool FastForward, Rewind, Mic;
+    /// <summary>The PlayStation's sticks of players 1 and 2 (left X, Y, right X, Y: signed bytes, up and left negative).</summary>
+    public int Sticks1, Sticks2;
     public readonly int this[int p] => p switch { 0 => P1, 1 => P2, 2 => P3, _ => P4 };
 }
 
@@ -906,6 +986,8 @@ public sealed class InputRouter
     public const int TurboABit = 0x100, TurboBBit = 0x200;
     /// <summary>The Pokémon Mini's shake held (player 1): reported as <see cref="InputOutput.Mic"/>, the flag the core reads as its shake.</summary>
     public const int ShakeBit = 0x400;
+    /// <summary>The PlayStation's Analog button held (above its 16 pad bits).</summary>
+    public const int Ps1AnalogBit = 0x10000;
     public readonly InputSettings S;
     readonly string?[] _claim = new string?[InputSettings.Players];
     readonly Dictionary<string, InputDev> _devs = new();
@@ -1112,10 +1194,56 @@ public sealed class InputRouter
             old = 0;
         }
         if (dir < 0 && d.RestNegative.Contains(axis)) dir = 0;
-        if (dir == old) return;
+        d.AxisValue[axis] = v;
+        if (dir == old)
+        {
+            // the PlayStation's sticks move with the stick, not only when it crosses the dead zone
+            if (_system == ConsoleSystem.PlayStation && d.Kind == DevKind.Pad)
+            {
+                var o = Output;
+                o.Sticks1 = Ps1Sticks(0); o.Sticks2 = Ps1Sticks(1);
+                Output = o;
+            }
+            return;
+        }
         d.AxisDir[axis] = dir;
         if (old != 0) Input(d, InputRef.Axis(axis, old), false);
         if (dir != 0) Input(d, InputRef.Axis(axis, dir), true);
+    }
+
+    /// <summary>
+    /// A PlayStation player's sticks, packed (left X, Y, right X, Y: signed bytes, up and left negative): a stick direction held
+    /// by a key or button pushes the stick all the way; one bound to an axis moves it as far as that axis is moved (also inside
+    /// the dead zone: the games have their own).
+    /// </summary>
+    public int Ps1Sticks(int player)
+    {
+        int Amount(GameAction row)
+        {
+            float best = 0;
+            foreach (var d in _devs.Values)
+            {
+                bool pad = d.Kind == DevKind.Pad;
+                if (pad ? PadPlayer(d, false) != player : d.Remote || !KbPlayers(d).Contains(player)) continue;
+                foreach (var b in (pad ? S.Pad[player] : S.Kb[player])[(int)row])
+                {
+                    if (b.Parts.Length == 1 && b.Parts[0].Kind == RefKind.Axis)
+                    {
+                        if (d.AxisValue.TryGetValue(b.Parts[0].Code, out float v)) best = Math.Max(best, v * b.Parts[0].Dir);
+                    }
+                    else if (b.HeldIn(d.Held)) best = 1;
+                }
+            }
+            return (int)(Math.Clamp(best, 0, 1) * 127);
+        }
+        int packed = 0;
+        for (int a = 0; a < 4; a++)
+        {
+            var neg = a switch { 0 => GameAction.PsLStickLeft, 1 => GameAction.PsLStickUp, 2 => GameAction.PsRStickLeft, _ => GameAction.PsRStickUp };
+            var pos = a switch { 0 => GameAction.PsLStickRight, 1 => GameAction.PsLStickDown, 2 => GameAction.PsRStickRight, _ => GameAction.PsRStickDown };
+            packed |= ((Amount(pos) - Amount(neg)) & 0xFF) << (8 * a);
+        }
+        return packed;
     }
 
     // ---------------------------------------------------------------- shoulder roles
@@ -1194,6 +1322,7 @@ public sealed class InputRouter
             foreach (var b in hot[h])
             {
                 if (!b.Contains(r) || !b.HeldIn(d.Held)) continue;
+                if (!b.IsCombo && PlaysButton(d, r)) continue; // the PlayStation's L1 / R1 (the rewind / fast-forward hotkeys' buttons)
                 if (b.Parts.Length > best) { best = b.Parts.Length; hits.Clear(); }
                 if (b.Parts.Length == best) hits.Add((b, h));
             }
@@ -1205,17 +1334,31 @@ public sealed class InputRouter
         }
     }
 
+    /// <summary>On the PlayStation, whose pad has a button everywhere a modern pad has one, a controller input bound to one of
+    /// its buttons for the controller's player plays that button and not a single-input hotkey on it (L1 / R1 are rewind /
+    /// fast-forward by default). Other consoles keep both, as before.</summary>
+    bool PlaysButton(InputDev d, InputRef r)
+    {
+        if (_system != ConsoleSystem.PlayStation || d.Kind != DevKind.Pad) return false;
+        int p = PadPlayer(d, false);
+        if (p < 0) return false;
+        var single = new Binding(r);
+        foreach (var row in InputSettings.RowsFor(ConsoleSystem.PlayStation))
+            if (S.Pad[p][(int)row].Contains(single)) return true;
+        return false;
+    }
+
     /// <summary>True if this single input (no combo) is bound to the hotkey (menu panel: the menu button closes it again).</summary>
     public bool IsSingleHotkey(InputRef r, HotkeyAction h) => S.Hot[(int)h].Any(b => !b.IsCombo && b.Parts[0] == r);
 
     public void ReleaseAll()
     {
-        foreach (var d in _devs.Values) { d.Held.Clear(); d.Suppressed.Clear(); d.Active.Clear(); d.AxisDir.Clear(); d.Buttons = 0; }
+        foreach (var d in _devs.Values) { d.Held.Clear(); d.Suppressed.Clear(); d.Active.Clear(); d.AxisDir.Clear(); d.AxisValue.Clear(); d.Buttons = 0; }
         Recompute();
     }
 
     /// <summary>The buttons of <paramref name="rows"/> the device holds: bit n = <see cref="GameAction"/> n.</summary>
-    public static long Held(BindingTable t, InputDev d, IReadOnlyList<GameAction> rows)
+    public static long Held(BindingTable t, InputDev d, IReadOnlyList<GameAction> rows, bool ps1 = false)
     {
         long held = 0;
         foreach (var row in rows)
@@ -1224,12 +1367,27 @@ public sealed class InputRouter
             foreach (var b in t[a])
             {
                 if (!b.HeldIn(d.Held)) continue;
+                if (ps1 && !IsPs1Stick(a) && StickTaken(t, b)) continue; // on the PlayStation a stick row's axis moves the stick only
+
                 bool sup = false;
                 foreach (var p in b.Parts) if (d.Suppressed.Contains(p)) { sup = true; break; }
                 if (!sup) { held |= 1L << a; break; }
             }
         }
         return held;
+    }
+
+    /// <summary>A PlayStation stick row (left or right stick, any direction).</summary>
+    public static bool IsPs1Stick(int a) => a is >= (int)GameAction.PsLStickUp and <= (int)GameAction.PsRStickRight;
+
+    /// <summary>A single stick or trigger direction also bound to a PlayStation stick row of <paramref name="t"/>: the d-pad rows'
+    /// defaults share the left stick for the other consoles, and on the PlayStation the stick takes it.</summary>
+    static bool StickTaken(BindingTable t, Binding b)
+    {
+        if (b.Parts.Length != 1 || b.Parts[0].Kind != RefKind.Axis) return false;
+        for (int s = (int)GameAction.PsLStickUp; s <= (int)GameAction.PsRStickRight; s++)
+            if (t[s].Contains(b)) return true;
+        return false;
     }
 
     /// <summary>The console's bits for a held-button mask.</summary>
@@ -1268,7 +1426,7 @@ public sealed class InputRouter
                 int p = PadPlayer(d, false);
                 if (p < 0) continue;
                 if (p == 0 && mahjong) { d.Buttons = Held(S.Pad[p], d, mjRows); mj |= d.Buttons; continue; }
-                d.Buttons = Held(S.Pad[p], d, rows);
+                d.Buttons = Held(S.Pad[p], d, rows, sys == ConsoleSystem.PlayStation);
                 m[p] |= Bits(d.Buttons, sys);
             }
             else if (d.Remote)
@@ -1286,10 +1444,11 @@ public sealed class InputRouter
                     m[p] |= Bits(b, sys);
                 }
         }
-        if (sys is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance or ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X or ConsoleSystem.SegaCd or ConsoleSystem.VirtualBoy or ConsoleSystem.PcEngine)
+        if (sys is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance or ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X or ConsoleSystem.SegaCd or ConsoleSystem.VirtualBoy or ConsoleSystem.PcEngine or ConsoleSystem.PlayStation)
         {
-            // the console's own pad bits (12 / 10 / 14 of them); no turbo buttons
+            // the console's own pad bits (12 / 10 / 14 / 17 of them); no turbo buttons
             o.P1 = m[0]; o.P2 = m[1]; o.P3 = m[2]; o.P4 = m[3];
+            if (sys == ConsoleSystem.PlayStation) { o.Sticks1 = Ps1Sticks(0); o.Sticks2 = Ps1Sticks(1); }
         }
         else
         {

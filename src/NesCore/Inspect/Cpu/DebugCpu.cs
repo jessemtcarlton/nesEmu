@@ -59,6 +59,10 @@ public abstract class DebugCpu
     /// branch (the SH-2) or there is none.</summary>
     public virtual int DelaySlots => 0;
 
+    /// <summary>A step from a jump or a return runs its delay slots with it and stops where it lands (the R3000A, whose slot
+    /// always runs): false where a jump-like instruction need not jump itself (the Super FX's LINK).</summary>
+    public virtual bool StepsOverDelaySlots => false;
+
     /// <summary>Where the call <paramref name="line"/> at <paramref name="pc"/> comes back to, for step over: the next instruction,
     /// unless a delay slot runs with the call (the SH-2) or the call names its return (the Super FX's LINK).</summary>
     public virtual long ReturnAddress(long pc, DisasmLine line) => pc + line.Length;
