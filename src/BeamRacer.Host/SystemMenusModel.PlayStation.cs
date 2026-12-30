@@ -42,7 +42,7 @@ public sealed partial class SystemMenusModel
             new SettingsMenuItem("Memory card in slot &2", _settings.Ps1Card2, true, () => { _settings.Ps1Card2 = !_settings.Ps1Card2; ChangedPs1(false); },
                 Tip: "A second memory card. Its contents are kept with slot 1's in the game's save.", Row: "ps1-card2"),
             new SettingsMenuItem("Pads start in &analog mode (DualShock)", _settings.Ps1Analog, true, () => { _settings.Ps1Analog = !_settings.Ps1Analog; ChangedPs1(false); },
-                Tip: "The pads start with their sticks on, as if Analog had been pressed. The Analog button still switches them.", Row: "ps1-analog"),
+                Tip: "The pads start with their sticks on, as if Analog were pressed; Analog still toggles them.", Row: "ps1-analog"),
         ]);
     }
 
