@@ -15,12 +15,14 @@ using Ps1Core;
 /// determinism. With the user's BIOS (--bios file or PS1_BIOS) and discs (--disc path, any number): a bounded boot of each
 /// disc that records how far it gets and the speed (--fastboot: started where the BIOS would show its intro). Exit code 1 on any failure.
 ///   NesTest ps1test [--bios file] [--disc path]... [--frames N] [--shots dir] [--json file] [--fastboot] [--notes file]
-///                   [--hashes file] [--against file]
+///                   [--hashes file] [--against file] [--enhance] [--determinism]
 /// (--hashes: the picture and CPU-visible state hashes of every disc every 30 frames, one "title frame picture state" line each;
-/// --against: those of an earlier build, which this run must match: a change that leaves the picture alone proves it so)
+/// --against: those of an earlier build, which this run must match: a change that leaves the picture alone proves it so;
+/// --enhance: the discs run with the three picture enhancements on; --determinism: each disc also runs twice more, enhancements
+/// off and on, whose CPU-visible state hashes must match frame for frame, with the speed of each)
 /// (--press N: Start and Cross pressed in turn from frame N on, to get past title screens; --notes: what a person saw in the --shots pictures, "title&lt;TAB&gt;what was seen" per line, added to each title's reason)
 /// </summary>
-static class Ps1Test
+static partial class Ps1Test
 {
     static int _fail;
     static void Check(bool ok, string what) { Console.WriteLine((ok ? "PASS  " : "FAIL  ") + what); if (!ok) _fail++; }
@@ -28,7 +30,7 @@ static class Ps1Test
     public static int Run(string[] a)
     {
         string? bios = Environment.GetEnvironmentVariable("PS1_BIOS"), shots = null, json = null, notes = null;
-        _hashOut = null; _hashAgainst = null;
+        _hashOut = null; _hashAgainst = null; _enhance = false; _determinism = false;
         var discs = new List<string>();
         int frames = 3600;
         bool fast = false;
@@ -47,11 +49,14 @@ static class Ps1Test
                 case "--press" when i + 1 < a.Length: press = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture); break;
                 case "--hashes" when i + 1 < a.Length: _hashOut = a[++i]; break;
                 case "--against" when i + 1 < a.Length: _hashAgainst = a[++i]; break;
+                case "--enhance": _enhance = true; break;
+                case "--determinism": _determinism = true; break;
             }
         }
         Cpu();
         GteChecks();
         GpuChecks();
+        EnhanceChecks();
         DmaTimers();
         CdChecks();
         SioChecks();
@@ -644,6 +649,7 @@ static class Ps1Test
             var r = BootDisc(path, frames, shots, fast, press);
             if (results.Any(x => x.Title == r.Title)) { Console.WriteLine($"BOOT  {r.Title}: a second copy, left out of the list"); continue; }
             results.Add(notes.TryGetValue(r.Title, out var seen) ? r with { Detail = r.Detail + "; seen in the pictures: " + seen } : r);
+            if (_determinism && r.Stage != "fail") Determinism(path, frames, fast, press);
         }
         if (_hashOut != null) File.WriteAllLines(_hashOut, _hashLines);
         if (json != null)
@@ -676,6 +682,7 @@ static class Ps1Test
             return new BootResult(title, "fail", "the image does not open: " + e.Message, 0);
         }
         var ps = new Playstation { BiosFor = r => Ps1BiosFile.Find(r, path), FastBoot = fast };
+        if (_enhance) ps.PreciseGeometry = ps.PerspectiveCorrect = ps.SubpixelRaster = true;
         try { ps.LoadDiscs(discs, names, first); }
         catch (InvalidDataException e)
         {

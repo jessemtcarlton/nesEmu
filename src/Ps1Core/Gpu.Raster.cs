@@ -60,21 +60,22 @@ public sealed partial class Gpu
         u = ((u & 0xFF) & _winAndU) | _winOrU;
         v = ((v & 0xFF) & _winAndV) | _winOrV;
         int row = ((_tpY + v) & 511) * VramWidth;
+        var vram = _draw;
         switch (_tpDepth)
         {
             case 0:
                 {
-                    ushort w = Vram[row + ((_tpX + (u >> 2)) & 1023)];
+                    ushort w = vram[row + ((_tpX + (u >> 2)) & 1023)];
                     int idx = (w >> ((u & 3) * 4)) & 0xF;
-                    return Vram[_clutY * VramWidth + ((_clutX + idx) & 1023)];
+                    return vram[_clutY * VramWidth + ((_clutX + idx) & 1023)];
                 }
             case 1:
                 {
-                    ushort w = Vram[row + ((_tpX + (u >> 1)) & 1023)];
+                    ushort w = vram[row + ((_tpX + (u >> 1)) & 1023)];
                     int idx = (w >> ((u & 1) * 8)) & 0xFF;
-                    return Vram[_clutY * VramWidth + ((_clutX + idx) & 1023)];
+                    return vram[_clutY * VramWidth + ((_clutX + idx) & 1023)];
                 }
-            default: return Vram[row + ((_tpX + u) & 1023)];
+            default: return vram[row + ((_tpX + u) & 1023)];
         }
     }
 
@@ -91,7 +92,8 @@ public sealed partial class Gpu
     void Shade(int x, int y, int r, int g, int b, int u, int v)
     {
         int i = y * VramWidth + x;
-        ushort old = Vram[i];
+        var vram = _draw;
+        ushort old = vram[i];
         if (CheckMask && (old & 0x8000) != 0) return;
         int r5, g5, b5;
         bool semi = _semi, mask;
@@ -130,7 +132,7 @@ public sealed partial class Gpu
                 default: r5 = Math.Min(31, br + (r5 >> 2)); g5 = Math.Min(31, bg + (g5 >> 2)); b5 = Math.Min(31, bb + (b5 >> 2)); break;
             }
         }
-        Vram[i] = (ushort)(r5 | g5 << 5 | b5 << 10 | (mask || SetMask ? 0x8000 : 0));
+        vram[i] = (ushort)(r5 | g5 << 5 | b5 << 10 | (mask || SetMask ? 0x8000 : 0));
         PixelsDrawn++;
     }
 
@@ -179,6 +181,7 @@ public sealed partial class Gpu
         }
         Triangle(v[0], v[1], v[2], gouraud);
         if (quad) Triangle(v[1], v[2], v[3], gouraud);
+        if (_shadow != null) EnhancedPolygon(v, c);
     }
 
     void Triangle(Vertex a, Vertex b, Vertex c, bool gouraud)
@@ -362,6 +365,15 @@ public sealed partial class Gpu
     /// <summary>A line from (x0, y0) to (x1, y1), both ends drawn, colours interpolated along it.</summary>
     void DrawLine(int x0, int y0, uint c0, int x1, int y1, uint c1)
     {
+        if (_shadow != null && _draw == Vram)
+        {
+            // the enhanced VRAM gets the same line (Gpu.Enhance.cs)
+            long kept = PixelsDrawn;
+            _draw = _shadow;
+            DrawLine(x0, y0, c0, x1, y1, c1);
+            _draw = Vram;
+            PixelsDrawn = kept;
+        }
         int dx = x1 - x0, dy = y1 - y0;
         if (Math.Abs(dx) > 1023 || Math.Abs(dy) > 511) return;
         int steps = Math.Max(Math.Abs(dx), Math.Abs(dy));

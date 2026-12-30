@@ -57,11 +57,16 @@ public sealed partial class Gpu
     /// <summary>Pixels drawn since the last frame (the speed report).</summary>
     [NonState] public long PixelsDrawn;
 
-    internal Gpu(Psx m) => _m = m;
+    internal Gpu(Psx m)
+    {
+        _m = m;
+        _draw = Vram;
+    }
 
     public void Reset()
     {
         Array.Clear(Vram);
+        if (_shadow != null) Array.Clear(_shadow);
         ResetState();
         Line = 0;
         Field = false;
@@ -204,6 +209,7 @@ public sealed partial class Gpu
             if (op == 0x1F) { Irq1 = true; _m.Irq(Psx.IrqGpu); return; }
             if (op >= 0xE1 && op <= 0xE6) { Environment(v); return; }
         }
+        if (_pg != null) _fifoTag[FifoCount] = _pg.Incoming;
         Fifo[FifoCount++] = v;
         uint c = Fifo[0] >> 24;
         int need = CommandLength(c);
@@ -261,11 +267,11 @@ public sealed partial class Gpu
         uint c = Fifo[0] >> 24;
         switch (c >> 5)
         {
-            case 0: if (c == 0x02) Fill(); break;
-            case 1: Polygon(c); break;
-            case 2: Line2(c); break;
-            case 3: Rectangle(c); break;
-            case 4: CopyVram(); break;
+            case 0: if (c == 0x02) { Fill(); ShadowPass(c); } break;
+            case 1: Polygon(c); break; // the enhanced VRAM's pass is in Polygon
+            case 2: Line2(c); break;   // and in DrawLine
+            case 3: Rectangle(c); ShadowPass(c); break;
+            case 4: CopyVram(); ShadowPass(c); break;
             case 5:
                 XferX = (int)(Fifo[1] & 0x3FF); XferY = (int)((Fifo[1] >> 16) & 0x1FF);
                 XferW = (int)(((Fifo[2] & 0xFFFF) - 1) & 0x3FF) + 1; XferH = (int)(((Fifo[2] >> 16) - 1) & 0x1FF) + 1;
@@ -294,6 +300,7 @@ public sealed partial class Gpu
         int x = (XferX + XferI % XferW) & 1023, y = (XferY + XferI / XferW) & 511;
         int i = y * VramWidth + x;
         if (!CheckMask || (Vram[i] & 0x8000) == 0) Vram[i] = (ushort)(p | (SetMask ? 0x8000 : 0));
+        if (_shadow != null && (!CheckMask || (_shadow[i] & 0x8000) == 0)) _shadow[i] = (ushort)(p | (SetMask ? 0x8000 : 0));
         if (++XferI >= XferCount) XferWrite = false;
     }
 
@@ -303,10 +310,11 @@ public sealed partial class Gpu
         ushort p = (ushort)(((col >> 3) & 0x1F) | ((col >> 11) & 0x1F) << 5 | ((col >> 19) & 0x1F) << 10);
         int x0 = (int)(Fifo[1] & 0x3F0), y0 = (int)((Fifo[1] >> 16) & 0x1FF);
         int w = (int)(((Fifo[2] & 0x3FF) + 0xF) & ~0xFu), h = (int)((Fifo[2] >> 16) & 0x1FF);
+        var vram = _draw;
         for (int y = 0; y < h; y++)
         {
             int row = ((y0 + y) & 511) * VramWidth;
-            for (int x = 0; x < w; x++) Vram[row + ((x0 + x) & 1023)] = p;
+            for (int x = 0; x < w; x++) vram[row + ((x0 + x) & 1023)] = p;
         }
         PixelsDrawn += (long)w * h;
     }
@@ -316,15 +324,16 @@ public sealed partial class Gpu
         int sx = (int)(Fifo[1] & 0x3FF), sy = (int)((Fifo[1] >> 16) & 0x1FF);
         int dx = (int)(Fifo[2] & 0x3FF), dy = (int)((Fifo[2] >> 16) & 0x1FF);
         int w = (int)(((Fifo[3] & 0xFFFF) - 1) & 0x3FF) + 1, h = (int)(((Fifo[3] >> 16) - 1) & 0x1FF) + 1;
+        var vram = _draw;
         for (int y = 0; y < h; y++)
         {
             int srow = ((sy + y) & 511) * VramWidth, drow = ((dy + y) & 511) * VramWidth;
             for (int x = 0; x < w; x++)
             {
-                ushort p = Vram[srow + ((sx + x) & 1023)];
+                ushort p = vram[srow + ((sx + x) & 1023)];
                 int d = drow + ((dx + x) & 1023);
-                if (CheckMask && (Vram[d] & 0x8000) != 0) continue;
-                Vram[d] = (ushort)(p | (SetMask ? 0x8000 : 0));
+                if (CheckMask && (vram[d] & 0x8000) != 0) continue;
+                vram[d] = (ushort)(p | (SetMask ? 0x8000 : 0));
             }
         }
         PixelsDrawn += (long)w * h;
@@ -406,6 +415,7 @@ public sealed partial class Gpu
         FrameWidth = outW;
         FrameHeight = h;
         var fb = FrameBuffer;
+        var vram = _shadow ?? Vram; // with the enhancements on, the picture is the enhanced VRAM's
         if (DisplayOff)
         {
             Array.Fill(fb, 0xFF000000u, 0, outW * h);
@@ -424,7 +434,7 @@ public sealed partial class Gpu
                 {
                     int sx = w > 512 ? x * 2 : x;
                     int b = baseByte + sx * 3;
-                    uint r = Byte24(row, b), g = Byte24(row, b + 1), bl = Byte24(row, b + 2);
+                    uint r = Byte24(vram, row, b), g = Byte24(vram, row, b + 1), bl = Byte24(vram, row, b + 2);
                     fb[o + x] = 0xFF000000 | r << 16 | g << 8 | bl;
                 }
             }
@@ -432,17 +442,17 @@ public sealed partial class Gpu
             {
                 for (int x = 0; x < outW; x++)
                 {
-                    uint a = Rgb15(Vram[row + ((DisplayX + x * 2) & 1023)]), b = Rgb15(Vram[row + ((DisplayX + x * 2 + 1) & 1023)]);
+                    uint a = Rgb15(vram[row + ((DisplayX + x * 2) & 1023)]), b = Rgb15(vram[row + ((DisplayX + x * 2 + 1) & 1023)]);
                     fb[o + x] = 0xFF000000 | (((a & 0xFEFEFE) >> 1) + ((b & 0xFEFEFE) >> 1));
                 }
             }
-            else for (int x = 0; x < outW; x++) fb[o + x] = Rgb15(Vram[row + ((DisplayX + x) & 1023)]);
+            else for (int x = 0; x < outW; x++) fb[o + x] = Rgb15(vram[row + ((DisplayX + x) & 1023)]);
         }
     }
 
-    uint Byte24(int row, int b)
+    static uint Byte24(ushort[] vram, int row, int b)
     {
-        ushort p = Vram[row + ((b >> 1) & 1023)];
+        ushort p = vram[row + ((b >> 1) & 1023)];
         return (b & 1) == 0 ? (uint)(p & 0xFF) : (uint)(p >> 8);
     }
 }
