@@ -123,7 +123,11 @@ public sealed partial class Gpu
             s |= dreq << 25;
             if (!ready) s &= ~(1u << 26);
             s |= DmaDirection << 29;
-            if (!InVblank && (Lines480 ? Field : (Line & 1) != 0)) s |= 1u << 31;
+            // bit 31: in 480-line mode the field being shown, also through vertical blanking; in 240-line mode the line's
+            // parity, zero in blanking. psx-spx says zero in blanking for both; Chrono Cross's vblank callback waits for the bit
+            // to change from the value it saw at the previous vblank and hangs in its interrupt handler when blanking reads zero
+            // (docs/site/errata.md)
+            if (Lines480 ? Field : !InVblank && (Line & 1) != 0) s |= 1u << 31;
             return s;
         }
     }

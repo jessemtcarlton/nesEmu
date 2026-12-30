@@ -58,6 +58,18 @@ PS-X EXE header's addresses, [SPX]) and starts it there instead, as a loaded EXE
 - **The vertical blank at power on.** If the GPU starts outside vertical blank, the first blank interrupt comes one line in and
   the first frame is short; starting in blank gives the 263-line frame from the start. [SPX] does not say where the beam is
   at reset; the core starts in blank (unverified on hardware).
+- **GPUSTAT bit 31 in 480-line mode.** [SPX] says the bit is always 0 in vertical blanking. Chrono Cross's vertical blank
+  callback (after New Game) waits for the bit to differ from the value it saw at the previous vertical blank; with the bit at
+  0 in blanking every second callback waits a whole field, the next blank is pending when it returns, and the game never
+  leaves its interrupt handler (a black screen). The core keeps the field in the bit through blanking in 480-line mode and
+  zeroes it only in 240-line mode. Found by tracing the game's exceptions, its callback and its GPUSTAT reads; recorded in
+  [errata](../site/errata.md) (likely, unverified on hardware).
+- **A byte store to DICR's enable byte.** Tail Concerto's movie player sets and clears enable bits with a byte store to
+  1F8010F6h between starting the MDEC-out transfer and its interrupt. The core had treated DICR (F4h) as a DMA length register
+  (whose lanes merge with the register) because of its address; the merge wrote the pending flags back as 1 and so
+  acknowledged them, the MDEC-out interrupt was lost and the movie froze after one column (the player's timeout restarted it
+  every ten seconds). DICR now takes the [SPX] "(w32)" rule like the other DMA registers: the byte shifted to its lane, zero
+  elsewhere, so pending flags stay pending. Our misreading, not a document error.
 - **Drawing in 480-line mode.** GP0(E1h) bit 10 ("drawing to display area allowed") is not modelled: the BIOS's Sony logo is
   drawn in interlaced mode on every field, and skipping the displayed field's lines striped it. (unverified)
 

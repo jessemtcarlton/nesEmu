@@ -356,6 +356,39 @@ static class Ps1Test
         m.RunFrame();
         long period = m.Cycles - v1;
         Check(Math.Abs(period - 566204) <= 32, $"GPU: the NTSC frame is 566204 CPU cycles, give or take the instruction that passes it ({period})");
+
+        // GPUSTAT bit 31 in 480-line interlace is the field shown, through vertical blanking too (Chrono Cross's vblank callback
+        // waits for it to change from the value of the previous vblank); in 240-line mode it reads zero in blanking
+        m = Machine(Loop, Nop);
+        m.Gpu.WriteGp1(0x08000024);
+        bool seenOdd = false, seenEven = false, follows = true;
+        for (int i = 0; i < 6; i++)
+        {
+            m.RunFrame(); // ends at the start of vertical blanking
+            bool bit = (m.Gpu.Status & 0x80000000) != 0;
+            follows &= m.Gpu.InVblank && bit == m.Gpu.Field;
+            if (bit) seenOdd = true; else seenEven = true;
+        }
+        Check(follows && seenOdd && seenEven, $"GPU: in 480-line mode GPUSTAT bit 31 is the field in vertical blanking (both fields seen: {seenOdd && seenEven}, follows the field: {follows})");
+        m.Gpu.WriteGp1(0x08000001);
+        m.RunFrame();
+        Check(m.Gpu.InVblank && (m.Gpu.Status & 0x80000000) == 0, "GPU: in 240-line mode GPUSTAT bit 31 reads zero in vertical blanking");
+
+        // a byte store to DICR's enable byte (1F8010F6h) leaves the pending flags alone (Tail Concerto's movie player sets and
+        // clears enable bits this way between the MDEC-out transfer and its interrupt)
+        m = Machine(Loop, Nop);
+        m.Write32(0x1F8010F0, 0x08000000 | 0x07654321);
+        m.Write32(0x1F8010F4, 0x00800000 | 1u << 22);
+        m.Write32(0x1F8010E0, 0x100C);
+        m.Write32(0x1F8010E4, 4);
+        m.Write32(0x1F8010E8, 0x11000002);
+        uint before = m.Read32(0x1F8010F4);
+        m.Write8(0x1F8010F6, 0xC8); // channel 3 enabled as well
+        uint after = m.Read32(0x1F8010F4);
+        Check((before & 0x40000000) != 0 && (after & 0xC0000000) == 0xC0000000 && ((after >> 16) & 0xFF) == 0xC8,
+            $"DMA: a byte store to DICR's enable byte keeps the pending flag (DICR {before:X8} then {after:X8})");
+        m.Write8(0x1F8010F7, 0x40);
+        Check((m.Read32(0x1F8010F4) & 0x40000000) == 0, $"DMA: a byte store of 1 to a flag bit acknowledges it (DICR {m.Read32(0x1F8010F4):X8})");
     }
 
     static void Advance(Psx m, long cycles)
