@@ -17,6 +17,7 @@ sitting (none is in `testroms`); the checks of `NesTest ps1test` are hand-worked
 | [ECMA] | ECMA-119 (ISO 9660) | the disc's volume descriptor and directory records (`Ps1Disc.cs`: SYSTEM.CNF, the boot file, the licence string) |
 | [CDXA] | the CD-ROM XA sector layout as [SPX] describes it (subheader file / channel / submode / coding) | XA-ADPCM sectors |
 | [CUE] | the shared CD layer (`src/NesCore/Media/Cd`: CueSheet, CloneCdSheet, CHD), already documented in [CHD.md](CHD.md) | opening the discs |
+| [RA] | docs.retroachievements.org, "Game Identification" (PlayStation: SYSTEM.CNF's BOOT= line names the primary executable; its name and path, then its contents, are hashed) | `Ps1Disc.AchievementsHash`; which form of the name (with the "cdrom:" device or the ";1" version) is not said: the core uses the BOOT= value without "cdrom:" and its leading backslash, with the version (unverified) |
 
 ## The BIOS
 
@@ -86,9 +87,11 @@ PS-X EXE header's addresses, [SPX]) and starts it there instead, as a loaded EXE
 - The picture is the display area at its own width (256, 320, 368 or 512 dots); the 640-dot mode is shown at half width
   (every second dot), as the apps' picture is at most 512 wide. The display's horizontal range (GP1(06h)) is not used to
   crop or pad the picture.
-- The memory card in slot 2 is not inserted; the card in slot 1 is the game's battery save.
-- The DualShock's analog mode, rumble and the config commands answer as [SPX] describes; the apps have no stick or L2 / R2 /
-  L3 / R3 bindings yet.
+- The card in slot 2 is inserted only when Settings > PlayStation says so; both cards are the game's battery save (card 1
+  alone until card 2 holds anything). Muting a voice in the audio viewer leaves it running and only takes it out of the mix.
+- The DualShock's analog mode, rumble and the config commands answer as [SPX] describes. The apps send each stick as a
+  signed byte per axis (the frame has no room for pad 2's right stick); a key or button bound to a stick direction pushes it
+  all the way.
 
 ## What a BeamRacer BIOS would need
 

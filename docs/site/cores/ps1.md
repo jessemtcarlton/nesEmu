@@ -6,8 +6,8 @@ in [PS1.md](../../cleanroom/PS1.md).
 
 **Status: in progress.** Commercial discs boot through the real BIOS (the Sony logo, the licence screen) to their intro
 movies and title screens, and with Start pressed several go into play (Crash Bandicoot's first level, Silent Hill, Resident
-Evil Director's Cut, Final Fantasy V); see the compatibility list for how far each disc at hand gets. Long play, sound quality
-and the debugger tools have not been checked yet.
+Evil Director's Cut, Final Fantasy V, Chrono Cross's first scene); see the compatibility list for how far each disc at hand
+gets. Long play and sound quality have not been checked yet.
 
 ## At a glance
 
@@ -19,7 +19,7 @@ and the debugger tools have not been checked yet.
 | Picture | the display area at its own width (256, 320, 368, 512; 640 shown at half width), 240 or 480 lines; 15- and 24-bit display |
 | Sound | SPU: 24 voices of ADPCM, ADSR, noise, reverb, the CD input (CD-DA and XA-ADPCM); 44.1 kHz stereo, resampled to the host's rate |
 | Media | `.cue` / `.bin`, `.ccd` / `.img` / `.sub`, `.iso` (2048- or 2352-byte sectors), `.chd`, a zip of one, `.m3u` of several discs; `.psx` / PS-X EXE programs (libretro: `.exe` too). `.pbp` (PSP eboots) is not supported |
-| Input | two digital pads (or DualShock in digital mode) on the Super NES rows; memory card in slot 1 |
+| Input | two pads, digital or DualShock: every button, Analog and both sticks (pad 2: its left stick) on PlayStation rows of their own; memory cards in slots 1 and 2 |
 | Saves | memory card 1 as the battery file (`.mcr`, 128 KB, raw), beside the game like other battery saves; save states, rewind, run-ahead |
 
 ## The parts
@@ -41,9 +41,26 @@ and the debugger tools have not been checked yet.
   reads at single and double speed, seek and spin-up times (an invented curve: psx-spx gives none), XA-ADPCM with its filter
   and channel selection, CD-DA play with the volume matrix, lid opening and disc changes. Discs come through the shared CD
   layer (`src/NesCore/Media/Cd`).
-- **SIO** (`Sio.cs`): the pads (digital and DualShock, with the analog mode and config commands) and the memory card protocol.
+- **SIO** (`Sio.cs`): the pads (digital and DualShock, with the analog mode and config commands) and the memory card protocol,
+  for both slots. Settings > PlayStation puts a card in slot 2 (saved with card 1 in the game's save once used: 256 KB) and starts
+  the pads in analog mode; the Analog row toggles it as the button does.
 - **SPU** (`Spu.cs`): see the table above; the SPU IRQ on its address (voice reads, transfers, capture).
 - **MDEC** (`Mdec.cs`): the run-length / DCT decoding of the movies into 15- or 24-bit pixels, fed and drained by DMA 0 / 1.
+
+## Viewers and debugger
+
+- **Layers**: the whole 1024 x 512 VRAM in 15-bit colour, the display area marked as the view; the position under the pointer
+  gives the pixel's value, its mask bit and its texture page.
+- **Tiles**: the drawing mode's texture page (GP0 E1h) as 4-bit, 8-bit and 15-bit sheets of 256 x 256 texels, drawn through the
+  palette chosen.
+- **Palettes**: the colour tables (CLUTs) the last 16 textured primitives used, 16 colours each (the first 16 of an 8-bit one).
+- **Sprites**: none (the GPU draws from commands and keeps no sprite table).
+- **Sound**: the 24 SPU voices (envelope phase and level, pitch, volumes, address), each with a debug mute and its waveform.
+- **Processor debugger**: the R3000A (`DisasmR3000A`: psx-spx's mnemonics, the GTE commands and registers by number), with
+  breakpoints on execution, reads and writes (at the address the program uses: KUSEG, KSEG0 or KSEG1), conditions, hit counts,
+  logpoints and the trace; step over and step out know the delay slot (a call returns 8 bytes on, a SYSCALL 4); the registers are
+  the general ones, PC, HI, LO, the COP0 registers and the GTE's 32 data and 32 control registers, and the debugger writes the
+  general, HI / LO and GTE ones. Frame and scanline steps follow the GPU's line.
 
 ## BIOS
 
@@ -64,17 +81,21 @@ Headless on the development PC (`NesTest ps1test`, one thread, Release), the boo
 ## Not done yet
 
 - `.pbp` eboots: no public description of the format was used, so they are not supported.
-- The memory card in slot 2, the multitap, the mouse, light guns.
-- L2, R2, L3, R3 and the analog sticks in the apps' controller settings (the core reads them; the apps have no rows for them).
-- The viewers and the processor debugger (no disassembler for the R3000A yet).
-- RetroAchievements (the PlayStation hash is not written yet).
+- The multitap, the mouse, light guns; pad 2's right stick (the input frame has no room for it).
+- The card in slot 2 in libretro (its save memory is card 1 only).
+- RetroAchievements: the disc hash is written (`Ps1Disc.AchievementsHash`, from RetroAchievements' "Game Identification"), the
+  memory map is not verified, so achievements stay off.
+- .m3u disc sets on Android (an .m3u there is a music playlist; the "(Disc n)" files of a folder still make a set).
+- Code/data logging in the debugger.
 - A BeamRacer BIOS.
 
 ## Tests
 
 `NesTest ps1test` runs hand-worked checks of the CPU (delay slots, exceptions), the GTE, the rasteriser's pixels, DMA, the
-timers and the vertical blank's period, CD command sequences on a disc image it builds, the pad and memory card protocol, and
-save states; with `--bios` and `--disc` it boots each disc for a bounded number of frames and records how far it got
+timers and the vertical blank's period, CD command sequences on a disc image it builds, the pad and memory card protocol
+(both slots, the analog start), save states, GPUSTAT bit 31 in 480-line blanking, byte stores to DICR, the RetroAchievements
+hash and an .m3u disc swap on discs it builds; with `--bios` and `--disc` it boots each disc for a bounded number of frames and records how far it got
 (`--json docs/site/data/compat/ps1.json`; `--press N` presses Start and Cross in turn from frame N to get past title screens,
 `--notes` adds what a person saw in the `--shots` pictures, `--fastboot` boots with fast boot). `NesTest coretest` checks determinism, rewind, run-ahead, netplay and movies with
-`PS1_BIOS` set.
+`PS1_BIOS` set. The debugger and the viewers run on a stand-in boot ROM of a few instructions (no BIOS): `disasmtest`,
+`cpudebugtest --more ps1`, `inspecttest --only ps1` and `idedebugtest`; `inputmaptest` and `androidinputtest` cover the pads.

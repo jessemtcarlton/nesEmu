@@ -227,7 +227,8 @@ The firmware, Set the ROMs, Forget the ROMs and the mouse in pad port 2.
 
 ### PlayStation
 
-Set the BIOS file, Use the library's BIOS (forget the file), and fast boot.
+Set the BIOS file, Use the library's BIOS (forget the file), fast boot, the memory card in slot 2 and the pads starting in analog
+mode.
 
 ### Atari computers
 
