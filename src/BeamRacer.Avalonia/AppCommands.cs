@@ -102,7 +102,8 @@ sealed partial class AppCommands(AppSession session, IAppUi ui)
             return false;
         }
         catch (Exception e) when (e is NesCore.FdsBiosMissingException or GbaCore.GbaBiosMissingException or SnesCore.SnesAddOnBiosMissingException
-                                     or PmCore.PmBiosMissingException or MdCore.MarsBiosMissingException or MdCore.McdBiosMissingException)
+                                     or PmCore.PmBiosMissingException or MdCore.MarsBiosMissingException or MdCore.McdBiosMissingException
+                                     || (e is InvalidDataException && e.Message == Ps1Core.Ps1BiosFile.MissingMessage))
         {
             // as the Windows app: the BIOS is set to "original only" and none was found, so ask for the file, then open the game again
             _ = LocateBiosAndOpen(e, path, asSystem, patch);
@@ -156,6 +157,7 @@ sealed partial class AppCommands(AppSession session, IAppUi ui)
             PmCore.PmBiosMissingException => await m.LocatePmBios(true).ConfigureAwait(true),
             MdCore.MarsBiosMissingException => await m.LocateMarsBios(true).ConfigureAwait(true),
             MdCore.McdBiosMissingException => await m.LocateMcdBios(true, missing.Message).ConfigureAwait(true),
+            InvalidDataException => await m.LocatePs1Bios(missing.Message).ConfigureAwait(true), // the PlayStation's (the only one thrown as such here)
             _ => false,
         };
         if (installed) OpenGame(path, asSystem, patch);

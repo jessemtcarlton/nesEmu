@@ -55,6 +55,9 @@ public static class RomFiles
     static readonly string[] Vic20FileExtensions = [.. Vic20Extensions, .. Commodore64Extensions];
     /// <summary>FM Towns CD images (.cue / .ccd sheets and their tracks, .iso, .chd) and floppy images (.d88, .d77, .hdm, .xdf).</summary>
     public static readonly string[] FmTownsExtensions = { ".cue", ".ccd", ".iso", ".chd", ".d88", ".d77", ".hdm", ".xdf" };
+    /// <summary>PlayStation discs (.cue / .ccd sheets and their tracks, .iso, .chd, an .m3u of a game's discs) and programs (.psx:
+    /// a PS-X EXE started in place of the BIOS shell).</summary>
+    public static readonly string[] PlayStationExtensions = { ".cue", ".ccd", ".iso", ".chd", ".m3u", ".psx" };
 
     /// <summary>MSX cartridges (.rom; .mx1 / .mx2 name the machine), tapes (.cas) and disks (.dsk). A .rom or .cas is an MSX1
     /// program unless its folder names the MSX2; a .dsk is an MSX2 one unless its folder names the MSX1 (<see cref="RefineMsx"/>).</summary>
@@ -133,6 +136,7 @@ public static class RomFiles
         ConsoleSystem.Commodore64 => Commodore64Extensions,
         ConsoleSystem.Atari8Bit => Atari8BitFileExtensions,
         ConsoleSystem.FmTowns => FmTownsExtensions,
+        ConsoleSystem.PlayStation => PlayStationExtensions,
         ConsoleSystem.Msx or ConsoleSystem.Msx2 => MsxExtensions,
         _ when Platforms.Find(system) is { IsBuiltIn: false } p => p.Extensions,
         _ => NesExtensions,
@@ -163,6 +167,7 @@ public static class RomFiles
         foreach (var e in CdExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.SegaCd;
         foreach (var e in Vic20Extensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Vic20;
         foreach (var e in FmTownsExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.FmTowns;
+        if (ext.Equals(".psx", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.PlayStation;
         foreach (var e in Commodore64Extensions)
             if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return RefineCommodore(fileName, []);
         foreach (var e in Atari8BitExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Atari8Bit;
@@ -200,7 +205,8 @@ public static class RomFiles
     /// <summary>Consoles whose picture can be wider than 256 dots and is shown narrowed to the front's 256 with the sharp picture
     /// through the HD path (FrontFrame.CopyNarrow / CopyWide): the Mega Drive family's 320, the PC Engine family's 342 and 512,
     /// the VIC-20's and the C64's with their borders, the MSX2's 512, the FM Towns' 640 x 400 / 480, the Atari computers' 320.</summary>
-    public static bool HasWidePicture(ConsoleSystem s) => IsMegaDriveFamily(s) || s == ConsoleSystem.SegaCd || IsPcEngineFamily(s) || IsCommodore(s) || IsMsx(s) || s == ConsoleSystem.FmTowns || s == ConsoleSystem.Atari8Bit;
+    public static bool HasWidePicture(ConsoleSystem s) => IsMegaDriveFamily(s) || s == ConsoleSystem.SegaCd || IsPcEngineFamily(s) || IsCommodore(s) || IsMsx(s) || s == ConsoleSystem.FmTowns || s == ConsoleSystem.Atari8Bit
+        || s == ConsoleSystem.PlayStation;
 
     /// <summary>A CD image's name (.cue, .ccd, .iso, .chd).</summary>
     public static bool IsCdName(string fileName) => CdImage.IsCdName(fileName);
@@ -208,7 +214,8 @@ public static class RomFiles
     /// <summary>The console a disc is for, by its first data sector: "SEGADISCSYSTEM" at its start is a Sega CD disc (the Mega-CD
     /// software manual's disc header), "PC Engine CD-ROM SYSTEM" at 20h of the data track's second sector a PC Engine CD one (as
     /// RetroAchievements' public hashing description finds it), "IPL4" at the start of the data track's first sector an FM Towns
-    /// one (the boot sector the FM Towns boot ROM loads; FMTOWNS知識WIKI, IPL). Null for a music CD or anything else.</summary>
+    /// one (the boot sector the FM Towns boot ROM loads; FMTOWNS知識WIKI, IPL), "PLAYSTATION" as the system identifier of the
+    /// ISO 9660 volume descriptor in sector 16 a PlayStation one (psx-spx, CDROM file formats). Null for a music CD or anything else.</summary>
     public static ConsoleSystem? DetectCd(CdImage disc)
     {
         ArgumentNullException.ThrowIfNull(disc);
@@ -219,6 +226,8 @@ public static class RomFiles
         if (first && s[..14].SequenceEqual("SEGADISCSYSTEM"u8)) return ConsoleSystem.SegaCd;
         if (first && s[..4].SequenceEqual("IPL4"u8)) return ConsoleSystem.FmTowns;
         if (t.Length > 1 && disc.ReadUser(t.Start + 1, s) && s.Slice(0x20, 23).SequenceEqual("PC Engine CD-ROM SYSTEM"u8)) return ConsoleSystem.PcEngineCd;
+        if (t.Length > 16 && disc.ReadUser(t.Start + 16, s) && s.Slice(1, 5).SequenceEqual("CD001"u8) && s.Slice(8, 11).SequenceEqual("PLAYSTATION"u8))
+            return ConsoleSystem.PlayStation;
         return null;
     }
 
@@ -236,11 +245,30 @@ public static class RomFiles
         for (int i = parts.Length - 2; i >= 0; i--)
         {
             string p = parts[i];
-            if (Library.RomIndex.FolderHint(p).System is { } s && s is ConsoleSystem.SegaCd or ConsoleSystem.PcEngineCd or ConsoleSystem.FmTowns) return s;
+            if (Library.RomIndex.FolderHint(p).System is { } s && s is ConsoleSystem.SegaCd or ConsoleSystem.PcEngineCd or ConsoleSystem.FmTowns or ConsoleSystem.PlayStation) return s;
             if (p.Contains("FM Towns", StringComparison.OrdinalIgnoreCase) || p.Contains("FMTowns", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.FmTowns;
             if ((p.Contains("PC Engine", StringComparison.OrdinalIgnoreCase) || p.Contains("PC_Engine", StringComparison.OrdinalIgnoreCase)
                 || p.Contains("TurboGrafx", StringComparison.OrdinalIgnoreCase)) && p.Contains("CD", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.PcEngineCd;
         }
+        return null;
+    }
+
+    /// <summary>The first disc an .m3u lists (a set of a game's discs, as a PlayStation game's), or null for anything else (music
+    /// playlists are found before this).</summary>
+    static string? DiscListFirst(string path)
+    {
+        if (!Path.GetExtension(path).Equals(".m3u", StringComparison.OrdinalIgnoreCase)) return null;
+        try
+        {
+            string dir = Path.GetDirectoryName(Path.GetFullPath(path)) ?? ".";
+            foreach (var raw in File.ReadLines(path).Take(Media.MediaSet.MaxImages))
+            {
+                string line = raw.Trim();
+                if (line.Length == 0 || line.StartsWith('#')) continue;
+                return IsCdName(line) ? Media.MediaSet.PlaylistFile(dir, line, CdExtensions) : null;
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException) { }
         return null;
     }
 
@@ -273,7 +301,7 @@ public static class RomFiles
     /// <summary>The battery save file extension of a system: ".srm" for the Super NES (the name its other emulators use), ".sav"
     /// for the rest.</summary>
     public static string BatteryExtension(ConsoleSystem s) =>
-        s == ConsoleSystem.SuperNes ? ".srm" : Platforms.Find(s)?.Info?.Saves.Extension is { Length: > 1 } x ? x : ".sav";
+        s == ConsoleSystem.SuperNes ? ".srm" : s == ConsoleSystem.PlayStation ? ".mcr" : Platforms.Find(s)?.Info?.Saves.Extension is { Length: > 1 } x ? x : ".sav";
 
     /// <summary>Bytes <see cref="SystemOfContent"/> wants to see (a Super NES header with a copier header in front).</summary>
     public const int ContentProbeBytes = 0x10200;
@@ -348,6 +376,7 @@ public static class RomFiles
     {
         if (IsMusicPlayerFile(path)) return ConsoleSystem.Music;
         if (IsCdName(path)) return DetectCdFile(path);
+        if (DiscListFirst(path) is { } disc) return DetectCdFile(disc); // an .m3u of a game's discs: by its first disc
         var s = SystemOfName(path);
         if (s is { } msx && IsMsx(msx) && CommodoreFolder(path) is { } cbm) return cbm; // a Commodore cartridge named .rom
         if (s is { } tape && IsMsx(tape) && Path.GetExtension(path).ToLowerInvariant() is ".cas" or ".rom")

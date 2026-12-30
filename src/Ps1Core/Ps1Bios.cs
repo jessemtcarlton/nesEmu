@@ -43,6 +43,11 @@ public sealed class Ps1Bios
         (0x318178BF, "SCPH-7502 (v4.1)", 'E'),
     ];
 
+    /// <summary>The usual file names of the known images (the libretro core's firmware list, looked for in the frontend's
+    /// system directory).</summary>
+    public static readonly IReadOnlyList<string> KnownFileNames =
+        ["scph1001.bin", "scph5501.bin", "scph7001.bin", "scph101.bin", "scph5500.bin", "scph5000.bin", "scph7000.bin", "scph5502.bin", "scph7502.bin", "dtlh3002.bin"];
+
     /// <summary>The known model of a CRC, or null.</summary>
     public static (string Model, char Region)? Lookup(uint crc)
     {

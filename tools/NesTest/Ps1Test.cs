@@ -642,7 +642,7 @@ static class Ps1Test
         }
         var ps = new Playstation { BiosFor = r => Ps1BiosFile.Find(r, path) };
         try { ps.LoadDiscs(discs, names, first); }
-        catch (Exception e) when (e is InvalidDataException or Ps1BiosMissingException)
+        catch (InvalidDataException e)
         {
             foreach (var d in discs) d.Dispose();
             Console.WriteLine($"BOOT  {title}: {e.Message}");

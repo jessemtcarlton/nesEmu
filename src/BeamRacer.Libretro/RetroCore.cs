@@ -85,12 +85,12 @@ public sealed unsafe class RetroCore : IDisposable
         Frontend.Env(RetroEnvironment.SetSupportAchievements, &yes);
         ulong quirks = 0; // states are complete, fixed in size and need no frame run first
         Frontend.Env(RetroEnvironment.SetSerializationQuirks, &quirks);
-        if (Built.Any(f => f.Systems.Contains(ConsoleSystem.SegaCd)))
+        if (Built.Any(f => f.Systems.Contains(ConsoleSystem.SegaCd) || f.Systems.Contains(ConsoleSystem.PlayStation)))
         {
             // retro_system_content_info_override[]: discs need their path (a cue sheet names its track files; a CHD is read in place); { NULL } ends it.
             // Kept for the life of the process, as the frontend may keep the pointer.
             var o = (byte*)NativeMemory.AllocZeroed(32);
-            *(IntPtr*)o = Utf8("cue|ccd|iso|chd");
+            *(IntPtr*)o = Utf8(Built.Any(f => f.Id == "ps1") ? "cue|ccd|iso|chd|m3u" : "cue|ccd|iso|chd"); // a PlayStation .m3u names its discs
             o[8] = 1; // need_fullpath
             Frontend.Env(RetroEnvironment.SetContentInfoOverride, o);
         }

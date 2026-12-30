@@ -424,6 +424,7 @@ public sealed class RomIndex
         ["Commodore - VIC-20"] = Systems.ConsoleSystem.Vic20,
         ["Atari - 8-bit Family"] = Systems.ConsoleSystem.Atari8Bit,
         ["Fujitsu - FM Towns"] = Systems.ConsoleSystem.FmTowns,
+        ["Sony - PlayStation"] = Systems.ConsoleSystem.PlayStation,
         ["Commodore - 64"] = Systems.ConsoleSystem.Commodore64, // also "(Tapes)" and "(PP)", the No-Intro Preservation Project's disks
         ["Sega - 32X"] = Systems.ConsoleSystem.Sega32X,
         ["Sega - Mega-CD - Sega CD"] = Systems.ConsoleSystem.SegaCd,

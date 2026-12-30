@@ -57,6 +57,7 @@ static partial class CoreTest
         MarsCore(); // CoreTest.Mars.cs
         PcEngineCore(); // CoreTest.Pce.cs
         TownsCore(); // CoreTest.FmTowns.cs (with FMTOWNS_ROMS)
+        Ps1CoreChecks(); // CoreTest.Ps1.cs (with PS1_BIOS)
         BiosSuite("all");
         StereoChecks();
         Console.WriteLine(_fail == 0 ? "coretest: all passed" : $"coretest: {_fail} FAILED");

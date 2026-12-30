@@ -7,6 +7,11 @@ namespace Ps1Core;
 /// </summary>
 public static class Ps1BiosFile
 {
+    /// <summary>The message when no BIOS is found for a disc (BeamRacer has none of its own): the apps show it as they show the
+    /// FM Towns' missing firmware.</summary>
+    public const string MissingMessage =
+        "A PlayStation BIOS is needed: BeamRacer has none of its own. Choose your BIOS file (for example SCPH1001.BIN) in Settings > PlayStation > Set the BIOS file, or put it in a library folder or next to the disc.";
+
     /// <summary>A file the user chose for every region (null: by region from the library).</summary>
     public static string? Chosen;
     /// <summary>Extra folders to search (host-provided: the BIOS folder, the settings folder).</summary>

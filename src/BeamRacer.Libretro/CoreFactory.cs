@@ -25,7 +25,8 @@ public static class CoreFactory
         RegisterPlugins();
         ConsoleSystem s;
         if (family?.Id == "gw") s = ConsoleSystem.GameAndWatch; // a headerless .bin: the family says what it is
-        else if (RomFiles.IsCdName(fileName)) s = ConsoleSystem.SegaCd; // the only disc system with a libretro core here
+        else if (family?.Id == "ps1") s = ConsoleSystem.PlayStation; // a disc or PS-X EXE given to the PlayStation core
+        else if (RomFiles.IsCdName(fileName)) s = ConsoleSystem.SegaCd; // a disc given to the Mega Drive core (or to "all")
         else if (family?.Id == "md" && RomFiles.IsBinName(fileName))
             s = RomFiles.Is32XContent(data) ? ConsoleSystem.Sega32X : ConsoleSystem.MegaDrive;
         else s = RomFiles.Detect(data, fileName);
@@ -83,6 +84,9 @@ public static class CoreFactory
 #endif
 #if LR_ATARI
         "atari" => true,
+#endif
+#if LR_PS1
+        "ps1" => true,
 #endif
         _ => false,
     };
@@ -317,6 +321,50 @@ public static class CoreFactory
                 var image = RomFiles.IsZip(data) ? RomFiles.ExtractRom(data, fileName, entry.Extensions).Data : data;
                 core.Load(image, fileName, PluginSettings.Defaults(entry), bios, SampleRate);
                 return core;
+            }
+#endif
+#if LR_PS1
+            case "ps1":
+            {
+                // the BIOS from the frontend's system directory: the disc's region first, else any known one (BeamRacer has none)
+                var known = new List<Ps1Core.Ps1Bios>();
+                foreach (var n in Ps1Core.Ps1Bios.KnownFileNames)
+                    if (firmware(n) is { Length: Ps1Core.Ps1Bios.Size } b) known.Add(Ps1Core.Ps1Bios.FromImage(b));
+                var ps = new Ps1Core.Playstation
+                {
+                    FastBoot = option("beamracer_ps1_fast_boot") == "on",
+                    BiosFor = r => known.FirstOrDefault(b => b.Region == r || r == '?') ?? (r == '?' ? null : known.FirstOrDefault()),
+                    SampleRate = SampleRate,
+                };
+                if (fileName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) || fileName.EndsWith(".psx", StringComparison.OrdinalIgnoreCase))
+                {
+                    ps.LoadExe(RomFiles.IsZip(data) ? RomFiles.ExtractRom(data, fileName, [".exe", ".psx"]).Data : data);
+                    return ps;
+                }
+                if (path == null) throw new NotSupportedException("A PlayStation disc is opened from its file: the frontend must give its path");
+#pragma warning disable CA2000 // the discs pass to the core, which closes them (or the catch below does)
+                var discs = new List<NesCore.Media.CdImage>();
+                var names = new List<(string Name, string File)>();
+                try
+                {
+                    var files = new List<string>();
+                    if (fileName.EndsWith(".m3u", StringComparison.OrdinalIgnoreCase))
+                    {
+                        string dir = Path.GetDirectoryName(Path.GetFullPath(path)) ?? ".";
+                        foreach (var raw in File.ReadLines(path).Take(NesCore.Media.MediaSet.MaxImages))
+                            if (raw.Trim() is { Length: > 0 } line && !line.StartsWith('#')) files.Add(NesCore.Media.MediaSet.PlaylistFile(dir, line, RomFiles.CdExtensions));
+                    }
+                    else files.Add(path);
+                    foreach (var p in files)
+                    {
+                        discs.Add(NesCore.Media.CdImage.Open(p));
+                        names.Add((Path.GetFileNameWithoutExtension(p), Path.GetFileName(p)));
+                    }
+                    ps.LoadDiscs(discs, names, 0);
+                }
+                catch { foreach (var d in discs) d.Dispose(); throw; }
+#pragma warning restore CA2000
+                return ps;
             }
 #endif
             default:

@@ -1,0 +1,56 @@
+using NesCore.Systems;
+using Ps1Core;
+
+namespace NesEmu;
+
+/// <summary>The PlayStation (Ps1Core): opening its discs (a set's other discs in the Media menu), the user's BIOS, the pads.</summary>
+public sealed partial class EmulatorHost
+{
+    /// <summary>Skip the BIOS intro (Settings &gt; PlayStation): the disc's boot program starts where the BIOS would start its
+    /// shell. Applies at the next game load.</summary>
+    public volatile bool Ps1FastBootSetting;
+
+    /// <summary>The running PlayStation, or null.</summary>
+    public Playstation? Ps1 => _core as Playstation;
+    /// <summary>A PlayStation game is running.</summary>
+    public bool Ps1Active => _core is Playstation;
+
+    /// <summary>Starts a PlayStation game from its disc (the drive gets the one opened; the set's other discs are in the Media
+    /// menu). Throws <see cref="InvalidDataException"/> (a disc of another console, no BIOS: Ps1BiosFile.MissingMessage) with
+    /// the running game untouched.</summary>
+    void InstallPs1(string path, string? ephemeralName = null)
+    {
+        var (discs, names, first) = OpenDiscSet(path);
+        var ps = new Playstation();
+        ConfigurePs1(ps, path);
+        try
+        {
+            var identity = discs[0].Identity(); // the game's image: what netplay identifies it by
+            InstallCartCore(ps, () => ps.LoadDiscs(discs, names, first), identity, ephemeralName == null ? path : null, null, ephemeralName, null);
+        }
+        catch
+        {
+            if (!ReferenceEquals(ps.Discs.Count > 0 ? ps.Discs[0] : null, discs[0])) foreach (var d in discs) d.Dispose();
+            throw;
+        }
+    }
+
+    void ConfigurePs1(Playstation ps, string? discPath)
+    {
+        ps.FastBoot = Ps1FastBootSetting;
+        ps.BiosFor = region => Ps1BiosFile.Find(region, discPath);
+    }
+
+    /// <summary>A copy of the running PlayStation with its game, for rendering a movie.</summary>
+    IConsoleCore MakePs1RenderCore(string? rom)
+    {
+        if (rom == null) throw new InvalidOperationException("A game received over netplay cannot be rendered");
+        var ps = new Playstation();
+        ConfigurePs1(ps, rom);
+        ps.SampleRate = 48000;
+        var (discs, names, first) = OpenDiscSet(rom);
+        try { ps.LoadDiscs(discs, names, first); }
+        catch { foreach (var d in discs) d.Dispose(); throw; }
+        return ps;
+    }
+}

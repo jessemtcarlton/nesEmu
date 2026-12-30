@@ -37,11 +37,12 @@ public static class ConsoleSystems
     };
 
     /// <summary>The console whose controller and input settings a system uses: the 32X's and the Sega CD's are the Mega Drive's (add-ons
-    /// read through the Mega Drive's pads), the SuperGrafx's and the PC Engine CD's the PC Engine's; every other system its own.</summary>
+    /// read through the Mega Drive's pads), the SuperGrafx's and the PC Engine CD's the PC Engine's, the PlayStation's the Super NES's (same face-button places); every other system its own.</summary>
     public static ConsoleSystem InputFamily(ConsoleSystem s) => s switch
     {
         ConsoleSystem.Sega32X or ConsoleSystem.SegaCd => ConsoleSystem.MegaDrive,
         ConsoleSystem.SuperGrafx or ConsoleSystem.PcEngineCd => ConsoleSystem.PcEngine,
+        ConsoleSystem.PlayStation => ConsoleSystem.SuperNes, // its pads read the Super NES rows (Cross on B, Circle on A, Square on Y, Triangle on X, L1 / R1 on L / R)
         _ => s,
     };
 

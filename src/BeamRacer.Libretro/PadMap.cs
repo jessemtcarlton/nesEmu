@@ -34,6 +34,8 @@ public sealed class PadMap
                 ["B", "A", "Mode", "Start", null, null, null, null, "C", "Y", "X", "Z", "", "", "", ""],
             ConsoleSystem.PcEngine or ConsoleSystem.SuperGrafx or ConsoleSystem.PcEngineCd =>
                 ["II", "III", "Select", "Run", null, null, null, null, "I", "IV", "V", "VI", "", "", "", ""],
+            ConsoleSystem.PlayStation =>
+                ["Cross", "Square", "Select", "Start", null, null, null, null, "Circle", "Triangle", "L1", "R1", "L2", "R2", "L3", "R3"],
             ConsoleSystem.VirtualBoy =>
                 ["B", "", "Select", "Start", "Left Up", "Left Down", "Left Left", "Left Right", "A", "", "L", "R", "", "", "", ""],
             ConsoleSystem.PokemonMini =>

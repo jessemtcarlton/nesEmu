@@ -364,6 +364,7 @@ public sealed partial class SystemMenusModel
         ApplyCommodore(s, h);
         ApplyMsx(s, h);
         ApplyTowns(s, h);
+        ApplyPs1(s, h); // SystemMenusModel.PlayStation.cs
         ApplyAtari8(s, h);
         h.PlatformSettings = s.PlatformSettings;
         LoadEnhancements(s, h);

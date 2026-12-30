@@ -34,7 +34,7 @@ public sealed partial class EmulatorHost
         try
         {
             // a disc: its identity (never a CD image's hundreds of MB); a floppy or cartridge: the file
-            if (path != null) file = system == ConsoleSystem.SegaCd || (system == ConsoleSystem.FmTowns && RomFiles.IsCdName(path)) ? image
+            if (path != null) file = system is ConsoleSystem.SegaCd or ConsoleSystem.PlayStation || (system == ConsoleSystem.FmTowns && RomFiles.IsCdName(path)) ? image
                 : new FileInfo(path).Length <= Math.Max(NetplayGameOffer.MaxRomBytes(system), 64 << 20) ? File.ReadAllBytes(path) : null;
             if (patch != null) patchBytes = File.ReadAllBytes(patch);
         }
@@ -110,6 +110,13 @@ public sealed partial class EmulatorHost
         if (o.System == ConsoleSystem.Atari8Bit)
         {
             InstallA8(path != null ? File.ReadAllBytes(path) : load.Image, o.FileName, path, patchPath, patchPath == null ? null : File.ReadAllBytes(patchPath), eph); // a disk set travels as its first disk
+            return _core;
+        }
+        if (o.System == ConsoleSystem.PlayStation)
+        {
+            // a disc is never sent: both sides open their own copy (matched by its identity, as the Sega CD's)
+            if (path == null) throw new InvalidDataException("PlayStation discs are not sent over netplay: open the same disc on both sides");
+            InstallPs1(path);
             return _core;
         }
         if (o.System == ConsoleSystem.FmTowns)

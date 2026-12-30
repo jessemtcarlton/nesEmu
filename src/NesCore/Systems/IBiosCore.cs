@@ -42,6 +42,7 @@ public static class BiosIds
             ConsoleSystem.SegaCd => "the Sega CD / Mega-CD BIOS (bios_CD_U.bin, bios_CD_E.bin or bios_CD_J.bin)",
             ConsoleSystem.Commodore64 => "the Commodore 64 KERNAL, BASIC and character ROM from your own files",
             ConsoleSystem.Vic20 => "the VIC-20 KERNAL, BASIC and character ROM from your own files",
+            ConsoleSystem.PlayStation => "a PlayStation BIOS (SCPH-xxxx)",
             _ => Platforms.Find(system)?.Info?.Bios is { Count: > 0 } pb ? pb[0].FileName : "disksys.rom",
         };
         return $"the original BIOS ({file}, CRC {id:X8})";
@@ -67,6 +68,7 @@ public static class BiosIds
             ConsoleSystem.SegaCd => "To use it, put that Sega CD BIOS file in the BIOS folder (Sega CD menu) or next to the disc.",
             ConsoleSystem.Commodore64 => "To use it, set those ROMs in the Firmware setting (desktop: Firmware, Set C64 ROMs; Android: Import C64 ROM set) or put them next to the game.",
             ConsoleSystem.Vic20 => "To use it, set those ROMs in the Firmware setting (desktop: Firmware, Set VIC-20 ROMs; Android: Import VIC-20 ROM set) or put them next to the game.",
+            ConsoleSystem.PlayStation => "To use it, choose that BIOS in the PlayStation settings, add its folder to the library, or put it next to the disc.",
             _ => Platforms.Find(system)?.Info?.Bios is { Count: > 0 } pb
                 ? $"To use it, choose that {pb[0].FileName} in File > Settings… > {ConsoleSystems.Name(system)}, or put it next to the game."
                 : "To use it, set that disksys.rom as the FDS BIOS or put it next to the game.",

@@ -5,18 +5,6 @@ using NesCore.Systems;
 
 namespace Ps1Core;
 
-/// <summary>Thrown when a disc is opened and no PlayStation BIOS is available (BeamRacer has none of its own).</summary>
-public sealed class Ps1BiosMissingException : Exception
-{
-    public Ps1BiosMissingException(string message) : base(message) { }
-    public Ps1BiosMissingException() : base(MissingMessage) { }
-    public Ps1BiosMissingException(string message, Exception inner) : base(message, inner) { }
-
-    /// <summary>The message the apps show (the firmware other cores need is announced the same way).</summary>
-    public const string MissingMessage =
-        "A PlayStation BIOS is needed (BeamRacer has none of its own): add your BIOS file (for example SCPH1001.BIN) to a library BIOS folder or choose it in Settings > PlayStation.";
-}
-
 /// <summary>
 /// The PlayStation as a BeamRacer core: a disc (.cue, .ccd, .iso, .chd, a zip, or an .m3u of several; the other discs of a set
 /// in the Media menu), or a PS-X EXE, on the user's BIOS; two pads (digital or DualShock) and a memory card in slot 1 (the
@@ -71,7 +59,7 @@ public sealed partial class Playstation : ICartridgeCore, IBiosCore, IMediaCore
     public Ps1Bios? Bios => _bios;
 
     /// <summary>Loads a game of one or more discs with disc <paramref name="first"/> in the drive, and powers on. The core owns
-    /// the discs from here. Throws <see cref="Ps1BiosMissingException"/> without a BIOS, <see cref="InvalidDataException"/>
+    /// the discs from here. Throws <see cref="InvalidDataException"/> without a BIOS (<see cref="Ps1BiosFile.MissingMessage"/>), <see cref="InvalidDataException"/>
     /// for a disc that is not a PlayStation game (the discs are not closed then).</summary>
     public void LoadDiscs(IReadOnlyList<CdImage> discs, IReadOnlyList<(string Name, string FileName)> names, int first)
     {
@@ -123,7 +111,7 @@ public sealed partial class Playstation : ICartridgeCore, IBiosCore, IMediaCore
     {
         var bios = BiosFor?.Invoke(region);
         if (bios == null && region != '?') bios = BiosFor?.Invoke('?');
-        return bios ?? throw new Ps1BiosMissingException();
+        return bios ?? throw new InvalidDataException(Ps1BiosFile.MissingMessage);
     }
 
     void Start(Ps1Bios bios)
