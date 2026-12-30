@@ -26,12 +26,10 @@ public sealed partial class SystemMenusModel
         }
         var bios = new List<SettingsMenuItem>
         {
-            LibraryChoice("&Automatic (the library's BIOS for the disc's region)", _settings.Ps1Bios.Length == 0, "ps1",
-                () => { _settings.Ps1Bios = ""; ChangedPs1(true); }, "ps1-bios"),
-            new SettingsMenuItem(_settings.Ps1Bios.Length > 0 ? "&This file: " + Path.GetFileName(_settings.Ps1Bios) : "&One file (choose it below)",
-                _settings.Ps1Bios.Length > 0, _settings.Ps1Bios.Length > 0, null, Row: "ps1-bios"),
-            SettingsMenuItem.Separator,
-            new SettingsMenuItem("&Set the BIOS file…", Click: () => Run(() => LocatePs1Bios(null)), Row: "ps1-bios-set"),
+            new SettingsMenuItem("&Set the BIOS file…" + (_settings.Ps1Bios.Length > 0 ? " (" + Path.GetFileName(_settings.Ps1Bios) + ")" : ""),
+                Click: () => Run(() => LocatePs1Bios(null)), Row: "ps1-bios-set"),
+            new SettingsMenuItem("&Use the library's BIOS (forget the file)", false, _settings.Ps1Bios.Length > 0,
+                () => { _settings.Ps1Bios = ""; ChangedPs1(true); }, Row: "ps1-bios-forget"),
         };
         return Menu(PlayStationText,
         [

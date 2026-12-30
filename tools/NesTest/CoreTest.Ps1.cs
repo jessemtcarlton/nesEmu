@@ -3,7 +3,7 @@ using Ps1Core;
 
 /// <summary>
 /// coretest on the PlayStation (Ps1Core) with the user's BIOS (PS1_BIOS: the file, read in place; skipped without it), running the
-/// BIOS with the drive empty (its intro, then its memory card and CD player shell): determinism, rewind, run-ahead, rollback
+/// BIOS with the drive empty from its memory card and CD player shell (700 frames in, past the intro, which reads no pad): determinism, rewind, run-ahead, rollback
 /// netplay and movies with a power cycle, through <see cref="IConsoleCore"/> only.
 /// </summary>
 static partial class CoreTest
@@ -21,7 +21,7 @@ static partial class CoreTest
         {
             var p = new Playstation { BiosFor = _ => bios };
             p.LoadBiosOnly();
-            for (int i = 0; i < 120; i++) p.RunFrame();
+            for (int i = 0; i < 700; i++) p.RunFrame(); // past the intro: the shell reads the pads
             return p;
         };
         var probe = make()!;

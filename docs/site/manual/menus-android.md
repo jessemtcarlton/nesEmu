@@ -354,6 +354,13 @@ running FM Towns game), **Mouse in pad port 2 (drag on the picture, tap to click
 images (`.d88`, `.d77`, `.hdm`) and CD images (`.cue`, `.ccd`, `.iso`, `.chd`) open; open a CD from the library folder that holds
 its track files.
 
+### PlayStation
+
+**Import a PlayStation BIOS…** (a 512 KB BIOS file, kept in the app's files and used for every region), **Forget the imported
+BIOS**, **Fast boot (skip the BIOS intro)**. Each restarts a running PlayStation game. Without an imported BIOS one in a library
+folder is used, the disc's region first. Discs (`.cue`, `.ccd`, `.iso`, `.chd`) open from the library folder that holds their
+track files.
+
 ### Atari computers
 
 **Model** (400 / 800, 800XL, 130XE), **Video standard** (Auto, NTSC (60 Hz), PAL (50 Hz)), **Operating system** (Auto, Built-in,
@@ -363,7 +370,7 @@ From library), **Import Atari OS / BASIC ROMs (zip or file)…**, **Forget the o
 ### Firmware
 
 Every system's BIOS rows in one place: the FDS, Game Boy, Super NES add-on, Game Boy Advance, Pokémon Mini, 32X, Sega CD,
-Commodore, MSX, FM Towns and Atari rows above. See [Firmware](firmware.md).
+Commodore, MSX, FM Towns, PlayStation and Atari rows above. See [Firmware](firmware.md).
 
 ### Saves and states
 

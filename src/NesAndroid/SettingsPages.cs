@@ -263,8 +263,8 @@ public static partial class SettingsPages
         []),
         new("ps1", "PlayStation", [ConsoleSystem.PlayStation],
         [
-            new("ps1-bios", "BIOS", "firmware scph", "", true),
             new("ps1-bios-set", "Set the BIOS file", "firmware scph", "", true),
+            new("ps1-bios-forget", "Forget the imported BIOS", "firmware scph", "", true),
             new("ps1-fastboot", "Fast boot (skip the BIOS intro)", "intro logo", "", true),
         ],
         []),
@@ -280,7 +280,7 @@ public static partial class SettingsPages
         new("firmware", "Firmware", null,
         [
         ],
-        ["fds-bios", "fds-bios-set", "gb-boot", "gb-boot-dmg", "gb-boot-cgb", "snes-addon-bios", "gba-bios", "gba-bios-set", "pm-bios", "pm-bios-set", "32x-bios", "32x-bios-set", "scd-bios", "cbm-firmware", "msx-bios", "towns-firmware", "ps1-bios", "a8-os"]),
+        ["fds-bios", "fds-bios-set", "gb-boot", "gb-boot-dmg", "gb-boot-cgb", "snes-addon-bios", "gba-bios", "gba-bios-set", "pm-bios", "pm-bios-set", "32x-bios", "32x-bios-set", "scd-bios", "cbm-firmware", "msx-bios", "towns-firmware", "ps1-bios-set", "a8-os"]),
         new("saves", "Saves and states", null,
         [
             new("auto-on-close", "Save a state when the game closes", "", "An auto state when a game closes, to resume from.", false),

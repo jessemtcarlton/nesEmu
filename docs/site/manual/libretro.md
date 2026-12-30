@@ -19,6 +19,7 @@ These cores are experimental. They are not published as downloads yet: build the
 | `beamracer_gba_libretro.dll` | Game Boy Advance | gba, agb | `gba_bios.bin` |
 | `beamracer_sms_libretro.dll` | SG-1000, Master System, Game Gear | sms, gg, sg, sc, mk3 | - |
 | `beamracer_md_libretro.dll` | Mega Drive / Genesis, 32X, Sega CD / Mega-CD | md, gen, smd, bin, 32x, cue, ccd, iso, chd | `bios_CD_U.bin`, `bios_CD_E.bin`, `bios_CD_J.bin` (Sega CD) |
+| `beamracer_ps1_libretro.dll` | PlayStation | cue, ccd, iso, chd, m3u, exe, psx | **required**: one of `scph1001.bin`, `scph5501.bin`, `scph5502.bin`, `scph5500.bin` (or another known BIOS name, `Ps1Bios.KnownFileNames`) |
 | `beamracer_pce_libretro.dll` | PC Engine / TurboGrafx-16, SuperGrafx (HuCards) | pce, sgx | - |
 | `beamracer_vb_libretro.dll` | Virtual Boy | vb, vboy | - |
 | `beamracer_pm_libretro.dll` | Pokémon Mini | min | `bios.min` |
@@ -71,6 +72,7 @@ The cores were tested through BeamRacer's own libretro test host (`NesTest lrtes
 | Region, Six-button pads, Sega CD BIOS, Sprite limit (Mega Drive) | auto / usa / japan / europe; on / off; auto / builtin / original; on / off | next game load |
 | Console, Six-button pads, Multitap, Sprite limit (PC Engine) | auto / pce / tg16; off / on; off / on; on / off | next game load |
 | 3-D view (Virtual Boy) | anaglyph, left, side-by-side, cross-eye | next game load |
+| Fast boot (PlayStation) | off, on | next game load |
 | BIOS (Pokémon Mini) | auto, builtin, original | next game load |
 | Machine, Video standard, C64 SID (Commodore) | auto / c64 / vic20; auto / pal / ntsc; 6581 / 8580 | next game load |
 | Machine, BIOS, FM unit, Sprite limit (MSX) | auto / msx1 / msx2; auto / builtin / original; on / off; on / off | next game load |
@@ -100,7 +102,7 @@ game runs, and a libretro core cannot tell when the frontend is in RetroAchievem
 ## Limitations
 
 - Cheat codes typed into the frontend (`retro_cheat_set`) are ignored; memory cheats work.
-- No light guns, paddles, mice or tilt through libretro yet; no Super Game Boy, Sufami Turbo or Satellaview; of the CD systems only the Sega CD (no PC Engine CD or FM Towns core
+- No light guns, paddles, mice or tilt through libretro yet; no Super Game Boy, Sufami Turbo or Satellaview; of the CD systems only the Sega CD and the PlayStation (no PC Engine CD or FM Towns core
   is exported yet, nor the Atari 8-bit computers).
 - The Game Boy's real-time clock is not exposed as `RETRO_MEMORY_RTC`.
 - Options apply when a game is loaded, not while it runs.
@@ -110,3 +112,6 @@ game runs, and a libretro core cannot tell when the frontend is in RetroAchievem
 - Sega CD discs are opened from their file (a .cue or .ccd with its track files, an .iso or a .chd): the core asks the frontend
   for the path (`cue\|ccd\|iso\|chd` need the full path). A CHD that needs a parent CHD is not read.
 - The Sega CD core in a libretro frontend has no RAM cartridge option yet.
+- PlayStation discs are opened from their file too (`m3u` also needs the full path); the core needs a BIOS in the system
+  directory. Only the first disc of an `.m3u` is in the drive (no disk control yet), the pads are digital (no analog sticks
+  through libretro yet), and the core was built and its factory compiled but not run in a frontend (unverified).

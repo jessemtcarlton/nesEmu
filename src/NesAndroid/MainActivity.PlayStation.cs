@@ -23,19 +23,16 @@ public partial class MainActivity
     /// <summary>Settings > PlayStation: import a BIOS, forget it, fast boot.</summary>
     void BindPs1Rows()
     {
-        Bind("ps1-bios", () =>
-        {
-            Caption(() => "PlayStation discs (.cue with their track files, .ccd, .iso, .chd) open from the library folder and need your BIOS "
-                + "(for example SCPH1001.BIN): BeamRacer has none of its own. "
-                + (File.Exists(Ps1BiosPath) ? "Imported: " + DescribePs1Bios() + "." : "None imported: a BIOS in a library folder is used, the disc's region first."));
-        });
         Bind("ps1-bios-set", () =>
         {
             var b = PanelButton("Import a PlayStation BIOS…", Leave(PickPs1Bios));
             OnRefresh(() => b.Text = "Import a PlayStation BIOS" + (File.Exists(Ps1BiosPath) ? " (set)" : "") + "…");
             Row(b);
-            Row(PanelButton("Forget the imported BIOS", () => { DeleteImported(Ps1BiosPath); Ps1Changed(); }, () => File.Exists(Ps1BiosPath)));
+            Caption(() => "PlayStation discs (.cue with their track files, .ccd, .iso, .chd) open from the library folder and need your BIOS "
+                + "(for example SCPH1001.BIN): BeamRacer has none of its own. "
+                + (File.Exists(Ps1BiosPath) ? "Imported: " + DescribePs1Bios() + "." : "None imported: a BIOS in a library folder is used, the disc's region first."));
         });
+        Bind("ps1-bios-forget", () => Row(PanelButton("Forget the imported BIOS", () => { DeleteImported(Ps1BiosPath); Ps1Changed(); }, () => File.Exists(Ps1BiosPath))));
         Bind("ps1-fastboot", () => Toggle(RL, () => _host.Ps1FastBootSetting, v =>
         {
             Store.Edit()!.PutBoolean(PrefPs1FastBoot, v)!.Apply();

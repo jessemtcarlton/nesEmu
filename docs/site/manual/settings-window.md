@@ -225,6 +225,10 @@ with the MSX's enhancements.
 
 The firmware, Set the ROMs, Forget the ROMs and the mouse in pad port 2.
 
+### PlayStation
+
+Set the BIOS file, Use the library's BIOS (forget the file), and fast boot.
+
 ### Atari computers
 
 The model, video standard, operating system, Set the original ROMs and Forget the original ROMs, with the overclock.

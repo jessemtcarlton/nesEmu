@@ -25,6 +25,7 @@ for the project from public documentation. You can still give it the console's o
 | Atari Jaguar | the boot ROM (128 KB) | optional: a built-in boot is included (it starts the cartridge with the state the boot ROM leaves; no logo or cartridge check) | `jagboot.rom`; with the original, the console's logo and cartridge check run first |
 | MSX, MSX2 | main ROM (BIOS and BASIC), MSX2 SUB-ROM, disk ROM | optional: BeamRacer's own BIOS, BASIC, SUB-ROM, disk ROM and DOS are included | the 32 KB main ROM; for the MSX2 the 16 KB SUB-ROM; a 16 KB disk ROM for the WD2793 interface |
 | FM Towns | system ROM, OS ROM, font ROM (and dictionary ROM) | **required**: BeamRacer has no FM Towns boot ROM of its own yet | a zip or folder with `fmt_sys.rom` (256 KB), `fmt_dos.rom` (512 KB), `fmt_fnt.rom` (256 KB), optionally `fmt_dic.rom` (512 KB) |
+| PlayStation | the BIOS ROM (512 KB) | **required**: BeamRacer has no PlayStation BIOS of its own | any known image, for example `SCPH1001.BIN` (USA), `SCPH5502.BIN` (Europe), `SCPH5500.BIN` (Japan); found by its hash whatever its name. The disc's region is used first, else any |
 | Plugin platforms | as the plugin declares | depends on the plugin: some have a built-in replacement, some need the file | the plugin's file name |
 
 ## The BIOS setting: Auto, Built-in, Original, From library
@@ -71,6 +72,12 @@ routines need the original OS.
   ROMs (folder or zip)…**, **Forget the ROMs**); Android ☰ > **Settings…** > **FM Towns** > **Firmware** (Auto, Original
   ROMs, From library), **Import FM Towns ROM set (zip)…** and **Forget the ROMs**. Automatic uses your set, else the one the library found. Every choice needs the
   original ROMs for now.
+- PlayStation: desktop **Emulation > PlayStation > BIOS** (**Set the BIOS file…**: used for every region and read where it is,
+  never copied; **Use the library's BIOS (forget the file)**: the library's BIOS for the disc's region); Android ☰ >
+  **Settings…** > **PlayStation** > **Import a PlayStation BIOS…** (kept in the app's files) and **Forget the imported BIOS**.
+  Without a chosen file the BIOS is looked for in the library folders (by its hash), the settings folder and the disc's
+  folder, the disc's region first. A disc opened with no BIOS found says so and, on the desktop, asks for the file.
+  **Fast boot (skip the BIOS intro)** starts the game where the BIOS would show its intro (no BIOS code is changed).
 
 BeamRacer's own Commodore firmware loads and runs cartridges, programs (`.prg`), tapes and disks and has a small BASIC
 (LOAD, RUN, LIST, PRINT, variables, FOR, GOSUB, DIM, POKE / PEEK and the common functions). Disk programs that bring their own

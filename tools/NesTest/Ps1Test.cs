@@ -1,6 +1,7 @@
 using NesCore.Display;
 using System.Diagnostics;
 using NesCore.Media;
+using NesCore.Systems;
 using Ps1Core;
 
 /// <summary>
@@ -12,8 +13,9 @@ using Ps1Core;
 /// blank's period; CD-ROM command sequences on a disc image built here (Nop, Setloc / SeekL, ReadN with the data port,
 /// GetTN, GetTD, GetID, Pause, the response times); the pad and memory card protocol; save-state round trip and
 /// determinism. With the user's BIOS (--bios file or PS1_BIOS) and discs (--disc path, any number): a bounded boot of each
-/// disc that records how far it gets and the speed. Exit code 1 on any failure.
-///   NesTest ps1test [--bios file] [--disc path]... [--frames N] [--shots dir] [--json file]
+/// disc that records how far it gets and the speed (--fastboot: started where the BIOS would show its intro). Exit code 1 on any failure.
+///   NesTest ps1test [--bios file] [--disc path]... [--frames N] [--shots dir] [--json file] [--fastboot] [--notes file]
+/// (--press N: Start and Cross pressed in turn from frame N on, to get past title screens; --notes: what a person saw in the --shots pictures, "title&lt;TAB&gt;what was seen" per line, added to each title's reason)
 /// </summary>
 static class Ps1Test
 {
@@ -22,9 +24,11 @@ static class Ps1Test
 
     public static int Run(string[] a)
     {
-        string? bios = Environment.GetEnvironmentVariable("PS1_BIOS"), shots = null, json = null;
+        string? bios = Environment.GetEnvironmentVariable("PS1_BIOS"), shots = null, json = null, notes = null;
         var discs = new List<string>();
         int frames = 3600;
+        bool fast = false;
+        int press = 0;
         for (int i = 1; i < a.Length; i++)
         {
             switch (a[i])
@@ -34,6 +38,9 @@ static class Ps1Test
                 case "--frames" when i + 1 < a.Length: frames = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture); break;
                 case "--shots" when i + 1 < a.Length: shots = a[++i]; break;
                 case "--json" when i + 1 < a.Length: json = a[++i]; break;
+                case "--fastboot": fast = true; break;
+                case "--notes" when i + 1 < a.Length: notes = a[++i]; break;
+                case "--press" when i + 1 < a.Length: press = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture); break;
             }
         }
         Cpu();
@@ -43,7 +50,7 @@ static class Ps1Test
         CdChecks();
         SioChecks();
         States();
-        if (bios != null && File.Exists(bios)) Boot(bios, discs, frames, shots, json);
+        if (bios != null && File.Exists(bios)) Boot(bios, discs, frames, shots, json, fast, notes, press);
         else Console.WriteLine("SKIP  boot checks: no BIOS (--bios file or PS1_BIOS)");
         Console.WriteLine(_fail == 0 ? "ps1test: all passed" : $"ps1test: {_fail} FAILED");
         return _fail == 0 ? 0 : 1;
@@ -605,7 +612,7 @@ static class Ps1Test
     /// <summary>How far a disc got.</summary>
     public sealed record BootResult(string Title, string Stage, string Detail, double Fps);
 
-    static void Boot(string biosPath, List<string> discs, int frames, string? shots, string? json)
+    static void Boot(string biosPath, List<string> discs, int frames, string? shots, string? json, bool fast, string? notesPath, int press)
     {
         var bios = Ps1Bios.FromFile(biosPath);
         Ps1BiosFile.Chosen = biosPath; // the discs boot on this one (the library's are not looked at)
@@ -615,18 +622,34 @@ static class Ps1Test
         ps.LoadBiosOnly();
         for (int i = 0; i < 600; i++) ps.RunFrame();
         Check(!ps.Machine.Gpu.DisplayOff && ps.Machine.Gpu.PixelsDrawn > 0, $"Boot: the BIOS shell is on screen after 600 frames (pixels this frame {ps.Machine.Gpu.PixelsDrawn})");
+        // what the pictures were seen to show (a person looked at the --shots pictures): "title<TAB>what was seen" per line
+        var notes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        if (notesPath != null)
+            foreach (var line in File.ReadLines(notesPath))
+                if (line.Split('\t') is [var t, var seen]) notes[t.Trim()] = seen.Trim();
         var results = new List<BootResult>();
-        foreach (var path in discs) results.Add(BootDisc(path, frames, shots));
+        foreach (var path in discs)
+        {
+            var r = BootDisc(path, frames, shots, fast, press);
+            if (results.Any(x => x.Title == r.Title)) { Console.WriteLine($"BOOT  {r.Title}: a second copy, left out of the list"); continue; }
+            results.Add(notes.TryGetValue(r.Title, out var seen) ? r with { Detail = r.Detail + "; seen in the pictures: " + seen } : r);
+        }
         if (json != null)
         {
-            CompatJson.Write(json, "ps1", "PlayStation", $"NesTest ps1test, {frames} frames per disc, BIOS {bios.Model}", "NesTest ps1test --json", null,
+            CompatJson.Write(json, "ps1", "PlayStation", $"NesTest ps1test, {frames} frames per disc, BIOS {bios.Model}{(fast ? ", fast boot" : "")}{(press > 0 ? $", Start and Cross pressed in turn from frame {press}" : "")}", "NesTest ps1test --json", null,
                 results.Select(r => new CompatJson.Entry(r.Title, r.Stage, r.Detail)));
         }
     }
 
-    static BootResult BootDisc(string path, int frames, string? shots)
+    static BootResult BootDisc(string path, int frames, string? shots, bool fast, int press)
     {
         string title = Path.GetFileNameWithoutExtension(path);
+        if (Path.GetExtension(path).Equals(".pbp", StringComparison.OrdinalIgnoreCase))
+        {
+            title = Path.GetFileName(Path.GetDirectoryName(Path.GetFullPath(path))) + " (" + Path.GetFileName(path) + ")";
+            Console.WriteLine($"BOOT  {title}: not supported (.pbp eboots are not read)");
+            return new BootResult(title, "fail", ".pbp (PSP eboot) images are not supported", 0);
+        }
         List<CdImage> discs;
         List<(string, string)> names;
         int first;
@@ -640,7 +663,7 @@ static class Ps1Test
             Console.WriteLine($"BOOT  {title}: cannot open ({e.Message})");
             return new BootResult(title, "fail", "the image does not open: " + e.Message, 0);
         }
-        var ps = new Playstation { BiosFor = r => Ps1BiosFile.Find(r, path) };
+        var ps = new Playstation { BiosFor = r => Ps1BiosFile.Find(r, path), FastBoot = fast };
         try { ps.LoadDiscs(discs, names, first); }
         catch (InvalidDataException e)
         {
@@ -653,22 +676,40 @@ static class Ps1Test
         string? shotDir = shots == null ? null : Path.Combine(shots, Sanitize(title));
         if (shotDir != null) Directory.CreateDirectory(shotDir);
         uint lastPc = 0;
+        var late = new HashSet<uint>(); // the pictures of the last 600 frames, one a second: a frozen picture is one
         for (int f = 1; f <= frames; f++)
         {
+            // --press: from that frame on, Start and Cross in turn, each held 6 frames of every 90, to get past title screens
+            var input = new InputFrame();
+            if (press > 0 && f >= press && (f - press) % 90 < 6)
+            {
+                if ((f - press) / 90 % 2 == 0) input[1] = 1; // Start (Playstation.PadButtons bit 8)
+                else input[0] = 1 << 4; // Cross
+            }
+            ps.ApplyInput(input);
             ps.RunFrame();
             var m = ps.Machine;
             lastPc = m.Cpu.Pc;
             bool inGame = (lastPc & 0x1FFFFFFF) is >= 0x10000 and < 0x200000 && lastPc is < 0xA0000000;
             if (inGame) gameFrames++;
             if (!m.Gpu.DisplayOff && m.Gpu.PixelsDrawn > 0) drawnFrames++;
+            if (f > frames - 600 && f % 60 == 0) late.Add(PictureHash(m.Gpu.FrameBuffer, m.Gpu.FrameWidth * m.Gpu.FrameHeight));
             if (shotDir != null && f % 300 == 0) PngWriter.Save(Path.Combine(shotDir, $"f{f:D5}.png"), m.Gpu.FrameBuffer, m.Gpu.FrameWidth, m.Gpu.FrameHeight);
         }
         double fps = frames / sw.Elapsed.TotalSeconds;
         ps.CloseDiscs();
-        string stage = gameFrames > frames / 4 ? "boots" : drawnFrames > 0 ? "partial" : "fail";
-        string detail = $"{frames} frames: the game's code ran in {gameFrames}, pictures drawn in {drawnFrames}; {fps:F0} fps headless";
+        // boots: the game's own code ran and its picture still changes at the end; partial: it ran but the picture froze
+        string stage = gameFrames > frames / 4 && late.Count > 2 ? "boots" : drawnFrames > 0 ? "partial" : "fail";
+        string detail = $"{frames} frames: the game's code ran in {gameFrames}, pictures drawn in {drawnFrames}, {late.Count} different pictures in the last 10 s; {fps:F0} fps headless";
         Console.WriteLine($"BOOT  {title}: {stage}: {detail} (PC {lastPc:X8})");
         return new BootResult(title, stage, detail, fps);
+    }
+
+    static uint PictureHash(uint[] pixels, int count)
+    {
+        uint h = 2166136261;
+        for (int i = 0; i < count && i < pixels.Length; i++) h = (h ^ pixels[i]) * 16777619;
+        return h;
     }
 
     static string Sanitize(string s)
