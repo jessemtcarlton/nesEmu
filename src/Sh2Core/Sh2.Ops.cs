@@ -15,251 +15,143 @@ public sealed partial class Sh2
         var r = R;
         int n = (op >> 8) & 15, m = (op >> 4) & 15;
         Cycles++;
-        switch (op >> 12)
+        switch (OpTable[op])
         {
-            case 0x0:
-                switch (op & 15)
+            // ------------------------------------------------ 0xxx
+            case KStcSr: r[n] = SR; _noInterrupt = true; return;
+            case KStcGbr: r[n] = GBR; _noInterrupt = true; return;
+            case KStcVbr: r[n] = VBR; _noInterrupt = true; return;
+            case KBsrf: { uint t = PC + 2 + r[n]; PR = PC + 2; Cycles++; Delayed(t); return; }
+            case KBraf: { uint t = PC + 2 + r[n]; Cycles++; Delayed(t); return; }
+            case KMovBS0: Wr8(r[n] + r[0], (byte)r[m]); return;
+            case KMovWS0: Wr16(r[n] + r[0], (ushort)r[m]); return;
+            case KMovLS0: Wr32(r[n] + r[0], r[m]); return;
+            case KMulL: MACL = r[n] * r[m]; Cycles++; return;
+            case KClrt: SR &= ~FlagT; return;
+            case KSett: SR |= FlagT; return;
+            case KClrmac: MACH = MACL = 0; return;
+            case KNop: return;
+            case KDiv0u: SR &= ~(FlagM | FlagQ | FlagT); return;
+            case KMovt: r[n] = SR & FlagT; return;
+            case KStsMach: r[n] = MACH; _noInterrupt = true; return;
+            case KStsMacl: r[n] = MACL; _noInterrupt = true; return;
+            case KStsPr: r[n] = PR; _noInterrupt = true; return;
+            case KRts: Cycles++; Delayed(PR); return;
+            case KSleep: Cycles += 2; Sleeping = true; PC -= 2; return; // the PC stays on it (the manual's PC -= 2)
+            case KRte:
                 {
-                    case 0x2:
-                        switch (m)
-                        {
-                            case 0: r[n] = SR; break;
-                            case 1: r[n] = GBR; break;
-                            case 2: r[n] = VBR; break;
-                            default: Illegal(); return;
-                        }
-                        _noInterrupt = true;
-                        return;
-                    case 0x3:
-                        switch (m)
-                        {
-                            case 0: { uint t = PC + 2 + r[n]; PR = PC + 2; Cycles++; Delayed(t); return; } // BSRF
-                            case 2: { uint t = PC + 2 + r[n]; Cycles++; Delayed(t); return; }              // BRAF
-                            default: Illegal(); return;
-                        }
-                    case 0x4: Wr8(r[n] + r[0], (byte)r[m]); return;
-                    case 0x5: Wr16(r[n] + r[0], (ushort)r[m]); return;
-                    case 0x6: Wr32(r[n] + r[0], r[m]); return;
-                    case 0x7: MACL = r[n] * r[m]; Cycles++; return; // MUL.L
-                    case 0x8:
-                        if (n != 0) { Illegal(); return; }
-                        switch (m)
-                        {
-                            case 0: SR &= ~FlagT; return;              // CLRT
-                            case 1: SR |= FlagT; return;               // SETT
-                            case 2: MACH = MACL = 0; return;           // CLRMAC
-                            default: Illegal(); return;
-                        }
-                    case 0x9:
-                        switch (m)
-                        {
-                            case 0: if (n != 0) Illegal(); return;     // NOP
-                            case 1: if (n != 0) { Illegal(); return; } SR &= ~(FlagM | FlagQ | FlagT); return; // DIV0U
-                            case 2: r[n] = SR & FlagT; return;         // MOVT
-                            default: Illegal(); return;
-                        }
-                    case 0xA:
-                        switch (m)
-                        {
-                            case 0: r[n] = MACH; break;
-                            case 1: r[n] = MACL; break;
-                            case 2: r[n] = PR; break;
-                            default: Illegal(); return;
-                        }
-                        _noInterrupt = true;
-                        return;
-                    case 0xB:
-                        if (n != 0) { Illegal(); return; }
-                        switch (m)
-                        {
-                            case 0: Cycles++; Delayed(PR); return;     // RTS
-                            case 1: Cycles += 2; Sleeping = true; PC -= 2; return; // SLEEP: the PC stays on it (the manual's PC -= 2)
-                            case 2:                                     // RTE
-                                {
-                                    uint pc = Rd32(r[15]); r[15] += 4;
-                                    SR = Rd32(r[15]) & SrMask; r[15] += 4;
-                                    Cycles += 3;
-                                    Delayed(pc);
-                                    return;
-                                }
-                            default: Illegal(); return;
-                        }
-                    case 0xC: r[n] = (uint)(sbyte)Rd8(r[m] + r[0]); return;
-                    case 0xD: r[n] = (uint)(short)Rd16(r[m] + r[0]); return;
-                    case 0xE: r[n] = Rd32(r[m] + r[0]); return;
-                    case 0xF: MacL(n, m); return;
-                    default: Illegal(); return;
+                    uint pc = Rd32(r[15]); r[15] += 4;
+                    SR = Rd32(r[15]) & SrMask; r[15] += 4;
+                    Cycles += 3;
+                    Delayed(pc);
+                    return;
                 }
-            case 0x1: Wr32(r[n] + (uint)(op & 15) * 4, r[m]); return;
-            case 0x2:
-                switch (op & 15)
+            case KMovBL0: r[n] = (uint)(sbyte)Rd8(r[m] + r[0]); return;
+            case KMovWL0: r[n] = (uint)(short)Rd16(r[m] + r[0]); return;
+            case KMovLL0: r[n] = Rd32(r[m] + r[0]); return;
+            case KMacL: MacL(n, m); return;
+            // ------------------------------------------------ 1xxx
+            case KMovLS4: Wr32(r[n] + (uint)(op & 15) * 4, r[m]); return;
+            // ------------------------------------------------ 2xxx
+            case KMovBS: Wr8(r[n], (byte)r[m]); return;
+            case KMovWS: Wr16(r[n], (ushort)r[m]); return;
+            case KMovLS: Wr32(r[n], r[m]); return;
+            case KMovBM: { uint v = r[m], a = r[n] - 1; Wr8(a, (byte)v); r[n] = a; return; }
+            case KMovWM: { uint v = r[m], a = r[n] - 2; Wr16(a, (ushort)v); r[n] = a; return; }
+            case KMovLM: { uint v = r[m], a = r[n] - 4; Wr32(a, v); r[n] = a; return; }
+            case KDiv0s:
                 {
-                    case 0x0: Wr8(r[n], (byte)r[m]); return;
-                    case 0x1: Wr16(r[n], (ushort)r[m]); return;
-                    case 0x2: Wr32(r[n], r[m]); return;
-                    case 0x4: { uint v = r[m], a = r[n] - 1; Wr8(a, (byte)v); r[n] = a; return; }
-                    case 0x5: { uint v = r[m], a = r[n] - 2; Wr16(a, (ushort)v); r[n] = a; return; }
-                    case 0x6: { uint v = r[m], a = r[n] - 4; Wr32(a, v); r[n] = a; return; }
-                    case 0x7: // DIV0S
-                        {
-                            uint q = r[n] >> 31, mm = r[m] >> 31;
-                            SR = (SR & ~(FlagQ | FlagM | FlagT)) | q << 8 | mm << 9 | (q ^ mm);
-                            return;
-                        }
-                    case 0x8: SetT((r[n] & r[m]) == 0); return;
-                    case 0x9: r[n] &= r[m]; return;
-                    case 0xA: r[n] ^= r[m]; return;
-                    case 0xB: r[n] |= r[m]; return;
-                    case 0xC: // CMP/STR
-                        {
-                            uint t = r[n] ^ r[m];
-                            SetT((t & 0xFF000000) == 0 || (t & 0xFF0000) == 0 || (t & 0xFF00) == 0 || (t & 0xFF) == 0);
-                            return;
-                        }
-                    case 0xD: r[n] = r[m] << 16 | r[n] >> 16; return; // XTRCT
-                    case 0xE: MACL = (uint)(ushort)r[n] * (ushort)r[m]; return; // MULU.W
-                    case 0xF: MACL = (uint)((short)r[n] * (short)r[m]); return; // MULS.W
-                    default: Illegal(); return;
+                    uint q = r[n] >> 31, mm = r[m] >> 31;
+                    SR = (SR & ~(FlagQ | FlagM | FlagT)) | q << 8 | mm << 9 | (q ^ mm);
+                    return;
                 }
-            case 0x3:
-                switch (op & 15)
+            case KTst: SetT((r[n] & r[m]) == 0); return;
+            case KAnd: r[n] &= r[m]; return;
+            case KXor: r[n] ^= r[m]; return;
+            case KOr: r[n] |= r[m]; return;
+            case KCmpStr:
                 {
-                    case 0x0: SetT(r[n] == r[m]); return;
-                    case 0x2: SetT(r[n] >= r[m]); return;
-                    case 0x3: SetT((int)r[n] >= (int)r[m]); return;
-                    case 0x4: Div1(n, m); return;
-                    case 0x5: { ulong p = (ulong)r[n] * r[m]; MACH = (uint)(p >> 32); MACL = (uint)p; Cycles++; return; } // DMULU.L
-                    case 0x6: SetT(r[n] > r[m]); return;
-                    case 0x7: SetT((int)r[n] > (int)r[m]); return;
-                    case 0x8: r[n] -= r[m]; return;
-                    case 0xA: // SUBC
-                        {
-                            uint a = r[n], t1 = a - r[m], res = t1 - (SR & FlagT);
-                            r[n] = res;
-                            SetT(a < t1 || t1 < res);
-                            return;
-                        }
-                    case 0xB: // SUBV
-                        {
-                            uint a = r[n], b = r[m], res = a - b;
-                            r[n] = res;
-                            SetT(((a ^ b) & (a ^ res) & 0x80000000) != 0);
-                            return;
-                        }
-                    case 0xC: r[n] += r[m]; return;
-                    case 0xD: { long p = (long)(int)r[n] * (int)r[m]; MACH = (uint)(p >> 32); MACL = (uint)p; Cycles++; return; } // DMULS.L
-                    case 0xE: // ADDC
-                        {
-                            uint a = r[n], t1 = a + r[m], res = t1 + (SR & FlagT);
-                            r[n] = res;
-                            SetT(a > t1 || t1 > res);
-                            return;
-                        }
-                    case 0xF: // ADDV
-                        {
-                            uint a = r[n], b = r[m], res = a + b;
-                            r[n] = res;
-                            SetT((~(a ^ b) & (a ^ res) & 0x80000000) != 0);
-                            return;
-                        }
-                    default: Illegal(); return;
+                    uint t = r[n] ^ r[m];
+                    SetT((t & 0xFF000000) == 0 || (t & 0xFF0000) == 0 || (t & 0xFF00) == 0 || (t & 0xFF) == 0);
+                    return;
                 }
-            case 0x4: Op4(op, n, m); return;
-            case 0x5: r[n] = Rd32(r[m] + (uint)(op & 15) * 4); return;
-            case 0x6:
-                switch (op & 15)
+            case KXtrct: r[n] = r[m] << 16 | r[n] >> 16; return;
+            case KMuluW: MACL = (uint)(ushort)r[n] * (ushort)r[m]; return;
+            case KMulsW: MACL = (uint)((short)r[n] * (short)r[m]); return;
+            // ------------------------------------------------ 3xxx
+            case KCmpEq: SetT(r[n] == r[m]); return;
+            case KCmpHs: SetT(r[n] >= r[m]); return;
+            case KCmpGe: SetT((int)r[n] >= (int)r[m]); return;
+            case KDiv1: Div1(n, m); return;
+            case KDmulu: { ulong p = (ulong)r[n] * r[m]; MACH = (uint)(p >> 32); MACL = (uint)p; Cycles++; return; }
+            case KCmpHi: SetT(r[n] > r[m]); return;
+            case KCmpGt: SetT((int)r[n] > (int)r[m]); return;
+            case KSub: r[n] -= r[m]; return;
+            case KSubc:
                 {
-                    case 0x0: r[n] = (uint)(sbyte)Rd8(r[m]); return;
-                    case 0x1: r[n] = (uint)(short)Rd16(r[m]); return;
-                    case 0x2: r[n] = Rd32(r[m]); return;
-                    case 0x3: r[n] = r[m]; return;
-                    case 0x4: { uint v = (uint)(sbyte)Rd8(r[m]); if (n != m) r[m] += 1; r[n] = v; return; }
-                    case 0x5: { uint v = (uint)(short)Rd16(r[m]); if (n != m) r[m] += 2; r[n] = v; return; }
-                    case 0x6: { uint v = Rd32(r[m]); if (n != m) r[m] += 4; r[n] = v; return; }
-                    case 0x7: r[n] = ~r[m]; return;
-                    case 0x8: { uint v = r[m]; r[n] = (v & 0xFFFF0000) | (v & 0xFF) << 8 | (v >> 8 & 0xFF); return; } // SWAP.B
-                    case 0x9: { uint v = r[m]; r[n] = v << 16 | v >> 16; return; } // SWAP.W
-                    case 0xA: // NEGC
-                        {
-                            uint t = 0 - r[m], res = t - (SR & FlagT);
-                            r[n] = res;
-                            SetT(0 < t || t < res);
-                            return;
-                        }
-                    case 0xB: r[n] = 0 - r[m]; return;
-                    case 0xC: r[n] = r[m] & 0xFF; return;
-                    case 0xD: r[n] = r[m] & 0xFFFF; return;
-                    case 0xE: r[n] = (uint)(sbyte)r[m]; return;
-                    case 0xF: r[n] = (uint)(short)r[m]; return;
+                    uint a = r[n], t1 = a - r[m], res = t1 - (SR & FlagT);
+                    r[n] = res;
+                    SetT(a < t1 || t1 < res);
+                    return;
                 }
-                return;
-            case 0x7: r[n] += (uint)(sbyte)op; return;
-            case 0x8:
+            case KSubv:
                 {
-                    uint d = op & 0xFFu;
-                    switch (n)
-                    {
-                        case 0x0: Wr8(r[m] + (d & 15), (byte)r[0]); return;
-                        case 0x1: Wr16(r[m] + (d & 15) * 2, (ushort)r[0]); return;
-                        case 0x4: r[0] = (uint)(sbyte)Rd8(r[m] + (d & 15)); return;
-                        case 0x5: r[0] = (uint)(short)Rd16(r[m] + (d & 15) * 2); return;
-                        case 0x8: SetT(r[0] == (uint)(sbyte)op); return;
-                        case 0x9: if (T) { PC = PC + 2 + (uint)((sbyte)op * 2); Cycles += 2; } return; // BT
-                        case 0xB: if (!T) { PC = PC + 2 + (uint)((sbyte)op * 2); Cycles += 2; } return; // BF
-                        case 0xD: if (T) { Cycles++; Delayed(PC + 2 + (uint)((sbyte)op * 2)); } return; // BT/S
-                        case 0xF: if (!T) { Cycles++; Delayed(PC + 2 + (uint)((sbyte)op * 2)); } return; // BF/S
-                        default: Illegal(); return;
-                    }
+                    uint a = r[n], b = r[m], res = a - b;
+                    r[n] = res;
+                    SetT(((a ^ b) & (a ^ res) & 0x80000000) != 0);
+                    return;
                 }
-            case 0x9: r[n] = (uint)(short)Rd16(PC + 2 + (uint)(op & 0xFF) * 2); return;
-            case 0xA: { int d = (op & 0xFFF) << 20 >> 19; Cycles++; Delayed(PC + 2 + (uint)d); return; } // BRA
-            case 0xB: { int d = (op & 0xFFF) << 20 >> 19; PR = PC + 2; Cycles++; Delayed(PC + 2 + (uint)d); return; } // BSR
-            case 0xC: OpC(op, n); return;
-            case 0xD: r[n] = Rd32(((PC + 2) & ~3u) + (uint)(op & 0xFF) * 4); return;
-            case 0xE: r[n] = (uint)(sbyte)op; return;
-            default: Illegal(); return;
-        }
-    }
-
-    void Op4(ushort op, int n, int m)
-    {
-        var r = R;
-        switch (op & 0xFF)
-        {
-            case 0x00: SetT((r[n] & 0x80000000) != 0); r[n] <<= 1; return;  // SHLL
-            case 0x10: r[n]--; SetT(r[n] == 0); return;                      // DT
-            case 0x20: SetT((r[n] & 0x80000000) != 0); r[n] <<= 1; return;  // SHAL
-            case 0x01: SetT((r[n] & 1) != 0); r[n] >>= 1; return;           // SHLR
-            case 0x11: SetT((int)r[n] >= 0); return;                         // CMP/PZ
-            case 0x21: SetT((r[n] & 1) != 0); r[n] = (uint)((int)r[n] >> 1); return; // SHAR
-            case 0x02: { uint a = r[n] - 4; Wr32(a, MACH); r[n] = a; _noInterrupt = true; return; }
-            case 0x12: { uint a = r[n] - 4; Wr32(a, MACL); r[n] = a; _noInterrupt = true; return; }
-            case 0x22: { uint a = r[n] - 4; Wr32(a, PR); r[n] = a; _noInterrupt = true; return; }
-            case 0x03: { uint a = r[n] - 4; Wr32(a, SR); r[n] = a; Cycles++; _noInterrupt = true; return; }
-            case 0x13: { uint a = r[n] - 4; Wr32(a, GBR); r[n] = a; Cycles++; _noInterrupt = true; return; }
-            case 0x23: { uint a = r[n] - 4; Wr32(a, VBR); r[n] = a; Cycles++; _noInterrupt = true; return; }
-            case 0x04: { uint t = r[n] >> 31; r[n] = r[n] << 1 | t; SetT(t != 0); return; }          // ROTL
-            case 0x24: { uint t = r[n] >> 31; r[n] = r[n] << 1 | (SR & FlagT); SetT(t != 0); return; } // ROTCL
-            case 0x05: { uint t = r[n] & 1; r[n] = r[n] >> 1 | t << 31; SetT(t != 0); return; }       // ROTR
-            case 0x15: SetT((int)r[n] > 0); return;                                                     // CMP/PL
-            case 0x25: { uint t = r[n] & 1; r[n] = r[n] >> 1 | (SR & FlagT) << 31; SetT(t != 0); return; } // ROTCR
-            case 0x06: MACH = Rd32(r[n]); r[n] += 4; _noInterrupt = true; return;
-            case 0x16: MACL = Rd32(r[n]); r[n] += 4; _noInterrupt = true; return;
-            case 0x26: PR = Rd32(r[n]); r[n] += 4; _noInterrupt = true; return;
-            case 0x07: SR = Rd32(r[n]) & SrMask; r[n] += 4; Cycles += 2; _noInterrupt = true; return;
-            case 0x17: GBR = Rd32(r[n]); r[n] += 4; Cycles += 2; _noInterrupt = true; return;
-            case 0x27: VBR = Rd32(r[n]); r[n] += 4; Cycles += 2; _noInterrupt = true; return;
-            case 0x08: r[n] <<= 2; return;
-            case 0x18: r[n] <<= 8; return;
-            case 0x28: r[n] <<= 16; return;
-            case 0x09: r[n] >>= 2; return;
-            case 0x19: r[n] >>= 8; return;
-            case 0x29: r[n] >>= 16; return;
-            case 0x0A: MACH = r[n]; _noInterrupt = true; return;
-            case 0x1A: MACL = r[n]; _noInterrupt = true; return;
-            case 0x2A: PR = r[n]; _noInterrupt = true; return;
-            case 0x0B: { uint t = r[n]; PR = PC + 2; Cycles++; Delayed(t); return; } // JSR
-            case 0x1B: // TAS.B
+            case KAdd: r[n] += r[m]; return;
+            case KDmuls: { long p = (long)(int)r[n] * (int)r[m]; MACH = (uint)(p >> 32); MACL = (uint)p; Cycles++; return; }
+            case KAddc:
+                {
+                    uint a = r[n], t1 = a + r[m], res = t1 + (SR & FlagT);
+                    r[n] = res;
+                    SetT(a > t1 || t1 > res);
+                    return;
+                }
+            case KAddv:
+                {
+                    uint a = r[n], b = r[m], res = a + b;
+                    r[n] = res;
+                    SetT((~(a ^ b) & (a ^ res) & 0x80000000) != 0);
+                    return;
+                }
+            // ------------------------------------------------ 4xxx
+            case KShll: SetT((r[n] & 0x80000000) != 0); r[n] <<= 1; return;
+            case KDt: r[n]--; SetT(r[n] == 0); return;
+            case KShal: SetT((r[n] & 0x80000000) != 0); r[n] <<= 1; return;
+            case KShlr: SetT((r[n] & 1) != 0); r[n] >>= 1; return;
+            case KCmpPz: SetT((int)r[n] >= 0); return;
+            case KShar: SetT((r[n] & 1) != 0); r[n] = (uint)((int)r[n] >> 1); return;
+            case KStsMachM: { uint a = r[n] - 4; Wr32(a, MACH); r[n] = a; _noInterrupt = true; return; }
+            case KStsMaclM: { uint a = r[n] - 4; Wr32(a, MACL); r[n] = a; _noInterrupt = true; return; }
+            case KStsPrM: { uint a = r[n] - 4; Wr32(a, PR); r[n] = a; _noInterrupt = true; return; }
+            case KStcSrM: { uint a = r[n] - 4; Wr32(a, SR); r[n] = a; Cycles++; _noInterrupt = true; return; }
+            case KStcGbrM: { uint a = r[n] - 4; Wr32(a, GBR); r[n] = a; Cycles++; _noInterrupt = true; return; }
+            case KStcVbrM: { uint a = r[n] - 4; Wr32(a, VBR); r[n] = a; Cycles++; _noInterrupt = true; return; }
+            case KRotl: { uint t = r[n] >> 31; r[n] = r[n] << 1 | t; SetT(t != 0); return; }
+            case KRotcl: { uint t = r[n] >> 31; r[n] = r[n] << 1 | (SR & FlagT); SetT(t != 0); return; }
+            case KRotr: { uint t = r[n] & 1; r[n] = r[n] >> 1 | t << 31; SetT(t != 0); return; }
+            case KCmpPl: SetT((int)r[n] > 0); return;
+            case KRotcr: { uint t = r[n] & 1; r[n] = r[n] >> 1 | (SR & FlagT) << 31; SetT(t != 0); return; }
+            case KLdsMachP: MACH = Rd32(r[n]); r[n] += 4; _noInterrupt = true; return;
+            case KLdsMaclP: MACL = Rd32(r[n]); r[n] += 4; _noInterrupt = true; return;
+            case KLdsPrP: PR = Rd32(r[n]); r[n] += 4; _noInterrupt = true; return;
+            case KLdcSrP: SR = Rd32(r[n]) & SrMask; r[n] += 4; Cycles += 2; _noInterrupt = true; return;
+            case KLdcGbrP: GBR = Rd32(r[n]); r[n] += 4; Cycles += 2; _noInterrupt = true; return;
+            case KLdcVbrP: VBR = Rd32(r[n]); r[n] += 4; Cycles += 2; _noInterrupt = true; return;
+            case KShll2: r[n] <<= 2; return;
+            case KShll8: r[n] <<= 8; return;
+            case KShll16: r[n] <<= 16; return;
+            case KShlr2: r[n] >>= 2; return;
+            case KShlr8: r[n] >>= 8; return;
+            case KShlr16: r[n] >>= 16; return;
+            case KLdsMach: MACH = r[n]; _noInterrupt = true; return;
+            case KLdsMacl: MACL = r[n]; _noInterrupt = true; return;
+            case KLdsPr: PR = r[n]; _noInterrupt = true; return;
+            case KJsr: { uint t = r[n]; PR = PC + 2; Cycles++; Delayed(t); return; }
+            case KTas:
                 {
                     byte v = Rd8(r[n]);
                     SetT(v == 0);
@@ -267,40 +159,73 @@ public sealed partial class Sh2
                     Cycles += 3;
                     return;
                 }
-            case 0x2B: { Cycles++; Delayed(r[n]); return; } // JMP
-            case 0x0E: SR = r[n] & SrMask; _noInterrupt = true; return;
-            case 0x1E: GBR = r[n]; _noInterrupt = true; return;
-            case 0x2E: VBR = r[n]; _noInterrupt = true; return;
-        }
-        if ((op & 15) == 0xF) { MacW(n, m); return; }
-        Illegal();
-    }
-
-    void OpC(ushort op, int n)
-    {
-        var r = R;
-        uint d = op & 0xFFu;
-        switch (n)
-        {
-            case 0x0: Wr8(GBR + d, (byte)r[0]); return;
-            case 0x1: Wr16(GBR + d * 2, (ushort)r[0]); return;
-            case 0x2: Wr32(GBR + d * 4, r[0]); return;
-            case 0x3: // TRAPA
-                Cycles += 7;
-                ExceptionEntry((int)d, PC);
-                return;
-            case 0x4: r[0] = (uint)(sbyte)Rd8(GBR + d); return;
-            case 0x5: r[0] = (uint)(short)Rd16(GBR + d * 2); return;
-            case 0x6: r[0] = Rd32(GBR + d * 4); return;
-            case 0x7: r[0] = ((PC + 2) & ~3u) + d * 4; return; // MOVA
-            case 0x8: SetT((r[0] & d) == 0); return;
-            case 0x9: r[0] &= d; return;
-            case 0xA: r[0] ^= d; return;
-            case 0xB: r[0] |= d; return;
-            case 0xC: SetT((Rd8(GBR + r[0]) & d) == 0); Cycles += 2; return;
-            case 0xD: { uint a = GBR + r[0]; Wr8(a, (byte)(Rd8(a) & d)); Cycles += 2; return; }
-            case 0xE: { uint a = GBR + r[0]; Wr8(a, (byte)(Rd8(a) ^ d)); Cycles += 2; return; }
-            case 0xF: { uint a = GBR + r[0]; Wr8(a, (byte)(Rd8(a) | d)); Cycles += 2; return; }
+            case KJmp: { Cycles++; Delayed(r[n]); return; }
+            case KLdcSr: SR = r[n] & SrMask; _noInterrupt = true; return;
+            case KLdcGbr: GBR = r[n]; _noInterrupt = true; return;
+            case KLdcVbr: VBR = r[n]; _noInterrupt = true; return;
+            case KMacW: MacW(n, m); return;
+            // ------------------------------------------------ 5xxx
+            case KMovLL4: r[n] = Rd32(r[m] + (uint)(op & 15) * 4); return;
+            // ------------------------------------------------ 6xxx
+            case KMovBL: r[n] = (uint)(sbyte)Rd8(r[m]); return;
+            case KMovWL: r[n] = (uint)(short)Rd16(r[m]); return;
+            case KMovLL: r[n] = Rd32(r[m]); return;
+            case KMov: r[n] = r[m]; return;
+            case KMovBP: { uint v = (uint)(sbyte)Rd8(r[m]); if (n != m) r[m] += 1; r[n] = v; return; }
+            case KMovWP: { uint v = (uint)(short)Rd16(r[m]); if (n != m) r[m] += 2; r[n] = v; return; }
+            case KMovLP: { uint v = Rd32(r[m]); if (n != m) r[m] += 4; r[n] = v; return; }
+            case KNot: r[n] = ~r[m]; return;
+            case KSwapB: { uint v = r[m]; r[n] = (v & 0xFFFF0000) | (v & 0xFF) << 8 | (v >> 8 & 0xFF); return; }
+            case KSwapW: { uint v = r[m]; r[n] = v << 16 | v >> 16; return; }
+            case KNegc:
+                {
+                    uint t = 0 - r[m], res = t - (SR & FlagT);
+                    r[n] = res;
+                    SetT(0 < t || t < res);
+                    return;
+                }
+            case KNeg: r[n] = 0 - r[m]; return;
+            case KExtuB: r[n] = r[m] & 0xFF; return;
+            case KExtuW: r[n] = r[m] & 0xFFFF; return;
+            case KExtsB: r[n] = (uint)(sbyte)r[m]; return;
+            case KExtsW: r[n] = (uint)(short)r[m]; return;
+            // ------------------------------------------------ 7xxx
+            case KAddI: r[n] += (uint)(sbyte)op; return;
+            // ------------------------------------------------ 8xxx
+            case KMovBS4: Wr8(r[m] + (op & 15u), (byte)r[0]); return;
+            case KMovWS4: Wr16(r[m] + (op & 15u) * 2, (ushort)r[0]); return;
+            case KMovBL4: r[0] = (uint)(sbyte)Rd8(r[m] + (op & 15u)); return;
+            case KMovWL4: r[0] = (uint)(short)Rd16(r[m] + (op & 15u) * 2); return;
+            case KCmpIm: SetT(r[0] == (uint)(sbyte)op); return;
+            case KBt: if (T) { PC = PC + 2 + (uint)((sbyte)op * 2); Cycles += 2; } return;
+            case KBf: if (!T) { PC = PC + 2 + (uint)((sbyte)op * 2); Cycles += 2; } return;
+            case KBts: if (T) { Cycles++; Delayed(PC + 2 + (uint)((sbyte)op * 2)); } return;
+            case KBfs: if (!T) { Cycles++; Delayed(PC + 2 + (uint)((sbyte)op * 2)); } return;
+            // ------------------------------------------------ 9xxx-Bxxx
+            case KMovWPc: r[n] = (uint)(short)Rd16(PC + 2 + (uint)(op & 0xFF) * 2); return;
+            case KBra: { int d = (op & 0xFFF) << 20 >> 19; Cycles++; Delayed(PC + 2 + (uint)d); return; }
+            case KBsr: { int d = (op & 0xFFF) << 20 >> 19; PR = PC + 2; Cycles++; Delayed(PC + 2 + (uint)d); return; }
+            // ------------------------------------------------ Cxxx
+            case KMovBSG: Wr8(GBR + (op & 0xFFu), (byte)r[0]); return;
+            case KMovWSG: Wr16(GBR + (op & 0xFFu) * 2, (ushort)r[0]); return;
+            case KMovLSG: Wr32(GBR + (op & 0xFFu) * 4, r[0]); return;
+            case KTrapa: Cycles += 7; ExceptionEntry(op & 0xFF, PC); return;
+            case KMovBLG: r[0] = (uint)(sbyte)Rd8(GBR + (op & 0xFFu)); return;
+            case KMovWLG: r[0] = (uint)(short)Rd16(GBR + (op & 0xFFu) * 2); return;
+            case KMovLLG: r[0] = Rd32(GBR + (op & 0xFFu) * 4); return;
+            case KMova: r[0] = ((PC + 2) & ~3u) + (op & 0xFFu) * 4; return;
+            case KTstI: SetT((r[0] & (op & 0xFFu)) == 0); return;
+            case KAndI: r[0] &= op & 0xFFu; return;
+            case KXorI: r[0] ^= op & 0xFFu; return;
+            case KOrI: r[0] |= op & 0xFFu; return;
+            case KTstB: SetT((Rd8(GBR + r[0]) & (op & 0xFFu)) == 0); Cycles += 2; return;
+            case KAndB: { uint a = GBR + r[0]; Wr8(a, (byte)(Rd8(a) & op)); Cycles += 2; return; }
+            case KXorB: { uint a = GBR + r[0]; Wr8(a, (byte)(Rd8(a) ^ (op & 0xFF))); Cycles += 2; return; }
+            case KOrB: { uint a = GBR + r[0]; Wr8(a, (byte)(Rd8(a) | (op & 0xFF))); Cycles += 2; return; }
+            // ------------------------------------------------ Dxxx-Exxx
+            case KMovLPc: r[n] = Rd32(((PC + 2) & ~3u) + (op & 0xFFu) * 4); return;
+            case KMovI: r[n] = (uint)(sbyte)op; return;
+            default: Illegal(); return;
         }
     }
 

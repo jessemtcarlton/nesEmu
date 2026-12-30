@@ -71,6 +71,8 @@ public sealed class Machine
             Bus.Write32(0, Program.Entry);
             Bus.Write32(4, sp);
             Sh2 = new Sh2(new Sh2Bus(Bus)) { StrictAlignment = false };
+            // the RAM for direct instruction fetch, as the 32X and Saturn cores map theirs (no wait states, as the bus counts them)
+            if (Environment.GetEnvironmentVariable("FEAS_SH2_NOMAP") == null) Sh2.MapFetch(0, (uint)_ram.Length, _ram, 0, 0);
             Sh2.PowerOn();
             Sh2.Reset();
         }
