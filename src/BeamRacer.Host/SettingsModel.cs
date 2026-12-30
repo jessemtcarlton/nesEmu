@@ -21,6 +21,12 @@ public enum SettingRowKind
     File,
     /// <summary>An action: <see cref="SettingsModel.Press"/> runs it (sets a BIOS file, opens a window such as the controllers').</summary>
     Button,
+    /// <summary>Read only: a line of text beside the label, <see cref="SettingsModel.Text"/> as it is now (the HDR output's state,
+    /// the slowdown counts). Never kept, never reset; the window reads it again with the other rows.</summary>
+    Info,
+    /// <summary>Read only: colour swatches, <see cref="SettingsModel.Preview"/> (<see cref="SettingsModel.PreviewColumns"/> to a
+    /// line), redrawn as the rows above change them (the NTSC palette's 64 colours).</summary>
+    Preview,
 }
 
 /// <summary>The conditions under which a row is greyed out, each with the house wording of <see cref="SettingsModel.OffReason"/>.</summary>
@@ -106,6 +112,7 @@ public sealed class SettingRow
     internal Func<SettingsModel, int, bool>? ChoiceOn { get; init; }
     internal Func<SettingsModel, string?>? Off { get; init; }
     internal Action<SettingsModel>? Run { get; init; }
+    internal Func<SettingsModel, uint[]>? GetPreview { get; init; }
     /// <summary>The fixed choices of a choice row (null when they come from the model's menus).</summary>
     internal string[]? FixedChoices { get; init; }
     /// <summary>The Emulation menu (or its part) whose items with Row = <see cref="Key"/> this row is (null for the other rows).</summary>
@@ -149,6 +156,9 @@ public sealed partial class SettingsModel
         void Open(string key);
         /// <summary>A folder to use, or null.</summary>
         Task<string?> PickFolder(string title);
+        /// <summary>One line on the HDR output: whether the display takes HDR and what the picture is sent as now ("" in an app
+        /// without HDR output).</summary>
+        string HdrStatus { get; }
     }
 
     readonly Settings _settings;
@@ -199,7 +209,7 @@ public sealed partial class SettingsModel
     public static bool Bound(SettingRow row)
     {
         ArgumentNullException.ThrowIfNull(row);
-        return row.GetValue != null || row.GetText != null || row.Run != null;
+        return row.GetValue != null || row.GetText != null || row.Run != null || row.GetPreview != null;
     }
 
     /// <summary>The pages this window shows, with <paramref name="running"/>'s system page first (null: none runs), each with the
@@ -245,12 +255,22 @@ public sealed partial class SettingsModel
         if (row.AppApplies) _app.Changed(row);
     }
 
-    /// <summary>A File row's path ("" when none).</summary>
+    /// <summary>A File row's path ("" when none), or an Info row's line as it is now.</summary>
     public string Text(SettingRow row)
     {
         ArgumentNullException.ThrowIfNull(row);
         return row.GetText?.Invoke(this) ?? "";
     }
+
+    /// <summary>A Preview row's colours (0xAARRGGBB) as they are now, <see cref="PreviewColumns"/> to a line (empty for other rows).</summary>
+    public IReadOnlyList<uint> Preview(SettingRow row)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        return row.GetPreview?.Invoke(this) ?? [];
+    }
+
+    /// <summary>The swatches on a line of a Preview row (the NES's 64 colours: 16 hues a line, 4 brightnesses).</summary>
+    public const int PreviewColumns = 16;
 
     /// <summary>Sets a File row's path ("" clears it).</summary>
     public void SetText(SettingRow row, string text)

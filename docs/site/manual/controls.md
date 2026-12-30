@@ -260,7 +260,8 @@ press the console's SELECT and START.
 
 
 - Turbo A and Turbo B press A or B repeatedly while held. Settings > **Input** > **Turbo rate**: 30, 20, 15 (default) or
-  10 presses / second. The **Cycle turbo rate** hotkey (unbound by default) steps through them.
+  10 presses / second. The **Cycle turbo rate** hotkey (unbound by default) steps through them. On the desktop the row under
+  it, **Player 1's turbo keys**, names the keys and pad buttons bound to player 1's Turbo A and Turbo B.
 - **Input > Autofire / autohold (TAS)**: hold or alternate a button on every frame, per player, without holding a key.
 
 ## Android controls

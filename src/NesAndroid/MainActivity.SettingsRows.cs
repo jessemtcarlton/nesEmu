@@ -116,6 +116,7 @@ public partial class MainActivity
         Bind("ntsc-brightness", () => NtscSlider(RL, n => n.Brightness, (n, v) => n with { Brightness = v }, -50, 50, "%", 100), [PrefNtsc], reset: ResetNtsc);
         Bind("ntsc-contrast", () => NtscSlider(RL, n => n.Contrast, (n, v) => n with { Contrast = v }, 50, 150, "%", 100), [PrefNtsc], reset: ResetNtsc);
         Bind("ntsc-gamma", () => NtscSlider(RL, n => n.Gamma, (n, v) => n with { Gamma = v }, 50, 250, "%", 100), [PrefNtsc], reset: ResetNtsc);
+        Bind("ntsc-preview", NtscPreview);
 
         // the 3-D glasses games' view (NES and Master System): MainActivity.Cardboard.cs
         Bind("glasses", () =>
@@ -159,6 +160,23 @@ public partial class MainActivity
             SavePalettePrefs();
         }, min, max, unit, RT);
 
+    /// <summary>The NTSC palette's 64 colours as the knobs above make them (the model's preview row), redrawn with every change.</summary>
+    void NtscPreview()
+    {
+        Label(RL, RT);
+        var pic = new Debug.PictureView(this) { ContentDescription = RL };
+        uint[] shown = [];
+        OnRefresh(() =>
+        {
+            var colours = Palettes.Swatch(Palettes.Ntsc, Palettes.NtscSettings);
+            if (!colours.SequenceEqual(shown)) { shown = colours; pic.Show(colours, NtscPreviewColumns, colours.Length / NtscPreviewColumns); }
+        });
+        AddPanelView(pic, new LinearLayout.LayoutParams(-1, (int)(64 * _md)) { TopMargin = _mp4 });
+    }
+
+    /// <summary>The swatches on a line, as the model's PreviewColumns (16 hues, 4 brightnesses).</summary>
+    const int NtscPreviewColumns = 16;
+
     void ResetNtsc()
     {
         Palettes.NtscSettings = NtscParams.Default;
@@ -170,11 +188,12 @@ public partial class MainActivity
     void BindPlayRows()
     {
         Bind("show-fps", () => Toggle(RL, () => _showFps, SetShowFps, help: RT), [PrefFps]);
-        Bind("slowdown-flash", () =>
+        Bind("slowdown-flash", () => Toggle(SlowdownMark.MenuText, () => _host.Slowdown.Enabled, SetSlowdownMark, help: SlowdownMark.MenuTip), [PrefSlowdownMark]);
+        Bind("slowdown-counts", () =>
         {
-            Toggle(SlowdownMark.MenuText, () => _host.Slowdown.Enabled, SetSlowdownMark, help: SlowdownMark.MenuTip);
-            Caption(() => "So far: " + _host.Slowdown.Summary);
-        }, [PrefSlowdownMark]);
+            Label(RL, RT);
+            Caption(() => "So far: " + _host.Slowdown.Summary); // the desktop's wording; the counts are this host's (NesCore.Pacing.SlowdownMonitor)
+        });
         Bind("osd-frame", () => OsdRow(OsdItems.FrameCounter, RL), [PrefOsd]);
         Bind("osd-lag", () => OsdRow(OsdItems.LagCounter, RL + " (red on a lag frame)"), [PrefOsd]);
         Bind("osd-input", () => OsdRow(OsdItems.InputDisplay, RL), [PrefOsd]);

@@ -43,6 +43,7 @@ public static partial class SettingsPages
             new("ntsc-brightness", "NTSC brightness", "ntsc adjust palette", "The generated NTSC palette's knob, as on a TV.", false),
             new("ntsc-contrast", "NTSC contrast", "ntsc adjust palette", "The generated NTSC palette's knob, as on a TV.", false),
             new("ntsc-gamma", "NTSC gamma", "ntsc adjust palette", "The generated NTSC palette's knob, as on a TV.", false),
+            new("ntsc-preview", "NTSC palette preview", "ntsc adjust palette colours colors swatch", "The NES's 64 colours as the NTSC knobs above make them.", false),
             new("glasses", "3-D glasses games", "3d stereo anaglyph", "", false),
             new("cutout", "Keep clear of camera cutout & rounded corners", "", "The picture stays inside the screen's safe area.", false),
         ],
@@ -57,6 +58,7 @@ public static partial class SettingsPages
         [
             new("show-fps", "Show FPS", "", "Frames per second in the corner.", false),
             new("slowdown-flash", "Slowdown indicator (a red mark when the emulation slows down)", "", "A red mark in the corner when the emulation cannot keep up.", false),
+            new("slowdown-counts", "Slowdown counts", "slowed dropped frames stutter audio gaps", "How often the emulation fell behind, lost time and the sound broke up since BeamRacer started.", false),
             new("osd-frame", "Frame counter", "on-screen display osd tas", "Shown over the game, for movies and speedruns.", false),
             new("osd-lag", "Lag counter", "on-screen display osd tas", "Shown over the game, for movies and speedruns.", false),
             new("osd-input", "Input display", "on-screen display osd tas", "Shown over the game, for movies and speedruns.", false),

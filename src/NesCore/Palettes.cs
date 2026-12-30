@@ -49,6 +49,10 @@ public static class Palettes
         for (int i = 0; i < 64; i++) Ppu.SystemPalette[i] = t512[i];
     }
 
+    /// <summary>The 64 colours of a palette without emphasis (ARGB), as the Settings window's preview shows them: the NTSC
+    /// palette with <paramref name="ntsc"/>'s knobs, without selecting it.</summary>
+    public static uint[] Swatch(int id, NtscParams ntsc) => Build(id, ntsc)[..64];
+
     public static uint[] Build(int id, NtscParams ntsc) => id switch
     {
         Default => FromRgb64(Ppu.PaletteRgb),

@@ -71,6 +71,29 @@ static class SettingsPagesTest
         foreach (var key in bound.Keys.Where(k => !android.Contains(k)))
             Check($"Bind(\"{key}\") in {string.Join(", ", bound[key])} names no Android row of the model", false);
 
+        // the read-only rows the old menus showed: the slowdown counts and the NTSC palette's preview are Android's too, drawn from
+        // the host's counts and the NTSC knobs; the HDR line and player 1's turbo keys are the desktop's (no HDR output, touch turbo)
+        string rowsText = string.Concat(Directory.GetFiles(dir, "MainActivity*.cs").Select(File.ReadAllText));
+        string BindingOf(string key)
+        {
+            int at = rowsText.IndexOf("Bind(\"" + key + "\"", StringComparison.Ordinal);
+            if (at < 0) return "";
+            int next = rowsText.IndexOf("Bind(\"", at + 6, StringComparison.Ordinal);
+            return rowsText[at..(next < 0 ? rowsText.Length : next)];
+        }
+        string MethodOf(string name) => Regex.Match(rowsText, @"\bvoid " + name + @"\(\)\s*\{[\s\S]*?\n    \}").Value;
+        Check("slowdown-counts and ntsc-preview are Android rows, hdr-status and turbo-keys are not",
+            android.Contains("slowdown-counts") && android.Contains("ntsc-preview") && !android.Contains("hdr-status") && !android.Contains("turbo-keys"));
+        Check("slowdown-counts shows the host's counts (\"So far: \" and Slowdown.Summary)",
+            Regex.IsMatch(BindingOf("slowdown-counts"), @"Caption\(\(\) => ""So far: "" \+ _host\.Slowdown\.Summary\)"));
+        Check("slowdown-flash no longer draws the counts itself", !BindingOf("slowdown-flash").Contains("Slowdown.Summary", StringComparison.Ordinal));
+        string preview = MethodOf("NtscPreview");
+        Check("ntsc-preview draws the NTSC knobs' 64 colours on every refresh (NtscPreview: OnRefresh, Palettes.Swatch of the NTSC palette)",
+            Regex.IsMatch(BindingOf("ntsc-preview"), @"Bind\(""ntsc-preview"", NtscPreview\)") && preview.Contains("OnRefresh(", StringComparison.Ordinal)
+            && preview.Contains("Palettes.Swatch(Palettes.Ntsc, Palettes.NtscSettings)", StringComparison.Ordinal));
+        Check($"ntsc-preview has the model's {SettingsModel.PreviewColumns} swatches to a line",
+            Regex.Match(rowsText, @"const int NtscPreviewColumns = (\d+);").Groups[1].Value == SettingsModel.PreviewColumns.ToString(System.Globalization.CultureInfo.InvariantCulture));
+
         // the panel: Settings… is its first row, before any section; the screen shows every system's rows (Shows is true while it
         // builds), and it waits for Done before a restart (every restart of the console goes through RestartConsole)
         string menu = File.ReadAllText(Path.Combine(dir, "MainActivity.Menu.cs"));

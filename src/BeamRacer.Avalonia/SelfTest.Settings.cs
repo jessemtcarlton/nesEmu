@@ -10,7 +10,7 @@ namespace BeamRacer.CrossPlatform;
 // The Settings window (docs/site/ux-audit.md, step 3) over the shared SettingsModel: the running system's page first, every page
 // opened with every row drawn and its F1 topic; one row changed on each page through its control (live), then Cancel puts every
 // value back; OK keeps a change; a row that restarts says so and waits for OK; a greyed row gives its reason; the search, Reset this
-// page, the crop presets and Esc; the menu paths the cleanup removed are gone and their pages found; File > Settings…, the system item and View > Picture
+// page, the crop presets and Esc; the read-only rows (the slowdown counts, player 1's turbo keys, the NTSC palette's live preview); the menu paths the cleanup removed are gone and their pages found; File > Settings…, the system item and View > Picture
 // settings…; the main window's one non-modal window (Ctrl+,); shots and tooltips. The separator rule: MenuChecks.
 static partial class SelfTest
 {
@@ -51,7 +51,7 @@ static partial class SelfTest
                 undrawn += page.AllRows.Count(r => !w.RowKeys.Contains(r.Key));
                 Console.WriteLine($"selftest: settings page {page.Title}: {string.Join(" | ", page.AllRows.Select(r => r.Label + (page.Rows.Contains(r) ? "" : " (also)")))}");
                 if (ContextHelp.TopicFor(w) != HelpTopics.SettingsPage(page.Title)) wrongTopic++;
-                var row = page.AllRows.Where(r => !SettingsWalkSkips.Contains(r.Key) && model.OffReason(r) == null && r.Kind is not (SettingRowKind.Button or SettingRowKind.File))
+                var row = page.AllRows.Where(r => !SettingsWalkSkips.Contains(r.Key) && model.OffReason(r) == null && r.Kind is not (SettingRowKind.Button or SettingRowKind.File or SettingRowKind.Info or SettingRowKind.Preview))
                     .OrderBy(r => r.Kind switch { SettingRowKind.Switch => 0, SettingRowKind.Slider => 1, SettingRowKind.Number => 2, _ => 3 })
                     .FirstOrDefault(r => !changed.Any(c => c.Row.Key == r.Key));
                 if (row == null) { noRow.Add(page.Id); continue; }
@@ -150,6 +150,44 @@ static partial class SelfTest
                 $"settings: a crop preset and the tint apply at once, the edges follow (crop {d.CropTop}/{d.CropBottom}, tint {d.SignalHue})");
             using (var shot = Shot(w, "avalonia-settings-video")) Check(shot != null && DarkCorner(shot), "settings: the Video page drawn in the dark theme");
             TipsAudit(w, "Settings > Video");
+
+            // the read-only rows the old menus showed: the slowdown counts, player 1's turbo keys and the NTSC palette's preview,
+            // which follows the hue knob as it moves (the HDR line is the Windows app's: this app has no HDR output)
+            Check(!w.ShownPages.Any(p => p.AllRows.Any(r => r.Key == "hdr-status")), "settings: no HDR status row in this app");
+            w.Select("osd");
+            Pump();
+            long slowWas = h.SlowEvents;
+            h.SlowEvents = 4242; // a count no run reaches, so the line is the host's and not made up
+            w.RefreshRows();
+            string counts = w.ControlOf("slowdown-counts") is TextBlock ct ? ct.Text ?? "" : "";
+            h.SlowEvents = slowWas;
+            Check(counts.StartsWith("So far: slowed 4242x, dropped ", StringComparison.Ordinal) && counts.Contains(" ms), audio gaps ", StringComparison.Ordinal),
+                $"settings: On-screen display > Slowdown counts shows the host's counts ({counts})");
+            w.Select("input");
+            Pump();
+            string turboWant = "Turbo A = " + session.Map.ButtonText(0, NesButton.TurboA) + "; turbo B = " + session.Map.ButtonText(0, NesButton.TurboB);
+            string turbo = w.ControlOf("turbo-keys") is TextBlock tt ? tt.Text ?? "" : "";
+            Check(turbo == turboWant, $"settings: Input > Player 1's turbo keys shows the bound keys ({turbo}; bound {turboWant})");
+            w.Select("video");
+            Pump();
+            ((ComboBox)w.ControlOf("nes-palette")).SelectedIndex = NesCore.Palettes.Ntsc;
+            Pump();
+            if (w.ControlOf("ntsc-preview") is SettingsWindow.SwatchStrip strip && w.ControlOf("ntsc-hue") is Slider hueSlider)
+            {
+                var plain = strip.Colours.ToArray();
+                Check(plain.Length == 64 && strip.IsEffectivelyEnabled && plain.SequenceEqual(NesCore.Palettes.ActiveTable.Take(64)),
+                    $"settings: Video > NTSC palette preview shows the game's 64 colours ({plain.Length}, enabled {strip.IsEffectivelyEnabled})");
+                hueSlider.Value = Math.Round(hueSlider.Value) == 90 ? -90 : 90;
+                Pump();
+                var turned = strip.Colours.ToArray();
+                Check(!turned.SequenceEqual(plain) && turned.SequenceEqual(NesCore.Palettes.ActiveTable.Take(64))
+                    && turned.SequenceEqual(NesCore.Palettes.Swatch(NesCore.Palettes.Ntsc, NesCore.Palettes.NtscSettings)),
+                    "settings: Video > NTSC palette preview follows the hue knob as it moves");
+                strip.BringIntoView(); // the page scrolls down to it
+                Pump();
+                using (Shot(w, "avalonia-settings-ntsc-preview")) { }
+            }
+            else Check(false, "settings: Video > NTSC palette preview is a swatch strip under the hue knob");
             w.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
             Pump();
         }

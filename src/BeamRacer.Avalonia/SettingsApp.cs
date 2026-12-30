@@ -23,6 +23,7 @@ sealed class SettingsApp(AppCommands c) : SettingsModel.IApp
     public Task<string?> PickFolder(string title) => c.Ui.PickFolder(title);
     public void SystemChanged() => c.RefreshPointer();
     public string HotkeyText(Hotkey hotkey) => S.Map.HotkeyText(hotkey);
+    public string HdrStatus => ""; // no HDR output in this app (the model offers the row to the Windows app only)
 
     /// <summary>The NES's devices changed (the model stored them as the user's choice): the session's copy and the mouse follow.</summary>
     public void RefreshPointer()

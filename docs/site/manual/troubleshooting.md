@@ -19,6 +19,8 @@ A game that slows down by itself, as on a real console, does not light the mark;
 
 - Turn it on or off: Settings > **On-screen display** > **Slowdown indicator (a red mark when the emulation slows
   down)** (File > Settings… on the desktop, ☰ > **Settings…** on Android). On by default. The counters run either way.
+- See the counts: **Slowdown counts**, the row under it ("So far: slowed 3x, dropped 0x (0 ms), audio gaps 1": late frames,
+  dropped time and audio gaps since the app started).
 
 If it lights often:
 

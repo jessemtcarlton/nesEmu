@@ -34,7 +34,9 @@ follow changes made in the menus or by a hotkey. F1 opens this page of the help 
   setting has these words." when none). Clear the box for every page again.
 - **Rows**: a drop-down for a choice, a check box for a switch, a slider with its value beside it, a number box, a path
   with **Choose…** and **Clear** for a folder or file, or a button that opens a window (Controllers, buttons &
-  hotkeys…, Tilt controls…, the RetroAchievements account, Plugins…) or does something (Sync now, Set disksys.rom). Every
+  hotkeys…, Tilt controls…, the RetroAchievements account, Plugins…) or does something (Sync now, Set disksys.rom). A few
+  rows only show something: a line beside the label (**HDR status**, **Slowdown counts**, **Player 1's turbo keys**) or
+  the **NTSC palette preview**'s colours; they follow what they show and Reset this page and Cancel leave them alone. Every
   row's tooltip says what it does. A page's rows that belong to another page too are under **Also on other pages**, with
   that page's name after the label when the label does not say it ("BIOS (Game Boy Advance)" on the Firmware page).
 - **Changes apply at once** and are saved, as a menu item's are.
@@ -49,7 +51,7 @@ follow changes made in the menus or by a hotkey. F1 opens this page of the help 
   values; a row that restarts the game still waits for OK. Rows that are greyed are left as they are.
 - Turning on **Hardcore mode** while a game with achievements runs asks first, as the menu does.
 
-The cross-platform app's window has no **Window scale**, **HDR**, **Achievement notifications**, **VR settings**, **Hold
+The cross-platform app's window has no **Window scale**, **HDR** (nor **HDR status**), **Achievement notifications**, **VR settings**, **Hold
 key = fast-forward** or **Plugin platform settings** rows: those are the Windows app's. It has no **Unlock sound** row
 either (that app plays no unlock sound).
 
@@ -57,7 +59,7 @@ either (that app plays no unlock sound).
 
 ![The Windows app's Settings window at the Video page: the page list with the search box on the left, the picture's rows on the right, Reset this page, OK and Cancel at the bottom](../img/manual/settings-window-windows.png)
 
-- **Its own rows**: Window scale (Video), HDR displays and HDR brightness (Video output; see
+- **Its own rows**: Window scale (Video), HDR displays, HDR brightness and HDR status (Video output; see
   [Display](display.md#hdr-displays-desktop)), Hold key = fast-forward… (Input, the Controllers window's Hotkeys tab),
   Achievement notifications and the unlock sound (Achievements) and VR settings… (VR).
 - **Rows from other pages** follow the page's own rows, named with their system when the label does not say it ("Game
@@ -110,17 +112,25 @@ debug servers (Debugging: strict hardware mode only). Every row as the screen sh
 The picture: aspect ratio, integer scaling, video signal and its tint, colour and sharpness, blend alternate fields, filter,
 CRT curved screen, scanline darkness, CRT glow, CRT mask strength and type, rotation, CRT mounting, the overscan crop
 (top, bottom, left, right, with the crop presets under them), TV frame, glass, handheld frame, shell colour and backlight,
-Game Boy colours, the NES palette, a palette file (.pal) and the NTSC adjust sliders, and 3-D glasses games. See
-[Display](display.md). The menus keep the quick picks (View > Filter, Video signal, Aspect ratio, TV frame).
+Game Boy colours, the NES palette, a palette file (.pal) and the NTSC adjust sliders with the **NTSC palette preview** under
+them, and 3-D glasses games. See [Display](display.md). The preview is the NES's 64 colours (16 hues on each of 4 lines, no
+emphasis) as the sliders make them, redrawn as a slider moves; like the sliders it is greyed unless the NES palette is
+NTSC composite (generated), and it still shows the sliders' colours then. The menus keep the quick picks (View > Filter, Video signal, Aspect ratio, TV frame).
 
 ### Video output
 
 **Renderer** (GPU shaders or CPU filters) and **Sync** (how the emulation keeps time; lock to display refresh is greyed
-where this system has no display clock yet).
+where this system has no display clock yet). The Windows app adds **HDR displays**, **HDR brightness** and **HDR status**,
+one line on the window's monitor and what the picture goes out as: "Display: SDR - standard 8-bit output", "Display: HDR -
+scRGB output, white 240 nits (Windows SDR content brightness)", "Display: HDR - SDR output forced (Windows Auto HDR may
+apply)", "Display: HDR - scRGB unavailable (…), SDR output", or "HDR: needs the Direct3D 11 renderer" with the CPU renderer.
+It follows a change of the HDR rows at once and a change of the display within two seconds.
 
 ### On-screen display
 
-Show FPS, the slowdown indicator, the frame and lag counters, the input display, the rerecord count and the movie mode, and
+Show FPS, the slowdown indicator with **Slowdown counts** under it ("So far: slowed 3x, dropped 0x (0 ms), audio gaps 1":
+the late frames, the times real time was dropped and the sound's gaps since the app started, read again at least once a second
+on the desktop; see [Troubleshooting](troubleshooting.md#the-red-slowdown-mark)), the frame and lag counters, the input display, the rerecord count and the movie mode, and
 the input display's look (**Input display look**: text or diagram; its corner, size and opacity). View > On-screen
 display keeps the switches.
 
@@ -143,7 +153,9 @@ the Game Boy Advance. See [Enhancements](enhancements.md).
 ### Input
 
 Controllers, buttons & hotkeys… (opens the Controllers window), the NES ports, the expansion port, the Four Score, Choose
-devices by the game, the turbo rate and typing characters on a computer's keyboard. See [Controls](controls.md).
+devices by the game, the turbo rate with **Player 1's turbo keys** under it on the desktop ("Turbo A = S, Pad Y; turbo B =
+A, Pad RB", or "unbound": what drives player 1's turbo buttons, from the Controllers window), and typing characters on a
+computer's keyboard. See [Controls](controls.md).
 
 ### NES
 

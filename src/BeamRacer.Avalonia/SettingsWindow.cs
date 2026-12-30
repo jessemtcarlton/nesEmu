@@ -313,6 +313,20 @@ sealed class SettingsWindow : Window
                 });
                 return (label, line, callout);
             }
+            case SettingRowKind.Info:
+            {
+                var line = new TextBlock { TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
+                refresh = () => { string t = _model.Text(r); if (line.Text != t) line.Text = t; };
+                control = line;
+                break;
+            }
+            case SettingRowKind.Preview:
+            {
+                var strip = new SwatchStrip();
+                refresh = () => strip.Show(_model.Preview(r));
+                control = strip;
+                break;
+            }
             default:
             {
                 var button = new Button { Content = LabelOf(r) + (OpensWindow(r) ? "…" : ""), MinWidth = 160 };
@@ -470,6 +484,39 @@ sealed class SettingsWindow : Window
         _loading = false;
         if (at >= 0) ShowPage(_shown[at]);
         else if (_page != null) ShowPage(_page);
+    }
+
+    /// <summary>A Preview row's swatches: <see cref="SettingsModel.PreviewColumns"/> square cells to a line, dimmed while the row
+    /// is greyed (IsEnabled off).</summary>
+    internal sealed class SwatchStrip : UniformGrid
+    {
+        const double Cell = 18;
+        uint[] _colours = [];
+
+        public SwatchStrip()
+        {
+            Columns = SettingsModel.PreviewColumns;
+            HorizontalAlignment = HorizontalAlignment.Left;
+            Width = SettingsModel.PreviewColumns * Cell;
+        }
+
+        /// <summary>The colours drawn (0xAARRGGBB; selftest).</summary>
+        public IReadOnlyList<uint> Colours => _colours;
+
+        public void Show(IReadOnlyList<uint> colours)
+        {
+            if (colours.SequenceEqual(_colours)) return;
+            _colours = [.. colours];
+            while (Children.Count > _colours.Length) Children.RemoveAt(Children.Count - 1);
+            while (Children.Count < _colours.Length) Children.Add(new Border { Height = Cell, Margin = new Thickness(0, 0, 1, 1) });
+            for (int i = 0; i < _colours.Length; i++) ((Border)Children[i]).Background = new SolidColorBrush(Color.FromUInt32(_colours[i] | 0xFF000000u));
+        }
+
+        protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+        {
+            base.OnPropertyChanged(change);
+            if (change.Property == IsEffectivelyEnabledProperty) Opacity = IsEffectivelyEnabled ? 1 : 0.35; // greyed with the knobs above it
+        }
     }
 
     // ------------------------------------------------------------------ the selftest's handles
