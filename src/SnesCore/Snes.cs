@@ -134,15 +134,15 @@ public sealed partial class Snes : ICpuBus
 
     uint _romCrc;
 
-    /// <summary>Power cycle: work RAM filled with a fixed pattern (deterministic), registers reset, both CPUs restarted.</summary>
+    /// <summary>Power cycle: work RAM filled with a fixed pattern (deterministic), registers reset, both CPUs restarted. Nothing
+    /// of the run before survives it except the cartridge RAM, so a movie from power on replays on any core of the same game.</summary>
     public void PowerOn()
     {
         Array.Fill(_wram, (byte)0x55);
         Array.Clear(Ppu.Vram); Array.Clear(Ppu.Oam); Array.Clear(Ppu.Cgram);
         Array.Clear(Apu.Ram);
-        // the 65C816 forces S into page 1 at reset and leaves the low byte as it was; at power on it is taken as $FF (some games
-        // never set S, and a low value would put their stack into the direct page they clear)
-        Cpu.S = 0x01FF;
+        Cpu.PowerOn(); // the registers the reset sequence keeps (Cpu65816.PowerOn)
+        FrameCount = 0; // frames since power on: the overclock's settling time and Lua's frameCount count from here
         _sa1 = Coprocessor as SnesSa1;
         _sa1?.PowerOn();
         Reset();

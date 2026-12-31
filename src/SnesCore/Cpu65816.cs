@@ -71,6 +71,17 @@ public sealed partial class Cpu65816
     bool M8 => (P & FlagM) != 0;
     bool X8 => (P & FlagX) != 0;
 
+    /// <summary>Power on, before the reset sequence (<see cref="Reset"/>): the registers that sequence leaves as they were (A, X,
+    /// Y, the low byte of S, the N V Z C flags) and the addressing scratch get fixed values, so a power cycle does not depend
+    /// on what ran before it. Hardware leaves them undefined; S is taken as $01FF because some games never set it, and a low
+    /// value would put their stack into the direct page they clear. A movie recorded from power on replayed differently on a
+    /// core that had run other frames first (gilyon's spctest reads Y before writing it; coretest's movie check).</summary>
+    public void PowerOn()
+    {
+        A = X = Y = 0; S = 0x01FF; P = 0;
+        _ea = 0; _eaWrap = 0;
+    }
+
     /// <summary>The reset sequence: emulation mode, D = 0, DBR = PBR = 0, S in page 1, I set, PC from the reset vector.</summary>
     public void Reset()
     {

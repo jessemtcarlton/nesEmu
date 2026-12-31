@@ -66,8 +66,12 @@ public sealed partial class SnesSa1 : SnesCoprocessor, ICpuBus
     /// <summary>The SA-1's time in master clocks, on the console's scale.</summary>
     public long Clock => _clock;
 
-    /// <summary>Power on: I-RAM cleared (a fixed content, so runs repeat).</summary>
-    public void PowerOn() => Array.Clear(_iram);
+    /// <summary>Power on: I-RAM cleared and the SA-1 CPU's registers set (fixed values, so runs repeat).</summary>
+    public void PowerOn()
+    {
+        Array.Clear(_iram);
+        Cpu.PowerOn();
+    }
 
     /// <inheritdoc/>
     public override void Reset()
