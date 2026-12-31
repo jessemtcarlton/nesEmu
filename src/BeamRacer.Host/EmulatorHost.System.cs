@@ -278,6 +278,7 @@ public sealed partial class EmulatorHost
         if (_core is PluginConsoleCore pc) return PluginFrame(pc.Platform, q);
         if (TownsActive) return TownsFrame(q); // pads, the mouse, keys: EmulatorHost.FmTowns.cs
         if (Ps1Active) return Ps1PadFrame.Frame(q); // the PlayStation's pads and sticks (Input.Apply, InputSampler.Ps1Pads)
+        if (N64Active) return N64Frame(q); // the four pads and sticks (EmulatorHost.Nintendo64.cs)
         if (SmsActive)
         {
             q.BakeTurbo(Sms.FrameCount);
@@ -298,7 +299,7 @@ public sealed partial class EmulatorHost
         if (NesActive) { Nes.ApplyInput(p); return; }
         // the callers pass frames ForCore has made; the Sega, Pokémon Mini, Game & Watch and plugin conversions (NES pad bits to
         // the console's) must not run twice
-        var f = (SmsActive || PmActive || GwActive || PluginActive || TownsActive || Ps1Active ? p : ForCoreBase(p)).ToFrame(); // not ForCore: a movie's keys must not be replaced by live ones
+        var f = (SmsActive || PmActive || GwActive || PluginActive || TownsActive || Ps1Active || N64Active ? p : ForCoreBase(p)).ToFrame(); // not ForCore: a movie's keys must not be replaced by live ones
         InputDisplay.NoteApplied(f); // the NES keeps its own (Nes.LastInput)
         _core.ApplyInput(f);
     }
@@ -356,6 +357,9 @@ public sealed partial class EmulatorHost
                 break;
             case ConsoleSystem.GameAndWatch:
                 InstallGw(file.Image, path, patchPath, null, file.PatchStatus);
+                break;
+            case ConsoleSystem.Nintendo64:
+                InstallN64(file.Image, path, patchPath, null, file.PatchStatus); // EmulatorHost.Nintendo64.cs
                 break;
             case ConsoleSystem.MegaDrive:
             case ConsoleSystem.Sega32X:

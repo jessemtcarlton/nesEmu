@@ -20,6 +20,7 @@ These cores are experimental. They are not published as downloads yet: build the
 | `beamracer_sms_libretro.dll` | SG-1000, Master System, Game Gear | sms, gg, sg, sc, mk3 | - |
 | `beamracer_md_libretro.dll` | Mega Drive / Genesis, 32X, Sega CD / Mega-CD | md, gen, smd, bin, 32x, cue, ccd, iso, chd | `bios_CD_U.bin`, `bios_CD_E.bin`, `bios_CD_J.bin` (Sega CD) |
 | `beamracer_ps1_libretro.dll` | PlayStation | cue, ccd, iso, chd, m3u, exe, psx | **required**: one of `scph1001.bin`, `scph5501.bin`, `scph5502.bin`, `scph5500.bin` (or another known BIOS name, `Ps1Bios.KnownFileNames`) |
+| `beamracer_n64_libretro.dll` | Nintendo 64 | z64, v64, n64 | - |
 | `beamracer_pce_libretro.dll` | PC Engine / TurboGrafx-16, SuperGrafx (HuCards) | pce, sgx | - |
 | `beamracer_vb_libretro.dll` | Virtual Boy | vb, vboy | - |
 | `beamracer_pm_libretro.dll` | Pokémon Mini | min | `bios.min` |
@@ -79,6 +80,9 @@ The cores were tested through BeamRacer's own libretro test host (`NesTest lrtes
 | Internal resolution (PlayStation) | 1x-8x | next game load |
 | True colour, Widescreen 16:9 (needs precise geometry), Texture filtering, Keep 2D sharp (PlayStation) | off / on; off / on; off / on; on / off | next game load |
 | Sound interpolation (PlayStation) | gaussian, cubic, sinc, linear | next game load |
+| Save type (Nintendo 64) | auto, eeprom4k, eeprom16k, sram, flash | next game load |
+| Expansion Pak (Nintendo 64) | on, off | next game load |
+| Pak in controller 1-4 (Nintendo 64) | controller, rumble, none (controller 1: a Controller Pak by default) | next game load |
 | BIOS (Pokémon Mini) | auto, builtin, original | next game load |
 | Machine, Video standard, C64 SID (Commodore) | auto / c64 / vic20; auto / pal / ntsc; 6581 / 8580 | next game load |
 | Machine, BIOS, FM unit, Sprite limit (MSX) | auto / msx1 / msx2; auto / builtin / original; on / off; on / off | next game load |

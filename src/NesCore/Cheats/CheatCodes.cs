@@ -20,6 +20,8 @@ public enum CheatFamily
     Sms,
     /// <summary>Every other system: raw address and value codes only.</summary>
     Raw,
+    /// <summary>Nintendo 64: GameShark / Action Replay (XXXXXXXX YYYY; RDRAM writes).</summary>
+    Nintendo64,
 }
 
 /// <summary>
@@ -43,6 +45,7 @@ public static partial class CheatCodes
         ConsoleSystem.GameBoyAdvance => CheatFamily.GameBoyAdvance,
         ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X or ConsoleSystem.SegaCd => CheatFamily.MegaDrive,
         ConsoleSystem.MasterSystem or ConsoleSystem.GameGear or ConsoleSystem.Sg1000 => CheatFamily.Sms,
+        ConsoleSystem.Nintendo64 => CheatFamily.Nintendo64,
         _ => CheatFamily.Raw,
     };
 
@@ -84,11 +87,12 @@ public static partial class CheatCodes
         ConsoleSystem.GameBoyAdvance => 0x0FFFFFFF,
         ConsoleSystem.PcEngine or ConsoleSystem.SuperGrafx or ConsoleSystem.PcEngineCd => 0x1FFFFF,
         ConsoleSystem.GameBoy or ConsoleSystem.GameBoyColor or ConsoleSystem.MasterSystem or ConsoleSystem.GameGear or ConsoleSystem.Sg1000 => 0xFFFF,
+        ConsoleSystem.Nintendo64 => 0x1FFFFFFF, // the bus space: physical addresses (RDRAM at 0)
         _ => 0xFFFFFFFF,
     };
 
-    /// <summary>Multi-byte values put the most significant byte first (the 68000 systems).</summary>
-    static bool BigEndianSystem(ConsoleSystem system) => FamilyOf(system) == CheatFamily.MegaDrive;
+    /// <summary>Multi-byte values put the most significant byte first (the 68000 systems, the Nintendo 64's VR4300).</summary>
+    static bool BigEndianSystem(ConsoleSystem system) => FamilyOf(system) is CheatFamily.MegaDrive or CheatFamily.Nintendo64;
 
     /// <summary>
     /// Parses one code of <paramref name="system"/> in any spelling its decoder accepts (case, '$', spaces and the devices'
@@ -102,7 +106,7 @@ public static partial class CheatCodes
         string s = (input ?? "").Trim().Trim(',', ';', '(', ')', '[', ']').ToUpperInvariant().Replace("$", "", StringComparison.Ordinal);
         if (s.Length == 0) { error = "empty code"; return false; }
         var tokens = s.Split('+', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
-        if (FamilyOf(system) == CheatFamily.GameBoyAdvance) tokens = GbaJoinHalves(tokens);
+        if (FamilyOf(system) is CheatFamily.GameBoyAdvance or CheatFamily.Nintendo64) tokens = GbaJoinHalves(tokens);
         if (tokens.Length == 0) { error = "empty code"; return false; }
         var parts = new List<Cheat>();
         var codes = new List<string>();
@@ -128,6 +132,7 @@ public static partial class CheatCodes
             CheatFamily.GameBoyAdvance => TryGba(s, out cheat, out error),
             CheatFamily.MegaDrive => TryMegaDrive(system, s, out cheat, out error),
             CheatFamily.Sms => TrySms(s, out cheat, out error),
+            CheatFamily.Nintendo64 => TryN64(s, out cheat, out error),
             _ => Fail(out cheat, out error, "Expected ADDR=VV (RAM) or ADDR:VV (hex)"),
         };
     }
@@ -221,6 +226,7 @@ public static partial class CheatCodes
         CheatFamily.GameBoyAdvance => "32000010 0063 / 03000C10=FF",
         CheatFamily.MegaDrive => "FFFE10:0063 / RFAA-A6VR",
         CheatFamily.Sms => "00C0-1A09 / 3A6-4AB-2A2 / C010=05",
+        CheatFamily.Nintendo64 => "8033B21E 0008 / 33B21E=08",
         _ => HasRomCodes(system) ? "1F0010=05 / 000100:05" : "0010=05",
     };
 
@@ -234,6 +240,7 @@ public static partial class CheatCodes
         CheatFamily.MegaDrive when system == ConsoleSystem.SegaCd => "Action Replay AAAAAA:VVVV (RAM, E00000-FFFFFF) or raw ADDR=VV; no ROM codes (no cartridge).",
         CheatFamily.MegaDrive => "Action Replay AAAAAA:VVVV or Game Genie ABCD-EFGH; raw ADDR=VV (RAM) or ADDR:VV.",
         CheatFamily.Sms => "Action Replay 00AA-AADD (RAM) or Game Genie DDA-AAA-RRR (ROM); raw ADDR=VV or ADDR:VV.",
+        CheatFamily.Nintendo64 => "GameShark XXXXXXXX YYYY (types 80, 81, A0, A1: RDRAM writes); raw ADDR=VV with a physical address.",
         _ => HasRomCodes(system) ? "Raw codes: ADDR=VV (RAM), ADDR:VV (ROM where the address is the cartridge's), ADDR?CC:VV."
             : "Raw RAM codes: ADDR=VV (hex; 2, 4 or 8 digits of value), written before every frame.",
     };
@@ -248,6 +255,7 @@ public static partial class CheatCodes
         CheatFamily.MegaDrive when system == ConsoleSystem.SegaCd => "Action Replay AAAAAA:VVVV, ADDR=VV (RAM)",
         CheatFamily.MegaDrive => "Action Replay AAAAAA:VVVV, Game Genie ABCD-EFGH, ADDR=VV (RAM)",
         CheatFamily.Sms => "Action Replay 00AA-AADD, Game Genie DDA-AAA(-RRR), ADDR=VV (RAM), ADDR:VV",
+        CheatFamily.Nintendo64 => "GameShark XXXXXXXX YYYY (80, 81, A0, A1), ADDR=VV (RAM)",
         _ => HasRomCodes(system) ? "ADDR=VV (RAM), ADDR:VV, ADDR?CC:VV (ROM)" : "ADDR=VV (RAM)",
     };
 }

@@ -11,10 +11,12 @@ using NesCore.Systems;
 /// the DMA and interrupt timing, the joybus commands, the save-type detection, and a save-state round trip with determinism.
 /// With cartridges (--rom file, any number, or --romdir folder with --list names): a bounded headless run of each that records
 /// how far it gets (the picture, the RSP tasks, the RDP's frames) and the speed. Exit code 1 on any failure.
-///   NesTest n64test [--part units|boot|async|sptrace|all] [--rom file]... [--romdir dir --list a;b;c] [--frames N] [--shots dir]
+///   NesTest n64test [--part units|boot|async|sptrace|state|all] [--rom file]... [--romdir dir --list a;b;c] [--frames N] [--shots dir]
 ///                   [--json file] [--press N] [--nocache] [--sync] [--skipipl3] [--notes file]
 /// (--press N: Start and A pressed in turn from frame N on; --nocache: the decode caches, the idle-loop skip, the RSP's SIMD and the RDP's fast pixel path off, for the speed comparison;
 /// --sync: the RDP on the emulation thread; --part sptrace: the SP's DMAs, status and PC writes of the first frames (a diagnosis);
+/// --part state: each cartridge's save-state size and the time to save and load it (the file, and the raw snapshot rewind,
+/// run-ahead and rollback use), against the frame time, after --frames frames;
 /// --part async: each cartridge run with the fast paths (the RDP worker and fast pixel path, SIMD, idle skip, decode caches) and without, every picture compared; --notes: what a person saw in the --shots pictures, "title&lt;TAB&gt;stage&lt;TAB&gt;what
 /// was seen" per line)
 /// </summary>
@@ -61,6 +63,11 @@ static partial class N64Test
         if (part is "sptrace")
         {
             foreach (var rom in roms) SpTrace(rom, frames);
+        }
+        if (part is "state")
+        {
+            if (roms.Count > 0) foreach (var rom in roms) StateCost(rom, frames, press);
+            else Console.WriteLine("SKIP  state cost: no cartridges (--rom file)");
         }
         if (part is "async")
         {
@@ -204,5 +211,52 @@ static partial class N64Test
                 + $"{m.Rsp.Instructions / Math.Max(1, f)} RSP instructions, {m.Rdp.PixelCount / Math.Max(1, f)} RDP pixels ({m.Rdp.Splits / Math.Max(1, f)} triangles split), "
                 + $"{m.Rdp.Waits / Math.Max(1, f)} waits for the RDP worker a frame ({m.Rdp.FenceWaits / Math.Max(1, f)} at a page in use)");
         return new BootResult(title, m.Cart.GameCode, m.Cart.Cic.ToString(), m.Cart.SaveType.ToString(), f, pictures, lastChange, fps, stage, reason, profile);
+    }
+
+    // ------------------------------------------------------------------ the cost of a state (rollback netplay's measure)
+
+    /// <summary>A cartridge run <paramref name="frames"/> frames (Start and A from <paramref name="press"/>), then 20 saves and loads
+    /// of the state file and of the raw snapshot timed; the medians against the frame time. Rollback netplay saves a snapshot every
+    /// frame and loads one, then runs several frames, on each correction.</summary>
+    static void StateCost(string path, int frames, int press)
+    {
+        var n = new Nintendo64 { SampleRate = 48000 };
+        n.LoadRom(File.ReadAllBytes(path));
+        var drain = new float[65536];
+        var sw = Stopwatch.StartNew();
+        for (int f = 0; f < frames; f++)
+        {
+            var inp = new InputFrame();
+            if (press > 0 && f >= press && (f / 20 & 1) == 0) n.Input.SetButtons(ref inp, 0, (f / 40 & 1) == 0 ? 1u << 3 : 1u);
+            n.ApplyInput(inp);
+            n.RunFrame();
+            while (n.ReadSamples(drain) > 0) { }
+        }
+        double frameMs = sw.Elapsed.TotalMilliseconds / frames;
+        static double Median(List<double> v) { v.Sort(); return v[v.Count / 2]; }
+        List<double> save = [], load = [], rsave = [], rload = [];
+        byte[] file = [];
+        var raw = new MemoryStream();
+        for (int i = 0; i < 20; i++)
+        {
+            long t = Stopwatch.GetTimestamp();
+            file = n.SaveState();
+            save.Add(Stopwatch.GetElapsedTime(t).TotalMilliseconds);
+            t = Stopwatch.GetTimestamp();
+            n.LoadState(file);
+            load.Add(Stopwatch.GetElapsedTime(t).TotalMilliseconds);
+            raw.SetLength(0);
+            t = Stopwatch.GetTimestamp();
+            n.SaveStateRaw(raw);
+            rsave.Add(Stopwatch.GetElapsedTime(t).TotalMilliseconds);
+            var bytes = raw.ToArray();
+            t = Stopwatch.GetTimestamp();
+            n.LoadStateRaw(bytes);
+            rload.Add(Stopwatch.GetElapsedTime(t).TotalMilliseconds);
+        }
+        Console.WriteLine(string.Create(Inv, $"STATE {Path.GetFileNameWithoutExtension(path)} after {frames} frames: file {file.Length} bytes, save {Median(save):F2} ms, load {Median(load):F2} ms; "
+            + $"raw snapshot {raw.Length} bytes, save {Median(rsave):F2} ms, load {Median(rload):F2} ms; frame {frameMs:F2} ms"));
+        Check(file.Length > 0, $"{Path.GetFileNameWithoutExtension(path)}: a state saves and loads");
+        n.Dispose();
     }
 }

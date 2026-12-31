@@ -335,18 +335,19 @@ public sealed unsafe partial class RetroCore : IDisposable
                     if (_pads[p].Buttons[id] != 0 && state((uint)p, RetroDevice.Joypad, 0, id) != 0) pad |= 1u << (int)id;
             uint mask = _pads[p].Translate(pad);
             var sticks = _pads[p].Sticks;
-            if (sticks == null)
-            {
-                mask |= Stick(state, p, RetroDevice.AnalogLeft, _pads[p].Dpad);
-                mask |= Stick(state, p, RetroDevice.AnalogRight, _pads[p].RightStick);
-            }
+            if (sticks == null) mask |= Stick(state, p, RetroDevice.AnalogLeft, _pads[p].Dpad);
+            mask |= Stick(state, p, RetroDevice.AnalogRight, _pads[p].RightStick); // the Virtual Boy's right d-pad, the Nintendo 64's C buttons
             layout.SetButtons(ref frame, p, mask);
             // a console with analog sticks (the PlayStation's DualShock): the RetroPad's sticks as they are (-128..127, up and left
             // negative, as both have them)
             if (sticks != null)
                 for (int a = 0; a < sticks.Length; a++)
-                    sticks[a]?.Write(ref frame, state((uint)p, RetroDevice.Analog, a < 2 ? RetroDevice.AnalogLeft : RetroDevice.AnalogRight,
-                        (a & 1) == 0 ? RetroDevice.AnalogX : RetroDevice.AnalogY) >> 8);
+                {
+                    int v = state((uint)p, RetroDevice.Analog, a < 2 ? RetroDevice.AnalogLeft : RetroDevice.AnalogRight,
+                        (a & 1) == 0 ? RetroDevice.AnalogX : RetroDevice.AnalogY) >> 8;
+                    if ((a & 1) != 0 && _pads[p].UpPositive) v = Math.Min(127, -v); // the Nintendo 64's stick: up positive
+                    sticks[a]?.Write(ref frame, v);
+                }
         }
         if (layout.Keyboard is { } kb)
             foreach (var key in kb.Keys)

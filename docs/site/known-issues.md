@@ -258,7 +258,8 @@ Every known gap, per platform, with where it is documented in the code or the cl
 
 ## Nintendo 64
 
-- **No app opens Nintendo 64 cartridges yet.** The core is not registered in the apps or libretro yet. (`docs/site/cores/n64.md`)
+- **No netplay or RetroAchievements.** Netplay leaves the Nintendo 64 out: rollback runs the corrected frames again within one host frame, and a frame takes 8-13 ms (n64test --part state), so a correction of more than one frame would stutter; the snapshot itself saves in about 1 ms and loads in under 1 ms (about 4 MB). RetroAchievements is not offered: the hash method and the memory map for the Nintendo 64 are not checked against public documentation here (unverified). (`docs/site/cores/n64.md`)
+- **Android touch controls.** The Nintendo 64 uses the Virtual Boy's on-screen layout (the left d-pad is the stick, pushed all the way); the d-pad buttons are only on a controller or keyboard. (`docs/site/cores/n64.md`)
 - **Super Mario 64's title sparkles.** Seen with dark squares in an earlier sitting; not reproduced in pictures of the face screen left idle (frames 900 and 1200), and the star wipe after Start is not checked yet (unverified). (`docs/site/cores/n64.md`)
 - **CIC 6105 games skip their IPL3.** The 6105's challenge transform is not publicly described; those games boot past their IPL3 and the PIF answers the challenge with the inverted bytes. (`docs/cleanroom/N64.md`)
 

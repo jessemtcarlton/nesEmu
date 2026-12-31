@@ -659,9 +659,10 @@ public sealed partial class Rdp
                 lock (_helperLock)
                 {
                     Interlocked.Exchange(ref _helperSleeping, 1);
-                    while (Volatile.Read(ref _helperJob) == 0) Monitor.Wait(_helperLock);
+                    while (Volatile.Read(ref _helperJob) == 0 && !_stopping) Monitor.Wait(_helperLock);
                     _helperSleeping = 0;
                 }
+                if (_stopping) return;
             }
             TriangleRows(_tri, _helperBand);
             Volatile.Write(ref _helperJob, 0);

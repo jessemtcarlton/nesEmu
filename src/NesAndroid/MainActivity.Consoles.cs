@@ -361,7 +361,9 @@ public partial class MainActivity
         _controls.SixButtons = SixButtonsFor(sys);
         // the PlayStation on the Super NES layout: its diamond and L / R are Cross / Circle / Square / Triangle and L1 / R1 (TouchControlsView.Ps1Bits)
         _controls.Ps1 = sys == NesCore.Systems.ConsoleSystem.PlayStation;
-        _controls.ConsoleLayout = _controls.Ps1 ? NesCore.Systems.ConsoleSystem.SuperNes : sys;
+        // the Nintendo 64 on the Virtual Boy layout: the left d-pad is the stick, the right one the C buttons, L the Z trigger
+        _controls.N64 = sys == NesCore.Systems.ConsoleSystem.Nintendo64;
+        _controls.ConsoleLayout = _controls.Ps1 ? NesCore.Systems.ConsoleSystem.SuperNes : _controls.N64 ? NesCore.Systems.ConsoleSystem.VirtualBoy : sys;
         if (GamepadInput.Ready) GamepadInput.Router.System = sys;
         // controllers claim players 3 and 4 with the NES's Four Score, or on the PC Engine with its multitap
         // and on the other consoles with as many players as the plugged devices take (two without a multitap; up to 8 with two)

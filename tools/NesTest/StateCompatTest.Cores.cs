@@ -1,10 +1,10 @@
 using System.Reflection;
 using System.Text;
 
-// statecompat, the PC Engine (HuCard, SuperGrafx, CD), PlayStation and Commodore 64 states of earlier builds.
+// statecompat, the PC Engine (HuCard, SuperGrafx, CD), PlayStation, Commodore 64 and Nintendo 64 states of earlier builds.
 //
 // A scenario runs the same way on this build and on an earlier one: the earlier build's cores are loaded in a context of their own
-// (statecompat --earlier <dir>, a folder with that build's NesCore.dll, PceCore.dll, Ps1Core.dll and CommodoreCore.dll, built by
+// (statecompat --earlier <dir>, a folder with that build's NesCore.dll, PceCore.dll, Ps1Core.dll, CommodoreCore.dll and N64Core.dll, built by
 // scripts/state-layouts.sh or by hand) and driven through reflection on that build's IConsoleCore. The earlier build runs the
 // scenario's content with a fixed input script, saves a state, loads it into a fresh console of its own and runs on N frames: the
 // StateHash right after its load and the hashes of the picture and the sound of those N frames are what this build must give from
@@ -198,6 +198,16 @@ static partial class StateCompatTest
         list.Add(new("c64-tape", b => C64With(b, "statecompat.tap", tap), 400, 120));
         list.Add(new("c64-cart", b => C64With(b, "statecompat.crt", CbmTest.Crt(0, StateCart(), "STATECOMPAT")), 120, 120));
 
+        // the Nintendo 64 on n64test's own cartridge (a program of loops past the boot code, a counter in RDRAM)
+        var n64Rom = N64Test.TestRom();
+        list.Add(new("n64", b =>
+        {
+            var n = b.New("N64Core", "N64Core.Nintendo64");
+            Set(n, "SampleRate", 48000);
+            Call(n, "LoadRom", n64Rom);
+            return n;
+        }, 60, 60));
+
         string? bios = Environment.GetEnvironmentVariable("PS1_BIOS");
         if (bios != null && ps1Disc != null)
             list.Add(new("ps1", b => Ps1With(b, bios, ps1Disc), 900, 60, Shareable: false));
@@ -279,6 +289,7 @@ static partial class StateCompatTest
         "PceCore" => typeof(PceCore.Pce).Assembly,
         "Ps1Core" => typeof(Ps1Core.Playstation).Assembly,
         "CommodoreCore" => typeof(CommodoreCore.C64).Assembly,
+        "N64Core" => typeof(N64Core.Nintendo64).Assembly,
         _ => throw new ArgumentException(name),
     });
 
@@ -454,7 +465,7 @@ static partial class StateCompatTest
             var here = ThisBuild();
             foreach (var s in CoreScenarios(work, null))
             {
-                if (s.Name is not ("pce" or "sgx" or "pcecd" or "c64-disk")) continue;
+                if (s.Name is not ("pce" or "sgx" or "pcecd" or "c64-disk" or "n64")) continue;
                 var a = new Core(s.Make(here));
                 var buf = new float[16384];
                 uint p = 0, q = 0;
@@ -482,12 +493,12 @@ static partial class StateCompatTest
                 Refused("a version 1 state of a build whose layout is not kept", v1, "incompatible");
 
                 // a later build that renamed a field: the field is unknown here (skipped) and this build's field gets its power-on value
-                bool c64 = s.Name.StartsWith("c64", StringComparison.Ordinal);
-                string field = c64 ? "_todDivider" : "_timerReload";
+                bool c64 = s.Name.StartsWith("c64", StringComparison.Ordinal), n64 = s.Name == "n64";
+                string field = c64 ? "_todDivider" : n64 ? "_branch" : "_timerReload";
                 string? rerr = null;
                 var renamed = CoreEdit(st, body => SnesRename(body, field, field[..^1] + "Z"));
                 var c = new Core(s.Make(here));
-                object owner = c64 ? ((CommodoreCore.C64)c.Object).Cia1 : c.Object;
+                object owner = c64 ? ((CommodoreCore.C64)c.Object).Cia1 : n64 ? ((N64Core.Nintendo64)c.Object).Machine.Cpu : c.Object;
                 var fi = owner.GetType().GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!;
                 fi.SetValue(owner, Convert.ChangeType(77, fi.FieldType, System.Globalization.CultureInfo.InvariantCulture)); // to be set back to its power-on value by the load
                 try { c.LoadState(renamed); } catch (TargetInvocationException e) when (e.InnerException is InvalidDataException d) { rerr = d.Message; }
@@ -540,6 +551,7 @@ static partial class StateCompatTest
         {
             PceCore.Pce p => Enumerable.Range(0, p.SuperGrafx ? 0x8000 : 0x2000).Select(i => p.Peek(0x1F0000 + i)).ToArray(),
             CommodoreCore.CbmMachine m => m.Ram,
+            N64Core.Nintendo64 n => n.Machine.Rdram,
             _ => throw new ArgumentException(o.GetType().Name),
         };
         return Ram(x).AsSpan().SequenceEqual(Ram(y));
@@ -548,7 +560,8 @@ static partial class StateCompatTest
     /// <summary>Unpacks a PC Engine / PlayStation / Commodore state (its header, then a Brotli body), changes its body and packs it again.</summary>
     static byte[] CoreEdit(byte[] state, Func<byte[], byte[]> change)
     {
-        int head = BitConverter.ToUInt32(state, 0) == 0x58535350 ? 20 : 24;
+        uint magic = BitConverter.ToUInt32(state, 0);
+        int head = magic == 0x58535350 ? 20 : magic == 0x34364E42 ? 16 : 24; // the PlayStation's, the Nintendo 64's ("BN64"), the others'
         var z = new MemoryStream();
         using (var br = new System.IO.Compression.BrotliStream(new MemoryStream(state, head, state.Length - head), System.IO.Compression.CompressionMode.Decompress)) br.CopyTo(z);
         var body = change(z.ToArray());

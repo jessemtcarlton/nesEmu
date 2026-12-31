@@ -58,6 +58,7 @@ static partial class CoreTest
         PcEngineCore(); // CoreTest.Pce.cs
         TownsCore(); // CoreTest.FmTowns.cs (with FMTOWNS_ROMS)
         Ps1CoreChecks(); // CoreTest.Ps1.cs (with PS1_BIOS)
+        N64CoreChecks(); // CoreTest.N64.cs
         BiosSuite("all");
         StereoChecks();
         Console.WriteLine(_fail == 0 ? "coretest: all passed" : $"coretest: {_fail} FAILED");

@@ -264,6 +264,12 @@ public sealed class InputSettings
         GameAction.PsLStickUp, GameAction.PsLStickDown, GameAction.PsLStickLeft, GameAction.PsLStickRight,
         GameAction.PsRStickUp, GameAction.PsRStickDown, GameAction.PsRStickLeft, GameAction.PsRStickRight];
 
+    // the Nintendo 64 pad (on the PlayStation's rows, as on the desktop): the d-pad, A, B, Z, L, R, Start, the stick and the C buttons
+    static readonly GameAction[] N64Rows = [GameAction.Up, GameAction.Down, GameAction.Left, GameAction.Right,
+        GameAction.SnesB, GameAction.SnesY, GameAction.PsL2, GameAction.PsL1, GameAction.PsR1, GameAction.Start,
+        GameAction.PsLStickUp, GameAction.PsLStickDown, GameAction.PsLStickLeft, GameAction.PsLStickRight,
+        GameAction.PsRStickUp, GameAction.PsRStickDown, GameAction.PsRStickLeft, GameAction.PsRStickRight];
+
     /// <summary>The buttons a console reads, in the order the setup screen lists them: the NES and Game Boy the NES pad with turbo;
     /// the Super NES the D-pad, A B X Y, L R, Select, Start (its face buttons are rows of their own, so their defaults sit where
     /// the Super NES pad has them); the Game Boy Advance the NES's A / B plus L / R; the Virtual Boy the D-pad as its left d-pad,
@@ -279,6 +285,7 @@ public sealed class InputSettings
         ConsoleSystem.MegaDrive => MdRows,
         ConsoleSystem.PcEngine => PceRows,
         ConsoleSystem.PlayStation => Ps1Rows,
+        ConsoleSystem.Nintendo64 => N64Rows,
         JissenMahjong.SetupId => MahjongRows,
         _ => NesRows,
     };
@@ -360,6 +367,23 @@ public sealed class InputSettings
                 case (int)GameAction.SnesY: return "Square";
                 case (int)GameAction.SnesX: return "Triangle";
                 case >= (int)GameAction.PsL1 and <= (int)GameAction.PsAnalog: return ActionNames[a]["PlayStation ".Length..];
+            }
+        if (system == ConsoleSystem.Nintendo64) // N64Core.Nintendo64.PadButtons
+            switch (a)
+            {
+                case (int)GameAction.SnesB: return "A";
+                case (int)GameAction.SnesY: return "B";
+                case (int)GameAction.PsL2: return "Z";
+                case (int)GameAction.PsL1: return "L";
+                case (int)GameAction.PsR1: return "R";
+                case (int)GameAction.PsLStickUp: return "Stick Up";
+                case (int)GameAction.PsLStickDown: return "Stick Down";
+                case (int)GameAction.PsLStickLeft: return "Stick Left";
+                case (int)GameAction.PsLStickRight: return "Stick Right";
+                case (int)GameAction.PsRStickUp: return "C Up";
+                case (int)GameAction.PsRStickDown: return "C Down";
+                case (int)GameAction.PsRStickLeft: return "C Left";
+                case (int)GameAction.PsRStickRight: return "C Right";
             }
         if (RomFiles.IsSega8(system))
         {
@@ -716,6 +740,16 @@ public sealed class InputSettings
             (int)GameAction.Start => 1 << 8, (int)GameAction.Select => 1 << 9,
             >= (int)GameAction.PsL1 and <= (int)GameAction.PsR3 => 1 << (10 + a - (int)GameAction.PsL1),
             (int)GameAction.PsAnalog => InputRouter.Ps1AnalogBit,
+            _ => 0,
+        },
+        // N64Core.Nintendo64.PadButtons (A B Z Start Up Down Left Right L R C-Up C-Down C-Left C-Right); the stick's directions
+        // set no bit (InputRouter.Ps1Sticks reads them, as the PlayStation's)
+        ConsoleSystem.Nintendo64 => a switch
+        {
+            (int)GameAction.SnesB => 1 << 0, (int)GameAction.SnesY => 1 << 1, (int)GameAction.PsL2 => 1 << 2, (int)GameAction.Start => 1 << 3,
+            (int)GameAction.Up => 1 << 4, (int)GameAction.Down => 1 << 5, (int)GameAction.Left => 1 << 6, (int)GameAction.Right => 1 << 7,
+            (int)GameAction.PsL1 => 1 << 8, (int)GameAction.PsR1 => 1 << 9,
+            >= (int)GameAction.PsRStickUp and <= (int)GameAction.PsRStickRight => 1 << (10 + a - (int)GameAction.PsRStickUp),
             _ => 0,
         },
         ConsoleSystem.PokemonMini when a == (int)GameAction.PmShake => InputRouter.ShakeBit,
@@ -1201,7 +1235,7 @@ public sealed class InputRouter
         if (dir == old)
         {
             // the PlayStation's sticks move with the stick, not only when it crosses the dead zone
-            if (_system == ConsoleSystem.PlayStation && d.Kind == DevKind.Pad)
+            if (_system is ConsoleSystem.PlayStation or ConsoleSystem.Nintendo64 && d.Kind == DevKind.Pad)
             {
                 var o = Output;
                 o.Sticks1 = Ps1Sticks(0); o.Sticks2 = Ps1Sticks(1);
@@ -1429,7 +1463,7 @@ public sealed class InputRouter
                 int p = PadPlayer(d, false);
                 if (p < 0) continue;
                 if (p == 0 && mahjong) { d.Buttons = Held(S.Pad[p], d, mjRows); mj |= d.Buttons; continue; }
-                d.Buttons = Held(S.Pad[p], d, rows, sys == ConsoleSystem.PlayStation);
+                d.Buttons = Held(S.Pad[p], d, rows, sys is ConsoleSystem.PlayStation or ConsoleSystem.Nintendo64);
                 m[p] |= Bits(d.Buttons, sys);
             }
             else if (d.Remote)
@@ -1447,11 +1481,11 @@ public sealed class InputRouter
                     m[p] |= Bits(b, sys);
                 }
         }
-        if (sys is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance or ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X or ConsoleSystem.SegaCd or ConsoleSystem.VirtualBoy or ConsoleSystem.PcEngine or ConsoleSystem.PlayStation)
+        if (sys is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance or ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X or ConsoleSystem.SegaCd or ConsoleSystem.VirtualBoy or ConsoleSystem.PcEngine or ConsoleSystem.PlayStation or ConsoleSystem.Nintendo64)
         {
             // the console's own pad bits (12 / 10 / 14 / 17 of them); no turbo buttons
             o.P1 = m[0]; o.P2 = m[1]; o.P3 = m[2]; o.P4 = m[3]; o.P5 = m[4]; o.P6 = m[5]; o.P7 = m[6]; o.P8 = m[7];
-            if (sys == ConsoleSystem.PlayStation) { o.Sticks1 = Ps1Sticks(0); o.Sticks2 = Ps1Sticks(1); }
+            if (sys is ConsoleSystem.PlayStation or ConsoleSystem.Nintendo64) { o.Sticks1 = Ps1Sticks(0); o.Sticks2 = Ps1Sticks(1); }
         }
         else
         {

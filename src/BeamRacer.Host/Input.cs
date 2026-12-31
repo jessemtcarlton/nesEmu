@@ -178,6 +178,23 @@ public sealed class Input
                 else { s.Pad2 = c & 0x1FFFF; s.Pad4 = sticks; }
                 continue;
             }
+            if (system == ConsoleSystem.Nintendo64)
+            {
+                // the Nintendo 64's pads (InputSampler.WidePads: pads 1-2 in frame bytes 0-3, their sticks in 4-7; pads 3-4 and
+                // their sticks in N64Pads34, which EmulatorHost.ForCore puts in bytes 12-19). The stick follows the left stick's
+                // rows as an analog stick (an element bound to them presses nothing else); the C buttons are the right stick's rows
+                int c = InputResolver.Clean(r.Resolve(p, keys, m & ~r.Ps1StickElems(p, leftOnly: true), powerPad, system), system) & 0x3FFF;
+                int st = Ps1Sticks(r, p, keys, m, devs);
+                int stick = (st & 0xFF) | (-(sbyte)(st >> 8) & 0xFF) << 8; // the N64's stick: up is positive
+                if (stick >> 8 == 0x80) stick = (stick & 0xFF) | 0x7F00; // -(-128) is 127
+                switch (p)
+                {
+                    case 0: s.Pad1 = c; s.Pad3 = stick; break;
+                    case 1: s.Pad2 = c; s.Pad4 = stick; break;
+                    default: Interlocked.Exchange(ref N64Pads34[p - 2], c | stick << 16); break;
+                }
+                continue;
+            }
             if (system is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance or ConsoleSystem.MegaDrive or ConsoleSystem.VirtualBoy || Platforms.IsPlugin(system))
             {
                 // the core's own frame bytes (EmulatorHost.ForCore): Super NES and Mega Drive pads 1-2 in bytes 0-1 / 2-3 (a plugin
@@ -202,7 +219,7 @@ public sealed class Input
             if ((v & InputResolver.TurboABit) != 0) turbo |= PortInput.TurboA << (2 * p);
             if ((v & InputResolver.TurboBBit) != 0) turbo |= PortInput.TurboB << (2 * p);
         }
-        s.WidePads = system == ConsoleSystem.PcEngine;
+        s.WidePads = system is ConsoleSystem.PcEngine or ConsoleSystem.Nintendo64;
         s.Ps1Pads = system == ConsoleSystem.PlayStation;
         if (s.WidePads || s.Ps1Pads) return;
         s.Turbo = turbo;
@@ -252,6 +269,10 @@ public sealed class Input
     /// sensors on 1-8, the Party Tap's buttons on 1-6).</summary>
     public static bool UsesMatKeys(ExpansionDevice e) => e is ExpansionDevice.FamilyTrainer or ExpansionDevice.ExcitingBoxing or ExpansionDevice.PartyTap;
 
+    /// <summary>The Nintendo 64's pads 3 and 4 (<see cref="Apply"/>): the 14 buttons (Nintendo64.PadButtons) in bits 0-13, the
+    /// stick's X in bits 16-23 and Y in 24-31 (signed, up positive). Read by the emulation thread (EmulatorHost.ForCore).</summary>
+    public readonly int[] N64Pads34 = new int[2];
+
     /// <summary>Where <see cref="Apply"/> puts each player's device actions and the pads of players 3 and 4 on the consoles with
     /// two-byte pads (a multitap), or null. Set by the host.</summary>
     public DeviceSampler? DeviceSink { get; set; }
@@ -288,12 +309,16 @@ public sealed class Input
 
     /// <summary>Emulation thread: turns the motors of the controllers driving player 1 on (a medium rumble) or off (the Pokémon
     /// Mini's rumble motor). Nothing in test runs (<see cref="IPadBackend.AllowOutput"/>). False when none can rumble.</summary>
-    public bool RumblePlayer1(bool on)
+    public bool RumblePlayer1(bool on) => RumblePlayer(0, on);
+
+    /// <summary>Emulation thread: the motors of the controllers driving <paramref name="player"/> on (a medium rumble) or off (a
+    /// Nintendo 64 Rumble Pak's motor). Nothing in test runs. False when none can rumble.</summary>
+    public bool RumblePlayer(int player, bool on)
     {
-        if (!Devices.AllowOutput) return false;
+        if (!Devices.AllowOutput || (uint)player >= (uint)_assign.Length) return false;
         var devs = _assignDevs;
         bool any = false;
-        foreach (int i in _assign[0])
+        foreach (int i in _assign[player])
             if (i < devs.Length && devs[i].Connected) any |= Devices.Rumble(devs[i], on ? 0.55f : 0, on ? 0.35f : 0);
         return any;
     }
