@@ -13,6 +13,8 @@
     { "name": "Famicom (4-player adapter, microphone, Family Trainer, Arkanoid, Bandai Hyper Shot)", "status": "done" },
     { "name": "Datach Joint ROM System (barcode reader, both EEPROMs)", "status": "done", "notes": "the reader's timing was measured on the games (unverified on hardware)" },
     { "name": "Jissen Mahjong controller", "status": "done", "notes": "the tile rows' read order unverified" },
+    { "name": "Famicom expansion devices: Oeka Kids tablet, Konami Hyper Shot, Exciting Boxing punching bag, Party Tap, Pachinko controller, the Family Trainer on the expansion port", "status": "done", "notes": "from the NES 2.0 header or the game database; the Oeka Kids handshake follows the wiki's read routine; the punching bag's and the Party Tap's polarity are unverified" },
+    { "name": "Top Rider bike", "status": "not supported", "notes": "its read protocol is left open in the public description" },
     { "name": "PAL NES", "status": "done" },
     { "name": "Dendy (UMC famiclone timing)", "status": "done", "notes": "never chosen automatically, only suggested" },
     { "name": "Famicom Disk System", "status": "done" },

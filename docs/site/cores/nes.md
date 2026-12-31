@@ -231,7 +231,10 @@ NES Four Score and Famicom 4-player adapter, Zapper (light sensed from pixels th
 paddle (NES and Famicom), Power Pad / Family Trainer (sides A/B), the Bandai Hyper Shot (the Zapper in port 2 plus its
 built-in controller on `$4016` D1, fed from player 1; NES 2.0 device 0x0A), the Jissen Mahjong controller (`JissenMahjong.cs`:
 three rows of buttons selected by `$4016` D1-D2, read on `$4017` D1; NES 2.0 device 0x15; player 1's bindings drive it), and
-the Famicom microphone bit (`$4016` bit 2). NES 2.0 byte 15 suggests a configuration.
+the Famicom microphone bit (`$4016` bit 2), and on the expansion port (`FamicomDevices.cs`, from the NESdev wiki) the Family
+Trainer mat (the Power Pad's matrix by the row `$4016` selects), the Oeka Kids tablet (an 18-bit report with its handshake on
+`$4017` D2 / D3), the Konami Hyper Shot, the Exciting Boxing punching bag, the Party Tap and the Coconuts Pachinko controller
+(its lever from the paddle). NES 2.0 byte 15 suggests a configuration (devices 0Dh-0Eh, 12h-14h, 16h, 17h for these).
 
 **Datach Joint ROM System** (mapper 157, `Mapper016`, `I2cEeprom.cs`, `DatachBarcode.cs`): the unit's 24C02, Battle Rush's
 X24C01 on the cartridge (NES 2.0 PRG-NVRAM 128 bytes; clocked by `$8000-$8003` D3; the two data outputs ANDed; stored after the

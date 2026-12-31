@@ -54,7 +54,8 @@
       "name": "Joysticks (port swap), paddles, keyboard",
       "status": "done"
     },
-    { "name": "Commodore 1351 mouse (proportional mode)", "status": "done", "notes": "Emulation > Commodore > Controller ports" }
+    { "name": "Commodore 1351 mouse (proportional mode)", "status": "done", "notes": "Emulation > Commodore > Controller ports" },
+    { "name": "Paddles through the SID's POT lines (two per port), Koala Pad", "status": "done", "notes": "Emulation > Commodore > Controller ports; the paddle's direction and the Koala Pad's reads are from their common descriptions (unverified)" }
   ],
   "firmware": {
     "summary": "Built-in, original optional",

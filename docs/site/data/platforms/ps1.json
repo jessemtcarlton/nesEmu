@@ -64,7 +64,8 @@
       "status": "queued",
       "notes": "what it must provide: docs/cleanroom/PS1.md"
     },
-    { "name": "Mouse, GunCon, Justifier (IRQ10), multitaps (up to 8 pads)", "status": "done", "notes": "Settings > PlayStation > Controller ports; the multitap's sockets answer as digital pads" }
+    { "name": "Mouse, GunCon, Justifier (IRQ10), multitaps (up to 8 pads)", "status": "done", "notes": "Settings > PlayStation > Controller ports; the multitap's sockets answer as digital pads" },
+    { "name": "neGcon, analog joystick (flight stick)", "status": "done", "notes": "Controller ports; the neGcon's twist from the mouse X or a pad's stick, I / II / L from Cross / Square / L1 or a script; the analog joystick's sticks from the pad's" }
   ],
   "firmware": {
     "summary": "Original only",

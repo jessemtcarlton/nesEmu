@@ -78,3 +78,11 @@ This code was written without looking at Mesen, Mesen 2, MesenCE or any other em
 the previous implementation of these files: no git history, diffs, blame or old commits of the affected files, no other
 worktree, and no files outside this worktree except the test ROMs and their documentation under `C:\repos\nes\testroms`
 (read-only). The identifiers and the structure are my own.
+
+## Famicom expansion devices (`src/NesCore/FamicomDevices.cs`)
+
+From the NESdev wiki pages "Family Trainer Mat", "Oeka Kids tablet", "Konami Hyper Shot", "Exciting Boxing Punching Bag",
+"Party Tap" and "Coconuts Pachinko Controller". The Oeka Kids tablet follows the wiki's read routine (bit 2 high while the
+strobe is low or the clock is low), where the page's one-line summary of the handshake reads differently; the routine is what
+games run. Unverified: the punching bag's and the Party Tap's polarity (a hit or a press reads 0 / 1 as written in the code),
+the Hyper Shot's (active high, inferred). The Top Rider bike is not built: the page leaves its clocking open.

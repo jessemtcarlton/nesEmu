@@ -28,7 +28,7 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 6 partial, 3 in progress, 1 queued |
 | Core and CPU projects | 20 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 377,873 in 2,146 files |
+| Source lines (non-blank C# and assembly) | 379,673 in 2,157 files |
 | Test commands | 180 `NesTest` commands (`tools/NesTest/Program.cs`) |
 | Games checked by sweeps | 11,688 titles in 37 sets, 11,050 ok (94.5%) |
 
@@ -38,24 +38,24 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 
 | Platform | Status | Coverage | vs reference cores | Firmware | Code lines | Known issues | Pages |
 |---|---|---|---|---|---|---|---|
-| [NES / Famicom](#nes--famicom) | done | NES / Famicom (No-Intro, headered): 1392 of 1392 ok, 2026-12-28<br>Famicom Disk System: 198 of 200 ok, 2 flagged, 2026-12-28 | 20 match, 0 close of 20 | None for cartridges; FDS built-in, original optional | 14,237 | 15 | [core](cores/nes.md), [compat](compat/nes.md) |
+| [NES / Famicom](#nes--famicom) | done | NES / Famicom (No-Intro, headered): 1392 of 1392 ok, 2026-12-28<br>Famicom Disk System: 198 of 200 ok, 2 flagged, 2026-12-28 | 20 match, 0 close of 20 | None for cartridges; FDS built-in, original optional | 14,296 | 15 | [core](cores/nes.md), [compat](compat/nes.md) |
 | [Game Boy / Game Boy Color](#game-boy--game-boy-color) | done | Game Boy: 1048 of 1051 ok, 1 flagged, 2026-12-28<br>Game Boy Color: 918 of 928 ok, 4 flagged, 2026-12-28 | gb: 14 match, 5 close of 20; gbc: 0 match, 6 close of 20 | Built-in; original optional | 5,523 | 10 | [core](cores/gb.md), [compat](compat/gb.md) |
 | [Super NES / Super Famicom](#super-nes--super-famicom) | done | Super NES / Super Famicom (No-Intro): 1570 of 1746 ok, 158 flagged, 2026-12-28<br>Satellaview (BS-X) (built-in BIOS): 178 of 212 ok, 5 flagged, 2026-12-27<br>Sufami Turbo (built-in BIOS): 12 of 13 ok, 2026-12-27<br>Super NES / Super Famicom, Super FX games: 8 of 9 ok, 1 flagged, 2026-12-28<br>Super NES / Super Famicom, SA-1 games: 33 of 34 ok, 1 flagged, 2026-12-27 | 7 match, 10 close of 20 | Built-in; none needed | 10,653 | 34 | [core](cores/snes.md), [compat](compat/snes.md) |
 | [Game Boy Advance](#game-boy-advance) | done | Game Boy Advance: 1541 of 1543 ok, 2026-12-28 | 10 match, 8 close of 20 | Built-in; original optional | 5,785 | 14 | [core](cores/gba.md), [compat](compat/gba.md) |
-| [SG-1000 / Master System / Game Gear](#sg-1000--master-system--game-gear) | done | SG-1000: 73 of 73 ok, 2026-12-27<br>Master System / Mark III: 347 of 348 ok, 2026-12-28<br>Game Gear: 353 of 354 ok, 2026-12-28 | sg1000: 3 match, 17 close of 20; sms: 18 match, 2 close of 20; gg: 20 match, 0 close of 20 | None needed | 3,956 | 10 | [core](cores/sega8.md), [compat](compat/sega8.md) |
+| [SG-1000 / Master System / Game Gear](#sg-1000--master-system--game-gear) | done | SG-1000: 73 of 73 ok, 2026-12-27<br>Master System / Mark III: 347 of 348 ok, 2026-12-28<br>Game Gear: 353 of 354 ok, 2026-12-28 | sg1000: 3 match, 17 close of 20; sms: 18 match, 2 close of 20; gg: 20 match, 0 close of 20 | None needed | 4,040 | 10 | [core](cores/sega8.md), [compat](compat/sega8.md) |
 | [Mega Drive / Genesis / 32X / Sega CD](#mega-drive--genesis--32x--sega-cd) | done | Mega Drive / Genesis: 925 of 932 ok, 4 flagged, 2026-12-28<br>32X: 34 of 34 ok, 2026-12-27<br>Sega CD / Mega-CD (built-in BIOS): 44 of 62 ok, 18 flagged, 2026-12-28<br>Sega CD / Mega-CD (the user's BIOS files: bios_CD_U/E/J.bin): 50 of 62 ok, 12 flagged, 2026-12-28 | md: 14 match, 6 close of 20; 32x: 0 match, 9 close of 20; segacd: 0 match, 0 close of 6 | None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional | 14,414 | 16 | [core](cores/md.md), [compat](compat/md.md) |
 | [Virtual Boy](#virtual-boy) | done | Virtual Boy (No-Intro): 22 of 22 ok, 2026-12-27 | 4 match, 16 close of 20 | - | - | 0 | [core](cores/vb.md), [compat](compat/vb.md) |
 | [Pokémon Mini](#pokémon-mini) | done | Pokémon Mini (No-Intro): 16 of 16 ok, 2026-12-27 | 0 match, 9 close of 16 | - | - | 0 | [core](cores/pokemini.md), [compat](compat/pokemini.md) |
 | [Game & Watch](#game--watch) | partial | Game & Watch (No-Intro program ROM dumps): 12 of 12 ok, 2026-12-27 | - | - | 2,476 | 6 | [core](cores/gameandwatch.md), [compat](compat/gameandwatch.md) |
 | [PC Engine / TurboGrafx-16](#pc-engine--turbografx-16) | partial | PC Engine / TurboGrafx-16: 295 of 297 ok, 2 flagged, 2026-12-28<br>SuperGrafx: 5 of 5 ok, 2026-12-28<br>PC Engine CD-ROM² / TurboGrafx-CD (built-in System Card): 23 of 24 ok, 1 flagged, 2026-12-28 | pce: 16 match, 1 close of 20; sgx: 3 match, 2 close of 5 | None for HuCards; CD games use the built-in System Card | 10,443 | 4 | [core](cores/pce.md), [compat](compat/pce.md) |
-| [Commodore 64](#commodore-64) | partial | Commodore 64 (cartridges): 205 of 304 ok, 69 flagged, 2026-12-28<br>Commodore 64 (Tapes): 124 of 153 ok, 4 flagged (sample 153 of the 154 tapes sampled on 2026-12-21 (every 11th, firmware zips left out); Storm Warrior is now named (Budget) in the set of 1654), 2026-12-28<br>Commodore 64 (PP, Preservation Project .nib disks): 56 of 121 ok, 52 flagged (sample 121 of the 152 disks sampled on 2026-12-21 (every 11th, firmware zips left out) that keep their names in the current set of 1310), 2026-12-28 | 0 match, 5 close of 20 | Built-in, original optional | 11,307 | 15 | [core](cores/c64.md), [compat](compat/c64.md) |
-| [Commodore VIC-20](#commodore-vic-20) | partial | Commodore VIC-20: 209 of 287 ok, 57 flagged, 2026-12-28 | 0 match, 0 close of 20 | Built-in, original optional | 11,307 | 13 | [core](cores/vic20.md), [compat](compat/vic20.md) |
-| [MSX / MSX2](#msx--msx2) | partial | MSX: 498 of 545 ok, 46 flagged, 2026-12-28<br>MSX2: 132 of 149 ok, 17 flagged, 2026-12-28 | msx: 0 match, 4 close of 20; msx2: 0 match, 5 close of 20 | Built-in, original optional | 13,604 | 4 | [core](cores/msx.md), [compat](compat/msx.md) |
-| [Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx](#atari-2600--5200--7800--8-bit-computers--lynx) | in progress | Atari 2600: 470 of 482 ok, 8 flagged, 2026-12-27<br>Atari 5200: 67 of 71 ok, 3 flagged, 2026-12-27<br>Atari 7800: 55 of 59 ok, 3 flagged, 2026-12-27<br>Atari Lynx: 73 of 74 ok, 1 flagged, 2026-12-27<br>Atari 400/800/XL/XE: 3 of 8 ok, 2 flagged, 2026-12-27 | a2600: 0 match, 6 close of 20; a5200: 0 match, 5 close of 20; a7800: 0 match, 2 close of 20; lynx: 0 match, 9 close of 20 | None for the 2600; built-in firmware for the 5200, 7800, the Lynx and the 400/800/XL/XE (OS only, no BASIC), originals optional | 14,418 | 14 | [core](cores/atari8.md), [compat](compat/atari8.md) |
+| [Commodore 64](#commodore-64) | partial | Commodore 64 (cartridges): 205 of 304 ok, 69 flagged, 2026-12-28<br>Commodore 64 (Tapes): 124 of 153 ok, 4 flagged (sample 153 of the 154 tapes sampled on 2026-12-21 (every 11th, firmware zips left out); Storm Warrior is now named (Budget) in the set of 1654), 2026-12-28<br>Commodore 64 (PP, Preservation Project .nib disks): 56 of 121 ok, 52 flagged (sample 121 of the 152 disks sampled on 2026-12-21 (every 11th, firmware zips left out) that keep their names in the current set of 1310), 2026-12-28 | 0 match, 5 close of 20 | Built-in, original optional | 11,356 | 15 | [core](cores/c64.md), [compat](compat/c64.md) |
+| [Commodore VIC-20](#commodore-vic-20) | partial | Commodore VIC-20: 209 of 287 ok, 57 flagged, 2026-12-28 | 0 match, 0 close of 20 | Built-in, original optional | 11,356 | 13 | [core](cores/vic20.md), [compat](compat/vic20.md) |
+| [MSX / MSX2](#msx--msx2) | partial | MSX: 498 of 545 ok, 46 flagged, 2026-12-28<br>MSX2: 132 of 149 ok, 17 flagged, 2026-12-28 | msx: 0 match, 4 close of 20; msx2: 0 match, 5 close of 20 | Built-in, original optional | 13,688 | 4 | [core](cores/msx.md), [compat](compat/msx.md) |
+| [Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx](#atari-2600--5200--7800--8-bit-computers--lynx) | in progress | Atari 2600: 470 of 482 ok, 8 flagged, 2026-12-27<br>Atari 5200: 67 of 71 ok, 3 flagged, 2026-12-27<br>Atari 7800: 55 of 59 ok, 3 flagged, 2026-12-27<br>Atari Lynx: 73 of 74 ok, 1 flagged, 2026-12-27<br>Atari 400/800/XL/XE: 3 of 8 ok, 2 flagged, 2026-12-27 | a2600: 0 match, 6 close of 20; a5200: 0 match, 5 close of 20; a7800: 0 match, 2 close of 20; lynx: 0 match, 9 close of 20 | None for the 2600; built-in firmware for the 5200, 7800, the Lynx and the 400/800/XL/XE (OS only, no BASIC), originals optional | 14,719 | 14 | [core](cores/atari8.md), [compat](compat/atari8.md) |
 | [FM Towns](#fm-towns) | partial | FM Towns: 7 of 9 ok, 2 flagged, 2026-12-27 | - | Original only (for now) | 7,853 | 6 | [core](cores/fmtowns.md), [compat](compat/fmtowns.md) |
 | [Atari Jaguar](#atari-jaguar) | in progress | Atari Jaguar: 46 of 46 ok, 2026-12-27 | - | Built-in boot; the original boot ROM optional | 4,836 | 3 | [core](cores/jaguar.md), [compat](compat/jaguar.md) |
 | [Atari ST](#atari-st) | queued | - | - | - | - | 0 | - |
-| [PlayStation](#playstation) | in progress | PlayStation: 8 of 11 ok, 2026-12-30 | - | Original only | 5,679 | 6 | [core](cores/ps1.md), [compat](compat/ps1.md) |
+| [PlayStation](#playstation) | in progress | PlayStation: 8 of 11 ok, 2026-12-30 | - | Original only | 5,761 | 6 | [core](cores/ps1.md), [compat](compat/ps1.md) |
 
 ## Platforms and variants
 
@@ -69,6 +69,8 @@ Nintendo. Status: **done**. Cycle-exact 2A03: every CPU bus access is one cycle 
 | Famicom (4-player adapter, microphone, Family Trainer, Arkanoid, Bandai Hyper Shot) | done |  |
 | Datach Joint ROM System (barcode reader, both EEPROMs) | done | the reader's timing was measured on the games (unverified on hardware) |
 | Jissen Mahjong controller | done | the tile rows' read order unverified |
+| Famicom expansion devices: Oeka Kids tablet, Konami Hyper Shot, Exciting Boxing punching bag, Party Tap, Pachinko controller, the Family Trainer on the expansion port | done | from the NES 2.0 header or the game database; the Oeka Kids handshake follows the wiki's read routine; the punching bag's and the Party Tap's polarity are unverified |
+| Top Rider bike | not supported | its read protocol is left open in the public description |
 | PAL NES | done |  |
 | Dendy (UMC famiclone timing) | done | never chosen automatically, only suggested |
 | Famicom Disk System | done |  |
@@ -165,7 +167,8 @@ Sega. Status: **done**. One Z80-driven core with three models. The VDP is caught
 | Mappers: Sega, Codemasters, Korean, MSX | done |  |
 | Light Phaser | done |  |
 | 3-D glasses (SegaScope 3-D) | done | writes to FFF8h-FFFBh pick the eye; shown as anaglyph, one eye, side by side, cross-eye, in a VR headset or Cardboard |
-| Paddle, Sports Pad, link partner | not supported |  |
+| Paddle Control (HPD-200), Japanese and export read modes | done | Emulation > Master System > Controller ports, or by the game (Alex Kidd BMX Trial, Galactic Protector, Megumi Rescue, Woody Pop: an unverified list); the Japanese mode's TR period is unverified |
+| Sports Pad, link partner | not supported | the Sports Pad's protocol has no public document |
 | Debug viewers (sprites, VRAM tiles, the background in mode 4 and the TMS modes, palettes, the four PSG channels with history and a debug mute, memory) and the processor debugger (Z80) | done | desktop: the shared viewers and Debug > Debugger; Android: the shared viewers and the processor debugger (the Debugger tab) on the Debug screen; the Japanese FM unit is not listed in the sound viewer |
 
 Firmware: Games boot directly in the state the BIOS leaves (IM 1, stack, port 3Eh, banks, VDP registers); no logo, no header check. Not used: original BIOS images cannot be loaded.
@@ -266,6 +269,7 @@ Commodore. Status: **partial** (branch `commodore`). A cycle-by-cycle 6510 again
 | 1571 / 1581 disks (.d71, .d81) | partial | on the virtual drive (BAM, directory, files, N / V / S on both formats); there is no true 1571 / 1581 drive, so the drive ROMs are not used and fast loaders written for those drives do not run |
 | Joysticks (port swap), paddles, keyboard | done |  |
 | Commodore 1351 mouse (proportional mode) | done | Emulation > Commodore > Controller ports |
+| Paddles through the SID's POT lines (two per port), Koala Pad | done | Emulation > Commodore > Controller ports; the paddle's direction and the Koala Pad's reads are from their common descriptions (unverified) |
 
 Firmware: BeamRacer's own KERNAL (stubs at the documented entry points running C# routines), a V2-format BASIC interpreter and an 8 x 8 font (src/CommodoreCore/CbmFirmware*.cs, CbmFont.cs). Loads and runs cartridges, .prg, .t64, .tap and .d64. Commodore's KERNAL, BASIC and character ROMs and the 1541 drive ROM from the user's files (Auto / Built-in / Original); their CRC is the IBiosCore identity in states and netplay.
 
@@ -321,6 +325,7 @@ Atari. Status: **in progress** (branch `atari-computers`). The Atari 2600, 5200,
 | Atari Lynx | done | Mikey, Suzy sprites and math, audio, EEPROM, rotation, handheld frame; ComLynx not connected |
 | Atari 5200 | done | ANTIC (display lists, modes 2-F, fine scrolling, DMA cycle map), GTIA (players / missiles, priorities, collisions, GTIA modes), POKEY; one-chip, two-chip and Bounty Bob cartridges; four controllers (stick through the pots from the d-pad, keypad, top and bottom buttons); clean-room firmware, original optional |
 | Atari 400/800/XL/XE | partial | 800 / 800XL / 130XE (PORTB banking), the shared keyboard, disk drive 1 (.atr with writes to the overlay, .atx track images with phantom / missing / weak sectors and the 810's ideal timing, KryoFlux flux dumps of single-density disks decoded into track images), the program recorder (.cas), .xex, cartridges (8 / 16 KB, right slot, XEGS, .car); BeamRacer's OS (vectors, CIO with E: / S: / K: / C:, DOS's own D: handler, SIO, DSKINV, VBI and timers). Not built: BASIC (original BASIC selectable, unverified; a built-in one is feasible but only Air Rescue I needs it), enhanced-density flux dumps, the printer, writing tapes; RetroAchievements not offered. |
+| Controllers: 2600 paddles, driving controller, keypad, booster grip and Trak-Ball (both modes); 5200 Trak-Ball; 8-bit paddles (8) and Trak-Ball (both modes) | done | the plugin ports (SDK 1.1) in Emulation > Platforms, the computers' in Emulation > Atari > Controller ports; the mouse, a pad's stick or keys drive them. The Trak-Ball's X polarity, the 2600 paddle's direction and the 5200 Trak-Ball's scale are unverified |
 
 Firmware: 5200: BeamRacer's firmware (Bios5200.cs) provides the entry points games jump into (NMI, IRQ dispatcher, system VBI, exit, keypad routine, default vector table), found by running the original as a black box, and its own font; cartridges start without the title screen. 7800: the console starts in the state the BIOS leaves (7800 mode locked, no cartridge signature check) at the cartridge's reset vector. Lynx: BeamRacer's start-up loads the title picture and the program named by the cartridge's directory and starts the program, without decrypting the loader (LynxBoot.cs). 400/800/XL/XE: BeamRacer's OS (Atari8Os.cs, Atari8.Os.cs, Atari8.Cio.cs): the documented vectors and RAM variables, CIO and its handlers, SIO and the boot, as traps and short 6502 routines; no BASIC. 5200: the 2 KB BIOS optional. 7800: the 4 KB BIOS optional. Lynx: the 512-byte boot ROM (lynxboot.img) optional; with it every game of the set boots. 400/800/XL/XE: the 10 KB (800) or 16 KB (XL / XE) OS and the 8 KB BASIC optional, set in the menu or found by the library scan (FirmwareCatalog platform atari8; Operating system: Auto, Built-in, From library) (unverified: no original ROMs were available to run).
 
@@ -382,6 +387,7 @@ Sony. Status: **in progress** (branch `worktree-agent-a4caaef617d63438d`). Being
 | Viewers, processor debugger, GTE registers | queued |  |
 | BeamRacer BIOS | queued | what it must provide: docs/cleanroom/PS1.md |
 | Mouse, GunCon, Justifier (IRQ10), multitaps (up to 8 pads) | done | Settings > PlayStation > Controller ports; the multitap's sockets answer as digital pads |
+| neGcon, analog joystick (flight stick) | done | Controller ports; the neGcon's twist from the mouse X or a pad's stick, I / II / L from Cross / Square / L1 or a script; the analog joystick's sticks from the pad's |
 
 Firmware: None: BeamRacer has no PlayStation BIOS. A disc opened without one says so (the desktop apps ask for the file). The user's 512 KB BIOS, found by its CRC32 among the known images (docs/cleanroom/PS1.md: names, sizes and hashes only), the disc's region first: the file chosen in Settings > PlayStation (read where it is, never copied), the library's firmware store (catalog platform "ps1"), the settings folder, the disc's folder; Android: one imported into the app's files; libretro: the system directory. Its CRC is the IBiosCore identity in states and netplay. Fast boot starts the disc's boot file where the BIOS would start its shell, with no BIOS code changed.
 
@@ -564,12 +570,12 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 
 | Project | Files | Lines |
 |---|---|---|
-| `src/AtariCore` | 100 | 13,579 |
+| `src/AtariCore` | 102 | 13,880 |
 | `src/BeamRacer.Avalonia` | 104 | 17,196 |
-| `src/BeamRacer.Host` | 129 | 18,552 |
-| `src/BeamRacer.Libretro` | 26 | 1,656 |
-| `src/BeamRacer.Sdk` | 42 | 788 |
-| `src/CommodoreCore` | 65 | 10,468 |
+| `src/BeamRacer.Host` | 129 | 18,623 |
+| `src/BeamRacer.Libretro` | 26 | 1,672 |
+| `src/BeamRacer.Sdk` | 45 | 846 |
+| `src/CommodoreCore` | 65 | 10,517 |
 | `src/FmTownsCore` | 23 | 3,888 |
 | `src/GbCore` | 52 | 5,523 |
 | `src/GbaCore` | 37 | 5,785 |
@@ -579,14 +585,14 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/Mos6502Core` | 8 | 839 |
 | `src/MsxCore` | 48 | 9,648 |
 | `src/MusicCore` | 51 | 6,380 |
-| `src/NesAndroid` | 149 | 27,226 |
-| `src/NesCore` | 472 | 74,511 |
+| `src/NesAndroid` | 150 | 27,402 |
+| `src/NesCore` | 474 | 75,004 |
 | `src/NesEmu` | 154 | 27,589 |
 | `src/PceCore` | 43 | 10,443 |
 | `src/PmCore` | 26 | 2,825 |
-| `src/Ps1Core` | 21 | 5,679 |
+| `src/Ps1Core` | 21 | 5,761 |
 | `src/Sh2Core` | 6 | 1,322 |
-| `src/SmsCore` | 31 | 3,078 |
+| `src/SmsCore` | 32 | 3,162 |
 | `src/SnesCore` | 65 | 10,653 |
 | `src/VbCore` | 23 | 2,745 |
 | `src/X86Core` | 14 | 3,965 |
@@ -595,8 +601,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `tools/Feasibility` | 3 | 470 |
 | `tools/FeasibilityAndroid` | 1 | 61 |
 | `tools/FeasibilityKernels` | 30 | 5,005 |
-| `tools/NesTest` | 338 | 93,993 |
-| total | 2,146 | 377,873 |
+| `tools/NesTest` | 340 | 94,463 |
+| total | 2,157 | 379,673 |
 
 ## Compatibility statuses
 

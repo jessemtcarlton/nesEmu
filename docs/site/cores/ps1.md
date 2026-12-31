@@ -45,7 +45,8 @@ and the debugger tools have not been checked yet.
   card protocol, and what each port holds (Settings > PlayStation > Controller ports): the mouse (5A12h), the GunCon (5A63h: X
   in 8 MHz clocks and Y in lines of the aimed point, from the display range), the Konami Justifier (5A31h: IRQ10 at the aimed
   dot on the lines it sees, for the game to read the timers; the number of lines is unverified), the multitap (5A80h, method 1
-  and method 2; up to eight pads with two, each socket a digital pad). The frame carries eight pads (`Ps1InputLayout`).
+  and method 2; up to eight pads with two, each socket a digital pad), the neGcon (5A23h: twist, I, II, L) and the analog
+  joystick (5A53h: its own button order, then both sticks). The frame carries eight pads (`Ps1InputLayout`).
 - **SPU** (`Spu.cs`): see the table above; the SPU IRQ on its address (voice reads, transfers, capture).
 - **MDEC** (`Mdec.cs`): the run-length / DCT decoding of the movies into 15- or 24-bit pixels, fed and drained by DMA 0 / 1.
 
