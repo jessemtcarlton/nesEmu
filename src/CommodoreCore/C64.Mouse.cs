@@ -19,11 +19,11 @@ public sealed partial class C64
         new("Port 2", ["Joystick", "1351 Mouse"], 2, 4),
     ];
 
-    /// <summary>The mice of ports 1 and 2 (bytes 20 and 23, after the keyboard).</summary>
+    /// <summary>The mice of ports 1 and 2 (bytes 24 and 27, after the keyboard at 12-20).</summary>
     public static readonly InputDeviceSlot[] MouseSlots =
     [
-        new("1351 Mouse (port 1)", InputDeviceKind.Mouse, 0, 20, 0, 1 << PortMouse),
-        new("1351 Mouse (port 2)", InputDeviceKind.Mouse, 1, 23, 1, 1 << PortMouse),
+        new("1351 Mouse (port 1)", InputDeviceKind.Mouse, 0, 24, 0, 1 << PortMouse),
+        new("1351 Mouse (port 2)", InputDeviceKind.Mouse, 1, 27, 1, 1 << PortMouse),
     ];
 
     protected override IReadOnlyList<InputDeviceSlot>? LayoutSlots => MouseSlots;

@@ -672,6 +672,10 @@ static class InputDevTest
     static void Commodore()
     {
         var c = new C64();
+        bool built;
+        try { built = c.Input.Slots.Count == 2 && c.Input.Keyboard != null; }
+        catch (ArgumentException) { built = false; }
+        Check(built, "c64: the layout holds the keyboard and both mice without overlapping");
         var f = new InputFrame();
         C64.MousePlugs[0].Write(ref f, C64.PortMouse);
         C64.MouseSlots[0].WriteMotion(ref f, 70, -5, InputDeviceSlot.MouseRight);
