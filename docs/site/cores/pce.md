@@ -163,8 +163,8 @@ state lacks gets its power-on value (the console is powered on before the values
 is skipped, so a state of a later build loads too, without what that build added. A later format version is refused ("made by
 a newer version of the emulator").
 
-Version 1 states (the raw body with only a hash of its layout: every build up to v1.0.1294 and main 20b519de) load through
-the layouts of the builds that wrote them, recovered from the git history: the 74 commits on main that changed src/PceCore,
+Version 1 states (the raw body with only a hash of its layout: every build up to v1.0.1294 and main ba2a5494) load through
+the layouts of the builds that wrote them, recovered from the git history: the 76 commits on main that changed src/PceCore,
 src/NesCore or src/Mos6502Core since the core began (d6d0e450) hold 2 distinct layouts (`src/PceCore/Resources/state-layouts.txt.gz`,
 remade by `scripts/state-layouts.sh`; the commits each covers are in `state-layouts.md`). A version 1 state of a build not
 among them (a local build of a branch) is refused ("an incompatible emulator build"). The fields those states lack (the
