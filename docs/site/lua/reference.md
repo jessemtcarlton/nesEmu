@@ -382,14 +382,37 @@ A device given a position without its "aimed" control is drawn as aimed.
 ```
 
 Button names and order are the system's own (Super NES: `B Y Select Start Up Down Left Right A X L R`). The test suite checks
-the NES (4 ports; devices Zapper and four more, the last the Jissen Mahjong controller), Game Boy (1 port, 1 device), Super NES (2 ports) and Game Boy Advance
-(1 port) layouts. The `input` table also holds the [mouse stubs](reference-compat.md#stubs) `input.get`, `input.read`,
+the NES (4 ports; devices Zapper and ten more, the Jissen Mahjong controller and the Famicom expansion devices among them), Game
+Boy (1 port, 1 device), Super NES (5 ports, the multitap's among them; 4 devices) and Game Boy Advance (1 port) layouts. The `input` table also holds the [mouse stubs](reference-compat.md#stubs) `input.get`, `input.read`,
 `input.getmouse` and `input.update`.
 
-The Super NES, Mega Drive, PC Engine, PlayStation and Commodore 64 layouts list their light guns and mice too (for example
-`"Light gun"`, `"Justifier 2"`, `"Mouse (port 2)"`), `connected` only while the port holds that device (the Controller ports
-choice). Scripts read them but cannot set them (only `joypad.set` and the NES `zapper.*`
-drive the game).
+The Super NES, Mega Drive, PC Engine, PlayStation, Commodore 64, Master System, Atari computers and plugin platforms' layouts
+list their light guns, mice, paddles, dials and trackballs too (for example `"Light gun"`, `"Justifier 2"`, `"Mouse (port 2)"`,
+`"Paddle X (port 1)"`, `"Trak-Ball 2"`, `"Driving controller (left)"`, `"neGcon twist (port 1)"`), `connected` only while the
+port holds that device (the Controller ports choice).
+
+### Driving the devices
+
+| Function | Does |
+|---|---|
+| `input.set(device, values)` | Sets controls of a device of `input.layout().devices` for the next frame (any case): a light gun's `X`, `Y` (0-65535, fractions of the picture), `Aim`, `Trigger`, `A`, `B`, `C`, `Start`; a mouse's or trackball's `dX`, `dY` (-128 to 127, the movement this frame), `Left`, `Right`, `Middle`, `Start`; a paddle's or other axis's `Position` (0-255, 128 the centre), `Button`, `Button 2`; a dial's `Turn` (-128 to 127), `Button`, `Button 2`; a device's own controls (the neGcon's `I`, `II`, `L`). Numbers are clamped to the control's range. Raises `input.set: no device '...'` and `... has no '...'`. |
+| `input.plug(port, choice)` | Plugs `choice` (a name from the port's choices, or its number from 1) into `port` (a port's name, `"Port 1"`, or its number from 1) for the next frame, so a script can play with a device the menu has not chosen. Raises `input.plug: no port '...'`, `... takes ...` (the choices). |
+| `input.plugs()` -> table | What each port held in the last frame: `{ ["Port 1"] = "Paddles", ... }`. |
+
+Both write into the frame after the apps' own input (as `joypad.set` does), so movies record them and run-ahead replays
+them; they hold for one frame (call them every frame to keep a device turned), and they are refused during netplay and in
+hardcore mode. Example, a paddle swept across on the C64:
+
+```lua
+input.plug("Port 1", "Paddles")
+local x = 0
+while true do
+  input.plug("Port 1", "Paddles")
+  input.set("Paddle X (port 1)", { Position = x, Button = (x % 64) < 4 })
+  x = (x + 2) % 256
+  emu.frameadvance()
+end
+```
 
 ### Keyboards
 

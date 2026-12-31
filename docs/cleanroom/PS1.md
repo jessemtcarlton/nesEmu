@@ -154,3 +154,8 @@ Written from psx-spx ("Controllers - Mouse", "Controllers - Lightguns - Namco (G
 Justifier/Hyperblaster", "Controllers - Multitap"). Choices not given there (unverified): the brightness the guns see (any
 channel at 70h in the 15-bit VRAM pixel; a 24-bit display is taken as lit), the number of lines IRQ10 repeats on (8), the
 long multitap reply for a DualShock (each socket answers as a digital pad).
+
+The neGcon (ID 5A23h: the digital buttons, then twist, I, II, L, each 0-255) and the analog joystick (ID 5A53h: its own order
+of the digital buttons, then right X, right Y, left X, left Y) are from psx-spx ("Controllers - NeGcon", "Controllers -
+Analog Joystick"). The apps' choices (unverified only as a mapping, not a hardware fact): the twist from the mouse X or a pad's
+stick, I / II / L from Cross / Square / L1 when no depth is given; the joystick's buttons rearranged from the pad's.

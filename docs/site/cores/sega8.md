@@ -284,7 +284,10 @@ Test ROMs and data are fetched by `scripts/fetch-sms-testroms.sh`.
   through its compatibility mode (no such path in `Sms.Load`).
 - **Export first-revision VDP not selectable.** Export consoles always get the 315-5246; the 315-5124 quirks apply only with
   the Japanese flag (`Sms.Load`).
-- **Peripherals not emulated.** No Paddle, Sports Pad, keyboard or Gear-to-Gear partner (no code in `src/SmsCore`; the link
+- **The Paddle Control** (`Sms.Paddle.cs`, Emulation > Master System > Controller ports): the knob's two nibbles on bits 0-3,
+  the button on bit 4, TR saying which nibble; the Japanese HPD-200 toggles TR itself (period unverified), the export mode
+  follows TH from port 3Fh (SMS Power "Paddle"). Known paddle games get it in port A at load (an unverified list).
+- **Peripherals not emulated.** No Sports Pad (no public protocol document), keyboard or Gear-to-Gear partner (the link
   port reports nothing connected, clean-room doc "The Game Gear link port"). The 3-D glasses are shown, not emulated as a
   device: a Master System game's writes to `$FFF8-$FFFB` (bit 0: 1 opens the left lens, 0 the right, SMS Power) pick the eye
   of the next picture, the last picture of each eye is kept while the game alternates them (`Sms.Glasses.cs`,

@@ -364,12 +364,18 @@ public partial class MainActivity
         _controls.ConsoleLayout = _controls.Ps1 ? NesCore.Systems.ConsoleSystem.SuperNes : sys;
         if (GamepadInput.Ready) GamepadInput.Router.System = sys;
         // controllers claim players 3 and 4 with the NES's Four Score, or on the PC Engine with its multitap
-        GamepadInput.PlayerCount = sys == NesCore.Systems.ConsoleSystem.PcEngine ? (_host.PceMultitapSetting ? 4 : 2) : _host.Nes.InputConfig.PlayerCount;
+        // and on the other consoles with as many players as their ports take (the multitaps: up to 8)
+        GamepadInput.PlayerCount = sys == NesCore.Systems.ConsoleSystem.PcEngine ? (_host.PceMultitapSetting ? 4 : 2)
+            : _host.NesActive ? _host.Nes.InputConfig.PlayerCount : Math.Clamp(_host.CorePorts, 2, GamepadInput.MaxSlots);
         if (!_host.NesActive) { _controls.ZapperMode = _controls.PaddleMode = _controls.PowerPadMode = false; _controls.Invalidate(); }
         // another console's light gun or mouse (EmulatorHost.Devices.cs): a tap aims and fires, a drag moves the mouse
         _controls.Devices = _host.Devices;
         _controls.DeviceGunMode = _host.TouchDrives(NesCore.Systems.InputDeviceKind.LightGun);
-        _controls.DeviceMouseMode = !_controls.DeviceGunMode && _host.TouchDrives(NesCore.Systems.InputDeviceKind.Mouse);
+        // a drag moves a mouse, a trackball or a dial (its X), and sets a paddle (its X across the picture)
+        _controls.DeviceMouseMode = !_controls.DeviceGunMode && (_host.TouchDrives(NesCore.Systems.InputDeviceKind.Mouse)
+            || _host.TouchDrives(NesCore.Systems.InputDeviceKind.Trackball) || _host.TouchDrives(NesCore.Systems.InputDeviceKind.Dial));
+        _controls.DeviceAxisMode = !_controls.DeviceGunMode && !_controls.DeviceMouseMode && !_host.PaddleTiltSetting
+            && _host.TouchDrives(NesCore.Systems.InputDeviceKind.Axis);
     }
 
     /// <summary>The message for a game the cores cannot run (null: not one of those).</summary>

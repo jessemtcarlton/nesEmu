@@ -542,6 +542,15 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         ApplyCoreInput(Movies.Process(Lua.BeforeFrame(ForCore(FillSampler())))); // scripts run on every system
     }
 
+    /// <summary>Players 3-8 on a multitap (the core's layout says where: DeviceSampler.Fill), their bits within <paramref name="mask"/>.</summary>
+    void MultitapPorts(uint mask)
+    {
+        if (_core.Input.Ports.Count <= 2) return;
+        Devices.SetPort(2, (uint)_input.Pad3 & mask);
+        Devices.SetPort(3, (uint)_input.Pad4 & mask);
+        for (int p = 4; p < 8; p++) Devices.SetPort(p, (uint)Volatile.Read(ref _input.MorePads[p - 4]) & mask);
+    }
+
     PortInput FillSampler()
     {
         var s = Sampler;
@@ -554,6 +563,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         {
             // the PlayStation's pads (17 bits: InputSettings.ActionBit) and sticks (InputSampler.Ps1Pads; ForCore)
             s.Pad1 = _input.Combined & 0x1FFFF; s.Pad2 = _input.Pad2 & 0x1FFFF; s.Pad3 = _input.Sticks1; s.Pad4 = _input.Sticks2 & 0xFFFF;
+            MultitapPorts(0xFFFF); // pads 3-8 as buttons (the Analog bit 16 is for pads 1 and 2)
             return s.Sample();
         }
         if (PceActive)
@@ -569,6 +579,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             int p1 = _input.Combined, p2 = SnesActive || MdActive || _core is Ps1Core.Playstation ? _input.Pad2 : 0;
             s.Pad1 = p1 & 0xFF; s.Pad2 = (p1 >> 8) & 0xFF; s.Pad3 = p2 & 0xFF; s.Pad4 = (p2 >> 8) & 0xFF;
             s.Turbo = 0; s.Mic = false; s.PowerPad = 0;
+            MultitapPorts(uint.MaxValue);
             return s.Sample();
         }
         s.Pad1 = _input.Combined & 0xFF; s.Pad2 = _input.Pad2; s.Pad3 = _input.Pad3; s.Pad4 = _input.Pad4;

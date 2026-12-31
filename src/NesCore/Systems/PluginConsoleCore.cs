@@ -13,7 +13,7 @@ namespace NesCore.Systems;
 /// fault barrier: anything the plugin throws where it must not is turned into one <see cref="PluginFaultException"/>, after
 /// which <see cref="IsLoaded"/> is false and the plugin is not called again for that game.
 /// </summary>
-public sealed class PluginConsoleCore : ICartridgeCore, IBiosCore, IDisposable
+public sealed class PluginConsoleCore : ICartridgeCore, IBiosCore, IDevicePlugCore, IDisposable
 {
     readonly PlatformEntry _entry;
     IPlatformCore? _core;
@@ -312,8 +312,18 @@ public sealed class PluginConsoleCore : ICartridgeCore, IBiosCore, IDisposable
     {
         Span<byte> b = stackalloc byte[InputFrame.Size];
         _input.WriteTo(b);
-        try { Core.SetInput(b[..InputFrame.PadBytes]); } // the SDK's 12-byte frame
+        try { Core.SetInput(b[..FrameBytes]); } // the SDK's 12-byte frame, or the platform's own size (SDK 1.1)
         catch (Exception e) when (Unexpected(e)) { throw Fault(e, "taking input"); }
+    }
+
+    int FrameBytes => _entry.Info?.Input is { } spec ? Math.Clamp(spec.Bytes, InputFrame.PadBytes, InputLayoutSpec.MaxFrameSize) : InputFrame.PadBytes;
+
+    /// <summary>The plugin's devices for its game (SDK 1.1), or null.</summary>
+    public IReadOnlyList<int>? SuggestedPlugs()
+    {
+        if (_core == null || Faulted || !_loaded) return null;
+        try { return _core.SuggestedPlugs(); }
+        catch (Exception e) when (Unexpected(e)) { throw Fault(e, "choosing its devices"); }
     }
 
     public uint GetPortButtons(int port) => port < Input.Ports.Count ? Input.GetButtons(_input, port) : 0;

@@ -45,7 +45,8 @@ gets. Long play and sound quality have not been checked yet.
   card protocol, and what each port holds (Settings > PlayStation > Controller ports): the mouse (5A12h), the GunCon (5A63h: X
   in 8 MHz clocks and Y in lines of the aimed point, from the display range), the Konami Justifier (5A31h: IRQ10 at the aimed
   dot on the lines it sees, for the game to read the timers; the number of lines is unverified), the multitap (5A80h, method 1
-  and method 2; up to eight pads with two, each socket a digital pad). The frame carries eight pads (`Ps1InputLayout`).
+  and method 2; up to eight pads with two, each socket a digital pad), the neGcon (5A23h: twist, I, II, L) and the analog
+  joystick (5A53h: its own button order, then both sticks). The frame carries eight pads (`Ps1InputLayout`).
   Settings > PlayStation puts a card in slot 2 (saved with card 1 in the game's save once used: 256 KB) and starts the pads
   in analog mode; the Analog row toggles it as the button does.
 - **SPU** (`Spu.cs`): see the table above; the SPU IRQ on its address (voice reads, transfers, capture). The main mix may
@@ -76,8 +77,8 @@ the field layout of every saved class, then the values, applied by field name) f
 power-on value and a field this build lacks is skipped, so states of later builds load too; a later format version is
 refused ("made by a newer version of the emulator").
 
-Version 1 states (the raw body with only a hash of its layout: every build up to v1.0.1294 and main 20b519de) load through
-the layouts of the builds that wrote them: the 5 commits on main since the core began (8813b287) hold 2 distinct layouts
+Version 1 states (the raw body with only a hash of its layout: every build up to v1.0.1294 and main ba2a5494) load through
+the layouts of the builds that wrote them: the 7 commits on main since the core began (8813b287) hold 2 distinct layouts
 (`src/Ps1Core/Resources/state-layouts.txt.gz`, `scripts/state-layouts.sh`; `state-layouts.md` lists the commits). The pages
 have not changed. A version 1 state of a build not among them is refused ("an incompatible emulator build"). Rewind, run-ahead
 and netplay keep the running build's raw snapshot (`SaveStateRaw`).

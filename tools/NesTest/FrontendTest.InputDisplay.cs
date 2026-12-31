@@ -155,7 +155,7 @@ static partial class FrontendTest
     static void IdDevices()
     {
         var nes = NesInputLayout.Instance;
-        Eq("id devices: NES devices", string.Join(",", nes.Devices), "Zapper,Paddle,Power Pad,Microphone,Jissen Mahjong,Arcade panel");
+        Eq("id devices: NES devices", string.Join(",", nes.Devices), "Zapper,Paddle,Power Pad,Microphone,Jissen Mahjong,Family Trainer,Oeka Kids,Punching bag,Party Tap,Pachinko,Arcade panel");
         var p = new PortInput();
         p.SetZapper(128, 96); p.Flags |= PortInput.FlagTrigger;
         var f = p.ToFrame();

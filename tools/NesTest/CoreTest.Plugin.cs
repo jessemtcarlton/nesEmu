@@ -98,7 +98,7 @@ static partial class CoreTest
         File.Copy(sampleDll, glimmerDll, true);
         File.WriteAllBytes(Path.Combine(app, "NotAnAssembly.dll"), [1, 2, 3, 4]); // a DLL beside the exe that is no plugin: ignored
 
-        // a plugin built against SDK 1.9 (newer than this app's 1.0): the sample with its BeamRacer.Sdk reference patched
+        // a plugin built against SDK 1.9 (newer than this app's 1.1): the sample with its BeamRacer.Sdk reference patched
         string newer = Path.Combine(plugins, "GlimmerNewer.dll");
         File.WriteAllBytes(newer, WithSdkReference(File.ReadAllBytes(sampleDll), 1, 9));
         // a plugin built against SDK 2.0: another major version
@@ -112,7 +112,7 @@ static partial class CoreTest
         var found = PluginLoader.Discover(app);
         var g = found.FirstOrDefault(r => r.Path == Path.GetFullPath(glimmerDll));
         Check(found.Count == 4 && g != null && g.Name == "Glimmer sample platform" && g.Version == "1.0.0" && g.Author == "BeamRacer contributors"
-            && g.SdkVersion == new Version(1, 0, 0, 0) && g.Sha256.Length == 64,
+            && g.SdkVersion == new Version(SdkVersion.Major, SdkVersion.Minor, 0, 0) && g.Sha256.Length == 64,
             $"discovery: {found.Count} plugin DLLs found (beside the exe and in plugins\\, plugins\\Name\\), name / version / author / SDK / SHA-256 read without loading");
 
         // the user has not decided yet and is not asked (a test run): nothing loads
@@ -149,7 +149,7 @@ static partial class CoreTest
         // the bytes changed: asked again
         trust.Decisions[Path.GetFullPath(glimmerDll)] = ("0000", true);
         Check(trust.Decision(Path.GetFullPath(glimmerDll), rg.Sha256) == null, "a changed file counts as new (asked again)");
-        Check(SdkVersion.IsCompatible(new Version(1, 0)) && !SdkVersion.IsCompatible(new Version(1, 1)) && !SdkVersion.IsCompatible(new Version(0, 9)),
+        Check(SdkVersion.IsCompatible(new Version(1, 0)) && SdkVersion.IsCompatible(new Version(1, 1)) && !SdkVersion.IsCompatible(new Version(1, 2)) && !SdkVersion.IsCompatible(new Version(0, 9)),
             "SDK rule: same major, minor no newer than the app's");
         // a second registration of the same id is refused
         bool refused = false;

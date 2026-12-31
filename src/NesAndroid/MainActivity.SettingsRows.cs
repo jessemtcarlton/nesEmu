@@ -284,11 +284,11 @@ public partial class MainActivity
             off: FourScoreOff, reset: () => LoadInputPrefs(Store));
         Bind("nes-port2", () => Dropdown(RL, devNames, () => (int)_host.Nes.InputConfig.Port2, i => SetPortDevice(2, (PortDevice)i), help: RT), [PrefPort2],
             off: FourScoreOff);
-        Bind("nes-expansion", () => Choice(RL, ["None", "Famicom 4-player", "Arkanoid (FC)", "Family BASIC", "Hyper Shot", "Jissen Mahjong"],
-            () => (int)_host.Nes.InputConfig.Expansion, i => SetExpansion((ExpansionDevice)i), perRow: 2, help: RT), [PrefExp]);
+        Bind("nes-expansion", () => Choice(RL, ExpansionNames, () => (int)_host.Nes.InputConfig.Expansion, i => SetExpansion((ExpansionDevice)i), perRow: 2, help: RT), [PrefExp]);
         Bind("four-score", () => Toggle(RL, () => _host.Nes.InputConfig.FourScore, SetFourScore, help: RT), [PrefFourScore]);
         Bind("auto-devices", () => Toggle(RL, () => _autoDev, SetAutoDevices,
             help: "On: the game's header or name picks the devices (Zapper, paddle, Four Score). Off: your own choice."), [PrefAutoDev]);
+        BindPortRows(); // MainActivity.Ports.cs
         Bind("turbo", () => Stepper(RL, () => _turboRate + " / s", () => StepTurboRate(-1), () => StepTurboRate(1), RT), [PrefTurbo]);
         Bind("touch-dpad", () => Choice(RL, ["8-way (diagonals)", "4-way"], () => _controls.FourWay ? 1 : 0, i => SetFourWay(i == 1), help: RT), [PrefFourWay]);
         Bind("turbo-buttons", () => Toggle(RL, () => _showTurbo, SetShowTurbo, help: RT), [PrefShowTurbo]);

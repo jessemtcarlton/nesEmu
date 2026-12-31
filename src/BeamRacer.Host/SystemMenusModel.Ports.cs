@@ -7,8 +7,8 @@ using SnesCore;
 
 namespace NesEmu;
 
-// Emulation > the system > Controller ports: what each port of the Super NES, the Mega Drive, the PC Engine, the PlayStation and
-// the C64 holds (pads, mice, light guns, multitaps; NesCore InputPlug). Settings > Input's "Choose devices by the game" gives a game
+// Emulation > the system > Controller ports: what each port of the Super NES, the Mega Drive, the PC Engine, the PlayStation, the
+// C64, the Master System and the Atari computers holds (pads, mice, light guns, paddles, trackballs, multitaps; NesCore InputPlug). Settings > Input's "Choose devices by the game" gives a game
 // that public lists tie to a device that device at load. The NES keeps its own Input menu devices (the Zapper, the Four Score, ...).
 public sealed partial class SystemMenusModel
 {
@@ -20,6 +20,8 @@ public sealed partial class SystemMenusModel
         ConsoleSystem.PcEngine or ConsoleSystem.SuperGrafx or ConsoleSystem.PcEngineCd => [PceInputLayout.PortPlug],
         ConsoleSystem.PlayStation => Ps1InputLayout.PlugList,
         ConsoleSystem.Commodore64 => C64.MousePlugs,
+        ConsoleSystem.MasterSystem or ConsoleSystem.Sg1000 => SmsCore.SmsInputLayout.PlugList,
+        ConsoleSystem.Atari8Bit => AtariCore.Atari8.PortPlugs,
         _ => [],
     };
 
@@ -30,13 +32,15 @@ public sealed partial class SystemMenusModel
     {
         h.PortDeviceChoices = new Dictionary<string, string>(s.PortDevices);
         h.AutoDevicesSetting = s.AutoDevices;
+        h.Devices.AxisSpeed = h.Devices.DialSpeed = s.DeviceSpeed;
+        h.Arcade4Way = s.Arcade4Way;
     }
 
     /// <summary>The Controller ports submenu of <paramref name="system"/>'s menu: a list of choices per port (Settings &gt; Input's
     /// "Choose devices by the game" lets a game's own device win at load). A change applies from the next frame (no restart).</summary>
-    SettingsMenuItem PortsMenu(ConsoleSystem system)
+    SettingsMenuItem PortsMenu(ConsoleSystem system, IReadOnlyList<InputPlug>? own = null)
     {
-        var plugs = PortPlugs(system);
+        var plugs = own ?? PortPlugs(system);
         var items = new List<SettingsMenuItem>();
         var keys = new HashSet<char>();
         for (int i = 0; i < plugs.Count; i++)

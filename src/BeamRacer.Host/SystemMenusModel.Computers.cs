@@ -326,6 +326,7 @@ public sealed partial class SystemMenusModel
             Menu("&Video standard", Choices("a8-video", [("auto", "&Auto (by the file name)"), ("ntsc", "&NTSC (60 Hz)"), ("pal", "&PAL (50 Hz)")], () => _settings.A8Video, k => _settings.A8Video = k),
                 "Auto: PAL (50 Hz) in Europe, else NTSC (60 Hz). Changing it restarts the game."),
             Menu("&Operating system", fw, "BeamRacer's own OS (no BASIC), or Atari's original OS and BASIC from your files."),
+            PortsMenu(ConsoleSystem.Atari8Bit),
         };
         items.AddRange(EnhancementItems(EnhancementFamily.Atari8));
         return Menu(Atari8Text, items);

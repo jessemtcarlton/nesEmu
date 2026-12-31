@@ -40,6 +40,11 @@
       "name": "Atari 400/800/XL/XE",
       "status": "partial",
       "notes": "800 / 800XL / 130XE (PORTB banking), the shared keyboard, disk drive 1 (.atr with writes to the overlay, .atx track images with phantom / missing / weak sectors and the 810's ideal timing, KryoFlux flux dumps of single-density disks decoded into track images), the program recorder (.cas), .xex, cartridges (8 / 16 KB, right slot, XEGS, .car); BeamRacer's OS (vectors, CIO with E: / S: / K: / C:, DOS's own D: handler, SIO, DSKINV, VBI and timers). Not built: BASIC (original BASIC selectable, unverified; a built-in one is feasible but only Air Rescue I needs it), enhanced-density flux dumps, the printer, writing tapes; RetroAchievements not offered."
+    },
+    {
+      "name": "Controllers: 2600 paddles, driving controller, keypad, booster grip and Trak-Ball (both modes); 5200 Trak-Ball; 8-bit paddles (8) and Trak-Ball (both modes)",
+      "status": "done",
+      "notes": "the plugin ports (SDK 1.1) in Emulation > Platforms, the computers' in Emulation > Atari > Controller ports; the mouse, a pad's stick or keys drive them. The Trak-Ball's X polarity, the 2600 paddle's direction and the 5200 Trak-Ball's scale are unverified"
     }
   ],
   "firmware": {

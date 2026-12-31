@@ -206,6 +206,7 @@ public sealed partial class LuaHost : IBusHooks
         if (was) ScriptMargins.ClearReserve(); // gui.reserve: the picture gets its room back
         if (was) ScriptInputDisplay.ClearScript(); // the user's input display look comes back
         _padMask = _padBits = 0;
+        _frameEdits.Clear();
         ClearCorePads();
         ResetKeyboard();
         UpdateHooks();
@@ -254,6 +255,7 @@ public sealed partial class LuaHost : IBusHooks
             _padMask = _padBits = 0;
         }
         input = ApplyCorePads(input); // another system's buttons (LuaHost.Systems.cs)
+        input = ApplyFrameEdits(input); // input.set / input.plug (LuaHost.Devices.cs)
         return ApplyScriptKeys(input); // LuaHost.Keyboard.cs
     }
 

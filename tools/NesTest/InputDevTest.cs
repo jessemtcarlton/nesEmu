@@ -13,11 +13,11 @@ using CommodoreCore;
 /// host's <see cref="DeviceSampler"/>, the 64-byte frame through movies (and the 32-byte frames of earlier movies) and netplay,
 /// the arcade panel and the JAMMA layout (the NES Vs. System's coins), and each console's devices read through its own bus,
 /// hand-worked from the public documents (fullsnes for the Super NES).
-/// `inputdevtest --game ROM [--frames N] [--out DIR] [--plugs a,b]` runs a game headless with its devices driven by a script
+/// `inputdevtest --game ROM [--frames N] [--out DIR] [--plugs a,b] [--still]` runs a game headless with its devices driven by a script
 /// (the plugs the game asks for, or the given choices; a gun sweeping the picture and firing, a mouse circling and clicking,
 /// Start and the trigger pulsed) and saves the picture every 300 frames, to see the device working in a real game.
 /// </summary>
-static class InputDevTest
+static partial class InputDevTest
 {
     static int _fail;
 
@@ -41,6 +41,7 @@ static class InputDevTest
         PlayStation();
         PcEngine();
         Commodore();
+        Wacky(); // InputDevTest.Wacky.cs: paddles, trackballs, the neGcon, the Famicom expansion devices, the arcade extras
         Console.WriteLine(_fail == 0 ? "inputdevtest: all passed" : $"inputdevtest: {_fail} failed");
         return _fail == 0 ? 0 : 1;
     }
@@ -52,13 +53,17 @@ static class InputDevTest
         int frames = 1800;
         string outDir = Path.Combine(Path.GetTempPath(), "inputdev");
         int[]? plugs = null;
+        bool still = false;
         for (int i = 3; i < a.Length; i++)
         {
+            if (a[i] == "--still") still = true; // the devices held still (the buttons still pulse): compare with a moving run
             if (a[i] == "--frames") frames = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
             else if (a[i] == "--out") outDir = a[++i];
             else if (a[i] == "--plugs") plugs = [.. a[++i].Split(',').Select(v => int.Parse(v, System.Globalization.CultureInfo.InvariantCulture))];
         }
         Directory.CreateDirectory(outDir);
+        CoreTest.AtariEntry(AtariCore.Atari2600Platform.Id); // the plugin platforms, registered as the apps do
+        if (RomFiles.Detect(a[2]) == ConsoleSystem.Nes) return NesGame(a[2], frames, outDir, still);
         var core = EnhanceTest.Open(a[2], out string why);
         if (core == null) { Console.WriteLine("not loaded: " + why); return 1; }
         var layout = core.Input;
@@ -73,12 +78,13 @@ static class InputDevTest
         {
             var frame = new InputFrame();
             for (int i = 0; i < choice.Length; i++) layout.Plugs[i].Write(ref frame, choice[i]);
-            bool pulse = f % 60 < 4, start = f % 120 >= 60 && f % 120 < 64;
+            // Start (or the 2600's Game Reset) a few times in the first seconds only, so a game once started is not restarted
+            bool pulse = f % 60 < 4, start = f < 400 && f % 120 >= 60 && f % 120 < 64;
             if (start) layout.SetButtons(ref frame, 0, StartMask(layout));
             foreach (var slot in layout.Slots)
             {
                 if (!slot.Live(layout, frame)) continue;
-                double t = f / 90.0;
+                double t = still ? 0 : f / 90.0;
                 switch (slot.Kind)
                 {
                     case InputDeviceKind.LightGun:
@@ -89,7 +95,14 @@ static class InputDevTest
                         break;
                     }
                     case InputDeviceKind.Mouse or InputDeviceKind.Trackball:
-                        slot.WriteMotion(ref frame, (int)Math.Round(3 * Math.Cos(t)), (int)Math.Round(3 * Math.Sin(t)), pulse ? InputDeviceSlot.MouseLeft : (byte)0);
+                        slot.WriteMotion(ref frame, still ? 0 : (int)Math.Round(3 * Math.Cos(t)), still ? 0 : (int)Math.Round(3 * Math.Sin(t)), pulse ? InputDeviceSlot.MouseLeft : (byte)0);
+                        break;
+                    case InputDeviceKind.Axis:
+                        // a paddle swept from end to end and back every 9 seconds or so
+                        slot.WriteMotion(ref frame, (int)Math.Round(128 + 120 * Math.Sin(t)), 0, pulse ? InputDeviceSlot.MouseLeft : (byte)0);
+                        break;
+                    case InputDeviceKind.Dial:
+                        slot.WriteMotion(ref frame, still ? 0 : (int)Math.Round(4 * Math.Cos(t)), 0, pulse ? InputDeviceSlot.MouseLeft : (byte)0);
                         break;
                 }
             }
@@ -112,10 +125,51 @@ static class InputDevTest
         return 0;
     }
 
+    /// <summary>An NES game with the devices its header or the game database names (the Famicom expansion devices): the mat's
+    /// buttons pressed one after another, the pen or gun swept over the picture, the paddle or lever swept.</summary>
+    static int NesGame(string path, int frames, string outDir, bool still)
+    {
+        var nes = new Nes();
+        nes.LoadCartridge(Cartridge.Load(nes, path));
+        var cfg = InputDb.Suggest(nes.Cart!) ?? default;
+        nes.InputConfig = cfg;
+        Console.WriteLine($"ports {cfg.Port1} / {cfg.Port2}, expansion {cfg.Expansion}");
+        int changes = 0;
+        uint lastHash = 0;
+        for (int f = 0; f < frames; f++)
+        {
+            double t = still ? 0 : f / 90.0;
+            bool pulse = f % 60 < 4, start = f % 120 >= 60 && f % 120 < 64;
+            var p = new PortInput
+            {
+                Pad1 = (byte)((start ? Controller.Start : 0) | (pulse ? Controller.A : 0)),
+                PowerPad = (ushort)(still ? 0 : 1 << (f / 15 % 12)),
+                ZapperX = (byte)(128 + 100 * Math.Sin(t)), ZapperY = (byte)(120 + 80 * Math.Sin(t * 0.7)),
+                Paddle = (byte)(128 + 120 * Math.Sin(t)),
+                Flags = (byte)(PortInput.FlagZapperAim | (pulse ? PortInput.FlagTrigger : 0) | (f % 30 < 20 ? PortInput.FlagPaddleButton : 0)),
+            };
+            nes.ApplyInput(p);
+            nes.RunFrame();
+            uint h = 2166136261;
+            var fb = ((IConsoleCore)nes).FrameBuffer;
+            for (int k = 0; k < fb.Length; k += 7) h = (h ^ fb[k]) * 16777619;
+            if (h != lastHash) changes++;
+            lastHash = h;
+            if ((f + 1) % 300 == 0)
+            {
+                var px = new uint[fb.Length];
+                for (int k = 0; k < px.Length; k++) px[k] = 0xFF000000 | fb[k];
+                CompatTest.Png.Save(px, Path.Combine(outDir, $"f{f + 1:D5}.png"), ((IConsoleCore)nes).FrameWidth, ((IConsoleCore)nes).FrameHeight);
+            }
+        }
+        Console.WriteLine($"{frames} frames, the picture changed on {changes}; pictures in {outDir}");
+        return 0;
+    }
+
     static uint StartMask(InputLayout layout)
     {
         var b = layout.Ports[0].Buttons;
-        for (int i = 0; i < b.Count; i++) if (b[i] is "Start" or "Run") return 1u << i;
+        for (int i = 0; i < b.Count; i++) if (b[i] is "Start" or "Run" or "Reset") return 1u << i; // Reset: the 2600's Game Reset switch starts a game
         return 0;
     }
 
@@ -673,9 +727,9 @@ static class InputDevTest
     {
         var c = new C64();
         bool built;
-        try { built = c.Input.Slots.Count == 2 && c.Input.Keyboard != null; }
+        try { built = c.Input.Slots.Count == 8 && c.Input.Keyboard != null; }
         catch (ArgumentException) { built = false; }
-        Check(built, "c64: the layout holds the keyboard and both mice without overlapping");
+        Check(built, "c64: the layout holds the keyboard, both mice, four paddles and two Koala Pads without overlapping");
         var f = new InputFrame();
         C64.MousePlugs[0].Write(ref f, C64.PortMouse);
         C64.MouseSlots[0].WriteMotion(ref f, 70, -5, InputDeviceSlot.MouseRight);

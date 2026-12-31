@@ -103,9 +103,10 @@ carry all five pads.
 - **Console ports** (NES): Port 1 and Port 2 (Controller, Zapper (mouse: left = shoot, right = shoot off-screen),
   Arkanoid paddle (mouse X, left click = button), Power Pad side A / side B (keys 1-4 / Q-R / A-F)), Expansion (None,
   Famicom 4-player adapter (players 3/4), Arkanoid paddle (Famicom), Family BASIC keyboard and Data Recorder, Bandai Hyper Shot
-  (with the Zapper in port 2), Jissen Mahjong controller), **Four Score (4 players)** and **Auto-select
+  (with the Zapper in port 2), Jissen Mahjong controller, Family Trainer, Oeka Kids, Konami Hyper Shot, Punching bag, Party
+  Tap, Pachinko), **Four Score (4 players)** and **Auto-select
   devices from the ROM**.
-- **Players: which device drives each player**: for each player a controller ("Any unassigned controller", a specific
+- **Players: which device drives each player**: for each of the eight players (5-8 play on the multitaps) a controller ("Any unassigned controller", a specific
   pad or none) and a keyboard profile (Keyboard 1, Keyboard 2 or none). **Press a button…** assigns the next device you
   press; **Swap** exchanges two players.
 - **Devices: press a button and watch its row light up**: every connected device. **Identify (rumble)** shakes the
@@ -195,9 +196,20 @@ PlayStation or Nintendo), setup uses that family's button names; with a mix, gen
 | Power Pad | NES | Power Pad side A / side B: keys 1-4, Q-R, A-F (12 pads) | a touch grid |
 | Famicom microphone | Famicom | hold M (player 2's mic) | the MIC touch button (☰ > Input > Microphone button) |
 | Light Phaser | Master System | Emulation > Master System / Game Gear > Light Phaser on port 1 (mouse): aim with the mouse, left click fires, right click fires off-screen | not offered |
+| Family Trainer | Famicom | Expansion port (Famicom) > Family Trainer: the Power Pad's keys (1-4, Q-R, A-F) | the touch grid |
+| Oeka Kids tablet | Famicom | Expansion port (Famicom) > Oeka Kids: the mouse over the picture is the pen, the left button holds it down, the right button clicks | not offered |
+| Konami Hyper Shot | Famicom | Expansion port (Famicom) > Konami Hyper Shot: players 1 and 2's B (Run) and A (Jump) | Expansion port > Konami Hyper Shot |
+| Exciting Boxing punching bag | Famicom | Expansion port (Famicom) > Punching bag: its eight sensors on the Power Pad's keys 1-8 | the touch grid |
+| Party Tap | Famicom | Expansion port (Famicom) > Party Tap: its six buttons on the Power Pad's keys 1-6 | the touch grid |
+| Pachinko controller | Famicom | Expansion port (Famicom) > Pachinko: player 1's buttons, the lever on the mouse X | Expansion port > Pachinko |
 
 With **Choose devices by the game** (Settings > **Input**) on (the default), NES games that need a Zapper, paddle, Power Pad, Hyper Shot, Jissen
 Mahjong controller or Four Score get it when they load (from the NES 2.0 header's expansion device byte, or the game database).
+The NES 2.0 header's device numbers also pick the Family Trainer (0Dh, 0Eh), the Konami Hyper Shot (12h), the Pachinko
+controller (13h), the punching bag (14h), the Party Tap (16h) and the Oeka Kids tablet (17h); by name, the database knows
+Oeka Kids, Hyper Olympic and Hyper Sports (Japan), Exciting Boxing, Pachinko Daisakusen and the Family Trainer games (Japan).
+The Famicom 3D System is the glasses' setting (Emulation > NES). The Top Rider bike is not built: the public description
+leaves its read protocol open.
 
 ## Light guns, mice and multitaps on the other consoles
 
@@ -205,7 +217,8 @@ Each of these consoles has **Controller ports** in its Emulation menu (desktop) 
 per port. A change takes effect on the next frame. With **Choose devices by the game** on, a game that a public list ties
 to a device gets it when it loads. A choice made in the menu is saved: it is used by games that have no device of their
 own, and wins over the game's until the game is loaded again.
-On Android the ports follow the game (with Choose devices by the game on); the port lists are on the desktop only for now.
+On Android the lists are in Settings > **Input** > **Controller ports** (the running game's system), saved per system as on
+the desktop. Plugin platforms (the Atari 2600, the Atari 5200) list their ports in Emulation > **Platforms**.
 
 | System | Port | Choices | How the game is matched |
 |---|---|---|---|
@@ -214,8 +227,12 @@ On Android the ports follow the game (with Choose devices by the game on); the p
 | Mega Drive / Sega CD / 32X | Port 1 | Pad, Mega Mouse, Team Player, EA 4-Way Play | the header's I/O field: "4" a Team Player, "M" alone a mouse |
 | Mega Drive / Sega CD / 32X | Port 2 | Pad, Mega Mouse, Team Player, Menacer, Justifier, Two Justifiers | Menacer 6-in-1, T2: The Arcade Game, Body Count: the Menacer; Lethal Enforcers: two Justifiers |
 | PC Engine | Port | Pad, Mouse | (none; the multitap stays Emulation > PC Engine > Multitap) |
-| PlayStation | Port 1 / Port 2 | Pad, Mouse, GunCon, Justifier, Multitap | (none yet) |
-| Commodore 64 | Port 1 / Port 2 | Joystick, 1351 Mouse | (none) |
+| PlayStation | Port 1 / Port 2 | Pad, Mouse, GunCon, Justifier, Multitap, NeGcon, Analog joystick | (none yet) |
+| Commodore 64 | Port 1 / Port 2 | Joystick, 1351 Mouse, Paddles, Koala Pad | (none) |
+| SG-1000 / Master System | Port A / Port B | Pad, Paddle Control | Alex Kidd BMX Trial, Galactic Protector, Megumi Rescue, Woody Pop: the Paddle Control in port A (unverified list) |
+| Atari 400 / 800 / XL / XE | Port 1-4 (XL / XE: 1-2) | Joystick, Paddles, Trak-Ball (joystick mode), Trak-Ball | (none) |
+| Atari 2600 (plugin) | Left / Right port | Automatic, Joystick, Paddles, Driving controller, Keypad, Booster grip, Trak-Ball (joystick mode), Trak-Ball | Automatic: the platform's Controllers settings, else its game list (Breakout, Kaboom!, Warlords, ... paddles; Indy 500 the driving controller; the keypad games) |
+| Atari 5200 (plugin) | Controller 1-4 | Controller, Trak-Ball | (none) |
 
 How you play them:
 
@@ -225,10 +242,20 @@ How you play them:
   the picture aims there and fires, a tap beside the picture shoots off the screen.
 - **Mice**: the mouse over the picture moves the console's mouse (left, right and middle buttons). A pad's d-pad moves it
   too, B and A are its buttons. On Android a drag on the picture moves it and a tap clicks.
-- **Multitaps**: players 3-8 are the pads of the extra players (Input > Controllers: players 1-4 on one machine; 5-8 by
-  netplay or scripts). The Super NES Multiplayer 5 takes players 2-5 in port 2. On the Mega Drive and the PlayStation a
+- **Multitaps**: players 3-8 are the pads of the extra players (Input > Controllers binds all eight players on one machine,
+  as do netplay and scripts). The Super NES Multiplayer 5 takes players 2-5 in port 2. On the Mega Drive and the PlayStation a
   multitap in port 1 takes players 1-4 and port 2 the next ones; in port 2 alone it takes players 2-5.
 - The pointer drives player 1's device; when player 1 has none of that kind (a mouse in port 2 only), the first one there is.
+- **Paddles, wheels and axes** (the Atari paddles, the C64's, the Paddle Control, the neGcon's twist, a pedal): the mouse's
+  X across the picture sets player 1's; a pad's left stick sets its player's first two axes (X, then Y) and its right
+  trigger the third; Left / Right (and Up / Down for the second axis) turn it at **Paddle and dial speed** (Settings >
+  Input). On Android a finger on the picture sets it by its X and a tap presses its button, or, with **Tilt turns paddles**,
+  tilting the phone turns it.
+- **Dials, driving controllers and spinners** take the mouse's X movement; **trackballs** the mouse (the Trak-Ball in
+  joystick mode reads as a joystick pushed the way it rolls). On Android a drag moves them. Keys turn a dial at the same
+  speed setting.
+- **The Koala Pad** is aimed like a light gun: the mouse over the picture is the pen on the pad, the left button its left
+  button, the right button its right button.
 
 What the consoles read (from the public documents; the details are in each core's page):
 
@@ -249,6 +276,25 @@ What the consoles read (from the public documents; the details are in each core'
 | Justifier (PlayStation) | ID 5A31h, buttons; IRQ10 on the lines its sensor sees, the game reads the timers | psx-spx "Konami Justifier/Hyperblaster" |
 | PlayStation multitap | ID 5A80h; method 1 (all four sockets after a request) and method 2 (address 0nh) | psx-spx "Multitap" |
 | Commodore 1351 | proportional mode: POT X / POT Y = position mod 64 times 2, left button fire, right button up | its commonly published description (unverified) |
+| Commodore paddles | POT X / POT Y of the port the CIA selects: 255 anticlockwise to 0 (direction unverified); the X paddle's button on the left line, the Y paddle's on the right | Commodore 64 Programmer's Reference Guide (POT registers, the game ports) |
+| Koala Pad | POT X / POT Y = the pen's position; left button on the left line, right on the right; off the pad reads 255 | its commonly published description (unverified) |
+| Paddle Control (HPD-200) | the knob's 8 bits as two nibbles on bits 0-3, the button on bit 4, TR (bit 5) says which nibble: Japanese mode toggles TR itself (period unverified), export mode follows TH from port 3Fh | SMS Power "Paddle" |
+| Atari 8-bit paddles | POT0-7 (228 anticlockwise to 1 clockwise), the triggers on the stick lines (bits 2 and 3) | the Atari OS manual (POT, PTRIG) |
+| Trak-Ball (CX-22 / CX-80) | trackball mode: up = X direction, down = X motion, left = Y direction, right = Y motion, the motion lines toggling with the beam through the frame; joystick mode: the way it rolls | the Atari interface pinout and the Trak-Ball FAQ (X high = right unverified) |
+| 2600 paddles | INPT0-3's capacitor charges in 1-201 lines by the knob, the buttons on SWCHA bits 7 / 6 (3 / 2) | the Stella Programmer's Guide |
+| 2600 driving controller | the wheel's two-bit Gray code on SWCHA up / down, one step a frame | the Stella Programmer's Guide |
+| 5200 Trak-Ball | the pots pushed from the centre by the speed of the roll (scale unverified) | the 5200 controller description (unverified) |
+| NeGcon | ID 5A23h, the digital buttons, then twist, I, II, L (0-255) | psx-spx "neGcon" |
+| Analog joystick (flight stick, digital mode off) | ID 5A53h, the buttons in its own order, then right X, right Y, left X, left Y | psx-spx "Analog Joystick" |
+| Family Trainer | the Power Pad's matrix on $4017 D1-D4 by the row $4016 selects | NESdev wiki "Family Trainer Mat" |
+| Oeka Kids | an 18-bit report (X, Y, touch, click) shifted out on $4017 D3 with the handshake on D2 | NESdev wiki "Oeka Kids tablet" |
+| Konami Hyper Shot | players 1 and 2's Run and Jump on $4017 D1-D4, enabled by $4016 D1 / D2 | NESdev wiki "Konami Hyper Shot" |
+| Exciting Boxing | two groups of four sensors on $4017 D1-D4, chosen by $4016 D1 | NESdev wiki "Exciting Boxing Punching Bag" |
+| Party Tap | three reads of three buttons, then the 14h detection value | NESdev wiki "Party Tap" (polarity unverified) |
+| Pachinko controller | a 16-bit report on $4016 D1: the pad, then the lever's 7 bits inverted | NESdev wiki "Coconuts Pachinko Controller" |
+
+Not built, for want of a public description of the protocol: the Master System's Sports Pad, the Mega Drive's XE-1 AP and
+Sega Activator, the Famicom's Top Rider.
 
 Not verified on real hardware or a real game: the Super NES mouse's normal and fast sensitivity curves, the Justifier's latch
 offsets on both consoles, the guns' brightness thresholds, the PC Engine mouse's sign, the PlayStation multitap's long reply
@@ -257,8 +303,10 @@ for DualShock pads (each socket answers as a digital pad).
 ## Arcade panel (JAMMA)
 
 The arcade layout for arcade cores, used now by the NES Vs. System and ready for arcade cores: up to four players, each
-with an 8-way stick (a 4-way restrictor, for games built for a 4-way stick, that a core applies to the stick's bits: a
-direction joining a held one takes over), six buttons (the CPS kick harness) and Start; Coin 1-4, Service, Test and Tilt;
+with an 8-way stick (with **4-way joystick (arcade)** on in Settings > Input, the apps pass it through a 4-way restrictor
+before the frame is made, for games built for a 4-way stick: a direction joining a held one takes over), six buttons (the
+CPS kick harness) and Start; per player a spinner (the mouse's X), a trackball (the mouse) and three axes (an analog
+stick's X and Y and a pedal: the pad's left stick and right trigger, or keys at the paddle speed); Coin 1-4, Service, Test and Tilt;
 DIP switches as the game's settings (the Vs. System's are in Emulation > NES > Vs. System DIP switches). The Vs. System
 uses Coin 1, Coin 2 and Service; its sticks are not restricted.
 

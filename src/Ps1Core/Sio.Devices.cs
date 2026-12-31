@@ -7,11 +7,13 @@ namespace Ps1Core;
 // sensor sees, the position read by the game from the timers) and the SCPH-1070 multitap (5A80h; method 1, the long response
 // of all four sockets after a request in the third byte, and method 2, address 0nh for socket n). Sources: psx-spx "Controllers
 // - Mouse", "Controllers - Lightguns - Namco (GunCon)", "Controllers - Lightguns - Konami Justifier/Hyperblaster (IRQ10)",
-// "Controller and Memory Card Multitap Adaptor" (docs/cleanroom/PS1CORE.md).
+// "Controller and Memory Card Multitap Adaptor" (docs/cleanroom/PS1CORE.md); Namco's neGcon (5A23h: the pad's Start, d-pad, R, B,
+// A, then the twist and the I, II and L depths) and the analog joystick (5A53h: the analog pad's sticks with its buttons
+// rearranged), psx-spx "Controllers - Analog/Rumble/neGcon".
 public sealed partial class Sio
 {
     /// <summary>A port's choices.</summary>
-    public const int PlugPad = 0, PlugMouse = 1, PlugGunCon = 2, PlugJustifier = 3, PlugMultitap = 4;
+    public const int PlugPad = 0, PlugMouse = 1, PlugGunCon = 2, PlugJustifier = 3, PlugMultitap = 4, PlugNeGcon = 5, PlugJoystick = 6;
 
     /// <summary>IRQ10, the controller ports' light gun input.</summary>
     public const int IrqLightgun = 10;
@@ -26,6 +28,8 @@ public sealed partial class Sio
     // the guns of ports 1 and 2: aim (fractions of the picture, -1 off it) and buttons
     [NonState] readonly int[] _gunX = new int[2], _gunY = new int[2];
     [NonState] readonly byte[] _gunButtons = new byte[2];
+    /// <summary>The neGcons' twist and I, II, L depths per port (four bytes each).</summary>
+    [NonState] readonly byte[] _negcon = new byte[8];
     /// <summary>The Justifier's IRQ10 enable (the fourth byte's 10h bit) per port.</summary>
     readonly bool[] _irq10 = new bool[2];
     /// <summary>The multitap of each port: the last access asked for the long response, and the last access was long.</summary>
@@ -60,8 +64,20 @@ public sealed partial class Sio
             var (x, y, on) = gun.Aim(frame);
             _gunX[p] = on ? x : -1; _gunY[p] = on ? y : -1;
             _gunButtons[p] = gun.Buttons(frame);
+            if (Plug[p] == PlugNeGcon)
+            {
+                // the depths from the frame; a zero depth with the pad's Cross / Square / L1 held reads fully in
+                ushort w = players[PlayerOf(p, 0)];
+                int b = Ps1InputLayout.NeGconButtonsByte(p);
+                _negcon[p * 4] = (byte)Ps1InputLayout.TwistSlots[p].Value(frame);
+                _negcon[p * 4 + 1] = Depth(frame[b], w, 14);
+                _negcon[p * 4 + 2] = Depth(frame[b + 1], w, 15);
+                _negcon[p * 4 + 3] = Depth(frame[b + 2], w, 10);
+            }
         }
     }
+
+    static byte Depth(byte given, ushort wire, int bit) => given != 0 ? given : (wire >> bit & 1) != 0 ? (byte)0xFF : (byte)0;
 
     /// <summary>The player on port <paramref name="port"/>'s socket <paramref name="socket"/>: a multitap in port 1 takes players
     /// 1-4, port 2's device or multitap the next ones.</summary>
@@ -109,6 +125,8 @@ public sealed partial class Sio
             case PlugMouse: return MouseByte(port, step, out ack);
             case PlugGunCon: return GunConByte(port, step, out ack);
             case PlugJustifier: return JustifierByte(port, step, tx, out ack);
+            case PlugNeGcon: return NeGconByte(port, step, out ack);
+            case PlugJoystick: return JoystickByte(port, step, out ack);
             default: return MultitapByte(port, step, tx, out ack);
         }
     }
@@ -136,6 +154,51 @@ public sealed partial class Sio
                 return (byte)(sbyte)dy;
             }
         }
+    }
+
+    /// <summary>The neGcon: ID 5A23h, the switches (only Start, the d-pad, R (R1's bit), B (Triangle's) and A (Circle's) wired; the
+    /// rest read 1), the twist, I, II, L.</summary>
+    byte NeGconByte(int p, int step, out bool ack)
+    {
+        ack = step < 8;
+        const ushort Wired = 0x0008 | 0x00F0 | 0x0800 | 0x1000 | 0x2000;
+        ushort keys = (ushort)(~(Buttons[p] & Wired));
+        return step switch
+        {
+            1 => 0x23,
+            2 => 0x5A,
+            3 => (byte)keys,
+            4 => (byte)(keys >> 8),
+            _ => _negcon[p * 4 + Math.Min(step - 5, 3)],
+        };
+    }
+
+    /// <summary>The wire bits of an analog joystick (5A53h) from a pad's: L1 on bit 9, Square on 10, Triangle on 11, R1 on 12, R2 on
+    /// 15; Select, Start, the d-pad, L2, Circle and Cross where the pad has them; no stick buttons (bits 1 and 2 read 1).</summary>
+    public static ushort JoystickBits(ushort pad)
+    {
+        int w = pad & (0x0001 | 0x0008 | 0x00F0 | 0x0100 | 0x2000 | 0x4000);
+        if ((pad & 1 << 10) != 0) w |= 1 << 9;   // L1
+        if ((pad & 1 << 15) != 0) w |= 1 << 10;  // Square
+        if ((pad & 1 << 12) != 0) w |= 1 << 11;  // Triangle
+        if ((pad & 1 << 11) != 0) w |= 1 << 12;  // R1
+        if ((pad & 1 << 9) != 0) w |= 1 << 15;   // R2
+        return (ushort)w;
+    }
+
+    /// <summary>The analog joystick: ID 5A53h, the rearranged switches, then the right stick X, Y and the left stick X, Y.</summary>
+    byte JoystickByte(int p, int step, out bool ack)
+    {
+        ack = step < 8;
+        ushort keys = (ushort)~JoystickBits(Buttons[p]);
+        return step switch
+        {
+            1 => 0x53,
+            2 => 0x5A,
+            3 => (byte)keys,
+            4 => (byte)(keys >> 8),
+            _ => Sticks[p * 4 + Math.Min(step - 5, 3)],
+        };
     }
 
     byte GunConByte(int p, int step, out bool ack)

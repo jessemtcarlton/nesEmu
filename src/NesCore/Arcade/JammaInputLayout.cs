@@ -9,7 +9,12 @@ namespace NesCore.Arcade;
 /// power flags at byte 11 with the NES's values. Netplay: player k's pad 1 becomes player k+1, as for the consoles; the
 /// host's panel counts (a joiner's coin is the host's to drop).
 /// The apps bind the buttons on the Super NES rows (button 1-3 on Y, X, L; 4-6 on B, A, R: the CPS layout, punches above kicks),
-/// Start on Start; a 4-way restrictor (<see cref="Restrict4Way"/>) is the player's choice per game.
+/// Start on Start; a 4-way restrictor (<see cref="Restrict4Way"/>) is the player's choice per game (Settings &gt; Input, "4-way
+/// joystick (arcade)": the apps restrict every player's stick before the frame is made, so movies and netplay carry what the
+/// game saw).
+/// <para>Cabinets with other controls (<see cref="Extra"/>) take them from fixed places in the frame's tail, the same for every
+/// arcade core: per player a spinner or dial (<see cref="InputDeviceKind.Dial"/>, bytes 12-19), a trackball (bytes 20-31) and
+/// three axes (bytes 32-55: an analog stick's X and Y, then a pedal or throttle).</para>
 /// </summary>
 public class JammaInputLayout : InputLayout
 {
@@ -25,8 +30,54 @@ public class JammaInputLayout : InputLayout
 
     /// <summary>A harness of <paramref name="players"/> (1-4) players with <paramref name="buttons"/> (1-6) buttons each and
     /// <paramref name="coins"/> coin slots.</summary>
-    public JammaInputLayout(int players = 4, int buttons = 6, int coins = 4, bool test = true, bool tilt = true)
-        : base(MakePorts(players, buttons), FlagsByte, PortInput.FlagReset, PortInput.FlagPower, [.. ArcadePanel.Controls(PanelByte, coins, test, tilt)]) { }
+    public JammaInputLayout(int players = 4, int buttons = 6, int coins = 4, bool test = true, bool tilt = true, IReadOnlyList<InputDeviceSlot>? extras = null)
+        : base(MakePorts(players, buttons), FlagsByte, PortInput.FlagReset, PortInput.FlagPower, [.. ArcadePanel.Controls(PanelByte, coins, test, tilt)], null, extras) { }
+
+    /// <summary>An arcade cabinet's control besides the stick and buttons.</summary>
+    public enum ExtraControl
+    {
+        /// <summary>A spinner or dial (relative turns; Tempest, Arkanoid).</summary>
+        Spinner,
+        /// <summary>A trackball (Missile Command, Marble Madness).</summary>
+        Trackball,
+        /// <summary>An analog stick's X (0 left, 128 centre, 255 right).</summary>
+        StickX,
+        /// <summary>An analog stick's Y (0 up, 128 centre, 255 down).</summary>
+        StickY,
+        /// <summary>A pedal, throttle or steering wheel (0-255).</summary>
+        Pedal,
+    }
+
+    /// <summary>Frame bytes of the extras' places (<see cref="Extra"/>).</summary>
+    public const int SpinnerBytes = 12, TrackballBytes = 20, AxisBytes = 32;
+
+    /// <summary>The slot of player <paramref name="player"/>'s (0-3) <paramref name="control"/>, at its fixed place.</summary>
+    public static InputDeviceSlot Extra(ExtraControl control, int player)
+    {
+        int p = Math.Clamp(player, 0, 3);
+        string who = " (player " + (p + 1).ToString(System.Globalization.CultureInfo.InvariantCulture) + ")";
+        return control switch
+        {
+            ExtraControl.Spinner => new("Spinner" + who, InputDeviceKind.Dial, p, SpinnerBytes + p * 2),
+            ExtraControl.Trackball => new("Trackball" + who, InputDeviceKind.Trackball, p, TrackballBytes + p * 3),
+            ExtraControl.StickX => new("Stick X" + who, InputDeviceKind.Axis, p, AxisBytes + p * 6),
+            ExtraControl.StickY => new("Stick Y" + who, InputDeviceKind.Axis, p, AxisBytes + p * 6 + 2),
+            _ => new("Pedal" + who, InputDeviceKind.Axis, p, AxisBytes + p * 6 + 4),
+        };
+    }
+
+    /// <summary>Every player's stick in <paramref name="frame"/> through the 4-way restrictor; <paramref name="previous"/> holds each
+    /// player's restricted directions of the last frame and is updated.</summary>
+    public void RestrictSticks(ref InputFrame frame, Span<int> previous)
+    {
+        for (int p = 0; p < Ports.Count && p < previous.Length; p++)
+        {
+            int bits = (int)GetButtons(frame, p);
+            int r = Restrict4Way(bits, previous[p]);
+            previous[p] = r & 0xF; // the directions it let through
+            SetButtons(ref frame, p, (uint)r);
+        }
+    }
 
     static InputPort[] MakePorts(int players, int buttons)
     {

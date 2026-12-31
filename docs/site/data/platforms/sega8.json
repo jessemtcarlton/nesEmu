@@ -19,7 +19,8 @@
     { "name": "Mappers: Sega, Codemasters, Korean, MSX", "status": "done" },
     { "name": "Light Phaser", "status": "done" },
     { "name": "3-D glasses (SegaScope 3-D)", "status": "done", "notes": "writes to FFF8h-FFFBh pick the eye; shown as anaglyph, one eye, side by side, cross-eye, in a VR headset or Cardboard" },
-    { "name": "Paddle, Sports Pad, link partner", "status": "not supported" },
+    { "name": "Paddle Control (HPD-200), Japanese and export read modes", "status": "done", "notes": "Emulation > Master System > Controller ports, or by the game (Alex Kidd BMX Trial, Galactic Protector, Megumi Rescue, Woody Pop: an unverified list); the Japanese mode's TR period is unverified" },
+    { "name": "Sports Pad, link partner", "status": "not supported", "notes": "the Sports Pad's protocol has no public document" },
     { "name": "Debug viewers (sprites, VRAM tiles, the background in mode 4 and the TMS modes, palettes, the four PSG channels with history and a debug mute, memory) and the processor debugger (Z80)", "status": "done", "notes": "desktop: the shared viewers and Debug > Debugger; Android: the shared viewers and the processor debugger (the Debugger tab) on the Debug screen; the Japanese FM unit is not listed in the sound viewer" }
   ],
   "firmware": {

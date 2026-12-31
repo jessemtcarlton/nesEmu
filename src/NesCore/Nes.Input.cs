@@ -14,6 +14,13 @@ public sealed partial class Nes
     public readonly FamilyTape Tape;
     /// <summary>The Jissen Mahjong controller (<see cref="ExpansionDevice.JissenMahjong"/>).</summary>
     public readonly JissenMahjong Mahjong = new();
+    /// <summary>The Famicom expansion port's other devices (FamicomDevices.cs).</summary>
+    public readonly FamilyTrainer FamilyTrainer = new();
+    public readonly OekaKids OekaKids = new();
+    public readonly KonamiHyperShot KonamiHyperShot = new();
+    public readonly ExcitingBoxing ExcitingBoxing = new();
+    public readonly PartyTap PartyTap = new();
+    public readonly Pachinko Pachinko = new();
     /// <summary>The Datach Joint ROM System's barcode reader when a Datach game (mapper 157) is in, else null.</summary>
     public DatachBarcode? Barcode => Cart?.Mapper is Mappers.Mapper016 m ? m.Barcode : null;
     bool _mic;
@@ -78,6 +85,24 @@ public sealed partial class Nes
             case ExpansionDevice.JissenMahjong:
                 if (line == 1) v |= (byte)(Mahjong.Read(peek) << 1);
                 break;
+            case ExpansionDevice.FamilyTrainer:
+                if (line == 1) v = (byte)(v & ~0x1F | FamilyTrainer.Read()); // the mat drives D0-D4 (bit 0 with the right-most column)
+                break;
+            case ExpansionDevice.OekaKids:
+                if (line == 1) v |= OekaKids.Read();
+                break;
+            case ExpansionDevice.KonamiHyperShot:
+                if (line == 1) v |= KonamiHyperShot.Read();
+                break;
+            case ExpansionDevice.ExcitingBoxing:
+                if (line == 1) v |= ExcitingBoxing.Read();
+                break;
+            case ExpansionDevice.PartyTap:
+                if (line == 1) v = (byte)(v & ~0x1F | PartyTap.Read(peek)); // its bits 0-2 (and the 14h detection value)
+                break;
+            case ExpansionDevice.Pachinko:
+                if (line == 0) v |= Pachinko.Read(peek);
+                break;
             case ExpansionDevice.FamilyBasicKeyboard:
                 // $4016 D1 = the tape (0 while the keyboard is disabled), $4017 D1-D4 = the selected matrix row and column
                 if (line == 0) { if (FamilyKeyboard.Enabled && Tape.Level()) v |= 0x02; }
@@ -99,6 +124,8 @@ public sealed partial class Nes
         FourScore.Strobe(level);
         FamilyKeyboard.Write(value);
         Mahjong.Write(value);
+        FamilyTrainer.Write(value); OekaKids.Write(value); KonamiHyperShot.Write(value); ExcitingBoxing.Write(value);
+        PartyTap.Write(value); Pachinko.Write(value);
         if (_inputConfig.Expansion == ExpansionDevice.FamilyBasicKeyboard) Tape.Output(level);
     }
 
@@ -144,6 +171,25 @@ public sealed partial class Nes
         Arkanoid.Update(p);
         ArkanoidFamicom.Update(p);
         PowerPad.Update(p);
+        UpdateFamicomDevices(p);
         _mic = p.Has(PortInput.FlagMic);
+    }
+
+    /// <summary>The expansion devices' held buttons from the frame: the mat bytes (Family Trainer, punching bag, Party Tap), the
+    /// light gun bytes (the Oeka Kids pen), the pads (Hyper Shot, Pachinko) and the paddle byte (the Pachinko lever).</summary>
+    void UpdateFamicomDevices(in PortInput p)
+    {
+        var e = _inputConfig.Expansion;
+        FamilyTrainer.Buttons = e == ExpansionDevice.FamilyTrainer ? p.PowerPad & 0xFFF : 0;
+        ExcitingBoxing.Hits = e == ExpansionDevice.ExcitingBoxing ? p.PowerPad & 0xFF : 0;
+        PartyTap.Buttons = e == ExpansionDevice.PartyTap ? p.PowerPad & 0x3F : 0;
+        bool pen = e == ExpansionDevice.OekaKids && p.Has(PortInput.FlagZapperAim);
+        OekaKids.X = pen ? p.ZapperX : 0; OekaKids.Y = pen ? p.ZapperY : 0;
+        OekaKids.Touch = pen && p.Has(PortInput.FlagPaddleButton); // the pen held down on the tablet
+        OekaKids.Click = e == ExpansionDevice.OekaKids && p.Has(PortInput.FlagTrigger);
+        KonamiHyperShot.Pad1 = e == ExpansionDevice.KonamiHyperShot ? Pads[0].Buttons : (byte)0;
+        KonamiHyperShot.Pad2 = e == ExpansionDevice.KonamiHyperShot ? Pads[1].Buttons : (byte)0;
+        Pachinko.Pad = e == ExpansionDevice.Pachinko ? Pads[0].Buttons : (byte)0;
+        Pachinko.Lever = e == ExpansionDevice.Pachinko ? p.Paddle : 0;
     }
 }

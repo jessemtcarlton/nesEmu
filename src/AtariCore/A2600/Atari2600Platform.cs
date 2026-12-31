@@ -18,6 +18,10 @@ public sealed class Atari2600Platform : IPlatform
 
     static readonly string[] KeypadKeys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"];
 
+    /// <summary>The ports' choices: Automatic (the Controllers settings, else the game), then the controllers (Atari2600's order).</summary>
+    public static readonly string[] PortChoices =
+        ["Automatic", "Joystick", "Paddles", "Driving controller", "Keypad", "Booster grip", "Trak-Ball (joystick mode)", "Trak-Ball"];
+
     /// <summary>The input frame (see <see cref="Atari2600"/>'s input notes).</summary>
     public static readonly InputLayoutSpec Layout = new(
     [
@@ -26,7 +30,25 @@ public sealed class Atari2600Platform : IPlatform
     ])
     {
         Controls = MakeControls(),
+        Bytes = Atari2600.FrameBytes,
+        Plugs = [new PlugSpec("Left port", PortChoices, Atari2600.PlugByte, 0), new PlugSpec("Right port", PortChoices, Atari2600.PlugByte, 4)],
+        Devices = MakeDevices(),
     };
+
+    static DeviceSpec[] MakeDevices()
+    {
+        int paddles = 1 << Atari2600.PlugOf(Controller2600.Paddles), driving = 1 << Atari2600.PlugOf(Controller2600.Driving);
+        int balls = 1 << Atari2600.PlugOf(Controller2600.Trackball) | 1 << Atari2600.PlugOf(Controller2600.TrackballJoystick);
+        var list = new List<DeviceSpec>();
+        for (int i = 0; i < 4; i++) list.Add(new DeviceSpec($"Paddle {i + 1} (knob)", DeviceKind.Axis, i, Atari2600.PaddleSlotBytes + i * 2, i / 2, paddles));
+        for (int s = 0; s < 2; s++)
+        {
+            string side = s == 0 ? "left" : "right";
+            list.Add(new DeviceSpec($"Driving controller ({side})", DeviceKind.Dial, s, Atari2600.DrivingSlotBytes + s * 2, s, driving));
+            list.Add(new DeviceSpec($"Trak-Ball ({side})", DeviceKind.Trackball, s, Atari2600.TrackballSlotBytes + s * 3, s, balls));
+        }
+        return [.. list];
+    }
 
     static ControlSpec[] MakeControls()
     {
@@ -75,7 +97,7 @@ public sealed class Atari2600Platform : IPlatform
     static readonly SettingChoice[] ControllerChoices =
     [
         new("auto", "Automatic (from the game)"), new("joystick", "Joystick"), new("paddles", "Paddles"), new("driving", "Driving controller"),
-        new("keypad", "Keypad"), new("booster", "Booster grip"),
+        new("keypad", "Keypad"), new("booster", "Booster grip"), new("trakball-joystick", "Trak-Ball (joystick mode)"), new("trakball", "Trak-Ball (trackball mode)"),
     ];
 
     public SettingsSchema Settings { get; } = new(
@@ -171,6 +193,8 @@ public sealed class Atari2600Platform : IPlatform
             case "driving": return Controller2600.Driving;
             case "keypad": return Controller2600.Keypad;
             case "booster": return Controller2600.Booster;
+            case "trakball-joystick": return Controller2600.TrackballJoystick;
+            case "trakball": return Controller2600.Trackball;
             default: break;
         }
         if (left)

@@ -5,7 +5,7 @@ using NesCore;
 namespace AtariCore;
 
 /// <summary>What is plugged into a 2600 controller port.</summary>
-public enum Controller2600 { Joystick, Paddles, Driving, Keypad, Booster }
+public enum Controller2600 { Joystick, Paddles, Driving, Keypad, Booster, TrackballJoystick, Trackball }
 
 /// <summary>The 2600's video standard: the TIA's colours and the CPU clock follow it.</summary>
 public enum Region2600 { Ntsc, Pal, Secam }
@@ -91,6 +91,7 @@ public sealed partial class Atari2600 : IPlatformCore, IMos6502Bus
         Region = Atari2600Platform.RegionOf(settings, request.FileName);
         Left = Atari2600Platform.ControllerOf(settings, Atari2600Platform.KeyLeft, request.FileName, true);
         Right = Atari2600Platform.ControllerOf(settings, Atari2600Platform.KeyRight, request.FileName, false);
+        LeftNow = Left; RightNow = Right;
         LeftA = settings.Get(Atari2600Platform.KeyLeftDifficulty) == "a";
         RightA = settings.Get(Atari2600Platform.KeyRightDifficulty) == "a";
         Colour = settings.Get(Atari2600Platform.KeyColour) != "bw";
@@ -120,6 +121,8 @@ public sealed partial class Atari2600 : IPlatformCore, IMos6502Bus
         Keys0 = Keys1 = 0;
         Extra = 0;
         Array.Clear(PaddleGiven);
+        Array.Clear(DrivingTurn); Array.Clear(BallX); Array.Clear(BallY); Array.Clear(BallDx); Array.Clear(BallDy);
+        Array.Fill(BallRight, true); Array.Fill(BallDown, true);
         InputRead = false;
         ShownTop = Region == Region2600.Ntsc ? 34 : 40;
         TopCandidate = -1;
@@ -158,7 +161,12 @@ public sealed partial class Atari2600 : IPlatformCore, IMos6502Bus
         if ((a & 0x1000) != 0) v = Cart.Read(a, DataBus);
         else if ((a & 0x80) == 0) { v = Tia.Read(a, DataBus); InputRead |= (a & 0x0F) >= 8; }
         else if ((a & 0x200) == 0) v = Riot.Ram[a & 0x7F];
-        else { v = Riot.Read(a); InputRead |= (a & 7) == 0; }
+        else
+        {
+            if ((a & 0x207) == 0x200 && (LeftNow == Controller2600.Trackball || RightNow == Controller2600.Trackball)) TrackballLines(); // Atari2600.Input.cs
+            v = Riot.Read(a);
+            InputRead |= (a & 7) == 0;
+        }
         DataBus = v;
         if (Cart.WatchesBus) Cart.Access(a, v, false);
         Trace?.Invoke(a, v, false);

@@ -126,7 +126,8 @@ public sealed class Input
         bool familyKeyboard = system == ConsoleSystem.Nes && cfg.Expansion == ExpansionDevice.FamilyBasicKeyboard;
         _typing = familyKeyboard && KeyboardMode;
         var keys = Keys(active);
-        bool powerPad = cfg.Port1 is PortDevice.PowerPadA or PortDevice.PowerPadB || cfg.Port2 is PortDevice.PowerPadA or PortDevice.PowerPadB;
+        bool powerPad = cfg.Port1 is PortDevice.PowerPadA or PortDevice.PowerPadB || cfg.Port2 is PortDevice.PowerPadA or PortDevice.PowerPadB
+            || (system == ConsoleSystem.Nes && UsesMatKeys(cfg.Expansion));
         bool mahjong = system == ConsoleSystem.Nes && cfg.Expansion == ExpansionDevice.JissenMahjong;
         s.MahjongPlugged = mahjong;
         if (!mahjong) s.Mahjong = 0;
@@ -140,6 +141,23 @@ public sealed class Input
             foreach (int i in _assign[p]) if (i < devs.Length) m |= _masks[i];
             int v = r.Resolve(p, keys, m, powerPad, system);
             dev?.SetPad(p, DevicePadOf(r.ResolveRows(p, keys, m, powerPad, system))); // the player's light gun, mouse or paddle
+            if (dev != null && (active || r.Background))
+            {
+                // the player's first pad's left stick and right trigger drive its paddles, dials, trackballs and pedals
+                foreach (int i in _assign[p])
+                {
+                    if (i >= devs.Length || !devs[i].Connected) continue;
+                    var st = devs[i].State;
+                    dev.SetAnalog(p, st.LX, st.LY, st.RT);
+                    break;
+                }
+            }
+            if (p >= 4 && !(system is ConsoleSystem.SuperNes or ConsoleSystem.MegaDrive || Platforms.IsPlugin(system)))
+            {
+                // players 5-8: the multitaps in the core's layout (DeviceSampler.Fill puts them where it says; netplay and scripts too)
+                dev?.SetPort(p, (uint)InputResolver.Clean(v, system));
+                continue;
+            }
             if (system == ConsoleSystem.PcEngine)
             {
                 // the PC Engine's 16-bit pads (InputSampler.WidePads: players 1-4 in frame bytes 0-7; EmulatorHost.ForCore)
@@ -228,6 +246,10 @@ public sealed class Input
         }
         return packed;
     }
+
+    /// <summary>The Famicom expansion devices whose buttons are the Power Pad's key grid (the Family Trainer mat, the punching bag's
+    /// sensors on 1-8, the Party Tap's buttons on 1-6).</summary>
+    public static bool UsesMatKeys(ExpansionDevice e) => e is ExpansionDevice.FamilyTrainer or ExpansionDevice.ExcitingBoxing or ExpansionDevice.PartyTap;
 
     /// <summary>Where <see cref="Apply"/> puts each player's device actions and the pads of players 3 and 4 on the consoles with
     /// two-byte pads (a multitap), or null. Set by the host.</summary>

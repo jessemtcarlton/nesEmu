@@ -55,9 +55,8 @@ public sealed partial class Sms
     byte ReadPortA()
     {
         _polled = true;
-        int p1 = _phaserOn ? (_phaserTrigger ? Button1 : 0) : _pad[0] & 0x3F;
-        int p2 = _pad[1];
-        int v = ~(p1 | (p2 & 0x03) << 6) & 0xFF;
+        int a = PortLines(0), b = PortLines(1);
+        int v = a & 0x3F | (b & 0x03) << 6;
         // a TR line set as an output reads back what the I/O chip drives on it
         if (Model != SmsModel.Sg1000 && (_ioControl & 0x01) == 0) v = (v & ~0x20) | ((_ioControl & 0x10) << 1);
         return (byte)v;
@@ -68,8 +67,7 @@ public sealed partial class Sms
     byte ReadPortB()
     {
         _polled = true;
-        int p2 = _pad[1];
-        int v = ~((p2 >> 2) & 0x0F) & 0x0F;
+        int v = PortLines(1) >> 2 & 0x0F;
         v |= 0x30;
         bool thA = true, thB = true;
         if (_phaserOn && PhaserSeesLight()) thA = false;
@@ -82,6 +80,15 @@ public sealed partial class Sms
         if (thA) v |= 0x40;
         if (thB) v |= 0x80;
         return (byte)v;
+    }
+
+    /// <summary>The levels of a port's Up, Down, Left, Right, TL and TR lines (bits 0-5, 1 = high): a pad's buttons pull them
+    /// low; the Light Phaser has only its trigger on TL; a Paddle Control drives its knob's nibble and TR (Sms.Paddle.cs).</summary>
+    int PortLines(int port)
+    {
+        if (port == 0 && _phaserOn) return ~(_phaserTrigger ? Button1 : 0) & 0x3F;
+        if (_portDevice[port] == PortPaddle) return PaddleLines(port);
+        return ~_pad[port] & 0x3F;
     }
 
     /// <summary>The phaser's sensor sees a circle of about 8 pixels around its aim; it reads light when the beam is inside that

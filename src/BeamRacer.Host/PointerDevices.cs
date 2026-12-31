@@ -21,8 +21,15 @@ public sealed class PointerDevices(EmulatorHost host)
     /// <summary>The mouse moves player 1's mouse or trackball of the shared devices (relative movement).</summary>
     public bool SharedMouse { get; private set; }
 
+    /// <summary>The mouse's X across the picture turns player 1's paddle (or another absolute axis) of the shared devices.</summary>
+    public bool SharedAxis { get; private set; }
+
     /// <summary>The mouse aims a light gun (the app shows a cross-hair cursor).</summary>
     public bool Gun { get; private set; }
+
+    /// <summary>The mouse is the Oeka Kids tablet's pen: it aims like the Zapper, the left button holds the pen down, the right
+    /// button clicks.</summary>
+    public bool Pen { get; private set; }
 
     /// <summary>The mouse moves the Arkanoid paddle.</summary>
     public bool Paddle { get; private set; }
@@ -35,11 +42,15 @@ public sealed class PointerDevices(EmulatorHost host)
         var c = host.Nes.InputConfig;
         bool Is(PortDevice d) => !c.FourScore && (c.Port1 == d || c.Port2 == d);
         SharedGun = !host.NesActive && host.PointerDrives(NesCore.Systems.InputDeviceKind.LightGun);
-        SharedMouse = !host.NesActive && (host.PointerDrives(NesCore.Systems.InputDeviceKind.Mouse) || host.PointerDrives(NesCore.Systems.InputDeviceKind.Trackball));
+        SharedMouse = !host.NesActive && (host.PointerDrives(NesCore.Systems.InputDeviceKind.Mouse) || host.PointerDrives(NesCore.Systems.InputDeviceKind.Trackball)
+            || host.PointerDrives(NesCore.Systems.InputDeviceKind.Dial)); // a dial takes the mouse's X movement
+        SharedAxis = !host.NesActive && host.PointerDrives(NesCore.Systems.InputDeviceKind.Axis);
         if (!SharedMouse) { _lastX = _lastY = double.NaN; }
-        bool gun = SharedGun || (host.SmsActive ? host.SmsPhaserSetting && host.RunningSystem != NesCore.Systems.ConsoleSystem.GameGear : Is(PortDevice.Zapper));
-        Paddle = Is(PortDevice.Arkanoid) || c.Expansion == ExpansionDevice.ArkanoidFamicom;
-        if (!Paddle) host.MouseButton = false;
+        bool gun = SharedGun || (host.SmsActive ? host.SmsPhaserSetting && host.RunningSystem != NesCore.Systems.ConsoleSystem.GameGear
+            : Is(PortDevice.Zapper) || (host.NesActive && c.Expansion == ExpansionDevice.OekaKids)); // the Oeka Kids pen aims like the Zapper
+        Pen = host.NesActive && c.Expansion == ExpansionDevice.OekaKids;
+        Paddle = Is(PortDevice.Arkanoid) || c.Expansion is ExpansionDevice.ArkanoidFamicom or ExpansionDevice.Pachinko;
+        if (!Paddle && !Pen) host.MouseButton = false;
         if (gun == Gun) return false;
         Gun = gun;
         if (!gun) { host.Sampler.AimX = host.Sampler.AimY = -1; host.Devices.Aim(0, -1, -1); }
@@ -67,10 +78,12 @@ public sealed class PointerDevices(EmulatorHost host)
                 host.Devices.MoveMouse(0, (int)Math.Round((x - _lastX) * view.CroppedWidth / dr.W), (int)Math.Round((y - _lastY) * view.CroppedHeight / dr.H));
             _lastX = x; _lastY = y;
         }
-        if (Paddle)
+        if (Paddle || SharedAxis)
         {
             var d = DisplayGeometry.ComputeDestRect(view, w, h);
-            if (d.W > 0) host.Sampler.Paddle = Math.Clamp((int)((x - d.X) * 255 / d.W), 0, 255);
+            int v = d.W > 0 ? Math.Clamp((int)((x - d.X) * 255 / d.W), 0, 255) : 128;
+            if (Paddle && d.W > 0) host.Sampler.Paddle = v;
+            if (SharedAxis && d.W > 0) host.Devices.SetAxis(0, v); // player 1's paddle, twist or pedal: the pointer's X across the picture
         }
         // scripts (emu.getMouseState, input.get, gui.mouse): picture pixels over the picture, and the view's (overlay) pixels
         bool inView = x >= 0 && y >= 0 && x < w && y < h;
@@ -81,10 +94,11 @@ public sealed class PointerDevices(EmulatorHost host)
     public void Down(DisplayOptions view, int w, int h, double x, double y, bool left, bool right, bool middle)
     {
         _left |= left; _right |= right; _middle |= middle;
-        if (Paddle && left) host.MouseButton = true;
-        if (Gun && right) _rightDown = true; // aim off-screen while shooting
+        if ((Paddle || Pen) && left) host.MouseButton = true;
+        if (Gun && right && !Pen) _rightDown = true; // aim off-screen while shooting
         Move(view, w, h, x, y);
-        if (Gun && (left || right)) host.Sampler.Fire(4);
+        if (Pen) { if (right) host.Sampler.Fire(4); } // the pen's click; the left button holds the pen down (MouseButton)
+        else if (Gun && (left || right)) host.Sampler.Fire(4);
         host.Devices.SetPointerButtons(0, Buttons());
     }
 
