@@ -112,7 +112,8 @@ and 3), the reverb input (its work area is in sound RAM) and every register the 
 ENDX) stay the Gaussian result, so the emulated state is the same under every choice and the reverb is heard as the console
 made it. The sinc decodes the next block ahead from sound RAM without touching the voice or the SPU IRQ, and keeps the
 previous block's samples aside (not state; checked against the three the state keeps). `ps1test` checks Gaussian bit for bit
-against hashes recorded before the choice existed (a synthetic eight-voice run and, with the BIOS, its intro), the same
+against hashes recorded before the choice existed (a synthetic eight-voice run and, with the BIOS, its intro,
+re-recorded after GPUSTAT bit 31's 480-line change moved the intro's timing), the same
 ports, sound RAM and state hash under every choice, samples worked by hand and that sinc keeps an 11.8 kHz tone 6.6 dB
 louder than Gaussian (cubic 4.9 dB). On Crash Bandicoot's intro (`NesTest sndinterp`) sinc raises 2-4 kHz by 2.0 dB, 8-12 kHz by
 2.5 dB and 12-16 kHz by 4.1 dB, below 2 kHz within 0.6 dB; the SPU alone takes about 130 ns more per sample with eight

@@ -13,8 +13,11 @@ static partial class SoundInterpTest
     // recorded with the build before the choice was added (commit 633ee35d), on the scenarios of SoundInterpTest.cs
     const uint SnesAudioBefore = 0x7B484EB5, SnesVisibleBefore = 0xA89BAD95;
     const uint Ps1AudioBefore = 0x691CED27, Ps1VisibleBefore = 0xC74E90AE;
-    // the SCPH-1001 BIOS alone for 900 frames (its intro's sound), recorded the same way
-    const uint Ps1BiosAudioBefore = 0x9B7CCB86, Ps1BiosStateBefore = 0x596C489F;
+    // the SCPH-1001 BIOS alone for 900 frames (its intro's sound), recorded the same way. Re-recorded after GPUSTAT bit 31 began
+    // to keep the field through vertical blanking in 480-line mode (commit 3e75bfad, Chrono Cross), which changes the intro's
+    // timing: with that one line put back the merged build gives 633ee35d's 9B7CCB86 / 596C489F again, so the SPU's Gaussian
+    // path is unchanged
+    const uint Ps1BiosAudioBefore = 0xD7B0EC88, Ps1BiosStateBefore = 0xF90BFEB6;
 
     /// <summary>snestest --part interp: the S-DSP's choices. Returns the failures.</summary>
     internal static int SnesChecks()
