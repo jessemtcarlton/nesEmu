@@ -224,7 +224,9 @@ public sealed class MemoryCardManager(ICardManagerHost host)
         {
             var bytes = new byte[source.Length];
             byte[]? whole = source.Bytes ?? (IsRunning(source) ? host.RunningSave() : null) ?? ReadFile(source.Path);
-            if (whole != null && whole.Length > source.Offset) whole.AsSpan(source.Offset, Math.Min(source.Length, whole.Length - source.Offset)).CopyTo(bytes);
+            if (source.Kind == BackupKind.Ps1Card && (whole == null || whole.Length < source.Offset + source.Length))
+                bytes = Ps1MemoryCard.Blank().Image; // a card not written yet (slot 2 of a file that holds slot 1 only): a new, formatted card
+            else if (whole != null && whole.Length > source.Offset) whole.AsSpan(source.Offset, Math.Min(source.Length, whole.Length - source.Offset)).CopyTo(bytes);
             pane.Medium = BackupMedium.Open(source.Kind, bytes);
             return CardResult.Ok(source.Label + ": " + pane.Medium.Summary);
         }

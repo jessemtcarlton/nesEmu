@@ -279,7 +279,7 @@ static class CardTest
         var link = Problems(c => { c[7 * Frame + 8] = 0x30; Seal(c, 7); });
         Check(link.Any(s => s.Contains("chain", StringComparison.Ordinal)) && link.Any(s => s.Contains("no save leads", StringComparison.Ordinal)),
             $"ps1 damage: a link out of range breaks the chain, and its last block is reported unreached ({string.Join(" | ", link)})");
-        var size = Problems(c => { c[3 * Frame + 5] = 0x60; Seal(c, 3); });
+        var size = Problems(c => { c[3 * Frame + 5] = 0x40; Seal(c, 3); });
         Check(size.Any(s => s.Contains("size says", StringComparison.Ordinal)), "ps1 damage: a size that does not match the blocks is named");
         var cross = Problems(c => { c[1 * Frame + 8] = 6; c[1 * Frame + 9] = 0; c[1 * Frame] = 0x51; Seal(c, 1); BinaryPrimitives.WriteUInt32LittleEndian(c.AsSpan(Frame + 4), 2 * Block); Seal(c, 1); });
         Check(cross.Any(s => s.Contains("two saves", StringComparison.Ordinal)), $"ps1 damage: a block in two saves is named ({string.Join(" | ", cross)})");
@@ -328,8 +328,11 @@ static class CardTest
         ram.Delete(0);
         Check(ram.Entries.Single().Name == "LUNAR_SAVE1" && ram.FreeUnits == 123, "segacd: delete frees the file's blocks");
         ram.Add(cart.Extract(moved.Id) is var p ? new BackupPayload { Family = p.Family, Name = "COPY_BACK__", Data = p.Data, Protected = p.Protected } : null!);
-        Check(ram.Entries.Count == 2 && ram.Check().Count == 0 && ram.Entries[1].Name == "COPY_BACK__" && MegaCd.LayoutOf(ram.Image) == MegaCd.BramLayout.BeamRacer,
-            "segacd: a copy back is packed after the files; MdCore reads the result as BeamRacer's layout");
+        var back = ram.Entries.FirstOrDefault(x => x.Name == "COPY_BACK__"); // in the deleted file's directory entry
+        Check(ram.Entries.Count == 2 && back != null && back.Id == 0 && ram.FreeUnits == 121 && ram.Check().Count == 0
+            && ram.Extract(back.Id).Data.AsSpan().SequenceEqual(cart.Extract(moved.Id).Data)
+            && ram.Extract(ram.Entries.First(x => x.Name == "LUNAR_SAVE1").Id).Data.AsSpan().SequenceEqual(cart.Extract(moved.Id).Data) && MegaCd.LayoutOf(ram.Image) == MegaCd.BramLayout.BeamRacer,
+            $"segacd: a copy back takes the free directory entry, packed with the files; MdCore reads the result as BeamRacer's layout ({string.Join(", ", ram.Entries.Select(x => x.Name))})");
         // a ninth file takes a third directory block from the top of the data, as the built-in BIOS does
         var many = new SegaCdBackupRam(new byte[0x2000], false);
         many.Format();
@@ -445,7 +448,7 @@ static class CardTest
         back.Delete(back.Entries.Single().Id);
         Check(back.Entries.Count == 0 && back.FreeUnits == 510, "saturn: delete frees every block of the save");
         var bad = (byte[])m.Clone();
-        bad[2 * 64 + 0x23] = 0xFF; // the first list entry out of range
+        bad[2 * 64 + 0x22] = 0x7F; // the first list entry (7F05h) out of range
         Check(new SaturnBackupMemory(bad, false).Check().Any(s => s.Contains("block list is broken", StringComparison.Ordinal)), "saturn damage: a block list leaving the memory is reported");
     }
 
@@ -509,7 +512,11 @@ static class CardTest
         Check(del.Error && imp.Error && del.Text == MemoryCardManager.RunningRefusal && File.ReadAllBytes(b).AsSpan().SequenceEqual(before),
             "manager: delete and import on the running game's card are refused, its file unchanged");
         m.Show(m.Right, m.Sources().First(s => s.Label == "Game A: slot 1"));
-        Check(!m.Copy(m.Left, 1, false).Error && m.Copy(m.Left, 9, true).Error, "manager: copying from the running game's card works; moving from it is refused");
+        m.Format(m.Right);
+        var copied = m.Copy(m.Left, 1, false);
+        var moved = m.Copy(m.Left, 3, true);
+        Check(!copied.Error && moved.Error && moved.Text == MemoryCardManager.RunningRefusal && m.Left.Medium?.Entries.Count == 3,
+            $"manager: copying from the running game's card works; moving from it is refused ({copied.Text} / {moved.Text})");
         // the choice of cards for the running game
         Check(m.ChoiceGame == "Game B" && m.SetChoice(2).Text.Contains("shared", StringComparison.Ordinal) && host.Choices["Game B"] == "shared" && m.ChoiceIndex == 2,
             "manager: the running game's card choice is set to the shared cards");
@@ -629,6 +636,9 @@ static class CardTest
 
     // ---------------------------------------------------------------- the user's cards (read only)
 
+    /// <summary>A title with each character outside ASCII as U+XXXX (the console may not show it).</summary>
+    static string Printable(string t) => string.Concat(t.Select(c => c is >= ' ' and <= '~' ? c.ToString() : $"<U+{(int)c:X4}>"));
+
     static void RealCards(string dir)
     {
         foreach (var f in Directory.GetFiles(dir).Order(StringComparer.OrdinalIgnoreCase))
@@ -640,7 +650,7 @@ static class CardTest
             var problems = card.Check();
             Console.WriteLine($"real: {Path.GetFileName(f)}: {card.Entries.Count(e => !e.Deleted)} saves, {card.Entries.Count(e => e.Deleted)} deleted, {card.FreeUnits} of 15 blocks free, {problems.Count} problems");
             foreach (var e in card.Entries)
-                Console.WriteLine($"real:   {e.Product,-10} {e.Blocks,2} block{(e.Blocks == 1 ? " " : "s")} {(e.Deleted ? "(deleted) " : "")}{e.Title} [{e.Icon.Count} icon frames]");
+                Console.WriteLine($"real:   {e.Product,-10} {e.Blocks,2} block{(e.Blocks == 1 ? " " : "s")} {(e.Deleted ? "(deleted) " : "")}{Printable(e.Title)} [{e.Icon.Count} icon frames]");
             foreach (var p in problems) Console.WriteLine("real:   problem: " + p);
             Check(problems.Count > 0 || Validate(image).Count == 0, $"real: {Path.GetFileName(f)}: a card the class finds clean passes the test's own validator too");
         }
