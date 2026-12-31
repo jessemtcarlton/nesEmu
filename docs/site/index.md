@@ -28,7 +28,7 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 6 partial, 3 in progress, 1 queued |
 | Core and CPU projects | 20 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 377,873 in 2,146 files |
+| Source lines (non-blank C# and assembly) | 378,488 in 2,147 files |
 | Test commands | 180 `NesTest` commands (`tools/NesTest/Program.cs`) |
 | Games checked by sweeps | 11,688 titles in 37 sets, 11,050 ok (94.5%) |
 
@@ -47,15 +47,15 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 | [Virtual Boy](#virtual-boy) | done | Virtual Boy (No-Intro): 22 of 22 ok, 2026-12-27 | 4 match, 16 close of 20 | - | - | 0 | [core](cores/vb.md), [compat](compat/vb.md) |
 | [Pokémon Mini](#pokémon-mini) | done | Pokémon Mini (No-Intro): 16 of 16 ok, 2026-12-27 | 0 match, 9 close of 16 | - | - | 0 | [core](cores/pokemini.md), [compat](compat/pokemini.md) |
 | [Game & Watch](#game--watch) | partial | Game & Watch (No-Intro program ROM dumps): 12 of 12 ok, 2026-12-27 | - | - | 2,476 | 6 | [core](cores/gameandwatch.md), [compat](compat/gameandwatch.md) |
-| [PC Engine / TurboGrafx-16](#pc-engine--turbografx-16) | partial | PC Engine / TurboGrafx-16: 295 of 297 ok, 2 flagged, 2026-12-28<br>SuperGrafx: 5 of 5 ok, 2026-12-28<br>PC Engine CD-ROM² / TurboGrafx-CD (built-in System Card): 23 of 24 ok, 1 flagged, 2026-12-28 | pce: 16 match, 1 close of 20; sgx: 3 match, 2 close of 5 | None for HuCards; CD games use the built-in System Card | 10,443 | 4 | [core](cores/pce.md), [compat](compat/pce.md) |
-| [Commodore 64](#commodore-64) | partial | Commodore 64 (cartridges): 205 of 304 ok, 69 flagged, 2026-12-28<br>Commodore 64 (Tapes): 124 of 153 ok, 4 flagged (sample 153 of the 154 tapes sampled on 2026-12-21 (every 11th, firmware zips left out); Storm Warrior is now named (Budget) in the set of 1654), 2026-12-28<br>Commodore 64 (PP, Preservation Project .nib disks): 56 of 121 ok, 52 flagged (sample 121 of the 152 disks sampled on 2026-12-21 (every 11th, firmware zips left out) that keep their names in the current set of 1310), 2026-12-28 | 0 match, 5 close of 20 | Built-in, original optional | 11,307 | 15 | [core](cores/c64.md), [compat](compat/c64.md) |
-| [Commodore VIC-20](#commodore-vic-20) | partial | Commodore VIC-20: 209 of 287 ok, 57 flagged, 2026-12-28 | 0 match, 0 close of 20 | Built-in, original optional | 11,307 | 13 | [core](cores/vic20.md), [compat](compat/vic20.md) |
+| [PC Engine / TurboGrafx-16](#pc-engine--turbografx-16) | partial | PC Engine / TurboGrafx-16: 295 of 297 ok, 2 flagged, 2026-12-28<br>SuperGrafx: 5 of 5 ok, 2026-12-28<br>PC Engine CD-ROM² / TurboGrafx-CD (built-in System Card): 23 of 24 ok, 1 flagged, 2026-12-28 | pce: 16 match, 1 close of 20; sgx: 3 match, 2 close of 5 | None for HuCards; CD games use the built-in System Card | 10,439 | 4 | [core](cores/pce.md), [compat](compat/pce.md) |
+| [Commodore 64](#commodore-64) | partial | Commodore 64 (cartridges): 205 of 304 ok, 69 flagged, 2026-12-28<br>Commodore 64 (Tapes): 124 of 153 ok, 4 flagged (sample 153 of the 154 tapes sampled on 2026-12-21 (every 11th, firmware zips left out); Storm Warrior is now named (Budget) in the set of 1654), 2026-12-28<br>Commodore 64 (PP, Preservation Project .nib disks): 56 of 121 ok, 52 flagged (sample 121 of the 152 disks sampled on 2026-12-21 (every 11th, firmware zips left out) that keep their names in the current set of 1310), 2026-12-28 | 0 match, 5 close of 20 | Built-in, original optional | 11,332 | 15 | [core](cores/c64.md), [compat](compat/c64.md) |
+| [Commodore VIC-20](#commodore-vic-20) | partial | Commodore VIC-20: 209 of 287 ok, 57 flagged, 2026-12-28 | 0 match, 0 close of 20 | Built-in, original optional | 11,332 | 13 | [core](cores/vic20.md), [compat](compat/vic20.md) |
 | [MSX / MSX2](#msx--msx2) | partial | MSX: 498 of 545 ok, 46 flagged, 2026-12-28<br>MSX2: 132 of 149 ok, 17 flagged, 2026-12-28 | msx: 0 match, 4 close of 20; msx2: 0 match, 5 close of 20 | Built-in, original optional | 13,604 | 4 | [core](cores/msx.md), [compat](compat/msx.md) |
 | [Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx](#atari-2600--5200--7800--8-bit-computers--lynx) | in progress | Atari 2600: 470 of 482 ok, 8 flagged, 2026-12-27<br>Atari 5200: 67 of 71 ok, 3 flagged, 2026-12-27<br>Atari 7800: 55 of 59 ok, 3 flagged, 2026-12-27<br>Atari Lynx: 73 of 74 ok, 1 flagged, 2026-12-27<br>Atari 400/800/XL/XE: 3 of 8 ok, 2 flagged, 2026-12-27 | a2600: 0 match, 6 close of 20; a5200: 0 match, 5 close of 20; a7800: 0 match, 2 close of 20; lynx: 0 match, 9 close of 20 | None for the 2600; built-in firmware for the 5200, 7800, the Lynx and the 400/800/XL/XE (OS only, no BASIC), originals optional | 14,418 | 14 | [core](cores/atari8.md), [compat](compat/atari8.md) |
 | [FM Towns](#fm-towns) | partial | FM Towns: 7 of 9 ok, 2 flagged, 2026-12-27 | - | Original only (for now) | 7,853 | 6 | [core](cores/fmtowns.md), [compat](compat/fmtowns.md) |
 | [Atari Jaguar](#atari-jaguar) | in progress | Atari Jaguar: 46 of 46 ok, 2026-12-27 | - | Built-in boot; the original boot ROM optional | 4,836 | 3 | [core](cores/jaguar.md), [compat](compat/jaguar.md) |
 | [Atari ST](#atari-st) | queued | - | - | - | - | 0 | - |
-| [PlayStation](#playstation) | in progress | PlayStation: 8 of 11 ok, 2026-12-30 | - | Original only | 5,679 | 6 | [core](cores/ps1.md), [compat](compat/ps1.md) |
+| [PlayStation](#playstation) | in progress | PlayStation: 8 of 11 ok, 2026-12-30 | - | Original only | 5,707 | 6 | [core](cores/ps1.md), [compat](compat/ps1.md) |
 
 ## Platforms and variants
 
@@ -385,7 +385,7 @@ Sony. Status: **in progress** (branch `worktree-agent-a4caaef617d63438d`). Being
 
 Firmware: None: BeamRacer has no PlayStation BIOS. A disc opened without one says so (the desktop apps ask for the file). The user's 512 KB BIOS, found by its CRC32 among the known images (docs/cleanroom/PS1.md: names, sizes and hashes only), the disc's region first: the file chosen in Settings > PlayStation (read where it is, never copied), the library's firmware store (catalog platform "ps1"), the settings folder, the disc's folder; Android: one imported into the app's files; libretro: the system directory. Its CRC is the IBiosCore identity in states and netplay. Fast boot starts the disc's boot file where the BIOS would start its shell, with no BIOS code changed.
 
-[how the core is built](cores/ps1.md) · [compatibility](compat/ps1.md) · [PS1 clean-room notes](../cleanroom/PS1.md) · [known issues](known-issues.md#playstation)
+[how the core is built](cores/ps1.md) · [compatibility](compat/ps1.md) · [PS1 clean-room notes](../cleanroom/PS1.md) · [known issues](known-issues.md#playstation) · [improvements](improvements.md#playstation)
 
 ## Test results
 
@@ -499,6 +499,7 @@ As stated in the repository (the source column says where); `docsite` does not r
 | Game & Watch | Program ROM sweep (No-Intro Game & Watch set, 12 dumps) | `NesTest gwtest --part games --roms <dir>` | 12 / 12 run and draw | gwtest run on branch gw-maps-2 |
 | Game & Watch | Playing each dump: Time, then Game A starts it (sound, a changing picture); Left and Right each change the picture (Donkey Kong, a known issue, must never light Mario's walk outputs); Parachute's boat, Turtle Bridge's hero and Lifeboat's two boats walked both ways | `NesTest gwtest --part games --roms <dir>` | 12 / 12 start and move (Donkey Kong standing still as listed), 4 / 4 walks | gwtest run on branch gw-maps-2 |
 | Game & Watch | Instruction checks on fake ROMs (both chips, LB words, decoder halves, button tables) | `NesTest gwtest --part cpu` | 70 / 70 | gwtest run on branch gw-maps-2 |
+| PC Engine / TurboGrafx-16 | PC Engine, SuperGrafx and CD states of earlier builds: the HuCard, SuperGrafx and CD (pcecdtest's disc) states of v1.0.1294 (c5a4f2e) and of 7a9a059 load and run on the same 120 frames, picture and sound, as in that build; a later format version, a cut state and a version 1 state of an unknown build are refused with the game unchanged; a state with a field this build lacks loads the rest, the field at power on (each check proven by a mutation) | `NesTest statecompat` | statecompat: 156 passed, 0 failed | tools/NesTest/StateCompatTest.Cores.cs, run on branch state-compat-pce-ps1-c64, 2026-12-31 |
 | PC Engine / TurboGrafx-16 | hdtiletest: HD packs on the PC Engine and SuperGrafx: scenes built through the VDC and VCE ports (characters in two palettes, sprites plain and flipped, a 32-wide sprite, a sprite quarter with a character's bytes; on the SuperGrafx a character on each VDC), Bonk's Adventure and Daimakaimura: the picture is the same with the capture on, a recorded pack draws the console picture exactly, recorded pixels agree with the tiles' bytes, one replaced tile is drawn exactly where the tile is and nothing else changes, both VDCs' tiles are captured, a pack of another system is refused (proven by four mutations) | `NesTest hdtiletest` | hdtiletest: 346/346 checks passed (every system) | tools/NesTest/HdTileTest.cs, run on branch hdpacks-md-pce, 2026-12-29 |
 | PC Engine / TurboGrafx-16 | cheatsystest: every system's cheat decoders against the public format descriptions, cheat files and imports, ROM and RAM codes applied on the core with a synthetic cartridge, netplay / hardcore suspension, RAM search export, Lua addCheat (proven by ten mutations) | `NesTest cheatsystest` | cheatsystest: all 239 checks passed | tools/NesTest/CheatSystemsTest.cs, run on branch cheats-all, 2026-12-28 |
 | PC Engine / TurboGrafx-16 | chtdbtest: the built-in cheat database bundles load and their codes read with the system's decoder | `NesTest chtdbtest` | chtdbtest: all passed | tools/NesTest/CheatDbTool.cs, run on branch cheats-all, 2026-12-28 |
@@ -512,6 +513,7 @@ As stated in the repository (the source column says where); `docsite` does not r
 | PC Engine / TurboGrafx-16 | Regression baselines | `NesTest baseline check tools/NesTest/baselines/pce-set.json (sgx-set.json)` | 297 + 5 entries | tools/NesTest/baselines |
 | PC Engine / TurboGrafx-16 | tasall: the TAS editor round trip (record from power on with two controllers, lag frames, greenzone seeks and play-on, re-record of P1 only, an edit in the past with auto-restore, branch, native movie reopened, BizHawk .bk2 export / import / replay) on R-Type | `NesTest tasall` | 20 checks passed; .bk2 as in BizHawk's TurboNyma movies (Turbo I / II reported as not carried); 141 KB states | tools/NesTest/TasAllTest.cs, run on branch tas-all, 2026-12-28 |
 | PC Engine / TurboGrafx-16 | inputdevtest: the shared device kinds, plugs and sampler, 64-byte movie frames (and the 32-byte frames of earlier movies), netplay's per-player devices, the arcade panel and the 4-way restrictor, and each console's devices through its own bus, hand-worked from the public documents (each check proven by breaking the code): the mouse's four scans | `` |  |  |
+| Commodore 64 | C64 states of earlier builds: a BASIC program in memory, one loaded from a disk, one saving itself to the disk, one on a tape and a cartridge, saved by v1.0.1294 (c5a4f2e) and the builds of four earlier layouts, load and run on the same 120 frames as in that build (or, where that build ran the program differently from power on too, load every value it had); main 1011eff's C64 state; a file buffer of a state of another layout keeps its length; refusals and a missing field as on the PC Engine (each check proven by a mutation) | `NesTest statecompat` | statecompat: 156 passed, 0 failed | tools/NesTest/StateCompatTest.Cores.cs, run on branch state-compat-pce-ps1-c64, 2026-12-31 |
 | Commodore 64 | inspecttest: the viewer interfaces on Pac-Man and Donkey Kong (reads leave state and picture unchanged, recorded image hashes, 120 frames viewed against a twin run, the main layer, sprites, palettes and tiles hold what the core drew, each check proven by a mutation) | `NesTest inspecttest` | inspecttest: all checks passed (1076 checks over every system with test ROMs and the ROM sets present) | tools/NesTest/InspectTest.Newer.cs, run on branch viewers-new, 2026-12-29 |
 | Commodore 64 | Commodore machines: boot, BASIC, keyboard, loading, autostart, states, original ROMs, the sweep's screen judging | `NesTest cbmtest --roms <dir>` | all passed | cbmtest run on branch c64-fixes (built-in, 236 checks, with the sweep judging's fixture states and the held-read tape loops; with --roms 357 checks) |
 | Commodore 64 | Core contract: state, rewind, run-ahead, movies | `NesTest coretest` | all passed | coretest run on branch commodore |
@@ -520,6 +522,7 @@ As stated in the repository (the source column says where); `docsite` does not r
 | Commodore 64 | Disks, GCR and the 1541; 1571 / 1581 disks (.d71, .d81) on the virtual drive | `NesTest cbmdisktest` | all passed (74 checks) | cbmdisktest run on branch partials-1 |
 | Commodore 64 | Regression baselines | `NesTest baseline check tools/NesTest/baselines/c64-set.json (c64-tapes.json) --roms <dir>` | c64-set 316 same, 11 changed (the held-read fix: Toki and Moondust show the same picture as the 781f306d build at frame 3000, Shadow of the Beast is a few seconds further on; re-recorded); c64-tapes 152 same, 1 changed (Ghostbusters 2, still loading in both builds), 1 missing (Storm Warrior renamed), re-recorded on the 153 tapes in the sample (2026-12-28) | tools/NesTest/baselines |
 | Commodore 64 | inputdevtest: the shared device kinds, plugs and sampler, 64-byte movie frames (and the 32-byte frames of earlier movies), netplay's per-player devices, the arcade panel and the 4-way restrictor, and each console's devices through its own bus, hand-worked from the public documents (each check proven by breaking the code): the 1351's POT X / POT Y and buttons | `` |  |  |
+| Commodore VIC-20 | VIC-20 states of earlier builds: main 1011eff's VIC-20 state loads and runs on (the jiffy clock and the program's counter go on), through the Commodore layouts recovered from the git history | `NesTest statecompat` | statecompat: 156 passed, 0 failed | tools/NesTest/StateCompatTest.Cores.cs, run on branch state-compat-pce-ps1-c64, 2026-12-31 |
 | Commodore VIC-20 | inspecttest: the viewer interfaces on Pac-Man (reads leave state and picture unchanged, recorded image hashes, 120 frames viewed against a twin run, the main layer, sprites, palettes and tiles hold what the core drew, each check proven by a mutation) | `NesTest inspecttest` | inspecttest: all checks passed (1076 checks over every system with test ROMs and the ROM sets present) | tools/NesTest/InspectTest.Newer.cs, run on branch viewers-new, 2026-12-29 |
 | Commodore VIC-20 | Commodore machines: boot, BASIC, keyboard, loading, autostart, states, original ROMs | `NesTest cbmtest --roms <dir>` | all passed | cbmtest run on branch cbm-compat2-r3 (built-in, and with --roms; 166 and 252 checks) |
 | Commodore VIC-20 | Core contract: state, rewind, run-ahead, movies | `NesTest coretest` | all passed | coretest run on branch commodore |
@@ -550,6 +553,7 @@ As stated in the repository (the source column says where); `docsite` does not r
 | Atari Jaguar | inspecttest: the viewer interfaces on BeamRacer's Jaguar test program and Tempest 2000 (reads leave state and picture unchanged, recorded image hashes, 120 frames viewed against a twin run, the main layer, sprites, palettes and tiles hold what the core drew, each check proven by a mutation) | `NesTest inspecttest` | inspecttest: all checks passed (1076 checks over every system with test ROMs and the ROM sets present) | tools/NesTest/InspectTest.Newer.cs, run on branch viewers-new, 2026-12-29 |
 | Atari Jaguar | Jaguar test programs (GPU / DSP instructions and the scoreboard's wait states, Object Processor, CRY / RGB colour, blitter, file formats, the whole machine: video interrupt, GPU / DSP start, DSP sound, joypads, states, built-in boot, the picture's columns and PWIDTH per line; the UART, the cartridge window, IINC's sign, B_CMD's diagnostic bit, the blitter's and Object Processor's times, the 68000's bus priority) | `NesTest jaguartest` | all pass (177 checks); 32 deliberate breaks each caught (14 before, 18 this round) | tools/NesTest/JaguarTest.cs |
 | Atari Jaguar | Speed (one thread, scripted input, 1200 frames) | `NesTest consolebench <game>... --frames 1200` | Fight for Life 242 fps (25% of real time; was 55, 108%), Tempest 2000 204 (29%; was 141), Doom 198 (30%; was 168), Alien vs Predator 193 (31%; was 203), Cybermorph 147 (41%; was 191); all 46 games at least twice real time (the slowest, Bubsy, 125 fps, 48%); no allocation a frame | branch jaguar |
+| PlayStation | PlayStation states of earlier builds: with PS1_BIOS and a disc, an earlier build's cores boot the disc, save at frame 900, and this build loads the state and runs the same 60 frames, picture and sound (statecompat --earlier <dir> --ps1disc <cue>; no state is kept in the repository, as it holds BIOS and disc data; proven by a mutation) | `NesTest statecompat --earlier <build of c5a4f2e> --only ps1 --ps1disc <cue> (PS1_BIOS set)` | statecompat --earlier: 1 passed, 0 failed (Crash Bandicoot (USA) on SCPH-1001, states of c5a4f2e and 20b519d) | tools/NesTest/StateCompatTest.Cores.cs, run on branch state-compat-pce-ps1-c64, 2026-12-31 |
 | PlayStation | PlayStation unit checks: CPU delay slots and exceptions, GTE results, GPU rasteriser pixels against hand-worked cases, DMA / timers / vertical blank period, CD command sequences on a synthetic disc, pad and memory card protocol, save-state round trip and determinism; each group proven by breaking the code on purpose | `NesTest ps1test` | all passed | tools/NesTest/Ps1Test.cs |
 | PlayStation | Boot of the user's discs on SCPH-1001 (5400 frames each, headless, Start and Cross pressed in turn from frame 2000; what the pictures showed noted by a person) | `NesTest ps1test --bios <file> --disc <path>... --frames 5400 --press 2000 --notes <file> --json docs/site/data/compat/ps1.json` | see the compatibility list | tools/NesTest/Ps1Test.cs |
 | PlayStation | Core contract: determinism, rewind, run-ahead, netplay, movies (with PS1_BIOS, the BIOS shell) | `NesTest coretest` | all passed | tools/NesTest/CoreTest.Ps1.cs |
@@ -569,7 +573,7 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/BeamRacer.Host` | 129 | 18,552 |
 | `src/BeamRacer.Libretro` | 26 | 1,656 |
 | `src/BeamRacer.Sdk` | 42 | 788 |
-| `src/CommodoreCore` | 65 | 10,468 |
+| `src/CommodoreCore` | 65 | 10,493 |
 | `src/FmTownsCore` | 23 | 3,888 |
 | `src/GbCore` | 52 | 5,523 |
 | `src/GbaCore` | 37 | 5,785 |
@@ -580,11 +584,11 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/MsxCore` | 48 | 9,648 |
 | `src/MusicCore` | 51 | 6,380 |
 | `src/NesAndroid` | 149 | 27,226 |
-| `src/NesCore` | 472 | 74,511 |
+| `src/NesCore` | 472 | 74,534 |
 | `src/NesEmu` | 154 | 27,589 |
-| `src/PceCore` | 43 | 10,443 |
+| `src/PceCore` | 43 | 10,439 |
 | `src/PmCore` | 26 | 2,825 |
-| `src/Ps1Core` | 21 | 5,679 |
+| `src/Ps1Core` | 21 | 5,707 |
 | `src/Sh2Core` | 6 | 1,322 |
 | `src/SmsCore` | 31 | 3,078 |
 | `src/SnesCore` | 65 | 10,653 |
@@ -595,8 +599,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `tools/Feasibility` | 3 | 470 |
 | `tools/FeasibilityAndroid` | 1 | 61 |
 | `tools/FeasibilityKernels` | 30 | 5,005 |
-| `tools/NesTest` | 338 | 93,993 |
-| total | 2,146 | 377,873 |
+| `tools/NesTest` | 339 | 94,536 |
+| total | 2,147 | 378,488 |
 
 ## Compatibility statuses
 

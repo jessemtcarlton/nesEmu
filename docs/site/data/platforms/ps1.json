@@ -63,7 +63,8 @@
       "name": "BeamRacer BIOS",
       "status": "queued",
       "notes": "what it must provide: docs/cleanroom/PS1.md"
-    },
+    }
+,
     { "name": "Mouse, GunCon, Justifier (IRQ10), multitaps (up to 8 pads)", "status": "done", "notes": "Settings > PlayStation > Controller ports; the multitap's sockets answer as digital pads" }
   ],
   "firmware": {
@@ -72,6 +73,12 @@
     "original": "The user's 512 KB BIOS, found by its CRC32 among the known images (docs/cleanroom/PS1.md: names, sizes and hashes only), the disc's region first: the file chosen in Settings > PlayStation (read where it is, never copied), the library's firmware store (catalog platform \"ps1\"), the settings folder, the disc's folder; Android: one imported into the app's files; libretro: the system directory. Its CRC is the IBiosCore identity in states and netplay. Fast boot starts the disc's boot file where the BIOS would start its shell, with no BIOS code changed."
   },
   "tests": [
+    {
+      "suite": "PlayStation states of earlier builds: with PS1_BIOS and a disc, an earlier build's cores boot the disc, save at frame 900, and this build loads the state and runs the same 60 frames, picture and sound (statecompat --earlier <dir> --ps1disc <cue>; no state is kept in the repository, as it holds BIOS and disc data; proven by a mutation)",
+      "command": "NesTest statecompat --earlier <build of c5a4f2e> --only ps1 --ps1disc <cue> (PS1_BIOS set)",
+      "result": "statecompat --earlier: 1 passed, 0 failed (Crash Bandicoot (USA) on SCPH-1001, states of c5a4f2e and 20b519d)",
+      "source": "tools/NesTest/StateCompatTest.Cores.cs, run on branch state-compat-pce-ps1-c64, 2026-12-31"
+    },
     {
       "suite": "PlayStation unit checks: CPU delay slots and exceptions, GTE results, GPU rasteriser pixels against hand-worked cases, DMA / timers / vertical blank period, CD command sequences on a synthetic disc, pad and memory card protocol, save-state round trip and determinism; each group proven by breaking the code on purpose",
       "command": "NesTest ps1test",
@@ -89,13 +96,16 @@
       "command": "NesTest coretest",
       "result": "all passed",
       "source": "tools/NesTest/CoreTest.Ps1.cs"
-    },
+    }
+,
     { "suite": "inputdevtest: the shared device kinds, plugs and sampler, 64-byte movie frames (and the 32-byte frames of earlier movies), netplay's per-player devices, the arcade panel and the 4-way restrictor, and each console's devices through its own bus, hand-worked from the public documents (each check proven by breaking the code): the mouse, GunCon and multitap replies through SIO0" }
   ],
   "compat": [
     "ps1"
   ],
-  "improvements": [],
+  "improvements": [
+    { "title": "Save states from earlier versions load", "detail": "States are in the named format the NES and Super NES use (format version 2), the memory pages after them as before: states of v1.0.1294 and every earlier build on main load, and later field additions keep them loading (src/Ps1Core/Resources/state-layouts.txt.gz: 5 commits, 2 layouts)." }
+  ],
   "knownIssues": [
     {
       "title": "Tail Concerto freezes in its intro",

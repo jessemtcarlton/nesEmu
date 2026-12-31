@@ -65,6 +65,12 @@ States are written by reflection over the live object graph (`SaveState.cs`), wi
   is marked `[StateNullable]`. On an array of arrays, `[StateNullable]` lets its **items** be empty too: a drive channel with no file
   open, a closed channel's buffer. An array of objects never has an empty item: a state that empties one is refused, whatever the attribute says. An emptied array item is kept for the undo of a load, so a refused state puts it back. A
   console's post-load check (`StateIsConsistent`) is passed to the load, so a refused state is undone by the same transaction.
+- The NES, Super NES, PC Engine, PlayStation and Commodore cores write states in the named format (`StateFormat.cs`): values
+  are applied by field name, so a new field needs nothing (older states load it at its power-on value), and a renamed or
+  moved field loads at its power-on value from older states. An array field gets this build's length when the layouts differ,
+  except one marked `[StateSized]`, whose length is part of the state (a buffer that grows at run time, a record of written
+  sectors): it keeps the state's length. A core whose earlier layouts load (`src/<core>/Resources/state-layouts.txt.gz`) has
+  its table remade by `scripts/state-layouts.sh` only when the version 1 states of more builds must load.
 - `NesTest statetest`, `statecompat` (states of earlier builds) and `rewindtest` must pass after any change to emulated state.
 
 ## Threads and locks

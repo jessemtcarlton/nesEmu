@@ -49,6 +49,26 @@ and the debugger tools have not been checked yet.
 - **SPU** (`Spu.cs`): see the table above; the SPU IRQ on its address (voice reads, transfers, capture).
 - **MDEC** (`Mdec.cs`): the run-length / DCT decoding of the movies into 15- or 24-bit pixels, fed and drained by DMA 0 / 1.
 
+## Save states
+
+`Playstation.SaveState` (`Playstation.cs`) writes a header (magic "PSSX", format version 2, content CRC, layout signature,
+BIOS CRC), then, Brotli-compressed, the state in the named format the NES and Super NES cores use (`src/NesCore/StateFormat.cs`:
+the field layout of every saved class, then the values, applied by field name) followed by the large memories as 4 KB pages
+(main RAM, VRAM, sound RAM, the memory cards, the MDEC's buffers; a zero page is a bit). A field the state lacks gets its
+power-on value and a field this build lacks is skipped, so states of later builds load too; a later format version is
+refused ("made by a newer version of the emulator").
+
+Version 1 states (the raw body with only a hash of its layout: every build up to v1.0.1294 and main 20b519de) load through
+the layouts of the builds that wrote them: the 5 commits on main since the core began (8813b287) hold 2 distinct layouts
+(`src/Ps1Core/Resources/state-layouts.txt.gz`, `scripts/state-layouts.sh`; `state-layouts.md` lists the commits). The pages
+have not changed. A version 1 state of a build not among them is refused ("an incompatible emulator build"). Rewind, run-ahead
+and netplay keep the running build's raw snapshot (`SaveStateRaw`).
+
+The states hold BIOS and disc data, so none is kept in the repository: `NesTest statecompat --earlier <dir> --ps1disc <cue>`
+(with `PS1_BIOS`) has an earlier build's cores boot the disc, save a state at frame 900 and run on 60 frames from it, and checks
+that this build loads that state and runs the same 60 frames, picture and sound. v1.0.1294's state of Crash Bandicoot (USA) on
+SCPH-1001 passes (1.15 MB, save 8.9 ms and load 11.6 ms here, 8.5 ms and 10.7 ms in that build).
+
 ## BIOS
 
 The core needs the user's BIOS (512 KB). The apps find it by its CRC32 among the known images (the disc's region first):

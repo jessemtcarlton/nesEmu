@@ -53,7 +53,8 @@
     {
       "name": "Joysticks (port swap), paddles, keyboard",
       "status": "done"
-    },
+    }
+,
     { "name": "Commodore 1351 mouse (proportional mode)", "status": "done", "notes": "Emulation > Commodore > Controller ports" }
   ],
   "firmware": {
@@ -62,6 +63,12 @@
     "original": "Commodore's KERNAL, BASIC and character ROMs and the 1541 drive ROM from the user's files (Auto / Built-in / Original); their CRC is the IBiosCore identity in states and netplay."
   },
   "tests": [
+    {
+      "suite": "C64 states of earlier builds: a BASIC program in memory, one loaded from a disk, one saving itself to the disk, one on a tape and a cartridge, saved by v1.0.1294 (c5a4f2e) and the builds of four earlier layouts, load and run on the same 120 frames as in that build (or, where that build ran the program differently from power on too, load every value it had); main 1011eff's C64 state; a file buffer of a state of another layout keeps its length; refusals and a missing field as on the PC Engine (each check proven by a mutation)",
+      "command": "NesTest statecompat",
+      "result": "statecompat: 156 passed, 0 failed",
+      "source": "tools/NesTest/StateCompatTest.Cores.cs, run on branch state-compat-pce-ps1-c64, 2026-12-31"
+    },
     {"suite": "inspecttest: the viewer interfaces on Pac-Man and Donkey Kong (reads leave state and picture unchanged, recorded image hashes, 120 frames viewed against a twin run, the main layer, sprites, palettes and tiles hold what the core drew, each check proven by a mutation)", "command": "NesTest inspecttest", "result": "inspecttest: all checks passed (1076 checks over every system with test ROMs and the ROM sets present)", "source": "tools/NesTest/InspectTest.Newer.cs, run on branch viewers-new, 2026-12-29"},
     {
       "suite": "Commodore machines: boot, BASIC, keyboard, loading, autostart, states, original ROMs, the sweep's screen judging",
@@ -98,7 +105,8 @@
       "command": "NesTest baseline check tools/NesTest/baselines/c64-set.json (c64-tapes.json) --roms <dir>",
       "result": "c64-set 316 same, 11 changed (the held-read fix: Toki and Moondust show the same picture as the 781f306d build at frame 3000, Shadow of the Beast is a few seconds further on; re-recorded); c64-tapes 152 same, 1 changed (Ghostbusters 2, still loading in both builds), 1 missing (Storm Warrior renamed), re-recorded on the 153 tapes in the sample (2026-12-28)",
       "source": "tools/NesTest/baselines"
-    },
+    }
+,
     { "suite": "inputdevtest: the shared device kinds, plugs and sampler, 64-byte movie frames (and the 32-byte frames of earlier movies), netplay's per-player devices, the arcade panel and the 4-way restrictor, and each console's devices through its own bus, hand-worked from the public documents (each check proven by breaking the code): the 1351's POT X / POT Y and buttons" }
   ],
   "compat": [
@@ -107,6 +115,7 @@
     "c64-pp"
   ],
   "improvements": [
+    { "title": "Save states from earlier versions load", "detail": "States are in the named format the NES and Super NES use (format version 2): states of v1.0.1294 and every earlier build on main load, and later field additions keep them loading (src/CommodoreCore/Resources/state-layouts.txt.gz: 79 commits, 6 layouts)." },
     {"title": "Processor debugger extras", "detail": "Debug > Debugger: hit counts and logpoints (a message with {register} values, no stop), Frame and Scanline steps (the next frame, the next line or line n), a trace filter (one processor, an address range, a condition) and Symbols… to load a symbol file; NesTest cpudebugtest checks a range, a condition, a hit count, a logpoint, the trace filter and the frame and line steps. New: the processor debugger itself (the 6510, and the true 1541's 6502 when the original drive ROM runs: unverified, the test runs the built-in firmware). No code/data logger: programs run from RAM. Checked on the 6510 with a loop in RAM (docs/site/tools/debugger.md; src/NesCore/Inspect/Cpu)."},
     { "title": "Graphics and sound viewers", "detail": "The VIC-II character set as hi-res and multicolour, 8 sprites (expanded, multicolour), the screen in every mode with its fine scroll, the 16 colours, and SID voices 1-3 with a debug mute and history (src/CommodoreCore/C64.Inspect.cs, VicII.Inspect.cs, Sid.Inspect.cs). Read through the shared viewer interfaces (Debug > Pattern Tables & Sprites, Nametable (Background) Viewer, Audio Viewer on the desktop; the Debug screen's tabs on Android, which were not opened on a device for this system (unverified)); nothing is recorded or drawn while no viewer is open. NesTest inspecttest checks that viewing leaves the state and picture unchanged and that the main layer, the sprites and the palettes hold what the core drew (docs/site/tools/viewers.md)." },
     {
