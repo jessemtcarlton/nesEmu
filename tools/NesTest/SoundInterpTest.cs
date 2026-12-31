@@ -77,8 +77,9 @@ static partial class SoundInterpTest
     /// filter, shifts 4-11, a loop), pitches from 0400h to 3F00h, pitch modulation, a noise voice, reverb on three voices, the
     /// capture buffers (voices 1 and 3), ADSR with key-off and key-on part way. Returns the hash of the output and the hash of
     /// what the CPU can read (every SPU port after every sample, then the 512 KB of sound RAM with the captures and the reverb
-    /// area). <paramref name="measure"/> false: no hashes (a speed run).</summary>
-    internal static (uint Audio, uint Visible) Ps1Scenario(Action<Spu>? setup, int samples = 44100, bool measure = true)
+    /// area). <paramref name="measure"/> false: no hashes (a speed run); <paramref name="loud"/>: every voice sounding (not the
+    /// recorded run).</summary>
+    internal static (uint Audio, uint Visible) Ps1Scenario(Action<Spu>? setup, int samples = 44100, bool measure = true, bool loud = false)
     {
         var m = new Psx();
         var spu = m.Spu;
@@ -104,7 +105,9 @@ static partial class SoundInterpTest
         {
             int b = 0xC00 + v * 16;
             W(b + 0, 0x1800 + v * 0x200); W(b + 2, 0x2800 - v * 0x200); W(b + 4, pitch[v]); W(b + 6, 0x1000 >> 3);
-            W(b + 8, 0x80FF - v * 0x0811); W(b + 0xA, 0x5FC8 + v * 0x40 & 0xFFFF);
+            // the recorded run: only voice 0 attacks fast (the others' attack shifts are 18-30, near silent for the whole second);
+            // loud: every voice attacks within a few samples (shift v), so pitch modulation and the captures carry real sound
+            W(b + 8, loud ? v << 10 | 0xFA : 0x80FF - v * 0x0811); W(b + 0xA, 0x5FC8 + v * 0x40 & 0xFFFF);
         }
         W(0xD80, 0x3000); W(0xD82, 0x3000); W(0xD84, 0x2000); W(0xD86, 0x2000);
         W(0xD90, 0x0004); W(0xD94, 0x0020); W(0xD98, 0x0083);

@@ -139,7 +139,7 @@ Movies, recording and playback are not available during netplay ("Not available 
 | Console revision | | NES only; submenu, below |
 | Vs. System DIP switches… | | NES only; greyed out unless a Vs. System game runs |
 | Game Boy | | submenu, below |
-| Super NES | | Auto (the cartridge's region), NTSC (60 Hz), PAL (50 Hz); Super FX timing: Match emulators (Mesen, bsnes), the default, or Match documentation (Nintendo's manual), see below |
+| Super NES | | Auto (the cartridge's region), NTSC (60 Hz), PAL (50 Hz); Super FX timing: Match emulators (Mesen, bsnes), the default, or Match documentation (Nintendo's manual), see below; Sound interpolation: Gaussian (console), the default, Cubic, Sinc, None / linear ([Sound](sound.md#super-nes-and-playstation-sound-interpolation)) |
 | Game Boy Advance | | BIOS submenu, below |
 | Master System / Game Gear | | submenu, below |
 | Virtual Boy | | Display submenu, below |
@@ -319,8 +319,10 @@ Every item restarts a running MSX game.
   **Use the library's BIOS (forget the file)** goes back to the BIOS found in the library folders for the disc's region.
   BeamRacer has no PlayStation BIOS of its own. See [Firmware](firmware.md).
 - **Fast boot (skip the BIOS intro)**: the game starts where the BIOS would show its intro.
+- **Sound interpolation**: Gaussian (console), the default, Cubic, Sinc, None / linear: how the voices read between their
+  samples for what you hear ([Sound](sound.md#super-nes-and-playstation-sound-interpolation)). Applies at once.
 
-A change restarts a running PlayStation game.
+A change of the BIOS or fast boot restarts a running PlayStation game.
 
 ### Emulation > Atari computers (400 / 800 / XL / XE)
 

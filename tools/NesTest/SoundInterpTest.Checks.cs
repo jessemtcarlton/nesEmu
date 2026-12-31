@@ -42,7 +42,7 @@ static partial class SoundInterpTest
         // frequency response: a tone at 0.375 of the sample's rate, played at pitch 0C00h (9 kHz at 32 kHz)
         double gauss = SnesTone(SampleInterpolation.Gaussian), sinc = SnesTone(SampleInterpolation.Sinc), cubic = SnesTone(SampleInterpolation.Cubic);
         double db = 20 * Math.Log10(sinc / gauss), dbCubic = 20 * Math.Log10(cubic / gauss);
-        Check(db > 3 && dbCubic > 1 && db > dbCubic, "interp: S-DSP sinc keeps a 9 kHz tone louder than Gaussian (cubic between)", $"sinc {db:+0.0} dB, cubic {dbCubic:+0.0} dB");
+        Check(db > 3 && dbCubic > 1 && db > dbCubic, "interp: S-DSP sinc keeps a 9 kHz tone louder than Gaussian (cubic between)", $"sinc {db:+0.0;-0.0} dB, cubic {dbCubic:+0.0;-0.0} dB");
         return failed;
     }
 
@@ -52,13 +52,15 @@ static partial class SoundInterpTest
         var runs = AllModes.Select(m => Ps1Scenario(s => s.Interpolation = m)).ToArray();
         check(runs[0].Audio == Ps1AudioBefore && runs[0].Visible == Ps1VisibleBefore,
             $"SPU: Gaussian output, ports and sound RAM bit for bit as before the choice ({runs[0].Audio:X8} {runs[0].Visible:X8})");
+        // with every voice sounding: pitch modulation from voice 1, the captures of voices 1 and 3, reverb from three voices
+        var loud = AllModes.Select(m => Ps1Scenario(s => s.Interpolation = m, loud: true)).ToArray();
         for (int k = 1; k < AllModes.Length; k++)
-            check(runs[k].Visible == runs[0].Visible && runs[k].Audio != runs[0].Audio,
-                $"SPU: {AllModes[k]}: the volumes, ADSR, ENDX, the capture buffers and reverb in sound RAM the same as Gaussian, the output not ({runs[k].Audio:X8} {runs[k].Visible:X8})");
+            check(runs[k].Visible == runs[0].Visible && loud[k].Visible == loud[0].Visible && runs[k].Audio != runs[0].Audio && loud[k].Audio != loud[0].Audio,
+                $"SPU: {AllModes[k]}: the volumes, ADSR, ENDX, pitch modulation, the capture buffers and reverb in sound RAM the same as Gaussian, the output not ({loud[k].Audio:X8} {loud[k].Visible:X8})");
         HandChecks("SPU:", 28, Ps1Impulse, Ps1Chain, check);
         double gauss = Ps1Tone(SampleInterpolation.Gaussian), sinc = Ps1Tone(SampleInterpolation.Sinc), cubic = Ps1Tone(SampleInterpolation.Cubic);
         double db = 20 * Math.Log10(sinc / gauss), dbCubic = 20 * Math.Log10(cubic / gauss);
-        check(db > 3 && dbCubic > 1 && db > dbCubic, $"SPU: sinc keeps an 11.8 kHz tone louder than Gaussian, cubic between (sinc {db:+0.0} dB, cubic {dbCubic:+0.0} dB)");
+        check(db > 3 && dbCubic > 1 && db > dbCubic, $"SPU: sinc keeps an 11.8 kHz tone louder than Gaussian, cubic between (sinc {db:+0.0;-0.0} dB, cubic {dbCubic:+0.0;-0.0} dB)");
         if (biosPath == null) { Console.WriteLine("SKIP  SPU on the BIOS intro: no BIOS"); return; }
         var bios = Ps1Bios.FromFile(biosPath);
         var boot = AllModes.Select(m => BiosRun(bios, m, 900)).ToArray();

@@ -42,7 +42,8 @@ and the debugger tools have not been checked yet.
   and channel selection, CD-DA play with the volume matrix, lid opening and disc changes. Discs come through the shared CD
   layer (`src/NesCore/Media/Cd`).
 - **SIO** (`Sio.cs`): the pads (digital and DualShock, with the analog mode and config commands) and the memory card protocol.
-- **SPU** (`Spu.cs`): see the table above; the SPU IRQ on its address (voice reads, transfers, capture).
+- **SPU** (`Spu.cs`): see the table above; the SPU IRQ on its address (voice reads, transfers, capture). The main mix may
+  read between samples another way, an output-only choice (below).
 - **MDEC** (`Mdec.cs`): the run-length / DCT decoding of the movies into 15- or 24-bit pixels, fed and drained by DMA 0 / 1.
 
 ## BIOS
@@ -55,6 +56,22 @@ for the file). The libretro core reads `scph1001.bin`, `scph5501.bin`, `scph5502
 
 **Fast boot** starts the disc's boot program where the BIOS would start its shell, skipping the intro; no BIOS code is
 changed ([PS1.md](../../cleanroom/PS1.md)).
+
+## Sound interpolation
+
+Settings > PlayStation > **Sound interpolation** ([manual](../manual/sound.md#super-nes-and-playstation-sound-interpolation)):
+Gaussian (the console, the psx-spx table) by default; Cubic (Catmull-Rom), Sinc (8 taps, a Lanczos window, a = 4) or None /
+linear for what is heard (`Spu.Interp.cs`, the tables shared with the Super NES in `NesCore/Audio/SampleInterpolator.cs`).
+Only the voices' share of the main mix changes. The voice output used by pitch modulation and the capture buffers (voices 1
+and 3), the reverb input (its work area is in sound RAM) and every register the CPU reads (ADSR volume, current volumes,
+ENDX) stay the Gaussian result, so the emulated state is the same under every choice and the reverb is heard as the console
+made it. The sinc decodes the next block ahead from sound RAM without touching the voice or the SPU IRQ, and keeps the
+previous block's samples aside (not state; checked against the three the state keeps). `ps1test` checks Gaussian bit for bit
+against hashes recorded before the choice existed (a synthetic eight-voice run and, with the BIOS, its intro), the same
+ports, sound RAM and state hash under every choice, samples worked by hand and that sinc keeps an 11.8 kHz tone 6.6 dB
+louder than Gaussian (cubic 4.9 dB). On Crash Bandicoot's intro (`NesTest sndinterp`) sinc raises 2-4 kHz by 2.0 dB, 8-12 kHz by
+2.5 dB and 12-16 kHz by 4.1 dB, below 2 kHz within 0.6 dB; the SPU alone takes about 130 ns more per sample with eight
+voices playing (0.6% of a core; cubic and linear 60-70 ns), within the noise of the game's speed.
 
 ## Speed
 

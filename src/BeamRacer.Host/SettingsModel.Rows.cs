@@ -403,7 +403,7 @@ public sealed partial class SettingsModel
             FromMenu("snes-addon-set-bsx", "Set the Satellaview BIOS", SettingRowKind.Button, m => m.SuperNes(), SystemScope.SuperNes, true, partOf: "snes-region", words: "bsx firmware"),
             FromMenu("snes-slotb", "Sufami Turbo slot B", SettingRowKind.Button, m => m.SuperNes(), SystemScope.SuperNes, true, partOf: "snes-region"),
             FromMenu("snes-slotb-empty", "Empty slot B", SettingRowKind.Button, m => m.SuperNes(), SystemScope.SuperNes, true, partOf: "snes-region"),
-            FromMenu("snes-interp", "Sound interpolation", SettingRowKind.Choice, m => m.SuperNes(), SystemScope.SuperNes, partOf: "snes-region",
+            FromMenu("snes-interp", "Sound interpolation (Super NES)", SettingRowKind.Choice, m => m.SuperNes(), SystemScope.SuperNes, partOf: "snes-region",
                 words: "gaussian cubic sinc linear brr dsp spc muffled"),
 
             // ---- Game Boy Advance
@@ -474,7 +474,7 @@ public sealed partial class SettingsModel
             FromMenu("ps1-bios-set", "Set the BIOS file", SettingRowKind.Button, m => m.PlayStation(), [ConsoleSystem.PlayStation], true, "ps1", words: "firmware scph"),
             FromMenu("ps1-bios-forget", "Use the library's BIOS (forget the file)", SettingRowKind.Button, m => m.PlayStation(), [ConsoleSystem.PlayStation], true, partOf: "ps1", words: "firmware scph"),
             FromMenu("ps1-fastboot", "Fast boot (skip the BIOS intro)", SettingRowKind.Switch, m => m.PlayStation(), [ConsoleSystem.PlayStation], true, partOf: "ps1", words: "intro logo"),
-            FromMenu("ps1-interp", "Sound interpolation", SettingRowKind.Choice, m => m.PlayStation(), [ConsoleSystem.PlayStation], partOf: "ps1",
+            FromMenu("ps1-interp", "Sound interpolation (PlayStation)", SettingRowKind.Choice, m => m.PlayStation(), [ConsoleSystem.PlayStation], partOf: "ps1",
                 words: "gaussian cubic sinc linear spu adpcm muffled"),
             FromMenu("a8-model", "Model", SettingRowKind.Choice, m => m.Atari8(), SystemScope.Atari8, true, "atari8", words: "400 800 xl xe"),
             FromMenu("a8-video", "Video standard", SettingRowKind.Choice, m => m.Atari8(), SystemScope.Atari8, true, partOf: "atari8", words: "ntsc pal"),

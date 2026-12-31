@@ -66,6 +66,7 @@ The cores were tested through BeamRacer's own libretro test host (`NesTest lrtes
 | Sprite limit, Colour correction (Game Boy) | on / off; off / on | next game load |
 | Region (Super NES) | auto, ntsc, pal | next game load |
 | Sprite limit (Super NES) | on, off | next game load |
+| Sound interpolation (Super NES) | gaussian, cubic, sinc, linear | next game load |
 | BIOS (GBA) | auto, builtin, original | next game load |
 | Sprite limit, Colour correction (GBA) | on / off; off / on | next game load |
 | Video standard, FM sound unit, Sprite limit (Sega 8-bit) | auto / ntsc / pal; on / off; on / off | next game load |
@@ -73,6 +74,7 @@ The cores were tested through BeamRacer's own libretro test host (`NesTest lrtes
 | Console, Six-button pads, Multitap, Sprite limit (PC Engine) | auto / pce / tg16; off / on; off / on; on / off | next game load |
 | 3-D view (Virtual Boy) | anaglyph, left, side-by-side, cross-eye | next game load |
 | Fast boot (PlayStation) | off, on | next game load |
+| Sound interpolation (PlayStation) | gaussian, cubic, sinc, linear | next game load |
 | BIOS (Pokémon Mini) | auto, builtin, original | next game load |
 | Machine, Video standard, C64 SID (Commodore) | auto / c64 / vic20; auto / pal / ntsc; 6581 / 8580 | next game load |
 | Machine, BIOS, FM unit, Sprite limit (MSX) | auto / msx1 / msx2; auto / builtin / original; on / off; on / off | next game load |
@@ -81,7 +83,9 @@ The cores were tested through BeamRacer's own libretro test host (`NesTest lrtes
 start without it.
 
 "Sprite limit" off and "Colour correction" on are the apps' [enhancements](enhancements.md) of the same names (picture only;
-games on the sprite-limit exception list keep the limit). The apps' "Overclock CPU" is not a core option: it changes how a
+games on the sprite-limit exception list keep the limit). "Sound interpolation" is the apps' setting of that name (the sound
+only: see [Sound](sound.md#super-nes-and-playstation-sound-interpolation)); it is offered because it leaves the emulated state
+alone. The apps' "Overclock CPU" is not a core option: it changes how a
 game runs, and a libretro core cannot tell when the frontend is in RetroAchievements hardcore mode, where BeamRacer refuses it.
 
 ## What works
