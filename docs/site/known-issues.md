@@ -259,8 +259,6 @@ Every known gap, per platform, with where it is documented in the code or the cl
 ## Nintendo 64
 
 - **No app opens Nintendo 64 cartridges yet.** The core is not registered in the apps or libretro yet. (`docs/site/cores/n64.md`)
-- **Not full speed in every game.** Headless, Super Mario 64, Mario Kart 64, Star Fox 64 and Wave Race 64 run at 64-167 fps; GoldenEye 007, Ocarina of Time and Banjo-Kazooie at 31-55 fps of the 60 they need, held by the RDP worker's speed per pixel (on a PC shared with other jobs). (`docs/site/cores/n64.md`)
-- **Mario Kart 64's black screen edges.** In races, areas along the left and bottom edges stay black: their triangles never reach the RDP (the cause is in the RSP's clipping or the game's culling, not found yet). (`docs/site/cores/n64.md`)
-- **Super Mario 64's title sparkles.** The sparkles show dark squares (not looked into yet). (`docs/site/cores/n64.md`)
+- **Super Mario 64's title sparkles.** Seen with dark squares in an earlier sitting; not reproduced in pictures of the face screen left idle (frames 900 and 1200), and the star wipe after Start is not checked yet (unverified). (`docs/site/cores/n64.md`)
 - **CIC 6105 games skip their IPL3.** The 6105's challenge transform is not publicly described; those games boot past their IPL3 and the PIF answers the challenge with the inverted bytes. (`docs/cleanroom/N64.md`)
 

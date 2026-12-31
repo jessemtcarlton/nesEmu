@@ -50,6 +50,7 @@ public sealed partial class Rdp
         ScissorXh = ScissorYh = 0; ScissorXl = 320 << 2; ScissorYl = 240 << 2;
         Noise = 1;
         Array.Clear(TileFormat); Array.Clear(TileSize); Array.Clear(TileLine); Array.Clear(TileAddr);
+        InvalidateFast();
     }
 
     /// <summary>Runs one command (on the worker, or inline when not threaded).</summary>
@@ -59,8 +60,14 @@ public sealed partial class Rdp
         int op = (int)(w >> 56) & 0x3F;
         switch (op)
         {
-            case >= 0x08 and <= 0x0F: Triangle(c, (op & 4) != 0, (op & 2) != 0, (op & 1) != 0); break;
-            case 0x24: case 0x25: TextureRectangle(w, c[1], op == 0x25); break;
+            case >= 0x08 and <= 0x0F:
+                if (Fast) TriangleFast(c, (op & 4) != 0, (op & 2) != 0, (op & 1) != 0);
+                else Triangle(c, (op & 4) != 0, (op & 2) != 0, (op & 1) != 0);
+                break;
+            case 0x24: case 0x25:
+                if (Fast) TextureRectangleFast(w, c[1], op == 0x25);
+                else TextureRectangle(w, c[1], op == 0x25);
+                break;
             case 0x26: case 0x27: case 0x28: case 0x29: case 0x00: break; // the syncs and NOP: the worker is in order
             case 0x2A:
                 KeyWidthG = (int)(w >> 44) & 0xFFF; KeyWidthB = (int)(w >> 32) & 0xFFF;
@@ -79,16 +86,17 @@ public sealed partial class Rdp
                 break;
             case 0x2E: PrimZ = (int)(w >> 16) & 0x7FFF; PrimDz = (int)w & 0xFFFF; break;
             case 0x2F: OtherModes = w; break;
-            case 0x30: LoadTlut(w); break;
+            case 0x30: LoadTlut(w); _tilesDirty = true; break;
             case 0x32:
                 {
                     int t = (int)(w >> 24) & 7;
                     TileSl[t] = (int)(w >> 44) & 0xFFF; TileTl[t] = (int)(w >> 32) & 0xFFF;
                     TileSh[t] = (int)(w >> 12) & 0xFFF; TileTh[t] = (int)w & 0xFFF;
+                    _tilesDirty = true;
                     break;
                 }
-            case 0x33: LoadBlock(w); break;
-            case 0x34: LoadTile(w); break;
+            case 0x33: LoadBlock(w); _tilesDirty = true; break;
+            case 0x34: LoadTile(w); _tilesDirty = true; break;
             case 0x35:
                 {
                     int t = (int)(w >> 24) & 7;
@@ -99,9 +107,13 @@ public sealed partial class Rdp
                     TileMaskT[t] = (int)(w >> 14) & 15; TileShiftT[t] = (int)(w >> 10) & 15;
                     TileClampS[t] = ((w >> 9) & 1) != 0; TileMirrorS[t] = ((w >> 8) & 1) != 0;
                     TileMaskS[t] = (int)(w >> 4) & 15; TileShiftS[t] = (int)w & 15;
+                    _tilesDirty = true;
                     break;
                 }
-            case 0x36: FillRectangle(w); break;
+            case 0x36:
+                if (Fast) FillRectangleFast(w);
+                else FillRectangle(w);
+                break;
             case 0x37: FillColor = (uint)w; break;
             case 0x38: FogColor = (uint)w; break;
             case 0x39: BlendColor = (uint)w; break;

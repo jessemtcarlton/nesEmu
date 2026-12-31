@@ -56,6 +56,7 @@ public sealed partial class Rdp
     {
         WaitIdle();
         CopyHazardState();
+        InvalidateFast();
     }
 
     public uint ReadReg(uint p)
@@ -158,6 +159,9 @@ public sealed partial class Rdp
     // 1 while the worker sleeps for commands, or while the emulation thread sleeps for the worker (the Dekker pair with the
     // positions: each side stores its flag with a full fence, then reads the other's position)
     [NonState] int _workerSleeping, _emuWaiting;
+    // the position the sleeping emulation thread waits for (written before _emuWaiting): the worker wakes it only there, not
+    // after every command (a wake-up per command cost the worker an eighth of its time in Ocarina of Time)
+    [NonState] long _waitPos;
     [NonState] readonly object _lock = new();
     [NonState] Thread? _worker;
 
@@ -213,6 +217,7 @@ public sealed partial class Rdp
         {
             lock (_lock)
             {
+                _waitPos = pos;
                 Interlocked.Exchange(ref _emuWaiting, 1);
                 while (Volatile.Read(ref _head) < pos) Monitor.Wait(_lock);
                 _emuWaiting = 0;
@@ -250,7 +255,7 @@ public sealed partial class Rdp
                 Execute(cmd.AsSpan(0, n));
                 head += n;
                 Interlocked.Exchange(ref _head, head);
-                if (Volatile.Read(ref _emuWaiting) != 0) lock (_lock) Monitor.PulseAll(_lock);
+                if (Volatile.Read(ref _emuWaiting) != 0 && head >= Volatile.Read(ref _waitPos)) lock (_lock) Monitor.PulseAll(_lock);
             }
             Ticks += global::System.Diagnostics.Stopwatch.GetTimestamp() - t0;
         }

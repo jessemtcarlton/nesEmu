@@ -15,7 +15,7 @@
       "title": "Mario Kart",
       "status": "ok",
       "check": "boots",
-      "reason": "1800 frames: in game; 668 distinct pictures, last change at frame 1798, RSP ran in 1753 frames, 689 RDP frames, 1378 pad reads, PC 800005B8, VI 320x237 at 36AA00; seen: the intro, then past the menus into a Grand Prix race at the start line with Lakitu (the race timer still at 0 after 300 frames; black areas along the left and bottom edges); 104.3 fps headless"
+      "reason": "1800 frames: in game; 668 distinct pictures, last change at frame 1798, RSP ran in 1753 frames, 689 RDP frames, 1378 pad reads, PC 800005B8, VI 320x237 at 36AA00; seen: the intro, then past the menus into a Grand Prix race at the start line with Lakitu (the race timer still at 0 after 300 frames; the road reaches the screen edges since the RSP reciprocal fix); 104.3 fps headless"
     },
     {
       "title": "Legend of Zelda, The - Ocarina of Time",

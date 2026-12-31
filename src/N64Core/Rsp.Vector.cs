@@ -31,19 +31,26 @@ public sealed partial class Rsp
     // the lanes read for each element field value
     static readonly byte[] ElementMap = BuildElements();
 
+    /// <summary>The reciprocal ROM: entry i is the 16 bits after the leading one of 1 / (1 + i / 512). Entry 0 is FFFFh (the
+    /// formula's 10000h does not fit): the table in the n64-resources "rsp.md" document starts FFFF FF00 FE01. Building it
+    /// with entry 0 as 0000h halved the reciprocal of every power of two (and its next 1/512).</summary>
     static ushort[] BuildRcp()
     {
         var t = new ushort[512];
-        for (int i = 0; i < 512; i++) t[i] = (ushort)((((1L << 34) / (i + 512)) + 1) >> 8);
+        for (int i = 0; i < 512; i++) t[i] = i == 0 ? (ushort)0xFFFF : (ushort)((((1L << 34) / (i + 512)) + 1) >> 8);
         return t;
     }
 
+    /// <summary>The inverse square root ROM in the document's order: entries 0-255 for an even position of the input's leading
+    /// one (the mantissa 1.m), 256-511 for an odd one (2 x 1.m); each the 16 bits after the leading one of 2 / sqrt. Checked
+    /// entry by entry against the table in "rsp.md" (FFFF FF00 FE02 ... and 6A09 6955 at 256).</summary>
     static ushort[] BuildRsq()
     {
         var t = new ushort[512];
         for (int i = 0; i < 512; i++)
         {
-            long a = (i + 512) >> ((i & 1) == 1 ? 1 : 0);
+            int m = i & 255;
+            long a = i < 256 ? 256 + m : 512 + 2 * m;
             long b = 1 << 17;
             // the largest b with a * (b + 1)^2 below 2^44
             while (a * (b + 1) * (b + 1) < (1L << 44)) b++;
@@ -471,7 +478,8 @@ public sealed partial class Rsp
         }
         else
         {
-            uint idx = ((data << shift >> 23) & 0xFF) | ((uint)(shift & 1) << 8);
+            // the half of the table by the parity of the leading one's position (31 - shift)
+            uint idx = ((data << shift >> 23) & 0xFF) | ((uint)(~shift & 1) << 8);
             result = ((0x10000u | RsqRom[idx]) << 14) >> ((31 - shift) >> 1);
         }
         return result ^ mask;
