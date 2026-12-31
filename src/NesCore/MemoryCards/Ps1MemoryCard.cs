@@ -101,22 +101,15 @@ public sealed class Ps1MemoryCard : BackupMedium
     {
         var list = new List<BackupEntry>();
         if (!Formatted) return list;
-        var claimed = new HashSet<int>();
         for (int b = 1; b <= 15; b++)
+            if (State(b) == First && Chain(b, false) is { } chain) list.Add(Describe(b, chain, false, false));
+        // a deleted save comes back only while its chain still runs through deleted blocks (Chain: a block a newer save took
+        // has that save's state) and no block of it is in another deleted save's chain (the newer save wrote over it)
+        var deleted = Enumerable.Range(1, 15).Where(b => State(b) == DeletedFirst).Select(b => (First: b, Blocks: Chain(b, true))).ToList();
+        var twice = deleted.Where(d => d.Blocks != null).SelectMany(d => d.Blocks!).GroupBy(b => b).Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet();
+        foreach (var (b, chain) in deleted)
         {
-            byte st = State(b);
-            if (st == First && Chain(b, false) is { } chain)
-            {
-                foreach (int c in chain) claimed.Add(c);
-                list.Add(Describe(b, chain, false, false));
-            }
-        }
-        for (int b = 1; b <= 15; b++)
-        {
-            if (State(b) != DeletedFirst) continue;
-            var chain = Chain(b, true);
-            // a deleted save comes back only while its blocks are still deleted (not reused by a newer save)
-            bool whole = chain != null && chain.All(c => !claimed.Contains(c));
+            bool whole = chain != null && !chain.Any(twice.Contains);
             list.Add(Describe(b, chain ?? [b], true, whole && FileSize(b) == chain!.Count * BlockSize));
         }
         return list;

@@ -225,6 +225,12 @@ static class CardTest
         reuse = new Ps1MemoryCard(img);
         var old = reuse.Entries.FirstOrDefault(x => x.Deleted && x.Id == 3);
         Check(old is { CanUndelete: false } && Throws(() => reuse.Undelete(3)), "ps1: a deleted save whose blocks were reused cannot be undeleted");
+        var shared = EmptyCard();
+        PutSave(shared, [3, 7], "BASLUS-00003OLDER", "Old"u8.ToArray(), 1, 0x50, deleted: true);
+        PutSave(shared, [6, 7], "BASLUS-00004NEWER", "New"u8.ToArray(), 1, 0x60, deleted: true); // the newer save wrote over block 7
+        var both = new Ps1MemoryCard(shared);
+        Check(both.Entries.Count(x => x.Deleted) == 2 && both.Entries.All(x => !x.CanUndelete) && Throws(() => both.Undelete(3)),
+            "ps1: two deleted saves that share a block cannot be undeleted (the block holds the newer one's data)");
         // move through the manager is covered in Manager(); format
         full.Format();
         Check(full.Entries.Count == 0 && full.FreeUnits == 15 && Validate(full.Image).Count == 0, "ps1: format empties the card, valid frames");
