@@ -269,7 +269,15 @@ static class InputMapTest
         Check(r.PadEdges(back, back | rb) == UInt128.One << (int)Hotkey.SaveState, "Back+RB fires save state only (combo suppresses the RB hotkey)");
         Check(r.Held(Hotkey.FastForward, null, 1UL << PadElem.RT, false), "RT held = fast forward (controller, window not in front)");
         Check(r.PadEdges(0, 1UL << PadElem.RT) == 0, "held hotkeys never fire as edges");
+        // the last hotkey that fires on a press (held ones, the arcade switches at the end, never fire as edges)
         var last = (Hotkey)(InputMap.HotkeyCount - 1);
+        while (InputMap.IsHeld(last)) last--;
+        var lastHeld = (Hotkey)(InputMap.HotkeyCount - 1);
+        var mHeld = InputMap.Defaults();
+        mHeld.Hotkeys[(int)lastHeld, 0] = Bind.Pad(PadElem.LB);
+        var rHeld = new InputResolver(mHeld);
+        Check(InputMap.IsHeld(lastHeld) && rHeld.Held(lastHeld, null, 1UL << PadElem.LB, false) && rHeld.PadEdges(0, 1UL << PadElem.LB) == 0,
+            $"the last hotkey ({InputMap.HotkeyName(lastHeld)}, number {(int)lastHeld}) is held from a controller, never an edge");
         var mLast = InputMap.Defaults();
         mLast.Hotkeys[(int)last, 0] = Bind.Pad(PadElem.LB);
         var rLast = new InputResolver(mLast);
