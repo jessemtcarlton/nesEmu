@@ -33,6 +33,7 @@ public sealed record CoreFamily(string Id, string Name, IReadOnlyList<string> Ex
             new("beamracer_snes_sprite_limit", "Sprite limit (32 sprites / 34 tiles per line)", ["on", "off"]),
             new("beamracer_snes_mode7_hires", "High-resolution Mode 7", ["off", "2x", "3x", "4x"]),
             new("beamracer_snes_mode7_smooth", "Smooth Mode 7 perspective", ["off", "on"]),
+            new("beamracer_snes_interpolation", "Sound interpolation (Gaussian = the console)", NesCore.Audio.SampleInterpolator.Keys),
         ], []),
         new("gba", "BeamRacer GBA", ["gba", "agb"], [ConsoleSystem.GameBoyAdvance],
         [
@@ -88,7 +89,16 @@ public sealed record CoreFamily(string Id, string Name, IReadOnlyList<string> Ex
         [
             new("beamracer_ps1_bios", "BIOS (yours = SCPH1001.BIN etc.; built-in = BeamRacer's own, fewer games run)", ["yours", "built-in"]),
             new("beamracer_ps1_fast_boot", "Fast boot (skip the BIOS intro)", ["off", "on"]),
+            new("beamracer_ps1_precise", "Precise geometry (PGXP, less wobble)", ["off", "on"]),
+            new("beamracer_ps1_perspective", "Perspective-correct textures (needs precise geometry)", ["off", "on"]),
+            new("beamracer_ps1_subpixel", "Subpixel rasterising (needs precise geometry)", ["off", "on"]),
+            new("beamracer_ps1_scale", "Internal resolution", ["1x", "2x", "3x", "4x", "5x", "6x", "7x", "8x"]),
+            new("beamracer_ps1_true_colour", "True colour (no dithering)", ["off", "on"]),
+            new("beamracer_ps1_widescreen", "Widescreen 16:9 (needs precise geometry)", ["off", "on"]),
+            new("beamracer_ps1_filter", "Texture filtering (bilinear)", ["off", "on"]),
+            new("beamracer_ps1_sharp_2d", "Keep 2D sharp (with texture filtering)", ["on", "off"]),
             new("beamracer_ps1_analog", "Pads start in analog mode (DualShock; the RetroPad has no Analog button)", ["off", "on"]),
+            new("beamracer_ps1_interpolation", "Sound interpolation (Gaussian = the console)", NesCore.Audio.SampleInterpolator.Keys),
         ], [.. Ps1Core.Ps1Bios.KnownFileNames]),
         new("atari", "BeamRacer Atari", ["a26", "a78", "a52", "lnx", "lyx", "j64", "jag", "abs"], [], [], ["5200.rom", "lynxboot.img", "jagboot.rom"]),
     ];

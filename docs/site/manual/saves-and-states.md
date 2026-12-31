@@ -30,6 +30,62 @@ BeamRacer keeps two kinds of save:
   phone.
 - In netplay, a game received from the host keeps its battery save in memory for the session only.
 
+## Memory cards
+
+The memory card manager shows the saves on memory cards and backup RAM, two cards side by side, and copies saves between
+them. Desktop: **File > Memory cards…**; Android: ☰ > **Game** > **Memory cards…** (the two cards are side by side on a wide
+screen, one above the other on a narrow one).
+
+- **System**: PlayStation memory cards, Sega CD backup RAM or PC Engine backup RAM. It opens on the running game's system.
+- **Each side** shows one card, chosen in its list: this game's (the running game's), the shared PlayStation cards, another
+  game's (every battery save of the system in the saves folder), or a file (**Open file…**). A PlayStation game's file holds
+  slot 1 and slot 2; a Sega CD game's holds the internal RAM and, when the game has one, the RAM cartridge.
+- **The list** shows each save: its icon (animated, as the PlayStation BIOS shows it), its title (the PlayStation title as
+  the game wrote it, in Shift-JIS; full-width letters are shown as ordinary ones), the product code (`SLUS-00067`) or file
+  name, its size in blocks (bytes on the PC Engine), and its region, mode or date. A save that takes several blocks is one row.
+  Under the list: how many saves and free blocks the card has.
+- **Copy →** / **← Copy** copy the picked save to the other side's card; **Move** copies it, then deletes it here. A copy is
+  refused when the other card has no room or already holds a save of that name.
+- **Delete** asks first. On a PlayStation card a deleted save stays listed (dimmed) and **Undelete** brings it back as long
+  as none of its blocks was used by a newer save (a new save takes free blocks before deleted ones).
+- **Format…** erases the card and writes an empty one (asks first). For the Sega CD's internal RAM, **Format for Sega's
+  BIOS…** writes the empty layout an original BIOS uses instead of the built-in BIOS's.
+- **Check** reads the card's checksums and links and says what is damaged: a wrong checksum, a broken chain of blocks, a
+  block in two saves, a size that does not match, a sector the card replaced. Nothing is repaired.
+- **Import card…** replaces the whole card with a file (asks first); **Export card…** saves it to a file. PlayStation cards:
+  raw `.mcr`, `.mcd`, `.mc` (128 KB, also `.ddf`, `.ps`, `.psm`), DexDrive `.gme` and Connectix `.mem` are read; `.mcr` /
+  `.mcd` and `.gme` are written. The Sega CD and PC Engine RAM and the Saturn's memory are read and written as they are.
+- **Import save…** / **Export save…** (PlayStation): one save as a `.mcs` file (the save's directory frame and its blocks).
+  PlayStation 3 `.psv` saves are not supported: there is no public description of them to follow.
+- Every change is written to the card's file at once. A card opened from an Android document is changed in the manager only:
+  **Export card…** saves it.
+
+**The running game's memory is read-only.** While a game runs, its card (and the shared cards, when it uses them) is shown
+from the console, and every change to it is refused: "This is the running game's memory: it is read-only while the game runs.
+Close the game to change it." The console keeps the card in its own memory and writes it back over the file, so a change made
+beside it would be lost or would corrupt the game's save. Copying a save **from** it to another card works. Close the game
+(**File > Close game**), change the card, and start the game again: it reads the changed card. A save state keeps its own copy
+of the cards, as before: loading an older state puts its cards back.
+
+### Shared PlayStation cards
+
+By default each PlayStation game has its own cards (`saves\<game>.mcr`). **Every game uses the shared memory cards**
+(Settings > PlayStation, and in the manager) gives every game one pair of cards instead, as on a console:
+`saves\PlayStation shared memory cards.mcr` (slot 1, then slot 2 once it holds anything). A game can choose otherwise in the
+manager (**Cards for <game>**: As in Settings, Its own cards, The shared cards), for the running game or the game shown on the
+left. Both apply at the next start of the game. With the shared cards a state of one game loads its own copy of the cards: a
+save another game wrote after that state is lost when the cards are written again, so use states and shared cards with care.
+
+### Sega CD and PC Engine
+
+- **Sega CD**: the built-in BIOS's layout is listed and edited file by file (name, size in blocks, protected mode). A RAM in
+  the layout of Sega's own BIOS shows how many files and free blocks it has, but not the files: that layout's directory is
+  not in the public documents BeamRacer follows, so it is copied only as a whole (export and import). The RAM cartridge is
+  given the built-in BIOS's layout here when it is formatted, but the built-in BIOS does not use the cartridge yet.
+- **PC Engine**: the 2 KB backup RAM (the CD unit's, or a Tennokoe Bank's or backup booster's for HuCard games): each file
+  with its name, its two id bytes and its size in bytes; copy, delete, format, import and export.
+- The Saturn's backup memory is read by the same code, but the manager offers it only once the Saturn is in the apps.
+
 ## Save states
 
 - **Save state**: F5 (desktop), **File > Save State**, or ☰ > **Save / load state** > **Save to slot N** (Android).
@@ -63,6 +119,7 @@ Not available:
 |---|---|
 | NES / Famicom / FDS | Versioned format: states from older versions load; a state from a newer version is refused ("This save state was made by a newer version of the emulator"). |
 | Super NES | Versioned format, as for the NES: states from older versions load, back to the first Super NES states (checked with a state of each of the 11 earlier save-state layouts; the game then runs on as this version runs it, which can differ from the version that saved it where the timing was fixed); a state from a newer version loads too, without what that version added, unless its format version is newer ("This save state was made by a newer version of the emulator"). |
+| PC Engine / SuperGrafx / PC Engine CD, PlayStation, C64, VIC-20 | Versioned format, as for the NES: states from older versions load, back to the first states of each system on main (v1.0.1294 included; checked with states that version made of test programs, a test disc, and on the PlayStation a real disc, which then run on the same frames, picture and sound, as in that version, except where an older C64 version ran the program differently from power on too); a state from a newer version loads too, without what that version added, unless its format version is newer ("This save state was made by a newer version of the emulator"). A state of a build made from a branch of the source, not a release or main, is refused ("This save state was made by an incompatible emulator build"). |
 | Game Boy, GBA, Master System / Game Gear, Mega Drive / 32X / Sega CD | The state records its layout; a state made by a build whose layout differs is refused ("Save state is from another build"). |
 | Plugin platforms | A state from a newer plugin version is refused ("This save state was made by a newer ... plugin (...): update the plugin"). |
 | All | A state of another game is refused ("Save state is for another game" / "This save state belongs to a different ROM"). |
@@ -111,7 +168,7 @@ Desktop **File > Close game** (Ctrl+W); Android ☰ > **Game** > **Close game**.
 
 ## Save sync folder
 
-Mirrors battery saves and states with a folder you choose, for example a Google Drive, OneDrive or Syncthing folder,
+Mirrors battery saves, memory cards and states with a folder you choose, for example a Google Drive, OneDrive or Syncthing folder,
 so two PCs, or a PC and a phone, share saves.
 
 - Desktop: **File > Settings… > Saves and states** > **Sync folder** (**Choose…** and **Clear**), **Sync now** and **Stop
@@ -121,8 +178,9 @@ so two PCs, or a PC and a phone, share saves.
 
 What it does:
 
-- Copies battery saves (`.sav`, `.srm`, `.fds.sav`) and states (with their `.png` thumbnails and `.mv` markers) both
-  ways. The file names are the same on both apps, so one folder can serve both.
+- Copies battery saves (`.sav`, `.srm`, `.fds.sav`, the PlayStation's memory cards `.mcr`, the shared cards' file
+  `PlayStation shared memory cards.mcr` included) and states (with their `.png` thumbnails and `.mv` markers) both
+  ways. A sync for one game also takes the shared cards' file, which any PlayStation game may use. The file names are the same on both apps, so one folder can serve both.
 - A file changed on one side is copied to the other. Changed on both sides: the newest wins and the older copy is kept in
   `sync-conflicts`.
 - Deletions are not mirrored.

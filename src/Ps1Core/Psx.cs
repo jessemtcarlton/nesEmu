@@ -42,7 +42,7 @@ public sealed partial class Psx
 
     // ------------------------------------------------------------------ scheduler
 
-    public const int EvGpu = 0, EvTimers = 1, EvCd = 2, EvSio = 3, EvDma = 4, EvMdec = 5, EvCount = 6;
+    public const int EvGpu = 0, EvTimers = 1, EvCd = 2, EvSio = 3, EvDma = 4, EvMdec = 5, EvGun = 6, EvCount = 7;
     /// <summary>When each event is due (long.MaxValue: not scheduled).</summary>
     public readonly long[] EventAt = new long[EvCount];
     /// <summary>The earliest of <see cref="EventAt"/>: the CPU runs until then.</summary>
@@ -101,6 +101,7 @@ public sealed partial class Psx
         Sio.Reset();
         Kernel.Reset();
         Timers.InVblank = Gpu.InVblank;
+        Pgxp?.Clear();
     }
 
     /// <summary>Schedules event <paramref name="ev"/> at <paramref name="at"/> (long.MaxValue cancels it).</summary>
@@ -137,12 +138,13 @@ public sealed partial class Psx
             EventAt[ev] = long.MaxValue;
             switch (ev)
             {
-                case EvGpu: Gpu.LineEvent(); break;
+                case EvGpu: Gpu.LineEvent(); Sio.LineStarted(); break;
                 case EvTimers: Timers.Event(); break;
                 case EvCd: Cd.Event(); break;
                 case EvSio: Sio.Event(); break;
                 case EvDma: Dma.Event(); break;
                 case EvMdec: Mdec.Event(); break;
+                case EvGun: Sio.GunEvent(); break; // a Justifier's IRQ10 (Sio.Devices.cs)
             }
         }
         long n = long.MaxValue;
@@ -255,6 +257,8 @@ public sealed partial class Psx
         foreach (long t in EventAt) if (t < n) n = t;
         NextEvent = n;
         Cpu.SetInterruptLine((IStat & IMask & 0x7FF) != 0);
+        Pgxp?.Clear(); // the tags are not in states: the next frame's vertices are tracked again
+        Gpu.AfterStateLoad(Cycles);
     }
 
     public void Write32(uint p, uint v)

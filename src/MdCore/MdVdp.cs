@@ -105,7 +105,7 @@ public sealed partial class MdVdp
     {
         Array.Clear(Regs);
         _pending = false; _code = _addr = 0; _readBuffer = 0;
-        VintPending = VintFlag = HintPending = _spriteOverflow = _collision = OddField = false;
+        VintPending = VintFlag = HintPending = _spriteOverflow = _collision = OddField = ExternalPending = HvLatched = false;
         _hintCounter = 0;
         _dmaMode = 0; _fillArmed = false; _dmaCode = 0; _fillValue = 0;
         Array.Clear(_fifo); _fifoNext = 0;
@@ -141,13 +141,36 @@ public sealed partial class MdVdp
     public void RaiseVint() => VintPending = VintFlag = true;
 
     /// <summary>The 68000's interrupt level the VDP asks for: 6 for the vertical interrupt, 4 for the horizontal one.</summary>
-    public int IrqLevel => VintPending && VintEnabled ? 6 : HintPending && HintEnabled ? 4 : 0;
+    public int IrqLevel => VintPending && VintEnabled ? 6 : HintPending && HintEnabled ? 4 : ExternalPending && (Regs[11] & 8) != 0 ? 2 : 0;
+
+    /// <summary>The external interrupt (level 2) is pending: a controller port's TH fell with its HL bit set (a light gun saw the
+    /// beam).</summary>
+    public bool ExternalPending;
+    /// <summary>The HV counter word latched by the external input while register 0's M3 bit is set (<see cref="HvLatched"/>).</summary>
+    public ushort LatchedHv;
+    /// <summary>The HV counter reads <see cref="LatchedHv"/> instead of counting (Sega's manual: register 0 bit 1 "HV counter
+    /// stop" while the external input latched it).</summary>
+    public bool HvLatched;
+
+    /// <summary>A controller port's TH fell with HL output on (I/O control bit 7) at master clock <paramref name="now"/>: the level-2
+    /// interrupt, and with register 0's bit 1 the HV counter latches.</summary>
+    public void ExternalInput(long now)
+    {
+        ExternalPending = true;
+        if ((Regs[0] & 2) != 0)
+        {
+            ushort hv = (ushort)((VCounter(Line) & 0xFF) << 8 | HCounterAt(now));
+            LatchedHv = hv;
+            HvLatched = true;
+        }
+    }
 
     /// <summary>The 68000 acknowledged <paramref name="level"/>.</summary>
     public void Acknowledge(int level)
     {
         if (level == 6) VintPending = VintFlag = false;
         else if (level == 4) HintPending = false;
+        else if (level == 2) ExternalPending = false;
     }
 
     /// <summary>The vertical blank flag: from the first blank line to the start of the frame's last line.</summary>
@@ -187,6 +210,8 @@ public sealed partial class MdVdp
     /// replaced by its bit 8 (double resolution: the line counter doubled with the field in bit 0).</summary>
     public ushort ReadHv(long now)
     {
+        if (HvLatched && (Regs[0] & 2) != 0) { HvTrace?.Invoke(LatchedHv); return LatchedHv; }
+        HvLatched = false;
         int v = VCounter(Line);
         // the V counter changes a little before the line's own start (at H counter A5h it already shows the new line)
         int vc;

@@ -54,6 +54,9 @@
       "name": "Joysticks (port swap), paddles, keyboard",
       "status": "done"
     }
+,
+    { "name": "Commodore 1351 mouse (proportional mode)", "status": "done", "notes": "Emulation > Commodore > Controller ports" },
+    { "name": "Paddles through the SID's POT lines (two per port), Koala Pad", "status": "done", "notes": "Emulation > Commodore > Controller ports; the paddle reads 0 at the pot's least resistance and 255 at its most (Programmer's Reference Guide, Appendix O); that clockwise is the least resistance, and the Koala Pad's reads, are from secondary descriptions (unverified)" }
   ],
   "firmware": {
     "summary": "Built-in, original optional",
@@ -61,6 +64,12 @@
     "original": "Commodore's KERNAL, BASIC and character ROMs and the 1541 drive ROM from the user's files (Auto / Built-in / Original); their CRC is the IBiosCore identity in states and netplay."
   },
   "tests": [
+    {
+      "suite": "C64 states of earlier builds: a BASIC program in memory, one loaded from a disk, one saving itself to the disk, one on a tape and a cartridge, saved by v1.0.1294 (c5a4f2e) and the builds of four earlier layouts, load and run on the same 120 frames as in that build (or, where that build ran the program differently from power on too, load every value it had); main 1011eff's C64 state; a file buffer of a state of another layout keeps its length; refusals and a missing field as on the PC Engine (each check proven by a mutation)",
+      "command": "NesTest statecompat",
+      "result": "statecompat: 156 passed, 0 failed",
+      "source": "tools/NesTest/StateCompatTest.Cores.cs, run on branch state-compat-pce-ps1-c64, 2026-12-31"
+    },
     {"suite": "inspecttest: the viewer interfaces on Pac-Man and Donkey Kong (reads leave state and picture unchanged, recorded image hashes, 120 frames viewed against a twin run, the main layer, sprites, palettes and tiles hold what the core drew, each check proven by a mutation)", "command": "NesTest inspecttest", "result": "inspecttest: all checks passed (1076 checks over every system with test ROMs and the ROM sets present)", "source": "tools/NesTest/InspectTest.Newer.cs, run on branch viewers-new, 2026-12-29"},
     {
       "suite": "Commodore machines: boot, BASIC, keyboard, loading, autostart, states, original ROMs, the sweep's screen judging",
@@ -97,7 +106,8 @@
       "command": "NesTest baseline check tools/NesTest/baselines/c64-set.json (c64-tapes.json) --roms <dir>",
       "result": "c64-set 316 same, 11 changed (the held-read fix: Toki and Moondust show the same picture as the 781f306d build at frame 3000, Shadow of the Beast is a few seconds further on; re-recorded); c64-tapes 152 same, 1 changed (Ghostbusters 2, still loading in both builds), 1 missing (Storm Warrior renamed), re-recorded on the 153 tapes in the sample (2026-12-28)",
       "source": "tools/NesTest/baselines"
-    }
+    },
+    { "suite": "inputdevtest: the shared device kinds, plugs and sampler, 64-byte movie frames (and the 32-byte frames of earlier movies), netplay's per-player devices, the arcade panel and the 4-way restrictor, and each console's devices through its own bus, hand-worked from the public documents (each check proven by breaking the code): the 1351's POT X / POT Y and buttons" }
   ],
   "compat": [
     "c64",
@@ -105,6 +115,7 @@
     "c64-pp"
   ],
   "improvements": [
+    { "title": "Save states from earlier versions load", "detail": "States are in the named format the NES and Super NES use (format version 2): states of v1.0.1294 and every earlier build on main load, and later field additions keep them loading (src/CommodoreCore/Resources/state-layouts.txt.gz: 81 commits, 6 layouts)." },
     {"title": "Processor debugger extras", "detail": "Debug > Debugger: hit counts and logpoints (a message with {register} values, no stop), Frame and Scanline steps (the next frame, the next line or line n), a trace filter (one processor, an address range, a condition) and Symbols… to load a symbol file; NesTest cpudebugtest checks a range, a condition, a hit count, a logpoint, the trace filter and the frame and line steps. New: the processor debugger itself (the 6510, and the true 1541's 6502 when the original drive ROM runs: unverified, the test runs the built-in firmware). No code/data logger: programs run from RAM. Checked on the 6510 with a loop in RAM (docs/site/tools/debugger.md; src/NesCore/Inspect/Cpu)."},
     { "title": "Graphics and sound viewers", "detail": "The VIC-II character set as hi-res and multicolour, 8 sprites (expanded, multicolour), the screen in every mode with its fine scroll, the 16 colours, and SID voices 1-3 with a debug mute and history (src/CommodoreCore/C64.Inspect.cs, VicII.Inspect.cs, Sid.Inspect.cs). Read through the shared viewer interfaces (Debug > Pattern Tables & Sprites, Nametable (Background) Viewer, Audio Viewer on the desktop; the Debug screen's tabs on Android, which were not opened on a device for this system (unverified)); nothing is recorded or drawn while no viewer is open. NesTest inspecttest checks that viewing leaves the state and picture unchanged and that the main layer, the sprites and the palettes hold what the core drew (docs/site/tools/viewers.md)." },
     {
@@ -187,7 +198,7 @@
     },
     {
       "title": "Disk loads outlast the sweep",
-      "detail": "On a 152-disk sample of the Preservation Project set (original KERNAL, true 1541) 79 were running after 60 s on 2026-12-21. The 2026-12-28 re-sweep of the 121 of them still in the set counts 56 ok. The old count read READY. from screen memory: L.E.D. Storm, Wonderboy, Mainframe and Golden Axe are reset during the run (their pictures show the power-on screen; cause not traced) and now say so; Maverick Parameters' own menu is reached and the sweep's SPACE takes its \"exit to BASIC\", a SYS 64738; Spy Hunter and Breakthru show READY. with the 1541's motor still on and are flagged loading (no RUN typed over them). On the contact sheet many of the rest are still at SEARCHING / LOADING with the KERNAL's slow serial loader (frozen or blank-end with the 1541's motor on), some report FILE NOT FOUND or stop on a jam (cause not yet found: copy protection, a second disk side or drive timing, unverified).",
+      "detail": "On a 152-disk sample of the Preservation Project set (original KERNAL, true 1541) 79 were running after 60 s on 2026-12-21. The 2026-12-28 re-sweep of the 121 of them still in the set counts 56 ok. The old count read READY. from screen memory: L.E.D. Storm, Wonderboy, Mainframe and Golden Axe are reset during the run (their pictures show the power-on screen; not the sweep's input: Mainframe and Golden Axe reset at the same frames with no joystick or key pressed at all, 2026-12-31; cause not traced, perhaps their loaders' checks of the .nib disks, unverified) and now say so; Maverick Parameters' own menu is reached and the sweep's SPACE takes its \"exit to BASIC\", a SYS 64738; Spy Hunter and Breakthru show READY. with the 1541's motor still on and are flagged loading (no RUN typed over them). On the contact sheet many of the rest are still at SEARCHING / LOADING with the KERNAL's slow serial loader (frozen or blank-end with the 1541's motor on), some report FILE NOT FOUND or stop on a jam (cause not yet found: copy protection, a second disk side or drive timing, unverified).",
       "source": "compat sweep of the PP set (NES_CBM_ROMS); docs/site/data/compat/c64-pp.json",
       "games": [
         "L.E.D. Storm - Lazer Enhanced Destruction (Europe)",

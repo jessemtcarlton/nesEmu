@@ -11,7 +11,7 @@ namespace SaturnCore;
 /// saved as pages, the zero ones as a bit); the memory spaces for the debugger and RAM search. The machine is
 /// <see cref="SaturnBus"/> (docs/site/cores/saturn.md).
 /// </summary>
-public sealed class Saturn : ICartridgeCore, IBiosCore, IMediaCore
+public sealed partial class Saturn : ICartridgeCore, IBiosCore, IMediaCore
 {
     public static readonly string[] DiscExtensions = [".cue", ".ccd", ".iso", ".chd"];
 

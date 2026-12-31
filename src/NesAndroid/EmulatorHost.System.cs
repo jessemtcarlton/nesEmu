@@ -8,6 +8,7 @@ using Java.Nio;
 using MdCore;
 using NesCore;
 using NesCore.Display;
+using NesCore.MemoryCards;
 using NesCore.Music;
 using NesCore.Systems;
 using PceCore;
@@ -123,7 +124,7 @@ public sealed unsafe partial class EmulatorHost
     /// <summary>Host input as the running core takes it. The NES gets every device. The other consoles get pad bytes holding the
     /// core's own frame (<see cref="FillSampler"/>): the Game Boy pad 1 (turbo pressed into its buttons here, so movies and netplay
     /// carry plain buttons), the Super NES pads 1-2 in bytes 0-3, the GBA's pad in bytes 0-1; plus the reset / power flags.</summary>
-    PortInput ForCore(in PortInput p) => NesActive ? p : WithTail(ForCoreBase(p)); // keys and media commands: EmulatorHost.Keyboard.cs
+    PortInput ForCore(in PortInput p) => NesActive ? p : WithDevices(WithTail(ForCoreBase(p))); // keys and media commands: EmulatorHost.Keyboard.cs; devices: EmulatorHost.Devices.cs
 
     PortInput ForCoreBase(in PortInput p)
     {
@@ -408,6 +409,7 @@ public sealed unsafe partial class EmulatorHost
             DetachTileHdLocked(); // EmulatorHost.HdTiles.cs: the last game's pack or recording
             _core = core;
             AttachKeyboard(); // EmulatorHost.Keyboard.cs
+            AttachDevices(); // EmulatorHost.Devices.cs
             ApplyDisplay(UserDisplay);
             _gameImage = image;
             _lastRom = ephemeralName == null ? (data, displayName, patch, patchName) : null;
@@ -457,6 +459,7 @@ public sealed unsafe partial class EmulatorHost
         ReleaseCpuDebugLocked(); // EmulatorHost.CpuDebug.cs
         _core = Nes;
         AttachKeyboard();
+        AttachDevices();
         _gameImage = null; _lastSaved = null;
         Md.CloseDiscs(); // a Sega CD game's files
         Snes.CloseMsu(); // a Super NES game's MSU-1 files (SnesCore/SnesMsuMedia.cs)
@@ -490,9 +493,11 @@ public sealed unsafe partial class EmulatorHost
                 for (int x = 0; x < W; x++) d[y * W + x] = Swap(_snesLow[sy * W + x]);
             }
             if (ConvertTileHd(src, w, h)) { } // an HD pack's picture (EmulatorHost.HdTiles.cs)
+            else if (ConvertHiResWide(w, h)) { } // the PlayStation's internal resolution (EmulatorHost.HiRes.cs)
             else if (w > Ppu.Width || h > Ppu.Height) ConvertConsoleHd(src, w, h);
             else if (!ConvertHiRes(w, h)) _hdValid = false; // high-resolution Mode 7 (EmulatorHost.HiRes.cs)
-            if ((MdActive || PceActive || bigPlugin) && (Display.SourceHeight != lh)) ApplyDisplay(UserDisplay); // 224 or 240 lines (PAL's V30)
+            // 224 or 240 lines (PAL's V30); a PlayStation game's widescreen switched
+            if ((MdActive || PceActive || bigPlugin) && (Display.SourceHeight != lh || Display.SourceStretch != PictureWiden)) ApplyDisplay(UserDisplay);
             return;
         }
         if (w > Ppu.Width)
@@ -619,6 +624,14 @@ public sealed unsafe partial class EmulatorHost
 
     // ------------------------------------------------------------------ battery saves of the other consoles
 
+    /// <summary>The running game's battery save file: its own, or for a PlayStation game the shared memory cards when it uses them
+    /// (Settings &gt; PlayStation and its own choice in the memory card manager; NesCore/MemoryCards/Ps1CardChoice.cs).</summary>
+    string? CartSavePath(ConsoleSystem system) =>
+        _saveFile == null ? null : system == ConsoleSystem.PlayStation && RomName != null ? Ps1CardChoice.FileFor(_saveFile, Ps1SharedCardsSetting, Ps1CardChoiceOf?.Invoke(SaveBase ?? RomName)) : _saveFile;
+
+    /// <summary>The file the running game's battery save is written to (the shared PlayStation cards when it uses them).</summary>
+    public string? BatteryPath => CartCore is { } k ? CartSavePath(k.System) : _saveFile;
+
     /// <summary>Loads the game's save file (RAM; for Game Boy MBC3 cartridges also the clock, which is moved on by the time the
     /// game was off).</summary>
     void LoadCartBattery()
@@ -626,7 +639,7 @@ public sealed unsafe partial class EmulatorHost
         var c = CartCore!;
         try
         {
-            if (c.HasBattery && _saveFile != null && _saves.Read(_saveFile) is { } save) // as staged, if a write is pending (the same lock)
+            if (c.HasBattery && CartSavePath(c.System) is { } path && _saves.Read(path) is { } save) // as staged, if a write is pending (the same lock)
             {
                 c.LoadBatteryRam(save);
                 if (c is GameBoy gb)
@@ -648,10 +661,10 @@ public sealed unsafe partial class EmulatorHost
         var c = CartCore!;
         SaveCbmMedia();
         SaveSlotBBattery();
-        if (!c.HasBattery || _saveFile == null || c.GetBatteryRam() is not { } data) return;
+        if (!c.HasBattery || CartSavePath(c.System) is not { } path || c.GetBatteryRam() is not { } data) return;
         var copy = (byte[])data.Clone(); // staged: the write happens outside EmuLock, from this copy
-        if (c.System == ConsoleSystem.SegaCd) _saves.Stage(_saveFile, copy, _cartLayout, (int)MegaCd.LayoutOf(copy));
-        else _saves.Stage(_saveFile, copy);
+        if (c.System == ConsoleSystem.SegaCd) _saves.Stage(path, copy, _cartLayout, (int)MegaCd.LayoutOf(copy));
+        else _saves.Stage(path, copy);
         _lastSaved = (byte[]?)c.BatteryRam?.Clone();
     }
 

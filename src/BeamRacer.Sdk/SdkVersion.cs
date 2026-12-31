@@ -13,9 +13,9 @@ public static class SdkVersion
     /// <summary>Breaking changes.</summary>
     public const int Major = 1;
     /// <summary>Additions.</summary>
-    public const int Minor = 0;
+    public const int Minor = 1;
 
-    /// <summary>"1.0".</summary>
+    /// <summary>"1.1" (1.1 added the devices and plugs of the input frame).</summary>
     public static string Text => $"{Major}.{Minor}";
 
     /// <summary>The app's SDK version as a <see cref="System.Version"/>.</summary>

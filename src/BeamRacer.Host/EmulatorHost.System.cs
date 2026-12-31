@@ -4,6 +4,7 @@ using GwCore;
 using MdCore;
 using NesCore;
 using NesCore.Display;
+using NesCore.MemoryCards;
 using NesCore.Systems;
 using PceCore;
 using PmCore;
@@ -134,7 +135,7 @@ public sealed partial class EmulatorHost
     {
         ArgumentNullException.ThrowIfNull(o);
         var (w, h) = FrameSource;
-        return o.ForSystem(RunningSystem, w, h);
+        return o.ForSystem(RunningSystem, w, h).Widened(PictureWiden);
     }
 
     /// <summary>Frames since the running console was switched on (autofire phase, OSD frame counter).</summary>
@@ -189,6 +190,7 @@ public sealed partial class EmulatorHost
             var front = System.Runtime.InteropServices.MemoryMarshal.Cast<int, uint>(Front.AsSpan());
             FrontFrame.CopyNarrow(c.FrameBuffer, w, h, front);
             if (PublishTileHd()) return; // an HD pack's picture (EmulatorHost.HdTiles.cs): Mega Drive, PC Engine
+            if (PublishHiResWide(c, w, h)) return; // the PlayStation's internal resolution (EmulatorHost.HiRes.cs)
             if (w > Ppu.Width || h > Ppu.Height)
             {
                 int hh = FrontFrame.HdRows(h);
@@ -258,7 +260,7 @@ public sealed partial class EmulatorHost
     /// Phaser (<see cref="SegaInput"/>); the Pokémon Mini the NES pad 1 bindings (A, B, Select = C, Start = power) and the shake
     /// hotkey as its shock sensor, which <see cref="Input.Apply"/> sends as the microphone flag (<see cref="PmNesPad"/>); the Game &amp;
     /// Watch the NES pad 1 bindings too (A = Action, B = Time, Start = Game A, Select = Game B, Turbo B = Alarm: <see cref="GwNesPad"/>).</summary>
-    PortInput ForCore(in PortInput p) => NesActive ? p : WithTail(ForCoreBase(p)); // keys and media commands: EmulatorHost.Keyboard.cs
+    PortInput ForCore(in PortInput p) => NesActive ? p : WithDevices(WithTail(ForCoreBase(p))); // keys and media commands: EmulatorHost.Keyboard.cs; devices: EmulatorHost.Devices.cs
 
     PortInput ForCoreBase(in PortInput p)
     {
@@ -271,7 +273,7 @@ public sealed partial class EmulatorHost
             AddTilt(ref frame); // MBC7: the accelerometer travels in bytes 1-4 (EmulatorHost.Sensors.cs)
             return PortInput.FromFrame(frame);
         }
-        if (PceActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Turbo = q.Turbo, TurboPeriod = q.TurboPeriod, ZapperX = q.ZapperX, ZapperY = q.ZapperY, Paddle = q.Paddle, PowerPad = (byte)q.PowerPad, Flags = (byte)(q.Flags & (PortInput.FlagReset | PortInput.FlagPower)) };
+        if (PceActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Turbo = q.Turbo, TurboPeriod = q.TurboPeriod, ZapperX = q.ZapperX, ZapperY = q.ZapperY, Paddle = q.Paddle, PowerPad = (byte)q.PowerPad, Flags = (byte)(q.Flags & (PortInput.FlagReset | PortInput.FlagPower)), Tail = q.Tail }; // the tail: the CD's media commands, the mouse
         if (SnesActive || MdActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Flags = q.Flags, Tail = q.Tail }; // the tail: the Sega CD's media commands
         if (_core is PluginConsoleCore pc) return PluginFrame(pc.Platform, q);
         if (TownsActive) return TownsFrame(q); // pads, the mouse, keys: EmulatorHost.FmTowns.cs
@@ -506,6 +508,7 @@ public sealed partial class EmulatorHost
             DetachTileHdLocked(); // EmulatorHost.HdTiles.cs: the last game's pack or recording
             _core = core;
             AttachKeyboard();
+            AttachDevices(); // EmulatorHost.Devices.cs
             _gameImage = image;
             ResetRewind();
             RomPath = path;
@@ -542,6 +545,7 @@ public sealed partial class EmulatorHost
         ReleaseCpuDebugLocked(); // EmulatorHost.CpuDebug.cs
         _core = Nes;
         AttachKeyboard();
+        AttachDevices();
         _gameImage = null; _cartSaved = null; _gbaBios = null; _pmBios = null;
         Md.CloseDiscs(); // a Sega CD game's files
         Snes.CloseMsu(); // a Super NES game's MSU-1 files (SnesCore/SnesMsuMedia.cs)
@@ -554,6 +558,14 @@ public sealed partial class EmulatorHost
     /// <summary>Battery save file of a game identity on a system (.srm for the Super NES, .sav for the rest).</summary>
     public static string SavePathFor(string romName, ConsoleSystem system) => Path.Combine(Settings.SaveDir, romName + RomFiles.BatteryExtension(system));
 
+    /// <summary>The running game's battery save file: its own, or for a PlayStation game the shared memory cards when it uses them
+    /// (Settings &gt; PlayStation and its own choice in the memory card manager; NesCore/MemoryCards/Ps1CardChoice.cs).</summary>
+    string CartSavePath(ConsoleSystem system)
+    {
+        string own = SavePathFor(RomName, system);
+        return system == ConsoleSystem.PlayStation ? Ps1CardChoice.FileFor(own, Ps1SharedCardsSetting, Ps1CardChoiceOf?.Invoke(RomName)) : own;
+    }
+
     /// <summary>Loads the game's save file (RAM; for Game Boy MBC3 cartridges also the clock, which is moved on by the time the
     /// game was off).</summary>
     void LoadCartBattery()
@@ -561,7 +573,7 @@ public sealed partial class EmulatorHost
         var c = CartCore!;
         try
         {
-            var p = SavePathFor(RomName, c.System);
+            var p = CartSavePath(c.System);
             if (c.HasBattery && RomPath != null && _saves.Read(p) is { } save) // as staged, if a write is pending (the same lock)
             {
                 c.LoadBatteryRam(save);
@@ -585,7 +597,7 @@ public sealed partial class EmulatorHost
         SaveCbmMedia();
         SaveSlotBBattery();
         if (!c.HasBattery || RomPath == null || c.GetBatteryRam() is not { } data) return;
-        string path = SavePathFor(RomName, c.System);
+        string path = CartSavePath(c.System);
         var copy = (byte[])data.Clone(); // staged: the write happens outside EmuLock, from this copy
         if (c.System == ConsoleSystem.SegaCd) _saves.Stage(path, copy, _cartLayout, (int)MegaCd.LayoutOf(copy));
         else _saves.Stage(path, copy);

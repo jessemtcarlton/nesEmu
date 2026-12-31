@@ -90,8 +90,98 @@ PS-X EXE header's addresses, [SPX]) and starts it there instead, as a loaded EXE
 - The card in slot 2 is inserted only when Settings > PlayStation says so; both cards are the game's battery save (card 1
   alone until card 2 holds anything). Muting a voice in the audio viewer leaves it running and only takes it out of the mix.
 - The DualShock's analog mode, rumble and the config commands answer as [SPX] describes. The apps send each stick as a
-  signed byte per axis (the frame has no room for pad 2's right stick); a key or button bound to a stick direction pushes it
+  signed byte per axis (pad 1's in frame bytes 5-8, pad 2's left stick in 9-10 and its right stick in 51-52, which frames of
+  earlier builds leave zero, the centre); a key or button bound to a stick direction pushes it
   all the way.
+
+## Picture enhancements (precise geometry, perspective correction, subpixel)
+
+Three optional enhancements, off by default (Settings > PlayStation; `Psx.Enhance.cs`, `Pgxp.cs`, `Gte.Pgxp.cs`,
+`R3000A.Pgxp.cs`, `Gpu.Enhance.cs`). **Where the idea comes from:** only public descriptions of the technique, never code.
+The general idea, "keep the GTE's full-precision vertex output, follow it through the CPU's moves to the GPU, and draw from it",
+is how the PlayStation enhancement known as PGXP is described in public (emulator feature lists, articles and forum
+explanations of why PlayStation polygons wobble); no implementation of it was read. The wobble itself is in [SPX] GTE: RTPS
+stores SX / SY as 16-bit integers and SZ as an integer depth. Perspective-correct interpolation (interpolating attribute / depth
+and 1 / depth linearly on the screen) is textbook computer graphics (for example Heckbert and Moreton, *Interpolation for
+Polygon Texture Mapping and Shading*, 1991). The design below is BeamRacer's own.
+
+- **Precise vertices.** RTPS / RTPT also compute X = H * IR1 / SZ3 + OFX in floating point from MAC1-3 before they are cut to
+  integers, with an exact division. The copy is not made where the hardware result is not a plain projection (the divide's
+  overflow, IR1 / IR2 saturated, SX / SY clamped) or where it is more than 8 pixels from the integer (a guard; the integer SZ3
+  and the Newton-Raphson divide differ from the exact ones by at most a few pixels close to the camera).
+- **Tracking by tag and word.** Each copy gets a tag; the tag follows the 32-bit word through the SXY FIFO, MFC2 / SWC2,
+  LW / SW (RAM and scratchpad), register moves (ADDU / OR with r0, ADDIU / ORI of 0), MTC2 / LWC2, and SW or DMA (block and
+  linked list) to GP0. The GPU uses a copy only when the word it receives still equals the word the copy was made for; anything
+  else keeps the integer vertex. Other instructions leave a register's tag alone: if the value changed the word test fails.
+  The tracking costs one test of a field per load, store and move while the enhancement is off.
+- **What the CPU sees does not change.** The real VRAM is always drawn exactly as before; the enhanced picture is drawn into
+  a second VRAM that gets every write too, and the picture is made from it. So GPUREAD and VRAM-to-CPU transfers, the state
+  and its hash are the same with the enhancements on or off (checked by `NesTest ps1test --determinism`). The tables and the
+  second VRAM are not saved in states; the second VRAM is kept in memory beside the last 8 states saved (run-ahead, rewind and
+  rollbacks load those), else it restarts as a copy of the real VRAM.
+- **Rasterising.** Fractional vertices are drawn with the console's rules: pixel (x, y) is drawn when the point (x, y) is
+  inside or on a top or left edge, so whole-number vertices cover the same pixels as the console's rasteriser. Attributes come
+  from barycentric weights, rounded as the console's 16.16 interpolation rounds. Without subpixel rasterising the precise
+  positions are rounded to whole pixels. Quads are two triangles (1-2-3, 2-3-4) as on the console. A polygon with both kinds of
+  vertex moves its integer ones by the precise ones' mean offset: Silent Hill draws each snowflake as a triangle from one
+  RTPS point and two corners it adds to that point's integer word, and the mixed triangle shrank or vanished (found by
+  logging the small polygons of one frame). A particle-sized triangle (at most 2 x 2 pixels on the console's grid) that
+  would cover fewer pixels from its precise vertices than from the integer ones is drawn from the integer ones. (Drawing
+  every thin triangle that covers no pixel from its integers was tried and dropped: inside a model it put slivers over the
+  neighbours.)
+- Unverified: how often real games' vertex words reach the GPU unchanged (the tracking covers the moves above only); games
+  that add an offset to the GTE's words on the CPU keep the integer vertex.
+
+## Picture enhancements (internal resolution, true colour, widescreen, texture filtering)
+
+Four more optional enhancements, off by default (Settings > PlayStation; `PictureOptions.cs`, `Gpu.Enhance.cs`, `Gpu.Hd.cs`).
+**Where the ideas come from:** drawing a console's picture at a multiple of its resolution, leaving out the dither, showing
+3D at 16:9 and filtering textures are described in public as features of PlayStation emulators (feature lists, articles,
+forum explanations); no implementation was read. Bilinear filtering and sampling a primitive at a finer grid are textbook
+computer graphics. The 15-bit colour, the 4 x 4 dither, the fill rule and the texture formats are [SPX] GPU. The design below
+is BeamRacer's own.
+
+- **One enhanced VRAM.** With any enhancement on, an enhanced VRAM of 1024 N x 512 N pixels (N = 1-8) with 8 bits a colour
+  channel and the mask bit gets every write the real VRAM gets (polygons, lines, rectangles, fills, VRAM copies, CPU
+  uploads), drawn by its own rasteriser; the real VRAM is drawn exactly as before and is what the CPU reads back. Memory: 8 MB
+  times N squared (128 MB at 8x); a scale is used only when it, its picture and one kept copy fit in a quarter of the memory
+  the process may use, and Android holds it to 4x. Copies kept beside the last states saved: as many as fit in 128 MB (8 at
+  1x and 2x, 4 at 4x, 1 at 8x).
+- **The finer grid.** Console pixel (x, y) is the block of N x N enhanced pixels from (xN, yN). An enhanced pixel is covered
+  when its top-left point, (x / N, y / N) in console pixels, is inside the primitive (the console's top-left rule on edges),
+  so at 1x it is the console's rule and at N x on whole-number vertices it covers exactly the console's blocks with N times
+  finer edges. Colours and texture coordinates are taken at (x + 1/2) / N - 1/2: an N x N block of a 1:1 texture shows the
+  console's own texel. At 1x on whole-number vertices the attribute planes are the console's 16.16 ones, so the result is the
+  console's, pixel for pixel. Lines are one console pixel (N enhanced pixels) thick through the centres of their end pixels;
+  at 1x on whole-number ends they are the console's. Rectangles are N x N blocks of their texel's sub-texels.
+- **Textures.** 4- and 8-bit texels and CLUT colours come from the real VRAM (uploaded data, exact); 15-bit texels from the
+  enhanced VRAM at the sub-texel under the point, so a texture the game drew (render to texture) keeps the finer detail. A
+  15-bit texel whose colour has no bit left at 5 bits a channel and no mask is the console's transparent 0000h.
+- **Colour.** The 15-bit look (true colour off) cuts every result to 5 bits a channel with the console's dither (by console
+  pixel: the console's 4 x 4 pattern at its size) and stores it widened back (c << 3 | c >> 2), so the picture is the
+  console's colours; modulation and semi-transparency are worked in 5 bits as the console does. True colour leaves out the
+  dither and keeps 8 bits through Gouraud shading, modulation (texel x colour / 128) and the four semi-transparency modes;
+  fills keep the command's 24-bit colour. 24-bit display (movies) is made from the real VRAM's bytes, made larger.
+- **Widescreen: picture only.** Widening the GTE's projection (its H or OFX, or the CPU's maths) would change the numbers the
+  game reads back, its culling and its state: not picture only. Instead, the enhanced pass draws the polygons whose vertices
+  came from the GTE (precise geometry) narrowed by 3/4 about the centre of the projection they were made with (the GTE's OFX,
+  kept with each precise vertex), and the apps show the picture 4/3 as wide (16:9). The game's maths are untouched, so the CPU,
+  GTE, RAM and real VRAM are the same as without it (ps1test checks the registers and memory). Consequences: what the game
+  culled at the console's screen edges is still missing at the sides (it sends only what it would show); 2D (rectangles,
+  polygons without precise vertices, the HUD, pre-rendered backgrounds) is stretched; 3D over a pre-rendered background
+  (Resident Evil) no longer lines up with it. A sprite made from one precise point keeps its size and moves to the narrowed
+  place. Netplay, movies and hardcore mode are not affected, as with the other enhancements.
+- **Filtering.** Bilinear: the four nearest texels (texel centres at whole coordinates), weighted by distance; transparent
+  ones are left out, and a pixel more than half of whose weight is transparent is not drawn (sprite edges stay clean). The
+  semi-transparency bit is the heaviest opaque texel's. "Keep 2D sharp" (on by default) leaves the console's nearest texel on
+  rectangles and on polygons without precise vertices whose texture lies 1:1 on the screen (u steps by one a pixel across,
+  v down). xBR-style smoothing of 2D is not done.
+- **Speed: helper threads.** At 2x and above, a primitive whose bounds hold at least 4096 enhanced pixels has its rows shared
+  among helper threads (a quarter of the processors, at most 3) and the emulation thread, which waits for them before the next
+  primitive, so the order of drawing is the console's. Each pixel is worked out from the primitive's planes alone, so the
+  picture is the same however the rows are shared (ps1test compares it with one thread); a 15-bit texture whose page meets the
+  area drawn is drawn on one thread.
+- Unverified: which games draw their 2D with polygons whose texture is not 1:1 (those are filtered with "keep 2D sharp" on).
 
 ## BeamRacer's built-in BIOS
 
@@ -181,3 +271,26 @@ guesses; write() to cdrom: returns 0.
 
 The list is in [cores/ps1.md](../site/cores/ps1.md) (made by `NesTest ps1bios coverage`). The PIO / expansion port shell,
 the CD player and memory card shell screens, the boot logo and the intro are left out on purpose.
+
+## Memory card manager (NesCore/MemoryCards)
+
+- The card layout (header frame, the 15 directory frames, their states, sizes, links and XOR checksums, the broken-sector list,
+  the title frame with its Shift-JIS title, CLUT and 4-bit icon frames) and the .gme and .mcs files: psx-spx, "Memory Card
+  Data Format". The 4-bit pixel order (low nibble on the left) as psx-spx gives it for the GPU's 4-bit textures.
+- .mem (Connectix): the 64-byte header psx-spx names, skipped. .psv (PlayStation 3) saves: psx-spx gives no field layout, so
+  they are refused, not guessed.
+- Undelete: a deleted entry keeps its state's low nibble (A1-A3) and its links, as psx-spx describes; BeamRacer brings it
+  back only while every block of its chain is still deleted and in no other save (its own rule, not from a document).
+- No card tool's or emulator's code was read.
+
+## Controller-port devices (`Sio.Devices.cs`)
+
+Written from psx-spx ("Controllers - Mouse", "Controllers - Lightguns - Namco (GunCon)", "Controllers - Lightguns - Konami
+Justifier/Hyperblaster", "Controllers - Multitap"). Choices not given there (unverified): the brightness the guns see (any
+channel at 70h in the 15-bit VRAM pixel; a 24-bit display is taken as lit), the number of lines IRQ10 repeats on (8), the
+long multitap reply for a DualShock (each socket answers as a digital pad).
+
+The neGcon (ID 5A23h: the digital buttons, then twist, I, II, L, each 0-255) and the analog joystick (ID 5A53h: its own order
+of the digital buttons, then right X, right Y, left X, left Y) are from psx-spx ("Controllers - NeGcon", "Controllers -
+Analog Joystick"). The apps' choices (unverified only as a mapping, not a hardware fact): the twist from the mouse X or a pad's
+stick, I / II / L from Cross / Square / L1 when no depth is given; the joystick's buttons rearranged from the pad's.

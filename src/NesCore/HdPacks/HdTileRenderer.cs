@@ -3,7 +3,8 @@ namespace NesCore.HdPacks;
 /// <summary>
 /// The compositor for <see cref="HdTileCapture"/> systems: every console pixel becomes a scale x scale block. Where the capture
 /// names a tile with a replacement, the matching scale x scale part of the replacement image is drawn (flipped with the tile,
-/// alpha blended over the console's pixel, the rule's brightness and the line's master brightness applied); everywhere else
+/// the console's shadow or highlight applied to it (<see cref="HdTileCapture.Shade"/>), alpha blended over the console's pixel,
+/// the rule's brightness and the line's master brightness applied); everywhere else
 /// the console's own pixel is drawn. Rule choice per tile instance: the first &lt;tile&gt; rule in file order with the tile's key
 /// and palette, else the first "default" rule for the key (any palette), else the same for its &lt;fallback&gt; key. Rules with
 /// conditions are skipped (conditions are NES-only).
@@ -37,6 +38,7 @@ public sealed class HdTileRenderer
         if (_cache.Count > MaxCacheEntries) _cache.Clear();
         for (int i = 0; i < c.TileCount; i++) c.Tiles[i].Resolved = Resolve(c.Tiles[i].Key, c.Tiles[i].Palette);
         var tiles = Pack.Tiles;
+        var shadeMap = c.ShadeMap;
         for (int y = 0; y < c.H; y++)
         {
             float lineBright = c.LineBright[y];
@@ -57,6 +59,7 @@ public sealed class HdTileRenderer
                 int col = ofs & 7, row = ofs >> 3 & 7;
                 bool hf = (ofs & 0x40) != 0, vf = (ofs & 0x80) != 0;
                 float bright = rule.Brightness * lineBright;
+                int shade = shadeMap != null ? c.Shade[y * HdTileCapture.MaxW + x] : 0;
                 for (int sy = 0; sy < s; sy++)
                 {
                     int iy = rule.Y + row * s + (vf ? s - 1 - sy : sy);
@@ -64,6 +67,7 @@ public sealed class HdTileRenderer
                     {
                         int ix = rule.X + col * s + (hf ? s - 1 - sx : sx);
                         uint p = img.Px[iy * img.W + ix];
+                        if (shade != 0) p = HdTileCapture.ShadePixel(p, shadeMap!, shade);
                         output[o + sy * outStride + sx] = Blend(p, orig, bright);
                     }
                 }

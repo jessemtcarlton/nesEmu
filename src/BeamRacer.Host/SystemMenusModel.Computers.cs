@@ -79,6 +79,7 @@ public sealed partial class SystemMenusModel
                 k => _settings.CbmBorder == k, k => _settings.CbmBorder = k), CbmBorderTip),
             new SettingsMenuItem("&Joystick in port 1 (C64)", _settings.C64SwapJoysticks, true, () => { _settings.C64SwapJoysticks = !_settings.C64SwapJoysticks; ChangedCbm(false); },
                 Tip: "Most C64 games read the joystick in port 2. A few read port 1: turn this on for them.", Row: "cbm-joystick"),
+            PortsMenu(ConsoleSystem.Commodore64),
         ]);
     }
 
@@ -325,6 +326,7 @@ public sealed partial class SystemMenusModel
             Menu("&Video standard", Choices("a8-video", [("auto", "&Auto (by the file name)"), ("ntsc", "&NTSC (60 Hz)"), ("pal", "&PAL (50 Hz)")], () => _settings.A8Video, k => _settings.A8Video = k),
                 "Auto: PAL (50 Hz) in Europe, else NTSC (60 Hz). Changing it restarts the game."),
             Menu("&Operating system", fw, "BeamRacer's own OS (no BASIC), or Atari's original OS and BASIC from your files."),
+            PortsMenu(ConsoleSystem.Atari8Bit),
         };
         items.AddRange(EnhancementItems(EnhancementFamily.Atari8));
         return Menu(Atari8Text, items);
@@ -365,6 +367,7 @@ public sealed partial class SystemMenusModel
         ApplyMsx(s, h);
         ApplyTowns(s, h);
         ApplyPs1(s, h); // SystemMenusModel.PlayStation.cs
+        ApplyPorts(s, h); // SystemMenusModel.Ports.cs
         ApplyAtari8(s, h);
         h.PlatformSettings = s.PlatformSettings;
         LoadEnhancements(s, h);

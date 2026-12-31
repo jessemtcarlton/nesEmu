@@ -44,7 +44,7 @@ sealed class NetplayWindow : Window
         _go = new Button { Content = host ? "Start" : "Connect", IsDefault = true, MinWidth = 85 };
         _addr.Text = c.LastNetplayAddress;
         _players.ItemsSource = NetplayDialog.PlayerChoices;
-        _players.SelectedIndex = Math.Clamp(c.LastNetplayPlayers, 0, 3);
+        _players.SelectedIndex = Math.Clamp(c.LastNetplayPlayers, 0, NetplayDialog.PlayerChoices.Length - 1);
         _mode.ItemsSource = NetplayDialog.ModeChoices;
         _mode.SelectedIndex = Math.Clamp(c.LastNetplayMode, 0, 2);
         var delays = NetplayDialog.DelayChoices();

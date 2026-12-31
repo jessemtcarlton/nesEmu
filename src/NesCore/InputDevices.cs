@@ -20,6 +20,19 @@ public enum ExpansionDevice : byte
     /// <summary>The Jissen Mahjong controller (<see cref="NesCore.JissenMahjong"/>): 21 buttons read on $4017 D1. Its buttons
     /// travel in the <see cref="PortInput"/> bytes listed at <see cref="NesCore.JissenMahjong.FromInput"/>.</summary>
     JissenMahjong,
+    /// <summary>The Family Trainer mat (<see cref="NesCore.FamilyTrainer"/>): the Power Pad's buttons 1-12 from the frame's mat bytes.</summary>
+    FamilyTrainer,
+    /// <summary>The Oeka Kids tablet (<see cref="NesCore.OekaKids"/>): the pen from the frame's light gun bytes (the aim; the
+    /// paddle button = the pen held down, the trigger = the click).</summary>
+    OekaKids,
+    /// <summary>The Konami Hyper Shot (<see cref="NesCore.KonamiHyperShot"/>): players 1 and 2's B (Run) and A (Jump).</summary>
+    KonamiHyperShot,
+    /// <summary>The Exciting Boxing punching bag (<see cref="NesCore.ExcitingBoxing"/>): its eight sensors from mat buttons 1-8.</summary>
+    ExcitingBoxing,
+    /// <summary>The Yonezawa Party Tap (<see cref="NesCore.PartyTap"/>): six buttons from mat buttons 1-6.</summary>
+    PartyTap,
+    /// <summary>The Coconuts Pachinko controller (<see cref="NesCore.Pachinko"/>): player 1's buttons and the lever from the paddle byte.</summary>
+    Pachinko,
 }
 
 /// <summary>Which devices are plugged in. A user setting (not part of save states / recordings).</summary>
@@ -47,8 +60,14 @@ public struct InputConfig : IEquatable<InputConfig>
         0x02 => new InputConfig { FourScore = true },
         0x03 => new InputConfig { Expansion = ExpansionDevice.Famicom4Player },
         0x07 or 0x08 or 0x09 => new InputConfig { Port2 = PortDevice.Zapper },
-        0x0B or 0x0D => new InputConfig { Port2 = PortDevice.PowerPadA },
-        0x0C or 0x0E => new InputConfig { Port2 = PortDevice.PowerPadB },
+        0x0B => new InputConfig { Port2 = PortDevice.PowerPadA },
+        0x0C => new InputConfig { Port2 = PortDevice.PowerPadB },
+        0x0D or 0x0E => new InputConfig { Expansion = ExpansionDevice.FamilyTrainer }, // Family Trainer side A / B
+        0x12 => new InputConfig { Expansion = ExpansionDevice.KonamiHyperShot },
+        0x13 => new InputConfig { Expansion = ExpansionDevice.Pachinko },
+        0x14 => new InputConfig { Expansion = ExpansionDevice.ExcitingBoxing },
+        0x16 => new InputConfig { Expansion = ExpansionDevice.PartyTap },
+        0x17 => new InputConfig { Expansion = ExpansionDevice.OekaKids },
         0x0A => new InputConfig { Port2 = PortDevice.Zapper, Expansion = ExpansionDevice.HyperShot },
         0x0F => new InputConfig { Port2 = PortDevice.Arkanoid },
         0x10 => new InputConfig { Expansion = ExpansionDevice.ArkanoidFamicom },
@@ -199,10 +218,15 @@ public sealed class InputSampler
     /// returns them as frame bytes 0-1, 2-3, 4-5 and 6-7 and nothing else but the flags the host adds.</summary>
     public volatile bool WidePads;
     /// <summary>Pad1-Pad4 hold the PlayStation's pads (Ps1Core.Playstation.Layout): Pad1 / Pad2 pads 1 / 2 (the 16 buttons, the
-    /// Analog button in bit 16), Pad3 pad 1's sticks (left X, Y, right X, Y: one signed byte each, from bit 0), Pad4 pad 2's left
-    /// stick (X, Y); <see cref="Sample"/> returns them as the PlayStation's frame bytes 0-10 and nothing else but the flags the
-    /// host adds.</summary>
+    /// Analog button in bit 16), Pad3 pad 1's sticks (left X, Y, right X, Y: one signed byte each, from bit 0), Pad4 pad 2's
+    /// (the same); <see cref="Sample"/> returns them as the PlayStation's frame bytes 0-10 (pad 2's right stick in bytes
+    /// <see cref="Ps1Pad2RightStickByte"/> and the next) and nothing else but the flags the host adds.</summary>
     public volatile bool Ps1Pads;
+    /// <summary>The PlayStation frame's byte of pad 2's right stick X (Y follows): after the neGcons, before the media command.</summary>
+    public const int Ps1Pad2RightStickByte = 51;
+    /// <summary>The bits of a PlayStation pad of players 3-8 (on a multitap): its 16 buttons; the Analog button (bit 16) is pads 1
+    /// and 2's only.</summary>
+    public const uint Ps1MultitapMask = 0xFFFF;
     /// <summary>The Jissen Mahjong controller's held buttons (bit n = <see cref="JissenMahjong.Names"/>[n]); with
     /// <see cref="MahjongPlugged"/> <see cref="Sample"/> puts them in the bytes <see cref="JissenMahjong.FromInput"/> reads.</summary>
     public volatile int Mahjong;
@@ -211,6 +235,11 @@ public sealed class InputSampler
     /// <summary>The Family BASIC keyboard is plugged in: <see cref="Sample"/> fills the key bytes (<see cref="FamilyKeyboard.SetKeys"/>)
     /// from <see cref="SetFamilyKeys"/> instead of players 3/4, light gun, paddle and mat.</summary>
     public volatile bool FamilyKeyboard;
+    /// <summary>The arcade panel's switches (coins, Service, Test, Tilt); with <see cref="PanelPlugged"/> <see cref="Sample"/> puts
+    /// them in frame byte 12 (<see cref="NesInputLayout.PanelByte"/>).</summary>
+    public readonly Arcade.ArcadePanel.Switches Panel = new();
+    /// <summary>The running game has a coin door (a Vs. System game).</summary>
+    public volatile bool PanelPlugged;
     long _familyKeys; // the 7 key bytes, packed (Interlocked: written by the UI / input thread, read by the emulation thread)
     int _fire;
 
@@ -225,18 +254,21 @@ public sealed class InputSampler
 
     /// <summary>Pull the Zapper trigger for the given number of frames.</summary>
     public void Fire(int frames = 4) => Interlocked.Exchange(ref _fire, Math.Max(1, frames));
-    public void ReleaseAll() { Pad1 = Pad2 = Pad3 = Pad4 = 0; Turbo = 0; PowerPad = 0; Mahjong = 0; PaddleButton = Mic = false; Interlocked.Exchange(ref _familyKeys, 0); }
+    public void ReleaseAll() { Pad1 = Pad2 = Pad3 = Pad4 = 0; Turbo = 0; PowerPad = 0; Mahjong = 0; PaddleButton = Mic = false; Interlocked.Exchange(ref _familyKeys, 0); Panel.Clear(); }
 
     public PortInput Sample()
     {
         if (Ps1Pads)
         {
             int a = Pad1, b = Pad2, c = Pad3, d = Pad4;
-            return new PortInput
+            var q = new PortInput
             {
                 Pad1 = (byte)a, Pad2 = (byte)(a >> 8), Pad3 = (byte)b, Pad4 = (byte)(b >> 8), Turbo = (byte)((a >> 16 & 1) | (b >> 16 & 1) << 1),
                 TurboPeriod = (byte)c, ZapperX = (byte)(c >> 8), ZapperY = (byte)(c >> 16), Paddle = (byte)(c >> 24), PowerPad = (ushort)d,
             };
+            q.Tail[Ps1Pad2RightStickByte - PortInput.Size] = (byte)(d >> 16);
+            q.Tail[Ps1Pad2RightStickByte + 1 - PortInput.Size] = (byte)(d >> 24);
+            return q;
         }
         if (WidePads)
         {
@@ -258,6 +290,8 @@ public sealed class InputSampler
         int f = _fire;
         if (f > 0) { p.Flags |= PortInput.FlagTrigger; Interlocked.CompareExchange(ref _fire, f - 1, f); }
         if (MahjongPlugged) JissenMahjong.ToInput(ref p, Mahjong);
+        byte panel = Panel.Sample();
+        if (PanelPlugged) p.Tail[NesInputLayout.PanelByte - PortInput.Size] = panel;
         if (FamilyKeyboard)
         {
             long k = Interlocked.Read(ref _familyKeys);

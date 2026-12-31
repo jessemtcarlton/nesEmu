@@ -23,7 +23,7 @@ static partial class LuaTest
             r.Start(@"
                 local g = inputdisplay.get()
                 assert(g.mode == 'text' and g.corner == 'topright' and g.enabled == false and g.size == 'medium' and g.opacity == 1, 'defaults')
-                assert(#g.players == 5 and g.players[1] == 1 and g.script == false, 'players')
+                assert(#g.players == 8 and g.players[1] == 1 and g.script == false, 'players')
                 inputdisplay.set{ enabled = true, mode = 'diagram', corner = 'bl', size = 'large', opacity = 0.5, players = {2} }
                 g = inputdisplay.get()
                 assert(g.enabled and g.mode == 'diagram' and g.corner == 'bottomleft' and g.size == 'large' and g.scale == 1.5, 'set')
@@ -89,11 +89,12 @@ static partial class LuaTest
             Check(r.Out.Contains("canvas-ok") && cs.Length == 1 && CountColor(cs[0].Snapshot(), Cyan) > 20, "inputdisplay: drawn on a canvas " + (r.Lua.LastError ?? ""));
         }
 
-        // ---- input.layout() for every system (devices: the NES light gun, paddle, mat, mic and mahjong controller; the Game Boy tilt), and drawing another system's controller
+        // ---- input.layout() for every system (devices: the NES light gun, paddle, mat, mic, mahjong controller and the Famicom expansion
+        // devices; the Game Boy tilt; the Super NES's multitap pads, mouse and guns), and drawing another system's controller
         foreach (var (core, id, buttons, ports) in new (NesCore.Systems.IConsoleCore Core, string Id, string Buttons, int Ports)[]
                  {
                      (new Nes(), "nes", "A,B,Select,Start,Up,Down,Left,Right", 4), (new GameBoy(), "gb", "A,B,Select,Start,Up,Down,Left,Right", 1),
-                     (new Snes(), "snes", "B,Y,Select,Start,Up,Down,Left,Right,A,X,L,R", 2), (new Gba(), "gba", "A,B,Select,Start,Right,Left,Up,Down,R,L", 1),
+                     (new Snes(), "snes", "B,Y,Select,Start,Up,Down,Left,Right,A,X,L,R", 5), (new Gba(), "gba", "A,B,Select,Start,Right,Left,Up,Down,R,L", 1),
                  })
         {
             var r = New();
@@ -106,7 +107,7 @@ static partial class LuaTest
                 local w = inputdisplay.draw(0, 0, 1, { A = true })
                 print('drawn:' .. w)
                 print('text:' .. inputdisplay.text(1, { A = true }))");
-            Check(r.Lua.LastError == null && r.Out.Contains($"layout:{id}:{buttons}:{ports}:{(id == "nes" ? 5 : id == "gb" ? 1 : 0)}") && r.Out.Any(o => o.StartsWith("drawn:", StringComparison.Ordinal)),
+            Check(r.Lua.LastError == null && r.Out.Contains($"layout:{id}:{buttons}:{ports}:{(id == "nes" ? 11 : id == "gb" ? 1 : id == "snes" ? 4 : 0)}") && r.Out.Any(o => o.StartsWith("drawn:", StringComparison.Ordinal)),
                 $"input.layout(): {id} " + (r.Lua.LastError ?? string.Join("|", r.Out)));
             if (id == "snes") Check(r.Out.Contains("text:P1 .... . . . A . . ... .."), "inputdisplay.text: Super NES order " + string.Join("|", r.Out));
         }

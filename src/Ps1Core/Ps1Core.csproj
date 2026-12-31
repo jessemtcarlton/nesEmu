@@ -13,6 +13,10 @@
     <RootNamespace>Ps1Core</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <!-- the save-state layouts of the earlier builds that wrote raw (version 1) states: scripts/state-layouts.sh, Resources/state-layouts.md -->
+    <EmbeddedResource Include="Resources\state-layouts.txt.gz" LogicalName="Ps1Core.state-layouts.txt.gz" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\NesCore\NesCore.csproj" />
   </ItemGroup>
   <ItemGroup>

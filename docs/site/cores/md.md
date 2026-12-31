@@ -38,6 +38,7 @@ Diagram source: [`diagrams/core-32x.txt`](../diagrams/core-32x.txt). The Sega CD
 | Output | interleaved stereo floats at the host rate (default 48,000 Hz) | the same mix |
 | Media | `.md`, `.gen`, `.bin`, `.smd` (de-interleaved), byte-swapped images, zips; ROM at most 10 MB (`MdCartridge.MaxRom`) | `.32x`, or a header with "32X" at 100h / "MARS" at 3C0h (`Mars.IsMarsRom`) |
 | Save | battery RAM (odd, even or word wide), serial EEPROM (X24C01, 24C02-24C16, 24C64) | the same cartridge saves |
+| Ports | port 1: pad, Mega Mouse, Team Player, EA 4-Way Play; port 2: pad, Mega Mouse, Team Player, Menacer, one or two Justifiers (`Md.Ports.cs`); the guns pull TH low on the line they see, which with HL raises the level-2 interrupt and latches the HV counter (`MdVdp`); eight pads in the frame | the same |
 
 ## Timing and scheduling
 
@@ -173,6 +174,17 @@ These wait states are rounded from the manual's tables. 32X.md calls them approx
   `M68k.Ea.cs`.
 - **The prefetch queue:** `IR` / `IRC` is the real two-word queue, so code that changes memory under it sees the stale
   words.
+- **Code pages (the cached interpreter's fetch path, `M68k.Code.cs`):** decoding never goes stale, because the operation table
+  is keyed by the opcode's value. What costs time is the fetch through `IM68kBus` and the console's address decoding. A bus
+  that implements `IM68kCodePages` hands the CPU 2 KB pages of plain memory (no wait states, no side effects): the CPU then
+  reads opcode words from the live array, so a write to code is seen at once and needs no invalidation. The bus calls
+  `InvalidateCode` when a mapping changes: the Super Street Fighter II banks, cheat codes, a RAM trace hook, the Sega CD's
+  BIOS overlay, word RAM's 2M / 1M mode and its owner. The Mega Drive maps cartridge ROM (not pages under save memory, and
+  not the 32X's vectors) and work RAM; the Sega CD maps the main BIOS (not page 0: the H-int vector), word RAM when the main
+  CPU owns it in 2M mode, and the sub CPU's program RAM. Everything else (I/O, the 32X windows, the Jaguar's bus) is fetched
+  through the bus as before. The pages are not in save states (`Attach`, called after a load, and `Reset` drop them).
+  `M68k.CodePageMap = false` is the plain interpreter, a hidden test switch. `NesTest dcachetest` runs games both ways and
+  compares the picture, sound and state every frame; `m68ktest` runs every single-step case both ways.
 - **Timing:** internal cycles follow the user's manual tables, and MULU / MULS / DIVU / DIVS times depend on the data.
 - **Exceptions:** address errors with the 7-word group 0 frame (`AddressFault`, thrown and caught inside `Step`), trace,
   autovectored and vectored interrupts with the level-7 edge, illegal and line A / F opcodes, privilege violation,
@@ -568,9 +580,14 @@ puts the drive's command and status nibbles next to the reference core's.
 - **HD packs** ([HD packs](../tools/hd-packs.md)): while a pack or Record HD pack is attached, planes A and B, the window and
   the sprites note the tile source of each pixel they draw into the line, and the line's winner is recorded (`MdVdp.Hd.cs`;
   compositor and recorder shared, `NesCore/HdPacks`). H32 and H40 (the HD picture keeps the 320-pixel width); Sega CD games
-  the same, 32X games except where the 32X's picture covers the Mega Drive's. Not captured: shadow / highlight pixels, the
-  masked left column, double-resolution interlace, frames that switch width. With nothing attached the picture is the same
-  (`NesTest hdtiletest`).
+  the same, 32X games except where the 32X's picture covers the Mega Drive's. A pixel drawn shadowed or highlighted (the
+  planes shadowed, or an operator sprite over them) keeps the tile that shows there and its intensity: the compositor draws
+  the replacement through the VDP's own channel levels (normal 2n, shadow n, highlight 7 + n of 14 steps) and the recorder
+  records the normal colour it came from. In double-resolution interlace each 8x16 tile is two 8x8 tiles (its halves), the
+  capture is the 448-row picture and each field keeps the other's rows (`HdTileCapture.BeginField`). Not captured: the masked
+  left column, frames that switch width, the 32X's own frame buffer (a bitmap: the pack system takes tiles only). With
+  nothing attached the picture is the same, and a pack changes neither the picture the console makes nor its save state
+  (`NesTest hdtiletest`, `hdpacktest`).
 - **Cheat codes** ([Cheat codes](../tools/cheat-codes.md#mega-drive--genesis-and-32x)): Action Replay RAM codes are written
   before each frame; Game Genie and Action Replay ROM codes replace the cartridge words and bytes the 68000 reads
   (`Md.Cheats.cs`, `Md.Cart.cs`).

@@ -15,6 +15,8 @@ interface IAppUi
     void ShowControllers();
     /// <summary>Input &gt; Datach barcode: the barcode window (Datach games).</summary>
     void ShowBarcode();
+    /// <summary>File &gt; Memory cards: the memory card manager (MemoryCardsWindow).</summary>
+    void ShowMemoryCards();
     /// <summary>The Settings window (File &gt; Settings…) at a page by its id (SettingsModel.Pages; null: the running system's page, else the first).</summary>
     void ShowSettings(string? pageId);
     /// <summary>Emulation &gt; Game Boy &gt; Tilt controls.</summary>
@@ -379,7 +381,8 @@ sealed partial class AppCommands(AppSession session, IAppUi ui)
                 SetInputDisplay(io with { Mode = io.Mode == NesCore.InputDisplayMode.Text ? NesCore.InputDisplayMode.Diagram : NesCore.InputDisplayMode.Text });
                 if ((session.Osd & NesCore.OsdItems.InputDisplay) == 0) ToggleOsd(NesCore.OsdItems.InputDisplay); // switching the look shows it
                 break;
-            case Hotkey.FastForward or Hotkey.Rewind or Hotkey.VsCoin1 or Hotkey.VsCoin2 or Hotkey.VsService or Hotkey.Microphone or Hotkey.PokemonMiniShake:
+            case Hotkey.FastForward or Hotkey.Rewind or Hotkey.VsCoin1 or Hotkey.VsCoin2 or Hotkey.VsService or Hotkey.Microphone or Hotkey.PokemonMiniShake
+                or Hotkey.ArcadeCoin3 or Hotkey.ArcadeCoin4 or Hotkey.ArcadeTest or Hotkey.ArcadeTilt:
                 break; // held: the emulation thread reads them
             default:
                 if (!RunSoundOrCycleHotkey(h)) ui.Status(h + ": not in the cross-platform app yet"); // AppCommands.Sound.cs

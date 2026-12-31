@@ -88,7 +88,7 @@ public sealed partial class MsxBios
         MainRom[0x002C] = (byte)(japan ? 0 : 1);
         MainRom[SubVersionId] = (byte)(Msx2 ? 1 : 0);
         MainRom[0x002E] = 0;
-        MsxFont.Rom.CopyTo(MainRom, FontAddress);
+        (japan ? MsxFont.Japanese : MsxFont.Rom).CopyTo(MainRom, FontAddress);
 
         // the interrupt handler (real Z80 code: it calls the RAM hooks as documented)
         e.Org(0x0300).Label("keyint");

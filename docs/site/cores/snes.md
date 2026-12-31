@@ -26,7 +26,7 @@ Diagram source: [`diagrams/core-snes.txt`](../diagrams/core-snes.txt); the code 
 | Sound CPU | Sony SPC700 at 1.024 MHz (own 24.576 MHz crystal), 64 KiB audio RAM | `Spc700.cs`, `SnesApu.cs` |
 | Sound chip | S-DSP, 8 BRR voices, 32000 Hz stereo; resampled to the host rate (default 48000), interleaved float stereo | `SnesDsp.cs`, `SnesApu.Output` |
 | Media | `.sfc` / `.smc` (and `.swc` / `.fig` in the apps), with or without a 512-byte copier header; up to 16 MiB | `SnesCartridge.Parse` |
-| Input | Two 12-button pads (B Y Select Start Up Down Left Right A X L R); multitap "a later stage" | `Snes.Core.cs` (`SnesInputLayout`) |
+| Input | 12-button pads; port 1 a pad or the mouse; port 2 a pad, the mouse, the Multiplayer 5 (pads 2-5), the Super Scope, one or two Justifiers (fullsnes; the PPU counters latched through IOBit) | `Snes.Ports.cs`, `Snes.Core.cs` (`SnesInputLayout`) |
 
 ## Timing and scheduling
 
@@ -230,7 +230,7 @@ constants"). `NesTest snestest --part joypad` measures the read's edges with the
   pitch and pitch modulation, 4-point Gaussian interpolation using the 512 table values printed in fullsnes, ADSR and GAIN
   envelopes with the rate table, the noise generator, echo with the 8-tap FIR, echo feedback and write-enable, main and
   echo volumes, FLG reset / mute / echo disable, ENDX. KON / KOFF are acted on every second sample (fullsnes "KON/KOFF
-  Notes").
+  Notes"). The dry mix may read between samples another way, an output-only choice (see "Improvements" below).
 - **Resampling** (`SnesApu.Output`): each 32 kHz DSP sample produces as many host samples as fall before it, linearly
   interpolated between the previous and current DSP sample, into a 16384-frame ring. `snestest` checks that one second
   gives 44100 / 48000 samples at those rates. The MSU-1 track (when the game has one) is mixed into the same output
@@ -480,6 +480,20 @@ Test ROMs are fetched by `scripts/fetch-snes-testroms.sh` into `testroms/snes`. 
   (`EmulatorHost.HiRes.cs` on the desktop and Android, `RetroCore.Shown` in libretro). Speed over 600 frames (`NesTest
   hiresshot --bench 600`, one desktop machine): about 3 ms a frame with it off and 9 ms at 4x with smooth perspective in
   F-Zero, Super Mario Kart and Pilotwings.
+- **Sound interpolation** ([manual](../manual/sound.md#super-nes-and-playstation-sound-interpolation)), Gaussian (the
+  console) by default; Cubic (Catmull-Rom), Sinc (8 taps, a Lanczos window, a = 4) or None / linear for what is heard
+  (`SnesDsp.Interp.cs`, the tables in `NesCore/Audio/SampleInterpolator.cs`: 256 phases, weights adding up to exactly 1).
+  Only the dry mix changes: OUTX, ENVX, the pitch modulation (the previous voice's output) and the echo input stay the
+  Gaussian result, because the echo buffer is in audio RAM where the SPC700 can read it, so the emulated state is the same
+  under every choice and the echo is heard as the console made it. The sinc reads two samples ahead and five back: the next
+  block is decoded ahead from audio RAM without touching the voice, and the previous block's samples are kept aside (not
+  state; after a state load that does not match the three samples the state keeps, the oldest kept sample stands in for
+  them). Noise voices and the pitch modulation are unchanged. The SPC player follows the same setting. `snestest --part
+  interp` checks Gaussian bit for bit against hashes recorded before the choice existed, the same registers and audio RAM
+  under every choice, samples worked by hand (including across both ends of a block) and that sinc keeps a 9 kHz tone
+  8.8 dB louder than Gaussian (cubic 6.9 dB); `NesTest sndinterp` measures a game: on ActRaiser sinc raises 4-8 kHz by 2.7 dB and 8-16 kHz by 2.2-2.6
+  dB, below 2 kHz within 0.2 dB; the chip alone takes about 100 ns more per sample with six voices playing (0.3% of a
+  core; cubic and linear 40-70 ns), and the game's speed did not change measurably.
 - **No firmware files at all:** the IPL boot ROM and the DSP-1, DSP-2 and ST010 programs are replaced, and the Cx4 data
   ROM is rebuilt (`SnesApu.BootRom`, `SnesDsp1`, `SnesDsp2`, `SnesSt010`, `SnesCx4.DataRom`).
 - **Region override:** `Snes.RegionOverride` runs a game as NTSC or PAL regardless of its country code (Auto / NTSC / PAL in

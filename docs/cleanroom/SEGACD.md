@@ -418,3 +418,11 @@ The user's collection of 62 Sega CD discs (CHD and cue sheets) and Sega's BIOS f
 BIOS Files) are not run as games, so they cannot replace `md.json`; a run that finds fewer than half the titles a file holds is
 refused unless `--replace` is given. The baseline
 `tools/NesTest/baselines/segacd-set.json`; `NesTest scdprobe <disc>` shows where one stops.
+
+## Memory card manager (NesCore/MemoryCards/SegaCdBackupRam.cs)
+
+- The built-in BIOS's own layout (above) is listed and edited, on the cartridge too (the same layout over its size).
+- Sega's layout: only what the black-box run above showed (the last 64 bytes: the free and file counts, "SEGA_CD_ROM",
+  "RAM_CARTRIDGE___"). Its directory is not in a public description BeamRacer follows, so the manager shows the counts and
+  copies such a RAM only whole. A public page that describes it cites another emulator's code as its source, so it was not
+  used.

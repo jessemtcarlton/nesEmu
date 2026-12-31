@@ -178,7 +178,10 @@ public sealed partial class R3000A
                     Set(rd, s);
                     break;
                 }
-            case OpAddu: Set(rd, r[rs] + r[rt]); break;
+            case OpAddu:
+                Set(rd, r[rs] + r[rt]);
+                if (Pg != null && (rs == 0 || rt == 0)) PgMove(rd, rs == 0 ? rt : rs);
+                break;
             case OpSub:
                 {
                     uint a = r[rs], b = r[rt], s = a - b;
@@ -188,7 +191,10 @@ public sealed partial class R3000A
                 }
             case OpSubu: Set(rd, r[rs] - r[rt]); break;
             case OpAnd: Set(rd, r[rs] & r[rt]); break;
-            case OpOr: Set(rd, r[rs] | r[rt]); break;
+            case OpOr:
+                Set(rd, r[rs] | r[rt]);
+                if (Pg != null && (rs == 0 || rt == 0)) PgMove(rd, rs == 0 ? rt : rs);
+                break;
             case OpXor: Set(rd, r[rs] ^ r[rt]); break;
             case OpNor: Set(rd, ~(r[rs] | r[rt])); break;
             case OpSlt: Set(rd, (int)r[rs] < (int)r[rt] ? 1u : 0); break;
@@ -235,11 +241,17 @@ public sealed partial class R3000A
                     Set(rt, s);
                     break;
                 }
-            case OpAddiu: Set(rt, r[rs] + imm); break;
+            case OpAddiu:
+                Set(rt, r[rs] + imm);
+                if (Pg != null && imm == 0) PgMove(rt, rs);
+                break;
             case OpSlti: Set(rt, (int)r[rs] < (int)imm ? 1u : 0); break;
             case OpSltiu: Set(rt, r[rs] < imm ? 1u : 0); break;
             case OpAndi: Set(rt, r[rs] & (instr & 0xFFFF)); break;
-            case OpOri: Set(rt, r[rs] | (instr & 0xFFFF)); break;
+            case OpOri:
+                Set(rt, r[rs] | (instr & 0xFFFF));
+                if (Pg != null && (instr & 0xFFFF) == 0) PgMove(rt, rs);
+                break;
             case OpXori: Set(rt, r[rs] ^ (instr & 0xFFFF)); break;
             case OpLui: Set(rt, instr << 16); break;
             case OpCop0: Cop0(instr, rs, rt, rd); break;
@@ -285,6 +297,7 @@ public sealed partial class R3000A
                     uint a = r[rs] + imm;
                     if ((a & 3) != 0) { BadVaddr = a; Exception(ExcAdEL); break; }
                     Delay(rt, Load32(a));
+                    if (Pg != null) PgLoad(rt, a);
                     break;
                 }
             case OpLbu: Delay(rt, Load8(r[rs] + imm)); break;
@@ -338,7 +351,9 @@ public sealed partial class R3000A
                 {
                     uint a = r[rs] + imm;
                     if ((a & 3) != 0) { BadVaddr = a; Exception(ExcAdES); break; }
+                    if (Pg != null) PgStoreBegin(rt, a);
                     Store32(a, r[rt]);
+                    if (Pg != null) Pg.Incoming = 0;
                     break;
                 }
             case OpSwr:
@@ -363,6 +378,7 @@ public sealed partial class R3000A
                     uint a = r[rs] + imm;
                     if ((a & 3) != 0) { BadVaddr = a; Exception(ExcAdEL); break; }
                     Gte.WriteData(rt, Load32(a));
+                    Pg?.SetGteTag(rt, Pg.MemTag(a));
                     break;
                 }
             case OpSwc2:
@@ -371,6 +387,7 @@ public sealed partial class R3000A
                     uint a = r[rs] + imm;
                     if ((a & 3) != 0) { BadVaddr = a; Exception(ExcAdES); break; }
                     Store32(a, Gte.ReadData(rt));
+                    Pg?.SetMemTag(a, Pg.GteTag(rt));
                     break;
                 }
             case OpLwcOther:
@@ -427,9 +444,15 @@ public sealed partial class R3000A
         if ((instr & 0x02000000) != 0) { _m.Cycles += Gte.Command(instr); return; }
         switch (rs)
         {
-            case 0: Delay(rt, Gte.ReadData(rd)); break;      // MFC2
+            case 0: // MFC2
+                Delay(rt, Gte.ReadData(rd));
+                if (Pg != null && rt != 0) Pg.RegTag[rt] = Pg.GteTag(rd);
+                break;
             case 2: Delay(rt, Gte.ReadControl(rd)); break;   // CFC2
-            case 4: Gte.WriteData(rd, R[rt]); break;         // MTC2
+            case 4: // MTC2
+                Gte.WriteData(rd, R[rt]);
+                Pg?.SetGteTag(rd, Pg.RegTag[rt]);
+                break;
             case 6: Gte.WriteControl(rd, R[rt]); break;      // CTC2
             default: Exception(ExcRi); break;
         }

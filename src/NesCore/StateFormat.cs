@@ -19,7 +19,7 @@ public sealed class FormerNameAttribute(string name) : Attribute { public string
 // live objects by field name:
 //   - a field this build no longer has is skipped;
 //   - a field the state does not have keeps its power-on value (the console is power-cycled first when there is any);
-//   - numbers are converted when a field's type changed; arrays that changed size keep this build's size.
+//   - numbers are converted when a field's type changed; arrays that changed size keep this build's size, except [StateSized] ones.
 // Version 1 states had no layout, only a hash of it. The layouts of every build that wrote version 1 states were recovered from
 // the git history (Resources/state-layouts-v1.txt.gz); the one whose hash matches is used.
 //
@@ -215,6 +215,9 @@ sealed class StateDocument
     /// <summary>The bytes of the body the state took.</summary>
     public int Used { get; private set; }
 
+    /// <summary>The state holds an object of the class <paramref name="typeName"/> (full name, as the build that wrote it named it).</summary>
+    public bool Holds(string typeName) => _used.Any(l => l.Name == typeName);
+
     void ReadRoot(object? live, bool exact = true)
     {
         if (!_layouts.TryGetValue(_rootType.FullName!, out var l)) throw new InvalidDataException("This save state is not for this system");
@@ -383,7 +386,8 @@ sealed class StateDocument
             int i = same ? k : src.Layout.Find(f);
             if (i < 0) continue;
             var cur = f.GetValue(target);
-            var nv = Convert(src.Layout.Fields[i].Kind, src.Values[i], f.FieldType, cur, f.IsDefined(typeof(StateNullableAttribute), false));
+            var nv = Convert(src.Layout.Fields[i].Kind, src.Values[i], f.FieldType, cur, f.IsDefined(typeof(StateNullableAttribute), false),
+                f.IsDefined(typeof(StateSizedAttribute), false));
             // readonly arrays and parts are made by the constructor and never null: a state that says otherwise is damaged
             // (or hostile) and would only fail later, in the middle of a frame
             if (nv == null && cur != null && f.IsInitOnly) throw new InvalidDataException($"Save state is corrupt ({type.Name}.{f.Name} is missing)");
@@ -398,7 +402,7 @@ sealed class StateDocument
         }
     }
 
-    object? Convert(string kind, object? v, Type t, object? cur, bool nullableItems = false)
+    object? Convert(string kind, object? v, Type t, object? cur, bool nullableItems = false, bool sized = false)
     {
         if (ReferenceEquals(v, Keep)) return cur;
         bool prim = t.IsPrimitive || t.IsEnum;
@@ -406,7 +410,7 @@ sealed class StateDocument
         if (prim != (kind[0] == 'p') || t.IsArray != (kind[0] == 'a') || (t.IsValueType && !prim) != (kind[0] == 's')) return cur;
         if (prim) return ToPrim(v!, t);
         if (v == null) return null;
-        if (v is Arr a) return ApplyArray(a, t, (Array?)cur, nullableItems);
+        if (v is Arr a) return ApplyArray(a, t, (Array?)cur, nullableItems, sized);
         var o = (Obj)v;
         if (t.IsValueType) { ApplyFields(o, cur!); return cur; }
         if (cur == null) throw new InvalidDataException($"This save state does not fit the loaded game ({o.Layout.Name} is not in use)");
@@ -443,13 +447,14 @@ sealed class StateDocument
     }
 
     [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("AOT", "IL3050", Justification = "Save states walk NesCore's own types by reflection; the Android app roots the whole NesCore assembly (TrimmerRootAssembly) and is not AOT-compiled, so every field, type and array type exists at run time")]
-    Array? ApplyArray(Arr a, Type t, Array? cur, bool nullableItems)
+    Array? ApplyArray(Arr a, Type t, Array? cur, bool nullableItems, bool sized)
     {
         if (a.Applied) return cur;
         a.Applied = true;
         var et = t.GetElementType()!;
-        // same build: the state's size. Another build: this build's size (its code relies on it), with what fits.
-        if (cur == null || (_sameLayout && cur.Length != a.Length)) cur = Array.CreateInstance(et, a.Length);
+        // same build, or a [StateSized] field: the state's size. Another build: this build's size (its code relies on it), with
+        // what fits.
+        if (cur == null || ((_sameLayout || sized) && cur.Length != a.Length)) cur = Array.CreateInstance(et, a.Length);
         int n = Math.Min(cur.Length, a.Length);
         if (a.Raw != null)
         {
@@ -464,7 +469,7 @@ sealed class StateDocument
         for (int i = 0; i < n; i++)
         {
             var old = cur.GetValue(i);
-            var nv = Convert(a.Elem, a.Items![i], et, old);
+            var nv = Convert(a.Elem, a.Items![i], et, old, sized: sized);
             // an item the console has is not emptied by a state unless its array field is [StateNullable] and the items are arrays (see StateSerializer's array
             // reader); the named load's undo is a whole raw restore, which gives the item back
             if (nv == null && old != null && !et.IsValueType && (!nullableItems || !et.IsArray)) throw new InvalidDataException("Save state is corrupt: an item of an array is empty in the state, but the console has it");

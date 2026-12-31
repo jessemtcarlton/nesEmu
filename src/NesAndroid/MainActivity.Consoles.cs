@@ -1,5 +1,6 @@
 using Android.Content;
 using GbaCore;
+using NesCore.Audio;
 
 namespace NesAndroid;
 
@@ -12,7 +13,7 @@ public partial class MainActivity
     // request codes are unique across MainActivity's partial files (RequestSyncTree is 95, BatteryTransfer 76-79)
     const int RequestGbaBios = 94, RequestMarsBios = 93, RequestPmBios = 100;
     const string PrefPmBios = "pm_bios", PrefPmShake = "pm_shake", PrefPmRumble = "pm_rumble";
-    const string PrefSuperFxTiming = "snes_superfx_timing";
+    const string PrefSuperFxTiming = "snes_superfx_timing", PrefSnesInterp = "snes_interpolation";
     const string PrefSnesRegion = "snes_region", PrefGbaBios = "gba_bios", PrefSmsVideo = "sms_video", PrefSmsRegion = "sms_region", PrefSmsFm = "sms_fm", PrefVbDisplay = "vb_display";
     const string PrefMarsBios = "mars_bios", PrefMdRegion = "md_region", PrefMdSix = "md_six", PrefMdLowPass = "md_lowpass", PrefMdLadder = "md_ladder";
     static readonly string[] MdRegionKeys = ["auto", "usa", "japan", "europe"];
@@ -25,6 +26,7 @@ public partial class MainActivity
     {
         _host.SnesRegionSetting = Store.GetString(PrefSnesRegion, "auto") switch { "ntsc" => false, "pal" => true, _ => null };
         SnesCore.SnesSuperFx.DefaultTiming = (SnesCore.SuperFxTiming)Math.Clamp(Store.GetInt(PrefSuperFxTiming, 0), 0, 1);
+        SnesCore.SnesDsp.DefaultInterpolation = SampleInterpolator.FromNumber(Store.GetInt(PrefSnesInterp, 0));
         GbaBiosFile.Mode = (GbaBiosMode)Math.Clamp(Store.GetInt(PrefGbaBios, 0), 0, 3);
         LoadAddOnPrefs();
         MdCore.MarsBiosFile.Mode = (MdCore.MarsBiosMode)Math.Clamp(Store.GetInt(PrefMarsBios, 0), 0, 3);
@@ -87,6 +89,12 @@ public partial class MainActivity
             Caption(() => "Emulators: as Mesen and bsnes. Documentation: as Nintendo's manual. Only Super FX games.");
         }, [PrefSuperFxTiming]);
         BindAddOnRows(); // MainActivity.SnesAddOn.cs
+        Bind("snes-interp", () => Choice(RL, SampleInterpolator.Names, () => (int)SnesCore.SnesDsp.DefaultInterpolation, i =>
+        {
+            Store.Edit()!.PutInt(PrefSnesInterp, i)!.Apply();
+            SnesCore.SnesDsp.DefaultInterpolation = SampleInterpolator.FromNumber(i); // output only: a running game hears it at once
+        }, help: SampleInterpolator.Tip), [PrefSnesInterp],
+            reset: () => SnesCore.SnesDsp.DefaultInterpolation = SampleInterpolator.FromNumber(Store.GetInt(PrefSnesInterp, 0)));
 
         Bind("gba-bios", () =>
         {
@@ -356,8 +364,18 @@ public partial class MainActivity
         _controls.ConsoleLayout = _controls.Ps1 ? NesCore.Systems.ConsoleSystem.SuperNes : sys;
         if (GamepadInput.Ready) GamepadInput.Router.System = sys;
         // controllers claim players 3 and 4 with the NES's Four Score, or on the PC Engine with its multitap
-        GamepadInput.PlayerCount = sys == NesCore.Systems.ConsoleSystem.PcEngine ? (_host.PceMultitapSetting ? 4 : 2) : _host.Nes.InputConfig.PlayerCount;
+        // and on the other consoles with as many players as the plugged devices take (two without a multitap; up to 8 with two)
+        GamepadInput.PlayerCount = sys == NesCore.Systems.ConsoleSystem.PcEngine ? (_host.PceMultitapSetting ? 4 : 2)
+            : _host.NesActive ? _host.Nes.InputConfig.PlayerCount : Math.Clamp(_host.CorePorts, 2, GamepadInput.MaxSlots);
         if (!_host.NesActive) { _controls.ZapperMode = _controls.PaddleMode = _controls.PowerPadMode = false; _controls.Invalidate(); }
+        // another console's light gun or mouse (EmulatorHost.Devices.cs): a tap aims and fires, a drag moves the mouse
+        _controls.Devices = _host.Devices;
+        _controls.DeviceGunMode = _host.TouchDrives(NesCore.Systems.InputDeviceKind.LightGun);
+        // a drag moves a mouse, a trackball or a dial (its X), and sets a paddle (its X across the picture)
+        _controls.DeviceMouseMode = !_controls.DeviceGunMode && (_host.TouchDrives(NesCore.Systems.InputDeviceKind.Mouse)
+            || _host.TouchDrives(NesCore.Systems.InputDeviceKind.Trackball) || _host.TouchDrives(NesCore.Systems.InputDeviceKind.Dial));
+        _controls.DeviceAxisMode = !_controls.DeviceGunMode && !_controls.DeviceMouseMode && !_host.PaddleTiltSetting
+            && _host.TouchDrives(NesCore.Systems.InputDeviceKind.Axis);
     }
 
     /// <summary>The message for a game the cores cannot run (null: not one of those).</summary>

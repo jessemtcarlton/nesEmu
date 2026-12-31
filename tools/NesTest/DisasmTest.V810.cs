@@ -27,6 +27,7 @@ static partial class DisasmTest
         Text("V810 MOVEA", V(0x07000000, 0xA021, 0x1000), "MOVEA $1000,r1,r1", length: 4);
         Text("V810 LD.B with a negative displacement", V(0x07000000, 0xC041, 0xFFFC), "LD.B -$4[r1],r2", length: 4);
         Text("V810 ST.W", V(0x07000000, 0xDC43, 0x0010), "ST.W r2,$10[r3]", length: 4);
+        Text("V810 ST.B (cpudebugtest's write)", V(0x07000000, 0xD081, 0x0000), "ST.B r4,$0[r1]", length: 4);
         Text("V810 ADD imm5 (sign-extended)", V(0x07000000, 0x447F), "ADD -$1,r3", length: 2);
         Text("V810 MOV reg", V(0x07000000, 0x0061), "MOV r1,r3", length: 2);
         Text("V810 BR back (from its own address)", V(0x07FF0012, 0x8BF6), "BR $07FF0008", DisasmFlow.Jump, 0x07FF0008, 2);

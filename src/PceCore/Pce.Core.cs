@@ -6,23 +6,35 @@ namespace PceCore;
 
 /// <summary>
 /// The input frame of the PC Engine: five pads (the multitap's) at bytes 0-1, 2-3, 4-5, 6-7 and 8-9 (bits 0-13: Up, Down, Left,
-/// Right, I, II, Select, Run, III, IV, V, VI, Turbo I, Turbo II); reset / power at byte 11 with the NES's bit values. Pads 2-5
-/// answer only with the multitap plugged in.
+/// Right, I, II, Select, Run, III, IV, V, VI, Turbo I, Turbo II); what the port holds at byte 10 (pad or mouse); reset / power at
+/// byte 11 with the NES's bit values; the mouse at byte 12 (<see cref="InputDeviceSlot"/>). Pads 2-5 answer only with the multitap
+/// plugged in.
 /// </summary>
 public sealed class PceInputLayout : InputLayout
 {
     static readonly string[] Buttons = ["Up", "Down", "Left", "Right", "I", "II", "Select", "Run", "III", "IV", "V", "VI", "Turbo I", "Turbo II"];
 
-    public const int FlagsByte = 11;
+    /// <summary>The frame bytes of the plug and the flags.</summary>
+    public const int PlugByte = 10, FlagsByte = 11;
+
+    /// <summary>The joypad port's choices (<see cref="Pce.PortPad"/>, <see cref="Pce.PortMouse"/>).</summary>
+    public static readonly InputPlug PortPlug = new("Port", ["Pad", "Mouse"], PlugByte, 0);
+
+    /// <summary>The PC Engine Mouse.</summary>
+    public static readonly InputDeviceSlot Mouse = new("Mouse", InputDeviceKind.Mouse, 0, 12, 0, 1 << Pce.PortMouse);
 
     /// <summary>The one instance.</summary>
     public static readonly PceInputLayout Instance = new();
 
     PceInputLayout() : base([new InputPort("Pad 1", Buttons, 0, 2), new InputPort("Pad 2", Buttons, 2, 2), new InputPort("Pad 3", Buttons, 4, 2),
-        new InputPort("Pad 4", Buttons, 6, 2), new InputPort("Pad 5", Buttons, 8, 2)], FlagsByte, PortInput.FlagReset, PortInput.FlagPower) { }
+        new InputPort("Pad 4", Buttons, 6, 2), new InputPort("Pad 5", Buttons, 8, 2)], FlagsByte, PortInput.FlagReset, PortInput.FlagPower,
+        slots: [Mouse], plugs: [PortPlug]) { }
 
-    /// <summary>Pads 2-5 are on the multitap.</summary>
-    public override bool PortConnected(IConsoleCore core, int port) => port == 0 || core is Pce { Multitap: true };
+    /// <summary>Pads 2-5 are on the multitap; pad 1 unless the mouse takes the port.</summary>
+    public override bool PortConnected(IConsoleCore core, int port) => core is not Pce p ? port == 0 : port == 0 ? !p.MouseConnected : p.Multitap;
+
+    /// <summary>The mouse when it is plugged in.</summary>
+    public override bool DeviceConnected(IConsoleCore core, string device) => core is Pce p && device == Mouse.Device && p.MouseConnected;
 }
 
 /// <summary>The PC Engine / TurboGrafx-16 and SuperGrafx as an <see cref="IConsoleCore"/>: rewind, run-ahead, netplay, movies, RAM
@@ -33,7 +45,6 @@ public sealed partial class Pce : ICartridgeCore
     [NonState] int _specDepth;
     [NonState] bool _specDiscard;
     [NonState] MemorySpace[]? _memory;
-    [NonState] MemoryStream? _stateBody;
 
     /// <summary>NTSC frame rate with 263-line frames.</summary>
     public static readonly double NominalFrameRate = MasterClock / (LineClocks * 263.0);
@@ -62,7 +73,11 @@ public sealed partial class Pce : ICartridgeCore
         if ((flags & PortInput.FlagPower) != 0) PowerOn();
         else if ((flags & PortInput.FlagReset) != 0) Reset();
         for (int i = 0; i < MaxPads; i++) SetButtons(i, (ushort)(frame[i * 2] | (frame[i * 2 + 1] & 0x3F) << 8));
+        ApplyDevices(frame); // Pce.Input.cs: the mouse
     }
+
+    /// <summary>The mouse answers on the port.</summary>
+    public bool MouseConnected => MouseOn;
 
     public uint GetPortButtons(int port) => GetButtons(port);
     public void SetPortButtons(int port, uint buttons) => SetButtons(port, (ushort)buttons);
@@ -126,73 +141,70 @@ public sealed partial class Pce : ICartridgeCore
         && (Cd == null || Cd.IsConsistent());
 
     const uint StateMagic = 0x53454350; // "PCES"
-    const int StateVersion = 1;
+    /// <summary>2: the named format (NesCore's StateFormat.cs), which later builds load by field name. 1: the raw format, which
+    /// carried only a hash of its layout; it loads through the layouts of the builds that wrote it (Resources/state-layouts.txt.gz,
+    /// recovered from the git history by scripts/state-layouts.sh).</summary>
+    const int StateVersion = 2;
     const int MaxState = 4 << 20;
+    const string EarlierLayouts = "PceCore.state-layouts.txt.gz";
 
-    /// <summary>A save-state file: header (magic, version, game CRC, layout signature, console flags) then the Brotli-compressed
-    /// raw state.</summary>
+    /// <summary>A save-state file: header (magic, version, game CRC, this build's layout signature, console flags, CD BIOS) then
+    /// the Brotli-compressed named state.</summary>
     public byte[] SaveState()
     {
         if (_cart == null) throw new InvalidOperationException("No game loaded");
-        _stateBody ??= new MemoryStream();
-        _stateBody.SetLength(0);
-        StateSnapshot.Save(this, _stateBody, Excluded);
+        byte[] body = StateSnapshot.SaveNamed(this, Excluded, out uint signature);
         using var ms = new MemoryStream();
         Span<byte> head = stackalloc byte[24];
         BinaryPrimitives.WriteUInt32LittleEndian(head, StateMagic);
         BinaryPrimitives.WriteInt32LittleEndian(head[4..], StateVersion);
         BinaryPrimitives.WriteUInt32LittleEndian(head[8..], _romCrc);
-        BinaryPrimitives.WriteUInt32LittleEndian(head[12..], StateSnapshot.LayoutSignature(this, Excluded));
+        BinaryPrimitives.WriteUInt32LittleEndian(head[12..], signature);
         BinaryPrimitives.WriteInt32LittleEndian(head[16..], ConsoleFlags);
         BinaryPrimitives.WriteUInt32LittleEndian(head[20..], Cd?.BiosId ?? 0);
         ms.Write(head);
         using (var br = new System.IO.Compression.BrotliStream(ms, System.IO.Compression.CompressionLevel.Fastest, true))
-            br.Write(_stateBody.GetBuffer(), 0, (int)_stateBody.Length);
+            br.Write(body);
         return ms.ToArray();
     }
 
     int ConsoleFlags => (SuperGrafx ? 1 : 0) | (Cd != null ? 2 : 0);
 
-    /// <summary>Loads a file from <see cref="SaveState"/>; throws <see cref="InvalidDataException"/> for another game or console,
-    /// another build's layout or a damaged file (the console is then unchanged).</summary>
+    /// <summary>Loads a file from <see cref="SaveState"/> of this or an earlier build: values are matched by field name, a field
+    /// this build no longer has is skipped and one the state lacks gets its power-on value. A state of a later build loads the
+    /// same way; one with a later format version is refused. Throws <see cref="InvalidDataException"/> for another game or
+    /// console, a later format or a damaged file (the console is then unchanged).</summary>
     public void LoadState(byte[] data)
     {
         ArgumentNullException.ThrowIfNull(data);
         if (_cart == null) throw new InvalidOperationException("No game loaded");
         if (data.Length < 24 || BinaryPrimitives.ReadUInt32LittleEndian(data) != StateMagic) throw new InvalidDataException("Not a PC Engine save state");
-        if (BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(4)) != StateVersion) throw new InvalidDataException("Unsupported save state version");
+        int version = BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(4));
+        if (version > StateVersion) throw new InvalidDataException("This save state was made by a newer version of the emulator");
+        if (version < 1) throw new InvalidDataException("Unsupported save state version");
         if (BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(8)) != _romCrc) throw new InvalidDataException("Save state is for another game");
-        if (BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(12)) != StateSnapshot.LayoutSignature(this, Excluded))
-            throw new InvalidDataException("Save state is from another build");
+        uint signature = BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(12));
         if (BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(16)) != ConsoleFlags) throw new InvalidDataException("Save state is for another console");
         uint bios = BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(20));
         if (Cd != null && bios != Cd.BiosId && !PceCd.CanUseBios(bios))
             throw new InvalidDataException(BiosIds.Missing(ConsoleSystem.PcEngineCd, bios, "save state"));
-        using var raw = new MemoryStream();
-        try
-        {
-            using var br = new System.IO.Compression.BrotliStream(new MemoryStream(data, 24, data.Length - 24), System.IO.Compression.CompressionMode.Decompress);
-            var buf = new byte[81920];
-            int n;
-            while ((n = br.Read(buf)) > 0)
-            {
-                raw.Write(buf, 0, n);
-                if (raw.Length > MaxState) throw new InvalidDataException("Save state too large");
-            }
-        }
-        catch (Exception e) when (e is IOException or InvalidOperationException) { throw new InvalidDataException("Damaged save state", e); }
+        byte[] raw = StateSnapshot.InflateBody(data, 24, MaxState);
+        // the whole file is parsed before the console changes
+        var state = StateSnapshot.ReadFile(version, raw, signature, this, EarlierLayouts);
         var undo = new MemoryStream();
         StateSnapshot.Save(this, undo, Excluded);
         try
         {
-            StateSnapshot.Load(this, raw.ToArray(), Excluded, StateIsConsistent);
+            state.Apply(this, PowerOn);
+            if (!StateIsConsistent()) throw new InvalidDataException("Save state values out of range");
         }
-        catch (Exception e) // any failure of the reader (also OOM, NullReference) restores the undo copy first
+        catch (Exception e) // any failure (also OOM, NullReference) restores the undo copy first
         {
             StateSnapshot.Load(this, undo.ToArray(), Excluded);
             AfterStateLoad();
             throw e as InvalidDataException ?? new InvalidDataException("Bad save state", e);
         }
+        StateSnapshot.NamedLoadSucceeded();
         if (Cd != null && bios != Cd.BiosId) Cd.UseBios(bios);
         AfterStateLoad();
         ClearAudio();

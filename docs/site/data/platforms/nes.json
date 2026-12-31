@@ -13,11 +13,13 @@
     { "name": "Famicom (4-player adapter, microphone, Family Trainer, Arkanoid, Bandai Hyper Shot)", "status": "done" },
     { "name": "Datach Joint ROM System (barcode reader, both EEPROMs)", "status": "done", "notes": "the reader's timing was measured on the games (unverified on hardware)" },
     { "name": "Jissen Mahjong controller", "status": "done", "notes": "the tile rows' read order unverified" },
+    { "name": "Famicom expansion devices: Oeka Kids tablet, Konami Hyper Shot, Exciting Boxing punching bag, Party Tap, Pachinko controller, the Family Trainer on the expansion port", "status": "done", "notes": "from the NES 2.0 header or the game database; the Oeka Kids handshake follows the wiki's read routine; the punching bag's and the Party Tap's polarity are unverified" },
+    { "name": "Top Rider bike", "status": "not supported", "notes": "its read protocol is left open in the public description" },
     { "name": "PAL NES", "status": "done" },
     { "name": "Dendy (UMC famiclone timing)", "status": "done", "notes": "never chosen automatically, only suggested" },
     { "name": "Famicom Disk System", "status": "done" },
     { "name": "Debug viewers: 64 sprites, both pattern tables with a palette choice, the four nametables with scroll, palette RAM, the 2A03 channels with the expansion row, master history and a debug mute, memory with the PRG and CHR regions", "status": "partial", "notes": "the desktop Pattern, Nametable, Audio and Memory viewers read the NES through the shared interfaces (the picture matches main's viewers); the 6502 debugger, status and code/data logger are the NES's own (the other systems have the simpler processor debugger); the per-layer hide is not yet" },
-    { "name": "Vs. System", "status": "partial", "notes": "coins and DIP switches; no DIP database, no dual-system boards" },
+    { "name": "Vs. System", "status": "partial", "notes": "coins and service through the arcade panel in the input frame (movies, netplay, rewind) and DIP switches; no DIP database, no dual-system boards; PlayChoice-10 has no coin input" },
     { "name": "PlayChoice-10", "status": "partial", "notes": "the NES side only; no Z80 menu" },
     { "name": "NSF / NSFe / NSF2 player", "status": "done", "notes": "every expansion chip except VT02" },
     { "name": "Console chip revisions (7 CPU, 21 PPU options)", "status": "done" },
@@ -42,7 +44,8 @@
     { "suite": "Mapper unit checks", "command": "NesTest mappertest", "result": "1454 passed", "source": "docs/cleanroom/BASELINE.md" },
     { "suite": "Differential run against MesenCE 2.2.1 (3000 frames)", "command": "NesTest diff", "result": "519 of 642 games identical", "source": "docs/accuracy/mesen-diff.md" },
     { "suite": "Regression baselines", "command": "NesTest baseline check tools/NesTest/baselines/nes-set.json (testroms.json, library.json)", "result": "1392 + 290 + 300 entries", "source": "tools/NesTest/baselines" },
-    {"suite": "tasall: the TAS editor round trip (record from power on with two controllers, lag frames, greenzone seeks and play-on, re-record of P1 only, an edit in the past with auto-restore, branch, native movie reopened, BizHawk .bk2 export / import / replay) on Super Mario Bros.", "command": "NesTest tasall", "result": "17 checks passed (15 KB states, 600 frames every-frame)", "source": "tools/NesTest/TasAllTest.cs, run on branch tas-all, 2026-12-28"}
+    {"suite": "tasall: the TAS editor round trip (record from power on with two controllers, lag frames, greenzone seeks and play-on, re-record of P1 only, an edit in the past with auto-restore, branch, native movie reopened, BizHawk .bk2 export / import / replay) on Super Mario Bros.", "command": "NesTest tasall", "result": "17 checks passed (15 KB states, 600 frames every-frame)", "source": "tools/NesTest/TasAllTest.cs, run on branch tas-all, 2026-12-28"},
+    { "suite": "inputdevtest: the shared device kinds, plugs and sampler, 64-byte movie frames (and the 32-byte frames of earlier movies), netplay's per-player devices, the arcade panel and the 4-way restrictor, and each console's devices through its own bus, hand-worked from the public documents (each check proven by breaking the code): the Vs. System's coin 2 and service from the frame's panel byte reach $4016" }
   ],
   "compat": ["nes", "fds"],
   "improvements": [

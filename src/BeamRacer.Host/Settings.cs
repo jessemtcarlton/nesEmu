@@ -84,6 +84,10 @@ public sealed class Settings
     public bool FourScore { get; set; }
     /// <summary>Pick the devices from the ROM header / known-title list when a ROM is loaded.</summary>
     public bool AutoDevices { get; set; } = true;
+    /// <summary>How fast keys and pad buttons turn a paddle, dial or wheel (NesCore DeviceSampler.AxisSpeed; 1-32).</summary>
+    public int DeviceSpeed { get; set; } = 4;
+    /// <summary>Arcade games: the joystick takes 4 ways, as a restrictor plate (NesCore JammaInputLayout.Restrict4Way).</summary>
+    public bool Arcade4Way { get; set; }
     /// <summary>Turbo presses per second: 30, 20, 15 or 10.</summary>
     public int TurboRate { get; set; } = 15;
     /// <summary>Controller / keyboard / hotkey bindings and player assignment (see InputMap). Null in settings files written before
@@ -147,6 +151,10 @@ public sealed class Settings
     /// <summary>Super FX timing (Emulation &gt; Super NES, SnesCore.SuperFxTiming): 0 = match emulators (Mesen 2, Mesen-S and bsnes
     /// measured), 1 = match documentation (the SNES Development Manual). Taken by the next Super FX game started.</summary>
     public int SnesSuperFxTiming { get; set; }
+    /// <summary>How the S-DSP's voices read between samples for what is heard (Emulation &gt; Super NES &gt; Sound interpolation,
+    /// NesCore.Audio.SampleInterpolation): 0 = Gaussian (the console), 1 = cubic, 2 = sinc, 3 = linear. Output only; the SPC
+    /// player's too.</summary>
+    public int SnesInterpolation { get; set; }
     /// <summary>Which BIOS Game Boy Advance games run on (GbaCore.GbaBiosMode): 0 = the user's gba_bios.bin if found, else the
     /// built-in one; 1 = always the built-in one; 2 = the user's only.</summary>
     public int GbaBios { get; set; }
@@ -243,6 +251,28 @@ public sealed class Settings
     /// <summary>PlayStation: BeamRacer's built-in BIOS in place of the user's file.</summary>
     public bool Ps1BuiltInBios { get; set; }
     public bool Ps1FastBoot { get; set; }
+    /// <summary>PlayStation picture enhancements (Settings &gt; PlayStation; Ps1Core Psx.Enhance.cs): precise geometry, perspective-
+    /// correct textures and subpixel rasterising (the last two need the first). Picture only: off is the console's picture.</summary>
+    public bool Ps1PreciseGeometry { get; set; }
+    public bool Ps1PerspectiveCorrect { get; set; }
+    public bool Ps1SubpixelRaster { get; set; }
+    /// <summary>How the SPU's voices read between samples for what is heard (Emulation &gt; PlayStation &gt; Sound interpolation),
+    /// as <see cref="SnesInterpolation"/>.</summary>
+    public int Ps1Interpolation { get; set; }
+    /// <summary>PlayStation: every game uses the shared memory cards (NesCore.MemoryCards.Ps1CardChoice.SharedFile) unless it chose
+    /// its own; the games' choices by name ("own" or "shared"; a game not listed follows this setting).</summary>
+    public bool Ps1SharedCards { get; set; }
+    public Dictionary<string, string> Ps1CardChoices { get; set; } = new();
+    /// <summary>What the controller ports hold (Emulation &gt; the system &gt; Controller ports): "snes:Port 2" = "Super Scope";
+    /// a port that is not here holds a pad (EmulatorHost.PlugKey).</summary>
+    public Dictionary<string, string> PortDevices { get; set; } = new();
+    /// <summary>More PlayStation picture enhancements: the internal resolution (1-8 times the console's; Android at most 4), true
+    /// colour (no dithering), widescreen (16:9, needs precise geometry), texture filtering and, with it, 2D kept sharp.</summary>
+    public int Ps1Scale { get; set; } = 1;
+    public bool Ps1TrueColour { get; set; }
+    public bool Ps1Widescreen { get; set; }
+    public bool Ps1TextureFilter { get; set; }
+    public bool Ps1Sharp2D { get; set; } = true;
     /// <summary>PlayStation: a memory card in slot 2 too (its contents follow slot 1's in the game's battery save), and the pads
     /// start in analog mode (DualShock) instead of digital.</summary>
     public bool Ps1Card2 { get; set; }

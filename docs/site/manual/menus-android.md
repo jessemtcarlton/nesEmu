@@ -52,7 +52,8 @@ whatever runs.
 - **Insert coin (Vs.)**, **Vs. System DIP switches…** (Vs. System games; opens the Settings screen at its NES page, where the
   eight switches are)
 - **Battery saves**: **Export battery save…**, **Import battery save…** (games with a battery). Every game's saves in one
-  zip (export and import) are in Settings > **Saves and states**.
+  zip (export and import) are in Settings > **Saves and states**. **Memory cards…** opens the memory card manager: every
+  game's PlayStation cards, Sega CD and PC Engine backup RAM ([Memory cards](saves-and-states.md#memory-cards)).
 
 ## RetroAchievements
 
@@ -228,7 +229,7 @@ display size**, **Input display opacity** (100%, 75%, 50%, 25%); **Pause / frame
 
 **Sound** (Stereo, Mono; the caption says whether the running system's sound is stereo), **Volume** (100% to 0% (silent) in
 steps of 10%), **Mute**, **Pitch-corrected audio at other speeds**; also the Mega Drive's **Low-pass filter (Model 1 sound)** and
-**Ladder effect (Model 1 FM)**.
+**Ladder effect (Model 1 FM)**, **Sound interpolation (Super NES)** and **Sound interpolation (PlayStation)**.
 
 ### Speed and rewind
 
@@ -290,7 +291,9 @@ Model, start-up and the boot ROMs restart a running Game Boy game.
 emulators (the default), Match documentation: how long the Super FX's loads from its RAM and its pixel cache's writes take: as
 Mesen 2, Mesen-S and bsnes give them (measured, they agree), or as Nintendo's SNES Development Manual gives them (a Super FX 2
 game measured drew about 6% slower); a save state and a movie keep the timing they were made with), **Sufami Turbo / Satellaview
-BIOS** (Auto, Built-in, Original, Library), **Import Sufami Turbo BIOS…**, **Import BS-X BIOS…**, **Sufami Turbo slot B…**
+BIOS** (Auto, Built-in, Original, Library), **Import Sufami Turbo BIOS…**, **Import BS-X BIOS…**, **Sufami Turbo slot B…**,
+**Sound interpolation (Super NES)** (Gaussian (console), the default, Cubic, Sinc, None / linear; applies at once, see
+[Sound](sound.md#super-nes-and-playstation-sound-interpolation))
 (names the game in it), **Empty slot B**. Each restarts a running game it concerns.
 
 ### Game Boy Advance
@@ -359,8 +362,13 @@ its track files.
 
 **BIOS** (Your BIOS file, the default and recommended, or BeamRacer's built-in, which needs no file but runs fewer games),
 **Import a PlayStation BIOS…** (a 512 KB BIOS file, kept in the app's files and used for every region), **Forget the imported
-BIOS**, **Fast boot (skip the BIOS intro)** (each restarts a running PlayStation game), **Memory card in slot 2** (at once) and
-**Pads start in analog mode (DualShock)** (at the next reset). Without an imported BIOS one in a library
+BIOS**, **Fast boot (skip the BIOS intro)** (each restarts a running PlayStation game), **Memory card in slot 2** (at once), **Every game uses the shared memory cards** (at the next start of a game),
+**Pads start in analog mode (DualShock)** (at the next reset) and **Sound interpolation (PlayStation)** (Gaussian (console), the
+default, Cubic, Sinc, None / linear; applies at once: [Sound](sound.md#super-nes-and-playstation-sound-interpolation)).
+**Precise geometry (PGXP, less wobble)**, **Perspective-correct textures** and **Subpixel rasterising** (the last two need the
+first), **Internal resolution** (1x-4x), **True colour (no dithering)**, **Widescreen (16:9)** (needs precise geometry),
+**Texture filtering (bilinear)** and **Keep 2D sharp** apply at once and change only the picture; see
+[Enhancements](enhancements.md#playstation-picture-enhancements). Without an imported BIOS one in a library
 folder is used, the disc's region first. Discs (`.cue`, `.ccd`, `.iso`, `.chd`) open from the library folder that holds their
 track files.
 

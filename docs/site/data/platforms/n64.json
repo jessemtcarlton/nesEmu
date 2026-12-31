@@ -1,0 +1,115 @@
+{
+  "id": "n64",
+  "order": 190,
+  "name": "Nintendo 64",
+  "maker": "Nintendo",
+  "status": "in progress",
+  "branch": "n64-speed-wiring",
+  "summary": "Being built: the VR4300 with its FPU and TLB, the RSP running the games' own microcode, the RDP on a worker thread, the PIF and joybus, the cartridge saves; booted through the cartridge's own IPL3 without Nintendo's PIF ROM. Commercial games boot and run headless (Super Mario 64, Mario Kart 64, Ocarina of Time, GoldenEye 007, Star Fox 64, Wave Race 64 and Banjo-Kazooie get past their titles or into their attract scenes); all seven run faster than full speed headless (65-162 fps); no app opens Nintendo 64 cartridges yet.",
+  "planned": "This sitting: src/N64Core with NesTest n64test. Next: the app wiring in the Windows, Avalonia and Android apps and libretro (registration and ROM detection, Settings > Nintendo 64 with the save type, the Controller Pak or Rumble Pak per port and the Expansion Pak, the pads with the stick and C buttons, save states, rewind and run-ahead, the viewers for the framebuffer, TMEM and DMEM, the debugger with the VR4300 and RSP disassemblers), Super Mario 64's sparkles, the VI filters, four controllers.",
+  "core": "cores/n64.md",
+  "cleanroom": [
+    "../cleanroom/N64.md"
+  ],
+  "code": [
+    "src/N64Core"
+  ],
+  "variants": [
+    {
+      "name": "VR4300",
+      "status": "in progress",
+      "notes": "MIPS III with 64-bit registers and 32-bit sign extension, delay slots and branch-likely, COP0 exceptions and interrupts, the TLB, Count / Compare, the FPU with FR mode, rounding modes and exceptions; caches not modelled; a decode cache"
+    },
+    {
+      "name": "RSP",
+      "status": "in progress",
+      "notes": "the scalar unit, the vector unit with its accumulators and flags, DMEM / IMEM and DMA; the games' own microcode (no HLE); a decode cache cleared on IMEM writes"
+    },
+    {
+      "name": "RDP",
+      "status": "in progress",
+      "notes": "the full command set, 1- and 2-cycle, fill and copy, combiner and blender, TMEM loads and tile descriptors, all texture formats, perspective, bilinear, Z, coverage and antialiased edges; on a bounded worker thread with RDRAM page fences; a fast pixel path (inputs worked out per mode, a fetch per texture format, spans, big triangles split with a helper thread) checked bit for bit against the plain one; LOD details approximate"
+    },
+    {
+      "name": "MI, PI, SI, AI, VI, PIF / joybus",
+      "status": "in progress",
+      "notes": "DMA and interrupt timing, controllers, Controller Pak and Rumble Pak with their CRCs, EEPROM, the RTC commands; the VI's 16- and 32-bit scan-out (its antialiasing and dedither filters not yet)"
+    },
+    {
+      "name": "Boot without the PIF ROM",
+      "status": "in progress",
+      "notes": "the PIF's state set up, then the cartridge's IPL3 run (the CIC by the IPL3's CRC: 6101, 6102 and 6103 checked on games, 6106 and 7102 unverified); CIC 6105 and unknown IPL3s boot past their IPL3"
+    },
+    {
+      "name": "App wiring (Windows, Avalonia, Android, libretro)",
+      "status": "queued"
+    }
+  ],
+  "firmware": {
+    "summary": "None needed",
+    "builtIn": "BeamRacer's own boot: it sets up what the PIF boot ROM leaves and runs the cartridge's IPL3. No Nintendo code is shipped.",
+    "original": "Not used. (A user's PIF ROM could be offered as an option later.)"
+  },
+  "tests": [
+    {
+      "suite": "Nintendo 64 unit checks on programs and command lists the test writes itself: VR4300 64-bit operations, delay slots, exceptions, Count / Compare, the TLB, the FPU's rounding, FR mode and exceptions; RSP vector operations against hand-worked cases and the decode cache; RDP pixels (fill, scissor, a triangle, a copy-mode texture rectangle, Z, the blender, coverage times alpha); the RSP's SIMD vector unit against the scalar code on 144,000 random operations; the RDP page fences (a late worker, the CPU's and the bus's loads and stores, the VI's scan-out); the RDP freeze (Banjo-Kazooie's start); the RDP's fast pixel path against the plain one on 2500 random command lists (every triangle kind, rectangles, random modes, combiners, tiles and loads, big triangles split between two threads) and the Z encoder on every depth; the waiting-loop skip against stepping; PI / SI / VI / AI DMA and interrupt timing; joybus commands, pak CRCs, EEPROM; save-type detection; byte orders; save-state round trip and determinism; the disassemblers; each check proven by breaking the code on purpose",
+      "command": "NesTest n64test",
+      "result": "all passed",
+      "source": "tools/NesTest/N64Test.cs, tools/NesTest/N64Test.Units.cs"
+    },
+    {
+      "suite": "Fast paths against slow ones on games: the RDP worker and its fast pixel path, the RSP's SIMD, the waiting-loop skip and the decode caches on, then all off; every picture and the final state compared",
+      "command": "NesTest n64test --part async --rom <file>... --frames 1200 --press 400",
+      "result": "all equal on seven games (Super Mario 64, Mario Kart 64, GoldenEye 007, Star Fox 64, Wave Race 64, Ocarina of Time, Banjo-Kazooie)",
+      "source": "tools/NesTest/N64Test.Speed.cs"
+    },
+    {
+      "suite": "Boot of commercial cartridges (headless, 1800 frames, Start and A pressed in turn from frame 600; how far each gets is in the compatibility list)",
+      "command": "NesTest n64test --part boot --romdir <dir> --list \"Super Mario;Mario Kart;...\" --frames 1800 --press 600 --json docs/site/data/compat/n64.json",
+      "result": "see the compatibility list",
+      "source": "tools/NesTest/N64Test.cs"
+    }
+  ],
+  "compat": [
+    "n64"
+  ],
+  "improvements": [
+    {
+      "title": "Speed",
+      "detail": "The DP interrupt no longer waits for the RDP worker (RDRAM pages in use by commands in flight make the CPU, DMA or VI wait instead), the RSP's vector unit on SSE2 / SSSE3, the waiting loops skipped: 1.6x to 3.5x, with the same pictures and states as without them.",
+      "source": "docs/site/cores/n64.md"
+    },
+    {
+      "title": "Banjo-Kazooie draws",
+      "detail": "The RDP's freeze bit is kept: the game freezes the RDP, sends the next frame and thaws it, and its DP interrupt must come after the thaw.",
+      "source": "docs/cleanroom/N64.md"
+    },
+    {
+      "title": "Full speed in every game measured",
+      "detail": "The RDP's fast pixel path (the combiner's and blender's inputs worked out per mode, a texel fetch per format, attributes stepped along spans, fill spans, big triangles split between the worker and a helper thread) and the worker waking the emulation thread only where it waits: GoldenEye 007 47 to 80 fps, Ocarina of Time 30 to 71, Banjo-Kazooie 37 to 65 headless, with the same pictures and states as the plain path.",
+      "source": "docs/site/cores/n64.md"
+    },
+    {
+      "title": "Mario Kart 64's screen edges",
+      "detail": "The RSP's reciprocal ROM had entry 0 as 0000h instead of FFFFh, so the reciprocal of every power of two came out halved and the microcode's clipped road triangles near the camera were lost (black areas along the left and bottom edges in races); the inverse square root also read the wrong half of its table for an even leading-one position. Both tables are now checked against the public RSP document entry by entry.",
+      "source": "docs/site/cores/n64.md"
+    }
+  ],
+  "knownIssues": [
+    {
+      "title": "No app opens Nintendo 64 cartridges yet",
+      "detail": "The core is not registered in the apps or libretro yet.",
+      "source": "docs/site/cores/n64.md"
+    },
+    {
+      "title": "Super Mario 64's title sparkles",
+      "detail": "Seen with dark squares in an earlier sitting; not reproduced in pictures of the face screen left idle (frames 900 and 1200), and the star wipe after Start is not checked yet (unverified).",
+      "source": "docs/site/cores/n64.md"
+    },
+    {
+      "title": "CIC 6105 games skip their IPL3",
+      "detail": "The 6105's challenge transform is not publicly described; those games boot past their IPL3 and the PIF answers the challenge with the inverted bytes.",
+      "source": "docs/cleanroom/N64.md"
+    }
+  ]
+}

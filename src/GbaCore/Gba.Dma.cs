@@ -18,12 +18,15 @@ public sealed partial class Gba
     int _dmaPending;
     bool _dmaRunning;
     uint _dmaLatch;
+    /// <summary>A transfer ended since the CPU's last instruction: the data bus still holds the transfer's last value, so a read of
+    /// unused memory in the next instruction sees it (Hello Kitty Collection's heap walk ends on a 0 that a sound DMA left there).</summary>
+    bool _dmaBusHeld;
 
     void ResetDma()
     {
         Array.Clear(_dmaSad); Array.Clear(_dmaDad); Array.Clear(_dmaCount); Array.Clear(_dmaCtl);
         Array.Clear(_dmaSrc); Array.Clear(_dmaDst); Array.Clear(_dmaLeft);
-        _dmaPending = 0; _dmaRunning = false; _dmaLatch = 0;
+        _dmaPending = 0; _dmaRunning = false; _dmaLatch = 0; _dmaBusHeld = false;
     }
 
     ushort DmaRead(int off)
@@ -146,6 +149,7 @@ public sealed partial class Gba
             seq = true;
         }
         _dmaRunning = false;
+        _dmaBusHeld = true;
         _dmaSrc[ch] = src;
         _dmaDst[ch] = dst;
         if ((ctl & 0x200) != 0 && timing != 0)

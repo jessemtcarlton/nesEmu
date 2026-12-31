@@ -46,7 +46,7 @@ published figures, not run here). The raw output is in `docs/site/data/feasibili
 | PS1 | yes | yes, with a cached interpreter (estimate) | Speed on Android; GTE and GPU accuracy |
 | Pippin | yes | borderline (estimate) | Firmware/OS (Mac OS based) and documentation |
 | Saturn | borderline (needs a faster SH-2 than Sh2Core) | borderline to no (estimate) | Synchronising two SH-2s, the SCU and the VDPs; documentation |
-| N64 | yes: cached interpreter, and the RDP on the GPU or its own CPU thread | needs recompilers and GPU RDP (estimate) | RDP and RSP accuracy |
+| N64 | yes for all seven games measured: cached interpreters, the RDP on its own CPU thread with a fast pixel path and big triangles split with a helper thread, the RSP vector unit on SSE (65-162 fps headless; Banjo-Kazooie the slowest at 65) | needs recompilers and GPU RDP (estimate) | RDP and RSP accuracy |
 | Dreamcast | yes, with a recompiler | borderline (estimate) | Speed (SH-4 at 200 MHz); the PowerVR2 on the GPU |
 | GameCube | no, not with our recompiler design | no | Speed: our IL recompiler runs the Gekko at 0.9x |
 | Wii | no | no | Speed: 0.6x |
@@ -151,6 +151,63 @@ What the table shows (measured, unless marked):
   profile-guided tier, which the cores reach within a second of play; the feasibility kernels measured too briefly to get
   there. On Android the attribute would also keep those methods out of the ReadyToRun image, so they would be compiled at
   start-up (.NET's documented behaviour; not measured on a device). The cores do not use it.
+
+### Decode caches in the shipped cores (measured, desktop, December 2026)
+
+BeamRacer's own interpreters already decode through tables keyed by the opcode's value (the 68000's 65,536-entry map, the
+ARM7TDMI's 4096-entry ARM table), so their decoding is never stale and costs little. Measured with `NesTest dcachetest`,
+which runs each game twice side by side, the plain and the cached interpreter frame by frame in alternating order, and
+compares the picture, the sound and the state every frame:
+
+- **68000 code pages (kept).** What the cache removes is the fetch through the console's bus: an interface call and the
+  address decoding for every opcode and extension word. The bus hands the CPU 2 KB pages of plain memory (cartridge ROM,
+  work RAM, the Sega CD's boot ROM, Word RAM and program RAM) and the CPU reads them directly (`M68k.Code.cs`). The CPU-bound
+  `m68ktest --bench` program ran 45.0 -> 56.9 million instructions per second (+26%). Games ran 3.7 to 8.9% faster
+  (18,000 frames each: Mega Drive, 7 games, +3.8 to +8.9%; Sega CD, 7 discs, +3.7 to +8.2%), with every frame identical. The
+  rest of a Mega Drive frame is video and sound: a profile of Sonic The Hedgehog 2 put the VDP's line renderer at 45 to 50%,
+  the sound chips at 19%, the Z80 at 11% and the 68000 at 20 to 25%.
+- **ARM7TDMI decoded dispatch (tried, not kept).** An ARM table with the data-processing operations split by opcode and a
+  1024-entry THUMB table measured within the noise on CPU-bound loops (ARM 42.6 -> 45.8 MIPS, while the unchanged THUMB
+  path moved by as much, 56.2 -> 60.9), and 0 to 2% slower in all 7 GBA games (18,000 frames each, every frame identical).
+  An ARM7TDMI instruction's cost is mostly its fetch and the wait states and prefetch buffer the bus works out for it, which a
+  decode cache does not remove; and the PPU's line renderer is 57 to 72% of a GBA frame (Golden Sun, Mario Kart: Super
+  Circuit), the CPU 20 to 33%.
+- **Android.** Not measured on the Android emulator for these cores (unverified): the gain should be of the same order,
+  since the work removed (interface calls and address decoding) is the same on ARM64 (estimate).
+
+For both consoles a faster picture would gain more than a faster CPU.
+
+#### The V810 and the 386 (tried, not kept)
+
+The PS1's R3000A runs from a decode cache (Ps1Core: one operation number kept beside each instruction word). In December 2026
+the same was tried on two more of BeamRacer's own CPUs, the V810 (VbCore) and the 386 (X86Core, the FM Towns), and measured
+against their plain interpreters: desktop, headless, one thread, below-normal priority on a machine shared with other work;
+each figure is the median of 30 paired rounds of 100 frames, the two runs of a game taken in turn. The experiment's code and its
+own version of the test command were not merged (the `dcachetest` in NesTest is the 68000's).
+
+| CPU | What the cache kept | Frame rate with the cache, against without | Measured on |
+|---|---|---|---|
+| V810 | Each instruction in ROM or WRAM (32 K slots by address, keyed by the instruction's bits): its bits and its immediate, already extended | 0.85-0.90x | 6 Virtual Boy games |
+| 386 | Each instruction start in the fetch window (4 K slots by linear address, keyed by its bytes and CS's D bit): the prefixes, the opcode, ModR/M's fields and the effective address as a recipe of registers, shifts and displacement | 0.90-0.95x, with 98.6-100% of instruction starts found in the cache | 4 FM Towns discs |
+
+Both caches were exact. Each game ran twice in lockstep, once with the cache and once without, and every frame's picture and
+sound and every 30th frame's state were equal over 3000 frames, on 6 Virtual Boy games and 6 FM Towns discs (two of the discs
+ended on the same picture and state, so they had not left the boot ROM; why was not looked into). Synthetic checks
+covered self-modifying code on both CPUs, a fault inside a cached 386 instruction, and the 386 going from real mode to 16-bit and
+32-bit protected mode with paging off and then on. The SingleStepTests 386 suite passed the same 1,758,659 of 1,758,699 tests
+with the cache, without it, and with each test run twice so that the second run can find its instruction in the cache (that the
+second run did find it was not checked separately: unverified). Both were slower, so neither is in the cores:
+
+- **The decode is already cheap.** The V810's is a shift and a switch, and loading and checking a table entry costs more. Reading
+  both halfwords of an instruction straight from ROM or WRAM, with no table, measured 0.86 to 1.08x depending on how the JIT laid
+  out the code: no reliable gain either. The 386 already fetches from a window on the current code page, so its prefixes and
+  ModR/M are a few array reads and a switch.
+- **The CPU is not most of the frame.** The V810 took about 53 to 77% of a Virtual Boy frame (4 games). The 386 took 26 to 58% of an FM Towns
+  frame (3 discs); the rest is the video, the sound and the catch-up of the other chips every 64 clocks. Where the 386's own time goes was
+  not profiled per method. Its operand accesses (segment checks, the TLB, the physical page map, the debugger and Lua hook tests)
+  are the likely part (estimate).
+- **For scale.** Without the cache the desktop ran Virtual Boy games at 190 to 500 frames a second (real time is 50.27) and FM
+  Towns discs at 130 to 380 (real time is 60), varying with the machine's load. Android was not measured (unverified).
 
 ## Scheduler
 

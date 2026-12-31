@@ -17,7 +17,8 @@ namespace NesCore;
 /// "system" (u8 <see cref="ConsoleSystem"/>; only for systems other than the NES; <see cref="Platforms.WireExternal"/> for a plugin platform,
 /// whose id is in a "platform" block, UTF-8), "bios" (u32 <see cref="IBiosCore.BiosId"/>; only for
 /// games that run on a BIOS: FDS disks, the GBA), "tail" (the frames' bytes after the first 12, <see cref="PortInput.Tail"/>: a
-/// computer's keyboard; u8 compression 1, u32 raw size, then the 20 bytes of every frame column-wise, Brotli; written only
+/// computer's keyboard, multitap pads, light guns and mice; u8 format 2, u32 raw size, then the 52 bytes of every frame
+/// column-wise, Brotli; format 1, of builds with 32-byte frames, has 20 bytes, the last two the media command; written only
 /// when a frame uses them, so a movie of a console is the same file as before keyboards existed), "enhance" (the core's
 /// <see cref="Enhancements"/> the movie was recorded with, <see cref="Enhancements.Write"/>; only when one was on), "options"
 /// (the core's <see cref="IMovieOptionsCore.MovieOptions"/>, at most 64 bytes; only for such a core).
@@ -324,23 +325,37 @@ public sealed partial class Movie
         var comp = new MemoryStream();
         using (var z = new BrotliStream(comp, CompressionLevel.Optimal, true)) z.Write(raw, 0, raw.Length);
         var block = new byte[5 + comp.Length];
-        block[0] = 1;
+        block[0] = TailFormat;
         BitConverter.TryWriteBytes(block.AsSpan(1), raw.Length);
         comp.ToArray().CopyTo(block, 5);
         return block;
     }
 
+    /// <summary>The tail block's format: 1 = the 20 bytes of the 32-byte frames of earlier builds (the media command in the last
+    /// two), 2 = the 52 bytes of the 64-byte frame (<see cref="InputFrame.Size"/>).</summary>
+    const byte TailFormat = 2;
+
     void ReadTail(byte[] data)
     {
         int n = Frames.Count;
-        const int T = InputFrame.TailBytes;
-        if (data.Length < 5 || data[0] != 1 || BitConverter.ToInt32(data, 1) != n * T) throw new InvalidDataException("Bad tail block");
+        if (data.Length < 5 || data[0] is not (1 or TailFormat)) throw new InvalidDataException("Bad tail block");
+        // format 1: the earlier frame's tail; its bytes keep their places, its media command (its last two) moves to the new end
+        int t = data[0] == 1 ? InputFrame.EarlierSize - InputFrame.PadBytes : InputFrame.TailBytes;
+        if (BitConverter.ToInt32(data, 1) != (long)n * t) throw new InvalidDataException("Bad tail block");
         byte[] raw;
-        using (var z = new BrotliStream(new MemoryStream(data, 5, data.Length - 5), CompressionMode.Decompress)) raw = ReadUpTo(z, n * T);
+        using (var z = new BrotliStream(new MemoryStream(data, 5, data.Length - 5), CompressionMode.Decompress)) raw = ReadUpTo(z, n * t);
+        const int Media = InputFrame.MediaOffset - InputFrame.PadBytes;
         for (int f = 0; f < n; f++)
         {
             var p = Frames[f];
-            for (int b = 0; b < T; b++) p.Tail[b] = raw[b * n + f];
+            if (t == InputFrame.TailBytes)
+                for (int b = 0; b < t; b++) p.Tail[b] = raw[b * n + f];
+            else
+            {
+                for (int b = 0; b < t - 2; b++) p.Tail[b] = raw[b * n + f];
+                p.Tail[Media] = raw[(t - 2) * n + f];
+                p.Tail[Media + 1] = raw[(t - 1) * n + f];
+            }
             Frames[f] = p;
         }
     }

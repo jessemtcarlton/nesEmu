@@ -11,6 +11,23 @@ public sealed partial class EmulatorHost
     public volatile bool Ps1FastBootSetting;
     /// <summary>A memory card in slot 2 and the pads starting in analog mode (Settings &gt; PlayStation); both apply at once.</summary>
     public volatile bool Ps1Card2Setting, Ps1AnalogSetting;
+    /// <summary>Every game uses the shared memory cards unless it chose its own (Settings &gt; PlayStation); a game's choice comes from
+    /// <see cref="Ps1CardChoiceOf"/> (its name to "", "own" or "shared"). Both apply at the next start of a game.</summary>
+    public volatile bool Ps1SharedCardsSetting;
+    public Func<string, string>? Ps1CardChoiceOf;
+
+    /// <summary>The picture enhancements (Settings &gt; PlayStation: precise geometry, perspective-correct textures, subpixel
+    /// rasterising, internal resolution, true colour, widescreen, texture filtering). They change only the picture, so they apply
+    /// at once, in netplay, movies and hardcore mode too.</summary>
+    public void SetPs1Picture(PictureOptions picture)
+    {
+        _ps1Picture = picture ?? new PictureOptions();
+        lock (EmuLock) if (_core is Playstation ps) ApplyPs1Enhancements(ps);
+    }
+
+    PictureOptions _ps1Picture = new();
+
+    void ApplyPs1Enhancements(Playstation ps) => ps.Picture = _ps1Picture;
 
     /// <summary>The running PlayStation, or null.</summary>
     public Playstation? Ps1 => _core as Playstation;
@@ -51,6 +68,7 @@ public sealed partial class EmulatorHost
         ps.Card2Inserted = Ps1Card2Setting;
         ps.PadsStartAnalog = Ps1AnalogSetting;
         ps.BiosFor = region => Ps1BiosFile.Find(region, discPath);
+        ApplyPs1Enhancements(ps);
     }
 
     /// <summary>A copy of the running PlayStation with its game, for rendering a movie.</summary>

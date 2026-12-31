@@ -27,8 +27,8 @@ static partial class CoreTest
         };
         var probe = make()!;
         string sys = ConsoleSystems.Name(probe.System);
-        Check(probe.System == ConsoleSystem.PlayStation && probe.AudioChannels == 2 && probe.Input.Ports.Count == 2,
-            $"{sys}: system, {probe.FrameRate:F2} fps, {probe.FrameWidth}x{probe.FrameHeight}, stereo, two pads");
+        Check(probe.System == ConsoleSystem.PlayStation && probe.AudioChannels == 2 && probe.Input.Ports.Count == 8,
+            $"{sys}: system, {probe.FrameRate:F2} fps, {probe.FrameWidth}x{probe.FrameHeight}, stereo, eight pads (two ports, each with a multitap)");
         GbDeterminism(make, sys);
         GbRewind(make, sys);
         GbRunAhead(make, sys);

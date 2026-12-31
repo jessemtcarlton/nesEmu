@@ -360,5 +360,5 @@ public sealed partial class MsxBios
     /// <summary>GRPPRT (008Dh): a character on the graphics screen; not drawn (BASIC's GRP: device).</summary>
     void Grpprt() { }
 
-    static byte[] Font => MsxFont.Rom;
+    byte[] Font => _m.Region == MsxRegion.Japan ? MsxFont.Japanese : MsxFont.Rom;
 }

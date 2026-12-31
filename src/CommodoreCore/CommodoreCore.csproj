@@ -14,6 +14,10 @@
     <RootNamespace>CommodoreCore</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <!-- the save-state layouts of the earlier builds that wrote raw (version 1) states: scripts/state-layouts.sh, Resources/state-layouts.md -->
+    <EmbeddedResource Include="Resources\state-layouts.txt.gz" LogicalName="CommodoreCore.state-layouts.txt.gz" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\NesCore\NesCore.csproj" />
     <ProjectReference Include="..\Mos6502Core\Mos6502Core.csproj" />
   </ItemGroup>

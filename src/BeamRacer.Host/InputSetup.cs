@@ -16,7 +16,10 @@ public static class InputSetup
     public static readonly (ExpansionDevice Device, string Name)[] ExpansionNames =
         [(ExpansionDevice.None, "None"), (ExpansionDevice.Famicom4Player, "Famicom 4-player adapter (players 3/4)"), (ExpansionDevice.ArkanoidFamicom, "Arkanoid paddle (Famicom)"),
          (ExpansionDevice.FamilyBasicKeyboard, "Family BASIC keyboard and Data Recorder"), (ExpansionDevice.HyperShot, "Bandai Hyper Shot (with the Zapper in port 2)"),
-         (ExpansionDevice.JissenMahjong, "Jissen Mahjong controller")];
+         (ExpansionDevice.JissenMahjong, "Jissen Mahjong controller"), (ExpansionDevice.FamilyTrainer, "Family Trainer mat (keys 1-4 / Q-R / A-F)"),
+         (ExpansionDevice.OekaKids, "Oeka Kids tablet (mouse: left = pen down, right = click)"), (ExpansionDevice.KonamiHyperShot, "Konami Hyper Shot (B = run, A = jump)"),
+         (ExpansionDevice.ExcitingBoxing, "Exciting Boxing punching bag (keys 1-4 / Q-R)"), (ExpansionDevice.PartyTap, "Party Tap (keys 1-4 / Q-W)"),
+         (ExpansionDevice.Pachinko, "Pachinko controller (mouse X = lever)")];
 
     /// <summary>The turbo rates offered (presses per second).</summary>
     public static readonly int[] TurboRates = [30, 20, 15, 10];

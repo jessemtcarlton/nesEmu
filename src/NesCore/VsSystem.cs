@@ -1,7 +1,9 @@
 namespace NesCore;
 
 /// <summary>
-/// Vs. System front-panel inputs (coin slots, service button, DIP switches) exposed on $4016/$4017.
+/// Vs. System front-panel inputs (coin slots, service button, DIP switches) exposed on $4016/$4017. The coins and Service come
+/// with each frame's input (the arcade panel byte, <see cref="Arcade.ArcadePanel"/>, frame byte 12), so they replay in movies and
+/// netplay; <see cref="SetCoin"/> and <see cref="InsertCoin"/> remain for scripts.
 /// Partial support: no per-game DIP database, no controller-swap or dual-system (two-board) handling.
 /// </summary>
 public sealed class VsSystem
@@ -11,6 +13,8 @@ public sealed class VsSystem
     public byte Dip;
     public bool Service;
     bool _coinHeld1, _coinHeld2;
+    /// <summary>The arcade panel byte of the frame (<see cref="ApplyPanel"/>).</summary>
+    byte _panel;
     long _coin1Until = -1, _coin2Until = -1;
 
     public VsSystem(Nes nes) { _nes = nes; }
@@ -25,10 +29,14 @@ public sealed class VsSystem
         if (slot == 0) _coin1Until = until; else _coin2Until = until;
     }
 
-    bool Coin1 => _coinHeld1 || _nes.Ppu.FrameCount < _coin1Until;
-    bool Coin2 => _coinHeld2 || _nes.Ppu.FrameCount < _coin2Until;
+    /// <summary>The frame's arcade panel (<see cref="Arcade.ArcadePanel"/> bits): coin 1, coin 2, Service.</summary>
+    public void ApplyPanel(byte panel) => _panel = panel;
 
-    public byte Read4016(byte v) => (byte)((v & 0x83) | (Service ? 4 : 0) | ((Dip & 3) << 3) | (Coin1 ? 0x20 : 0) | (Coin2 ? 0x40 : 0));
+    bool Coin1 => _coinHeld1 || (_panel & Arcade.ArcadePanel.Coin1) != 0 || _nes.Ppu.FrameCount < _coin1Until;
+    bool Coin2 => _coinHeld2 || (_panel & Arcade.ArcadePanel.Coin2) != 0 || _nes.Ppu.FrameCount < _coin2Until;
+    bool ServiceOn => Service || (_panel & Arcade.ArcadePanel.Service) != 0;
+
+    public byte Read4016(byte v) => (byte)((v & 0x83) | (ServiceOn ? 4 : 0) | ((Dip & 3) << 3) | (Coin1 ? 0x20 : 0) | (Coin2 ? 0x40 : 0));
     public byte Read4017(byte v) => (byte)((v & 0x03) | (Dip & 0xFC));
 }
 

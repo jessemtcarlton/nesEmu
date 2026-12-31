@@ -32,7 +32,8 @@ static partial class CpuDebugTest
             var (_, dbg, frame) = Make();
             const long loop = 0xFFFFFF03;
             Extras(new Probe("FM Towns", 0, loop, loop + 9, "EBX == 9", c => c.GetRegister(3) == 9), dbg, frame);
-            LinkSteps("FM Towns", Make, 0, loop + 5, loop + 8, loop + 0x0B, 1); // SP starts at 8000h: a stack that wraps past 0 would end a step out early
+            LinkSteps("FM Towns", Make, 0, loop + 5, loop + 8, loop + 0x0B, 1);
+            AccessSteps(new AccessProbe("FM Towns", 0, loop, 0xFFFFFE00, loop + 4, BelowStack, loop + 0x0B, loop + 8), Make); // CALL pushes its return // SP starts at 8000h: a stack that wraps past 0 would end a step out early
             IdleTwin("FM Towns (i386)", Make, 0, 0xFFFFFFFE, 0x0000, 0xFFFF, "PC == $1", 10);
         }
         finally { File.Delete(path); }

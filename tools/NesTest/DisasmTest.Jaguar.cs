@@ -35,6 +35,7 @@ static partial class DisasmTest
         Text("Jaguar LOAD (R14+n)", J(false, 0, Jw(43, 3, 2)), "LOAD (R14+$C),R2");
         Text("Jaguar LOAD (R15+Rn)", J(false, 0, Jw(59, 3, 2)), "LOAD (R15+R3),R2");
         Text("Jaguar STOREW", J(false, 0, Jw(46, 1, 2)), "STOREW R2,(R1)");
+        Text("Jaguar STORE (cpudebugtest's write, BC23h)", J(false, 0, 0xBC23), "STORE R3,(R1)");
         Text("Jaguar STORE (R14+n)", J(false, 0, Jw(49, 1, 2)), "STORE R2,(R14+$4)");
         Text("Jaguar MOVE PC", J(false, 0, Jw(51, 0, 7)), "MOVE PC,R7");
         Text("Jaguar JR always, back", J(false, 0xF0300A, 0xD7A0), "JR T,$F03006", DisasmFlow.Jump, 0xF03006);

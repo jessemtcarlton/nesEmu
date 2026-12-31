@@ -111,3 +111,11 @@ byte carry on, as with no partner it never gets an answer). Pac-Attack waits for
 
 Where games showed a public document wrong or incomplete, the finding, its evidence and the proposed correction are in
 `docs/site/errata.md` ("Sega 8-bit: details the documents leave open"). Nothing was sent to the documents' maintainers.
+
+## The Paddle Control (`Sms.Paddle.cs`)
+
+From SMS Power's "Paddle" page: the knob's 8 bits come as two nibbles on port bits 0-3, the button on bit 4, and TR (bit 5)
+says which nibble is there. The Japanese HPD-200 toggles TR on its own (the period is unverified: 160 CPU cycles, about 22
+kHz, chosen so a game's polling loop sees both halves); the export mode, picked when a game drives TH as an output through
+port 3Fh, follows TH (TH 0 the low nibble). The game list for the automatic choice (Alex Kidd BMX Trial, Galactic Protector,
+Megumi Rescue, Woody Pop) is from memory, unverified. The Sports Pad is not built: no public document of its protocol was found.

@@ -10,6 +10,7 @@ using NesCore;
 //   NesTest fuzz [--seed N] [--iters N] [--secs N] [--jobs N] [--only a,b] [--out dir]   (mutation fuzzer for every file/packet parser, see FuzzTest.cs)
 //   NesTest leaktest [dir] [--rounds N] [--max N]                   (load/run/state/movie/rewind every ROM repeatedly; heap and handles must not grow)
 //   NesTest shot <rom> <frames> <out.png> [input options, see InputOpts.cs]; inputtest   (controller devices)
+//   NesTest inputdevtest   (shared device kinds and plugs, light guns, mice, multitaps, the arcade panel; movies and netplay)
 //   NesTest wav <rom> <seconds> <out.wav> [--press <hex>@<from>-<to>]...   (render audio to a 16-bit mono WAV)
 //   NesTest nsfwav <file.nsf> <track> <seconds> <out.wav> [--rate <hz>]   (render one NSF track (1-based) to a WAV)
 //   NesTest audiotest                                               (poke expansion-audio chips, check frequencies)
@@ -29,7 +30,7 @@ using NesCore;
 //   NesTest sneschips [sweep <dir> <outdir> [--seconds S]]   (Super NES enhancement-chip replacements, SnesChipTest.cs)
 //   NesTest msutest   (the Super NES MSU-1 add-on on synthetic files: registers, tracks, loop, volume, mixing, zip, save states; SnesMsuTest.cs)
 //   NesTest snesscrolltest [--roms <dir>]   (Super NES BGnHOFS write-twice and HDMA started mid-frame, synthetic ROMs; --roms Aladdin and Earthworm Jim; SnesScrollTest.cs)
-//   NesTest statelayouts <dir> [--state <rom> <stem>]   (an earlier build's Super NES save-state layouts, or a fixture state of it; scripts/snes-state-layouts.sh)
+//   NesTest statelayouts <dir> [--core <name>] [--state <rom> <stem>]   (an earlier build's save-state layouts of a core, or a Super NES fixture state of it; scripts/state-layouts.sh)
 //   NesTest gbframes <rom> [frames] [--model dmg|cgb]; gbshot <rom> <frames> <out.png>   (Game Boy speed, screenshot)
 //   NesTest hiresshot <rom|zip> <frames> <out-prefix> [--scale 2|3|4] [--smooth] [--press frame:hex]... [--bench N]   (high-resolution Mode 7 / rotation: before / after pictures and speed, HiResShot.cs)
 //   NesTest gbsensortest [--verbose]; gbsensorshot <rom|zip> <script> <outdir> [--model dmg|cgb] [--picture png]   (Game Boy Camera / MBC7 tilt, GbSensorTest.cs)
@@ -49,6 +50,7 @@ using NesCore;
 //   NesTest mos6502test [--root <dir with testroms/>] [--set 6502|synertek65c02|wdc65c02|rockwell65c02] [--only <file>] [--part ss|dormann] [--max N] [--verbose]   (6502 family: SingleStepTests 65x02, Dormann functional / decimal)
 //   NesTest ym2612test   (Mega Drive FM chip alone: pitch, scale, DAC, timers, busy, release, spam, state, speed)
 //   NesTest m68ktest [--root <dir with testroms/>] [--only <file>] [--max N] [--jobs N] [--show N] [--verbose]   (68000: SingleStepTests 680x0 JSON)
+//   NesTest dcachetest [--part smc|games|speed] [--frames N] [--state-every N] [--mcdbios builtin|<dir>] [game...]   (cached vs plain interpreters)
 //   NesTest marstest <rom> [--frames N] [--trace] [--shot <png>] [--input]   (one 32X game: SH-2 / 68000 state, timing, MarsTest.cs)
 //   NesTest marsboot [build]   (the built-in 32X boot programs: committed bytes = assembled sources, MarsBootTest.cs)
 //   NesTest x86test [--dir <MOO folder>] [--only <file>|extra] [--max N] [--jobs N] [--show N]   (80386: SingleStepTests 80386 real mode + protected-mode checks, X86Test.cs)
@@ -57,6 +59,7 @@ using NesCore;
 //   NesTest fmtownstest [--roms <folder or zip>]   (FM Towns: chips, floppy and CD images, input; with the user's ROMs a self-written boot floppy, states, determinism, FmTownsTest.cs)
 //   NesTest ps1bios [build|probe|trace] [--bios file] ...   (BeamRacer's built-in PlayStation BIOS: committed bytes = assembled sources, the functions, events, threads, interrupts, boot, files and cards; Ps1BiosTest*.cs)
 //   NesTest ps1test [--bios file|builtin] [--disc path]... [--frames N] [--shots dir] [--json file]   (PlayStation: CPU, GTE, GPU pixels, DMA, timers, CD on a synthetic disc, pad and card, states; with the BIOS boot checks, Ps1Test.cs)
+//   NesTest cardtest [--real dir]   (the memory card manager: PlayStation cards, Sega CD and PC Engine backup RAM, Saturn backup memory, the shared cards, the running game's memory read-only; --real lists a folder's cards, read only, CardTest.cs)
 //   NesTest saturntest [--bios file] [--disc path] [--frames N]   (Saturn: SH-2 fetch, SCU DSP / DMA / interrupts, SMPC, VDP2 and VDP1 pixels, CD block on a synthetic disc, SCSP and 68EC000, states; with a BIOS a boot check, SaturnTest.cs)
 //   NesTest ps1probe <disc|none|file.exe> --bios <file> [--frames N] [--every K] [--shots dir] [--fast] [--tty]   (PlayStation boot investigation, Ps1Probe.cs)
 //   NesTest sh2test [--root <dir with testroms/>] [--only <file>|extra] [--max N] [--show N] [--bench]   (SH-2: SH-4 single-step data + hand-written, Sh2Test.cs)
@@ -162,6 +165,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "ntsccal" => FilterTest.Calibrate(),
     "debugtest2" => DebugTest2.Run(args),
     "inputtest" => InputTest.Run(),
+    "inputdevtest" => InputDevTest.Run(args),
     "familybasictest" => FamilyBasicTest.Run(args),
     "androidinputtest" => AndroidInputTest.Run(),
     "tvtest" => TvTest.Run(),
@@ -247,11 +251,15 @@ return args.Length == 0 ? Usage() : args[0] switch
     "jaguartest" => JaguarTest.Run(args),
     "ym2612test" => Ym2612Test.Run(args),
     "m68ktest" => M68kTest.Run(args),
+    "dcachetest" => DecodeCacheTest.Run(args), // the cached interpreters against the plain ones (DecodeCacheTest.cs)
     "sh2test" => Sh2Test.Run(args),
     "x86test" => X86Test.Run(args),
     "fmtownstest" => FmTownsTest.Run(args),
     "ps1test" => Ps1Test.Run(args),
+    "cardtest" => CardTest.Run(args), // the memory card manager's formats and rules (CardTest.cs)
     "saturntest" => SaturnTest.Run(args),
+    "sndinterp" => SoundInterpTest.Tool(args), // the S-DSP's and SPU's sample interpolation on a game: WAVs, bands, speed (SoundInterpTest.Tool.cs)
+    "n64test" => N64Test.Run(args),
     "ps1probe" => Ps1Probe.Run(args),
     "ps1bios" => Ps1BiosTest.Run(args),
     "fmtownsprobe" => FmTownsProbe.Run(args),

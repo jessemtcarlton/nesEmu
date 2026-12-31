@@ -80,8 +80,8 @@ public sealed partial class SystemMenusModel
     /// <summary>The Super NES video standard of a settings key (true = PAL, null = the cartridge's).</summary>
     public static bool? ParseSnesRegion(string key) => key switch { "ntsc" => false, "pal" => true, _ => null };
 
-    /// <summary>Emulation &gt; Super NES: the video standard, the Sufami Turbo / Satellaview BIOS, the Sufami Turbo's slot B and the
-    /// family's enhancements. A change re-inserts a running Super NES game.</summary>
+    /// <summary>Emulation &gt; Super NES: the video standard, the Sufami Turbo / Satellaview BIOS, the Sufami Turbo's slot B, the
+    /// sound interpolation and the family's enhancements. A change re-inserts a running Super NES game.</summary>
     public SettingsMenuItem SuperNes()
     {
         var items = new List<SettingsMenuItem>();
@@ -99,6 +99,8 @@ public sealed partial class SystemMenusModel
         items.Add(SuperFxTimingMenu());
         items.Add(AddOnBios());
         items.Add(SlotB());
+        items.Add(InterpolationMenu(() => _settings.SnesInterpolation, v => _settings.SnesInterpolation = v, "snes-interp"));
+        items.Add(PortsMenu(NesCore.Systems.ConsoleSystem.SuperNes));
         items.AddRange(EnhancementItems(EnhancementFamily.SuperNes));
         return Menu(SnesText, items, SnesTip);
     }

@@ -5,20 +5,56 @@ using NesCore.Systems;
 namespace MdCore;
 
 /// <summary>
-/// The input frame of the Mega Drive: pad 1 at bytes 0-1 and pad 2 at bytes 2-3 (bits 0-11: Up, Down, Left, Right, A, B, C,
-/// Start, X, Y, Z, Mode); reset / power at byte 11 with the NES's bit values.
+/// The input frame of the Mega Drive: pads 1-4 at bytes 0-7 and pads 5-8 at bytes 12-19 (bits 0-11: Up, Down, Left, Right, A, B,
+/// C, Start, X, Y, Z, Mode; pads 3-8 on the Team Player or the EA 4-Way Play), what the ports hold at byte 8 (port 1 in the low
+/// four bits: pad, Mega Mouse, Team Player, 4-Way Play; port 2 in the high four: pad, Mega Mouse, Team Player, Menacer, Justifier,
+/// two Justifiers), reset / power at byte 11 with the NES's bit values, the mice of ports 1 and 2 at bytes 20 and 23, the light
+/// guns (the Menacer or the blue Justifier, then the pink one) at bytes 26 and 31.
 /// </summary>
 public sealed class MdInputLayout : InputLayout
 {
     static readonly string[] Buttons = ["Up", "Down", "Left", "Right", "A", "B", "C", "Start", "X", "Y", "Z", "Mode"];
 
-    public const int FlagsByte = 11;
+    /// <summary>The frame bytes of the plugs and the flags.</summary>
+    public const int PlugByte = 8, FlagsByte = 11;
+
+    /// <summary>Port 1's and port 2's choices (<see cref="Md.Port1Pad"/> ..., <see cref="Md.Port2Pad"/> ...).</summary>
+    public static readonly InputPlug[] PlugList =
+    [
+        new("Port 1", ["Pad", "Mega Mouse", "Team Player", "EA 4-Way Play"], PlugByte, 0),
+        new("Port 2", ["Pad", "Mega Mouse", "Team Player", "Menacer", "Justifier", "Two Justifiers"], PlugByte, 4),
+    ];
+
+    /// <summary>The mice of ports 1 and 2.</summary>
+    public static readonly InputDeviceSlot[] MouseSlots =
+    [
+        new("Mouse (port 1)", InputDeviceKind.Mouse, 0, 20, 0, 1 << Md.Port1Mouse),
+        new("Mouse (port 2)", InputDeviceKind.Mouse, 1, 23, 1, 1 << Md.Port2Mouse),
+    ];
+
+    /// <summary>The light guns: the Menacer or the blue Justifier (player 1), the pink Justifier (player 2).</summary>
+    public static readonly InputDeviceSlot[] GunSlots =
+    [
+        new("Light gun", InputDeviceKind.LightGun, 0, 26, 1, 1 << Md.Port2Menacer | 1 << Md.Port2Justifier | 1 << Md.Port2TwoJustifiers),
+        new("Justifier 2", InputDeviceKind.LightGun, 1, 31, 1, 1 << Md.Port2TwoJustifiers),
+    ];
 
     /// <summary>The one instance.</summary>
     public static readonly MdInputLayout Instance = new();
 
-    MdInputLayout() : base([new InputPort("Pad 1", Buttons, 0, 2), new InputPort("Pad 2", Buttons, 2, 2)], FlagsByte,
-        PortInput.FlagReset, PortInput.FlagPower) { }
+    MdInputLayout() : base([new InputPort("Pad 1", Buttons, 0, 2), new InputPort("Pad 2", Buttons, 2, 2), new InputPort("Pad 3", Buttons, 4, 2),
+        new InputPort("Pad 4", Buttons, 6, 2), new InputPort("Pad 5", Buttons, 12, 2), new InputPort("Pad 6", Buttons, 14, 2),
+        new InputPort("Pad 7", Buttons, 16, 2), new InputPort("Pad 8", Buttons, 18, 2)], FlagsByte,
+        PortInput.FlagReset, PortInput.FlagPower, slots: [.. MouseSlots, .. GunSlots], plugs: PlugList) { }
+
+    /// <summary>The pads the plugs give (a Team Player's or the 4-Way Play's sockets only with it).</summary>
+    public override bool PortPlugged(in InputFrame plugs, int port) => Md.PlayerHasPad(PlugList[0].Read(plugs), PlugList[1].Read(plugs), port);
+
+    /// <summary>The pads the ports and multitaps hold.</summary>
+    public override bool PortConnected(IConsoleCore core, int port) => core is not Md m || m.PlayerHasPad(port);
+
+    /// <summary>The mice and guns plugged in now.</summary>
+    public override bool DeviceConnected(IConsoleCore core, string device) => core is Md m && m.DeviceConnected(device);
 }
 
 /// <summary>The Mega Drive / Genesis as an <see cref="IConsoleCore"/>: rewind, run-ahead, netplay, movies, RAM search and
@@ -54,14 +90,37 @@ public sealed partial class Md : ICartridgeCore, IBiosCore, NesCore.Media.IMedia
         else if ((flags & PortInput.FlagReset) != 0) Reset();
         SetButtons(0, (ushort)(frame[0] | frame[1] << 8));
         SetButtons(1, (ushort)(frame[2] | frame[3] << 8));
+        ApplyDevices(frame); // Md.Ports.cs
         Mcd?.Media.Apply(frame); // a disc change (Sega CD)
     }
+
+    /// <summary>Player <paramref name="player"/> has a pad: on a port without a mouse or gun, or on a multitap's socket.</summary>
+    internal bool PlayerHasPad(int player) => PlayerHasPad(_plug1, _plug2, player);
+
+    /// <summary>Player <paramref name="player"/> has a pad with port 1 holding <paramref name="plug1"/> and port 2 <paramref name="plug2"/>.</summary>
+    internal static bool PlayerHasPad(int plug1, int plug2, int player)
+    {
+        bool tap1 = plug1 is Port1TeamPlayer or Port1EaFourWay;
+        if (tap1 ? player < 4 : player == 0) return tap1 || plug1 == Port1Pad;
+        if (plug1 == Port1EaFourWay) return false;
+        int first = tap1 ? 4 : 1;
+        return plug2 switch { Port2Pad => player == first, Port2TeamPlayer => player >= first && player < first + 4, _ => false };
+    }
+
+    internal bool DeviceConnected(string device) => device switch
+    {
+        "Mouse (port 1)" => _plug1 == Port1Mouse,
+        "Mouse (port 2)" => _plug2 == Port2Mouse,
+        "Light gun" => _plug2 is Port2Menacer or Port2Justifier or Port2TwoJustifiers,
+        "Justifier 2" => _plug2 == Port2TwoJustifiers,
+        _ => false,
+    };
 
     /// <summary>The Sega CD's drive and the game's discs; null for a cartridge.</summary>
     public NesCore.Media.MediaBay? Media => Mcd?.Media;
 
     public uint GetPortButtons(int port) => GetButtons(port);
-    public void SetPortButtons(int port, uint buttons) => SetButtons(port, (ushort)buttons);
+    public void SetPortButtons(int port, uint buttons) => SetAnyButtons(port, (ushort)buttons);
     public bool LagFrame => Lagged;
 
     bool IConsoleCore.RunFrame()

@@ -11,7 +11,8 @@ namespace NesCore.HdPacks;
 /// &lt;system&gt;, one &lt;img&gt; per page, one &lt;tile&gt; per tile) and tiles-N.png pages of 16 x 16 tiles, each tile upscaled to
 /// scale x 8 pixels square. A tile pixel never seen (always hidden by another layer, or transparent) stays transparent, so the
 /// recorded pack draws the console's own pixel there. Pixels of lines at less than full brightness only fill pixels not seen
-/// at full brightness (a fade does not darken the recorded tile).
+/// at full brightness (a fade does not darken the recorded tile); so do pixels drawn shadowed or highlighted
+/// (<see cref="HdTileCapture.Shade"/>), recorded at the normal intensity they were drawn from.
 /// </summary>
 public sealed class HdPackRecorder
 {
@@ -58,9 +59,12 @@ public sealed class HdPackRecorder
                 if (e < 0) _map[t] = e = EntryOf(c, t);
                 var en = _tiles[e];
                 int ofs = c.Ofs[y * HdTileCapture.MaxW + x], k = (ofs >> 3 & 7) * 8 + (ofs & 7);
-                if (en.Full[k] || (!full && en.Px[k] != 0)) continue;
-                en.Px[k] = frame[y * frameStride + x] | 0xFF000000u;
-                en.Full[k] = full;
+                int shade = c.UnshadeMap != null ? c.Shade[y * HdTileCapture.MaxW + x] : 0;
+                bool normal = full && shade == 0;
+                if (en.Full[k] || (!normal && en.Px[k] != 0)) continue;
+                uint px = frame[y * frameStride + x] | 0xFF000000u;
+                en.Px[k] = shade != 0 ? HdTileCapture.ShadePixel(px, c.UnshadeMap!, shade) : px;
+                en.Full[k] = normal;
             }
         }
     }

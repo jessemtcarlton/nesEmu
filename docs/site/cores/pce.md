@@ -150,14 +150,34 @@ sound clocks; `Pce.Audio.cs` filters out the DC level and resamples to the host 
 
 The input frame (`PceInputLayout`, `Pce.Core.cs`): five pads at bytes 0-1, 2-3, 4-5, 6-7 and 8-9 (bits 0-13: Up, Down, Left,
 Right, I, II, Select, Run, III, IV, V, VI, Turbo I, Turbo II); reset and power at byte 11. Netplay and movies carry all five
-pads (netplay protocol 20 allows five players).
+pads (netplay protocol 20 allows five players). Byte 10 holds what the port has (a pad or multitap, or the PC Engine Mouse);
+the mouse (bytes 12-14) sends Delta X and Delta Y in four scans, the high then the low nibble, with SEL high, and its buttons
+with SEL low; it counts left and up as positive (pce-devel; the sign is unverified on a game).
 
 ## States and identity
 
-`Pce.SaveState` (`Pce.Core.cs`) writes a header (magic "PCES", version, game CRC, layout signature, console flags) and the
-Brotli-compressed state from the reflection serializer. A state of another game, console or build layout, or a damaged one,
-is refused and the running game is untouched (`NesTest coretest` checks it). The game identity is the CRC32 of the image after
-header removal and bit-order repair.
+`Pce.SaveState` (`Pce.Core.cs`) writes a header (magic "PCES", format version 2, game CRC, layout signature, console flags,
+CD BIOS) and the Brotli-compressed state in the named format the NES and Super NES cores use (`src/NesCore/StateFormat.cs`):
+the field layout of every saved class (names and types), then the values, so a state is applied by field name. A field the
+state lacks gets its power-on value (the console is powered on before the values are applied), and a field this build lacks
+is skipped, so a state of a later build loads too, without what that build added. A later format version is refused ("made by
+a newer version of the emulator").
+
+Version 1 states (the raw body with only a hash of its layout: every build up to v1.0.1294 and main ba2a5494) load through
+the layouts of the builds that wrote them, recovered from the git history: the 76 commits on main that changed src/PceCore,
+src/NesCore or src/Mos6502Core since the core began (d6d0e450) hold 2 distinct layouts (`src/PceCore/Resources/state-layouts.txt.gz`,
+remade by `scripts/state-layouts.sh`; the commits each covers are in `state-layouts.md`). A version 1 state of a build not
+among them (a local build of a branch) is refused ("an incompatible emulator build"). The fields those states lack (the
+mouse's position and counters, added after them) load at their power-on values.
+
+A state of another game or console, or a damaged one, is refused and the running game is untouched (`NesTest coretest`
+checks it). Rewind, run-ahead and netplay's rollback keep the raw snapshot of the running build (`SaveStateRaw`), which is
+not affected. The game identity is the CRC32 of the image after header removal and bit-order repair.
+
+`NesTest statecompat` loads the HuCard, SuperGrafx and CD states that v1.0.1294 (c5a4f2e) made of BeamRacer's test card and
+of pcecdtest's test disc (`tools/NesTest/fixtures/States/cores`), and checks that each runs on the same 120 frames, picture
+and sound, as that build ran them from the same state; `statecompat --earlier <dir>` does the same with any earlier build's
+cores, made at test time.
 
 ## CD-ROM²
 
@@ -257,6 +277,8 @@ HuC6280 extra time after the last display line (`Pce.Enhance.cs`).
   background character or sprite quarter (a 16 x 16 cell is four 8 x 8 tiles) it drew (`Vdc.Hd.cs`), and per line the winner
   is recorded, on the SuperGrafx from the VDC the HuC6202 shows (`Pce.Hd.cs`; compositor and recorder shared,
   `NesCore/HdPacks`). All three dot clocks (the HD picture keeps the 342 and 512 widths); frames whose lines change dot clock,
-  the two-plane CG modes and lines with layer switches on are not captured. CD-ROM² games the same. With nothing attached the
-  picture is the same (`NesTest hdtiletest`).
+  the two-plane CG modes and lines with layer switches on are not captured. CD-ROM² games the same. Sprite priority (in front
+  of or behind the background) and the HuC6202's priority modes decide which tile a pixel records, as they decide the
+  picture. With nothing attached the picture is the same, and a pack changes neither the picture the console makes nor its
+  save state (`NesTest hdtiletest`, `hdpacktest`).
 - **Layer switches.** `Vdc.cs` (`ViewHideBg`, `ViewHideSprites`, `ViewOnTop`) and `Pce.View.cs`: BG and sprites per VDC, one in front, and the SuperGrafx's VDC 2 in front of VDC 1 (`ViewMixVpc` instead of the VPC's mix). Hidden sprites are still fetched and still collide, so the collision and overflow flags are the console's.
