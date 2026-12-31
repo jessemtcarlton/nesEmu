@@ -22,6 +22,7 @@ public static class HostStartup
         MdCore.MarsBiosFile.Mode = (MdCore.MarsBiosMode)Math.Clamp(settings.MarsBios, 0, 3);
         MdCore.McdBiosFile.Mode = (MdCore.McdBiosMode)Math.Clamp(settings.McdBios, 0, 3);
         Ps1Core.Ps1BiosFile.Chosen = settings.Ps1Bios.Length > 0 ? settings.Ps1Bios : null;
+        Ps1Core.Ps1BiosFile.UseBuiltIn = settings.Ps1BuiltInBios;
     }
 
     /// <summary>

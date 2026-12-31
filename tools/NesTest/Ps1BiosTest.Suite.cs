@@ -560,19 +560,27 @@ static partial class Ps1BiosTest
         }
         Check(run1 == run2, "determinism: two boots are the same after 200 frames");
         {
+            // states taken every other frame while the boot program loads (about 50 sectors, so most of them in the middle of
+            // a read: the kernel's own work in progress must be in the state), each played on for 20 frames both ways
+            var big = Exe([0x1000FFFF, 0], 0, 0x801FFF00, 0, 0, pad: 100_000);
             var ps = new Playstation { BiosFor = _ => bios };
-            ps.LoadDiscs([D()], [("t", "t.iso")], 0);
-            // a state in the middle of a file read: the kernel's own work in progress is saved too
+            ps.LoadDiscs([Disc(("SYSTEM.CNF", Encoding.ASCII.GetBytes("BOOT = cdrom:\\PSX.EXE;1\r\n")), ("PSX.EXE", big))], [("t", "t.iso")], 0);
             var m = ps.Machine;
-            m.Cpu.BeforeInstruction = pc => !(pc == 0x80010000);
-            for (int f = 0; f < 3; f++) ps.RunFrame();
-            m.Cpu.BeforeInstruction = null;
-            var st = ps.SaveState();
-            for (int f = 0; f < 200; f++) ps.RunFrame();
-            uint a = Hash(m);
-            ps.LoadState(st);
-            for (int f = 0; f < 200; f++) ps.RunFrame();
-            Check(Hash(m) == a, "save state: a state taken during the boot plays on the same");
+            int bad = 0, taken = 0;
+            for (int f = 0; f < 40 && m.Kernel.BootedAt == 0; f += 2)
+            {
+                ps.RunFrame();
+                ps.RunFrame();
+                var st = ps.SaveState();
+                for (int k = 0; k < 20; k++) ps.RunFrame();
+                uint a = Hash(m);
+                ps.LoadState(st);
+                for (int k = 0; k < 20; k++) ps.RunFrame();
+                if (Hash(m) != a) bad++;
+                taken++;
+                ps.LoadState(st);
+            }
+            Check(bad == 0 && taken >= 5, $"save state: {taken} states taken while the boot program loads play on the same ({bad} differ)");
         }
     }
 }

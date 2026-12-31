@@ -316,7 +316,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SO
 
 ==============================================================================
 Shinonome fonts 0.9.11 (the PC Engine CD-ROM System Card's kanji font,
-src/PceCore/Resources/kanji.bin) - public domain
+src/PceCore/Resources/kanji.bin, also the character sets of the built-in
+PlayStation BIOS, src/Ps1Core/Ps1Kanji.cs) - public domain
 http://openlab.ring.gr.jp/efont/shinonome/
 
 The Electronic Font Open Laboratory (/efont/), 2001. All font data, documents
@@ -327,5 +328,6 @@ permission) declare that they will not exercise their rights. They may be
 modified, converted, embedded and redistributed freely. No warranty.
 
 BeamRacer uses the JIS X 0208 rows 1-8 and 16-47 of shnmk16.bdf and shnmk12.bdf,
-converted to a plain bitmap file. No condition binds this use; the notice is
+converted to a plain bitmap file (the PlayStation BIOS takes the 16-dot rows
+from the same file). No condition binds this use; the notice is
 given as a courtesy.

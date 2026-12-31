@@ -10,7 +10,7 @@ public partial class MainActivity
 {
     const int RequestPs1Bios = 181;
     const string PrefPs1FastBoot = "ps1_fast_boot";
-    const string PrefPs1Card2 = "ps1_card2", PrefPs1Analog = "ps1_analog";
+    const string PrefPs1Card2 = "ps1_card2", PrefPs1Analog = "ps1_analog", PrefPs1BuiltIn = "ps1_builtin_bios";
 
     string Ps1BiosPath => System.IO.Path.Combine(_host.SaveFolder, "ps1-bios.bin");
 
@@ -21,18 +21,28 @@ public partial class MainActivity
         _host.Ps1Card2Setting = Store.GetBoolean(PrefPs1Card2, false);
         _host.Ps1AnalogSetting = Store.GetBoolean(PrefPs1Analog, false);
         Ps1BiosFile.Chosen = File.Exists(Ps1BiosPath) ? Ps1BiosPath : null; // an imported BIOS runs every region
+        Ps1BiosFile.UseBuiltIn = Store.GetBoolean(PrefPs1BuiltIn, false);
     }
 
     /// <summary>Settings > PlayStation: import a BIOS, forget it, fast boot, the slot 2 card, the analog start.</summary>
     void BindPs1Rows()
     {
+        Bind("ps1-bios", () =>
+        {
+            Choice(RL, ["Your BIOS file", "BeamRacer's built-in"], () => Ps1BiosFile.UseBuiltIn ? 1 : 0, i =>
+            {
+                Store.Edit()!.PutBoolean(PrefPs1BuiltIn, i == 1)!.Apply();
+                Ps1Changed();
+            });
+            Caption(() => "Your BIOS is recommended. BeamRacer's built-in BIOS needs no file, but fewer games run on it so far.");
+        }, [PrefPs1BuiltIn]);
         Bind("ps1-bios-set", () =>
         {
             var b = PanelButton("Import a PlayStation BIOS…", Leave(PickPs1Bios));
             OnRefresh(() => b.Text = "Import a PlayStation BIOS" + (File.Exists(Ps1BiosPath) ? " (set)" : "") + "…");
             Row(b);
             Caption(() => "PlayStation discs (.cue with their track files, .ccd, .iso, .chd) open from the library folder and need your BIOS "
-                + "(for example SCPH1001.BIN): BeamRacer has none of its own. "
+                + "(for example SCPH1001.BIN), or BeamRacer's built-in one (BIOS above). "
                 + (File.Exists(Ps1BiosPath) ? "Imported: " + DescribePs1Bios() + "." : "None imported: a BIOS in a library folder is used, the disc's region first."));
         });
         Bind("ps1-bios-forget", () => Row(PanelButton("Forget the imported BIOS", () => { DeleteImported(Ps1BiosPath); Ps1Changed(); }, () => File.Exists(Ps1BiosPath))));

@@ -1195,3 +1195,74 @@ sources in `docs/cleanroom/FMTOWNS.md`).
   `docs/cleanroom/SATURN.md`.
 - **Confidence**: open (no evidence).
 - **Status**: drafted, not offered (2026-12-30).
+
+## PlayStation: when the BIOS's memmove copies backward
+
+- **Document**: psx-spx, "Kernel (BIOS)", "A(2Ch) - memmove(dst, src, len) - bugged".
+- **Says**: memmove uses "a backwards transfer when src<dst (and, for some reason, only when dst>=src+len)", and the backwards
+  variant transfers len+1 bytes.
+- **Shown**: with SCPH-1001 run as a black box, memmove(S+1, S, 3) on "abcdef" gives "aabcdf" (a backward copy of 4 bytes:
+  the regions overlap, dst < src+len), and memmove(D, S, 3) with D far above S gives "abc" followed by D's old bytes (3 bytes:
+  no overlap, dst >= src+len). So the backward, len+1 transfer is taken when dst < src+len, the opposite of the parenthesis.
+- **Evidence**: `NesTest ps1bios --bios <SCPH1001.BIN>`, the checks "memmove onto an overlap above copies len+1 bytes
+  backward" and "memmove without an overlap copies len bytes"; both BIOSes give the same results (with the BIOS file the
+  test lists any difference).
+- **Proposed correction**: "... by using a backwards transfer when src<dst and the regions overlap (dst<src+len). BUG: the
+  backwards variant transfers len+1 bytes from [src+len..src] down to [dst+len..dst]."
+- **In BeamRacer**: `src/Ps1Core/Ps1Boot/libc.s` (`memmove`); clean-room note in `docs/cleanroom/PS1.md`.
+- **Confidence**: likely (one BIOS version, SCPH-1001; others not run).
+- **Status**: drafted (2026-12-31).
+
+## PlayStation: where the BIOS's strtok starts its next call
+
+- **Document**: psx-spx, "Kernel (BIOS)", "A(23h) - strtok(src, list)".
+- **Says**: the function skips the separators that follow a separator and memorizes the address of the first non-separator
+  for the next call; `",,TEXT,,,END" with list=","  returns "", "TEXT", "END"`.
+- **Shown**: with SCPH-1001 run as a black box, that call sequence returns "", "EXT", "ND", and "A,BC,D" with "," returns
+  "A", "C": the next call starts one byte past the first non-separator. With a list of two characters (",.") the results are
+  as psx-spx gives them ("", "", "TEXT", "", "", "END").
+- **Evidence**: `NesTest ps1bios --bios <SCPH1001.BIN>`, the three strtok checks.
+- **Proposed correction**: replace the first example by `",,TEXT,,,END" with list="," returns "", "EXT", "ND"` and add: "the
+  skipping (one-character lists only) memorizes the address one byte after the first non-separator, so that character is
+  lost: "A,BC,D" returns "A", "C"."
+- **In BeamRacer**: `src/Ps1Core/Ps1Boot/libc.s` (`strtok`); clean-room note in `docs/cleanroom/PS1.md`.
+- **Confidence**: likely (one BIOS version; what happens when the string ends right after the separators is not known:
+  BeamRacer stops at the end).
+- **Status**: drafted (2026-12-31).
+
+## PlayStation: which characters the BIOS's character sets hold
+
+- **Document**: psx-spx, "Kernel (BIOS)", "BIOS Character Sets" and "B(51h) - Krom2RawAdd(shiftjis_code)".
+- **Says**: the ROM holds a 16x15 set at BFC66000h, another at BFC69D68h and an 8x15 set at BFC7F8DEh, each glyph 30 or 15
+  bytes; Krom2RawAdd gives a glyph's address from its Shift-JIS code, for the codes 8140h..84BEh and 889Fh..9872h.
+- **Leaves open**: which characters each set holds and in what order, the bit order of the rows, and what the 8x15 set covers.
+- **Shown**: the address gaps fix the counts: (BFC69D68h - BFC66000h) / 30 = 524 glyphs, which is the number of defined cells
+  of JIS X 0208 rows 1 to 8 (the symbols, digits, Latin, kana, Greek, Cyrillic and box drawing); 2965 glyphs for the second
+  set fill the gap to the 8x15 set, which is JIS rows 16 to 47 (the level 1 kanji, 889Fh..9872h); 95 cells of 15 bytes fill
+  the 8x15 set up to charset 5 at BFC7FE6Fh, which is ASCII 20h..7Eh. BeamRacer lays its own glyphs out that way (rows of 16 bits, most significant bit
+  left). Whether games depend on it was not tested (no game in the test set was seen to draw text through Krom2RawAdd).
+- **Evidence**: the arithmetic above; `NesTest ps1bios` ("font: ..." checks).
+- **Proposed correction**: add "The first set holds the 524 defined characters of JIS X 0208 rows 1-8 (8140h..84BEh) in JIS
+  order, without the undefined cells; the second the 2965 level 1 kanji (889Fh..9872h); charset 4 the 95 ASCII characters
+  20h..7Eh." (as a derivation, until checked).
+- **In BeamRacer**: `src/Ps1Core/Ps1Kanji.cs`, `src/Ps1Core/Ps1BuiltInBios.cs`.
+- **Confidence**: open (derived from the addresses; not checked against a game or the original ROM's output).
+- **Status**: drafted (2026-12-31).
+
+## PlayStation: what StartPAD2 changes besides the pad handler
+
+- **Document**: psx-spx, "Kernel (BIOS)", "B(13h) - StartPAD2()" and "C(0Ah) - ChangeClearRCnt(t,flag)".
+- **Says**: StartPAD2 "enqueues the PadCardIrq handler, and does additionally initialize some flags"; ChangeClearRCnt's
+  defaults are not given.
+- **Shown**: with SCPH-1001 run as a black box, ChangeClearRCnt returns 1 for timers 0, 1, 2 and the vertical blank at the
+  shell's start; after InitPAD2 and StartPAD2 the vertical blank's flag is 0 and I_MASK bit 0 (the vertical blank) is set. A
+  replacement that leaves the flag at 1 never reaches the PadCard handler: the vertical blank element acknowledges the IRQ and
+  ends the exception at priority 1.
+- **Evidence**: `NesTest ps1bios --bios <SCPH1001.BIN>`, the checks "ChangeClearRCnt's defaults" and "after InitPAD2 and
+  StartPAD2".
+- **Proposed correction**: add to StartPAD2: "It sets ChangeClearRCnt(3,0) (so that the PadCardIrq handler receives, and
+  acknowledges, the vblank IRQ) and enables the vblank IRQ in I_MASK"; add to ChangeClearRCnt: "All four flags are 1 after the
+  kernel's start."
+- **In BeamRacer**: `src/Ps1Core/Ps1Boot/card.s` (`start_pad2`), `data.s` (`clear_rcnt`).
+- **Confidence**: likely (one BIOS version).
+- **Status**: drafted (2026-12-31).

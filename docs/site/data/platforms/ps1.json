@@ -5,7 +5,7 @@
   "maker": "Sony",
   "status": "in progress",
   "branch": "worktree-agent-a4b658e541f1432a0",
-  "summary": "Being built: the R3000A with a decoded-instruction cache, the GTE, the GPU's software rasteriser in 1 MB of VRAM, the seven DMA channels, the root counters, the CD-ROM controller with XA-ADPCM and CD-DA, the pads and memory cards, the SPU and the MDEC, written from psx-spx. Runs the user's BIOS (BeamRacer has none): commercial discs boot through the Sony intro to their movies and title screens, and several go into play.",
+  "summary": "Being built: the R3000A with a decoded-instruction cache, the GTE, the GPU's software rasteriser in 1 MB of VRAM, the seven DMA channels, the root counters, the CD-ROM controller with XA-ADPCM and CD-DA, the pads and memory cards, the SPU and the MDEC, written from psx-spx. Runs the user's BIOS (recommended): commercial discs boot through the Sony intro to their movies and title screens, and several go into play. BeamRacer's own built-in BIOS (new) boots every disc at hand to its own code without Sony's BIOS.",
   "planned": "Phase 1 (done): the whole console on the user's BIOS, discs from the shared CD layer (.cue, .ccd, .iso, .chd, zips, .m3u sets), the digital pads, memory card 1 as the battery save, save states, rewind and run-ahead, in the three apps and libretro. Phase 2 (this sitting): Chrono Cross past New Game and Tail Concerto's movies, L1-R3, Analog and both sticks bound in the three apps and libretro, DualShock analog mode at start, the memory card in slot 2, the VRAM / texture page / CLUT viewers, the SPU voice viewer, the R3000A debugger with COP0 and GTE registers, the RetroAchievements disc hash, disc swaps from .m3u sets. Next: the shell's menu artefacts, DMA / GPU / MDEC timing, the achievements memory map, .m3u sets on Android, Android speed, timing checked against public test programs.",
   "core": "cores/ps1.md",
   "cleanroom": [
@@ -62,13 +62,13 @@
     },
     {
       "name": "BeamRacer BIOS",
-      "status": "queued",
-      "notes": "what it must provide: docs/cleanroom/PS1.md"
+      "status": "in progress",
+      "notes": "a real 512 KB ROM assembled from committed MIPS sources (the kernel's RAM layout, exception handler, A/B/C tables, events, threads, timers, heap, C library, pads) with the CD file system, memory card files, executable loading and TTY answered by reserved traps in C#; 124 of the 576 table entries in MIPS, 55 by trap; the 13 discs at hand reach their own code on it (NesTest ps1bios discs); Settings > PlayStation > BIOS; docs/cleanroom/PS1.md"
     }
   ],
   "firmware": {
-    "summary": "Original only",
-    "builtIn": "None: BeamRacer has no PlayStation BIOS. A disc opened without one says so (the desktop apps ask for the file).",
+    "summary": "Original recommended; built-in optional",
+    "builtIn": "BeamRacer's own BIOS (Settings > PlayStation > BIOS > BeamRacer's built-in; libretro option BIOS = built-in): no logo, intro or licence check, a plain screen without a disc; BIOS id 0 in states and netplay. New: fewer games are known to run on it, so the user's BIOS stays the default. Without the built-in choice and without a BIOS file, a disc says what is needed (the desktop apps ask for the file).",
     "original": "The user's 512 KB BIOS, found by its CRC32 among the known images (docs/cleanroom/PS1.md: names, sizes and hashes only), the disc's region first: the file chosen in Settings > PlayStation (read where it is, never copied), the library's firmware store (catalog platform \"ps1\"), the settings folder, the disc's folder; Android: one imported into the app's files; libretro: the system directory. Its CRC is the IBiosCore identity in states and netplay. Fast boot starts the disc's boot file where the BIOS would start its shell, with no BIOS code changed."
   },
   "tests": [
@@ -77,6 +77,18 @@
       "command": "NesTest ps1test",
       "result": "all passed",
       "source": "tools/NesTest/Ps1Test.cs"
+    },
+    {
+      "suite": "The built-in BIOS: the committed image against its sources, each A/B/C function group against hand-worked results, events, threads, the exception and interrupt chains, SYSTEM.CNF and EXE loading on a synthetic disc, ISO file reads, memory card files (a card written by each BIOS read by the other), the character sets, save states and determinism; with --bios the same calls on the user's BIOS as a black box; each group proven by breaking the code on purpose",
+      "command": "NesTest ps1bios [--bios <file>]",
+      "result": "all passed",
+      "source": "tools/NesTest/Ps1BiosTest*.cs"
+    },
+    {
+      "suite": "The discs at hand on the built-in BIOS and on SCPH-1001 (3600 frames each, Start and Cross from frame 2000)",
+      "command": "NesTest ps1bios discs --bios <file> --frames 3600 --press 2000 <dirs>",
+      "result": "13 of 13 reach their boot program and run their own code on both; none calls a missing function; whether each plays as on Sony's BIOS is not checked in the pictures yet (docs/site/cores/ps1.md)",
+      "source": "tools/NesTest/Ps1BiosTest.Discs.cs"
     },
     {
       "suite": "Boot of the user's discs on SCPH-1001 (5400 frames each, headless, Start and Cross pressed in turn from frame 2000; what the pictures showed noted by a person)",
@@ -106,7 +118,12 @@
   "compat": [
     "ps1"
   ],
-  "improvements": [],
+  "improvements": [
+    {
+      "title": "No BIOS needed",
+      "detail": "BeamRacer's own BIOS (Settings > PlayStation > BIOS > BeamRacer's built-in) boots discs at once with no Sony logo, intro or licence check; the 13 discs at hand reach their own code on it (unverified how far each plays compared with Sony's BIOS, which stays the recommended choice)."
+    }
+  ],
   "knownIssues": [
     {
       "title": "BIOS shell artefacts",

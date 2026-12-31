@@ -317,9 +317,10 @@ Every item restarts a running MSX game.
 
 ### Emulation > PlayStation
 
-- **BIOS**: **Set the BIOS file…** picks a BIOS (512 KB) used for every region, read where it is (its name is shown once set);
-  **Use the library's BIOS (forget the file)** goes back to the BIOS found in the library folders for the disc's region.
-  BeamRacer has no PlayStation BIOS of its own. See [Firmware](firmware.md).
+- **BIOS**: **Your BIOS file (recommended)** or **BeamRacer's built-in (no file needed; fewer games run)**. **Set the BIOS
+  file…** picks a BIOS (512 KB) used for every region, read where it is (its name is shown once set); **Use the library's BIOS
+  (forget the file)** goes back to the BIOS found in the library folders for the disc's region. The built-in BIOS boots the
+  disc at once (no logo or intro) and shows a plain screen without a disc. See [Firmware](firmware.md).
 - **Fast boot (skip the BIOS intro)**: the game starts where the BIOS would show its intro.
 - **Memory card in slot 2**: a second memory card (saved with the first in the game's save once anything is on it).
 - **Pads start in analog mode (DualShock)**: the pads come up in analog mode, as if Analog were pressed (the Analog row
