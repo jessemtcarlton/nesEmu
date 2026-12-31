@@ -66,6 +66,8 @@ public sealed class Pi
         if (_buf.Length < len) _buf = new byte[Math.Max(len, (uint)_buf.Length * 2)];
         var span = _buf.AsSpan(0, (int)len);
         uint dram = DramAddr & 0x7FFFFE;
+        _m.Trace?.Invoke($"PI DMA {(toRdram ? "cart->RDRAM" : "RDRAM->cart")} cart {CartAddr:X8} dram {dram:X6} len {len}");
+        _m.Fence.BeforeRange(dram, len, write: toRdram);
         if (toRdram)
         {
             _m.Cart.ReadBus(CartAddr, span);

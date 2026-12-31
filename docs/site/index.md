@@ -28,9 +28,9 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 6 partial, 5 in progress, 1 queued |
 | Core and CPU projects | 22 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 388,445 in 2,168 files |
+| Source lines (non-blank C# and assembly) | 389,412 in 2,175 files |
 | Test commands | 181 `NesTest` commands (`tools/NesTest/Program.cs`) |
-| Games checked by sweeps | 11,695 titles in 38 sets, 11,056 ok (94.5%) |
+| Games checked by sweeps | 11,695 titles in 38 sets, 11,057 ok (94.5%) |
 
 ## Platforms
 
@@ -57,7 +57,7 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 | [Atari ST](#atari-st) | queued | - | - | - | - | 0 | - |
 | [PlayStation](#playstation) | in progress | PlayStation: 8 of 11 ok, 2026-12-30 | - | Original only | 5,727 | 4 | [core](cores/ps1.md), [compat](compat/ps1.md) |
 | [Saturn](#saturn) | in progress | - | - | Original only | 5,815 | 2 | [core](cores/saturn.md) |
-| [Nintendo 64](#nintendo-64) | in progress | Nintendo 64: 6 of 7 ok, 2026-12-31 | - | None needed | 5,755 | 4 | [core](cores/n64.md), [compat](compat/n64.md) |
+| [Nintendo 64](#nintendo-64) | in progress | Nintendo 64: 7 of 7 ok, 2026-12-31 | - | None needed | 6,439 | 5 | [core](cores/n64.md), [compat](compat/n64.md) |
 
 ## Platforms and variants
 
@@ -406,7 +406,7 @@ Firmware: None: BeamRacer has no Saturn BIOS. Without one the core says what is 
 
 ### Nintendo 64
 
-Nintendo. Status: **in progress** (branch `worktree-agent-a18046298ac35c3b8`). Being built: the VR4300 with its FPU and TLB, the RSP running the games' own microcode, the RDP on a worker thread, the PIF and joybus, the cartridge saves; booted through the cartridge's own IPL3 without Nintendo's PIF ROM. Commercial games boot and run headless (Super Mario 64, Mario Kart 64, Ocarina of Time, GoldenEye 007, Star Fox 64 and Wave Race 64 get past their titles or into their attract scenes); no app opens Nintendo 64 cartridges yet, and none runs at full speed yet.
+Nintendo. Status: **in progress** (branch `n64-speed-wiring`). Being built: the VR4300 with its FPU and TLB, the RSP running the games' own microcode, the RDP on a worker thread, the PIF and joybus, the cartridge saves; booted through the cartridge's own IPL3 without Nintendo's PIF ROM. Commercial games boot and run headless (Super Mario 64, Mario Kart 64, Ocarina of Time, GoldenEye 007, Star Fox 64, Wave Race 64 and Banjo-Kazooie get past their titles or into their attract scenes); four of them run faster than full speed headless, three at 31-55 fps; no app opens Nintendo 64 cartridges yet.
 
 | Variant | Status | Notes |
 |---|---|---|
@@ -419,7 +419,7 @@ Nintendo. Status: **in progress** (branch `worktree-agent-a18046298ac35c3b8`). B
 
 Firmware: BeamRacer's own boot: it sets up what the PIF boot ROM leaves and runs the cartridge's IPL3. No Nintendo code is shipped. Not used. (A user's PIF ROM could be offered as an option later.)
 
-[how the core is built](cores/n64.md) · [compatibility](compat/n64.md) · [N64 clean-room notes](../cleanroom/N64.md) · [known issues](known-issues.md#nintendo-64)
+[how the core is built](cores/n64.md) · [compatibility](compat/n64.md) · [N64 clean-room notes](../cleanroom/N64.md) · [known issues](known-issues.md#nintendo-64) · [improvements](improvements.md#nintendo-64)
 
 ## Test results
 
@@ -586,7 +586,8 @@ As stated in the repository (the source column says where); `docsite` does not r
 | PlayStation | PlayStation input: the rows, the keys and controller defaults, the sticks by how far they are moved, the frame the apps send (desktop and Android) | `NesTest inputmaptest, androidinputtest` | all passed | tools/NesTest/InputMapTest.cs, tools/NesTest/AndroidInputTest.cs |
 | Saturn | Saturn unit checks: SH-2 mapped fetch against the bus fetch, SCU DSP programs, SCU DMA and the SCU interrupt into the master, timer 0, SMPC commands, VDP2 pictures and VDP1 dots against hand-worked cases, CD block command sequences on a synthetic disc, SCSP and 68EC000, save-state round trip, determinism and power cycle; each check proven by breaking the code on purpose | `NesTest saturntest` | all passed | tools/NesTest/SaturnTest.cs |
 | Saturn | Boot of the user's BIOS and disc (headless, bounded, prints how far it got); not run yet: no BIOS or disc at hand | `NesTest saturntest --bios <file> --disc <path> --frames 1800` | not run | tools/NesTest/SaturnTest.cs |
-| Nintendo 64 | Nintendo 64 unit checks on programs and command lists the test writes itself: VR4300 64-bit operations, delay slots, exceptions, Count / Compare, the TLB, the FPU's rounding, FR mode and exceptions; RSP vector operations against hand-worked cases and the decode cache; RDP pixels (fill, scissor, a triangle, a copy-mode texture rectangle, Z, the blender, coverage times alpha); PI / SI / VI / AI DMA and interrupt timing; joybus commands, pak CRCs, EEPROM; save-type detection; byte orders; save-state round trip and determinism; the disassemblers; each check proven by breaking the code on purpose | `NesTest n64test` | all passed | tools/NesTest/N64Test.cs, tools/NesTest/N64Test.Units.cs |
+| Nintendo 64 | Nintendo 64 unit checks on programs and command lists the test writes itself: VR4300 64-bit operations, delay slots, exceptions, Count / Compare, the TLB, the FPU's rounding, FR mode and exceptions; RSP vector operations against hand-worked cases and the decode cache; RDP pixels (fill, scissor, a triangle, a copy-mode texture rectangle, Z, the blender, coverage times alpha); the RSP's SIMD vector unit against the scalar code on 144,000 random operations; the RDP page fences (a late worker, the CPU's and the bus's loads and stores, the VI's scan-out); the RDP freeze (Banjo-Kazooie's start); the waiting-loop skip against stepping; PI / SI / VI / AI DMA and interrupt timing; joybus commands, pak CRCs, EEPROM; save-type detection; byte orders; save-state round trip and determinism; the disassemblers; each check proven by breaking the code on purpose | `NesTest n64test` | all passed | tools/NesTest/N64Test.cs, tools/NesTest/N64Test.Units.cs |
+| Nintendo 64 | Fast paths against slow ones on games: the RDP worker, the RSP's SIMD, the waiting-loop skip and the decode caches on, then all off; every picture and the final state compared | `NesTest n64test --part async --rom <file>... --frames 900 --press 600` | all equal on seven games (Super Mario 64, Mario Kart 64, GoldenEye 007, Star Fox 64, Wave Race 64, Ocarina of Time, Banjo-Kazooie) | tools/NesTest/N64Test.Speed.cs |
 | Nintendo 64 | Boot of commercial cartridges (headless, 1800 frames, Start and A pressed in turn from frame 600; how far each gets is in the compatibility list) | `NesTest n64test --part boot --romdir <dir> --list "Super Mario;Mario Kart;..." --frames 1800 --press 600 --json docs/site/data/compat/n64.json` | see the compatibility list | tools/NesTest/N64Test.cs |
 | all | System-neutral services on a test core and the real cores (rewind, run-ahead, rollback, movies, RAM search, achievements, pacing) | `NesTest coretest` | pass (per the commits that added each core) | commit messages |
 | all | Platform plugin loader and contract with the sample plugin | `NesTest plugintest` | pass | commit message of the plugin SDK |
@@ -613,7 +614,7 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/Mos6502Core` | 8 | 839 |
 | `src/MsxCore` | 48 | 9,648 |
 | `src/MusicCore` | 51 | 6,380 |
-| `src/N64Core` | 20 | 5,755 |
+| `src/N64Core` | 26 | 6,439 |
 | `src/NesAndroid` | 148 | 27,314 |
 | `src/NesCore` | 465 | 74,089 |
 | `src/NesEmu` | 154 | 27,589 |
@@ -631,8 +632,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `tools/Feasibility` | 3 | 470 |
 | `tools/FeasibilityAndroid` | 1 | 61 |
 | `tools/FeasibilityKernels` | 30 | 5,007 |
-| `tools/NesTest` | 343 | 95,556 |
-| total | 2,168 | 388,445 |
+| `tools/NesTest` | 344 | 95,839 |
+| total | 2,175 | 389,412 |
 
 ## Compatibility statuses
 

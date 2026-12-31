@@ -46,7 +46,7 @@ published figures, not run here). The raw output is in `docs/site/data/feasibili
 | PS1 | yes | yes, with a cached interpreter (estimate) | Speed on Android; GTE and GPU accuracy |
 | Pippin | yes | borderline (estimate) | Firmware/OS (Mac OS based) and documentation |
 | Saturn | borderline (needs a faster SH-2 than Sh2Core) | borderline to no (estimate) | Synchronising two SH-2s, the SCU and the VDPs; documentation |
-| N64 | yes: cached interpreter, and the RDP on the GPU or its own CPU thread | needs recompilers and GPU RDP (estimate) | RDP and RSP accuracy |
+| N64 | yes for four of seven games measured: cached interpreters, the RDP on its own CPU thread, the RSP vector unit on SSE (64-167 fps headless; GoldenEye 007, Ocarina of Time and Banjo-Kazooie 31-55 fps, held by the RDP thread) | needs recompilers and GPU RDP (estimate) | RDP and RSP accuracy; the RDP's speed per pixel on one thread |
 | Dreamcast | yes, with a recompiler | borderline (estimate) | Speed (SH-4 at 200 MHz); the PowerVR2 on the GPU |
 | GameCube | no, not with our recompiler design | no | Speed: our IL recompiler runs the Gekko at 0.9x |
 | Wii | no | no | Speed: 0.6x |

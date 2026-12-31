@@ -11,7 +11,11 @@ static partial class N64Test
         FpuChecks();
         TlbChecks();
         RspChecks();
+        SimdChecks();
         RdpChecks();
+        FenceChecks();
+        FreezeChecks();
+        IdleChecks();
         DmaInterruptChecks();
         JoybusChecks();
         SaveTypeChecks();

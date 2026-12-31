@@ -228,3 +228,8 @@ More in [What the app does](app.md).
 - **Graphics and sound viewers.** Every bit-mapped object of the last frame, drawn whole and unscaled, the largest object (usually the frame buffer) as a layer, the CLUT as 16 palettes, and the DAC's left and right with a debug mute and history; the object list is noted only from the first viewer request; scaled objects are shown unscaled (src/AtariCore/Jaguar/Jaguar.Inspect.cs, Tom.Inspect.cs). Read through the shared viewer interfaces (Debug > Pattern Tables & Sprites, Nametable (Background) Viewer, Audio Viewer on the desktop; the Debug screen's tabs on Android, which were not opened on a device for this system (unverified)); nothing is recorded or drawn while no viewer is open. NesTest inspecttest checks that viewing leaves the state and picture unchanged and that the main layer, the sprites and the palettes hold what the core drew (docs/site/tools/viewers.md).
 - **Cheat codes.** Tools > Cheats: raw RAM codes ADDR=VV (8, 16 or 32 bits) in the CPU's address space, rewritten each frame; RAM search's Add to cheat list and Lua emu.addCheat make them too. No cheat device codes and no built-in database for this system (src/NesCore/Cheats/CheatCodes.cs; NesTest cheatsystest).
 
+## Nintendo 64
+
+- **Speed.** The DP interrupt no longer waits for the RDP worker (RDRAM pages in use by commands in flight make the CPU, DMA or VI wait instead), the RSP's vector unit on SSE2 / SSSE3, the waiting loops skipped: 1.6x to 3.5x, with the same pictures and states as without them.
+- **Banjo-Kazooie draws.** The RDP's freeze bit is kept: the game freezes the RDP, sends the next frame and thaws it, and its DP interrupt must come after the thaw.
+

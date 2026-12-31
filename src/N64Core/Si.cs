@@ -55,6 +55,7 @@ public sealed class Si
         if (!toRdram)
         {
             var ram = _m.Rdram;
+            _m.Fence.BeforeRange(DramAddr & (N64.RdramMax - 1), 64, write: false);
             for (int i = 0; i < 64; i++) _m.Pif.Ram[i] = ram[(DramAddr + i) & (N64.RdramMax - 1)];
             _m.Pif.AfterWrite();
         }
@@ -67,6 +68,7 @@ public sealed class Si
         {
             _m.Pif.RunJoybus();
             var ram = _m.Rdram;
+            _m.Fence.BeforeRange(DramAddr & (N64.RdramMax - 1), 64, write: true);
             for (int i = 0; i < 64; i++) ram[(DramAddr + i) & (N64.RdramMax - 1)] = _m.Pif.Ram[i];
             _m.RdramWritten(DramAddr, 64);
         }

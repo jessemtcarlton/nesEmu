@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 
@@ -16,8 +17,9 @@ public sealed partial class Rsp
 {
     /// <summary>The vector registers: register v lane i at [v * 8 + i].</summary>
     public readonly ushort[] V = new ushort[32 * 8];
-    /// <summary>The accumulator per lane (48 bits, kept sign-extended).</summary>
-    public readonly long[] Acc = new long[8];
+    /// <summary>The accumulator per lane (48 bits) in its three 16-bit parts: bits 47-32, 31-16 and 15-0 (the form the
+    /// vector unit's SIMD path works on, <c>Rsp.Simd.cs</c>).</summary>
+    public readonly ushort[] AccHi = new ushort[8], AccMid = new ushort[8], AccLo = new ushort[8];
     public ushort Vco, Vcc;
     public byte Vce;
     public short DivIn, DivOut;
@@ -68,7 +70,9 @@ public sealed partial class Rsp
     void ResetVector()
     {
         Array.Clear(V);
-        Array.Clear(Acc);
+        Array.Clear(AccHi);
+        Array.Clear(AccMid);
+        Array.Clear(AccLo);
         Vco = Vcc = 0;
         Vce = 0;
         DivIn = DivOut = 0;
@@ -104,8 +108,19 @@ public sealed partial class Rsp
         return (ushort)acc;
     }
 
+    /// <summary>Lane <paramref name="i"/>'s accumulator, sign-extended from 48 bits.</summary>
+    public long Acc(int i) => Sx48((long)AccHi[i] << 32 | (long)AccMid[i] << 16 | AccLo[i]);
+
+    /// <summary>Sets lane <paramref name="i"/>'s accumulator to the low 48 bits of <paramref name="v"/>.</summary>
+    public void SetAcc(int i, long v)
+    {
+        AccHi[i] = (ushort)(v >> 32);
+        AccMid[i] = (ushort)(v >> 16);
+        AccLo[i] = (ushort)v;
+    }
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    void SetAccLo(int i, ushort v) => Acc[i] = (Acc[i] & ~0xFFFFL) | v;
+    static long WithLo(long acc, ushort v) => (acc & ~0xFFFFL) | v;
 
     // ------------------------------------------------------------------ COP2
 
@@ -147,7 +162,23 @@ public sealed partial class Rsp
         lane = (b & 1) == 0 ? (ushort)((lane & 0x00FF) | x << 8) : (ushort)((lane & 0xFF00) | x);
     }
 
+    /// <summary>Runs a vector operation: the SIMD path where the host has it, else the scalar one.</summary>
     void VectorOp(uint instr)
+    {
+        if (UseSimd && VectorOpSimd(instr)) return;
+        VectorOpScalar(instr);
+    }
+
+    /// <summary>A vector operation lane by lane: the reference the SIMD path is checked against (n64test).</summary>
+    internal void VectorOpScalar(uint instr)
+    {
+        Span<long> acc = stackalloc long[8];
+        for (int i = 0; i < 8; i++) acc[i] = Acc(i);
+        VectorOpScalar(instr, acc);
+        for (int i = 0; i < 8; i++) SetAcc(i, acc[i]);
+    }
+
+    void VectorOpScalar(uint instr, Span<long> acc)
     {
         int e = (int)(instr >> 21) & 15, vt = (int)(instr >> 16) & 31, vs = (int)(instr >> 11) & 31, vd = (int)(instr >> 6) & 31;
         int fn = (int)(instr & 0x3F);
@@ -162,17 +193,17 @@ public sealed partial class Rsp
             case 0x01: // VMULU
                 for (int i = 0; i < 8; i++)
                 {
-                    long acc = (long)(short)V[s0 + i] * (short)t[i] * 2 + 0x8000;
-                    Acc[i] = Sx48(acc);
-                    res[i] = fn == 0 ? ClampSigned(Acc[i]) : ClampUnsigned(Acc[i]);
+                    long product = (long)(short)V[s0 + i] * (short)t[i] * 2 + 0x8000;
+                    acc[i] = Sx48(product);
+                    res[i] = fn == 0 ? ClampSigned(acc[i]) : ClampUnsigned(acc[i]);
                 }
                 break;
             case 0x08: // VMACF
             case 0x09: // VMACU
                 for (int i = 0; i < 8; i++)
                 {
-                    Acc[i] = Sx48(Acc[i] + (long)(short)V[s0 + i] * (short)t[i] * 2);
-                    res[i] = fn == 8 ? ClampSigned(Acc[i]) : ClampUnsigned(Acc[i]);
+                    acc[i] = Sx48(acc[i] + (long)(short)V[s0 + i] * (short)t[i] * 2);
+                    res[i] = fn == 8 ? ClampSigned(acc[i]) : ClampUnsigned(acc[i]);
                 }
                 break;
             case 0x03: // VMULQ (unverified)
@@ -180,17 +211,17 @@ public sealed partial class Rsp
                 {
                     long p = (long)(short)V[s0 + i] * (short)t[i];
                     if (p < 0) p += 31;
-                    Acc[i] = Sx48(p << 16);
-                    res[i] = (ushort)(ClampSigned(Acc[i] >> 1) & ~0xF);
+                    acc[i] = Sx48(p << 16);
+                    res[i] = (ushort)(ClampSigned(acc[i] >> 1) & ~0xF);
                 }
                 break;
             case 0x0B: // VMACQ (unverified)
                 for (int i = 0; i < 8; i++)
                 {
-                    long a = Acc[i];
+                    long a = acc[i];
                     if ((a & (1L << 21)) == 0) a += (a & (1L << 47)) != 0 ? 1L << 21 : -(1L << 21);
-                    Acc[i] = Sx48(a);
-                    res[i] = (ushort)(ClampSigned(Acc[i] >> 1) & ~0xF);
+                    acc[i] = Sx48(a);
+                    res[i] = (ushort)(ClampSigned(acc[i] >> 1) & ~0xF);
                 }
                 break;
             case 0x02: // VRNDP (unverified)
@@ -198,73 +229,73 @@ public sealed partial class Rsp
                 for (int i = 0; i < 8; i++)
                 {
                     long add = (vs & 1) != 0 ? (long)(short)t[i] << 16 : (short)t[i];
-                    long a = Acc[i];
+                    long a = acc[i];
                     if (fn == 2 ? a >= 0 : a < 0) a = Sx48(a + add);
-                    Acc[i] = a;
+                    acc[i] = a;
                     res[i] = ClampSigned(a);
                 }
                 break;
             case 0x04: // VMUDL
                 for (int i = 0; i < 8; i++)
                 {
-                    Acc[i] = ((long)V[s0 + i] * t[i]) >> 16;
-                    res[i] = ClampLow(Acc[i]);
+                    acc[i] = ((long)V[s0 + i] * t[i]) >> 16;
+                    res[i] = ClampLow(acc[i]);
                 }
                 break;
             case 0x0C: // VMADL
                 for (int i = 0; i < 8; i++)
                 {
-                    Acc[i] = Sx48(Acc[i] + (((long)V[s0 + i] * t[i]) >> 16));
-                    res[i] = ClampLow(Acc[i]);
+                    acc[i] = Sx48(acc[i] + (((long)V[s0 + i] * t[i]) >> 16));
+                    res[i] = ClampLow(acc[i]);
                 }
                 break;
             case 0x05: // VMUDM
                 for (int i = 0; i < 8; i++)
                 {
-                    Acc[i] = (long)(short)V[s0 + i] * t[i];
-                    res[i] = ClampSigned(Acc[i]);
+                    acc[i] = (long)(short)V[s0 + i] * t[i];
+                    res[i] = ClampSigned(acc[i]);
                 }
                 break;
             case 0x0D: // VMADM
                 for (int i = 0; i < 8; i++)
                 {
-                    Acc[i] = Sx48(Acc[i] + (long)(short)V[s0 + i] * t[i]);
-                    res[i] = ClampSigned(Acc[i]);
+                    acc[i] = Sx48(acc[i] + (long)(short)V[s0 + i] * t[i]);
+                    res[i] = ClampSigned(acc[i]);
                 }
                 break;
             case 0x06: // VMUDN
                 for (int i = 0; i < 8; i++)
                 {
-                    Acc[i] = (long)V[s0 + i] * (short)t[i];
-                    res[i] = ClampLow(Acc[i]);
+                    acc[i] = (long)V[s0 + i] * (short)t[i];
+                    res[i] = ClampLow(acc[i]);
                 }
                 break;
             case 0x0E: // VMADN
                 for (int i = 0; i < 8; i++)
                 {
-                    Acc[i] = Sx48(Acc[i] + (long)V[s0 + i] * (short)t[i]);
-                    res[i] = ClampLow(Acc[i]);
+                    acc[i] = Sx48(acc[i] + (long)V[s0 + i] * (short)t[i]);
+                    res[i] = ClampLow(acc[i]);
                 }
                 break;
             case 0x07: // VMUDH
                 for (int i = 0; i < 8; i++)
                 {
-                    Acc[i] = Sx48(((long)(short)V[s0 + i] * (short)t[i]) << 16);
-                    res[i] = ClampSigned(Acc[i]);
+                    acc[i] = Sx48(((long)(short)V[s0 + i] * (short)t[i]) << 16);
+                    res[i] = ClampSigned(acc[i]);
                 }
                 break;
             case 0x0F: // VMADH
                 for (int i = 0; i < 8; i++)
                 {
-                    Acc[i] = Sx48(Acc[i] + (((long)(short)V[s0 + i] * (short)t[i]) << 16));
-                    res[i] = ClampSigned(Acc[i]);
+                    acc[i] = Sx48(acc[i] + (((long)(short)V[s0 + i] * (short)t[i]) << 16));
+                    res[i] = ClampSigned(acc[i]);
                 }
                 break;
             case 0x10: // VADD
                 for (int i = 0; i < 8; i++)
                 {
                     int r = (short)V[s0 + i] + (short)t[i] + ((Vco >> i) & 1);
-                    SetAccLo(i, (ushort)r);
+                    acc[i] = WithLo(acc[i], (ushort)r);
                     res[i] = (ushort)Math.Clamp(r, -32768, 32767);
                 }
                 Vco = 0;
@@ -273,7 +304,7 @@ public sealed partial class Rsp
                 for (int i = 0; i < 8; i++)
                 {
                     int r = (short)V[s0 + i] - (short)t[i] - ((Vco >> i) & 1);
-                    SetAccLo(i, (ushort)r);
+                    acc[i] = WithLo(acc[i], (ushort)r);
                     res[i] = (ushort)Math.Clamp(r, -32768, 32767);
                 }
                 Vco = 0;
@@ -284,13 +315,13 @@ public sealed partial class Rsp
                     short s = (short)V[s0 + i], tv = (short)t[i];
                     if (s < 0)
                     {
-                        SetAccLo(i, (ushort)(-tv)); // the accumulator takes the negation as it wraps; the register is clamped
+                        acc[i] = WithLo(acc[i], (ushort)(-tv)); // the accumulator takes the negation as it wraps; the register is clamped
                         res[i] = tv == short.MinValue ? (ushort)0x7FFF : (ushort)(-tv);
                     }
                     else
                     {
                         ushort v = s == 0 ? (ushort)0 : t[i];
-                        SetAccLo(i, v);
+                        acc[i] = WithLo(acc[i], v);
                         res[i] = v;
                     }
                 }
@@ -301,7 +332,7 @@ public sealed partial class Rsp
                     for (int i = 0; i < 8; i++)
                     {
                         int r = V[s0 + i] + t[i];
-                        SetAccLo(i, (ushort)r);
+                        acc[i] = WithLo(acc[i], (ushort)r);
                         res[i] = (ushort)r;
                         if ((r & 0x10000) != 0) co |= (ushort)(1 << i);
                     }
@@ -314,7 +345,7 @@ public sealed partial class Rsp
                     for (int i = 0; i < 8; i++)
                     {
                         int r = V[s0 + i] - t[i];
-                        SetAccLo(i, (ushort)r);
+                        acc[i] = WithLo(acc[i], (ushort)r);
                         res[i] = (ushort)r;
                         if (r < 0) co |= (ushort)(1 << i);
                         if (r != 0) co |= (ushort)(0x100 << i);
@@ -326,9 +357,9 @@ public sealed partial class Rsp
                 for (int i = 0; i < 8; i++)
                     res[i] = e switch
                     {
-                        8 => (ushort)(Acc[i] >> 32),
-                        9 => (ushort)(Acc[i] >> 16),
-                        10 => (ushort)Acc[i],
+                        8 => (ushort)(acc[i] >> 32),
+                        9 => (ushort)(acc[i] >> 16),
+                        10 => (ushort)acc[i],
                         _ => 0,
                     };
                 break;
@@ -351,20 +382,20 @@ public sealed partial class Rsp
                         };
                         if (c) cc |= (ushort)(1 << i);
                         res[i] = c ? V[s0 + i] : t[i];
-                        SetAccLo(i, res[i]);
+                        acc[i] = WithLo(acc[i], res[i]);
                     }
                     Vcc = cc;
                     Vco = 0;
                     break;
                 }
-            case 0x24: VclOp(s0, t, res); break;
-            case 0x25: VchOp(s0, t, res); break;
-            case 0x26: VcrOp(s0, t, res); break;
+            case 0x24: VclOp(s0, t, res, acc); break;
+            case 0x25: VchOp(s0, t, res, acc); break;
+            case 0x26: VcrOp(s0, t, res, acc); break;
             case 0x27: // VMRG
                 for (int i = 0; i < 8; i++)
                 {
                     res[i] = ((Vcc >> i) & 1) != 0 ? V[s0 + i] : t[i];
-                    SetAccLo(i, res[i]);
+                    acc[i] = WithLo(acc[i], res[i]);
                 }
                 break;
             case 0x28: case 0x29: case 0x2A: case 0x2B: case 0x2C: case 0x2D:
@@ -380,7 +411,7 @@ public sealed partial class Rsp
                         0x2C => (ushort)(a ^ b),
                         _ => (ushort)~(a ^ b),
                     };
-                    SetAccLo(i, res[i]);
+                    acc[i] = WithLo(acc[i], res[i]);
                 }
                 break;
             case 0x30: case 0x31: case 0x34: case 0x35: // VRCP, VRCPL, VRSQ, VRSQL
@@ -392,7 +423,7 @@ public sealed partial class Rsp
                     uint result = Divide(x, sq, fn is 0x31 or 0x35 && DivInLoaded);
                     DivInLoaded = false;
                     DivOut = (short)(result >> 16);
-                    for (int i = 0; i < 8; i++) SetAccLo(i, t[i]);
+                    for (int i = 0; i < 8; i++) acc[i] = WithLo(acc[i], t[i]);
                     V[d0 + de] = (ushort)result;
                     return;
                 }
@@ -401,21 +432,21 @@ public sealed partial class Rsp
                     int de = vs & 7;
                     DivIn = (short)V[vt * 8 + (e & 7)];
                     DivInLoaded = true;
-                    for (int i = 0; i < 8; i++) SetAccLo(i, t[i]);
+                    for (int i = 0; i < 8; i++) acc[i] = WithLo(acc[i], t[i]);
                     V[d0 + de] = (ushort)DivOut;
                     return;
                 }
             case 0x33: // VMOV
                 {
                     int de = vs & 7;
-                    for (int i = 0; i < 8; i++) SetAccLo(i, t[i]);
+                    for (int i = 0; i < 8; i++) acc[i] = WithLo(acc[i], t[i]);
                     V[d0 + de] = t[de];
                     return;
                 }
             case 0x37: case 0x3F: return; // VNOP, VNULL
             default:
                 // the unused opcodes write zero and set the accumulator's low part to the sum (unverified)
-                for (int i = 0; i < 8; i++) { SetAccLo(i, (ushort)(V[s0 + i] + t[i])); res[i] = 0; }
+                for (int i = 0; i < 8; i++) { acc[i] = WithLo(acc[i], (ushort)(V[s0 + i] + t[i])); res[i] = 0; }
                 break;
         }
         res.CopyTo(V.AsSpan(d0, 8));
@@ -446,7 +477,7 @@ public sealed partial class Rsp
         return result ^ mask;
     }
 
-    void VchOp(int s0, ReadOnlySpan<ushort> t, Span<ushort> res)
+    void VchOp(int s0, ReadOnlySpan<ushort> t, Span<ushort> res, Span<long> acc)
     {
         ushort co = 0, cc = 0;
         byte ce = 0;
@@ -480,13 +511,13 @@ public sealed partial class Rsp
             if (ge) cc |= (ushort)(0x100 << i);
             if (vce) ce |= (byte)(1 << i);
             res[i] = (ushort)r;
-            SetAccLo(i, res[i]);
+            acc[i] = WithLo(acc[i], res[i]);
         }
         Vco = co; Vcc = cc; Vce = ce;
     }
 
     /// <summary>VCL: the low halves of a double-precision clip, after VCH set the flags for the high halves.</summary>
-    void VclOp(int s0, ReadOnlySpan<ushort> t, Span<ushort> res)
+    void VclOp(int s0, ReadOnlySpan<ushort> t, Span<ushort> res, Span<long> acc)
     {
         ushort cc = Vcc;
         for (int i = 0; i < 8; i++)
@@ -514,14 +545,14 @@ public sealed partial class Rsp
             }
             cc = (ushort)((cc & ~(0x101 << i)) | (le ? 1 << i : 0) | (ge ? 0x100 << i : 0));
             res[i] = r;
-            SetAccLo(i, r);
+            acc[i] = WithLo(acc[i], r);
         }
         Vcc = cc;
         Vco = 0;
         Vce = 0;
     }
 
-    void VcrOp(int s0, ReadOnlySpan<ushort> t, Span<ushort> res)
+    void VcrOp(int s0, ReadOnlySpan<ushort> t, Span<ushort> res, Span<long> acc)
     {
         ushort cc = 0;
         for (int i = 0; i < 8; i++)
@@ -545,7 +576,7 @@ public sealed partial class Rsp
             if (le) cc |= (ushort)(1 << i);
             if (ge) cc |= (ushort)(0x100 << i);
             res[i] = (ushort)r;
-            SetAccLo(i, res[i]);
+            acc[i] = WithLo(acc[i], res[i]);
         }
         Vcc = cc;
         Vco = 0;
@@ -573,6 +604,14 @@ public sealed partial class Rsp
             case 4: // LQV: to the end of the 16-byte line
                 {
                     uint a = b + (uint)(off * 16);
+                    if ((a & 15) == 0 && e == 0)
+                    {
+                        // a whole aligned line into the whole register: eight big-endian halfwords
+                        var src = Mem.AsSpan((int)(a & 0xFF0), 16);
+                        var dst = V.AsSpan(vt * 8, 8);
+                        for (int i = 0; i < 8; i++) dst[i] = BinaryPrimitives.ReadUInt16BigEndian(src[(i * 2)..]);
+                        break;
+                    }
                     int n = 16 - (int)(a & 15);
                     for (int i = 0; i < n && e + i < 16; i++) SetByte(vt, e + i, D(a + (uint)i));
                     break;
@@ -651,6 +690,13 @@ public sealed partial class Rsp
             case 4: // SQV
                 {
                     uint a = b + (uint)(off * 16);
+                    if ((a & 15) == 0 && e == 0)
+                    {
+                        var dst = Mem.AsSpan((int)(a & 0xFF0), 16);
+                        var src = V.AsSpan(vt * 8, 8);
+                        for (int i = 0; i < 8; i++) BinaryPrimitives.WriteUInt16BigEndian(dst[(i * 2)..], src[i]);
+                        break;
+                    }
                     int n = 16 - (int)(a & 15);
                     for (int i = 0; i < n; i++) Mem[(a + (uint)i) & 0xFFF] = GetByte(vt, (e + i) & 15);
                     break;

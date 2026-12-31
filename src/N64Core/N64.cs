@@ -21,8 +21,14 @@ public sealed partial class N64
     /// <summary>The installed RDRAM: 4 MB, or 8 MB with the Expansion Pak.</summary>
     public uint RdramSize = RdramMax;
 
+    /// <summary>The RDRAM pages the RDP worker's commands in flight still write or read (created first: the chips hold it).</summary>
+    [NonState] internal readonly RdpFence Fence = new();
+
     /// <summary>CPU cycles since power on.</summary>
     public long Cycles;
+    /// <summary>For n64test's trace (a diagnosis): told of the SP's DMAs, status and PC writes, PI DMAs and exceptions (null:
+    /// nothing is traced).</summary>
+    [NonState] public Action<string>? Trace;
     /// <summary>Set by a debugger hook to leave the CPU loop.</summary>
     [NonState] public bool StopCpu;
 
@@ -146,6 +152,7 @@ public sealed partial class N64
     /// <summary>Raises RCP interrupt <paramref name="n"/> (MI_INTR bit).</summary>
     public void Irq(int n)
     {
+        Trace?.Invoke($"interrupt {n}");
         MiIntr |= 1u << n;
         UpdateIrq();
     }
@@ -217,7 +224,12 @@ public sealed partial class N64
     /// <summary>Reads a word at a physical address (the CPU's RDRAM fast path is in the CPU).</summary>
     public uint Read32(uint p)
     {
-        if (p < RdramMax) return p < RdramSize ? BinaryPrimitives.ReadUInt32BigEndian(Rdram.AsSpan((int)(p & ~3u))) : 0;
+        if (p < RdramMax)
+        {
+            if (p >= RdramSize) return 0;
+            Fence.BeforeRead(p);
+            return BinaryPrimitives.ReadUInt32BigEndian(Rdram.AsSpan((int)(p & ~3u)));
+        }
         if (p < 0x04000000)
         {
             if (p >= 0x03F00000) return RdramRegRead(p);
@@ -248,6 +260,7 @@ public sealed partial class N64
         if (p < RdramMax)
         {
             if (p >= RdramSize) return;
+            Fence.BeforeWrite(p);
             var span = Rdram.AsSpan((int)(p & ~3u), 4);
             BinaryPrimitives.WriteUInt32BigEndian(span, (BinaryPrimitives.ReadUInt32BigEndian(span) & ~mask) | (v & mask));
             Cpu.RamWritten(p);
@@ -275,7 +288,7 @@ public sealed partial class N64
     public byte Peek8(uint a)
     {
         uint p = a & 0x1FFFFFFF;
-        if (p < RdramSize) return Rdram[p];
+        if (p < RdramSize) { Fence.BeforeRead(p); return Rdram[p]; }
         if (p >= 0x04000000 && p < 0x04002000) return Rsp.Mem[p & 0x1FFF];
         if (p >= 0x10000000 && p < 0x1FC00000) return Cart.PeekRom(p - 0x10000000);
         if (p >= 0x1FC007C0 && p < 0x1FC00800) return Pif.Ram[p & 0x3F];
@@ -286,7 +299,7 @@ public sealed partial class N64
     public void Poke8(uint a, byte v)
     {
         uint p = a & 0x1FFFFFFF;
-        if (p < RdramSize) { Rdram[p] = v; Cpu.RamWritten(p); }
+        if (p < RdramSize) { Fence.BeforeWrite(p); Rdram[p] = v; Cpu.RamWritten(p); }
         else if (p >= 0x04000000 && p < 0x04002000) Rsp.PokeMem(p & 0x1FFF, v);
     }
 

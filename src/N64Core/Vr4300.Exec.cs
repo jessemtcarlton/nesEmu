@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Runtime.CompilerServices;
 
 namespace N64Core;
@@ -87,7 +88,44 @@ public sealed partial class Vr4300
     void Branch(bool taken, uint instr)
     {
         _branch = true;
-        if (taken) NextPc = Pc + ((uint)(short)instr << 2);
+        if (taken)
+        {
+            NextPc = Pc + ((uint)(short)instr << 2);
+            if ((short)instr == -1) IdleLoop();
+        }
+    }
+
+    /// <summary>The time skipped in loops that only wait (the speed report).</summary>
+    [NonState] public long IdleCycles;
+    /// <summary>Skip the waiting loops (off: every instruction run, for the comparison in the tests).</summary>
+    [NonState] public bool SkipIdle = true;
+    /// <summary>The time <see cref="Run"/> runs to (0 outside it: a single step never skips).</summary>
+    [NonState] long _until;
+
+    /// <summary>A taken branch to itself whose delay slot is a NOP: nothing changes but the clock until an event (an
+    /// interrupt) comes, so the loop's remaining steps up to the next event are done at once. Each round is the branch and
+    /// its delay slot, one cycle each; the state is left as after that many steps (after the branch or after the slot by
+    /// the count's parity), so the result is the same as running them.</summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    void IdleLoop()
+    {
+        long n = _until - _m.Cycles;
+        if (n <= 0 || _irq || !SkipIdle || Debug != null) return;
+        // the delay slot (Pc now) must be a NOP in RDRAM, on the page being fetched from
+        if ((Pc & 0xFFFFF000) != _fetchPage) return;
+        uint p = _fetchBase | (Pc & 0xFFF);
+        if (p >= _m.RdramSize || BinaryPrimitives.ReadUInt32BigEndian(_ram.AsSpan((int)p)) != 0) return;
+        _m.Cycles += n;
+        IdleCycles += n;
+        if ((n & 1) != 0)
+        {
+            // after the delay slot: back at the branch
+            CurrentPc = Pc;
+            Pc = NextPc;
+            NextPc = Pc + 4;
+            _branch = false;
+            _delaySlot = true;
+        }
     }
 
     /// <summary>A branch-likely: when not taken its delay slot is skipped.</summary>

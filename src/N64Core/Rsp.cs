@@ -84,7 +84,12 @@ public sealed partial class Rsp
     {
         if (p >= 0x04080000)
         {
-            if ((p & 0xF) == 0) { Pc = v & 0xFFC; NextPc = Pc + 4; }
+            if ((p & 0xF) == 0)
+            {
+                Pc = v & 0xFFC;
+                NextPc = Pc + 4;
+                _m.Trace?.Invoke($"SP_PC = {v:X8} (status {Status:X4})");
+            }
             return;
         }
         SetReg((int)((p >> 2) & 7), v);
@@ -126,6 +131,7 @@ public sealed partial class Rsp
 
     void WriteStatus(uint v)
     {
+        _m.Trace?.Invoke($"SP_STATUS <- {v:X8} (was {Status:X4}, PC {Pc:X3})");
         bool wasHalted = (Status & StHalt) != 0;
         if ((v & 0x1) != 0) Status &= ~StHalt;
         if ((v & 0x2) != 0) Status |= StHalt;
@@ -154,8 +160,15 @@ public sealed partial class Rsp
     {
         int len = (int)((v & 0xFFF) | 7) + 1, count = (int)((v >> 12) & 0xFF) + 1, skip = (int)(v >> 20) & 0xFFF;
         uint mem = MemAddr & 0x1FF8, bank = mem & 0x1000, dram = DramAddr & 0xFFFFF8;
+        if (_m.Trace != null)
+        {
+            uint sum = 0;
+            for (int i = 0; i < len * count && i < 0x2000; i++) sum += (dram + (uint)i) < _m.RdramSize ? _m.Rdram[dram + (uint)i] : 0u;
+            _m.Trace($"SP DMA {(toSp ? "RDRAM->SP" : "SP->RDRAM")} mem {mem:X4} dram {dram:X6} len {len} count {count} skip {skip} (RDRAM byte sum {sum:X})");
+        }
         var ram = _m.Rdram;
         bool imem = bank != 0;
+        _m.Fence.BeforeRange(dram, (long)count * (len + skip), write: !toSp);
         for (int row = 0; row < count; row++)
         {
             for (int i = 0; i < len; i++)

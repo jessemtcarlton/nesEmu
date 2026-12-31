@@ -4,9 +4,9 @@
   "name": "Nintendo 64",
   "maker": "Nintendo",
   "status": "in progress",
-  "branch": "worktree-agent-a18046298ac35c3b8",
-  "summary": "Being built: the VR4300 with its FPU and TLB, the RSP running the games' own microcode, the RDP on a worker thread, the PIF and joybus, the cartridge saves; booted through the cartridge's own IPL3 without Nintendo's PIF ROM. Commercial games boot and run headless (Super Mario 64, Mario Kart 64, Ocarina of Time, GoldenEye 007, Star Fox 64 and Wave Race 64 get past their titles or into their attract scenes); no app opens Nintendo 64 cartridges yet, and none runs at full speed yet.",
-  "planned": "This sitting: src/N64Core with NesTest n64test. Next: the app wiring in the Windows, Avalonia and Android apps and libretro (registration and ROM detection, Settings > Nintendo 64 with the save type, the Controller Pak or Rumble Pak per port and the Expansion Pak, the pads with the stick and C buttons, save states, rewind and run-ahead, the viewers for the framebuffer, TMEM and DMEM, the debugger with the VR4300 and RSP disassemblers), speed (the RDP's interrupt without waiting for the worker, the RSP's vector unit, the CPU's memory path), Banjo-Kazooie's RSP start, the VI filters, four controllers.",
+  "branch": "n64-speed-wiring",
+  "summary": "Being built: the VR4300 with its FPU and TLB, the RSP running the games' own microcode, the RDP on a worker thread, the PIF and joybus, the cartridge saves; booted through the cartridge's own IPL3 without Nintendo's PIF ROM. Commercial games boot and run headless (Super Mario 64, Mario Kart 64, Ocarina of Time, GoldenEye 007, Star Fox 64, Wave Race 64 and Banjo-Kazooie get past their titles or into their attract scenes); four of them run faster than full speed headless, three at 31-55 fps; no app opens Nintendo 64 cartridges yet.",
+  "planned": "This sitting: src/N64Core with NesTest n64test. Next: the app wiring in the Windows, Avalonia and Android apps and libretro (registration and ROM detection, Settings > Nintendo 64 with the save type, the Controller Pak or Rumble Pak per port and the Expansion Pak, the pads with the stick and C buttons, save states, rewind and run-ahead, the viewers for the framebuffer, TMEM and DMEM, the debugger with the VR4300 and RSP disassemblers), speed (the RDP rasteriser per pixel, the CPU's memory path), Mario Kart 64's black edges, Super Mario 64's sparkles, the VI filters, four controllers.",
   "core": "cores/n64.md",
   "cleanroom": [
     "../cleanroom/N64.md"
@@ -52,10 +52,16 @@
   },
   "tests": [
     {
-      "suite": "Nintendo 64 unit checks on programs and command lists the test writes itself: VR4300 64-bit operations, delay slots, exceptions, Count / Compare, the TLB, the FPU's rounding, FR mode and exceptions; RSP vector operations against hand-worked cases and the decode cache; RDP pixels (fill, scissor, a triangle, a copy-mode texture rectangle, Z, the blender, coverage times alpha); PI / SI / VI / AI DMA and interrupt timing; joybus commands, pak CRCs, EEPROM; save-type detection; byte orders; save-state round trip and determinism; the disassemblers; each check proven by breaking the code on purpose",
+      "suite": "Nintendo 64 unit checks on programs and command lists the test writes itself: VR4300 64-bit operations, delay slots, exceptions, Count / Compare, the TLB, the FPU's rounding, FR mode and exceptions; RSP vector operations against hand-worked cases and the decode cache; RDP pixels (fill, scissor, a triangle, a copy-mode texture rectangle, Z, the blender, coverage times alpha); the RSP's SIMD vector unit against the scalar code on 144,000 random operations; the RDP page fences (a late worker, the CPU's and the bus's loads and stores, the VI's scan-out); the RDP freeze (Banjo-Kazooie's start); the waiting-loop skip against stepping; PI / SI / VI / AI DMA and interrupt timing; joybus commands, pak CRCs, EEPROM; save-type detection; byte orders; save-state round trip and determinism; the disassemblers; each check proven by breaking the code on purpose",
       "command": "NesTest n64test",
       "result": "all passed",
       "source": "tools/NesTest/N64Test.cs, tools/NesTest/N64Test.Units.cs"
+    },
+    {
+      "suite": "Fast paths against slow ones on games: the RDP worker, the RSP's SIMD, the waiting-loop skip and the decode caches on, then all off; every picture and the final state compared",
+      "command": "NesTest n64test --part async --rom <file>... --frames 900 --press 600",
+      "result": "all equal on seven games (Super Mario 64, Mario Kart 64, GoldenEye 007, Star Fox 64, Wave Race 64, Ocarina of Time, Banjo-Kazooie)",
+      "source": "tools/NesTest/N64Test.Speed.cs"
     },
     {
       "suite": "Boot of commercial cartridges (headless, 1800 frames, Start and A pressed in turn from frame 600; how far each gets is in the compatibility list)",
@@ -67,7 +73,18 @@
   "compat": [
     "n64"
   ],
-  "improvements": [],
+  "improvements": [
+    {
+      "title": "Speed",
+      "detail": "The DP interrupt no longer waits for the RDP worker (RDRAM pages in use by commands in flight make the CPU, DMA or VI wait instead), the RSP's vector unit on SSE2 / SSSE3, the waiting loops skipped: 1.6x to 3.5x, with the same pictures and states as without them.",
+      "source": "docs/site/cores/n64.md"
+    },
+    {
+      "title": "Banjo-Kazooie draws",
+      "detail": "The RDP's freeze bit is kept: the game freezes the RDP, sends the next frame and thaws it, and its DP interrupt must come after the thaw.",
+      "source": "docs/cleanroom/N64.md"
+    }
+  ],
   "knownIssues": [
     {
       "title": "No app opens Nintendo 64 cartridges yet",
@@ -75,14 +92,19 @@
       "source": "docs/site/cores/n64.md"
     },
     {
-      "title": "Not full speed",
-      "detail": "Headless the games run at 12-50 fps of the 60 they need (on a PC shared with other jobs) (the RDP worker, the RSP's vector unit and the CPU's memory path are the costs).",
+      "title": "Not full speed in every game",
+      "detail": "Headless, Super Mario 64, Mario Kart 64, Star Fox 64 and Wave Race 64 run at 64-167 fps; GoldenEye 007, Ocarina of Time and Banjo-Kazooie at 31-55 fps of the 60 they need, held by the RDP worker's speed per pixel (on a PC shared with other jobs).",
       "source": "docs/site/cores/n64.md"
     },
     {
-      "title": "Banjo-Kazooie draws nothing",
-      "detail": "The game runs and reads its pads, but its RSP task starts with an empty IMEM.",
-      "source": "docs/cleanroom/N64.md"
+      "title": "Mario Kart 64's black screen edges",
+      "detail": "In races, areas along the left and bottom edges stay black: their triangles never reach the RDP (the cause is in the RSP's clipping or the game's culling, not found yet).",
+      "source": "docs/site/cores/n64.md"
+    },
+    {
+      "title": "Super Mario 64's title sparkles",
+      "detail": "The sparkles show dark squares (not looked into yet).",
+      "source": "docs/site/cores/n64.md"
     },
     {
       "title": "CIC 6105 games skip their IPL3",
