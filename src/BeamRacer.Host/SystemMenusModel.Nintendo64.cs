@@ -87,7 +87,7 @@ public sealed partial class SystemMenusModel
                     ChangedN64();
                 }, Row: $"n64-pak{port + 1}"));
             }
-            items.Add(Menu($"Pak in controller &{port + 1}", paks, "A Controller Pak keeps game saves (in the game's save file); a Rumble Pak shakes your controller."));
+            items.Add(Menu($"Pak in controller &{port + 1}", paks, "A Controller Pak keeps saves in the game's save file; a Rumble Pak shakes your controller."));
         }
         return Menu(Nintendo64Text, items);
     }
