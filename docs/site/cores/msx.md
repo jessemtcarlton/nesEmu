@@ -22,7 +22,7 @@ Diagram source: [`diagrams/core-msx.txt`](../diagrams/core-msx.txt); the code it
 | Cartridges | `MsxCartridge.cs` | plain (8-64 KB), ASCII 8 KB, ASCII 16 KB (both also with battery RAM), Konami, Konami SCC, R-Type, Harry Fox; `MsxCartridge.Boards.cs` names the board of 16 cartridges the detector cannot settle |
 | Tape | `MsxCassette.cs` | `.cas` blocks through the BIOS's tape entries |
 | Disk | `MsxDiskInterface.cs`, `MsxDos.cs` | a WD2793 interface at 7FF8h-7FFFh with a disk ROM, `.dsk` images through the shared media layer |
-| Firmware | `MsxBios*.cs`, `MsxFirmwareRom.cs`, `MsxFont.cs` | BeamRacer's own BIOS, MSX2 SUB-ROM, disk ROM and DOS; the user's originals optional |
+| Firmware | `MsxBios*.cs`, `MsxFirmwareRom.cs`, `MsxFont.cs`, `MsxFont.Japanese.cs` | BeamRacer's own BIOS, MSX2 SUB-ROM, disk ROM and DOS; the user's originals optional; the international character set, or on Japanese machines the Japanese one (kana, yen sign, kanji graphic characters; BeamRacer's own glyphs) |
 
 ## Timing
 
