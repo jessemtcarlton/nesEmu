@@ -28,7 +28,7 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 6 partial, 5 in progress, 1 queued |
 | Core and CPU projects | 22 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 403,712 in 2,257 files |
+| Source lines (non-blank C# and assembly) | 404,088 in 2,259 files |
 | Test commands | 186 `NesTest` commands (`tools/NesTest/Program.cs`) |
 | Games checked by sweeps | 11,695 titles in 38 sets, 11,059 ok (94.6%) |
 
@@ -40,10 +40,10 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 |---|---|---|---|---|---|---|---|
 | [NES / Famicom](#nes--famicom) | done | NES / Famicom (No-Intro, headered): 1392 of 1392 ok, 2026-12-28<br>Famicom Disk System: 198 of 200 ok, 2 flagged, 2026-12-28 | 20 match, 0 close of 20 | None for cartridges; FDS built-in, original optional | 14,399 | 15 | [core](cores/nes.md), [compat](compat/nes.md) |
 | [Game Boy / Game Boy Color](#game-boy--game-boy-color) | done | Game Boy: 1048 of 1051 ok, 1 flagged, 2026-12-28<br>Game Boy Color: 918 of 928 ok, 4 flagged, 2026-12-28 | gb: 14 match, 5 close of 20; gbc: 0 match, 6 close of 20 | Built-in; original optional | 5,523 | 10 | [core](cores/gb.md), [compat](compat/gb.md) |
-| [Super NES / Super Famicom](#super-nes--super-famicom) | done | Super NES / Super Famicom (No-Intro): 1570 of 1746 ok, 158 flagged, 2026-12-28<br>Satellaview (BS-X) (built-in BIOS): 178 of 212 ok, 5 flagged, 2026-12-27<br>Sufami Turbo (built-in BIOS): 12 of 13 ok, 2026-12-27<br>Super NES / Super Famicom, Super FX games: 8 of 9 ok, 1 flagged, 2026-12-28<br>Super NES / Super Famicom, SA-1 games: 33 of 34 ok, 1 flagged, 2026-12-27 | 7 match, 10 close of 20 | Built-in; none needed | 11,035 | 34 | [core](cores/snes.md), [compat](compat/snes.md) |
+| [Super NES / Super Famicom](#super-nes--super-famicom) | done | Super NES / Super Famicom (No-Intro): 1570 of 1746 ok, 158 flagged, 2026-12-28<br>Satellaview (BS-X) (built-in BIOS): 178 of 212 ok, 5 flagged, 2026-12-27<br>Sufami Turbo (built-in BIOS): 12 of 13 ok, 2026-12-27<br>Super NES / Super Famicom, Super FX games: 8 of 9 ok, 1 flagged, 2026-12-28<br>Super NES / Super Famicom, SA-1 games: 33 of 34 ok, 1 flagged, 2026-12-27 | 7 match, 10 close of 20 | Built-in; none needed | 11,039 | 34 | [core](cores/snes.md), [compat](compat/snes.md) |
 | [Game Boy Advance](#game-boy-advance) | done | Game Boy Advance: 1542 of 1543 ok, 2026-12-31 | 10 match, 8 close of 20 | Built-in; original optional | 6,165 | 13 | [core](cores/gba.md), [compat](compat/gba.md) |
 | [SG-1000 / Master System / Game Gear](#sg-1000--master-system--game-gear) | done | SG-1000: 73 of 73 ok, 2026-12-27<br>Master System / Mark III: 347 of 348 ok, 2026-12-28<br>Game Gear: 353 of 354 ok, 2026-12-28 | sg1000: 3 match, 17 close of 20; sms: 18 match, 2 close of 20; gg: 20 match, 0 close of 20 | None needed | 4,040 | 10 | [core](cores/sega8.md), [compat](compat/sega8.md) |
-| [Mega Drive / Genesis / 32X / Sega CD](#mega-drive--genesis--32x--sega-cd) | done | Mega Drive / Genesis: 925 of 932 ok, 4 flagged, 2026-12-28<br>32X: 34 of 34 ok, 2026-12-27<br>Sega CD / Mega-CD (built-in BIOS): 44 of 62 ok, 18 flagged, 2026-12-28<br>Sega CD / Mega-CD (the user's BIOS files: bios_CD_U/E/J.bin): 50 of 62 ok, 12 flagged, 2026-12-28 | md: 14 match, 6 close of 20; 32x: 0 match, 9 close of 20; segacd: 0 match, 0 close of 6 | None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional | 14,808 | 16 | [core](cores/md.md), [compat](compat/md.md) |
+| [Mega Drive / Genesis / 32X / Sega CD](#mega-drive--genesis--32x--sega-cd) | done | Mega Drive / Genesis: 925 of 932 ok, 4 flagged, 2026-12-28<br>32X: 34 of 34 ok, 2026-12-27<br>Sega CD / Mega-CD (built-in BIOS): 44 of 62 ok, 18 flagged, 2026-12-28<br>Sega CD / Mega-CD (the user's BIOS files: bios_CD_U/E/J.bin): 50 of 62 ok, 12 flagged, 2026-12-28 | md: 14 match, 6 close of 20; 32x: 0 match, 9 close of 20; segacd: 0 match, 0 close of 6 | None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional | 14,812 | 16 | [core](cores/md.md), [compat](compat/md.md) |
 | [Virtual Boy](#virtual-boy) | done | Virtual Boy (No-Intro): 22 of 22 ok, 2026-12-27 | 4 match, 16 close of 20 | - | - | 0 | [core](cores/vb.md), [compat](compat/vb.md) |
 | [Pokémon Mini](#pokémon-mini) | done | Pokémon Mini (No-Intro): 16 of 16 ok, 2026-12-27 | 0 match, 9 close of 16 | - | - | 0 | [core](cores/pokemini.md), [compat](compat/pokemini.md) |
 | [Game & Watch](#game--watch) | partial | Game & Watch (No-Intro program ROM dumps): 12 of 12 ok, 2026-12-27 | - | - | 2,476 | 6 | [core](cores/gameandwatch.md), [compat](compat/gameandwatch.md) |
@@ -55,7 +55,7 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 | [FM Towns](#fm-towns) | partial | FM Towns: 7 of 9 ok, 2 flagged, 2026-12-27 | - | Original only (for now) | 7,853 | 6 | [core](cores/fmtowns.md), [compat](compat/fmtowns.md) |
 | [Atari Jaguar](#atari-jaguar) | in progress | Atari Jaguar: 46 of 46 ok, 2026-12-27 | - | Built-in boot; the original boot ROM optional | 4,935 | 3 | [core](cores/jaguar.md), [compat](compat/jaguar.md) |
 | [Atari ST](#atari-st) | queued | - | - | - | - | 0 | - |
-| [PlayStation](#playstation) | in progress | PlayStation: 8 of 11 ok, 2026-12-30 | - | Original only | 7,623 | 4 | [core](cores/ps1.md), [compat](compat/ps1.md) |
+| [PlayStation](#playstation) | in progress | PlayStation: 8 of 11 ok, 2026-12-30 | - | Original only | 7,663 | 4 | [core](cores/ps1.md), [compat](compat/ps1.md) |
 | [Saturn](#saturn) | in progress | - | - | Original only | 5,841 | 2 | [core](cores/saturn.md) |
 | [Nintendo 64](#nintendo-64) | in progress | Nintendo 64: 7 of 7 ok, 2026-12-31 | - | None needed | 6,439 | 5 | [core](cores/n64.md), [compat](compat/n64.md) |
 
@@ -271,7 +271,7 @@ Commodore. Status: **partial** (branch `commodore`). A cycle-by-cycle 6510 again
 | 1571 / 1581 disks (.d71, .d81) | partial | on the virtual drive (BAM, directory, files, N / V / S on both formats); there is no true 1571 / 1581 drive, so the drive ROMs are not used and fast loaders written for those drives do not run |
 | Joysticks (port swap), paddles, keyboard | done |  |
 | Commodore 1351 mouse (proportional mode) | done | Emulation > Commodore > Controller ports |
-| Paddles through the SID's POT lines (two per port), Koala Pad | done | Emulation > Commodore > Controller ports; the paddle's direction and the Koala Pad's reads are from their common descriptions (unverified) |
+| Paddles through the SID's POT lines (two per port), Koala Pad | done | Emulation > Commodore > Controller ports; the paddle reads 0 at the pot's least resistance and 255 at its most (Programmer's Reference Guide, Appendix O); that clockwise is the least resistance, and the Koala Pad's reads, are from secondary descriptions (unverified) |
 
 Firmware: BeamRacer's own KERNAL (stubs at the documented entry points running C# routines), a V2-format BASIC interpreter and an 8 x 8 font (src/CommodoreCore/CbmFirmware*.cs, CbmFont.cs). Loads and runs cartridges, .prg, .t64, .tap and .d64. Commodore's KERNAL, BASIC and character ROMs and the 1541 drive ROM from the user's files (Auto / Built-in / Original); their CRC is the IBiosCore identity in states and netplay.
 
@@ -383,13 +383,13 @@ Sony. Status: **in progress** (branch `worktree-agent-a4b658e541f1432a0`). Being
 | GPU: GP0 / GP1, software rasteriser, display modes | in progress | triangles, quads, rectangles, lines, Gouraud, 4 / 8 / 15-bit textures, texture window, semi-transparency, dithering, mask bit, drawing area and offset, interlace, 24-bit display; GP0(E1h) bit 10 not modelled; the 640-dot mode shown at half width; drawing takes no time |
 | DMA, interrupts, root counters | in progress | all seven channels, linked-list GPU DMA, the ordering-table clear; transfers take no time |
 | CD-ROM: .cue / .ccd / .iso / .chd / zip, .m3u sets, XA-ADPCM, CD-DA | in progress | the commands and their responses as psx-spx gives them; seek and spin-up times are an invented curve (unverified); XA resampled linearly. .pbp eboots are not supported (no public description was used) |
-| Pads and memory cards | in progress | digital pad and DualShock (analog mode, config commands); the apps and libretro bind every button, Analog and both sticks (pad 2 has its left stick only: the input frame has no room for its right one); Settings > PlayStation starts the pads in analog mode; memory card 1 is the battery save (.mcr), the card in slot 2 is a setting and is saved with card 1 once used (not in libretro, whose save memory is card 1 only) |
+| Pads and memory cards | in progress | digital pad and DualShock (analog mode, config commands); the apps and libretro bind every button, Analog and both sticks of pads 1 and 2 (pad 2's right stick in frame bytes 51-52; movies and netplay carry them, older movies play with it at rest); Settings > PlayStation starts the pads in analog mode; memory card 1 is the battery save (.mcr), the card in slot 2 is a setting and is saved with card 1 once used (not in libretro, whose save memory is card 1 only); save sync copies the .mcr cards and the shared cards' file |
 | SPU | in progress | 24 voices, ADPCM, Gaussian interpolation, ADSR, noise, reverb (without its resampling filter), CD input, capture buffers, SPU IRQ; sound quality not yet compared by ear against hardware recordings |
 | MDEC | in progress | the movies of the discs at hand play; decoding takes no time (unverified) |
 | Viewers, processor debugger, GTE registers | in progress | the whole 1024 x 512 VRAM as a layer, the drawing mode's texture page as 4-bit, 8-bit and 15-bit sheets through the CLUTs the last textured primitives used (the palettes), the 24 SPU voices with mute and waveforms; the R3000A debugger with breakpoints on execution, reads and writes, steps that know the delay slot, and the general, COP0 and GTE registers; no sprites (the GPU keeps no sprite table) and no code/data logger |
 | BeamRacer BIOS | queued | what it must provide: docs/cleanroom/PS1.md |
-| Mouse, GunCon, Justifier (IRQ10), multitaps (up to 8 pads) | done | Settings > PlayStation > Controller ports; the multitap's sockets answer as digital pads |
-| neGcon, analog joystick (flight stick) | done | Controller ports; the neGcon's twist from the mouse X or a pad's stick, I / II / L from Cross / Square / L1 or a script; the analog joystick's sticks from the pad's |
+| Mouse, GunCon, Justifier (IRQ10), multitaps (up to 8 pads) | done | Settings > PlayStation > Controller ports; the multitap's sockets answer as digital pads; Android lists as many players as the plugged multitaps take (two without one) |
+| neGcon, analog joystick (flight stick) | done | Controller ports; the neGcon's twist from the mouse X or a pad's stick, I / II / L from Cross / Square / L1 or a script (netplay carries a joiner's twist and depths to port 2's neGcon); the analog joystick's sticks from the pad's |
 
 Firmware: None: BeamRacer has no PlayStation BIOS. A disc opened without one says so (the desktop apps ask for the file). The user's 512 KB BIOS, found by its CRC32 among the known images (docs/cleanroom/PS1.md: names, sizes and hashes only), the disc's region first: the file chosen in Settings > PlayStation (read where it is, never copied), the library's firmware store (catalog platform "ps1"), the settings folder, the disc's folder; Android: one imported into the app's files; libretro: the system directory. Its CRC is the IBiosCore identity in states and netplay. Fast boot starts the disc's boot file where the BIOS would start its shell, with no BIOS code changed.
 
@@ -632,7 +632,7 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 |---|---|---|
 | `src/AtariCore` | 102 | 13,880 |
 | `src/BeamRacer.Avalonia` | 105 | 17,562 |
-| `src/BeamRacer.Host` | 132 | 19,046 |
+| `src/BeamRacer.Host` | 132 | 19,047 |
 | `src/BeamRacer.Libretro` | 26 | 1,747 |
 | `src/BeamRacer.Sdk` | 45 | 846 |
 | `src/CommodoreCore` | 65 | 10,543 |
@@ -641,21 +641,21 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/GbaCore` | 38 | 6,165 |
 | `src/GwCore` | 15 | 1,539 |
 | `src/M68kCore` | 10 | 1,835 |
-| `src/MdCore` | 53 | 9,383 |
+| `src/MdCore` | 53 | 9,387 |
 | `src/Mos6502Core` | 8 | 839 |
 | `src/MsxCore` | 49 | 9,863 |
 | `src/MusicCore` | 51 | 6,380 |
 | `src/N64Core` | 26 | 6,439 |
-| `src/NesAndroid` | 152 | 28,192 |
-| `src/NesCore` | 487 | 76,987 |
+| `src/NesAndroid` | 152 | 28,191 |
+| `src/NesCore` | 487 | 77,039 |
 | `src/NesEmu` | 155 | 27,910 |
 | `src/PceCore` | 43 | 10,439 |
 | `src/PmCore` | 26 | 2,825 |
-| `src/Ps1Core` | 34 | 7,623 |
+| `src/Ps1Core` | 34 | 7,663 |
 | `src/SaturnCore` | 12 | 4,338 |
 | `src/Sh2Core` | 7 | 1,503 |
 | `src/SmsCore` | 32 | 3,162 |
-| `src/SnesCore` | 67 | 11,035 |
+| `src/SnesCore` | 67 | 11,039 |
 | `src/VbCore` | 23 | 2,745 |
 | `src/X86Core` | 14 | 3,965 |
 | `src/Z80Core` | 6 | 878 |
@@ -663,8 +663,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `tools/Feasibility` | 3 | 470 |
 | `tools/FeasibilityAndroid` | 1 | 61 |
 | `tools/FeasibilityKernels` | 30 | 5,007 |
-| `tools/NesTest` | 360 | 100,510 |
-| total | 2,257 | 403,712 |
+| `tools/NesTest` | 362 | 100,786 |
+| total | 2,259 | 404,088 |
 
 ## Compatibility statuses
 
