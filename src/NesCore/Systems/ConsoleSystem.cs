@@ -47,7 +47,10 @@ public enum ConsoleSystem : byte
     /// <summary>Sega Saturn (a disc and the user's BIOS; the two SH-2s, the SCU and its DSP, the SMPC, VDP1, VDP2, the CD block
     /// and the SCSP with its 68EC000 of SaturnCore). In progress.</summary>
     Saturn = 27,
-    // 28-39 are left to the branches adding other systems
+    /// <summary>Nintendo 64 (a cartridge; the VR4300, the RSP running the game's microcode, the RDP and the PIF of N64Core,
+    /// booted through the cartridge's own IPL3). In progress. (31: 28-30 are left to other branches.)</summary>
+    Nintendo64 = 31,
+    // 28-30 and 32-39 are left to the branches adding other systems
     /// <summary>MSX (MSX1) home computers.</summary>
     Msx = 40,
     /// <summary>MSX2 home computers (the MSX core with the V9938, the SUB-ROM, the memory mapper and the clock).</summary>

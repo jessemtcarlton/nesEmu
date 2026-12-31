@@ -249,6 +249,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "fmtownstest" => FmTownsTest.Run(args),
     "ps1test" => Ps1Test.Run(args),
     "saturntest" => SaturnTest.Run(args),
+    "n64test" => N64Test.Run(args),
     "ps1probe" => Ps1Probe.Run(args),
     "fmtownsprobe" => FmTownsProbe.Run(args),
     "fmtownssweep" => FmTownsSweep.Run(args, (path, list) => CompatJson.Write(path, "fmtowns", "FM Towns", "NesTest fmtownssweep, 60 s per disc, original ROMs",
