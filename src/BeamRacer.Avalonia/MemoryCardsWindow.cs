@@ -80,10 +80,15 @@ sealed class MemoryCardsWindow : Window
         Grid.SetColumn(r, 2);
         panes.Children.Add(l);
         panes.Children.Add(r);
+        // two rows: the system and the shared setting, then the game's own choice (its caption is long)
         var top = new StackPanel
         {
-            Orientation = Orientation.Horizontal, Spacing = 10,
-            Children = { new TextBlock { Text = "System", VerticalAlignment = VerticalAlignment.Center }, _system, _shared, _choiceLabel, _choice },
+            Spacing = 6,
+            Children =
+            {
+                new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Children = { new TextBlock { Text = "System", VerticalAlignment = VerticalAlignment.Center }, _system, _shared } },
+                new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Children = { _choiceLabel, _choice } },
+            },
         };
         var bottom = new DockPanel { LastChildFill = true };
         DockPanel.SetDock(close, Dock.Right);

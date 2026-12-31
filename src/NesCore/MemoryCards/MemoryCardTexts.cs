@@ -6,7 +6,7 @@ public static class MemoryCardTexts
     public const string Title = "Memory cards";
     public const string SystemTip = "Which console's save memory to show.";
     public const string SourceTip = "The card shown on this side: this game's, another game's, the shared cards or a file.";
-    public const string OpenFileTip = "Show a card file on this side (.mcr, .mcd, .mc, .gme; .brm, .sav, .bkr).";
+    public const string OpenFileTip = "Show a card file on this side: a raw or DexDrive PlayStation card, or a backup RAM saved as a file.";
     public const string ListTip = "The saves on this card. Pick one to copy, move, delete or export it.";
     public const string CopyTip = "Copy the save picked on this side to the card on the other side.";
     public const string MoveTip = "Move the save picked on this side to the other card (copy, then delete here).";

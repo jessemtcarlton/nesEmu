@@ -22,8 +22,8 @@ sealed class MemoryCardsForm : Form
     int _frame;
     bool _filling;
 
-    /// <summary>One pane's controls.</summary>
-    sealed class Side
+    /// <summary>One pane's controls (they are disposed with the form; the image list and the icons' bitmaps by <see cref="Dispose"/>).</summary>
+    sealed class Side : IDisposable
     {
         public required CardPane Pane;
         public readonly ComboBox Source = new() { DropDownStyle = ComboBoxStyle.DropDownList, Dock = DockStyle.Fill };
@@ -36,6 +36,14 @@ sealed class MemoryCardsForm : Form
         public IReadOnlyList<CardSource> Sources = [];
         public Button Copy = null!, Move = null!, Delete = null!, Undelete = null!, Format = null!, FormatSega = null!, ImportSave = null!, ExportSave = null!;
         public BackupEntry? Picked => List.SelectedIndices.Count > 0 && List.SelectedIndices[0] < Rows.Count ? Rows[List.SelectedIndices[0]] : null;
+
+        public void Dispose()
+        {
+            Icons.Dispose();
+            foreach (var b in Owned) b.Dispose();
+            Owned.Clear();
+            Source.Dispose(); List.Dispose(); Summary.Dispose(); // no-ops once the form disposed them
+        }
     }
 
     public MemoryCardsForm(EmulatorHost host, Settings settings)
@@ -59,12 +67,14 @@ sealed class MemoryCardsForm : Form
         _shared.CheckedChanged += (_, _) => { if (_filling) return; _m.SharedDefault = _shared.Checked; Say(CardResult.Ok(_shared.Checked ? "Games without their own choice use the shared cards from their next start." : "Games without their own choice use their own cards from their next start.")); };
         _choice.SelectedIndexChanged += (_, _) => { if (!_filling) Say(_m.SetChoice(_choice.SelectedIndex)); };
 
-        var top = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 36, Padding = new Padding(8, 6, 8, 0), WrapContents = false };
+        // the top row wraps on a narrow window: its controls never leave it
+        var top = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Padding = new Padding(8, 6, 8, 0), WrapContents = true };
         top.Controls.AddRange(new Control[] { new Label { Text = "System", AutoSize = true }, _system, _shared, _choiceLabel, _choice });
 
         var panes = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Padding = new Padding(6, 0, 6, 0) };
         panes.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         panes.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        panes.RowStyles.Add(new RowStyle(SizeType.Percent, 100)); // the panes fill the window's height, never more
         panes.Controls.Add(BuildSide(_left, "Copy →", "Move →"), 0, 0);
         panes.Controls.Add(BuildSide(_right, "← Copy", "← Move"), 1, 0);
 
@@ -72,9 +82,11 @@ sealed class MemoryCardsForm : Form
         _tips.SetToolTip(close, T.CloseTip);
         close.Click += (_, _) => Close();
         CancelButton = close;
-        var bottom = new Panel { Dock = DockStyle.Bottom, Height = 38, Padding = new Padding(10, 4, 8, 6) };
-        bottom.Controls.Add(_status);
-        bottom.Controls.Add(new FlowLayoutPanel { Dock = DockStyle.Right, AutoSize = true, Controls = { close } });
+        var bottom = new TableLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 2, RowCount = 1, Padding = new Padding(10, 4, 8, 6) };
+        bottom.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        bottom.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        bottom.Controls.Add(_status, 0, 0);
+        bottom.Controls.Add(close, 1, 0);
         Controls.Add(panes);
         Controls.Add(top);
         Controls.Add(bottom);
@@ -84,11 +96,8 @@ sealed class MemoryCardsForm : Form
         {
             _anim.Stop();
             _anim.Dispose();
-            foreach (var side in new[] { _left, _right })
-            {
-                side.Icons.Dispose();
-                foreach (var b in side.Owned) b.Dispose();
-            }
+            _left.Dispose();
+            _right.Dispose();
         };
         Theme.Apply(this);
         this.AutoScale96();
