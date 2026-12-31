@@ -13,6 +13,8 @@ using SnesCore;
 ///   3. a pack with one recorded tile replaced by a picture whose every pixel is different draws that picture (flipped as the
 ///      tile is) exactly where the capture says the tile is drawn, and every other output pixel is the console's own.
 /// hdtiletest [--testroms dir] [--keep dir]
+/// hdtiletest shot &lt;rom&gt; &lt;md|pce|sgx&gt; &lt;frames&gt; &lt;dir&gt;   records a pack from the game's own play, recolours every tile
+///                                                 and writes the picture at 1x and with the recoloured pack (outside the repository)
 /// </summary>
 static class HdTileTest
 {
@@ -400,6 +402,7 @@ static class HdTileTest
 
     public static int Run(string[] args)
     {
+        if (args.Length > 5 && args[1] == "shot") return Shot(args[2], args[3], int.Parse(args[4], CultureInfo.InvariantCulture), args[5]);
         string roms = "testroms";
         string? keep = null;
         for (int i = 0; i < args.Length - 1; i++)
@@ -475,6 +478,57 @@ static class HdTileTest
         }
         Console.WriteLine($"hdtiletest: {_checks - _fail}/{_checks} checks passed");
         return _fail == 0 ? 0 : 1;
+    }
+
+    /// <summary>
+    /// A look at a real game: runs <paramref name="frames"/> frames of <paramref name="rom"/> recording a 2x pack, recolours
+    /// every recorded tile (red, green and blue turned round, so every replaced pixel shows), runs the game again with that pack
+    /// and writes &lt;dir&gt;/&lt;game&gt;-1x.png (the console's picture) and &lt;dir&gt;/&lt;game&gt;-pack2x.png (the composed one).
+    /// The packs (the game's own graphics) are deleted afterwards.
+    /// </summary>
+    static int Shot(string rom, string system, int frames, string dir)
+    {
+        var sys = system switch { "md" => ConsoleSystem.MegaDrive, "sgx" => ConsoleSystem.SuperGrafx, _ => ConsoleSystem.PcEngine };
+        var data = File.ReadAllBytes(rom);
+        string name = string.Concat(Path.GetFileNameWithoutExtension(rom).TakeWhile(ch => ch != '(').Where(char.IsLetterOrDigit));
+        string packs = Path.Combine(dir, name + "-packs");
+        var core = LoadRom(data, Path.GetFileName(rom), sys);
+        int count;
+        using (var rec = new HdTileSession((IHdTileCore)core, null))
+        {
+            rec.StartRecording(2);
+            Run(core, frames, rec);
+            count = rec.StopRecording()!.Save(Path.Combine(packs, "recorded"));
+        }
+        int w = core.FrameWidth, h = core.FrameHeight;
+        PngWriter.Save(Path.Combine(dir, name + "-1x.png"), core.FrameBuffer.AsSpan(0, w * h).ToArray(), w, h);
+        string recoloured = Path.Combine(packs, "recoloured");
+        Directory.CreateDirectory(recoloured);
+        foreach (var f in Directory.GetFiles(Path.Combine(packs, "recorded")))
+        {
+            string to = Path.Combine(recoloured, Path.GetFileName(f));
+            if (!f.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) { File.Copy(f, to); continue; }
+            var px = PngReader.Decode(File.ReadAllBytes(f), out int pw, out int ph);
+            for (int i = 0; i < px.Length; i++) { uint p = px[i]; px[i] = p & 0xFF000000u | (p & 0xFFFF) << 8 | (p >> 16 & 0xFF); }
+            PngWriter.Save(to, px, pw, ph);
+        }
+        var again = LoadRom(data, Path.GetFileName(rom), sys);
+        using (var session = new HdTileSession((IHdTileCore)again, HdPack.Load(recoloured)))
+        {
+            Run(again, frames, session);
+            int stride = Stride(again.FrameWidth) * 2;
+            var output = new uint[stride * Math.Max(240, again.FrameHeight) * 2];
+            bool ok = session.Render(again.FrameBuffer, again.FrameWidth, again.FrameHeight, output, stride);
+            int ow = again.FrameWidth * 2, oh = again.FrameHeight * 2;
+            var shot = new uint[ow * oh];
+            for (int y = 0; y < oh; y++) output.AsSpan(y * stride, ow).CopyTo(shot.AsSpan(y * ow));
+            if (ok) PngWriter.Save(Path.Combine(dir, name + "-pack2x.png"), shot, ow, oh);
+            int changed = 0;
+            for (int y = 0; y < oh; y++) for (int x = 0; x < ow; x++) if (shot[y * ow + x] != again.FrameBuffer[y / 2 * again.FrameWidth + x / 2]) changed++;
+            Console.WriteLine($"{name}: {frames} frames, {count} tiles recorded, {w}x{h}; recoloured pack composed: {ok}, {changed} of {ow * oh} HD pixels differ from the console's");
+        }
+        Directory.Delete(packs, true);
+        return 0;
     }
 
     /// <summary>Each core names its own system in a pack, and a pack made for another system is refused (the Mega Drive's and the

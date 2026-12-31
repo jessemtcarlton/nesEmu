@@ -580,9 +580,14 @@ puts the drive's command and status nibbles next to the reference core's.
 - **HD packs** ([HD packs](../tools/hd-packs.md)): while a pack or Record HD pack is attached, planes A and B, the window and
   the sprites note the tile source of each pixel they draw into the line, and the line's winner is recorded (`MdVdp.Hd.cs`;
   compositor and recorder shared, `NesCore/HdPacks`). H32 and H40 (the HD picture keeps the 320-pixel width); Sega CD games
-  the same, 32X games except where the 32X's picture covers the Mega Drive's. Not captured: shadow / highlight pixels, the
-  masked left column, double-resolution interlace, frames that switch width. With nothing attached the picture is the same
-  (`NesTest hdtiletest`).
+  the same, 32X games except where the 32X's picture covers the Mega Drive's. A pixel drawn shadowed or highlighted (the
+  planes shadowed, or an operator sprite over them) keeps the tile that shows there and its intensity: the compositor draws
+  the replacement through the VDP's own channel levels (normal 2n, shadow n, highlight 7 + n of 14 steps) and the recorder
+  records the normal colour it came from. In double-resolution interlace each 8x16 tile is two 8x8 tiles (its halves), the
+  capture is the 448-row picture and each field keeps the other's rows (`HdTileCapture.BeginField`). Not captured: the masked
+  left column, frames that switch width, the 32X's own frame buffer (a bitmap: the pack system takes tiles only). With
+  nothing attached the picture is the same, and a pack changes neither the picture the console makes nor its save state
+  (`NesTest hdtiletest`, `hdpacktest`).
 - **Cheat codes** ([Cheat codes](../tools/cheat-codes.md#mega-drive--genesis-and-32x)): Action Replay RAM codes are written
   before each frame; Game Genie and Action Replay ROM codes replace the cartridge words and bytes the 68000 reads
   (`Md.Cheats.cs`, `Md.Cart.cs`).
