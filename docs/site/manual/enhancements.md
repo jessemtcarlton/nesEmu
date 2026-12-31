@@ -151,9 +151,31 @@ libretro: core options) has three switches against this, all off by default:
 - **Subpixel rasterising**: 3D edges fall between pixels instead of snapping to them, so slow movement is smooth.
 
 Only polygons whose vertices came straight from the geometry chip change; 2D pictures, text and the interface are drawn as on
-the console. The game itself runs exactly as on the console (the enhanced picture is drawn into a VRAM of its own), so the
-switches apply at once, are each player's own in netplay, are not recorded in movies and are allowed in RetroAchievements
-hardcore mode. A game that changes its vertices on the main CPU before drawing them keeps the console's positions there.
+the console. A game that changes its vertices on the main CPU before drawing them keeps the console's positions there.
+
+More switches in the same place, also off by default:
+
+- **Internal resolution** (1x (the console's resolution) to 8x; Android: up to 4x): the whole picture is drawn 2 to 8 times as
+  wide and as tall, so 3D edges and textures are sharp on a large screen. With precise geometry 3D lands between the console's
+  pixels too. Effects that draw into a picture and reuse it (render to texture) are drawn at the higher resolution as well.
+  Each step costs memory (8 MB times the scale squared: 32 MB at 4x, 128 MB at 8x) and speed (see the
+  [core page](../cores/ps1.md#speed)); when there is not enough memory a lower scale is used.
+- **True colour (no dithering)**: the PlayStation draws in 15-bit colour with a fine dither pattern over its shading. With this
+  on, colours keep 24 bits and there is no dither: smooth gradients. Off keeps the console's 15-bit look at any resolution.
+- **Widescreen (16:9)** (needs precise geometry): 3D is drawn narrower and the picture is shown 16:9, so 3D games show more
+  at the sides. The game itself is not changed, so it still leaves out what it would not show on a 4:3 screen: things can be
+  missing or pop in at the far sides. 2D (the HUD, menus, text, pre-rendered backgrounds) is stretched to the wider picture,
+  and in games with pre-rendered backgrounds (Resident Evil, for one) the 3D characters no longer line up with
+  the background: leave it off for those.
+- **Texture filtering (bilinear)**: textures are blended smoothly between their texels instead of showing blocky texels up close.
+  **Keep 2D sharp** (on by default, with filtering) leaves sprites, text and 2D screens drawn texel for pixel with the console's
+  sharp texels.
+
+The game itself runs exactly as on the console (the enhanced picture is drawn into a VRAM of its own), so all the switches
+apply at once, are each player's own in netplay, are not recorded in movies and are allowed in RetroAchievements hardcore
+mode. With a higher internal resolution, run-ahead and rewind copy the larger picture's VRAM with each state they keep, which
+costs speed at 4x and above. The scanline and CRT filters, thumbnails and the video recorder show the console's resolution
+(with the enhancements' colours and shapes).
 
 ## High-resolution Mode 7 and rotation
 

@@ -91,9 +91,15 @@
       "source": "tools/NesTest/Ps1Test.Enhance.cs"
     },
     {
-      "suite": "With the enhancements off, every boot disc's picture and state hashes every 30 frames are the same as the build before them; with them on, the CPU-visible state hashes are the same as off",
-      "command": "NesTest ps1test --bios <file> --disc <path>... --frames 5400 --press 2000 --against <hashes> / --enhance --determinism",
-      "result": "all passed (10 discs, 180 picture and state hashes each; 90 state hashes each with them on)",
+      "suite": "Picture enhancements at a higher internal resolution: hand-worked coverage at 2x and 4x, an edge at a half pixel, 1:1 texels as N x N blocks, render to texture at 2x (a sprite reads a drawn texture's sub-texels), true colour on a dithered gradient, the widescreen narrowing about the projection's centre with RAM, VRAM and CPU and GTE registers the same as without it, bilinear filtering of a known texel pair, filtering within the primitive's texels and without transparent ones, keep 2D sharp, large primitives drawn alike with their rows shared among threads and on one, 4x enhanced VRAM kept with states; each proven by breaking the code on purpose",
+      "command": "NesTest ps1test",
+      "result": "all passed",
+      "source": "tools/NesTest/Ps1Test.Picture.cs"
+    },
+    {
+      "suite": "With the enhancements off, every boot disc's picture and state hashes every 30 frames are the same as the build before them; with every one on (4x, true colour, widescreen, filtering), the CPU-visible state hashes are the same as off",
+      "command": "NesTest ps1test --bios <file> --disc <path>... --frames 5400 --press 2000 --against <hashes> / --enhance --scale 4 --determinism",
+      "result": "all passed (10 discs, 180 picture and state hashes each; 90 state hashes each with everything on at 4x)",
       "source": "tools/NesTest/Ps1Test.Enhance.cs"
     },
     {
@@ -121,7 +127,11 @@
   "improvements": [
     { "title": "Precise geometry (PGXP, optional)", "detail": "RTPS / RTPT keep a floating-point copy of each projected vertex (X, Y and its depth) beside the 16-bit integers, followed through SWC2 / MFC2, LW / SW of the same word, register moves, MTC2 / LWC2 and DMA or SW to GP0; a polygon vertex that arrives unchanged is drawn from it, anything else keeps the integer. Alone it rounds the precise positions to whole pixels. Picture only: the real VRAM, the CPU-visible state and states are unchanged (NesTest ps1test --determinism), so it is allowed in netplay, movies and hardcore (src/Ps1Core/Pgxp.cs, Gte.Pgxp.cs, R3000A.Pgxp.cs, Gpu.Enhance.cs). Off by default." },
     { "title": "Perspective-correct textures (optional)", "detail": "Triangles whose three vertices have a precise depth get their texture coordinates and Gouraud colours interpolated as value / depth and 1 / depth instead of affinely: no warping or swimming textures; quads stay two triangles as on the console. Checked against hand-worked texels (NesTest ps1test). Needs precise geometry (src/Ps1Core/Gpu.Enhance.cs). Off by default." },
-    { "title": "Subpixel rasterising (optional)", "detail": "Precise vertices keep their fractions, with the console's fill rule (a pixel's point inside or on a top or left edge), so 3D edges move smoothly and whole-number vertices (2D, the interface) cover exactly the console's pixels; with all three off every disc's pictures are the same as before, frame for frame (NesTest ps1test --against). Needs precise geometry (src/Ps1Core/Gpu.Enhance.cs). Off by default." }
+    { "title": "Subpixel rasterising (optional)", "detail": "Precise vertices keep their fractions, with the console's fill rule (a pixel's point inside or on a top or left edge), so 3D edges move smoothly and whole-number vertices (2D, the interface) cover exactly the console's pixels; with all three off every disc's pictures are the same as before, frame for frame (NesTest ps1test --against). Needs precise geometry (src/Ps1Core/Gpu.Enhance.cs). Off by default." },
+    { "title": "Internal resolution 2x-8x (optional)", "detail": "The enhanced picture is drawn at 2 to 8 times the console's resolution into an enhanced VRAM of its own (1024 x 512 times the scale): polygons, lines and rectangles with finer edges (from precise vertices where there are some), VRAM copies and CPU uploads made larger, CPU readbacks from the real VRAM, textures the game drew itself read at the finer resolution (render to texture). Memory 8 MB times the scale squared, used only where the process has room; Android 1x-4x. Shown through the apps' HD picture and the libretro core's larger frame (src/Ps1Core/Gpu.Hd.cs). Off (1x) by default." },
+    { "title": "True colour (optional)", "detail": "8 bits a colour channel through shading, modulation and semi-transparency, without the console's dither; off keeps the 15-bit look and dither pattern at every scale (src/Ps1Core/Gpu.Hd.cs). Off by default." },
+    { "title": "Widescreen 16:9 (optional, picture only)", "detail": "3D from precise vertices is drawn narrowed by 3/4 about the GTE's projection centre and the picture shown 4/3 as wide; the GTE and the game's maths are untouched, so CPU-visible state is unchanged (checked by ps1test). What the game culls at the 4:3 edges stays missing; 2D, the HUD and pre-rendered backgrounds are stretched, and 3D over pre-rendered backgrounds no longer lines up. Needs precise geometry. Off by default." },
+    { "title": "Texture filtering (optional)", "detail": "Bilinear filtering of textured polygons and rectangles (transparent texels left out); Keep 2D sharp (on by default) leaves rectangles and 1:1 2D polygons with the console's nearest texel. No xBR-style smoothing (src/Ps1Core/Gpu.Hd.cs). Off by default." }
   ],
   "knownIssues": [
     {

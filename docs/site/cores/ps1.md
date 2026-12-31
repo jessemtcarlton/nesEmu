@@ -75,7 +75,7 @@ changed ([PS1.md](../../cleanroom/PS1.md)).
 
 ## Picture enhancements
 
-Settings > PlayStation has three switches, all off by default (off is the console's picture). They change only the picture:
+Settings > PlayStation has seven switches and the internal resolution, all off by default (off is the console's picture). They change only the picture:
 the CPU, the GTE, RAM and the VRAM the CPU can read back are exactly as without them, so they are allowed in netplay, movies
 and RetroAchievements hardcore mode, and netplay peers or a movie may use different settings
 ([PS1.md](../../cleanroom/PS1.md#picture-enhancements-precise-geometry-perspective-correction-subpixel)).
@@ -96,10 +96,32 @@ and RetroAchievements hardcore mode, and netplay peers or a movie may use differ
   particle-sized triangle (at most 2 x 2 pixels) that would cover fewer pixels from its precise vertices is drawn from the
   integer ones. Needs precise geometry.
 
-The enhanced picture is drawn into a second VRAM that gets every write too; the real VRAM is drawn exactly as before. Neither
-the tracking tables nor the second VRAM are in save states (states stay compatible); the second VRAM is kept beside the last
-8 states saved, so run-ahead, rewind and rollbacks show the enhanced picture at once, and after a state from a file it starts
-as a copy of the real VRAM until the game draws again.
+- **Internal resolution** (1x-8x; Android 1x-4x; `Gpu.Hd.cs`): the enhanced picture is drawn at 2 to 8 times the console's
+  resolution in each direction: polygons, lines and rectangles with N times finer edges (from the precise vertices where there
+  are some, else the console's vertices times N), the display read from the larger VRAM, VRAM copies and CPU uploads (each
+  pixel a block) carried over, CPU readbacks from the real VRAM. A texture the game drew itself (render to texture) is read
+  at the finer resolution. 24-bit display (movies) is the console's picture made larger.
+- **True colour (no dithering)**: 8 bits a colour channel through shading, texturing and semi-transparency, no dither. Off,
+  the enhanced picture keeps the console's 15-bit colours and dither pattern.
+- **Widescreen (16:9)**: 3D from precise vertices is drawn narrowed by 3/4 about the projection's centre and the picture is
+  shown 4/3 as wide, so 3D games show more at the sides. The game's own maths are not touched (picture only), so what the game
+  leaves out beyond the console's screen edges is still missing at the sides; 2D (the HUD, menus, pre-rendered backgrounds)
+  is stretched, and 3D characters over a pre-rendered background (Resident Evil) no longer line up with it. Needs precise
+  geometry.
+- **Texture filtering (bilinear)** with **Keep 2D sharp** (on by default): textures are blended from the four nearest
+  texels; with Keep 2D sharp, sprites and 2D drawn texel for pixel keep the console's sharp texels.
+
+The enhanced picture is drawn into an enhanced VRAM (1024 x 512 times the internal resolution, 8 bits a colour channel) that
+gets every write too, by its own rasteriser; the real VRAM is drawn exactly as before. At 1x on whole-number vertices that
+rasteriser gives the console's pixels exactly. Neither the tracking tables nor the enhanced VRAM are in save states (states
+stay compatible); the enhanced VRAM is kept beside the last states saved (8 at 1x and 2x, 4 at 4x, 1 at 8x: 128 MB at most),
+so run-ahead, rewind and rollbacks show the enhanced picture at once, and after a state from a file it starts as the real
+VRAM made larger until the game draws again. Memory: 8 MB times the scale squared (32 MB at 4x, 128 MB at 8x); a scale is
+used only when the process has room for it (8x: about 1.6 GB available), else the highest that fits. The larger picture is
+shown through the apps' HD picture (`IHiResPictureCore`). At 2x and above a large primitive (4096 enhanced pixels or more)
+has its rows drawn by helper threads too (`HdBands.cs`: a quarter of the processors, at most 3), waiting for them before the
+next primitive; the picture is the same as on one thread. Widescreen asks them to show it wider (`IWidePictureCore`); the
+libretro core sends the larger picture and a 16:9 aspect.
 
 ## Speed
 
@@ -108,6 +130,19 @@ Headless on the development PC (`NesTest ps1test`, one thread, Release), the boo
 enhancements off the speed is the same as without them (a single test of a null field on each hooked instruction; Crash
 Bandicoot and Silent Hill, 3600 frames, run in turn with the build before them: 185-227 fps against 185-216, the PC busy
 with other work); with all three on, Crash Bandicoot ran at 134-147 fps (about 30% slower) and Silent Hill at 143-181.
+
+The picture enhancements cost more as the scale rises. Crash Bandicoot and Silent Hill, 5400 frames, with every switch on
+(true colour, widescreen, filtering, 2D kept sharp), the PC busy with other work (14-99% load from other jobs):
+
+| | off | 1x | 2x | 4x |
+|---|---|---|---|---|
+| Crash Bandicoot | 119 fps | 102 | 76 | 48 |
+| Silent Hill | 115 fps | 76 | 76 | 47 |
+
+At 4x a gameplay frame of Crash Bandicoot (about 970 polygons) takes about 31 ms, 22 ms of it drawing the enhanced
+picture; filtering roughly doubles the cost of a textured polygon. In the ten-disc run at 4x the discs ran at 43-101 fps
+with everything on against 112-157 off, so 4x keeps full speed on this PC; 8x has not been timed, and Android (held to 4x)
+has not been measured.
 
 ## Not done yet
 

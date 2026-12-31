@@ -131,6 +131,57 @@ Polygon Texture Mapping and Shading*, 1991). The design below is BeamRacer's own
 - Unverified: how often real games' vertex words reach the GPU unchanged (the tracking covers the moves above only); games
   that add an offset to the GTE's words on the CPU keep the integer vertex.
 
+## Picture enhancements (internal resolution, true colour, widescreen, texture filtering)
+
+Four more optional enhancements, off by default (Settings > PlayStation; `PictureOptions.cs`, `Gpu.Enhance.cs`, `Gpu.Hd.cs`).
+**Where the ideas come from:** drawing a console's picture at a multiple of its resolution, leaving out the dither, showing
+3D at 16:9 and filtering textures are described in public as features of PlayStation emulators (feature lists, articles,
+forum explanations); no implementation was read. Bilinear filtering and sampling a primitive at a finer grid are textbook
+computer graphics. The 15-bit colour, the 4 x 4 dither, the fill rule and the texture formats are [SPX] GPU. The design below
+is BeamRacer's own.
+
+- **One enhanced VRAM.** With any enhancement on, an enhanced VRAM of 1024 N x 512 N pixels (N = 1-8) with 8 bits a colour
+  channel and the mask bit gets every write the real VRAM gets (polygons, lines, rectangles, fills, VRAM copies, CPU
+  uploads), drawn by its own rasteriser; the real VRAM is drawn exactly as before and is what the CPU reads back. Memory: 8 MB
+  times N squared (128 MB at 8x); a scale is used only when it, its picture and one kept copy fit in a quarter of the memory
+  the process may use, and Android holds it to 4x. Copies kept beside the last states saved: as many as fit in 128 MB (8 at
+  1x and 2x, 4 at 4x, 1 at 8x).
+- **The finer grid.** Console pixel (x, y) is the block of N x N enhanced pixels from (xN, yN). An enhanced pixel is covered
+  when its top-left point, (x / N, y / N) in console pixels, is inside the primitive (the console's top-left rule on edges),
+  so at 1x it is the console's rule and at N x on whole-number vertices it covers exactly the console's blocks with N times
+  finer edges. Colours and texture coordinates are taken at (x + 1/2) / N - 1/2: an N x N block of a 1:1 texture shows the
+  console's own texel. At 1x on whole-number vertices the attribute planes are the console's 16.16 ones, so the result is the
+  console's, pixel for pixel. Lines are one console pixel (N enhanced pixels) thick through the centres of their end pixels;
+  at 1x on whole-number ends they are the console's. Rectangles are N x N blocks of their texel's sub-texels.
+- **Textures.** 4- and 8-bit texels and CLUT colours come from the real VRAM (uploaded data, exact); 15-bit texels from the
+  enhanced VRAM at the sub-texel under the point, so a texture the game drew (render to texture) keeps the finer detail. A
+  15-bit texel whose colour has no bit left at 5 bits a channel and no mask is the console's transparent 0000h.
+- **Colour.** The 15-bit look (true colour off) cuts every result to 5 bits a channel with the console's dither (by console
+  pixel: the console's 4 x 4 pattern at its size) and stores it widened back (c << 3 | c >> 2), so the picture is the
+  console's colours; modulation and semi-transparency are worked in 5 bits as the console does. True colour leaves out the
+  dither and keeps 8 bits through Gouraud shading, modulation (texel x colour / 128) and the four semi-transparency modes;
+  fills keep the command's 24-bit colour. 24-bit display (movies) is made from the real VRAM's bytes, made larger.
+- **Widescreen: picture only.** Widening the GTE's projection (its H or OFX, or the CPU's maths) would change the numbers the
+  game reads back, its culling and its state: not picture only. Instead, the enhanced pass draws the polygons whose vertices
+  came from the GTE (precise geometry) narrowed by 3/4 about the centre of the projection they were made with (the GTE's OFX,
+  kept with each precise vertex), and the apps show the picture 4/3 as wide (16:9). The game's maths are untouched, so the CPU,
+  GTE, RAM and real VRAM are the same as without it (ps1test checks the registers and memory). Consequences: what the game
+  culled at the console's screen edges is still missing at the sides (it sends only what it would show); 2D (rectangles,
+  polygons without precise vertices, the HUD, pre-rendered backgrounds) is stretched; 3D over a pre-rendered background
+  (Resident Evil) no longer lines up with it. A sprite made from one precise point keeps its size and moves to the narrowed
+  place. Netplay, movies and hardcore mode are not affected, as with the other enhancements.
+- **Filtering.** Bilinear: the four nearest texels (texel centres at whole coordinates), weighted by distance; transparent
+  ones are left out, and a pixel more than half of whose weight is transparent is not drawn (sprite edges stay clean). The
+  semi-transparency bit is the heaviest opaque texel's. "Keep 2D sharp" (on by default) leaves the console's nearest texel on
+  rectangles and on polygons without precise vertices whose texture lies 1:1 on the screen (u steps by one a pixel across,
+  v down). xBR-style smoothing of 2D is not done.
+- **Speed: helper threads.** At 2x and above, a primitive whose bounds hold at least 4096 enhanced pixels has its rows shared
+  among helper threads (a quarter of the processors, at most 3) and the emulation thread, which waits for them before the next
+  primitive, so the order of drawing is the console's. Each pixel is worked out from the primitive's planes alone, so the
+  picture is the same however the rows are shared (ps1test compares it with one thread); a 15-bit texture whose page meets the
+  area drawn is drawn on one thread.
+- Unverified: which games draw their 2D with polygons whose texture is not 1:1 (those are filtered with "keep 2D sharp" on).
+
 ## What a BeamRacer BIOS would need
 
 A replacement would have to provide the kernel's A0h / B0h / C0h function tables, the exception handler and the event /

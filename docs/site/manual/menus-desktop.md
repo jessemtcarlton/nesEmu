@@ -325,12 +325,18 @@ Every item restarts a running MSX game.
   less. On its own the vertices are still rounded to whole pixels.
 - **Perspective-correct textures**: textures on 3D polygons follow their depth instead of warping. Needs precise geometry.
 - **Subpixel rasterising**: 3D edges fall between pixels instead of snapping to them. Needs precise geometry.
+- **Internal resolution**: **1x (the console's resolution)**, **2x** to **8x**: the picture drawn at that many times the
+  console's resolution.
+- **True colour (no dithering)**: 24-bit colour, no dither; off keeps the console's 15-bit look.
+- **Widescreen (16:9)**: 3D drawn narrower and the picture shown 16:9; 2D is stretched. Needs precise geometry.
+- **Texture filtering (bilinear)**, with **Keep 2D sharp** (on by default): textures blended smoothly; sprites and 2D screens
+  keep their sharp texels.
 - **Memory card in slot 2**: a second memory card (saved with the first in the game's save once anything is on it).
 - **Pads start in analog mode (DualShock)**: the pads come up in analog mode, as if Analog were pressed (the Analog row
   still switches it).
 
 The BIOS and fast boot restart a running PlayStation game; the card is put in or taken out at once, and the analog mode applies at
-the next reset. The three picture switches apply at once. They change only the picture (the game runs exactly as on the
+the next reset. The picture switches apply at once. They change only the picture (the game runs exactly as on the
 console), so they work in netplay, movies and hardcore mode. See [Enhancements](enhancements.md#playstation-picture-enhancements).
 
 ### Emulation > Atari computers (400 / 800 / XL / XE)
