@@ -26,11 +26,11 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 
 | | |
 |---|---|
-| Platforms | 8 done, 6 partial, 4 in progress, 1 queued |
-| Core and CPU projects | 21 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 388,941 in 2,187 files |
-| Test commands | 184 `NesTest` commands (`tools/NesTest/Program.cs`) |
-| Games checked by sweeps | 11,688 titles in 37 sets, 11,050 ok (94.5%) |
+| Platforms | 8 done, 6 partial, 5 in progress, 1 queued |
+| Core and CPU projects | 22 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
+| Source lines (non-blank C# and assembly) | 395,625 in 2,212 files |
+| Test commands | 185 `NesTest` commands (`tools/NesTest/Program.cs`) |
+| Games checked by sweeps | 11,695 titles in 38 sets, 11,056 ok (94.5%) |
 
 ## Platforms
 
@@ -57,6 +57,7 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 | [Atari ST](#atari-st) | queued | - | - | - | - | 0 | - |
 | [PlayStation](#playstation) | in progress | PlayStation: 8 of 11 ok, 2026-12-30 | - | Original only | 6,319 | 4 | [core](cores/ps1.md), [compat](compat/ps1.md) |
 | [Saturn](#saturn) | in progress | - | - | Original only | 5,815 | 2 | [core](cores/saturn.md) |
+| [Nintendo 64](#nintendo-64) | in progress | Nintendo 64: 6 of 7 ok, 2026-12-31 | - | None needed | 5,756 | 4 | [core](cores/n64.md), [compat](compat/n64.md) |
 
 ## Platforms and variants
 
@@ -403,6 +404,23 @@ Firmware: None: BeamRacer has no Saturn BIOS. Without one the core says what is 
 
 [how the core is built](cores/saturn.md) · [SATURN clean-room notes](../cleanroom/SATURN.md) · [known issues](known-issues.md#saturn)
 
+### Nintendo 64
+
+Nintendo. Status: **in progress** (branch `worktree-agent-a18046298ac35c3b8`). Being built: the VR4300 with its FPU and TLB, the RSP running the games' own microcode, the RDP on a worker thread, the PIF and joybus, the cartridge saves; booted through the cartridge's own IPL3 without Nintendo's PIF ROM. Commercial games boot and run headless (Super Mario 64, Mario Kart 64, Ocarina of Time, GoldenEye 007, Star Fox 64 and Wave Race 64 get past their titles or into their attract scenes); no app opens Nintendo 64 cartridges yet, and none runs at full speed yet.
+
+| Variant | Status | Notes |
+|---|---|---|
+| VR4300 | in progress | MIPS III with 64-bit registers and 32-bit sign extension, delay slots and branch-likely, COP0 exceptions and interrupts, the TLB, Count / Compare, the FPU with FR mode, rounding modes and exceptions; caches not modelled; a decode cache |
+| RSP | in progress | the scalar unit, the vector unit with its accumulators and flags, DMEM / IMEM and DMA; the games' own microcode (no HLE); a decode cache cleared on IMEM writes |
+| RDP | in progress | the full command set, 1- and 2-cycle, fill and copy, combiner and blender, TMEM loads and tile descriptors, all texture formats, perspective, bilinear, Z, coverage and antialiased edges; on a bounded worker thread synchronised at SYNC_FULL; LOD details approximate |
+| MI, PI, SI, AI, VI, PIF / joybus | in progress | DMA and interrupt timing, controllers, Controller Pak and Rumble Pak with their CRCs, EEPROM, the RTC commands; the VI's 16- and 32-bit scan-out (its antialiasing and dedither filters not yet) |
+| Boot without the PIF ROM | in progress | the PIF's state set up, then the cartridge's IPL3 run (the CIC by the IPL3's CRC: 6101, 6102 and 6103 checked on games, 6106 and 7102 unverified); CIC 6105 and unknown IPL3s boot past their IPL3 |
+| App wiring (Windows, Avalonia, Android, libretro) | queued |  |
+
+Firmware: BeamRacer's own boot: it sets up what the PIF boot ROM leaves and runs the cartridge's IPL3. No Nintendo code is shipped. Not used. (A user's PIF ROM could be offered as an option later.)
+
+[how the core is built](cores/n64.md) · [compatibility](compat/n64.md) · [N64 clean-room notes](../cleanroom/N64.md) · [known issues](known-issues.md#nintendo-64)
+
 ## Test results
 
 As stated in the repository (the source column says where); `docsite` does not run tests. Re-run the command to check today's build.
@@ -576,6 +594,8 @@ As stated in the repository (the source column says where); `docsite` does not r
 | PlayStation | PlayStation input: the rows, the keys and controller defaults, the sticks by how far they are moved, the frame the apps send (desktop and Android) | `NesTest inputmaptest, androidinputtest` | all passed | tools/NesTest/InputMapTest.cs, tools/NesTest/AndroidInputTest.cs |
 | Saturn | Saturn unit checks: SH-2 mapped fetch against the bus fetch, SCU DSP programs, SCU DMA and the SCU interrupt into the master, timer 0, SMPC commands, VDP2 pictures and VDP1 dots against hand-worked cases, CD block command sequences on a synthetic disc, SCSP and 68EC000, save-state round trip, determinism and power cycle; each check proven by breaking the code on purpose | `NesTest saturntest` | all passed | tools/NesTest/SaturnTest.cs |
 | Saturn | Boot of the user's BIOS and disc (headless, bounded, prints how far it got); not run yet: no BIOS or disc at hand | `NesTest saturntest --bios <file> --disc <path> --frames 1800` | not run | tools/NesTest/SaturnTest.cs |
+| Nintendo 64 | Nintendo 64 unit checks on programs and command lists the test writes itself: VR4300 64-bit operations, delay slots, exceptions, Count / Compare, the TLB, the FPU's rounding, FR mode and exceptions; RSP vector operations against hand-worked cases and the decode cache; RDP pixels (fill, scissor, a triangle, a copy-mode texture rectangle, Z, the blender, coverage times alpha); PI / SI / VI / AI DMA and interrupt timing; joybus commands, pak CRCs, EEPROM; save-type detection; byte orders; save-state round trip and determinism; the disassemblers; each check proven by breaking the code on purpose | `NesTest n64test` | all passed | tools/NesTest/N64Test.cs, tools/NesTest/N64Test.Units.cs |
+| Nintendo 64 | Boot of commercial cartridges (headless, 1800 frames, Start and A pressed in turn from frame 600; how far each gets is in the compatibility list) | `NesTest n64test --part boot --romdir <dir> --list "Super Mario;Mario Kart;..." --frames 1800 --press 600 --json docs/site/data/compat/n64.json` | see the compatibility list | tools/NesTest/N64Test.cs |
 | all | System-neutral services on a test core and the real cores (rewind, run-ahead, rollback, movies, RAM search, achievements, pacing) | `NesTest coretest` | pass (per the commits that added each core) | commit messages |
 | all | Platform plugin loader and contract with the sample plugin | `NesTest plugintest` | pass | commit message of the plugin SDK |
 | all | Parser fuzzing (files and packets) | `NesTest fuzz` | no recorded totals | tools/NesTest/FuzzTest.cs |
@@ -601,8 +621,9 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/Mos6502Core` | 8 | 839 |
 | `src/MsxCore` | 48 | 9,648 |
 | `src/MusicCore` | 51 | 6,380 |
+| `src/N64Core` | 23 | 5,756 |
 | `src/NesAndroid` | 150 | 27,846 |
-| `src/NesCore` | 476 | 75,793 |
+| `src/NesCore` | 476 | 75,798 |
 | `src/NesEmu` | 155 | 27,909 |
 | `src/PceCore` | 43 | 10,385 |
 | `src/PmCore` | 26 | 2,825 |
@@ -618,8 +639,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `tools/Feasibility` | 3 | 470 |
 | `tools/FeasibilityAndroid` | 1 | 61 |
 | `tools/FeasibilityKernels` | 30 | 5,007 |
-| `tools/NesTest` | 350 | 97,102 |
-| total | 2,187 | 388,941 |
+| `tools/NesTest` | 352 | 98,025 |
+| total | 2,212 | 395,625 |
 
 ## Compatibility statuses
 

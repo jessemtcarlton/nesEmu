@@ -23,6 +23,7 @@
   <Project Path="src/FmTownsCore/FmTownsCore.csproj" />
   <Project Path="src/Ps1Core/Ps1Core.csproj" />
   <Project Path="src/SaturnCore/SaturnCore.csproj" />
+  <Project Path="src/N64Core/N64Core.csproj" />
   <Project Path="src/MdCore/MdCore.csproj" />
   <Project Path="src/MusicCore/MusicCore.csproj" />
   <Project Path="src/BeamRacer.Libretro/BeamRacer.Libretro.csproj" />

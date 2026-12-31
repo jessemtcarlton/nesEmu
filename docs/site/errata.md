@@ -1195,3 +1195,45 @@ sources in `docs/cleanroom/FMTOWNS.md`).
   `docs/cleanroom/SATURN.md`.
 - **Confidence**: open (no evidence).
 - **Status**: drafted, not offered (2026-12-30).
+
+## Nintendo 64: which pixels the RDP blender treats as antialiased edges
+
+- **Document**: n64brew wiki, "Reality Display Processor/Commands", Set Other Modes: the blender ("The blender computes either
+  p⋅a+m⋅b or" a second formula, p⋅a+m⋅b over a+b as a fraction (read from the page's text; unverified in its typeset form),
+  and "The latter is performed only when force_blend is disabled and anti-aliasing is enabled,
+  where it is performed only on edge pixels") and antialias_en ("may enable blending on edge pixels").
+- **Says**: blending with memory happens on "edge pixels", but the page does not say how the RDP tells an edge pixel from
+  an inside one.
+- **Shown**: blending every pixel with partial coverage leaves a light seam along every edge two triangles share: the second
+  triangle's edge pixel is mixed with the first triangle's edge pixel, which was already mixed with the background. Blending
+  only while the new coverage plus the memory's coverage does not overflow (a sum of at most eight eighths: the pixel's other
+  part of the same surface) and writing the pixel unblended when it overflows (a new surface over an old one) removes every
+  seam. Seen in the pictures the games draw (never by reading another emulator's code).
+- **Evidence**: Super Mario 64 (Mario's face on the title screen) and Wave Race 64 (the rock arch in the attract scene):
+  `NesTest n64test --part boot --romdir <dir> --list "Super Mario;Wave Race" --frames 900 --press 400 --shots <dir>`
+  (before: a light line along every shared triangle edge; after: none).
+- **Proposed correction**: add to antialias_en: "A pixel is blended as an edge pixel when the sum of its coverage and the
+  coverage in memory does not overflow (is at most 8); when it overflows the new pixel is written without blending."
+- **In BeamRacer**: `src/N64Core/Rdp.Raster.cs` (`Pixel`, the `overflow` rule; also the coverage written with cvg_dest
+  clamp and color_on_cvg); clean-room note in `docs/cleanroom/N64.md`.
+- **Confidence**: likely (two games agree; the exact overflow boundary at a sum of exactly 8 is not proven).
+- **Status**: drafted, not offered (2026-12-31).
+
+## Nintendo 64: the PIF runs the joybus frame at every read
+
+- **Document**: n64brew wiki, "PIF-NUS", the command byte at PIF RAM 3Fh, bit 0 (joybus command processing).
+- **Says**: setting bit 0 makes the PIF run the joybus commands in PIF RAM; the page does not say whether the frame runs
+  once or at every SI read that follows.
+- **Shown**: libultra's controller reads write the command frame (with bit 0 set) only for the first read, and afterwards
+  only start SI reads of PIF RAM. If the frame runs once, those games read their pads once and never see a button: Super
+  Mario 64, Mario Kart 64 and Wave Race 64 stayed on their titles with Start pressed. When the frame runs at every read until
+  a write clears bit 0, the same games read their pads every frame and go past their titles into the game. Seen by counting
+  the SI DMAs and the joybus commands each game issues (never by reading another emulator's code).
+- **Evidence**: `NesTest n64test --part boot --romdir <dir> --list "Super Mario;Mario Kart;Wave Race" --frames 1800
+  --press 600` (before: 2 to 6 pad reads in 1800 frames; after: about one a frame, and the games leave their titles);
+  `NesTest n64test` ("Joybus: the frame runs at each read while the joybus bit was last written set").
+- **Proposed correction**: add to bit 0: "Once set by a write, the PIF runs the joybus frame at each following PIF RAM read
+  until a write leaves the bit clear."
+- **In BeamRacer**: `src/N64Core/Pif.cs` (`AfterWrite`, `RunJoybus`); clean-room note in `docs/cleanroom/N64.md`.
+- **Confidence**: likely (three games depend on it; whether the bit reads back as set is not known).
+- **Status**: drafted, not offered (2026-12-31).

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Nintendo 64 core: the VR4300 CPU with its FPU and TLB, RDRAM and the RCP's interfaces (MI, PI, SI, AI, VI, RI), the PIF
+       and its joybus (controllers, Controller Pak, Rumble Pak, EEPROM, clock), cartridge saves (SRAM, FlashRAM), the RSP (scalar
+       and vector units, running the game's own microcode) and the RDP rasteriser on a worker thread. Written clean-room from
+       public documentation (docs/cleanroom/N64.md); boots the cartridge's own IPL3 without Nintendo's PIF ROM. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Optimize>true</Optimize>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <EnableAotAnalyzer>true</EnableAotAnalyzer>
+    <RootNamespace>N64Core</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NesCore\NesCore.csproj" />
+  </ItemGroup>
+</Project>
