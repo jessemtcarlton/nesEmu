@@ -307,7 +307,7 @@ public sealed partial class Atari8 : AnticMachine, ICartridgeCore, IBiosCore, IM
         [
             new InputPort("Joystick 1", JoyButtons, 0, 1),
             new InputPort("Joystick 2", JoyButtons, 1, 1),
-        ], FlagsByte, PortInput.FlagReset, PortInput.FlagPower, null, Atari8Keyboard.Keyboard);
+        ], FlagsByte, PortInput.FlagReset, PortInput.FlagPower, null, Atari8Keyboard.Keyboard, DeviceSlots, PortPlugs);
     [NonState] InputLayout? _layout;
 
     /// <summary>The joystick's bits in the NES pad's order so the hosts' pad mapping applies: A / B = fire, Select = SELECT,
@@ -325,6 +325,7 @@ public sealed partial class Atari8 : AnticMachine, ICartridgeCore, IBiosCore, IM
         Pads[1] = frame[1];
         var kb = Atari8Keyboard.Keyboard;
         for (int i = 0; i < KeyFrame.Length; i++) KeyFrame[i] = frame[kb.Offset + i];
+        ApplyPorts(frame); // Atari8.Ports.cs: paddles and Trak-Balls
         DeriveInput();
         bool reset = KeyDown(Atari8Keyboard.Reset);
         if (reset && !ResetKey) Reset();
@@ -341,6 +342,7 @@ public sealed partial class Atari8 : AnticMachine, ICartridgeCore, IBiosCore, IM
             Stick[p] = (byte)(pad >> 4 & 0x0F);
             Gtia.Trigger[p] = (pad & 3) != 0;
         }
+        DerivePorts(); // Atari8.Ports.cs: what a paddle pair or a Trak-Ball puts on the port instead
         int consol = 0;
         if (KeyDown(Atari8Keyboard.Start) || ((Pads[0] | Pads[1]) & 0x08) != 0) consol |= 1;
         if (KeyDown(Atari8Keyboard.Select) || ((Pads[0] | Pads[1]) & 0x04) != 0) consol |= 2;
@@ -363,6 +365,7 @@ public sealed partial class Atari8 : AnticMachine, ICartridgeCore, IBiosCore, IM
     /// Shift and Control; Break raises its own interrupt.</summary>
     protected override void OnLine()
     {
+        TrackballLine(); // Atari8.Ports.cs
         if ((Pokey.Skctl & 2) == 0) { Pokey.KeyHeld = false; Pokey.ShiftHeld = false; HeldKey = -1; return; }
         bool shift = KeyDown(Atari8Keyboard.Shift), ctrl = KeyDown(Atari8Keyboard.Control);
         Pokey.ShiftHeld = shift;

@@ -5,8 +5,18 @@ namespace AtariCore;
 // The 5200's controllers. Input frame (Atari5200Platform.Layout): bytes 0-2 / 3-5 = controllers 1 / 2 (Up, Down, Left, Right,
 // Bottom button, Top button, Start, Pause, Reset, then the keypad 1-9, *, 0, #), bytes 6-7 / 8-9 = controllers 3 / 4 (the
 // same up to keypad 7: the input frame has twelve bytes for the ports). The directions push the analog stick to its edges.
+// SDK 1.1's longer frame: bytes 12-13 say what each port holds (the controller or the Trak-Ball, CX-53), bytes 14-25 the
+// Trak-Balls' movement. The Trak-Ball reads like the controller's stick, pushed in proportion to how fast the ball rolls (the
+// keypad and buttons are the controller's, the port's pad bits): the pot moves from the centre by
+// <see cref="BallCountsPerStep"/> per count a frame (the scale is unverified).
 public sealed partial class Atari5200
 {
+    /// <summary>SDK 1.1 frame bytes: the plugs, the Trak-Balls, the frame's end.</summary>
+    public const int PlugByte = 12, BallBytes = 14, TailEnd = 26;
+    /// <summary>A port's choices.</summary>
+    public const int PortController = 0, PortTrackball = 1;
+    /// <summary>Pot counts per count of the ball's roll in a frame (unverified).</summary>
+    public const int BallCountsPerStep = 12;
     public const int Ports = 4, FrameBytes = 12;
     const int BitUp = 1, BitDown = 2, BitLeft = 4, BitRight = 8, BitBottom = 16, BitTop = 32, BitStart = 64, BitPause = 128, BitReset = 256;
     /// <summary>The stick's position for a direction held (the pots run 0-228; a controller spans at least 160 counts).</summary>
@@ -29,8 +39,18 @@ public sealed partial class Atari5200
             Buttons[p] = b;
             StickX[p] = (b & BitLeft) != 0 ? StickLow : (b & BitRight) != 0 ? StickHigh : StickCentre;
             StickY[p] = (b & BitUp) != 0 ? StickLow : (b & BitDown) != 0 ? StickHigh : StickCentre;
+            int plug = frame.Length > PlugByte + 1 ? frame[PlugByte + p / 2] >> (p % 2 * 4) & 0xF : PortController;
+            if (plug != PortTrackball || frame.Length < TailEnd) continue;
+            int o = BallBytes + p * 3;
+            StickX[p] = BallPot((sbyte)frame[o]);
+            StickY[p] = BallPot((sbyte)frame[o + 1]);
+            if ((frame[o + 2] & DeviceSpec.Left) != 0) Buttons[p] |= BitBottom;
+            if ((frame[o + 2] & DeviceSpec.Right) != 0) Buttons[p] |= BitTop;
         }
     }
+
+    /// <summary>A Trak-Ball axis's pot for a roll of <paramref name="counts"/> this frame.</summary>
+    public static byte BallPot(int counts) => (byte)Math.Clamp(StickCentre + counts * BallCountsPerStep, StickLow, StickHigh);
 
     public bool LagFrame => !InputRead;
 

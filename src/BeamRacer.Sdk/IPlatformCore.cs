@@ -120,6 +120,12 @@ public interface IPlatformCore : IDisposable
     /// after each <see cref="Load"/>.</summary>
     IReadOnlyList<MemoryRegion> Memory { get; }
 
+    // ---------------------------------------------------------------- devices (SDK 1.1)
+
+    /// <summary>The choice for each of the layout's <see cref="InputLayoutSpec.Plugs"/> the loaded game needs (-1: no opinion), or
+    /// null (default). Read after <see cref="Load"/>; the app plugs them in when the user lets the game choose its devices.</summary>
+    IReadOnlyList<int>? SuggestedPlugs() => null;
+
     // ---------------------------------------------------------------- optional
 
     /// <summary>The app is about to run frames whose picture and sound are not used (run-ahead, and rollback re-running frames

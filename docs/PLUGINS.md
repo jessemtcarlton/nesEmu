@@ -53,7 +53,9 @@ with the reason), its version, author, file and SHA-256, the platforms it added,
 
 ## Versions
 
-The SDK's version is the `BeamRacer.Sdk` assembly version, `major.minor.0.0` (now **1.0**), also `SdkVersion.Current`.
+The SDK's version is the `BeamRacer.Sdk` assembly version, `major.minor.0.0` (now **1.1**), also `SdkVersion.Current`. 1.1 added the
+devices and port choices of the input frame (`InputLayoutSpec.Bytes`, `Devices`, `Plugs`, `IPlatformCore.SuggestedPlugs`); a
+plugin built for 1.0 loads unchanged and keeps its 12-byte frame.
 
 - **minor** goes up when something is added (a new optional interface member with a default implementation, a new
   `PlatformInfo` property with a default, a new enum value at the end). Old plugins keep working.
@@ -61,7 +63,7 @@ The SDK's version is the `BeamRacer.Sdk` assembly version, `major.minor.0.0` (no
 
 A plugin built against SDK `M.m` loads in an app with SDK `M.n` when `m <= n` (`SdkVersion.IsCompatible`). Otherwise it is not
 loaded and Help > Plugins says why, in words the user can act on: *"Not loaded: it was built for plugin SDK 1.9, newer than this
-BeamRacer's SDK 1.0: update BeamRacer"*, or *"... which this BeamRacer (SDK 2.0) no longer supports: update the plugin"*. The
+BeamRacer's SDK 1.1: update BeamRacer"*, or *"... which this BeamRacer (SDK 2.0) no longer supports: update the plugin"*. The
 check reads only metadata, so an incompatible plugin never runs.
 
 A plugin's own version (`PluginInfo.Version`) is free text, semver recommended. It goes into save states (for messages) and
@@ -176,7 +178,8 @@ also skip writing them, but not the state changes that making them brings.
 
 ### Input
 
-See [Input](#input). `SetInput` is called before every frame with the 12-byte frame. `LagFrame`: the last frame did not read
+See [Input](#input). `SetInput` is called before every frame with the 12-byte frame (SDK 1.1: `InputLayoutSpec.Bytes`
+bytes, up to 62, when the layout asks for more). `LagFrame`: the last frame did not read
 input (for movie tools; false if the core cannot tell).
 
 ### States
@@ -297,7 +300,17 @@ platform's, laid out by its `InputLayoutSpec`:
 - **controls** (`ControlSpec`): other devices in the free bytes: extra buttons (`Button` with a mask), axes (`Axis`, 1 or 2 bytes,
   signed or not, min / max: a paddle, a stick, a light gun's X / Y) and "valid" flags.
 
-The app checks that nothing overlaps and refuses the platform otherwise.
+- **devices** (`DeviceSpec`, SDK 1.1): a light gun (5 bytes: X, Y as fractions of the picture, buttons), a mouse or trackball
+  (3: dx, dy, buttons), an axis (2: 0-255 and buttons: a paddle, a pedal) or a dial (2: a signed turn and buttons: a driving
+  controller, a spinner) at a byte of the frame, for a player, live while a plug holds one of its choices. The app fills them
+  from the mouse, touches, a pad's sticks and keys (the same as for the built-in consoles), movies and netplay carry them, and
+  scripts set them (`input.set`).
+- **plugs** (`PlugSpec`, SDK 1.1): what a port holds, a nibble of the frame with up to 16 choices (the first the default). The
+  app lists them in Emulation > Platforms > Controller ports (desktop) and Settings > Input > Controller ports (Android), and
+  plugs in the game's own choice from `IPlatformCore.SuggestedPlugs` (-1: no opinion) with "Choose devices by the game" on.
+
+Devices and plugs may use bytes 12 to `Bytes - 1`; set `Bytes` to cover them. The app checks that nothing overlaps and refuses
+the platform otherwise. The Atari 2600 and 5200 (`src/AtariCore`) are worked examples.
 
 **Bindings.** The user binds keys and pads once, for a standard controller (d-pad, A, B, X, Y, L, R, Select, Start: the rows of
 Input > Controllers). Each port gets the player's standard buttons by role: player 1 on port 1, player 2 on port 2. A
@@ -401,8 +414,8 @@ So on Android **a plugin is compiled into the app**:
 2. Build the APK as usual. The build references every DLL in that folder, keeps it whole when trimming
    (`TrimmerRootAssembly`, as the built-in cores), names it in an `[assembly: AssemblyMetadata("BeamRacerPlugin", "<name>")]`
    attribute of the app, and checks that the DLL is a BeamRacer plugin built for this app's SDK version. A mismatch is a build
-   error: *"BeamRacer plugin Glimmer.dll was built for plugin SDK 1.9, this app has SDK 1.0: update BeamRacer, or use a build of
-   the plugin for SDK 1.0"*.
+   error: *"BeamRacer plugin Glimmer.dll was built for plugin SDK 1.9, this app has SDK 1.1: update BeamRacer, or use a build of
+   the plugin for SDK 1.1"*.
 3. At start-up the app registers the plugins it was built with (`Platforms.RegisterBuiltInPlugins`): no trust prompt (the
    person who built the APK chose them).
 4. Sign and install the APK. Adding or removing a plugin always means building, signing and installing again.
@@ -478,8 +491,8 @@ painter, commands). It is additive: the built-in code paths keep their `switch (
   generated settings window instead;
 - NES-only tools: debugger, PPU / APU / nametable viewers, CDL, HD packs, NSF player, Famicom Disk System, Zapper, Power Pad,
   Arkanoid, Vs. System, Game Genie codes (cheats by address work);
-- Game Boy sensors (camera, tilt), the GBA's solar sensor and rumble; light guns and paddles for plugins (`ControlSpec` devices
-  are not bound to the mouse or pads yet);
+- Game Boy sensors (camera, tilt), the GBA's solar sensor and rumble; the `ControlSpec` devices of plugins are not bound to the
+  mouse or pads (the SDK 1.1 `DeviceSpec` devices are);
 - No-Intro DAT matching for netplay (`NoIntroDat` knows the built-in consoles' DAT names; plugins match by CRC / SHA-256 and
   file name);
 - RetroAchievements hashing schemes other than the generic MD5;
