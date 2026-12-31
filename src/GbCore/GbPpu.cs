@@ -291,7 +291,9 @@ public sealed partial class GbPpu
     public void WriteLcdc(byte v)
     {
         bool was = LcdOn;
-        if (_gb.IsCgbHardware && (Lcdc & 0x20) != 0 && (v & 0x20) == 0) _wyMatched = false; // Pan Docs "Window rendering criteria" (GBC)
+        // Pan Docs ("Window rendering criteria") says clearing the window bit on the Color resets the WY condition; the Mealybug
+        // pictures from a CGB C (m2_win_en_toggle, m3_lcdc_win_en_change_multiple) show the window back on the same frame, so it
+        // does not (docs/site/errata.md)
         Lcdc = v;
         if (was && !LcdOn) TurnOff();
         else if (!was && LcdOn) TurnOn();
@@ -369,7 +371,7 @@ public sealed partial class GbPpu
         && _bgHead is >= 0 and < 8 && _objHead is >= 0 and < 8 && _x is >= 0 and <= Width && _lcdHead is >= 0 and < 8 && _lcdCount is >= 0 and <= 8
         // indices read from the state: an object's OAM index is used to address OAM (40 entries), the stalled slot to pick one of
         // the 10 selected objects, and a queued pixel's X to address the line (a bad one would fail the next frame)
-        && _stallObj is >= -1 and < 10 && OamIndexesAreValid() && LcdXAreValid();
+        && _stallObj is >= -1 and < 10 && _pendObj is >= -1 and < 10 && _popLcd is >= -1 and < 8 && OamIndexesAreValid() && LcdXAreValid();
 
     bool OamIndexesAreValid()
     {

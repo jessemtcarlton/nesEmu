@@ -13,6 +13,8 @@ using SnesCore;
 //                                .sfc per chip, the MSU-1 game's files beside it), to make those fixtures with another build.
 // statecompat --makegwrom <file> : writes the Game & Watch fixtures' program (fixtures/States/gameandwatch: a state of it at
 //                                frame 100, made by an earlier build's GwCore).
+// statecompat --makegbrom <file> : writes the Game Boy fixtures' program (fixtures/States/gb: states of it at frame 100 on a DMG
+//                                and a Color, made by an earlier build's GbCore).
 // statecompat --earlier <dir> [--build <name>] [--write <dir>] [--ps1disc <cue>] [--only <scenario>] : the PC Engine (HuCard,
 //                                SuperGrafx, CD), C64 (program, disk, tape, cartridge) and, with PS1_BIOS and a disc, PlayStation
 //                                states of the earlier build whose cores are in <dir> load here and run on the same frames as that
@@ -102,6 +104,7 @@ static partial class StateCompatTest
     {
         if (a.Length > 2 && a[1] == "--makerom") { File.WriteAllBytes(a[2], MakeRom()); return 0; }
         if (a.Length > 2 && a[1] == "--makegwrom") { File.WriteAllBytes(a[2], MakeGwRom()); return 0; }
+        if (a.Length > 2 && a[1] == "--makegbrom") { File.WriteAllBytes(a[2], MakeGbRom()); return 0; }
         if (a.Length > 2 && a[1] == "--makesnesroms") return MakeSnesRoms(a[2]);
         if (a.Length > 3 && a[1] == "--check") return CheckReal(a[2], a[3..]);
         if (a.Length > 2 && a[1] == "--earlier") return CheckEarlier(a);
@@ -212,6 +215,7 @@ static partial class StateCompatTest
         SnesStates(FixtureDir());
         SnesNamedStates(FixtureDir());
         GwStates(FixtureDir());
+        GbStates(FixtureDir()); // StateCompatTest.Gb.cs
         CoreFixtures(FixtureDir());
         CoreNamedStates();
 

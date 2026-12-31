@@ -51,25 +51,33 @@ public sealed partial class GbPpu
     /// m3_lcdc_obj_en_change); on DMG the line's first pixel is mixed together with the second.</summary>
     int MixDelay => _gb.IsCgbHardware ? 6 : _mixFirst ? 4 : 5;
 
-    /// <summary>The tile map read: LCDC bits 3 and 6, SCX and SCY (m3_lcdc_bg_map_change, m3_scx_high_5_bits); on the Color a dot
+    /// <summary>The tile map read: LCDC bits 3 and 6, SCX and SCY (m3_lcdc_bg_map_change, m3_scx_high_5_bits); on the Color 2 dots
     /// later (Mealybug's notes: "writes appear to take effect 2 T-cycles later").</summary>
-    int TileDelay => _gb.IsCgbHardware ? 1 : 0;
+    int TileDelay => _gb.IsCgbHardware ? 2 : 0;
 
-    /// <summary>The tile data reads: LCDC bit 4 and SCY (m3_lcdc_tile_sel_change, m3_scy_change).</summary>
-    int DataDelay => _gb.IsCgbHardware ? 1 : 0;
+    /// <summary>The tile data reads, low and high bitplane: LCDC bit 4 and SCY (m3_lcdc_tile_sel_change, m3_scy_change); on the
+    /// Color the low read 2 dots later and the high read 1.</summary>
+    int DataDelayLo => _gb.IsCgbHardware ? 2 : 0;
+    int DataDelayHi => _gb.IsCgbHardware ? 1 : 0;
 
-    /// <summary>The window trigger: WX and LCDC bits 0 and 5 (as before: the window tests fail for other reasons, see the core
-    /// page).</summary>
-    const int WindowDelay = 4;
+    /// <summary>The window trigger: WX and LCDC bits 0 and 5 (m3_window_timing, m3_wx_4_change, m3_lcdc_win_map_change).</summary>
+    const int WindowDelay = 2;
+
+    /// <summary>The window switched off while drawn (LCDC bit 5), seen when the next window tile number would be read
+    /// (m3_lcdc_win_en_change_multiple).</summary>
+    const int WindowOffDelay = 0;
 
     /// <summary>The object check (LCDC bit 1) and the object penalty's SCX and WX.</summary>
     const int ObjectDelay = 4;
 
-    /// <summary>The object size for the low and high bitplane reads (m3_lcdc_obj_size_change).</summary>
-    const int ObjectLowDelay = 4, ObjectHighDelay = 2;
+    /// <summary>LCDC bit 1 cancelling an object's fetch during its stall (DMG; m3_lcdc_obj_en_change_variant).</summary>
+    const int CancelDelay = 0;
 
-    /// <summary>SCX's fine scroll at the start of mode 3.</summary>
-    const int StartDelay = 4;
+    /// <summary>The object size (LCDC bit 2) for the low and high bitplane reads of an object, and for the low read of an object
+    /// left of the line's first tile (m3_lcdc_obj_size_change, m3_lcdc_obj_size_change_scx): on the Color later.</summary>
+    int ObjectLowDelay => _gb.IsCgbHardware ? 4 : 1;
+    int ObjectHighDelay => _gb.IsCgbHardware ? 2 : 0;
+    int IdleLowDelay => _gb.IsCgbHardware ? 2 : 1;
 
     /// <summary>Every dot of the history as the registers are now.</summary>
     internal void FillHistory()
