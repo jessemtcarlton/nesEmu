@@ -47,7 +47,8 @@ public sealed class EnhancementSet
     public static EnhancementKinds OfferedBy(EnhancementFamily family) => family switch
     {
         EnhancementFamily.GameBoy => EnhancementKinds.NoSpriteLimit | EnhancementKinds.Overclock | EnhancementKinds.ColourCorrection,
-        EnhancementFamily.GameBoyAdvance => EnhancementKinds.NoSpriteLimit | EnhancementKinds.Overclock | EnhancementKinds.ColourCorrection,
+        EnhancementFamily.GameBoyAdvance => EnhancementKinds.NoSpriteLimit | EnhancementKinds.Overclock | EnhancementKinds.ColourCorrection | EnhancementKinds.HiResAffine,
+        EnhancementFamily.SuperNes => EnhancementKinds.NoSpriteLimit | EnhancementKinds.Overclock | EnhancementKinds.HiResAffine | EnhancementKinds.SmoothPerspective,
         EnhancementFamily.None => EnhancementKinds.None,
         EnhancementFamily.Atari8 => EnhancementKinds.Overclock,
         _ => EnhancementKinds.NoSpriteLimit | EnhancementKinds.Overclock,

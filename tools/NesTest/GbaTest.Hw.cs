@@ -3,7 +3,8 @@ using GbaCore;
 /// <summary>
 /// gbatest's hardware part: rules that real games showed and that are checked here with small programs: the interrupt
 /// synchronizer's delay, the BIOS's IntrWait registers and stack, the decompressors'
-/// refusal of some sources, the green swap bit, vertical mosaic on a bitmap background, byte writes to registers kept apart from the I/O array, and the refusal of a cartridge that is not a GBA game.
+/// refusal of some sources, the green swap bit, vertical mosaic on a bitmap background, byte writes to registers kept apart from the I/O array, and the refusal of a cartridge that is not a GBA game;
+/// and high-resolution rotation (GbaTest.HiRes.cs).
 /// </summary>
 static partial class GbaTest
 {
@@ -224,6 +225,8 @@ static partial class GbaTest
             try { new Gba().Load(rom); } catch (GbaUnsupportedCartException) { refused = true; }
             HwCheck(refused, "the Band-Brothers DS expansion cartridge is refused as unsupported");
         }
+
+        RunHiResHw(bios); // high-resolution rotation (GbaTest.HiRes.cs)
 
         Console.WriteLine($"hardware rules{(bios != null ? " (user's BIOS)" : "")}: {(_hwFail == 0 ? "all passed" : _hwFail + " FAILED")}");
         return _hwFail;

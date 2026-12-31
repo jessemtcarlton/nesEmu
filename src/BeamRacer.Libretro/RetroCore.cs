@@ -252,12 +252,20 @@ public sealed unsafe class RetroCore : IDisposable
         or ConsoleSystem.GameGear or ConsoleSystem.PokemonMini or ConsoleSystem.GameAndWatch or ConsoleSystem.VirtualBoy
         || Platforms.Find(s)?.Id == "atari.lynx";
 
+    /// <summary>The picture handed to the frontend: the core's high-resolution picture when it has one (the
+    /// "beamracer_snes_mode7_hires" and "beamracer_gba_rotation_hires" options), else the console's.</summary>
+    (uint[] Pixels, int W, int H) Shown() =>
+        _core is IHiResPictureCore { HiResFrame: { } hi } hr ? (hi, hr.HiResWidth, hr.HiResHeight) : (_core.FrameBuffer, _core.FrameWidth, _core.FrameHeight);
+
     RetroGameGeometry Geometry()
     {
-        int w = Math.Max(1, _core.FrameWidth), h = Math.Max(1, _core.FrameHeight);
+        var (_, sw, sh) = Shown();
+        int w = Math.Max(1, sw), h = Math.Max(1, sh);
+        // a core with a high-resolution picture can grow to 4 times its own (the Super NES's 1024 x 956, the GBA's 960 x 640)
+        int maxH = _core is IHiResPictureCore ? 960 : 512;
         return new RetroGameGeometry
         {
-            BaseWidth = (uint)w, BaseHeight = (uint)h, MaxWidth = (uint)Math.Max(w, 1024), MaxHeight = (uint)Math.Max(h, 512),
+            BaseWidth = (uint)w, BaseHeight = (uint)h, MaxWidth = (uint)Math.Max(w, 1024), MaxHeight = (uint)Math.Max(h, maxH),
             AspectRatio = Handheld(_core.System) ? 0 : 4f / 3,
         };
     }
@@ -268,7 +276,7 @@ public sealed unsafe class RetroCore : IDisposable
         info->Geometry = Geometry();
         info->Fps = _core.FrameRate;
         info->SampleRate = CoreFactory.SampleRate;
-        _lastW = _core.FrameWidth; _lastH = _core.FrameHeight;
+        (_, _lastW, _lastH) = Shown();
     }
 
     /// <summary>retro_get_region: 1 for a 50 Hz console.</summary>
@@ -351,7 +359,7 @@ public sealed unsafe class RetroCore : IDisposable
 
     void Present()
     {
-        int w = _core.FrameWidth, h = _core.FrameHeight;
+        var (fb, w, h) = Shown();
         if (w <= 0 || h <= 0 || Frontend.VideoRefresh == null) return;
         if (w != _lastW || h != _lastH)
         {
@@ -359,7 +367,6 @@ public sealed unsafe class RetroCore : IDisposable
             var g = Geometry();
             Frontend.Env(RetroEnvironment.SetGeometry, &g);
         }
-        var fb = _core.FrameBuffer;
         if (_format == RetroPixelFormat.Xrgb8888)
         {
             fixed (uint* p = fb) Frontend.VideoRefresh(p, (uint)w, (uint)h, (nuint)(w * 4));

@@ -179,7 +179,7 @@ public sealed partial class EmulatorHost
                 FrontFrame.CopyDouble(c.FrameBuffer, w, h, HdFront);
                 HdW = Hw; HdH = Hh; HdScale = 2; HdValid = true; HdIsConsolePicture = true;
             }
-            else if (!PublishTileHd()) HdValid = false; // an HD pack's picture (EmulatorHost.HdTiles.cs)
+            else if (!PublishTileHd() && !PublishHiRes(c, w, h)) HdValid = false; // an HD pack's picture (EmulatorHost.HdTiles.cs), high-resolution Mode 7 (EmulatorHost.HiRes.cs)
             return;
         }
         if (RomFiles.HasWidePicture(c.System) || (c is PluginConsoleCore && (w > Ppu.Width || h > Ppu.Height))) // and a 320-wide one as the Mega Drive's
@@ -228,7 +228,7 @@ public sealed partial class EmulatorHost
                 return;
             }
         }
-        if (!PublishTileHd()) HdValid = false; // an HD pack's picture (EmulatorHost.HdTiles.cs)
+        if (!PublishTileHd() && !PublishHiRes(c, w, h)) HdValid = false; // an HD pack's picture (EmulatorHost.HdTiles.cs), high-resolution rotation (EmulatorHost.HiRes.cs)
     }
 
     /// <summary>Emulation &gt; Virtual Boy: how the two eyes are shown. The running picture is composed again at once (so a paused

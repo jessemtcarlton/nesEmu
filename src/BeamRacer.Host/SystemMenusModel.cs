@@ -226,6 +226,11 @@ public sealed partial class SystemMenusModel
 
     // ------------------------------------------------------------------ enhancements
 
+    /// <summary>The Super NES's high-resolution Mode 7 choice (one name in every app).</summary>
+    public const string HiResMode7Text = "&High-resolution Mode 7";
+    /// <summary>The GBA's high-resolution rotation choice.</summary>
+    public const string HiResRotationText = "&High-resolution rotation";
+
     /// <summary>A family's enhancement items, after a separator, at the end of its system menu: "Remove sprite limit", "Overclock
     /// CPU" and, for the handhelds with a colour LCD, "Colour correction" (Settings.Enhancements; the host applies them).</summary>
     public List<SettingsMenuItem> EnhancementItems(NesCore.Systems.EnhancementFamily family)
@@ -267,6 +272,23 @@ public sealed partial class SystemMenusModel
                 Tip: family == NesCore.Systems.EnhancementFamily.GameBoy
                     ? "Game Boy Color games in the colours of its screen: softer, less saturated."
                     : "Game Boy Advance games in its unlit screen's colours: darker mid tones, softer.", Row: "colour." + fk));
+        if ((offered & NesCore.Systems.EnhancementKinds.HiResAffine) != 0)
+        {
+            bool snes = family == NesCore.Systems.EnhancementFamily.SuperNes;
+            var scales = new List<SettingsMenuItem>();
+            foreach (int step in NesCore.Systems.Enhancements.HiResSteps)
+            {
+                int scale = step;
+                scales.Add(new SettingsMenuItem(scale == 0 ? "&Off (the console's resolution)" : $"&{scale}x", e.HiResAffine == scale, true, () => Set(e with { HiResAffine = scale }),
+                    Row: "hires." + fk));
+            }
+            list.Add(new SettingsMenuItem((snes ? HiResMode7Text : HiResRotationText) + (e.HiResAffine > 0 ? $": {e.HiResAffine}x" : ""), false, true, Items: scales,
+                Tip: snes ? "Draws Mode 7 at 2-4 times the console's resolution. Only the picture changes."
+                    : "Draws rotated and scaled layers at 2-4 times the resolution. Only the picture changes."));
+        }
+        if ((offered & NesCore.Systems.EnhancementKinds.SmoothPerspective) != 0)
+            list.Add(new SettingsMenuItem("S&mooth Mode 7 perspective", e.SmoothPerspective, true, () => Set(e with { SmoothPerspective = !e.SmoothPerspective }),
+                Tip: "Blends Mode 7's matrix from line to line: a smooth floor. With high-resolution Mode 7.", Row: "smooth." + fk));
         return list;
     }
 

@@ -369,6 +369,7 @@ public sealed partial class Snes : ICpuBus
         int used = w * rows;
         if (_frameBufferUsed > used) Array.Clear(FrameBuffer, used, _frameBufferUsed - used);
         _frameBufferUsed = used;
+        Ppu.HiResEndFrame(rows); // high-resolution Mode 7 (SnesPpu.HiRes.cs)
     }
 
     /// <summary>The auto-joypad read of this vblank: its busy time from H=32.5-95.5 (see <see cref="AutoJoypadStart"/>). The frame

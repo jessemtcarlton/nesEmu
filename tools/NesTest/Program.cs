@@ -31,6 +31,7 @@ using NesCore;
 //   NesTest snesscrolltest [--roms <dir>]   (Super NES BGnHOFS write-twice and HDMA started mid-frame, synthetic ROMs; --roms Aladdin and Earthworm Jim; SnesScrollTest.cs)
 //   NesTest statelayouts <dir> [--state <rom> <stem>]   (an earlier build's Super NES save-state layouts, or a fixture state of it; scripts/snes-state-layouts.sh)
 //   NesTest gbframes <rom> [frames] [--model dmg|cgb]; gbshot <rom> <frames> <out.png>   (Game Boy speed, screenshot)
+//   NesTest hiresshot <rom|zip> <frames> <out-prefix> [--scale 2|3|4] [--smooth] [--press frame:hex]... [--bench N]   (high-resolution Mode 7 / rotation: before / after pictures and speed, HiResShot.cs)
 //   NesTest gbsensortest [--verbose]; gbsensorshot <rom|zip> <script> <outdir> [--model dmg|cgb] [--picture png]   (Game Boy Camera / MBC7 tilt, GbSensorTest.cs)
 //   NesTest scoreboard [--root <dir with testroms/>] [--mesen <Mesen.exe>] [--out md]   (docs/accuracy/scoreboard.md, see Scoreboard.cs)
 //   NesTest gbatest [--root <dir with testroms/>] [--only <text>] [--part cpu|roms|bios|hw|state|save] [--max N] [--verbose]
@@ -220,6 +221,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "sneschips" => SnesChipTest.Run(args),
     "gbframes" => GbTest.Frames(args),
     "gbshot" => GbTest.Shot(args),
+    "hiresshot" => HiResShot.Run(args),
     "gbsensortest" => GbSensorTest.Run(args),
     "gbsensorshot" => GbSensorTest.Shot(args),
     "snestest" => SnesTest.Run(args),

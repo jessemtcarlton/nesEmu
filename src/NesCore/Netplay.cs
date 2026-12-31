@@ -505,7 +505,7 @@ public sealed partial class NetplaySession : IDisposable
                     DisableCheats();
                     if (_core is Nes nes) { nes.InputConfig = cfg; nes.Ppu.RemoveSpriteLimit = sprite; nes.Ppu.EmulateOamCorruption = oam; }
                     // the host's sprite limit and overclock (EnhancementGate leaves them alone while the session runs); our own colours
-                    if (_core is IEnhancedCore ec) ec.Enhancements = enhance with { ColourCorrection = ec.Enhancements.ColourCorrection };
+                    if (_core is IEnhancedCore ec) ec.Enhancements = enhance.Picture(ec.Enhancements);
                     // the host's BIOS comes with its state (IBiosCore): this side switches to it, or cannot play when it lacks it
                     try { _core.LoadState(state); }
                     catch (InvalidDataException e)

@@ -554,7 +554,7 @@ public sealed partial class SettingsModel
                 tip: SystemMenusModel.VsDipTip));
 
         // every family's enhancements: one row each, on the Enhancements page and on the system's page
-        bool firstOverclock = true, firstColour = true;
+        bool firstOverclock = true, firstColour = true, firstHiRes = true;
         foreach (var f in EnhancementSet.All)
         {
             var family = f;
@@ -577,6 +577,14 @@ public sealed partial class SettingsModel
                     partOf: firstColour ? null : "gb-colour-correction", words: "lcd color"));
                 firstColour = false;
             }
+            if ((offered & EnhancementKinds.HiResAffine) != 0)
+            {
+                rows.Add(FromMenu("hires." + fk, family == EnhancementFamily.SuperNes ? "High-resolution Mode 7" : "High-resolution rotation", SettingRowKind.Choice, Tree, systems,
+                    entry: firstHiRes ? "hires-affine" : null, partOf: firstHiRes ? null : "hires-affine", words: "mode 7 rotation scaling affine upscale hd"));
+                firstHiRes = false;
+            }
+            if ((offered & EnhancementKinds.SmoothPerspective) != 0)
+                rows.Add(FromMenu("smooth." + fk, "Smooth Mode 7 perspective", SettingRowKind.Switch, Tree, systems, partOf: "hires-affine", words: "mode 7 perspective floor"));
         }
         return rows;
     }
@@ -640,7 +648,7 @@ public sealed partial class SettingsModel
             "idopacity", "tas-bar"], []),
         ("sound", "Sound", null, ["stereo", "volume", "mute", "pitch"], ["md-lowpass", "md-ladder"]),
         ("speed", "Speed and rewind", null, ["speed", "ff-speed", "frameskip", "pal60", "run-ahead", "rewind-on", "rewind-speed", "rewind-length"], []),
-        ("enhancements", "Enhancements", null, ["reduce-slowdown", "sprite-limit", "*sprites.", "*overclock.", "*colour."], []),
+        ("enhancements", "Enhancements", null, ["reduce-slowdown", "sprite-limit", "*sprites.", "*overclock.", "*colour.", "*hires.", "*smooth."], []),
         ("input", "Input", null, ["controllers", "hotkeys", "nes-port1", "nes-port2", "nes-expansion", "four-score", "auto-devices", "turbo", "turbo-keys", "touch-dpad", "turbo-buttons",
             "kbd-symbolic", "kbd-opacity"], []),
         ("nes", "NES", SystemScope.Nes, ["nes-cpu", "nes-ppu", "nes-region", "nes-suggested", "fds-bios", "fds-bios-set", "*vs-dip-", "oam", "hd-pack"],
@@ -648,8 +656,8 @@ public sealed partial class SettingsModel
         ("gameboy", "Game Boy", SystemScope.GameBoy, ["gb-model", "gb-boot", "gb-boot-dmg", "gb-boot-cgb", "gb-camera", "gb-tilt"],
             ["gbpalette", "colour.gb", "sprites.gb", "overclock.gb"]),
         ("snes", "Super NES", SystemScope.SuperNes, ["snes-region", "snes-superfx", "snes-addon-bios", "snes-addon-set-st", "snes-addon-set-bsx", "snes-slotb", "snes-slotb-empty"],
-            ["sprites.snes", "overclock.snes"]),
-        ("gba", "Game Boy Advance", SystemScope.GameBoyAdvance, ["gba-bios", "gba-bios-set"], ["colour.gba", "sprites.gba", "overclock.gba"]),
+            ["sprites.snes", "overclock.snes", "hires.snes", "smooth.snes"]),
+        ("gba", "Game Boy Advance", SystemScope.GameBoyAdvance, ["gba-bios", "gba-bios-set"], ["colour.gba", "sprites.gba", "overclock.gba", "hires.gba"]),
         ("sega8", "Master System / Game Gear", SystemScope.Sega8, ["sms-video", "sms-region", "sms-fm", "sms-phaser"], ["sprites.sega8", "overclock.sega8", "glasses"]),
         ("virtualboy", "Virtual Boy", SystemScope.VirtualBoy, ["vb-display"], []),
         ("pokemonmini", "Pokémon Mini", SystemScope.PokemonMini, ["pm-bios", "pm-bios-set", "pm-rumble", "pm-shake"], []),
