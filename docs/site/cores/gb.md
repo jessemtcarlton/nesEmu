@@ -27,7 +27,7 @@ Diagram source: [`diagrams/core-gb.txt`](../diagrams/core-gb.txt); the code it w
 | Audio | 2 pulse (CH1 with sweep), wave, noise; stereo via NR50/NR51; output at the host's sample rate (default 44100 Hz) | `GbApu.cs`, `GbApu.Output.cs` |
 | Media | `.gb`, `.gbc` (and zips holding one); cartridge types 0x00-0x1E (ROM, MBC1, MBC2, MBC3, MBC5), 0x22 (MBC7), 0xFC (Camera), 0xFF (HuC1) | `GbCartridgeHeader.cs` |
 | Max ROM | 8 MiB; smaller ROMs are mirrored up to a power of two of at least 32 KiB | `Mbcs/Mbc.cs` `Pad` |
-| Save states | Own file header "GBSS" version 1, Brotli payload | `GameBoy.State.cs` |
+| Save states | Own file header "GBSS" version 2 (the named format), Brotli payload; version 1 states of earlier builds load | `GameBoy.State.cs` |
 
 ## Timing and scheduling
 
@@ -120,20 +120,33 @@ The CPU is checked through test ROMs run by `NesTest gbtest`: blargg `cpu_instrs
 `GbPpu` (`src/GbCore/GbPpu.cs`, `GbPpu.Render.cs`) runs one dot at a time:
 
 - **OAM scan** (dots 0-79): one object checked every 2 dots, up to 10 per line, skipped while OAM DMA runs.
-- **Pixel transfer** (mode 3): a background fetcher (2 dots each for tile number, low byte, high byte, then a push when the
-  FIFO is empty), an 8-pixel BG FIFO and an object FIFO. The line starts with a 6-dot dummy fetch, so a plain line's mode 3
-  is 172 dots. SCX fine scroll discards pixels; the window restarts the fetcher; an object stalls output for 6 dots plus the
-  wait for the current BG fetch (Pan Docs' OBJ penalty algorithm): the BG fetcher runs during the wait and pauses for the
-  object's own 6 dots. Mode 3's length comes out of this, not from a table. The tile row is worked out from SCY again for
-  each bitplane read, and each object bitplane read takes the object size (LCDC bit 2) at its own dot, so writes between
-  the reads mix rows as on hardware (Mealybug `m3_scy_change`, `m3_lcdc_obj_size_change`).
+- **Pixel transfer** (mode 3): a background fetcher, an 8-pixel BG FIFO and an object FIFO, one step per dot. Mode 3
+  starts with a 6-dot dummy fetch; SCX's fine scroll is taken when it ends (dot 85 of the line) and that many pixels are
+  dropped. Each tile takes 6 dots: the tile number is read on the third dot (on the first for the line's first tile), the
+  low bitplane on the fifth, the high bitplane on the sixth, then the tile is pushed when the FIFO is empty, so a plain
+  line's mode 3 is 172 dots. The tile row is worked out from SCY again for each bitplane read, so writes between the reads
+  mix rows (Mealybug `m3_scy_change`). Mode 3's length comes out of this, not from a table.
+- **Objects**: an object stalls output for 6 dots plus the wait for the current BG fetch (Pan Docs' OBJ penalty algorithm):
+  the BG fetcher runs during the wait and pauses for the object's own 6 dots. The object's low bitplane is read on the last
+  dot of the stall and its high bitplane on the next dot, as the pixels move again, each with the object size (LCDC bit 2)
+  of its own dot. An object left of the line's first tile (X below 8 minus SCX mod 8) is fetched 5 dots into its stall and
+  the BG fetcher waits through all of it. On DMG, clearing LCDC bit 1 during a stall cancels the fetch and the pixels move
+  on at once (Mealybug `m3_lcdc_obj_size_change`, `m3_lcdc_obj_en_change_variant`).
+- **Window**: the window starts when the pixel counter equals WX (a WX already passed does not start it). WX 1-6 start it
+  while the first tile is fetched, so their first visible window pixel leaves when WX 7's does; WX 0 is switched to before
+  the fine scroll, which then applies to the window, one dot late when SCX mod 8 is not 0. WX reached again while the window
+  is drawn puts out one pixel of colour 0 ahead of the next tile (`m3_wx_4_change`). LCDC bit 5 cleared while the window is
+  drawn ends it after the tile in the FIFO, and the background goes on from a tile boundary; set again with WX ahead, the
+  window starts again on its next row (`m3_lcdc_win_en_change_multiple`). Clearing LCDC bit 5 does not reset the WY
+  condition on the Color either (the CGB C pictures of `m2_win_en_toggle` show the window back; Pan Docs says otherwise, see
+  [errata](../errata.md)).
 - **When a register write is seen** (`GbPpu.History.cs`): writes to LCDC, SCX, SCY, BGP, OBP0, OBP1 and WX reach the PPU at
   the start of the write's M-cycle, and each stage reads the register as it was a few dots before, from a 16-dot history:
-  tile map read 0 dots (Color 1), tile data reads 0 (Color 1), the pixel mixer's LCDC bits 0-1 5 (Color 6; on DMG the
-  line's first pixel 4), the colour lookup 4 (Color 5), the window trigger, the object check and the start's fine scroll 4
-  (the old end-of-M-cycle timing). The numbers come from the Mealybug Tearoom pictures, not from a document. The history
-  is not saved (a loaded state starts it from the registers; only mode 3 reads it, after OAM scan has refilled it), so the
-  save-state layout and states of earlier builds are unchanged.
+  tile map read 0 dots (Color 2), tile data reads 0 (Color 2 for the low bitplane, 1 for the high), the pixel mixer's LCDC
+  bits 0-1 5 (Color 6; on DMG the line's first pixel 4), the colour lookup 4 (Color 5), the window trigger 2, the window
+  switched off 0, the object check 4, the object size 1 and 0 for the two bitplanes (Color 4 and 2), the fine scroll 0.
+  The numbers come from the Mealybug Tearoom pictures, not from a document. The history is not saved (a loaded state
+  starts it from the registers; only mode 3 reads it, after OAM scan has refilled it).
 - **LCD output delay**: a pixel's colour is looked up 6 dots after it leaves the FIFO, so palette writes in mode 3 land
   where they do on hardware. On DMG a palette written in the dot a pixel is coloured shows old OR new (Mealybug
   `m3_bgp_change`).
@@ -245,9 +258,14 @@ locations (desktop Emulation > Game Boy, Android Menu > Game Boy).
 
 - `SaveStateRaw` / `LoadStateRaw` use NesCore's reflection serializer (`StateSnapshot`) over every field of the console,
   excluding the ROM array and fields marked `[NonState]` (frame buffers, host settings, the boot ROM image, the audio ring).
-- The file format (`SaveState`) is a 16-byte header (magic "GBSS", version 1, ROM CRC32, layout signature) and a
-  Brotli-compressed payload capped at 4 MiB when loading. A state for another game, an unknown version or another layout is
-  refused with a message; a damaged file is reported as "Damaged save state" (commit `4e864ce`).
+- The file format (`SaveState`) is a 16-byte header (magic "GBSS", version 2, ROM CRC32, layout signature) and a
+  Brotli-compressed payload capped at 4 MiB when loading. Version 2 is NesCore's named format (`StateFormat.cs`): later
+  builds load it by field name, a field the state lacks getting its power-on value. Version 1 files (the raw format of the
+  builds before 2026-12-31) load through the layouts of those builds, recovered from the git history into
+  `Resources/state-layouts.txt.gz` (52 commits, 9 layouts, `Resources/state-layouts.md`). A state for another game or a
+  later format version is refused with a message; a damaged file is reported as "Damaged save state". `NesTest statecompat`
+  loads DMG and Color states of the program `statecompat --makegbrom` writes, made by the last raw-format build
+  (`fixtures/States/gb`), and checks that they run on with the same picture and work RAM.
 - After loading, `StateIsConsistent` checks ranges (PPU line/dot, FIFO counters, DMA indices, APU steps, banking offsets,
   WRAM/VRAM banks); a state that fails is rolled back and refused.
 - The camera keeps the scene of a capture in progress in its state, so a state loaded mid-capture finishes with the same
@@ -259,7 +277,7 @@ locations (desktop Emulation > Game Boy, Android Menu > Game Boy).
 
 | Command | What it runs | Stated result |
 |---|---|---|
-| `NesTest gbtest [--only x] [--boot builtin]` | blargg `cpu_instrs`, `instr_timing`, `mem_timing`, `mem_timing-2`, `halt_bug`, `dmg_sound`, `cgb_sound`, `oam_bug`; Mooneye acceptance, emulator-only and misc (model from the file name; DMG0, MGB, SGB, SGB2 and CGB0 tests are skipped as "model not emulated"); dmg-acid2 (DMG and CGB) and cgb-acid2; Mealybug Tearoom (DMG against "DMG-blob", CGB against "CPU CGB C"; the four CGB pictures that are a placeholder are skipped); post-boot VRAM; state round trip, determinism, MBC checks, camera and tilt checks | 2026-12-28, branch gb-fixes: 358 checks, 33 failed. blargg all pass except `oam_bug` 7/8; Mooneye acceptance 66/66, emulator-only 28/28, misc 5/5; acid2 3/3; Mealybug DMG 6/24, CGB 13/27; boot VRAM 6/6; states, determinism, MBC, camera and tilt all pass. Before (main `aa9c685`): 352 checks, 55 failed (Mooneye acceptance 65/66, Mealybug DMG 2/24, CGB 0/31). With `--boot builtin`: 358 checks, 41 failed (Mealybug DMG 3/24 and CGB 9/27, as the intro leaves its own tiles rather than the ® mark; Mooneye `hblank_ly_scx_timing-GS` fails, as the intro hands over 2 dots from the direct start). |
+| `NesTest gbtest [--only x] [--boot builtin]` | blargg `cpu_instrs`, `instr_timing`, `mem_timing`, `mem_timing-2`, `halt_bug`, `dmg_sound`, `cgb_sound`, `oam_bug`; Mooneye acceptance, emulator-only and misc (model from the file name; DMG0, MGB, SGB, SGB2 and CGB0 tests are skipped as "model not emulated"); dmg-acid2 (DMG and CGB) and cgb-acid2; Mealybug Tearoom (DMG against "DMG-blob", CGB against "CPU CGB C"; the four CGB pictures that are a placeholder are skipped); post-boot VRAM; state round trip, determinism, MBC checks, camera and tilt checks | 2026-12-31, the fetcher and FIFO rework: 358 checks, 10 failed. blargg all pass except `oam_bug` 7/8; Mooneye acceptance 66/66, emulator-only 28/28, misc 5/5; acid2 3/3; Mealybug DMG 20/24, CGB 22/27; boot VRAM 6/6; states, determinism, MBC, camera and tilt all pass. Before the rework (main `6c36c25`): 33 failed, Mealybug DMG 6/24, CGB 13/27. Earlier Before (main `aa9c685`): 352 checks, 55 failed (Mooneye acceptance 65/66, Mealybug DMG 2/24, CGB 0/31). With `--boot builtin`: 358 checks, 41 failed (Mealybug DMG 3/24 and CGB 9/27, as the intro leaves its own tiles rather than the ® mark; Mooneye `hblank_ly_scx_timing-GS` fails, as the intro hands over 2 dots from the direct start). |
 | `NesTest gbboot [--original dmg.bin cgb.bin]` | Built-in boot program bytes match their sources; state at 0x0100 compared field by field with the direct start for each model and cartridge kind | Commit `3ec274f`: 8 header cases, same state apart from VRAM, the PPU pixel pipeline, a 2-dot LCD position and silent channel timers (documented in GBBOOT.md) |
 | `NesTest gbsensortest` | Camera registers, capture timing, sensor processing, MBC7 latch and EEPROM, states, movie determinism | No recorded counts |
 | `NesTest coretest` (`CoreTest.Gb.cs`) | Rewind, run-ahead, rollback netplay, movies with a power cycle, RAM search, achievement memory, through `IConsoleCore`, on DMG and CGB; a netplay handshake between the two models must be refused | No recorded counts |
@@ -291,17 +309,13 @@ locations (desktop Emulation > Game Boy, Android Menu > Game Boy).
   the capture ends; the EEPROM of MBC7 is ready instantly (GBSENSORS.md "Choices").
 - **Boot programs vs. direct start**: VRAM holds the intro's tiles (not the logo and ® mark of the direct start) and the
   LCD position differs by 2 dots at hand-over (GBBOOT.md "What differs").
-- **Test failures** (`gbtest`, 2026-12-28): blargg `oam_bug` `7-timing_effect` (the corruption pattern for some timings;
-  the test prints its table and times out) and 32 Mealybug pictures: DMG 18 (window: `m3_window_timing`,
-  `m3_window_timing_wx_0`, `m3_wx_4_change`, `m3_wx_4_change_sprites`, `m3_wx_5_change`, `m3_wx_6_change`,
-  `m3_lcdc_win_en_change_multiple`, `m3_lcdc_win_en_change_multiple_wx`, `m3_lcdc_win_map_change`,
-  `m3_lcdc_tile_sel_win_change`; objects: `m3_lcdc_obj_en_change_variant`, `m3_lcdc_obj_size_change`,
-  `m3_lcdc_obj_size_change_scx`; fetch: `m3_lcdc_bg_map_change`, `m3_lcdc_tile_sel_change`, `m3_scx_high_5_bits`,
-  `m3_scx_low_3_bits`, `m3_scy_change`) and CGB 14 (`m2_win_en_toggle`, `m3_lcdc_bg_map_change`, `m3_lcdc_obj_size_change`,
-  `m3_lcdc_tile_sel_change`, `m3_lcdc_tile_sel_change2`, `m3_lcdc_tile_sel_win_change`, `m3_lcdc_tile_sel_win_change2`,
-  `m3_lcdc_win_en_change_multiple`, `m3_lcdc_win_map_change`, `m3_scx_low_3_bits`, `m3_scy_change`, `m3_window_timing`,
-  `m3_window_timing_wx_0`, `m3_wx_4_change_sprites`). Most differ in a few pixels at the edge of a write's
-  effect; the window cases (a window started at WX 0-6, WX or LCDC bit 5 changed mid-line) are not modelled.
+- **Test failures** (`gbtest`, 2026-12-31): blargg `oam_bug` `7-timing_effect` (the corruption pattern for some timings;
+  the test prints its table and times out) and 9 Mealybug pictures: DMG 4 (`m3_lcdc_obj_en_change_variant` 32 pixels,
+  `m3_lcdc_tile_sel_win_change` 64, `m3_lcdc_win_en_change_multiple_wx` 597, `m3_wx_6_change` 13810) and CGB 5
+  (`m3_lcdc_tile_sel_change` 520, `m3_lcdc_tile_sel_change2` 408, `m3_lcdc_tile_sel_win_change` 260,
+  `m3_lcdc_tile_sel_win_change2` 401, `m3_scy_change` 296). Not modelled: the Color's TILE_SEL glitches that Mealybug's
+  notes describe (a bitplane read on the dot bit 4 changes returns the tile number or other data; a first try made the
+  pictures worse and was left out), WX 6 changed mid-line, and the window started one dot later after an object at X 4.
 - **Audio**: the output is a box-filtered average per host sample with a simple high-pass; there is no band-limited
   synthesis (`GbApu.Output.cs`).
 

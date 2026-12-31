@@ -207,6 +207,28 @@ These are gaps rather than errors; the original BIOS was run as a black box (`Ne
 
 ---
 
+## Game Boy Color: clearing the window enable does not reset the WY condition
+
+- **Document**: Pan Docs, "Window", "Window rendering criteria", the note: "On GBC, clearing the Window enable bit in `LCDC`
+  resets the *Y condition*; `WY` must be set to `LY` or greater for the Window to display again in the current frame."
+- **Says**: on the Color, once LCDC bit 5 is cleared the window stays off for the rest of the frame unless WY is written.
+- **Shown**: test programs that clear and set LCDC bit 5 on every line without touching WY show the window back on the same
+  frame on a CPU CGB C: Mealybug Tearoom `m2_win_en_toggle` (cleared and set in mode 2) and `m3_lcdc_win_en_change_multiple`
+  (cleared and set in mode 3, with WX moved ahead) have pictures for "CPU CGB C" in which the window is drawn again on later
+  lines of the frame. With the reset these two pictures differ in 8894 and 9136 pixels; without it both match.
+- **Evidence**: `NesTest gbtest --only mealybug` with the Mealybug ROMs and pictures at `70e88fb` (CGB against "CPU CGB C").
+  The "CPU CGB D" pictures of the two tests differ from the CGB C ones; whether the D revision resets the condition was not
+  tested (unverified).
+- **Proposed correction**: "On CGB revision C, clearing the Window enable bit does not reset the Y condition: setting it
+  again shows the Window on the same frame (Mealybug Tearoom `m2_win_en_toggle`). Other revisions: unverified."
+- **In BeamRacer**: `src/GbCore/GbPpu.cs` (`WriteLcdc` no longer clears the WY condition on the Color); `GbPpu.Render.cs`
+  (`FetchTileNumber`: the window switched off mid-line); clean-room note in `docs/cleanroom/GBCORE.md`.
+- **Confidence**: likely (two test pictures from one author, made with his emulator and checked against photos of hardware;
+  no game found that depends on it).
+- **Status**: drafted, not offered (2026-12-31).
+
+---
+
 ## Game Boy Advance BIOS: details GBATEK leaves open
 
 These are gaps rather than errors; they were measured by running the user's own BIOS as a black box with the same calls on
