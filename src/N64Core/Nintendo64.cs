@@ -40,8 +40,9 @@ public sealed partial class Nintendo64 : ICartridgeCore, IDisposable
 
     public long Frames;
     public bool Lag;
-    /// <summary>The pads' buttons as the frame gave them (the layout's order).</summary>
-    public readonly ushort[] PadFrame = new ushort[4];
+    /// <summary>The pads' buttons as the frame gave them (the layout's order). Four entries; a state of a build with two pads
+    /// (before 4 controllers) brings two, and the load gives the array its four back (<see cref="LoadState"/>).</summary>
+    public ushort[] PadFrame = new ushort[4];
 
     // ------------------------------------------------------------------ loading
 
@@ -527,6 +528,7 @@ public sealed partial class Nintendo64 : ICartridgeCore, IDisposable
         try
         {
             state.Apply(this, PowerOn);
+            if (PadFrame.Length != 4) Array.Resize(ref PadFrame, 4); // a state of the two-pad builds
             LoadPages(raw);
             if (!StateIsConsistent()) throw new InvalidDataException("Bad save state: a value is out of range");
             Machine.AfterStateLoad();

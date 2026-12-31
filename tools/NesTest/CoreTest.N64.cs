@@ -3,7 +3,7 @@ using NesCore.Systems;
 
 /// <summary>
 /// coretest on the Nintendo 64 (N64Core): a game from N64_ROM (read in place; a game reads its pads, so the input checks mean
-/// something), else n64test's own cartridge (a loop that reads no pad), 120 frames in: determinism, rewind, run-ahead, rollback
+/// something), else BeamRacer's test cartridge with its I/O loop (it reads pad 1 and keeps the AI's DMA going), 120 frames in: determinism, rewind, run-ahead, rollback
 /// netplay and movies with a power cycle, through <see cref="IConsoleCore"/> only; and the four pads' bytes of the frame.
 /// </summary>
 static partial class CoreTest
@@ -11,8 +11,8 @@ static partial class CoreTest
     static void N64CoreChecks()
     {
         string? path = Environment.GetEnvironmentVariable("N64_ROM");
-        byte[] rom = path != null && File.Exists(path) ? File.ReadAllBytes(path) : N64Test.TestRom();
-        if (path == null) Console.WriteLine("NOTE  Nintendo 64: n64test's cartridge (N64_ROM names a game to read the pads)");
+        byte[] rom = path != null && File.Exists(path) ? File.ReadAllBytes(path) : N64TestCartridge.Build(io: true);
+        if (path == null) Console.WriteLine("NOTE  Nintendo 64: BeamRacer's test cartridge with its pad and sound loop (N64_ROM names a game)");
         Func<IConsoleCore?> make = () =>
         {
             var n = new Nintendo64 { SampleRate = 48000 };
