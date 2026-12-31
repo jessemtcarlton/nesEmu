@@ -34,8 +34,27 @@ static partial class CoreTest
         RewindMemoryCap(make, sys); // CoreTest.RewindHistory.cs
         GbRunAhead(make, sys);
         GbNetplay(make, sys);
+        SnesPowerCycle(make, sys);
         GbMovies(make, sys);
         SnesMemory(make()!, sys);
+    }
+
+    /// <summary>A power cycle leaves nothing of the run before it but the cartridge RAM: two cores of the same game that ran
+    /// different frames save the same state right after it. The 65C816's A, X, Y and flags and the frame count used to survive,
+    /// and a movie from power on replayed differently on spctest, which reads Y before writing it (the movie check below).
+    /// Unlike that check, this one does not depend on what the ROM happens to read.</summary>
+    static void SnesPowerCycle(Func<IConsoleCore?> make, string sys)
+    {
+        var a = make()!;
+        for (int k = 0; k < 40; k++) { a.ApplyInput(GbScript(k)); a.RunFrame(); }
+        var b = make()!;
+        for (int k = 0; k < 17; k++) { b.ApplyInput(GbScript(k + 3)); b.RunFrame(); }
+        var fresh = make()!;
+        // the same pads held on all three (the buttons are the controller's, not the console's, and outlive a power cycle)
+        foreach (var c in new[] { a, b, fresh }) { c.ApplyInput(default); c.PowerOn(); }
+        byte[] sa = a.SaveState(), sb = b.SaveState(), sf = fresh.SaveState();
+        Check(sa.AsSpan().SequenceEqual(sb) && sa.AsSpan().SequenceEqual(sf),
+            $"{sys}: a power cycle leaves nothing of the run before it (cores after 40, 17 and 0 frames save the same state)");
     }
 
     static void SnesMemory(IConsoleCore core, string sys)

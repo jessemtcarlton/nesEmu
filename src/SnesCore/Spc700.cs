@@ -35,7 +35,7 @@ public sealed partial class Spc700
     {
         A = X = Y = 0; SP = 0xEF; Psw = 0x02;
         Halted = false;
-        _made = 0;
+        _made = 0; Array.Clear(_madeReads); // what a stopped instruction had read: nothing of it survives a reset
         PC = (ushort)(_bus.Read(0xFFFE) | _bus.Read(0xFFFF) << 8);
     }
 
