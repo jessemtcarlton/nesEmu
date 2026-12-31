@@ -160,7 +160,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "ntsccal" => FilterTest.Calibrate(),
     "debugtest2" => DebugTest2.Run(args),
     "inputtest" => InputTest.Run(),
-    "inputdevtest" => InputDevTest.Run(),
+    "inputdevtest" => InputDevTest.Run(args),
     "familybasictest" => FamilyBasicTest.Run(args),
     "androidinputtest" => AndroidInputTest.Run(),
     "tvtest" => TvTest.Run(),

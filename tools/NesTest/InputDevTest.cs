@@ -13,6 +13,9 @@ using CommodoreCore;
 /// host's <see cref="DeviceSampler"/>, the 64-byte frame through movies (and the 32-byte frames of earlier movies) and netplay,
 /// the arcade panel and the JAMMA layout (the NES Vs. System's coins), and each console's devices read through its own bus,
 /// hand-worked from the public documents (fullsnes for the Super NES).
+/// `inputdevtest --game ROM [--frames N] [--out DIR] [--plugs a,b]` runs a game headless with its devices driven by a script
+/// (the plugs the game asks for, or the given choices; a gun sweeping the picture and firing, a mouse circling and clicking,
+/// Start and the trigger pulsed) and saves the picture every 300 frames, to see the device working in a real game.
 /// </summary>
 static class InputDevTest
 {
@@ -24,8 +27,9 @@ static class InputDevTest
         if (!ok) _fail++;
     }
 
-    public static int Run()
+    public static int Run(string[] args)
     {
+        if (args.Length > 2 && args[1] == "--game") return Game(args);
         _fail = 0;
         Shared();
         Sampler();
@@ -39,6 +43,80 @@ static class InputDevTest
         Commodore();
         Console.WriteLine(_fail == 0 ? "inputdevtest: all passed" : $"inputdevtest: {_fail} failed");
         return _fail == 0 ? 0 : 1;
+    }
+
+    // ------------------------------------------------------------------ a real game, driven
+
+    static int Game(string[] a)
+    {
+        int frames = 1800;
+        string outDir = Path.Combine(Path.GetTempPath(), "inputdev");
+        int[]? plugs = null;
+        for (int i = 3; i < a.Length; i++)
+        {
+            if (a[i] == "--frames") frames = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture);
+            else if (a[i] == "--out") outDir = a[++i];
+            else if (a[i] == "--plugs") plugs = [.. a[++i].Split(',').Select(v => int.Parse(v, System.Globalization.CultureInfo.InvariantCulture))];
+        }
+        Directory.CreateDirectory(outDir);
+        var core = EnhanceTest.Open(a[2], out string why);
+        if (core == null) { Console.WriteLine("not loaded: " + why); return 1; }
+        var layout = core.Input;
+        var suggested = core is IDevicePlugCore dp ? dp.SuggestedPlugs() : null;
+        var choice = new int[layout.Plugs.Count];
+        for (int i = 0; i < choice.Length; i++)
+            choice[i] = plugs != null && i < plugs.Length ? plugs[i] : suggested != null && i < suggested.Count && suggested[i] >= 0 ? suggested[i] : 0;
+        for (int i = 0; i < choice.Length; i++) Console.WriteLine($"{layout.Plugs[i].Port}: {layout.Plugs[i].Choices[choice[i]]}");
+        int changes = 0;
+        uint lastHash = 0;
+        for (int f = 0; f < frames; f++)
+        {
+            var frame = new InputFrame();
+            for (int i = 0; i < choice.Length; i++) layout.Plugs[i].Write(ref frame, choice[i]);
+            bool pulse = f % 60 < 4, start = f % 120 >= 60 && f % 120 < 64;
+            if (start) layout.SetButtons(ref frame, 0, StartMask(layout));
+            foreach (var slot in layout.Slots)
+            {
+                if (!slot.Live(layout, frame)) continue;
+                double t = f / 90.0;
+                switch (slot.Kind)
+                {
+                    case InputDeviceKind.LightGun:
+                    {
+                        // across the middle band of the picture, a shot every second
+                        int x = (int)(32768 + 22000 * Math.Sin(t)), y = (int)(32768 + 14000 * Math.Sin(t * 0.7));
+                        slot.WriteGun(ref frame, x, y, (byte)(InputDeviceSlot.GunOnScreen | (pulse ? InputDeviceSlot.GunTrigger : 0) | (start ? InputDeviceSlot.GunStart : 0)));
+                        break;
+                    }
+                    case InputDeviceKind.Mouse or InputDeviceKind.Trackball:
+                        slot.WriteMotion(ref frame, (int)Math.Round(3 * Math.Cos(t)), (int)Math.Round(3 * Math.Sin(t)), pulse ? InputDeviceSlot.MouseLeft : (byte)0);
+                        break;
+                }
+            }
+            core.ApplyInput(frame);
+            core.RunFrame();
+            uint h = 2166136261;
+            var fb = core.FrameBuffer;
+            for (int k = 0; k < fb.Length; k += 7) h = (h ^ fb[k]) * 16777619;
+            if (h != lastHash) changes++;
+            lastHash = h;
+            if ((f + 1) % 300 == 0)
+            {
+                int w = core.FrameWidth, hh = core.FrameHeight;
+                var px = new uint[w * hh];
+                for (int k = 0; k < px.Length; k++) px[k] = 0xFF000000 | fb[k];
+                CompatTest.Png.Save(px, Path.Combine(outDir, $"f{f + 1:D5}.png"), w, hh);
+            }
+        }
+        Console.WriteLine($"{frames} frames, the picture changed on {changes}; pictures in {outDir}");
+        return 0;
+    }
+
+    static uint StartMask(InputLayout layout)
+    {
+        var b = layout.Ports[0].Buttons;
+        for (int i = 0; i < b.Count; i++) if (b[i] is "Start" or "Run") return 1u << i;
+        return 0;
     }
 
     // ------------------------------------------------------------------ the shared kinds
@@ -368,7 +446,7 @@ static class InputDevTest
             if (bright)
             {
                 Check(report == 0x82FF, $"snes super scope: Fire with Offscreen before any latch, then the ID ones (${report:X4})");
-                Check(latched && h == 100 + Snes.GunLatchH && v == 80 + Snes.GunLatchV, $"snes super scope: a bright target latches X+40, Y+1 ({h}, {v})");
+                Check(latched && h == 140 && v == 81, $"snes super scope: a bright target latches X+40, Y+1 ({h}, {v})");
             }
             else Check(!latched, "snes super scope: a dark picture does not latch");
         }
@@ -448,6 +526,9 @@ static class InputDevTest
         var md2 = MdConsole(Md.Port1Pad, Md.Port2Mouse, f => MdInputLayout.MouseSlots[1].WriteMotion(ref f[0], -2, 4, 0));
         var (neg, _) = Handshake(md2, 0xA10005, 0xA1000B, 9);
         Check(neg[3] == 0b0011 && neg[5] == 0xF && neg[6] == 0xE && neg[7] == 0xF && neg[8] == 0xC, $"md mouse: left 2, down 4 set both signs, the bytes two's complement ({string.Join(" ", neg.Select(v => v.ToString("X")))})");
+        var md3 = MdConsole(Md.Port1Pad, Md.Port2Mouse, f => MdInputLayout.MouseSlots[1].WriteMotion(ref f[0], -2, -4, 0));
+        var (left, _) = Handshake(md3, 0xA10005, 0xA1000B, 9);
+        Check(left[3] == 0b0001 && left[5] == 0xF && left[6] == 0xE && left[7] == 0 && left[8] == 4, $"md mouse: left 2, up 4 set the X sign alone ({string.Join(" ", left.Select(v => v.ToString("X")))})");
 
         // the Team Player in port 1: 0011 with TH high; header 1111 0000 0000 and four six-button kinds; then each pad's nibbles
         var tp = MdConsole(Md.Port1TeamPlayer, Md.Port2Pad, f =>
