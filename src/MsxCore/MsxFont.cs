@@ -8,7 +8,7 @@ namespace MsxCore;
 /// graphics characters 01h-1Fh (reached with the 01h prefix) and the block and line characters of 80h-FFh drawn from what the
 /// tables say each one is, accented letters as their plain letters. No MSX character ROM was looked at.
 /// </summary>
-public static class MsxFont
+public static partial class MsxFont
 {
     static byte[]? _rom;
 

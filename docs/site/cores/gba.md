@@ -105,7 +105,10 @@ times are in cycles for a 16-bit (32-bit) access.
 
 - **Open bus** (`Gba.OpenBus`). In ARM state it is the last fetched opcode. In THUMB state the value depends on the PC's region:
   BIOS and OAM combine two halfwords of the fetched word, IWRAM combines the previous and last fetch, and other regions repeat
-  the last halfword. While a DMA runs, open bus is the last value the DMA moved (`_dmaLatch`).
+  the last halfword. While a DMA runs, and in the CPU's first instruction after a transfer, open bus is the last value the DMA
+  moved (`_dmaLatch`, `_dmaBusHeld`): a transfer here runs between two instructions, so the next instruction's read stands for
+  a read that waited for the DMA on the console, which a black-box run showed returns the DMA's value (Hello Kitty Collection,
+  below; `gbatest --part hw` "open bus after a DMA").
 - **ROM past its end** reads the halfword address, because the address lines double as data lines (`RomRead16`), except on
   the Classic NES Series and Famicom Mini (game code starting with F, a power-of-two ROM): their 8 Mbit mask ROM ignores the
   upper address lines, so the ROM repeats through the pak area (`GbaCartridge.Mirrored`, applied in `RomRead16` and
@@ -352,15 +355,15 @@ Open:
   60000 cycles longer. Tried and not the answer: no H-blank DMA on line 159 (dark screen), H-blank DMA in V-blank lines too
   (breaks the field), one extra cycle on each VRAM access while a line is drawn (not enough). Open (unverified). Source:
   compat/gba.json.
-- **Hello Kitty Collection - Miracle Fashion Maker** stays black. Its heap allocator (one "FREE" block of 30000h bytes at
-  02000010h) merges free blocks without checking for the end of the list: with the last block free it reads the "used"
-  word and the "next" pointer of block 0, which come from the BIOS region (the BIOS latch, E55EC002h after an IRQ), and
-  then follows that pointer: the loop ends only when [pointer + 1Ch] reads 0. Every BIOS opcode the latch can hold is
-  E0000000h or above, so on open bus (GBATEK, "Unpredictable Things") the loop never ends. Decoding only address bits 24-27
-  (GBATEK's memory map: "upper 4bits of address bus unused") reads palette RAM there, which is still 0, and the game runs
-  to its name entry; but that breaks Duel Masters (Japan) and The Powerpuff Girls - Mojo Jojo A-Go-Go, and reading 0 from
-  10000000h up resets The Powerpuff Girls (see the [errata](../errata.md)). Which the console does is not known
-  (unverified).
+- **Hello Kitty Collection - Miracle Fashion Maker** runs since 2026-12-31. Its heap allocator (one "FREE" block of 30000h
+  bytes at 02000010h) merges free blocks without checking for the end of the list: with the last block free it reads the
+  "used" word and the "next" pointer of block 0, which come from the BIOS region (the BIOS latch, E55EC002h after an IRQ),
+  and then follows that pointer through open bus until a read gives 0. The prefetched opcodes never are 0; what ends the
+  loop is a sound FIFO DMA of silence: a load that waited for it returns the DMA's last value, 0. Seen black-box in Mesen 2
+  (its Lua memory callbacks: the loop's registers, 728 rounds with the same open bus values, then one load that took 25
+  cycles instead of 7 and gave 0); BeamRacer now keeps the DMA's value on the bus for the instruction after a transfer.
+  Duel Masters (Japan) and The Powerpuff Girls - Mojo Jojo A-Go-Go, which need open bus from 10000000h up, still play (see the
+  [errata](../errata.md)).
 
 Rendering gaps:
 - **Vertical mosaic on affine and bitmap BGs** shows each block's first line by stepping the reference point back by PB / PD;

@@ -368,10 +368,11 @@ public sealed partial class Gba
         return _biosLatch;
     }
 
-    /// <summary>What a read of unused memory returns: the last opcode the CPU fetched (DMA: the last value it moved).</summary>
+    /// <summary>What a read of unused memory returns: the last opcode the CPU fetched (DMA, and the CPU's first instruction after a
+    /// transfer: the last value it moved).</summary>
     internal uint OpenBus()
     {
-        if (_dmaRunning) return _dmaLatch;
+        if (_dmaRunning || _dmaBusHeld) return _dmaLatch;
         if (!Cpu.T) return Cpu.LastFetched;
         uint pc = Cpu.R[15];
         uint last = Cpu.LastFetched & 0xFFFF;

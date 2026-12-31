@@ -16,7 +16,9 @@ using PceCore;
 /// pcetest --film &lt;game&gt; [--every N] [--frames N] [--shots dir] [--until-pc XXXX]: pictures of a game every N frames, the ROM
 ///   banks it mapped and where its CPU is at the end (or the instructions before PC first reaches XXXX), for a game that stops.
 ///   --trace-frame N [--trace-max M]: instead, the first M instructions (400) of frame N with registers and interrupt lines
-///   (M is also the length of --until-pc's log).
+///   (M is also the length of --until-pc's log). --press hex@from-to (repeatable): pad 1's buttons instead of the compat script.
+///   --census lo-hi [--watch XXXX]: instead, how often each PC in the range ran in each frame (counts, never the code), and the
+///   PCs after which the byte at CPU address XXXX changed.
 /// pcetest --timer-census &lt;folder&gt;: how every game of a folder uses the timer (reload, interrupts and PSG D/A writes a second).
 /// pcetest --sheet &lt;dir&gt; &lt;out prefix&gt;: contact sheets of a folder of compat --shots PNGs.
 /// pcetest --write-testcard &lt;file.pce&gt;: writes BeamRacer's own test card (free to share) for checks in the apps.
@@ -27,7 +29,7 @@ static class PceTest
     {
         string root = "testroms", sets = @"X:\Emulators\Roms";
         string? part = null, shots = null, film = null;
-        int max = 2000, every = 60, frames = 1800, untilPc = -1, traceFrame = -1, traceMax = 400;
+        int max = 2000, every = 60, frames = 1800, untilPc = -1, traceFrame = -1, traceMax = 400, censusLo = -1, censusHi = -1, watch = -1;
         bool verbose = false;
         for (int i = 1; i < a.Length; i++)
         {
@@ -46,11 +48,15 @@ static class PceTest
                 case "--until-pc": untilPc = Convert.ToInt32(a[++i], 16); break; // film: the instructions before PC first gets there
                 case "--trace-frame": traceFrame = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture); break; // film: trace from this frame
                 case "--trace-max": traceMax = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture); break; // film: instructions traced
+                case "--census": { var r = a[++i].Split('-'); censusLo = Convert.ToInt32(r[0], 16); censusHi = r.Length > 1 ? Convert.ToInt32(r[1], 16) : censusLo; break; } // film: PCs run in a range, per frame (counts only)
+                case "--watch": watch = Convert.ToInt32(a[++i], 16); break; // film with --census: the PCs that changed this CPU address's byte
+                case "--press": { var q = a[++i].Split('@', '-'); _press.Add((Convert.ToUInt16(q[0], 16), int.Parse(q[1], System.Globalization.CultureInfo.InvariantCulture), int.Parse(q[2], System.Globalization.CultureInfo.InvariantCulture))); break; } // film: buttons hex@from-to instead of the script
                 case "--every": every = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture); break;
                 case "--frames": frames = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture); break;
             }
         }
         if (film != null && traceFrame >= 0) return Trace(film, traceFrame, traceMax);
+        if (film != null && censusLo >= 0) return Census(film, frames, censusLo, censusHi, watch);
         if (film != null) return Film(film, shots ?? Path.Combine(Path.GetTempPath(), "pcetest-film"), every, frames, untilPc, traceMax);
         int failed = 0;
         _shots = shots;
@@ -177,6 +183,16 @@ static class PceTest
     // ---------------------------------------------------------------- the HuC6280's own instructions
 
     static int _fails;
+    /// <summary>pcetest --film --press: pad 1's buttons over frame ranges, used instead of the compat script when given.</summary>
+    static readonly List<(ushort Buttons, int From, int To)> _press = [];
+
+    static ushort FilmInput(int f)
+    {
+        if (_press.Count == 0) return ScriptedInput(f);
+        ushort b = 0;
+        foreach (var (buttons, from, to) in _press) if (f >= from && f <= to) b |= buttons;
+        return b;
+    }
     static string? _shots;
 
     static void Check(bool ok, string what)
@@ -604,6 +620,34 @@ static class PceTest
         return 0;
     }
 
+    /// <summary>For each frame, how often each PC in <paramref name="lo"/>-<paramref name="hi"/> ran (counts only, never the code), and
+    /// with <paramref name="watch"/> &gt;= 0 the PC, frame and new value each time the byte at that CPU address changed.</summary>
+    static int Census(string path, int frames, int lo, int hi, int watch)
+    {
+        var pce = Boot(path);
+        var counts = new SortedDictionary<int, int>();
+        int frame = 0, last = -1, prevPc = -1;
+        pce.Cpu.Tracer = cpu =>
+        {
+            if (watch >= 0)
+            {
+                int v = pce.Peek(cpu.Physical(watch));
+                if (v != last) { if (last >= 0) Console.WriteLine($"  {watch:X4} -> {v:X2} f{frame} after PC {prevPc:X4}"); last = v; }
+            }
+            prevPc = cpu.PC;
+            if (cpu.PC >= lo && cpu.PC <= hi) counts[cpu.PC] = counts.GetValueOrDefault(cpu.PC) + 1;
+        };
+        for (frame = 0; frame < frames; frame++)
+        {
+            pce.SetButtons(0, FilmInput(frame));
+            pce.RunFrame();
+            if (counts.Count > 0) Console.WriteLine($"f{frame + 1}" + string.Concat(counts.Select(kv => $" {kv.Key:X4}:{kv.Value}")));
+            counts.Clear();
+        }
+        pce.Cpu.Tracer = null;
+        return 0;
+    }
+
     /// <summary>Pictures of a game every <paramref name="every"/> frames with the compat script's input (for looking at a
     /// problem), named "film-&lt;frame&gt;.png".</summary>
     static int Film(string path, string shots, int every, int frames, int untilPc = -1, int logSize = 64)
@@ -630,7 +674,7 @@ static class PceTest
         }
         for (int f = 1; f <= frames; f++)
         {
-            pce.SetButtons(0, ScriptedInput(f - 1));
+            pce.SetButtons(0, FilmInput(f - 1));
             pce.RunFrame();
             if (f % every == 0) CompatTest.Png.Save(pce.FrameBuffer, Path.Combine(shots, $"film-{f:D5}.png"), pce.FrameWidth, Pce.FrameHeight);
         }

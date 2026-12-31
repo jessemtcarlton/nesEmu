@@ -777,16 +777,25 @@ sources in `docs/cleanroom/FMTOWNS.md`).
   black entering the first level; if those reads return 0 (writes dropped) it resets; with open bus it plays on. Seen by
   running the games with each rule on the built-in BIOS, whose BIOS latch values follow GBATEK (Duel Masters and The
   Powerpuff Girls were also seen to break on the console's BIOS with the upper bits ignored).
-- **Evidence**: the three games in `NesTest gbatest --part library` (Hello Kitty Collection is the one game still black at
-  30, 40 and 60 s); the rule is in one place (`Gba.Bus.cs`, the `default` cases of the read and write switches), so each
-  variant is a one-line change to try.
-- **Proposed correction**: none yet. At most: "Which of the two applies is not settled; games have been found that need
-  E5xxxxxxh to read 0 (or palette RAM) and others that need E3xxxxxxh not to reach IWRAM and E8xxxxxxh not to read the
-  cartridge."
-- **In BeamRacer**: open bus from 10000000h up, writes ignored (`src/GbaCore/Gba.Bus.cs`); clean-room note in
-  `docs/cleanroom/GBACORE.md`.
-- **Confidence**: open (the games disagree; no measurement on a console).
-- **Status**: drafted (2026-12-27).
+- **Shown since (2026-12-31)**: Hello Kitty Collection does not need the upper bits ignored. Run black-box in Mesen 2
+  (`--testrunner` with a Lua script: memory callbacks on the loop's addresses and the CPU registers, no source read), the
+  loop runs 728 rounds with the same open bus values in its registers (D1E9D1E9h, 28002800h: its own THUMB opcodes), then
+  one load takes 25 cycles instead of 7 and returns 0: it waited for a DMA (the sound FIFO's, moving silence) and got the
+  DMA's last value. GBATEK's "Unpredictable Things" leaves this open ("Theoretically, this might also change if a DMA
+  transfer occurs"). With open bus from 10000000h up and the DMA's value on the bus for the instruction after a transfer,
+  all three games play.
+- **Evidence**: the three games in `NesTest gbatest --part library --list <file>` (60 s: all boot; Hello Kitty Collection
+  reaches its dialogue); `NesTest gbatest --part hw` "open bus after a DMA" (a DMA3 word, then two loads from 10000000h: the
+  first gives the DMA's word, the second the prefetched opcode).
+- **Proposed correction**: for "Unpredictable Things": "10000000h-FFFFFFFFh read as unused memory (the prefetched opcode),
+  not as a mirror. A read that waits for a DMA returns the last value the DMA moved instead (unverified on a console; seen
+  in a reference emulator and needed by Hello Kitty Collection - Miracle Fashion Maker)." For the memory map: "upper 4 bits
+  of the address bus unused" should not be read as mirroring.
+- **In BeamRacer**: open bus from 10000000h up, writes ignored (`src/GbaCore/Gba.Bus.cs`); the DMA's last value for the CPU's
+  first instruction after a transfer (`_dmaBusHeld`, `src/GbaCore/Gba.Dma.cs`); clean-room note in `docs/cleanroom/GBACORE.md`.
+- **Confidence**: medium (three games agree with the rule; the DMA case is seen in a reference emulator, not measured on a
+  console).
+- **Status**: drafted (2026-12-27), updated 2026-12-31; not offered anywhere.
 
 ---
 

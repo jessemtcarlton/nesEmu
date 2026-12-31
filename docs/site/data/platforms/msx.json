@@ -73,7 +73,7 @@
   "tests": [
     {"suite": "inspecttest: the viewer interfaces on Frogger (MSX), Vampire Killer and Metal Gear (MSX2) (reads leave state and picture unchanged, recorded image hashes, 120 frames viewed against a twin run, the main layer, sprites, palettes and tiles hold what the core drew, each check proven by a mutation)", "command": "NesTest inspecttest", "result": "inspecttest: all checks passed (1076 checks over every system with test ROMs and the ROM sets present)", "source": "tools/NesTest/InspectTest.Newer.cs, run on branch viewers-new, 2026-12-29"},
     {
-      "suite": "MSX machine, BIOS, BASIC (statements, tokenizer, CALL, tape and disk programs), PSG, mappers, V9938 ports / interrupts / commands / sprites, tape",
+      "suite": "MSX machine, BIOS, BASIC (statements, tokenizer, CALL, tape and disk programs), PSG, mappers, V9938 ports / interrupts / commands / sprites, tape; the Japanese character set (every kana drawn, a Japanese machine's screen uses it, an international one keeps its own; proven by a mutation, 2026-12-31)",
       "command": "NesTest msxtest",
       "result": "all passed",
       "source": "tools/NesTest/MsxTest.cs, MsxTest.Chips.cs, MsxTest.Basic.cs"
@@ -170,9 +170,9 @@
       ]
     },
     {
-      "title": "Japanese text in the BIOS font",
-      "detail": "The built-in font has no kana or graphic characters of the Japanese character set, so games that print Japanese through the BIOS show other glyphs (Animal Land's menu, for one). No public text table of the set was found; msx.org shows it only as a picture.",
-      "source": "src/MsxCore/MsxFont.cs"
+      "title": "Japanese font: MSX1 / MSX2 hiragana and glyph shapes",
+      "detail": "Japanese machines have the Japanese character set since 2026-12-31 (kana, the yen sign, the kanji and box graphic characters, in the code layout of the MSX wiki's chart, which is the MSX2+ / turbo R set; Animal Land's story text now reads as hiragana). The wiki notes that MSX1 and MSX2 differ in some hiragana; which ones is not known (unverified). The glyphs are BeamRacer's own 5x7 drawings, not the console's shapes.",
+      "source": "src/MsxCore/MsxFont.Japanese.cs"
     },
     {
       "title": "Blank or still pictures after 60 s",

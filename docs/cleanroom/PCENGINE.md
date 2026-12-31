@@ -84,6 +84,15 @@ instruction at the stop:
   sprites over VDC 1's background (behind VDC 1's sprites), 10b puts VDC 1's sprites behind VDC 2's background. 1941 Counter
   Attack runs in 01b throughout with its player plane, score and status bar as VDC 1 sprites over VDC 2's sea; with the
   documented order they vanished, and Daimakaimura's time and score display and Granzort's hero came back with the swap.
+- Two HuCards stop on the first boot in which they write to the backup RAM, and run on the next (2026-12-31, not fixed).
+  Champions Forever Boxing tests page F7h for RAM at frame 202 (the 1807h unlock, AAh / 55h written and read back); on an
+  empty RAM it formats it ("HUBM", end 8800h, first free 8010h) and its title fade then reads a palette list through the
+  pointer at 206Fh, still 0, so the screen stays black; on a formatted one it goes on to its next picture at frame 250.
+  Maniac Pro Wres - Asu e no Tatakai formats an empty RAM itself, adds its file and runs; on a formatted, empty one it adds the
+  file and stops in a loop at frame 9 with the screen black; with its file there it runs. Mesen 2, run black-box with each
+  backup RAM content as its save file, does the same for both games, so no starting content suits both (tried: all zeros;
+  the empty file list; each game's own file). What a console does after such a write is not known (unverified); BeamRacer
+  keeps the backup RAM empty until a battery file is loaded.
 
 ## What was not used
 

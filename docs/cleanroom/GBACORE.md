@@ -131,7 +131,12 @@ averages. Its code was never read or printed.
   through a pointer it takes from past the end of a ROM table (E8400804h would then read ROM data), and The Powerpuff Girls -
   Mojo Jojo A-Go-Go, which starts its sound driver with a null work area: its writes through the BIOS latch (E3A02004h)
   would then land in IWRAM. Making the reads return 0 instead also resets The Powerpuff Girls (these trials ran on the
-  built-in BIOS; Duel Masters and The Powerpuff Girls also break on the console's BIOS). Open bus was kept.
+  built-in BIOS; Duel Masters and The Powerpuff Girls also break on the console's BIOS). Open bus was kept. What ends Hello
+  Kitty's loop is a DMA (2026-12-31, black box: Mesen 2's Lua callbacks on the loop show the same open bus values for 728
+  rounds, then one load that waited 18 cycles, a sound FIFO DMA, and returned 0): GBATEK's "Unpredictable Things" says only
+  "Theoretically, this might also change if a DMA transfer occurs". BeamRacer keeps the DMA's last value as open bus for the
+  CPU's first instruction after a transfer (`_dmaBusHeld`, `Gba.Dma.cs`; DMA runs between instructions here, so that
+  instruction stands for the one the DMA interrupted). `gbatest --part hw` checks it ("open bus after a DMA").
 - DMA runs to completion between CPU instructions; timers count lazily and schedule their overflows; the PPU draws a whole line
   at the start of H-blank (changes to registers in the middle of a line show on the next line; the affine reference points
   advance per line as documented); sound is run up to the present on register access and mixed at 32768 Hz.
