@@ -68,6 +68,7 @@ More in [What the app does](app.md).
 - **Mixed hi-res frames kept whole.** Frames that mix 256- and 512-dot lines are output 512 wide with normal lines doubled (Snes.ComposeFrame).
 - **Remove sprite limit (optional).** Draws every sprite past the 32 in range and 34 tiles a line; the range-over and time-over flags stay the chip's (SnesPpu.Render.cs). Off by default.
 - **CPU overclock (optional).** Extra 65816 time after the last visible line's HDMA with the master clock held (Snes.Enhance.cs). Off by default.
+- **High-resolution Mode 7 (optional).** Mode 7 drawn at 2x, 3x or 4x: BG1's texel is worked out from the matrix at every output sub-pixel, then mixed again with the other layers, windows and colour math (the console's pixels repeated); "Smooth Mode 7 perspective" blends each line's matrix into the next for the sub-lines, so HDMA floors (F-Zero, Super Mario Kart, Pilotwings) lose their steps. An extra picture next to the console's: the state, movies and netplay are unchanged; hi-res and interlaced frames and HD packs keep the console's picture; screenshots take the larger picture, the video recorder the console's (SnesPpu.HiRes.cs; NesTest snestest --part hires). Off by default.
 
 ## Game Boy Advance
 
@@ -83,6 +84,7 @@ More in [What the app does](app.md).
 - **Remove sprite limit (optional).** Draws every sprite past the line's sprite cycle budget (GbaPpu.Render.cs). Off by default.
 - **CPU overclock (optional).** Extra ARM7 time after the last visible line (Gba.Enhance.cs). Off by default.
 - **Colour correction (optional).** GBA colours darkened and mixed like the unlit screen (LcdColours.Gba: BeamRacer's own model, unverified against measurements). Off by default.
+- **High-resolution rotation (optional).** The rotation/scaling backgrounds (modes 1 and 2) and affine sprites drawn at 2x, 3x or 4x, each sampled at every output sub-pixel and mixed again with the other layers, windows and blending (the console's pixels repeated); for floors written line by line (F-Zero: Maximum Velocity) the sub-lines follow the change from the line before. An extra picture next to the console's: the state, movies and netplay are unchanged; mosaic layers, the bitmap modes and HD packs keep the console's pixels; screenshots take the larger picture, the video recorder the console's (GbaPpu.HiRes.cs; NesTest gbatest --part hw). Off by default.
 
 ## SG-1000 / Master System / Game Gear
 

@@ -28,8 +28,8 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 6 partial, 3 in progress, 1 queued |
 | Core and CPU projects | 20 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 376,389 in 2,133 files |
-| Test commands | 179 `NesTest` commands (`tools/NesTest/Program.cs`) |
+| Source lines (non-blank C# and assembly) | 377,779 in 2,141 files |
+| Test commands | 180 `NesTest` commands (`tools/NesTest/Program.cs`) |
 | Games checked by sweeps | 11,688 titles in 37 sets, 11,050 ok (94.5%) |
 
 ## Platforms
@@ -40,8 +40,8 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 |---|---|---|---|---|---|---|---|
 | [NES / Famicom](#nes--famicom) | done | NES / Famicom (No-Intro, headered): 1392 of 1392 ok, 2026-12-28<br>Famicom Disk System: 198 of 200 ok, 2 flagged, 2026-12-28 | 20 match, 0 close of 20 | None for cartridges; FDS built-in, original optional | 14,225 | 15 | [core](cores/nes.md), [compat](compat/nes.md) |
 | [Game Boy / Game Boy Color](#game-boy--game-boy-color) | done | Game Boy: 1048 of 1051 ok, 1 flagged, 2026-12-28<br>Game Boy Color: 918 of 928 ok, 4 flagged, 2026-12-28 | gb: 14 match, 5 close of 20; gbc: 0 match, 6 close of 20 | Built-in; original optional | 5,523 | 10 | [core](cores/gb.md), [compat](compat/gb.md) |
-| [Super NES / Super Famicom](#super-nes--super-famicom) | done | Super NES / Super Famicom (No-Intro): 1570 of 1746 ok, 158 flagged, 2026-12-28<br>Satellaview (BS-X) (built-in BIOS): 178 of 212 ok, 5 flagged, 2026-12-27<br>Sufami Turbo (built-in BIOS): 12 of 13 ok, 2026-12-27<br>Super NES / Super Famicom, Super FX games: 8 of 9 ok, 1 flagged, 2026-12-28<br>Super NES / Super Famicom, SA-1 games: 33 of 34 ok, 1 flagged, 2026-12-27 | 7 match, 10 close of 20 | Built-in; none needed | 10,355 | 33 | [core](cores/snes.md), [compat](compat/snes.md) |
-| [Game Boy Advance](#game-boy-advance) | done | Game Boy Advance: 1541 of 1543 ok, 2026-12-28 | 10 match, 8 close of 20 | Built-in; original optional | 5,785 | 14 | [core](cores/gba.md), [compat](compat/gba.md) |
+| [Super NES / Super Famicom](#super-nes--super-famicom) | done | Super NES / Super Famicom (No-Intro): 1570 of 1746 ok, 158 flagged, 2026-12-28<br>Satellaview (BS-X) (built-in BIOS): 178 of 212 ok, 5 flagged, 2026-12-27<br>Sufami Turbo (built-in BIOS): 12 of 13 ok, 2026-12-27<br>Super NES / Super Famicom, Super FX games: 8 of 9 ok, 1 flagged, 2026-12-28<br>Super NES / Super Famicom, SA-1 games: 33 of 34 ok, 1 flagged, 2026-12-27 | 7 match, 10 close of 20 | Built-in; none needed | 10,625 | 33 | [core](cores/snes.md), [compat](compat/snes.md) |
+| [Game Boy Advance](#game-boy-advance) | done | Game Boy Advance: 1541 of 1543 ok, 2026-12-28 | 10 match, 8 close of 20 | Built-in; original optional | 6,159 | 14 | [core](cores/gba.md), [compat](compat/gba.md) |
 | [SG-1000 / Master System / Game Gear](#sg-1000--master-system--game-gear) | done | SG-1000: 73 of 73 ok, 2026-12-27<br>Master System / Mark III: 347 of 348 ok, 2026-12-28<br>Game Gear: 353 of 354 ok, 2026-12-28 | sg1000: 3 match, 17 close of 20; sms: 18 match, 2 close of 20; gg: 20 match, 0 close of 20 | None needed | 3,956 | 10 | [core](cores/sega8.md), [compat](compat/sega8.md) |
 | [Mega Drive / Genesis / 32X / Sega CD](#mega-drive--genesis--32x--sega-cd) | done | Mega Drive / Genesis: 925 of 932 ok, 4 flagged, 2026-12-28<br>32X: 34 of 34 ok, 2026-12-27<br>Sega CD / Mega-CD (built-in BIOS): 44 of 62 ok, 18 flagged, 2026-12-28<br>Sega CD / Mega-CD (the user's BIOS files: bios_CD_U/E/J.bin): 50 of 62 ok, 12 flagged, 2026-12-28 | md: 14 match, 6 close of 20; 32x: 0 match, 9 close of 20; segacd: 0 match, 0 close of 6 | None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional | 14,077 | 16 | [core](cores/md.md), [compat](compat/md.md) |
 | [Virtual Boy](#virtual-boy) | done | Virtual Boy (No-Intro): 22 of 22 ok, 2026-12-27 | 4 match, 16 close of 20 | - | - | 0 | [core](cores/vb.md), [compat](compat/vb.md) |
@@ -435,6 +435,7 @@ As stated in the repository (the source column says where); `docsite` does not r
 | Super NES / Super Famicom | Games that depend on the auto-joypad, port, NMI and IRQ timing (opt-in, the user's games) | `NesTest snestest --roms <Super NES folder>` | 18 / 18: Aero the Acro-Bat 1 and 2 past the Iguana logo; Parlor! Mini 6, Sankyo Fever! Fever!, Dream Basketball - Dunk & Hoop, Mega Man Soccer and The Lost Vikings 1 and 2 still running after frame 2200; RoboCop versus The Terminator showing a picture in every frame from 2200 to 3000; a missing game fails (Aero failed before the auto-joypad fix, the pachinko games without the SPC700-to-CPU port fix, Dream Basketball without the CPU-to-SPC700 one, Mega Man Soccer with the NMI taken straight after enabling it, the Lost Vikings games with the CPU-to-SPC700 details wrong, RoboCop black in every second frame without the V-IRQ raised by a $4200 write); Young Merlin, Champions - World Class Soccer, Derby Stallion 96, Sound Novel Tsukuru, Popful Mail, Zool and Marko's Magic Football show at least 4 pictures from frame 900 to 2400 with the sweep's input and the CPU not stopped (all 7 fail on main 091ce4f); Kishin Douji Zenki - Tenchi Meidou and Rendering Ranger R2 the same (both fail on main a046dd5, with the port clear at the read's point in its cycle) | branch snes-fixes-2 |
 | Super NES / Super Famicom | BGnHOFS write-twice and HDMA started mid-frame (synthetic ROMs; --roms: Aladdin, Earthworm Jim, Super Mario World) | `NesTest snesscrolltest --roms <set>` | 8 / 8 (two runs); fixed on branch snes-aladdin-flicker: horizontal scroll lost bit 2 of the low byte (Earthworm Jim, Super Mario World, Aladdin, every game scrolling by 2 writes), and a channel started mid-frame kept the last frame's do-transfer flag (Aladdin's foreground) | branch snes-aladdin-flicker |
 | Super NES / Super Famicom | Save state into a second console, the Super FX games | `NesTest sneschips trace <game> 600 --count 0 --statecheck` | all 9 games and the FX2 Tour demo PASS (Yoshi's Island also from frames 300 and 1200); Yoshi's Island failed before the renderer fix (a layer its mode lacks showed stale pixels, and the frame buffer kept an old hi-res frame's tail) | branch gsu-state-fix |
+| Super NES / Super Famicom | High-resolution Mode 7 (synthetic cartridge): hand-worked sub-pixel texels at 2x (A = D = 2.0), 3x (A = 1.5) and flipped, colour math at 4x, a mosaic BG1 repeated, no picture for a pseudo hi-res frame or with the switch off, an HDMA-written D: plain and smooth sub-lines, the state hash and the console's picture the same as with the switches off over 60 frames, a state saved with them on run with them off (proven by seven mutations) | `NesTest snestest --part hires` | 17 / 17 | tools/NesTest/SnesTest.HiRes.cs, run on branch worktree-agent-a6f7ac98110950fbf, 2026-12-30 |
 | Super NES / Super Famicom | The picture after a save state (synthetic cartridge) | `NesTest snestest --part state` | 10 / 10: a layer its mode lacks is transparent on the main and sub screens (BG4 in modes 1 and 7, BG2 in mode 7 without EXTBG), a state loaded in mode 1 gives the same picture, a 256-dot frame after a 512-dot one leaves nothing past its end | branch gsu-state-fix |
 | Super NES / Super Famicom | MSU-1 (synthetic files written by the test) | `NesTest msutest` | 91 of 91 checks pass (the raw chip section's damage checks moved to statecompat, on the version 1 state of main e96937b) | branch snes-aero-hang |
 | Super NES / Super Famicom | Save states across builds (version 1 fixture, chip games' states of main e96937b, states saved with a port write queued or an NMI waiting, layout changes) | `NesTest statecompat` | 98 / 98 for all cores: Super NES caff61c loads with that build's values; the nine chip games' states of e96937b (SA-1, Super FX, DSP-1, DSP-2, Cx4, ST010, Sufami Turbo, Satellaview, MSU-1) load with every value and this build's run on identically; a later build's unknown field is skipped; a changed class and a later version are refused; the MSU-1 game's version 1 chip section damaged five ways is refused; this build's version 2 fixture 4ca41bb runs on to its stored hash; a state made by each of the 11 builds whose layouts version 1 states are read with loads with that build's hash | branch snes-aero-hang |
@@ -442,6 +443,7 @@ As stated in the repository (the source column says where); `docsite` does not r
 | Super NES / Super Famicom | Library sweep (No-Intro Super NES set, all 1746 games, 30 s each, scripted Start / A) | `NesTest snessweep <set folder> --count 1746 --jobs 2 --json docs/site/data/compat/snes.json` | 1570 boot, 149 blank at the end, 9 flagged by the hidden-layer check (8 layer-missing, 1 hidden-layer; the same 9 on the build without this branch's core change: they come from the check, new in this sweep), 17 unsupported (12 need a chip the core lacks, 5 other hardware), 1 not a game (the Sufami Turbo BIOS), none black or frozen; of the 149, 5 still do not boot at 40 s and 60 s (9 before branch snes-fixes-2): Bill Walsh College Football, FIFA Soccer 97, HardBall III, Famicom Tantei Club Part II and Touge Densetsu, looked at (attract modes and a dim text adventure). Against main a046dd5's sweep no game got worse: Kishin Douji Zenki - Tenchi Meidou (black) and Rendering Ranger R2 boot with the port clear at the end of its cycle; Dunzarv and Madara 2 are false alarms looked at; The Death and Return of Superman, Marvel Super Heroes in War of the Gems, Soukou Kihei Votoms and Super Bomberman 4 are in a black interlude at the 30 s mark with the change (their sound driver's course moved) and show pictures at 40 and 60 s; Gionbana, Iron Commando, The Lost Vikings, Magical Pop'n and SOS went from blank to boots | snessweep run on branch snes-fixes-2, 2026-12-28, 70 min with 2 workers |
 | Super NES / Super Famicom | Regression baselines: Satellaview and Sufami Turbo sets | `NesTest baseline check tools/NesTest/baselines/bs-set.json (st-set.json)` | re-recorded again on branch gsu-timing (2026-12-28): 189 of 212 Satellaview and all 13 Sufami Turbo entries had changed, from the boot ROM upload at 25 cycles a byte and from the pads reaching the game a frame earlier (with the old latch forced on all 13 Sufami Turbo entries still changed); addontest gives every game the same status with the build before the branch and after (Sufami Turbo 12 ok, 1 blank; Satellaview 178 ok, 29 blank, 5 static). Before that, re-recorded on 2026-12-28 after the SPC700 timing changes (147 of 212 Satellaview and 12 of 13 Sufami Turbo entries had changed, mostly in work RAM only); sample pictures at frame 1800 compared with the 781f306d build show the same screens a few frames apart, with no regression seen; the hidden-layer flags were recorded too | tools/NesTest/baselines |
 | Super NES / Super Famicom | tasall: the TAS editor round trip (record from power on with two controllers, lag frames, greenzone seeks and play-on, re-record of P1 only, an edit in the past with auto-restore, branch, native movie reopened, BizHawk .bk2 export / import / replay) on Gradius III | `NesTest tasall` | 20 checks passed; the .bk2 LogKey as in BizHawk's BSNESv115+ movies; 259 KB states | tools/NesTest/TasAllTest.cs, run on branch tas-all, 2026-12-28 |
+| Game Boy Advance | High-resolution rotation (built program, in gbatest --part hw): hand-worked sub-pixel texels at 2x (PA = PD = 2.0) and 3x (PA = 1.5), an affine sprite with matrix 2.0, BG2Y rewritten every line (the sub-lines follow the change from the line before), a mosaic BG2 repeated, no picture with the switch off, the state hash and the console's picture the same as with it off over 60 frames, a state saved with it on run with it off (proven by five mutations) | `NesTest gbatest --part hw` | 13 high-resolution checks pass; hardware rules: all passed | tools/NesTest/GbaTest.HiRes.cs, run on branch worktree-agent-a6f7ac98110950fbf, 2026-12-30 |
 | Game Boy Advance | hdtiletest: HD packs on every tile-based system: the picture is the same with the capture on, a recorded pack loads and draws the console picture exactly, recorded pixels agree with the tiles' bytes, one replaced tile is drawn exactly (flips too) where the tile is and nothing else changes (proven by twelve mutations) | `NesTest hdtiletest` | hdtiletest: 237/237 checks passed | tools/NesTest/HdTileTest.cs, run on branch hdpacks-all, 2026-12-28 |
 | Game Boy Advance | cheatsystest: every system's cheat decoders against the public format descriptions, cheat files and imports, ROM and RAM codes applied on the core with a synthetic cartridge, netplay / hardcore suspension, RAM search export, Lua addCheat (proven by ten mutations) | `NesTest cheatsystest` | cheatsystest: all 239 checks passed | tools/NesTest/CheatSystemsTest.cs, run on branch cheats-all, 2026-12-28 |
 | Game Boy Advance | chtdbtest: the built-in cheat database bundles load and their codes read with the system's decoder | `NesTest chtdbtest` | chtdbtest: all passed | tools/NesTest/CheatDbTool.cs, run on branch cheats-all, 2026-12-28 |
@@ -558,28 +560,28 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 |---|---|---|
 | `src/AtariCore` | 100 | 13,579 |
 | `src/BeamRacer.Avalonia` | 104 | 17,195 |
-| `src/BeamRacer.Host` | 127 | 18,454 |
-| `src/BeamRacer.Libretro` | 23 | 1,544 |
+| `src/BeamRacer.Host` | 128 | 18,506 |
+| `src/BeamRacer.Libretro` | 23 | 1,558 |
 | `src/BeamRacer.Sdk` | 42 | 788 |
 | `src/CommodoreCore` | 64 | 10,405 |
 | `src/FmTownsCore` | 23 | 3,888 |
 | `src/GbCore` | 52 | 5,523 |
-| `src/GbaCore` | 37 | 5,785 |
+| `src/GbaCore` | 38 | 6,159 |
 | `src/GwCore` | 15 | 1,539 |
 | `src/M68kCore` | 8 | 1,736 |
 | `src/MdCore` | 50 | 8,932 |
 | `src/Mos6502Core` | 8 | 839 |
 | `src/MsxCore` | 48 | 9,648 |
 | `src/MusicCore` | 51 | 6,380 |
-| `src/NesAndroid` | 148 | 27,314 |
-| `src/NesCore` | 465 | 74,063 |
+| `src/NesAndroid` | 149 | 27,376 |
+| `src/NesCore` | 466 | 74,135 |
 | `src/NesEmu` | 154 | 27,589 |
 | `src/PceCore` | 43 | 10,385 |
 | `src/PmCore` | 26 | 2,825 |
 | `src/Ps1Core` | 22 | 5,727 |
 | `src/Sh2Core` | 6 | 1,322 |
 | `src/SmsCore` | 31 | 3,078 |
-| `src/SnesCore` | 64 | 10,355 |
+| `src/SnesCore` | 65 | 10,625 |
 | `src/VbCore` | 23 | 2,745 |
 | `src/X86Core` | 14 | 3,965 |
 | `src/Z80Core` | 6 | 878 |
@@ -587,8 +589,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `tools/Feasibility` | 3 | 470 |
 | `tools/FeasibilityAndroid` | 1 | 61 |
 | `tools/FeasibilityKernels` | 30 | 5,005 |
-| `tools/NesTest` | 340 | 93,788 |
-| total | 2,133 | 376,389 |
+| `tools/NesTest` | 343 | 94,334 |
+| total | 2,141 | 377,779 |
 
 ## Compatibility statuses
 
