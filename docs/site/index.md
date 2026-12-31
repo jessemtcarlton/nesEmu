@@ -26,10 +26,10 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 
 | | |
 |---|---|
-| Platforms | 8 done, 6 partial, 3 in progress, 1 queued |
-| Core and CPU projects | 20 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 376,389 in 2,133 files |
-| Test commands | 179 `NesTest` commands (`tools/NesTest/Program.cs`) |
+| Platforms | 8 done, 6 partial, 4 in progress, 1 queued |
+| Core and CPU projects | 21 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
+| Source lines (non-blank C# and assembly) | 385,051 in 2,159 files |
+| Test commands | 181 `NesTest` commands (`tools/NesTest/Program.cs`) |
 | Games checked by sweeps | 11,688 titles in 37 sets, 11,050 ok (94.5%) |
 
 ## Platforms
@@ -43,7 +43,7 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 | [Super NES / Super Famicom](#super-nes--super-famicom) | done | Super NES / Super Famicom (No-Intro): 1570 of 1746 ok, 158 flagged, 2026-12-28<br>Satellaview (BS-X) (built-in BIOS): 178 of 212 ok, 5 flagged, 2026-12-27<br>Sufami Turbo (built-in BIOS): 12 of 13 ok, 2026-12-27<br>Super NES / Super Famicom, Super FX games: 8 of 9 ok, 1 flagged, 2026-12-28<br>Super NES / Super Famicom, SA-1 games: 33 of 34 ok, 1 flagged, 2026-12-27 | 7 match, 10 close of 20 | Built-in; none needed | 10,355 | 33 | [core](cores/snes.md), [compat](compat/snes.md) |
 | [Game Boy Advance](#game-boy-advance) | done | Game Boy Advance: 1541 of 1543 ok, 2026-12-28 | 10 match, 8 close of 20 | Built-in; original optional | 5,785 | 14 | [core](cores/gba.md), [compat](compat/gba.md) |
 | [SG-1000 / Master System / Game Gear](#sg-1000--master-system--game-gear) | done | SG-1000: 73 of 73 ok, 2026-12-27<br>Master System / Mark III: 347 of 348 ok, 2026-12-28<br>Game Gear: 353 of 354 ok, 2026-12-28 | sg1000: 3 match, 17 close of 20; sms: 18 match, 2 close of 20; gg: 20 match, 0 close of 20 | None needed | 3,956 | 10 | [core](cores/sega8.md), [compat](compat/sega8.md) |
-| [Mega Drive / Genesis / 32X / Sega CD](#mega-drive--genesis--32x--sega-cd) | done | Mega Drive / Genesis: 925 of 932 ok, 4 flagged, 2026-12-28<br>32X: 34 of 34 ok, 2026-12-27<br>Sega CD / Mega-CD (built-in BIOS): 44 of 62 ok, 18 flagged, 2026-12-28<br>Sega CD / Mega-CD (the user's BIOS files: bios_CD_U/E/J.bin): 50 of 62 ok, 12 flagged, 2026-12-28 | md: 14 match, 6 close of 20; 32x: 0 match, 9 close of 20; segacd: 0 match, 0 close of 6 | None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional | 14,077 | 16 | [core](cores/md.md), [compat](compat/md.md) |
+| [Mega Drive / Genesis / 32X / Sega CD](#mega-drive--genesis--32x--sega-cd) | done | Mega Drive / Genesis: 925 of 932 ok, 4 flagged, 2026-12-28<br>32X: 34 of 34 ok, 2026-12-27<br>Sega CD / Mega-CD (built-in BIOS): 44 of 62 ok, 18 flagged, 2026-12-28<br>Sega CD / Mega-CD (the user's BIOS files: bios_CD_U/E/J.bin): 50 of 62 ok, 12 flagged, 2026-12-28 | md: 14 match, 6 close of 20; 32x: 0 match, 9 close of 20; segacd: 0 match, 0 close of 6 | None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional | 14,270 | 16 | [core](cores/md.md), [compat](compat/md.md) |
 | [Virtual Boy](#virtual-boy) | done | Virtual Boy (No-Intro): 22 of 22 ok, 2026-12-27 | 4 match, 16 close of 20 | - | - | 0 | [core](cores/vb.md), [compat](compat/vb.md) |
 | [Pokémon Mini](#pokémon-mini) | done | Pokémon Mini (No-Intro): 16 of 16 ok, 2026-12-27 | 0 match, 9 close of 16 | - | - | 0 | [core](cores/pokemini.md), [compat](compat/pokemini.md) |
 | [Game & Watch](#game--watch) | partial | Game & Watch (No-Intro program ROM dumps): 12 of 12 ok, 2026-12-27 | - | - | 2,476 | 6 | [core](cores/gameandwatch.md), [compat](compat/gameandwatch.md) |
@@ -56,6 +56,7 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 | [Atari Jaguar](#atari-jaguar) | in progress | Atari Jaguar: 46 of 46 ok, 2026-12-27 | - | Built-in boot; the original boot ROM optional | 4,836 | 3 | [core](cores/jaguar.md), [compat](compat/jaguar.md) |
 | [Atari ST](#atari-st) | queued | - | - | - | - | 0 | - |
 | [PlayStation](#playstation) | in progress | PlayStation: 8 of 11 ok, 2026-12-30 | - | Original only | 5,727 | 4 | [core](cores/ps1.md), [compat](compat/ps1.md) |
+| [Saturn](#saturn) | in progress | - | - | Original only | 5,815 | 2 | [core](cores/saturn.md) |
 
 ## Platforms and variants
 
@@ -381,7 +382,26 @@ Sony. Status: **in progress** (branch `worktree-agent-a4b658e541f1432a0`). Being
 
 Firmware: None: BeamRacer has no PlayStation BIOS. A disc opened without one says so (the desktop apps ask for the file). The user's 512 KB BIOS, found by its CRC32 among the known images (docs/cleanroom/PS1.md: names, sizes and hashes only), the disc's region first: the file chosen in Settings > PlayStation (read where it is, never copied), the library's firmware store (catalog platform "ps1"), the settings folder, the disc's folder; Android: one imported into the app's files; libretro: the system directory. Its CRC is the IBiosCore identity in states and netplay. Fast boot starts the disc's boot file where the BIOS would start its shell, with no BIOS code changed.
 
-[how the core is built](cores/ps1.md) · [compatibility](compat/ps1.md) · [PS1 clean-room notes](../cleanroom/PS1.md) · [known issues](known-issues.md#playstation)
+[how the core is built](cores/ps1.md) · [compatibility](compat/ps1.md) · [PS1 clean-room notes](../cleanroom/PS1.md) · [known issues](known-issues.md#playstation) · [improvements](improvements.md#playstation)
+
+### Saturn
+
+Sega. Status: **in progress** (branch `worktree-agent-ac7d660f0629c32e1`). Being built: two SH-2s (Sh2Core, now with a flat decode table and mapped instruction fetch), the SMPC, the SCU with its DMA and DSP, VDP2's scroll and rotation screens, VDP1's command list and rasteriser, the CD block and the SCSP with its 68EC000, written from Sega's own hardware manuals. Checked piece by piece on hand-worked cases; no Saturn BIOS or disc has been run yet, and no app opens Saturn discs yet.
+
+| Variant | Status | Notes |
+|---|---|---|
+| Two SH-2s, the bus, the SMPC | in progress | Sh2Core's on-chip modules with NMI, the SCU's external vector and the master / slave FRT input capture; fixed wait states per region, slices of 32 master states; the SMPC's commands, INTBACK status and pads, the clock, the reset button (command times estimated: unverified) |
+| SCU: interrupts, DMA, timers, DSP | in progress | the manual's interrupt table, three DMA levels (direct, indirect, start factors; transfers finish at once), timers 0 and 1, the DSP's whole instruction set (which bits MOV ALH reads is open: errata) |
+| VDP2 | in progress | NBG0-3 and RBG0, cell and bitmap, colour RAM modes, line and vertical cell scroll, reduction, rotation parameters with the coefficient table, sprite data types, priority, colour calculation, windows, colour offset; not yet mosaic, sprite window, shadow, line colour, gradation, RBG1; VRAM cycle patterns ignored |
+| VDP1 | in progress | the command list, sprites (normal, scaled, distorted), polygons, polylines, lines, clipping, local coordinates, colour modes, shadow, half-luminance, half-transparency, Gouraud, mesh, 8- and 16-bit frame buffers, frame change modes; drawing time estimated (unverified) |
+| CD block | in progress | the host commands, HIRQ, buffer partitions, filters, sector transfer at four sector sizes, CD-DA, the Saturn disc check; from public community descriptions (unverified); no file system commands or MPEG yet |
+| SCSP and the 68EC000 | in progress | 32 slots of PCM and FM with envelopes, loops and LFOs, the timers and interrupts, DMA, CD-DA mixed in; the effect DSP is not run yet |
+| App wiring (Windows, Avalonia, Android, libretro) | queued |  |
+| BeamRacer BIOS | queued | a possible later item; what it must provide: docs/cleanroom/SATURN.md |
+
+Firmware: None: BeamRacer has no Saturn BIOS. Without one the core says what is needed. The user's 512 KB BIOS, found by its CRC32 among the known images (docs/cleanroom/SATURN.md: names, sizes and hashes from libretro's System.dat): the file chosen in the settings, the library's firmware store (catalog platform "saturn"), or the disc's folder. Its CRC is the IBiosCore identity in save states.
+
+[how the core is built](cores/saturn.md) · [SATURN clean-room notes](../cleanroom/SATURN.md) · [known issues](known-issues.md#saturn)
 
 ## Test results
 
@@ -541,11 +561,14 @@ As stated in the repository (the source column says where); `docsite` does not r
 | Atari Jaguar | inspecttest: the viewer interfaces on BeamRacer's Jaguar test program and Tempest 2000 (reads leave state and picture unchanged, recorded image hashes, 120 frames viewed against a twin run, the main layer, sprites, palettes and tiles hold what the core drew, each check proven by a mutation) | `NesTest inspecttest` | inspecttest: all checks passed (1076 checks over every system with test ROMs and the ROM sets present) | tools/NesTest/InspectTest.Newer.cs, run on branch viewers-new, 2026-12-29 |
 | Atari Jaguar | Jaguar test programs (GPU / DSP instructions and the scoreboard's wait states, Object Processor, CRY / RGB colour, blitter, file formats, the whole machine: video interrupt, GPU / DSP start, DSP sound, joypads, states, built-in boot, the picture's columns and PWIDTH per line; the UART, the cartridge window, IINC's sign, B_CMD's diagnostic bit, the blitter's and Object Processor's times, the 68000's bus priority) | `NesTest jaguartest` | all pass (177 checks); 32 deliberate breaks each caught (14 before, 18 this round) | tools/NesTest/JaguarTest.cs |
 | Atari Jaguar | Speed (one thread, scripted input, 1200 frames) | `NesTest consolebench <game>... --frames 1200` | Fight for Life 242 fps (25% of real time; was 55, 108%), Tempest 2000 204 (29%; was 141), Doom 198 (30%; was 168), Alien vs Predator 193 (31%; was 203), Cybermorph 147 (41%; was 191); all 46 games at least twice real time (the slowest, Bubsy, 125 fps, 48%); no allocation a frame | branch jaguar |
+| PlayStation | Memory card manager: a hand-built card's directory, links and icons; copy, move, delete, undelete and format checked against psx-spx's layout by a validator of the test's own; .mcs / .gme / .mem round trips; damaged cards named; the Sega CD, PC Engine and Saturn layouts; the shared cards reaching the core; the running game's card refused; each group proven by breaking the code on purpose. With --real, the user's own cards read (directory only) | `NesTest cardtest [--real <folder>]` | all passed; the two real cards read (14 saves, one of them with no title frame, reported) | tools/NesTest/CardTest.cs |
 | PlayStation | PlayStation unit checks: CPU delay slots and exceptions, GTE results, GPU rasteriser pixels against hand-worked cases, DMA / timers / vertical blank period, CD command sequences on a synthetic disc, pad and memory card protocol (both slots, the analog start), save-state round trip and determinism, the RetroAchievements hash and an .m3u disc swap on synthetic discs; each group proven by breaking the code on purpose | `NesTest ps1test` | all passed | tools/NesTest/Ps1Test.cs |
 | PlayStation | Boot of the user's discs on SCPH-1001 (5400 frames each, headless, Start and Cross pressed in turn from frame 2000; what the pictures showed noted by a person) | `NesTest ps1test --bios <file> --disc <path>... --frames 5400 --press 2000 --notes <file> --json docs/site/data/compat/ps1.json` | see the compatibility list | tools/NesTest/Ps1Test.cs |
 | PlayStation | Core contract: determinism, rewind, run-ahead, netplay, movies (with PS1_BIOS, the BIOS shell) | `NesTest coretest` | all passed | tools/NesTest/CoreTest.Ps1.cs |
 | PlayStation | Debugger and viewers on a stand-in boot ROM: the R3000A disassembler, breakpoints (execution, reads, writes, conditions, hit counts, logpoints), steps over the delay slot, COP0 and GTE registers, the VRAM, texture page, CLUT and SPU voice viewers, the GDB layout | `NesTest disasmtest, cpudebugtest --more ps1, inspecttest --only ps1, idedebugtest` | all passed | tools/NesTest/CpuDebugTest.Ps1.cs, tools/NesTest/InspectTest.Ps1.cs, tools/NesTest/DisasmTest.R3000A.cs |
 | PlayStation | PlayStation input: the rows, the keys and controller defaults, the sticks by how far they are moved, the frame the apps send (desktop and Android) | `NesTest inputmaptest, androidinputtest` | all passed | tools/NesTest/InputMapTest.cs, tools/NesTest/AndroidInputTest.cs |
+| Saturn | Saturn unit checks: SH-2 mapped fetch against the bus fetch, SCU DSP programs, SCU DMA and the SCU interrupt into the master, timer 0, SMPC commands, VDP2 pictures and VDP1 dots against hand-worked cases, CD block command sequences on a synthetic disc, SCSP and 68EC000, save-state round trip, determinism and power cycle; each check proven by breaking the code on purpose | `NesTest saturntest` | all passed | tools/NesTest/SaturnTest.cs |
+| Saturn | Boot of the user's BIOS and disc (headless, bounded, prints how far it got); not run yet: no BIOS or disc at hand | `NesTest saturntest --bios <file> --disc <path> --frames 1800` | not run | tools/NesTest/SaturnTest.cs |
 | all | System-neutral services on a test core and the real cores (rewind, run-ahead, rollback, movies, RAM search, achievements, pacing) | `NesTest coretest` | pass (per the commits that added each core) | commit messages |
 | all | Platform plugin loader and contract with the sample plugin | `NesTest plugintest` | pass | commit message of the plugin SDK |
 | all | Parser fuzzing (files and packets) | `NesTest fuzz` | no recorded totals | tools/NesTest/FuzzTest.cs |
@@ -557,8 +580,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | Project | Files | Lines |
 |---|---|---|
 | `src/AtariCore` | 100 | 13,579 |
-| `src/BeamRacer.Avalonia` | 104 | 17,195 |
-| `src/BeamRacer.Host` | 127 | 18,454 |
+| `src/BeamRacer.Avalonia` | 105 | 17,556 |
+| `src/BeamRacer.Host` | 128 | 18,509 |
 | `src/BeamRacer.Libretro` | 23 | 1,544 |
 | `src/BeamRacer.Sdk` | 42 | 788 |
 | `src/CommodoreCore` | 64 | 10,405 |
@@ -567,17 +590,18 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/GbaCore` | 37 | 5,785 |
 | `src/GwCore` | 15 | 1,539 |
 | `src/M68kCore` | 8 | 1,736 |
-| `src/MdCore` | 50 | 8,932 |
+| `src/MdCore` | 50 | 8,944 |
 | `src/Mos6502Core` | 8 | 839 |
 | `src/MsxCore` | 48 | 9,648 |
 | `src/MusicCore` | 51 | 6,380 |
-| `src/NesAndroid` | 148 | 27,314 |
-| `src/NesCore` | 465 | 74,063 |
-| `src/NesEmu` | 154 | 27,589 |
+| `src/NesAndroid` | 149 | 27,712 |
+| `src/NesCore` | 473 | 75,618 |
+| `src/NesEmu` | 155 | 27,901 |
 | `src/PceCore` | 43 | 10,385 |
 | `src/PmCore` | 26 | 2,825 |
 | `src/Ps1Core` | 22 | 5,727 |
-| `src/Sh2Core` | 6 | 1,322 |
+| `src/SaturnCore` | 11 | 4,312 |
+| `src/Sh2Core` | 7 | 1,503 |
 | `src/SmsCore` | 31 | 3,078 |
 | `src/SnesCore` | 64 | 10,355 |
 | `src/VbCore` | 23 | 2,745 |
@@ -586,9 +610,9 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `samples/SamplePlatform` | 5 | 584 |
 | `tools/Feasibility` | 3 | 470 |
 | `tools/FeasibilityAndroid` | 1 | 61 |
-| `tools/FeasibilityKernels` | 30 | 5,005 |
-| `tools/NesTest` | 340 | 93,788 |
-| total | 2,133 | 376,389 |
+| `tools/FeasibilityKernels` | 30 | 5,007 |
+| `tools/NesTest` | 342 | 95,262 |
+| total | 2,159 | 385,051 |
 
 ## Compatibility statuses
 
