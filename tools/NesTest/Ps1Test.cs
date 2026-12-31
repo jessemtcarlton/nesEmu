@@ -11,13 +11,19 @@ using Ps1Core;
 /// worked by hand (the triangle fill rule, the drawing offset and area, semi-transparency, the mask bit, a 4-bit CLUT
 /// texture, dithering, a line, a fill); DMA 6 (the ordering table) with its interrupt, the root counters, the vertical
 /// blank's period; CD-ROM command sequences on a disc image built here (Nop, Setloc / SeekL, ReadN with the data port,
-/// GetTN, GetTD, GetID, Pause, the response times); the pad and memory card protocol; save-state round trip and
+/// GetTN, GetTD, GetID, Pause, the response times); the pad and memory card protocol; the SPU's output-only sample
+/// interpolation (SoundInterpTest.Checks.cs: Gaussian as before, the CPU-visible state the same under every choice); save-state round trip and
 /// determinism. With the user's BIOS (--bios file or PS1_BIOS) and discs (--disc path, any number): a bounded boot of each
 /// disc that records how far it gets and the speed (--fastboot: started where the BIOS would show its intro). Exit code 1 on any failure.
 ///   NesTest ps1test [--bios file] [--disc path]... [--frames N] [--shots dir] [--json file] [--fastboot] [--notes file]
+///                   [--hashes file] [--against file] [--enhance] [--determinism]
+/// (--hashes: the picture and CPU-visible state hashes of every disc every 30 frames, one "title frame picture state" line each;
+/// --against: those of an earlier build, which this run must match: a change that leaves the picture alone proves it so;
+/// --enhance: the discs run with the three picture enhancements on; --determinism: each disc also runs twice more, enhancements
+/// off and on, whose CPU-visible state hashes must match frame for frame, with the speed of each)
 /// (--press N: Start and Cross pressed in turn from frame N on, to get past title screens; --notes: what a person saw in the --shots pictures, "title&lt;TAB&gt;what was seen" per line, added to each title's reason)
 /// </summary>
-static class Ps1Test
+static partial class Ps1Test
 {
     static int _fail;
     static void Check(bool ok, string what) { Console.WriteLine((ok ? "PASS  " : "FAIL  ") + what); if (!ok) _fail++; }
@@ -25,6 +31,7 @@ static class Ps1Test
     public static int Run(string[] a)
     {
         string? bios = Environment.GetEnvironmentVariable("PS1_BIOS"), shots = null, json = null, notes = null;
+        _hashOut = null; _hashAgainst = null; _enhance = false; _determinism = false;
         var discs = new List<string>();
         int frames = 3600;
         bool fast = false;
@@ -41,17 +48,23 @@ static class Ps1Test
                 case "--fastboot": fast = true; break;
                 case "--notes" when i + 1 < a.Length: notes = a[++i]; break;
                 case "--press" when i + 1 < a.Length: press = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture); break;
+                case "--hashes" when i + 1 < a.Length: _hashOut = a[++i]; break;
+                case "--against" when i + 1 < a.Length: _hashAgainst = a[++i]; break;
+                case "--enhance": _enhance = true; break;
+                case "--determinism": _determinism = true; break;
             }
         }
         Cpu();
         GteChecks();
         GpuChecks();
+        EnhanceChecks();
         DmaTimers();
         CdChecks();
         SioChecks();
         States();
         AchievementsHash();
         DiscSwap();
+        SoundInterpTest.Ps1Checks(Check, bios != null && File.Exists(bios) ? bios : null); // the SPU's output-only interpolation
         if (bios != null && File.Exists(bios)) Boot(bios, discs, frames, shots, json, fast, notes, press);
         else Console.WriteLine("SKIP  boot checks: no BIOS (--bios file or PS1_BIOS)");
         Console.WriteLine(_fail == 0 ? "ps1test: all passed" : $"ps1test: {_fail} FAILED");
@@ -812,12 +825,19 @@ static class Ps1Test
             foreach (var line in File.ReadLines(notesPath))
                 if (line.Split('\t') is [var t, var seen]) notes[t.Trim()] = seen.Trim();
         var results = new List<BootResult>();
+        _hashLines.Clear();
+        _expected.Clear();
+        if (_hashAgainst != null)
+            foreach (var line in File.ReadLines(_hashAgainst))
+                if (line.Split('\t') is [var t, var f, var pic, var st]) _expected[t + "\t" + f] = pic + "\t" + st;
         foreach (var path in discs)
         {
             var r = BootDisc(path, frames, shots, fast, press);
             if (results.Any(x => x.Title == r.Title)) { Console.WriteLine($"BOOT  {r.Title}: a second copy, left out of the list"); continue; }
             results.Add(notes.TryGetValue(r.Title, out var seen) ? r with { Detail = r.Detail + "; seen in the pictures: " + seen } : r);
+            if (_determinism && r.Stage != "fail") Determinism(path, frames, fast, press);
         }
+        if (_hashOut != null) File.WriteAllLines(_hashOut, _hashLines);
         if (json != null)
         {
             CompatJson.Write(json, "ps1", "PlayStation", $"NesTest ps1test, {frames} frames per disc, BIOS {bios.Model}{(fast ? ", fast boot" : "")}{(press > 0 ? $", Start and Cross pressed in turn from frame {press}" : "")}", "NesTest ps1test --json", null,
@@ -848,6 +868,7 @@ static class Ps1Test
             return new BootResult(title, "fail", "the image does not open: " + e.Message, 0);
         }
         var ps = new Playstation { BiosFor = r => Ps1BiosFile.Find(r, path), FastBoot = fast };
+        if (_enhance) ps.PreciseGeometry = ps.PerspectiveCorrect = ps.SubpixelRaster = true;
         try { ps.LoadDiscs(discs, names, first); }
         catch (InvalidDataException e)
         {
@@ -861,6 +882,7 @@ static class Ps1Test
         if (shotDir != null) Directory.CreateDirectory(shotDir);
         uint lastPc = 0;
         var late = new HashSet<uint>(); // the pictures of the last 600 frames, one a second: a frozen picture is one
+        int compared = 0, differ = 0, firstDiffer = 0;
         for (int f = 1; f <= frames; f++)
         {
             // --press: from that frame on, Start and Cross in turn, each held 6 frames of every 90, to get past title screens
@@ -879,7 +901,20 @@ static class Ps1Test
             if (!m.Gpu.DisplayOff && m.Gpu.PixelsDrawn > 0) drawnFrames++;
             if (f > frames - 600 && f % 60 == 0) late.Add(PictureHash(m.Gpu.FrameBuffer, m.Gpu.FrameWidth * m.Gpu.FrameHeight));
             if (shotDir != null && f % 300 == 0) PngWriter.Save(Path.Combine(shotDir, $"f{f:D5}.png"), m.Gpu.FrameBuffer, m.Gpu.FrameWidth, m.Gpu.FrameHeight);
+            if ((_hashOut != null || _hashAgainst != null) && f % 30 == 0)
+            {
+                string key = title + "\t" + f.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                string val = $"{PictureHash(m.Gpu.FrameBuffer, m.Gpu.FrameWidth * m.Gpu.FrameHeight):X8}\t{ps.StateHash():X8}";
+                _hashLines.Add(key + "\t" + val);
+                if (_expected.TryGetValue(key, out var want))
+                {
+                    compared++;
+                    if (want != val && differ++ == 0) firstDiffer = f;
+                }
+            }
         }
+        if (_hashAgainst != null)
+            Check(compared > 0 && differ == 0, $"Boot: {title}: picture and state hashes match the earlier build ({compared} compared, {differ} differ{(differ > 0 ? $", first at frame {firstDiffer}" : "")})");
         double fps = frames / sw.Elapsed.TotalSeconds;
         ps.CloseDiscs();
         // boots: the game's own code ran and its picture still changes at the end; partial: it ran but the picture froze
@@ -888,6 +923,10 @@ static class Ps1Test
         Console.WriteLine($"BOOT  {title}: {stage}: {detail} (PC {lastPc:X8})");
         return new BootResult(title, stage, detail, fps);
     }
+
+    static string? _hashOut, _hashAgainst;
+    static readonly List<string> _hashLines = [];
+    static readonly Dictionary<string, string> _expected = [];
 
     static uint PictureHash(uint[] pixels, int count)
     {

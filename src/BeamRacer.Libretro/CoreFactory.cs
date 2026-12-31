@@ -115,12 +115,26 @@ public static class CoreFactory
     public static void ApplyEnhancements(IConsoleCore core, string family, Func<string, string> option)
     {
         ArgumentNullException.ThrowIfNull(option);
+        ApplySoundOptions(family, option);
         if (core is not IEnhancedCore ec) return;
         string hires = option(family == "gba" ? "beamracer_gba_rotation_hires" : $"beamracer_{family}_mode7_hires");
         int scale = hires is { Length: 2 } && hires[1] == 'x' ? Enhancements.ClampHiRes(hires[0] - '0') : 0;
         ec.Enhancements = new Enhancements(option($"beamracer_{family}_sprite_limit") == "off", 0, option($"beamracer_{family}_colour") == "on",
             scale, option($"beamracer_{family}_mode7_smooth") == "on");
         ec.OverclockBlocked = true;
+    }
+
+    /// <summary>
+    /// The output-only sound options: "beamracer_snes_interpolation" and "beamracer_ps1_interpolation" (gaussian, cubic, sinc,
+    /// linear: NesCore.Audio.SampleInterpolation), how the S-DSP's and the SPU's voices read between samples for what is heard.
+    /// They leave the emulated state alone, so they are offered even though the core cannot tell hardcore mode.
+    /// </summary>
+    static void ApplySoundOptions(string family, Func<string, string> option)
+    {
+        if (family == "snes") SnesCore.SnesDsp.DefaultInterpolation = NesCore.Audio.SampleInterpolator.FromKey(option("beamracer_snes_interpolation"));
+#if LR_PS1
+        if (family == "ps1") Ps1Core.Spu.DefaultInterpolation = NesCore.Audio.SampleInterpolator.FromKey(option("beamracer_ps1_interpolation"));
+#endif
     }
 
     /// <summary>
@@ -341,6 +355,10 @@ public static class CoreFactory
                     PadsStartAnalog = option("beamracer_ps1_analog") == "on",
                     BiosFor = r => known.FirstOrDefault(b => b.Region == r || r == '?') ?? (r == '?' ? null : known.FirstOrDefault()),
                     SampleRate = SampleRate,
+                    // the picture enhancements: only the picture changes (allowed in hardcore, not part of netplay or replays)
+                    PreciseGeometry = option("beamracer_ps1_precise") == "on",
+                    PerspectiveCorrect = option("beamracer_ps1_perspective") == "on",
+                    SubpixelRaster = option("beamracer_ps1_subpixel") == "on",
                 };
                 if (fileName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) || fileName.EndsWith(".psx", StringComparison.OrdinalIgnoreCase))
                 {

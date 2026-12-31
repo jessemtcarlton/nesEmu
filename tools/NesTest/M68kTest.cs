@@ -6,7 +6,9 @@ using M68kCore;
 
 // m68ktest [--root <dir containing testroms/>] [--only <file prefix>|extra] [--max N] [--jobs N] [--verbose] [--show N]; m68ktest --bench
 //   The 68000 core alone: the SingleStepTests 680x0 JSON files (registers, SR, PC, prefetch queue, memory and clocks of one
-//   instruction each). Data: scripts/fetch-md-testroms.sh. --show N prints the bus transactions of the first N failures.
+//   instruction each), each test run twice: on a bus that fetches every word through Read16, and on one that hands its memory
+//   over as code pages (M68k.Code.cs). Data: scripts/fetch-md-testroms.sh. --show N prints the bus transactions of the first N
+//   failures (of the first run: the second does not see its fetches).
 static class M68kTest
 {
     public static int Run(string[] a)
@@ -36,20 +38,25 @@ static class M68kTest
         }
         var files = Directory.GetFiles(d, "*.json.gz").Order(StringComparer.Ordinal).ToArray();
         if (only != null) files = [.. files.Where(f => Path.GetFileName(f).StartsWith(only, StringComparison.OrdinalIgnoreCase))];
-        int pass = 0, total = 0;
+        int pass = 0, total = 0, pagedPass = 0, pagedTotal = 0;
         var lines = new string?[files.Length];
         Limits.ForEach(Enumerable.Range(0, files.Length), jobs, i =>
         {
-            var (p, t, text) = RunFile(files[i], max, verbose, show);
+            var (p, t, text) = RunFile(files[i], max, verbose, show, paged: false);
+            var (pp, pt, ptext) = RunFile(files[i], max, verbose, 0, paged: true);
             Interlocked.Add(ref pass, p);
             Interlocked.Add(ref total, t);
-            lines[i] = $"   {Path.GetFileName(files[i])[..^8],-14} {p}/{t}" + (p != t ? "  " + text : "");
+            Interlocked.Add(ref pagedPass, pp);
+            Interlocked.Add(ref pagedTotal, pt);
+            lines[i] = $"   {Path.GetFileName(files[i])[..^8],-14} {p}/{t}" + (p != t ? "  " + text : "")
+                + (pp != p || pt != t ? $"\n   {"",-14} code pages: {pp}/{pt}  {ptext}" : "");
         });
         foreach (var l in lines) Console.WriteLine(l);
-        Console.WriteLine($"68000 single-step: {pass}/{total}, {sw.Elapsed.TotalSeconds:F0} s");
+        Console.WriteLine($"68000 single-step: {pass}/{total}, with code pages {pagedPass}/{pagedTotal}, {sw.Elapsed.TotalSeconds:F0} s");
         // three tests in the published set disagree with every other test of their instruction (an ASL.b result with the
-        // register's upper bytes changed, twice, and one DIVU by zero stacking the instruction's own address): allowed
-        return total - pass <= KnownBad && extra == 0 ? 0 : 1;
+        // register's upper bytes changed, twice, and one DIVU by zero stacking the instruction's own address): allowed. The
+        // code pages must give the same results, those three included.
+        return total - pass <= KnownBad && pagedPass == pass && pagedTotal == total && extra == 0 ? 0 : 1;
     }
 
     const int KnownBad = 3;
@@ -149,10 +156,17 @@ static class M68kTest
         return failed;
     }
 
-    /// <summary>Instructions per second of a small loop (moves, ALU, shift, compare, branch, DBRA) on the flat test bus.</summary>
+    /// <summary>Instructions per second of a small loop (moves, ALU, shift, compare, branch, DBRA) on the flat test bus, with every
+    /// fetch through the bus and then with the bus's memory as code pages.</summary>
     static int Bench()
     {
-        var bus = new FlatBus();
+        Bench(new FlatBus(), "every fetch through the bus");
+        Bench(new PagedBus(), "code pages");
+        return 0;
+    }
+
+    static void Bench(FlatBus bus, string how)
+    {
         var cpu = new M68k(bus);
         bus.Cpu = cpu;
         int[] code =
@@ -178,12 +192,11 @@ static class M68kTest
         for (int i = 0; i < n; i++) cpu.Step();
         double s = sw.Elapsed.TotalSeconds;
         double clocks = cpu.Cycles - c0;
-        Console.WriteLine(System.FormattableString.Invariant($"68000 bench: {n / s / 1e6:F1} M instructions/s, {clocks / s / 1e6:F0} M clocks/s ({clocks / s / 7.67e6:F1}x a 7.67 MHz 68000), {clocks / n:F1} clocks/instruction"));
-        return 0;
+        Console.WriteLine(System.FormattableString.Invariant($"68000 bench, {how}: {n / s / 1e6:F1} M instructions/s, {clocks / s / 1e6:F0} M clocks/s ({clocks / s / 7.67e6:F1}x a 7.67 MHz 68000), {clocks / n:F1} clocks/instruction"));
     }
 
     /// <summary>16 MB of flat memory; addresses touched by a test are cleared before the next one.</summary>
-    sealed class FlatBus : IM68kBus
+    class FlatBus : IM68kBus
     {
         public readonly byte[] Mem = new byte[1 << 24];
         public readonly List<uint> Touched = [];
@@ -209,6 +222,16 @@ static class M68kTest
         public void ResetDevices() { }
     }
 
+    /// <summary>The flat memory handed to the CPU as code pages: fetches read it without calling the bus.</summary>
+    sealed class PagedBus : FlatBus, IM68kCodePages
+    {
+        public byte[]? CodePage(int page, out int offset)
+        {
+            offset = page << M68k.CodePageBits;
+            return Mem;
+        }
+    }
+
     static JsonDocument Open(string path)
     {
         using var fs = File.OpenRead(path);
@@ -220,10 +243,10 @@ static class M68kTest
 
     static uint U(JsonElement e, string n) => e.GetProperty(n).GetUInt32();
 
-    static (int, int, string) RunFile(string path, int max, bool verbose, int show)
+    static (int, int, string) RunFile(string path, int max, bool verbose, int show, bool paged)
     {
         using var doc = Open(path);
-        var bus = new FlatBus();
+        var bus = paged ? new PagedBus() : new FlatBus();
         var cpu = new M68k(bus);
         bus.Cpu = cpu;
         int pass = 0, total = 0, shown = 0;

@@ -49,6 +49,7 @@ using NesCore;
 //   NesTest mos6502test [--root <dir with testroms/>] [--set 6502|synertek65c02|wdc65c02|rockwell65c02] [--only <file>] [--part ss|dormann] [--max N] [--verbose]   (6502 family: SingleStepTests 65x02, Dormann functional / decimal)
 //   NesTest ym2612test   (Mega Drive FM chip alone: pitch, scale, DAC, timers, busy, release, spam, state, speed)
 //   NesTest m68ktest [--root <dir with testroms/>] [--only <file>] [--max N] [--jobs N] [--show N] [--verbose]   (68000: SingleStepTests 680x0 JSON)
+//   NesTest dcachetest [--part smc|games|speed] [--frames N] [--state-every N] [--mcdbios builtin|<dir>] [game...]   (cached vs plain interpreters)
 //   NesTest marstest <rom> [--frames N] [--trace] [--shot <png>] [--input]   (one 32X game: SH-2 / 68000 state, timing, MarsTest.cs)
 //   NesTest marsboot [build]   (the built-in 32X boot programs: committed bytes = assembled sources, MarsBootTest.cs)
 //   NesTest x86test [--dir <MOO folder>] [--only <file>|extra] [--max N] [--jobs N] [--show N]   (80386: SingleStepTests 80386 real mode + protected-mode checks, X86Test.cs)
@@ -246,11 +247,13 @@ return args.Length == 0 ? Usage() : args[0] switch
     "jaguartest" => JaguarTest.Run(args),
     "ym2612test" => Ym2612Test.Run(args),
     "m68ktest" => M68kTest.Run(args),
+    "dcachetest" => DecodeCacheTest.Run(args), // the cached interpreters against the plain ones (DecodeCacheTest.cs)
     "sh2test" => Sh2Test.Run(args),
     "x86test" => X86Test.Run(args),
     "fmtownstest" => FmTownsTest.Run(args),
     "ps1test" => Ps1Test.Run(args),
     "saturntest" => SaturnTest.Run(args),
+    "sndinterp" => SoundInterpTest.Tool(args), // the S-DSP's and SPU's sample interpolation on a game: WAVs, bands, speed (SoundInterpTest.Tool.cs)
     "ps1probe" => Ps1Probe.Run(args),
     "fmtownsprobe" => FmTownsProbe.Run(args),
     "fmtownssweep" => FmTownsSweep.Run(args, (path, list) => CompatJson.Write(path, "fmtowns", "FM Towns", "NesTest fmtownssweep, 60 s per disc, original ROMs",

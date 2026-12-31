@@ -23,6 +23,9 @@ library). The picture area becomes the player.
 | SAP | `.sap` | Atari 8-bit | the 6502 and POKEY (two for stereo rips) | name, author, date, song count, per-song time and LOOP | types B and C; types D, S and R are refused with a message |
 | GSF / miniGSF | `.gsf`, `.minigsf` (libraries `.gsflib`) | Game Boy Advance | the Game Boy Advance core | title, artist, game, year, copyright, gsfby, comment, length, fade | the `_lib` files must be next to the miniGSF (see "Path rules") |
 
+SPC files play with the Super NES's **Sound interpolation** setting (Gaussian, the console's, by default; see
+[Sound](sound.md#super-nes-and-playstation-sound-interpolation)); a change is heard at once.
+
 The library lists music files under their system (an SPC under Super NES, a VGM under the console its chips belong to), and
 all of them together under the **Music** filter (desktop: the system list; Android: the system chips and tiles). Playlists are
 listed under Music as their own entries (desktop and Android).

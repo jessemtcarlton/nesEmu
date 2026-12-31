@@ -171,8 +171,8 @@ Game Boy colours and the Game Boy's enhancements.
 
 ### Super NES
 
-The video standard, Super FX timing, the Sufami Turbo / Satellaview BIOS and its Set buttons, and the Sufami Turbo's slot
-B, with the Super NES's enhancements.
+The video standard, Super FX timing, the Sufami Turbo / Satellaview BIOS and its Set buttons, the Sufami Turbo's slot
+B and the sound interpolation (also on the Sound page), with the Super NES's enhancements.
 
 ### Game Boy Advance
 
@@ -227,8 +227,10 @@ The firmware, Set the ROMs, Forget the ROMs and the mouse in pad port 2.
 
 ### PlayStation
 
-Set the BIOS file, Use the library's BIOS (forget the file), fast boot, the memory card in slot 2 and the pads starting in analog
-mode.
+Set the BIOS file, Use the library's BIOS (forget the file), fast boot, the memory card in slot 2, the pads starting in analog
+mode, the three picture enhancements: Precise geometry (PGXP, less wobble), Perspective-correct textures and Subpixel
+rasterising (the last two need the first; they apply at once), and the sound interpolation (also on the Sound page). See
+[Enhancements](enhancements.md#playstation-picture-enhancements).
 
 ### Atari computers
 
