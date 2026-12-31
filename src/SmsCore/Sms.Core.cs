@@ -8,7 +8,8 @@ namespace SmsCore;
 /// The input frame of the Sega 8-bit consoles: pad 1 at byte 0 (bit 0..6 = Up, Down, Left, Right, 1, 2, Pause, or Start on the
 /// Game Gear), pad 2 at byte 1 (Up, Down, Left, Right, 1, 2); the Light Phaser on port A at bytes 6 / 7 (aim x, y in picture
 /// pixels) with byte 11 bit 0 = trigger, bit 3 = aim valid, bit 6 = phaser plugged in; reset / power at byte 11 with the NES's
-/// bit values (as the NES's Zapper fields, so the hosts' Zapper sampling fills them).
+/// bit values (as the NES's Zapper fields, so the hosts' Zapper sampling fills them); what ports A and B hold at byte 12 (port A
+/// in the low four bits: the pad or the Paddle Control) and the paddles' knobs at bytes 13 and 15 (<see cref="InputDeviceSlot"/>).
 /// </summary>
 public sealed class SmsInputLayout : InputLayout
 {
@@ -22,21 +23,39 @@ public sealed class SmsInputLayout : InputLayout
 
     public const string LightPhaser = "Light Phaser";
 
+    /// <summary>The frame byte of the ports' plugs.</summary>
+    public const int PlugByte = 12;
+
+    static readonly string[] PortChoices = ["Pad", "Paddle Control"];
+
+    /// <summary>Port A's and port B's choices (<see cref="Sms.PortPad"/>, <see cref="Sms.PortPaddle"/>).</summary>
+    public static readonly InputPlug[] PlugList = [new("Port A", PortChoices, PlugByte, 0), new("Port B", PortChoices, PlugByte, 4)];
+
+    /// <summary>The Paddle Controls of ports A and B (an axis: 0 anticlockwise .. 255 clockwise; its button).</summary>
+    public static readonly InputDeviceSlot[] PaddleSlots =
+    [
+        new("Paddle Control (port A)", InputDeviceKind.Axis, 0, 13, 0, 1 << Sms.PortPaddle),
+        new("Paddle Control (port B)", InputDeviceKind.Axis, 1, 15, 1, 1 << Sms.PortPaddle),
+    ];
+
     /// <summary>Master System and SG-1000: two pads, Pause on pad 1; the Light Phaser on port A as a device.</summary>
     public static readonly SmsInputLayout MasterSystem = new([new InputPort("Pad 1", Pad1Sms, 0, 1), new InputPort("Pad 2", Pad2, 1, 1)],
     [
         new(LightPhaser, "X", InputControlKind.Axis, PhaserX, Max: 255), new(LightPhaser, "Y", InputControlKind.Axis, PhaserY, Max: 239),
         new(LightPhaser, "Aim", InputControlKind.Valid, FlagsByte, FlagAim), new(LightPhaser, "Trigger", InputControlKind.Button, FlagsByte, FlagTrigger),
-    ]);
+    ], PaddleSlots, PlugList);
     /// <summary>Game Gear: one pad with Start.</summary>
-    public static readonly SmsInputLayout GameGear = new([new InputPort("Pad", Pad1Gg, 0, 1)], []);
+    public static readonly SmsInputLayout GameGear = new([new InputPort("Pad", Pad1Gg, 0, 1)], [], null, null);
 
-    SmsInputLayout(InputPort[] ports, InputControl[] controls) : base(ports, FlagsByte, PortInput.FlagReset, PortInput.FlagPower, controls) { }
+    SmsInputLayout(InputPort[] ports, InputControl[] controls, InputDeviceSlot[]? slots, InputPlug[]? plugs)
+        : base(ports, FlagsByte, PortInput.FlagReset, PortInput.FlagPower, controls, null, slots, plugs) { }
 
-    /// <summary>Port A's pad is unplugged while the Light Phaser takes its place.</summary>
-    public override bool PortConnected(IConsoleCore core, int port) => !(port == 0 && core is Sms { PhaserConnected: true });
+    /// <summary>Port A's pad is unplugged while the Light Phaser or a paddle takes its place.</summary>
+    public override bool PortConnected(IConsoleCore core, int port) =>
+        !(port == 0 && core is Sms { PhaserConnected: true }) && !(core is Sms s && s.PortDevice(port) != Sms.PortPad);
 
-    public override bool DeviceConnected(IConsoleCore core, string device) => device == LightPhaser && core is Sms { PhaserConnected: true };
+    public override bool DeviceConnected(IConsoleCore core, string device) => core is Sms s && (device == LightPhaser ? s.PhaserConnected
+        : device == PaddleSlots[0].Device ? s.PortDevice(0) == Sms.PortPaddle : device == PaddleSlots[1].Device && s.PortDevice(1) == Sms.PortPaddle);
 
     /// <summary>The layout of a model.</summary>
     public static SmsInputLayout For(SmsModel model) => model == SmsModel.GameGear ? GameGear : MasterSystem;
@@ -45,7 +64,7 @@ public sealed class SmsInputLayout : InputLayout
 /// <summary>The SG-1000, Master System and Game Gear as an <see cref="IConsoleCore"/>: rewind, run-ahead, netplay, movies, RAM
 /// search and achievements. Picture 256x192 (224 / 240 in the tall modes; 8:7 pixels like the NES) or 160x144 on the Game Gear
 /// (square pixels); 59.92 or 49.70 frames a second. Sound mono, stereo on the Game Gear.</summary>
-public sealed partial class Sms : ICartridgeCore
+public sealed partial class Sms : ICartridgeCore, IDevicePlugCore
 {
     [NonState] int _specDepth;
     [NonState] bool _specDiscard;
@@ -81,6 +100,7 @@ public sealed partial class Sms : ICartridgeCore
         byte flags = frame[SmsInputLayout.FlagsByte];
         if ((flags & PortInput.FlagPower) != 0) PowerOn();
         else if ((flags & PortInput.FlagReset) != 0) Reset();
+        ApplyPorts(frame); // Sms.Paddle.cs
         SetButtons(0, frame[0]);
         SetButtons(1, Model == SmsModel.GameGear ? (byte)0 : (byte)(frame[1] & 0x3F));
         bool phaser = Model != SmsModel.GameGear && (flags & SmsInputLayout.FlagPhaser) != 0;

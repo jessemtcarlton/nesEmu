@@ -25,7 +25,8 @@ public sealed class NesInputLayout : InputLayout
     /// <summary>The frame byte of the Vs. System's coin door (<see cref="Arcade.ArcadePanel"/>: coins 1 and 2, Service).</summary>
     public const int PanelByte = 12;
 
-    public const string Zapper = "Zapper", Paddle = "Paddle", PowerPad = "Power Pad", Microphone = "Microphone", Mahjong = "Jissen Mahjong";
+    public const string Zapper = "Zapper", Paddle = "Paddle", PowerPad = "Power Pad", Microphone = "Microphone", Mahjong = "Jissen Mahjong",
+        FamilyTrainer = "Family Trainer", OekaKids = "Oeka Kids", PunchingBag = "Punching bag", PartyTap = "Party Tap", Pachinko = "Pachinko";
 
     static InputControl[] DeviceControls()
     {
@@ -39,6 +40,14 @@ public sealed class NesInputLayout : InputLayout
         c.Add(new(Microphone, "Mic", InputControlKind.Button, 11, PortInput.FlagMic));
         // the Jissen Mahjong controller's buttons ride in pads 3 / 4 and the paddle byte (JissenMahjong.FromInput)
         for (int i = 0; i < JissenMahjong.Count; i++) c.Add(new(Mahjong, JissenMahjong.Names[i], InputControlKind.Button, i < 8 ? 2 : i < 16 ? 3 : 8, (byte)(1 << (i & 7))));
+        // the Famicom expansion devices ride in the mat, light gun and paddle bytes (Nes.UpdateFamicomDevices)
+        for (int i = 0; i < 12; i++) c.Add(new(FamilyTrainer, (i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture), InputControlKind.Button, i < 8 ? 9 : 10, (byte)(1 << (i & 7))));
+        c.Add(new(OekaKids, "X", InputControlKind.Axis, 6, Max: 255)); c.Add(new(OekaKids, "Y", InputControlKind.Axis, 7, Max: 239));
+        c.Add(new(OekaKids, "Aim", InputControlKind.Valid, 11, PortInput.FlagZapperAim));
+        c.Add(new(OekaKids, "Touch", InputControlKind.Button, 11, PortInput.FlagPaddleButton)); c.Add(new(OekaKids, "Click", InputControlKind.Button, 11, PortInput.FlagTrigger));
+        for (int i = 0; i < 8; i++) c.Add(new(PunchingBag, ExcitingBoxing.Names[i], InputControlKind.Button, 9, (byte)(1 << i)));
+        for (int i = 0; i < 6; i++) c.Add(new(PartyTap, (i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture), InputControlKind.Button, 9, (byte)(1 << i)));
+        c.Add(new(Pachinko, "Lever", InputControlKind.Axis, 8, Max: 255));
         c.AddRange(Arcade.ArcadePanel.Controls(PanelByte, 2, false, false)); // the Vs. System's coin door
         return [.. c];
     }
@@ -66,6 +75,11 @@ public sealed class NesInputLayout : InputLayout
             PowerPad => On(PortDevice.PowerPadA) || On(PortDevice.PowerPadB),
             Microphone => nes.LastInput.Has(PortInput.FlagMic),
             Mahjong => cfg.Expansion == ExpansionDevice.JissenMahjong,
+            FamilyTrainer => cfg.Expansion == ExpansionDevice.FamilyTrainer,
+            OekaKids => cfg.Expansion == ExpansionDevice.OekaKids,
+            PunchingBag => cfg.Expansion == ExpansionDevice.ExcitingBoxing,
+            PartyTap => cfg.Expansion == ExpansionDevice.PartyTap,
+            Pachinko => cfg.Expansion == ExpansionDevice.Pachinko,
             Arcade.ArcadePanel.Device => nes.Vs != null,
             _ => false,
         };

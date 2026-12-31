@@ -20,6 +20,19 @@ public enum ExpansionDevice : byte
     /// <summary>The Jissen Mahjong controller (<see cref="NesCore.JissenMahjong"/>): 21 buttons read on $4017 D1. Its buttons
     /// travel in the <see cref="PortInput"/> bytes listed at <see cref="NesCore.JissenMahjong.FromInput"/>.</summary>
     JissenMahjong,
+    /// <summary>The Family Trainer mat (<see cref="NesCore.FamilyTrainer"/>): the Power Pad's buttons 1-12 from the frame's mat bytes.</summary>
+    FamilyTrainer,
+    /// <summary>The Oeka Kids tablet (<see cref="NesCore.OekaKids"/>): the pen from the frame's light gun bytes (the aim; the
+    /// paddle button = the pen held down, the trigger = the click).</summary>
+    OekaKids,
+    /// <summary>The Konami Hyper Shot (<see cref="NesCore.KonamiHyperShot"/>): players 1 and 2's B (Run) and A (Jump).</summary>
+    KonamiHyperShot,
+    /// <summary>The Exciting Boxing punching bag (<see cref="NesCore.ExcitingBoxing"/>): its eight sensors from mat buttons 1-8.</summary>
+    ExcitingBoxing,
+    /// <summary>The Yonezawa Party Tap (<see cref="NesCore.PartyTap"/>): six buttons from mat buttons 1-6.</summary>
+    PartyTap,
+    /// <summary>The Coconuts Pachinko controller (<see cref="NesCore.Pachinko"/>): player 1's buttons and the lever from the paddle byte.</summary>
+    Pachinko,
 }
 
 /// <summary>Which devices are plugged in. A user setting (not part of save states / recordings).</summary>
@@ -47,8 +60,14 @@ public struct InputConfig : IEquatable<InputConfig>
         0x02 => new InputConfig { FourScore = true },
         0x03 => new InputConfig { Expansion = ExpansionDevice.Famicom4Player },
         0x07 or 0x08 or 0x09 => new InputConfig { Port2 = PortDevice.Zapper },
-        0x0B or 0x0D => new InputConfig { Port2 = PortDevice.PowerPadA },
-        0x0C or 0x0E => new InputConfig { Port2 = PortDevice.PowerPadB },
+        0x0B => new InputConfig { Port2 = PortDevice.PowerPadA },
+        0x0C => new InputConfig { Port2 = PortDevice.PowerPadB },
+        0x0D or 0x0E => new InputConfig { Expansion = ExpansionDevice.FamilyTrainer }, // Family Trainer side A / B
+        0x12 => new InputConfig { Expansion = ExpansionDevice.KonamiHyperShot },
+        0x13 => new InputConfig { Expansion = ExpansionDevice.Pachinko },
+        0x14 => new InputConfig { Expansion = ExpansionDevice.ExcitingBoxing },
+        0x16 => new InputConfig { Expansion = ExpansionDevice.PartyTap },
+        0x17 => new InputConfig { Expansion = ExpansionDevice.OekaKids },
         0x0A => new InputConfig { Port2 = PortDevice.Zapper, Expansion = ExpansionDevice.HyperShot },
         0x0F => new InputConfig { Port2 = PortDevice.Arkanoid },
         0x10 => new InputConfig { Expansion = ExpansionDevice.ArkanoidFamicom },

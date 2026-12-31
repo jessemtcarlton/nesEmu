@@ -242,7 +242,7 @@ public sealed partial class Playstation : ICartridgeCore, IBiosCore, IMediaCore
         {
             int plug = sio.Plug[port];
             if (plug == Sio.PlugMultitap) { for (int s = 0; s < 4; s++) if (sio.PlayerOf(port, s) == player) return true; }
-            else if (plug == Sio.PlugPad && sio.PlayerOf(port, 0) == player) return true;
+            else if (plug is Sio.PlugPad or Sio.PlugNeGcon or Sio.PlugJoystick && sio.PlayerOf(port, 0) == player) return true; // the neGcon and the joystick take the pad's buttons
         }
         return false;
     }
@@ -256,6 +256,8 @@ public sealed partial class Playstation : ICartridgeCore, IBiosCore, IMediaCore
             "Mouse (port 2)" => plug[1] == Sio.PlugMouse,
             "Light gun (port 1)" => plug[0] is Sio.PlugGunCon or Sio.PlugJustifier,
             "Light gun (port 2)" => plug[1] is Sio.PlugGunCon or Sio.PlugJustifier,
+            "NeGcon (port 1)" => plug[0] == Sio.PlugNeGcon,
+            "NeGcon (port 2)" => plug[1] == Sio.PlugNeGcon,
             _ => false,
         };
     }
