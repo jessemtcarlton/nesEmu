@@ -236,6 +236,11 @@ manager](saves-and-states.md#memory-cards); applies at the next start of the gam
 sound interpolation (also on the Sound page) and the controller ports.
 See [Enhancements](enhancements.md#playstation-picture-enhancements).
 
+### Nintendo 64
+
+The save type, the Expansion Pak, the controllers plugged in and the pak in each controller (Controller Pak, Rumble Pak or
+none); each restarts a running Nintendo 64 game.
+
 ### Atari computers
 
 The model, video standard, operating system, Set the original ROMs and Forget the original ROMs, with the overclock.

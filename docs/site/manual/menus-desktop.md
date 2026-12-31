@@ -316,6 +316,18 @@ Every item restarts a running MSX game.
 - **Mouse in pad port 2**: the Towns mouse in the second pad port. It follows your mouse while the keyboard is captured
   (**Scroll Lock**); the pointer is then hidden and held in the picture.
 
+### Emulation > Nintendo 64
+
+- **Save type**: **Automatic (the game list)**, **EEPROM 4 Kbit**, **EEPROM 16 Kbit**, **SRAM (32 KB)**, **FlashRAM (128 KB)**.
+  The game list knows most games' chip; otherwise the game's first access decides. Pick one for a game that saves wrongly.
+- **Expansion Pak (8 MB)** (on by default): 4 MB more memory, as with the Expansion Pak plugged in.
+- **Controllers plugged in**: 1 to 4 (4 by default): how many controllers the games find.
+- **Pak in controller 1** to **4**: **Controller Pak**, **Rumble Pak** or **None** (controller 1 has a Controller Pak by
+  default, the others none). A Controller Pak's contents are kept in the game's save file after the cartridge's save; a
+  Rumble Pak's motor runs that player's controller's motors.
+
+Each of them restarts a running Nintendo 64 game (the game finds them at power on); its saves are kept.
+
 ### Emulation > PlayStation
 
 - **BIOS**: **Set the BIOS file…** picks a BIOS (512 KB) used for every region, read where it is (its name is shown once set);
@@ -603,6 +615,7 @@ item is tagged with the systems it belongs to (`ForSystems` in the code); a fami
 | Emulation > Commodore | VIC-20, Commodore 64 |
 | Emulation > MSX / MSX2 | MSX, MSX2 |
 | Emulation > PlayStation | PlayStation |
+| Emulation > Nintendo 64 | Nintendo 64 |
 | Emulation > Platforms | a plugin platform whose game runs and has commands |
 | View > TV frame > Handheld games | Game Boy, Game Boy Color, Game Boy Advance |
 | View > HD pack | NES, Super NES, Game Boy, Game Boy Color, Game Boy Advance, Master System, Game Gear, Mega Drive, Sega CD, 32X, PC Engine, PC Engine CD, SuperGrafx |

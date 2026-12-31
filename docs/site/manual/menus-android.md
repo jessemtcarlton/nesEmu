@@ -371,6 +371,13 @@ first), **Internal resolution** (1x-4x), **True colour (no dithering)**, **Wides
 folder is used, the disc's region first. Discs (`.cue`, `.ccd`, `.iso`, `.chd`) open from the library folder that holds their
 track files.
 
+### Nintendo 64
+
+**Save type** (Automatic (the game list), EEPROM 4 Kbit, EEPROM 16 Kbit, SRAM (32 KB), FlashRAM (128 KB)), **Expansion Pak (8
+MB)**, **Controllers plugged in** (1-4), **Pak in controller 1** to **4** (Controller Pak, Rumble Pak, None). Each restarts a
+running Nintendo 64 game. The touch controls use the Virtual Boy's layout: the left d-pad is the stick, the right one the C
+buttons, L is Z and Select is L. A Rumble Pak in controller 1 runs the phone's vibrator.
+
 ### Atari computers
 
 **Model** (400 / 800, 800XL, 130XE), **Video standard** (Auto, NTSC (60 Hz), PAL (50 Hz)), **Operating system** (Auto, Built-in,
