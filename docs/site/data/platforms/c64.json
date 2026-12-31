@@ -53,7 +53,8 @@
     {
       "name": "Joysticks (port swap), paddles, keyboard",
       "status": "done"
-    }
+    },
+    { "name": "Commodore 1351 mouse (proportional mode)", "status": "done", "notes": "Emulation > Commodore > Controller ports" }
   ],
   "firmware": {
     "summary": "Built-in, original optional",
@@ -97,7 +98,8 @@
       "command": "NesTest baseline check tools/NesTest/baselines/c64-set.json (c64-tapes.json) --roms <dir>",
       "result": "c64-set 316 same, 11 changed (the held-read fix: Toki and Moondust show the same picture as the 781f306d build at frame 3000, Shadow of the Beast is a few seconds further on; re-recorded); c64-tapes 152 same, 1 changed (Ghostbusters 2, still loading in both builds), 1 missing (Storm Warrior renamed), re-recorded on the 153 tapes in the sample (2026-12-28)",
       "source": "tools/NesTest/baselines"
-    }
+    },
+    { "suite": "inputdevtest: the shared device kinds, plugs and sampler, 64-byte movie frames (and the 32-byte frames of earlier movies), netplay's per-player devices, the arcade panel and the 4-way restrictor, and each console's devices through its own bus, hand-worked from the public documents (each check proven by breaking the code): the 1351's POT X / POT Y and buttons" }
   ],
   "compat": [
     "c64",

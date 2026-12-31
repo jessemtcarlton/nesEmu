@@ -95,3 +95,8 @@ controller drawing is an original simplified shape.
 
 Where games showed a public document wrong or incomplete, the finding, its evidence and the proposed correction are in
 `docs/site/errata.md` ("SuperGrafx: VPC priority settings 01b and 10b are swapped", "PC Engine: details the documents leave open"). Nothing was sent to the documents' maintainers.
+
+## The PC Engine Mouse (`Pce.Input.cs`)
+
+Written from the pce-devel "PCE_Controller_Info" notes: four scans after CLR, the high and low nibbles of Delta X and Delta Y
+with SEL high, the buttons with SEL low. The sign (left and up positive) is not settled there and unverified on a game.

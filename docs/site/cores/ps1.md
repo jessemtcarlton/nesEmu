@@ -41,7 +41,11 @@ and the debugger tools have not been checked yet.
   reads at single and double speed, seek and spin-up times (an invented curve: psx-spx gives none), XA-ADPCM with its filter
   and channel selection, CD-DA play with the volume matrix, lid opening and disc changes. Discs come through the shared CD
   layer (`src/NesCore/Media/Cd`).
-- **SIO** (`Sio.cs`): the pads (digital and DualShock, with the analog mode and config commands) and the memory card protocol.
+- **SIO** (`Sio.cs`, `Sio.Devices.cs`): the pads (digital and DualShock, with the analog mode and config commands), the memory
+  card protocol, and what each port holds (Settings > PlayStation > Controller ports): the mouse (5A12h), the GunCon (5A63h: X
+  in 8 MHz clocks and Y in lines of the aimed point, from the display range), the Konami Justifier (5A31h: IRQ10 at the aimed
+  dot on the lines it sees, for the game to read the timers; the number of lines is unverified), the multitap (5A80h, method 1
+  and method 2; up to eight pads with two, each socket a digital pad). The frame carries eight pads (`Ps1InputLayout`).
 - **SPU** (`Spu.cs`): see the table above; the SPU IRQ on its address (voice reads, transfers, capture).
 - **MDEC** (`Mdec.cs`): the run-length / DCT decoding of the movies into 15- or 24-bit pixels, fed and drained by DMA 0 / 1.
 
@@ -64,7 +68,8 @@ Headless on the development PC (`NesTest ps1test`, one thread, Release), the boo
 ## Not done yet
 
 - `.pbp` eboots: no public description of the format was used, so they are not supported.
-- The memory card in slot 2, the multitap, the mouse, light guns.
+- The memory card in slot 2.
+- DualShock pads on a multitap's sockets (each answers as a digital pad).
 - L2, R2, L3, R3 and the analog sticks in the apps' controller settings (the core reads them; the apps have no rows for them).
 - The viewers and the processor debugger (no disassembler for the R3000A yet).
 - RetroAchievements (the PlayStation hash is not written yet).

@@ -157,3 +157,10 @@ writes (unverified beyond LORAM / HIRAM).
   RAM expansions are chosen automatically by the content (override in the menu).
 - C64: sprite crunching and the grey dots of later VIC-IIs; SID filter non-linearities (see COMMODORE-SID.md); the virtual drive
   serves G64 / NIB read-only and copy-protected disks need the true drive.
+
+## The 1351 mouse (`C64.Mouse.cs`)
+
+The SID's POT registers and CIA 1 port A bits 7-6 selecting a port's POT lines are the C64's documented paddle wiring. The 1351's
+proportional mode (POT X / POT Y = the position mod 64 times 2, the left button on fire, the right one on up) follows its
+commonly published description; no document was checked for it in this sitting (unverified). The pots are sampled when read
+rather than every 512 cycles (a simplification).

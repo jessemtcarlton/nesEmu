@@ -83,3 +83,10 @@ PS-X EXE header's addresses, [SPX]) and starts it there instead, as a loaded EXE
 A replacement would have to provide the kernel's A0h / B0h / C0h function tables, the exception handler and the event /
 thread / file APIs games call ([SPX] Kernel lists them), the CD boot (SYSTEM.CNF, the EXE loader), the memory card file system
 and the controller drivers; the shell and the intro are optional. That is a large job, queued, not started.
+
+## Controller-port devices (`Sio.Devices.cs`)
+
+Written from psx-spx ("Controllers - Mouse", "Controllers - Lightguns - Namco (GunCon)", "Controllers - Lightguns - Konami
+Justifier/Hyperblaster", "Controllers - Multitap"). Choices not given there (unverified): the brightness the guns see (any
+channel at 70h in the 15-bit VRAM pixel; a 24-bit display is taken as lit), the number of lines IRQ10 repeats on (8), the
+long multitap reply for a DualShock (each socket answers as a digital pad).

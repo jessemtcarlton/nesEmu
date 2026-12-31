@@ -34,9 +34,13 @@ binding next to their items.
 | Screenshot (as displayed) | Shift+F12 | as displayed |
 | Fullscreen | F11, Alt+Enter | |
 | FDS: switch disk side | F9 | Famicom Disk System |
-| Vs. System: coin 1 (hold) | F2 | Vs. System games |
-| Vs. System: coin 2 (hold) | F3 | |
-| Vs. System: service (hold) | F4 | |
+| Arcade: coin 1 (hold) | F2 | Vs. System games, arcade cores |
+| Arcade: coin 2 (hold) | F3 | |
+| Arcade: service (hold) | F4 | |
+| Arcade: coin 3 (hold) | Shift+F2 | |
+| Arcade: coin 4 (hold) | Shift+F3 | |
+| Arcade: test (hold) | Shift+F4 | |
+| Arcade: tilt (hold) | (none) | |
 | Famicom microphone (hold) | M | player 2's microphone |
 | Cycle turbo rate | (none) | 30 / 20 / 15 / 10 presses per second |
 | Frame rewind (step back one frame) | Shift+F6 | hold to repeat; refused in hardcore |

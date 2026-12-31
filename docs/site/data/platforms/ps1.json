@@ -63,7 +63,8 @@
       "name": "BeamRacer BIOS",
       "status": "queued",
       "notes": "what it must provide: docs/cleanroom/PS1.md"
-    }
+    },
+    { "name": "Mouse, GunCon, Justifier (IRQ10), multitaps (up to 8 pads)", "status": "done", "notes": "Settings > PlayStation > Controller ports; the multitap's sockets answer as digital pads" }
   ],
   "firmware": {
     "summary": "Original only",
@@ -88,7 +89,8 @@
       "command": "NesTest coretest",
       "result": "all passed",
       "source": "tools/NesTest/CoreTest.Ps1.cs"
-    }
+    },
+    { "suite": "inputdevtest: the shared device kinds, plugs and sampler, 64-byte movie frames (and the 32-byte frames of earlier movies), netplay's per-player devices, the arcade panel and the 4-way restrictor, and each console's devices through its own bus, hand-worked from the public documents (each check proven by breaking the code): the mouse, GunCon and multitap replies through SIO0" }
   ],
   "compat": [
     "ps1"

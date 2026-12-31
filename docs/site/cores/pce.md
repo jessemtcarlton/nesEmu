@@ -150,7 +150,9 @@ sound clocks; `Pce.Audio.cs` filters out the DC level and resamples to the host 
 
 The input frame (`PceInputLayout`, `Pce.Core.cs`): five pads at bytes 0-1, 2-3, 4-5, 6-7 and 8-9 (bits 0-13: Up, Down, Left,
 Right, I, II, Select, Run, III, IV, V, VI, Turbo I, Turbo II); reset and power at byte 11. Netplay and movies carry all five
-pads (netplay protocol 20 allows five players).
+pads (netplay protocol 20 allows five players). Byte 10 holds what the port has (a pad or multitap, or the PC Engine Mouse);
+the mouse (bytes 12-14) sends Delta X and Delta Y in four scans, the high then the low nibble, with SEL high, and its buttons
+with SEL low; it counts left and up as positive (pce-devel; the sign is unverified on a game).
 
 ## States and identity
 

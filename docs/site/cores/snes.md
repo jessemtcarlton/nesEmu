@@ -26,7 +26,7 @@ Diagram source: [`diagrams/core-snes.txt`](../diagrams/core-snes.txt); the code 
 | Sound CPU | Sony SPC700 at 1.024 MHz (own 24.576 MHz crystal), 64 KiB audio RAM | `Spc700.cs`, `SnesApu.cs` |
 | Sound chip | S-DSP, 8 BRR voices, 32000 Hz stereo; resampled to the host rate (default 48000), interleaved float stereo | `SnesDsp.cs`, `SnesApu.Output` |
 | Media | `.sfc` / `.smc` (and `.swc` / `.fig` in the apps), with or without a 512-byte copier header; up to 16 MiB | `SnesCartridge.Parse` |
-| Input | Two 12-button pads (B Y Select Start Up Down Left Right A X L R); multitap "a later stage" | `Snes.Core.cs` (`SnesInputLayout`) |
+| Input | 12-button pads; port 1 a pad or the mouse; port 2 a pad, the mouse, the Multiplayer 5 (pads 2-5), the Super Scope, one or two Justifiers (fullsnes; the PPU counters latched through IOBit) | `Snes.Ports.cs`, `Snes.Core.cs` (`SnesInputLayout`) |
 
 ## Timing and scheduling
 
