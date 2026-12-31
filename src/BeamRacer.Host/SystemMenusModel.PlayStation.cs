@@ -72,7 +72,7 @@ public sealed partial class SystemMenusModel
         }
         return Menu(PlayStationText,
         [
-            Menu("&BIOS", bios, "Sony's BIOS from your files (it is read where it is), or BeamRacer's own, which runs fewer games so far."),
+            Menu("&BIOS", bios, "Sony's BIOS from your files, or BeamRacer's own (no file needed; fewer games run so far)."),
             new SettingsMenuItem("&Fast boot (skip the BIOS intro)", _settings.Ps1FastBoot, true, () => { _settings.Ps1FastBoot = !_settings.Ps1FastBoot; ChangedPs1(true); },
                 Tip: "The disc's program starts where the BIOS would show its intro. No BIOS code is changed.", Row: "ps1-fastboot"),
             new SettingsMenuItem("&Precise geometry (PGXP, less wobble)", _settings.Ps1PreciseGeometry, true,
