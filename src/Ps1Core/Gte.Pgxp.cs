@@ -8,16 +8,16 @@ public sealed partial class Gte
 
     /// <summary>The projected vertex in floating point: X = H * IR1 / SZ3 + OFX, with IR1 and SZ3 taken from the MAC values
     /// before they were cut to integers (and the division exact, not the hardware's Newton-Raphson one). Returns its tag, or 0
-    /// when the hardware result is not a plain projection (the divide overflowed, IR1 / IR2 saturated, SX / SY clamped), so the
-    /// integer vertex is used there. <paramref name="m1"/>-<paramref name="m3"/>: MAC1-3 before the shift by sf;
+    /// when the hardware result is not a plain projection (the divide overflowed, IR1 / IR2 saturated, at 0 too with lm, SX /
+    /// SY clamped), so the integer vertex is used there. <paramref name="m1"/>-<paramref name="m3"/>: MAC1-3 before the shift by sf;
     /// <paramref name="sx"/> / <paramref name="sy"/>: the hardware's position before the clamp, <paramref name="ox"/> /
     /// <paramref name="oy"/> after it.</summary>
     int PreciseVertex(long m1, long m2, long m3, long sx, long sy, int ox, int oy)
     {
         var pg = Pg!;
         uint h = C[26] & 0xFFFF, sz3 = D[19];
-        long s1 = m1 >> _sh, s2 = m2 >> _sh;
-        if (h >= sz3 * 2 || sx != ox || sy != oy || s1 < -0x8000 || s1 > 0x7FFF || s2 < -0x8000 || s2 > 0x7FFF || m3 <= 0) return 0;
+        long s1 = m1 >> _sh, s2 = m2 >> _sh, lo = _lm ? 0 : -0x8000;
+        if (h >= sz3 * 2 || sx != ox || sy != oy || s1 < lo || s1 > 0x7FFF || s2 < lo || s2 > 0x7FFF || m3 <= 0) return 0;
         double scale = 1.0 / (1L << _sh);
         double z = m3 / 4096.0;
         double x = h * (m1 * scale) / z + Cr(24) / 65536.0;

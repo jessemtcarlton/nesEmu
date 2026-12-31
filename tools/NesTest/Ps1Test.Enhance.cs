@@ -19,8 +19,8 @@ static partial class Ps1Test
     }
 
     /// <summary>A program for the CPU: the GTE projects three vertices at depth 2000 with H = 1000 (so X / 2, Y / 2), SWC2
-    /// stores SXY0-2 to RAM, LW / SW copy them into a polygon packet elsewhere in RAM (<paramref name="change"/>: ADDIU 1 to
-    /// each on the way, an arithmetic change), and LW / SW send the packet to GP0: a flat triangle at (10.5, 10.5),
+    /// stores SXY0-2 to RAM, LW, register moves (ADDU / ADDIU / ORI into other registers) and SW copy them into a polygon
+    /// packet elsewhere in RAM (<paramref name="change"/>: ADDIU 1 to each on the way instead, an arithmetic change), and LW / SW send the packet to GP0: a flat triangle at (10.5, 10.5),
     /// (30.5, 10.5), (10.5, 30.5) whose integer vertices are (10, 10), (30, 10), (10, 30).</summary>
     static uint[] PreciseProgram(bool change)
     {
@@ -38,9 +38,9 @@ static partial class Ps1Test
         Li(c, 10, 0x80001000); Li(c, 11, 0x80002000); Li(c, 14, 0x1F801810);
         c.Add(Swc2(12, 0, 10)); c.Add(Swc2(13, 4, 10)); c.Add(Swc2(14, 8, 10));
         c.Add(Lw(8, 0, 10)); c.Add(Lw(9, 4, 10)); c.Add(Lw(12, 8, 10)); c.Add(Nop);
-        if (change) { c.Add(Addiu(8, 8, 1)); c.Add(Addiu(9, 9, 1)); c.Add(Addiu(12, 12, 1)); }
-        else { c.Add(Addu(8, 8, 0)); c.Add(Addiu(9, 9, 0)); c.Add(Ori(12, 12, 0)); } // moves keep the tags
-        c.Add(Sw(8, 4, 11)); c.Add(Sw(9, 8, 11)); c.Add(Sw(12, 12, 11));
+        if (change) { c.Add(Addiu(15, 8, 1)); c.Add(Addiu(16, 9, 1)); c.Add(Addiu(17, 12, 1)); }
+        else { c.Add(Addu(15, 0, 8)); c.Add(Addiu(16, 9, 0)); c.Add(Ori(17, 12, 0)); } // moves to other registers keep the tags
+        c.Add(Sw(15, 4, 11)); c.Add(Sw(16, 8, 11)); c.Add(Sw(17, 12, 11));
         Li(c, 13, 0x200000FF); c.Add(Sw(13, 0, 11)); // a flat red triangle
         for (int i = 0; i < 4; i++) { c.Add(Lw(8, i * 4, 11)); c.Add(Nop); c.Add(Sw(8, 0, 14)); }
         c.Add(Loop);
@@ -101,6 +101,72 @@ static partial class Ps1Test
         Check(m.Gpu.EnhancedVram == null && m.Pgxp == null, "Enhance: off means no enhanced VRAM and no tracking tables");
 
         PerspectiveChecks();
+        TinyChecks();
+        EnhancedStates();
+    }
+
+    /// <summary>A particle-sized triangle keeps its integer vertices: precise (10.5, 10.5) (12.5, 10.5) (10.5, 12.5) would cover
+    /// only the point (11, 11); the console's (10, 10) (12, 10) (10, 12) covers (10, 10), (11, 10), (10, 11).</summary>
+    static void TinyChecks()
+    {
+        var m = Machine(Loop, Nop);
+        var g = m.Gpu;
+        g.WriteGp1(0);
+        g.WriteGp0(0xE3000000); g.WriteGp0(0xE4000000 | 511u << 10 | 1023); g.WriteGp0(0xE5000000);
+        m.SetEnhancements(true, true, true);
+        var gte = m.Cpu.Gte;
+        gte.WriteControl(0, 0x1000); gte.WriteControl(1, 0); gte.WriteControl(2, 0x1000); gte.WriteControl(3, 0); gte.WriteControl(4, 0x1000);
+        for (int r = 5; r <= 7; r++) gte.WriteControl(r, 0);
+        gte.WriteControl(24, 0); gte.WriteControl(25, 0); gte.WriteControl(26, 1000);
+        g.WriteGp0(0x200000FF);
+        foreach (var (x, y) in new[] { (21, 21), (25, 21), (21, 25) })
+        {
+            gte.WriteData(0, (uint)x | (uint)y << 16); gte.WriteData(1, 2000);
+            gte.Command(0x4A080001);
+            m.Pgxp!.Incoming = m.Pgxp.SxyTag[2];
+            g.WriteGp0(gte.ReadData(14));
+        }
+        m.Pgxp!.Incoming = 0;
+        Check(Count(m, 0, 0, 32, 32) == 3 && CountE(m, 0, 0, 32, 32) == 3 && Ev(m, 10, 10) != 0 && m.Gpu.PrecisePolygons == 0,
+            $"Enhance: a particle-sized triangle keeps its integer vertices ({CountE(m, 0, 0, 32, 32)} pixels, 3 by hand)");
+    }
+
+    /// <summary>States with the enhancements: the same state either way (states made with them on load with them off and the
+    /// reverse); the enhanced VRAM comes back from beside a state just saved (run-ahead, rewind), else from the real VRAM.</summary>
+    static void EnhancedStates()
+    {
+        var bios = Ps1Bios.FromImage(CountingRom());
+        var on = new Playstation { BiosFor = _ => bios, PreciseGeometry = true, PerspectiveCorrect = true, SubpixelRaster = true };
+        on.LoadBiosOnly();
+        var off = new Playstation { BiosFor = _ => bios };
+        off.LoadBiosOnly();
+        for (int i = 0; i < 30; i++) { on.RunFrame(); off.RunFrame(); }
+        Check(on.StateHash() == off.StateHash(), "Enhance: the state is the same with the enhancements on as off (30 frames)");
+        var fromOn = on.SaveState();
+        var fromOff = off.SaveState();
+        bool crossLoads = true;
+        try { off.LoadState(fromOn); on.LoadState(fromOff); }
+        catch (InvalidDataException) { crossLoads = false; }
+        Check(crossLoads && on.StateHash() == off.StateHash(), "Enhance: a state saved with the enhancements on loads with them off, and the reverse");
+
+        // a mark in the enhanced VRAM only: kept beside a state saved here, so a load of it brings the mark back
+        var ev = on.Machine.Gpu.EnhancedVram!;
+        ev[1000] = 0x1234;
+        var raw = new MemoryStream();
+        on.SaveStateRaw(raw);
+        ev[1000] = 0;
+        on.RunFrame();
+        on.LoadStateRaw(raw.ToArray());
+        bool back = ev[1000] == 0x1234;
+        // a state from elsewhere (another machine, 45 frames in): the enhanced VRAM starts as the real one
+        var other = new Playstation { BiosFor = _ => bios };
+        other.LoadBiosOnly();
+        for (int i = 0; i < 45; i++) other.RunFrame();
+        var fromOther = other.SaveState();
+        ev[1000] = 0x4321;
+        on.LoadState(fromOther);
+        Check(back && ev[1000] == on.Machine.Gpu.Vram[1000] && on.StateHash() == other.StateHash(),
+            $"Enhance: a state just saved brings its enhanced VRAM back ({back}); a state from elsewhere starts it from the real VRAM ({ev[1000]:X4})");
     }
 
     /// <summary>A raw-textured triangle A (0,0) depth 1000 u 0, B (100,0) depth 4000 u 200, C (0,100) depth 1000 u 0, from
