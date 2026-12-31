@@ -2,21 +2,6 @@ using System.Buffers.Binary;
 
 namespace N64Core;
 
-/// <summary>The save chip a cartridge has.</summary>
-public enum N64SaveType
-{
-    /// <summary>Not known yet: found from the game list, else from the game's first access.</summary>
-    Auto,
-    None,
-    Eeprom4K,
-    Eeprom16K,
-    Sram,
-    FlashRam,
-}
-
-/// <summary>The CIC lockout chip a cartridge has, found from its IPL3.</summary>
-public enum N64Cic { Unknown, Cic6101, Cic6102, Cic6103, Cic6105, Cic6106, Cic7102 }
-
 /// <summary>
 /// The cartridge: the ROM in the console's byte order (a .z64; .v64 and .n64 dumps are converted when loaded), its header
 /// (entry point, game code, region), the CIC found from the CRC-32 of its IPL3, and the save chips: EEPROM (4 or 16 Kbit,

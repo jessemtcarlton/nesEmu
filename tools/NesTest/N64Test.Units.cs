@@ -483,6 +483,13 @@ static partial class N64Test
         ushort b = Px(m, 1, 0);
         int br = b >> 11, bg = (b >> 6) & 31, bb = (b >> 1) & 31;
         Check(br == 31 && bg is >= 15 and <= 16 && bb is >= 15 and <= 16, $"RDP: the blender mixes the primitive and memory colours by alpha ({b:X4}: {br},{bg},{bb})");
+        // cvg_x_alpha with alpha_cvg_sel: a primitive alpha of 0 leaves no coverage, so nothing is written
+        m = new N64();
+        m.Rdp.Threaded = false;
+        m.PowerOn();
+        RunRdp(m, [ColorImage16(64), Scissor(0, 0, 64, 64), OtherModes(0, 1UL << 12 | 1UL << 13), CombinePrim, 0x3AUL << 56 | 0xFF00_0000UL,
+            0x36UL << 56 | (4UL * 4) << 44 | (1UL * 4) << 32, FullSync]);
+        Check(Px(m, 1, 0) == 0, $"RDP: coverage times a zero alpha writes nothing ({Px(m, 1, 0):X4})");
         Check(m.Rdp.FullSyncs >= 1 && (m.MiIntr & (1u << 5)) != 0 || m.EventAt[N64.EvDp] != long.MaxValue, "RDP: SYNC_FULL raises (or schedules) the DP interrupt");
     }
 
@@ -598,6 +605,16 @@ static partial class N64Test
         pif.JoybusPending = true;
         pif.RunJoybus();
         Check(pif.Ram[3] == 0x90 && pif.Ram[4] == 0x00 && (sbyte)pif.Ram[5] == 50 && (sbyte)pif.Ram[6] == -20, "Joybus: state gives the buttons and the stick");
+        // the frame runs again at every read until a write clears the joybus bit (libultra writes its pad frame once, then reads)
+        long before = pif.PadReads;
+        state.CopyTo(pif.Ram, 0);
+        pif.WriteRam32(0x3C, 0x01, 0xFF);
+        pif.RunJoybus();
+        pif.RunJoybus();
+        long twice = pif.PadReads - before;
+        pif.WriteRam32(0x3C, 0x00, 0xFF);
+        pif.RunJoybus();
+        Check(twice == 2 && pif.PadReads - before == 2, $"Joybus: the frame runs at each read while the joybus bit was last written set ({twice}, then {pif.PadReads - before})");
         // pak write at 0000h (address CRC 0) and read back; the data CRC follows the published CRC-8
         var data = new byte[32];
         for (int i = 0; i < 32; i++) data[i] = (byte)(i * 7 + 1);

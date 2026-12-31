@@ -170,10 +170,13 @@ static partial class N64Test
         // where it runs inside the RSP's or the CPU's time); the VR4300 and the rest are the remainder of the emulation thread
         m.Rdp.WaitIdle();
         double total = sw.Elapsed.TotalSeconds, rspS = m.Rsp.Ticks / (double)Stopwatch.Frequency, rdpS = m.Rdp.Ticks / (double)Stopwatch.Frequency;
-        double cpuS = total - rspS;
+        // the waits for the RDP worker (at SYNC_FULL, the VI's scan-out, a save state) fall mostly inside the RSP's slices
+        double waitS = sync ? 0 : m.Rdp.WaitTicks / (double)Stopwatch.Frequency;
+        double rspOwn = Math.Max(0, rspS - waitS), cpuS = total - rspOwn - waitS;
         string rdpPart = sync ? string.Create(Inv, $" (the RDP's {100 * rdpS / total:0}% inside it or the CPU's)")
             : string.Create(Inv, $", RDP worker busy {100 * rdpS / total:0}% of the time on its own thread");
-        string profile = string.Create(Inv, $"time: VR4300 and the rest {100 * cpuS / total:0}%, RSP {100 * rspS / total:0}%{rdpPart}; per frame: ")
+        string waitPart = sync ? "" : string.Create(Inv, $", waiting for the RDP {100 * waitS / total:0}%");
+        string profile = string.Create(Inv, $"time: VR4300 and the rest {100 * cpuS / total:0}%, RSP {100 * (sync ? rspS : rspOwn) / total:0}%{waitPart}{rdpPart}; per frame: ")
             + string.Create(Inv, $"{m.Cycles / Math.Max(1, f)} CPU cycles, {m.Rsp.Instructions / Math.Max(1, f)} RSP instructions, {m.Rdp.PixelCount / Math.Max(1, f)} RDP pixels");
         return new BootResult(title, m.Cart.GameCode, m.Cart.Cic.ToString(), m.Cart.SaveType.ToString(), f, pictures, lastChange, fps, stage, reason, profile);
     }

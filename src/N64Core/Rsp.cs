@@ -227,7 +227,6 @@ public sealed partial class Rsp
     {
         uint pc = Pc & 0xFFC;
         CurrentPc = pc;
-        bool delay = _branch;
         _branch = false;
         uint instr = Fetch(pc, out int op);
         Pc = NextPc & 0xFFC;
@@ -235,7 +234,6 @@ public sealed partial class Rsp
         Instructions++;
         Execute(op, instr);
         R[0] = 0;
-        _ = delay;
         if ((Status & StSstep) != 0 && (Status & StHalt) == 0) Status |= StHalt; // single step: one instruction, then halt
     }
 

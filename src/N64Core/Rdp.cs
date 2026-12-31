@@ -22,6 +22,8 @@ public sealed partial class Rdp
     [NonState] public long CommandCount, FullSyncs;
     /// <summary>The time spent drawing, in Stopwatch ticks (the speed report; read after <see cref="WaitIdle"/>).</summary>
     [NonState] public long Ticks;
+    /// <summary>The time the emulation thread waited for the worker, in Stopwatch ticks (the speed report).</summary>
+    [NonState] public long WaitTicks;
 
     [NonState] readonly N64 _m;
 
@@ -164,10 +166,12 @@ public sealed partial class Rdp
     public void WaitIdle()
     {
         if (_worker == null) return;
+        long t0 = global::System.Diagnostics.Stopwatch.GetTimestamp();
         lock (_lock)
         {
             while (_head != _tail || _working) Monitor.Wait(_lock);
         }
+        WaitTicks += global::System.Diagnostics.Stopwatch.GetTimestamp() - t0;
     }
 
     void WorkerLoop()

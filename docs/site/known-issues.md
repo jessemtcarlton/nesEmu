@@ -256,3 +256,11 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **Not run on a real BIOS or disc.** No Saturn BIOS or disc was at hand; the hardware is checked only on hand-worked cases. (`docs/site/cores/saturn.md`)
 - **No app opens Saturn discs yet.** The core is not registered in the apps or libretro yet. (`docs/site/cores/saturn.md`)
 
+## Nintendo 64
+
+- **No app opens Nintendo 64 cartridges yet.** The core is not registered in the apps or libretro yet. (`docs/site/cores/n64.md`)
+- **Not full speed.** Headless the games run at 12-50 fps of the 60 they need (on a PC shared with other jobs) (the RDP worker, the RSP's vector unit and the CPU's memory path are the costs). (`docs/site/cores/n64.md`)
+- **Banjo-Kazooie draws nothing.** The game runs and reads its pads, but its RSP task starts with an empty IMEM. (`docs/cleanroom/N64.md`)
+- **CIC 6105 games skip their IPL3.** The 6105's challenge transform is not publicly described; those games boot past their IPL3 and the PIF answers the challenge with the inverted bytes. (`docs/cleanroom/N64.md`)
+- **Sweep, Nintendo 64.** 1 fail, 0 unsupported, 0 flagged of 7 (2026-12-31): [list](compat/n64.md).
+

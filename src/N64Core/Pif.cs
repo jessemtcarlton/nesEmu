@@ -2,9 +2,6 @@ using System.Buffers.Binary;
 
 namespace N64Core;
 
-/// <summary>What is plugged into a controller's accessory slot.</summary>
-public enum N64Pak { None, ControllerPak, RumblePak }
-
 /// <summary>
 /// The PIF: its 64 bytes of RAM, the command byte at 3Fh (boot: terminate, ROM lockout, the IPL2 checksum; running: the
 /// joybus frame), and the joybus devices: four controller ports (buttons, the analog stick, and in each a Controller Pak of
