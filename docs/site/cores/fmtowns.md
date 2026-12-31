@@ -35,9 +35,11 @@ Diagram source: [`diagrams/core-fmtowns.txt`](../diagrams/core-fmtowns.txt); the
 
 `Cpu386` is an interpreter: each instruction is decoded from the code bytes as it runs (prefixes, ModRM / SIB, the operand and
 address size), executed, and charged its clocks from Intel's published 386 timings. Instruction fetch reads from a direct window
-on the current code page (`Cpu386.Memory.cs`); there is no decoded-instruction cache yet and no JIT (both were left until a
-profile asks for them: on the desktop a frame of MS-DOS takes about 2.5-4.3 ms against the 16.7 ms of real time; Android's
-speed has not been measured).
+on the current code page (`Cpu386.Memory.cs`); there is no decoded-instruction cache and no JIT. On the desktop a frame of
+MS-DOS takes about 2.5-4.3 ms against the 16.7 ms of real time; Android's speed has not been measured. A decode cache (the
+prefixes, opcode and ModR/M of each instruction start, keyed by its bytes and CS's D bit) was built and measured in December
+2026: exact, but 0.90-0.95x the plain interpreter's frame rate, because the CPU is only 26-58% of a frame and its decode from the
+fetch window is already cheap, so it was not adopted ([feasibility](../feasibility.md#decode-caches-in-the-cores-measured)).
 
 - Real mode, protected mode (descriptors, gates, privilege checks, task switches through TSS), virtual-8086 mode, the I/O
   permission bitmap, exceptions with double and triple fault (`Cpu386.Transfer.cs`, `Cpu386.Segments.cs`).

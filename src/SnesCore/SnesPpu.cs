@@ -86,6 +86,7 @@ public sealed partial class SnesPpu
     {
         TimeOver = RangeOver = false;
         HdTiles?.BeginFrame(256, Overscan ? 239 : 224);
+        HiResStartFrame(); // SnesPpu.HiRes.cs
     }
 
     /// <summary>The H/V counters are copied into OPHCT/OPVCT (a read of SLHV, or WRIO bit 7 going low).</summary>

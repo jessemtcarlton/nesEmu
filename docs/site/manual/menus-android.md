@@ -52,7 +52,8 @@ whatever runs.
 - **Insert coin (Vs.)**, **Vs. System DIP switches…** (Vs. System games; opens the Settings screen at its NES page, where the
   eight switches are)
 - **Battery saves**: **Export battery save…**, **Import battery save…** (games with a battery). Every game's saves in one
-  zip (export and import) are in Settings > **Saves and states**.
+  zip (export and import) are in Settings > **Saves and states**. **Memory cards…** opens the memory card manager: every
+  game's PlayStation cards, Sega CD and PC Engine backup RAM ([Memory cards](saves-and-states.md#memory-cards)).
 
 ## RetroAchievements
 
@@ -93,8 +94,8 @@ screen's **Video** and **Video output** pages. Here:
   (CD-ROM², SuperGrafx)): **Use HD pack**, **Load HD pack (zip)…**, **Record HD
   pack** ("Stop recording HD pack (<n> tiles)" while recording), **Recording scale** (1x to 4x), a status caption
 
-The systems' enhancements (Remove sprite limit, Overclock CPU, Colour correction) are on the Settings screen's
-**Enhancements** page and each system's page. See [Enhancements](enhancements.md).
+The systems' enhancements (Remove sprite limit, Overclock CPU, Colour correction, High-resolution Mode 7 or rotation) are on
+the Settings screen's **Enhancements** page and each system's page. See [Enhancements](enhancements.md).
 
 ## Layers
 
@@ -228,7 +229,7 @@ display size**, **Input display opacity** (100%, 75%, 50%, 25%); **Pause / frame
 
 **Sound** (Stereo, Mono; the caption says whether the running system's sound is stereo), **Volume** (100% to 0% (silent) in
 steps of 10%), **Mute**, **Pitch-corrected audio at other speeds**; also the Mega Drive's **Low-pass filter (Model 1 sound)** and
-**Ladder effect (Model 1 FM)**.
+**Ladder effect (Model 1 FM)**, **Sound interpolation (Super NES)** and **Sound interpolation (PlayStation)**.
 
 ### Speed and rewind
 
@@ -248,8 +249,9 @@ steps of 10%), **Mute**, **Pitch-corrected audio at other speeds**; also the Meg
 The NES's **Overclock CPU (reduce slowdown)** (Off, Adaptive, +25%, +50%, +100%; off in hardcore mode) and **Remove sprite
 limit (NES, less flicker)**, then each family's **Remove sprite limit (...)** (Master System / Game Gear, Mega Drive, PC Engine,
 Game Boy, Super NES, Game Boy Advance, MSX), **Overclock CPU (...)** (Off, +25%, +50%, +100%; the same families and the Atari
-computers; off in hardcore mode, and for 32X and Sega CD games) and **Colour correction (...)** (Game Boy, Game Boy Advance). The
-sprite limit and overclock are off in netplay and movies. Each system's page shows its family's rows too. See
+computers; off in hardcore mode, and for 32X and Sega CD games), **Colour correction (...)** (Game Boy, Game Boy Advance),
+**High-resolution Mode 7** (Off, 2x, 3x, 4x) with **Smooth Mode 7 perspective** (Super NES) and **High-resolution rotation**
+(Off, 2x, 3x, 4x; Game Boy Advance). The sprite limit and overclock are off in netplay and movies. Each system's page shows its family's rows too. See
 [Enhancements](enhancements.md).
 
 ### Input
@@ -289,7 +291,9 @@ Model, start-up and the boot ROMs restart a running Game Boy game.
 emulators (the default), Match documentation: how long the Super FX's loads from its RAM and its pixel cache's writes take: as
 Mesen 2, Mesen-S and bsnes give them (measured, they agree), or as Nintendo's SNES Development Manual gives them (a Super FX 2
 game measured drew about 6% slower); a save state and a movie keep the timing they were made with), **Sufami Turbo / Satellaview
-BIOS** (Auto, Built-in, Original, Library), **Import Sufami Turbo BIOS…**, **Import BS-X BIOS…**, **Sufami Turbo slot B…**
+BIOS** (Auto, Built-in, Original, Library), **Import Sufami Turbo BIOS…**, **Import BS-X BIOS…**, **Sufami Turbo slot B…**,
+**Sound interpolation (Super NES)** (Gaussian (console), the default, Cubic, Sinc, None / linear; applies at once, see
+[Sound](sound.md#super-nes-and-playstation-sound-interpolation))
 (names the game in it), **Empty slot B**. Each restarts a running game it concerns.
 
 ### Game Boy Advance
@@ -357,8 +361,12 @@ its track files.
 ### PlayStation
 
 **Import a PlayStation BIOS…** (a 512 KB BIOS file, kept in the app's files and used for every region), **Forget the imported
-BIOS**, **Fast boot (skip the BIOS intro)** (each restarts a running PlayStation game), **Memory card in slot 2** (at once) and
-**Pads start in analog mode (DualShock)** (at the next reset). Without an imported BIOS one in a library
+BIOS**, **Fast boot (skip the BIOS intro)** (each restarts a running PlayStation game), **Memory card in slot 2** (at once), **Every game uses the shared memory cards** (at the next start of a game),
+**Pads start in analog mode (DualShock)** (at the next reset), **Precise geometry (PGXP, less wobble)**,
+**Perspective-correct textures** and **Subpixel rasterising** (the last two need the first; they apply at once and change only the
+picture; see [Enhancements](enhancements.md#playstation-picture-enhancements)) and **Sound interpolation (PlayStation)** (Gaussian
+(console), the default, Cubic, Sinc, None / linear; applies at once: [Sound](sound.md#super-nes-and-playstation-sound-interpolation)).
+Without an imported BIOS one in a library
 folder is used, the disc's region first. Discs (`.cue`, `.ccd`, `.iso`, `.chd`) open from the library folder that holds their
 track files.
 

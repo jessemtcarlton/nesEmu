@@ -418,6 +418,17 @@ sealed class MainWindow : Window, IAppUi
         finally { _controllersOpen = false; }
     }
 
+    MemoryCardsWindow? _cards;
+
+    /// <summary>File &gt; Memory cards: one modeless window (brought to the front when it is open).</summary>
+    public void ShowMemoryCards()
+    {
+        if (_cards != null) { _cards.Activate(); return; }
+        _cards = new MemoryCardsWindow(_session, this);
+        _cards.Closed += (_, _) => _cards = null;
+        _cards.Show(this);
+    }
+
     BarcodeWindow? _barcode;
 
     /// <summary>Input &gt; Datach barcode: one modeless window (brought to the front when it is open).</summary>

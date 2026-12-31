@@ -37,6 +37,7 @@ public sealed partial class Md
     void ResetMapper()
     {
         for (int i = 0; i < 8; i++) _bank[i] = (byte)i;
+        Cpu.InvalidateCode(0, 0x3FFFFF);
         _sramEnabled = false;
         _sramWriteProtect = false;
         _eeprom.Reset();
@@ -151,7 +152,11 @@ public sealed partial class Md
         if (r >= 0xF3 && Cart!.Ssf2Mapper)
         {
             int slot = (r - 0xF1) >> 1;
-            if (slot is >= 1 and <= 7) _bank[slot] = (byte)(v & 0x3F);
+            if (slot is >= 1 and <= 7 && _bank[slot] != (byte)(v & 0x3F))
+            {
+                _bank[slot] = (byte)(v & 0x3F);
+                Cpu.InvalidateCode((uint)slot << 19, ((uint)slot << 19) + 0x7FFFF); // the slot's code pages (Md.Code.cs)
+            }
         }
     }
 }

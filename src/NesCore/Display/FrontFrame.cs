@@ -160,6 +160,36 @@ public static class FrontFrame
         return (width, height);
     }
 
+    /// <summary>
+    /// A core's own high-resolution picture (<see cref="Systems.IHiResPictureCore"/>: <paramref name="width"/> x
+    /// <paramref name="height"/>, <paramref name="scale"/> times a console picture of at most 256 x 240) into
+    /// <paramref name="dest"/>, the renderers' HD picture at that scale (rows of 256 x <paramref name="scale"/>, 240 x
+    /// <paramref name="scale"/> rows): at the top-left, as the console picture sits in the front, the last column and row repeated
+    /// once as in <see cref="Copy"/> and the rest cleared. Returns false (<paramref name="dest"/> untouched) when the sizes do not fit.
+    /// </summary>
+    public static bool PlaceHiRes(ReadOnlySpan<uint> picture, int width, int height, int scale, Span<uint> dest)
+    {
+        int stride = Ppu.Width * scale, rows = Ppu.Height * scale;
+        if (scale is < 2 or > 4 || width <= 0 || height <= 0 || width > stride || height > rows || picture.Length < width * height
+            || dest.Length < stride * rows) return false;
+        for (int y = 0; y < height; y++)
+        {
+            var row = dest.Slice(y * stride, stride);
+            picture.Slice(y * width, width).CopyTo(row);
+            if (width < stride)
+            {
+                row[width] = picture[y * width + width - 1];
+                row[(width + 1)..].Clear();
+            }
+        }
+        if (height < rows)
+        {
+            dest.Slice((height - 1) * stride, stride).CopyTo(dest.Slice(height * stride, stride));
+            dest[((height + 1) * stride)..(stride * rows)].Clear();
+        }
+        return true;
+    }
+
     /// <summary>The console picture back from <see cref="SqueezeWide"/>'s HD picture (<paramref name="hd"/>, rows of
     /// <see cref="MaxWideWidth"/>): <paramref name="width"/> x <paramref name="height"/>, every console pixel exactly (raw
     /// screenshots).</summary>

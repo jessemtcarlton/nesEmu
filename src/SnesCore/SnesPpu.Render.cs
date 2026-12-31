@@ -81,6 +81,7 @@ public sealed partial class SnesPpu
         if (ForcedBlank)
         {
             dst[..(hires ? 512 : 256)].Fill(0xFF000000);
+            if (_hiScale != 0) HiResLine(v, row, dst, hires, -1, 0, BgZ[0], false, 0, 0, 0, 0, 0, 0, bright); // SnesPpu.HiRes.cs
             return;
         }
         int bgWidth = mode is 5 or 6 ? 512 : 256;
@@ -167,6 +168,7 @@ public sealed partial class SnesPpu
             else dst[x] = ToArgb(outMain, bright);
         }
         if (track) LayerLine(bgWidth, mode, hires);
+        if (_hiScale != 0) HiResLine(v, row, dst, hires, mode, drawn, z, bg3Top, tmw, tsw, adSub, wSel, backdrop, fixedColor, bright); // SnesPpu.HiRes.cs
     }
 
     void Pick(int mask, int bgx, int x, byte[] z, bool bg3Top, ref int layer, ref int bestZ, ref ushort color)

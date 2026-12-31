@@ -515,6 +515,7 @@ public sealed partial class MegaCd
         // Road Avenger read their main program into 0C0000h before they set a mode (docs/cleanroom/SEGACD.md). The drive is
         // paused at the start.
         _mode1M = true; _ret = true; _dmna = false; _wramToSubAt = 0; _wp = 0x2A;
+        WordRamMapChanged();
         _cddLba = 0;
         if (_cddState is CddState.Stopped or CddState.TocReady) _cddState = CddState.Paused;
         _subRunning = true;

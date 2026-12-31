@@ -16,6 +16,7 @@ public static class HelpTopics
     public const string AchievementsLogin = "manual/achievements.md#logging-in";
     public const string Cheats = "tools/cheat-codes.md#entering-a-code-desktop";
     public const string CheatDatabase = "tools/cheat-codes.md#the-cheat-database";
+    public const string MemoryCards = "manual/saves-and-states.md#memory-cards";
     public const string RamSearch = "tools/ram-search.md#the-window-piece-by-piece-desktop";
     public const string Debugger = "tools/debugger.md#the-debugger-window";
     public const string CpuDebugger = "tools/debugger.md#the-processor-debugger-systems-other-than-the-nes";

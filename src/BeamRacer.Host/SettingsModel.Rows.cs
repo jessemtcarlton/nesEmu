@@ -403,6 +403,8 @@ public sealed partial class SettingsModel
             FromMenu("snes-addon-set-bsx", "Set the Satellaview BIOS", SettingRowKind.Button, m => m.SuperNes(), SystemScope.SuperNes, true, partOf: "snes-region", words: "bsx firmware"),
             FromMenu("snes-slotb", "Sufami Turbo slot B", SettingRowKind.Button, m => m.SuperNes(), SystemScope.SuperNes, true, partOf: "snes-region"),
             FromMenu("snes-slotb-empty", "Empty slot B", SettingRowKind.Button, m => m.SuperNes(), SystemScope.SuperNes, true, partOf: "snes-region"),
+            FromMenu("snes-interp", "Sound interpolation (Super NES)", SettingRowKind.Choice, m => m.SuperNes(), SystemScope.SuperNes, partOf: "snes-region",
+                words: "gaussian cubic sinc linear brr dsp spc muffled"),
 
             // ---- Game Boy Advance
             FromMenu("gba-bios", "BIOS", SettingRowKind.Choice, m => m.GameBoyAdvance(), SystemScope.GameBoyAdvance, true, "gba-bios", words: "gba_bios firmware"),
@@ -473,7 +475,16 @@ public sealed partial class SettingsModel
             FromMenu("ps1-bios-forget", "Use the library's BIOS (forget the file)", SettingRowKind.Button, m => m.PlayStation(), [ConsoleSystem.PlayStation], true, partOf: "ps1", words: "firmware scph"),
             FromMenu("ps1-fastboot", "Fast boot (skip the BIOS intro)", SettingRowKind.Switch, m => m.PlayStation(), [ConsoleSystem.PlayStation], true, partOf: "ps1", words: "intro logo"),
             FromMenu("ps1-card2", "Memory card in slot 2", SettingRowKind.Switch, m => m.PlayStation(), [ConsoleSystem.PlayStation], partOf: "ps1", words: "memory card save slot"),
+            FromMenu("ps1-shared-cards", "Every game uses the shared memory cards", SettingRowKind.Switch, m => m.PlayStation(), [ConsoleSystem.PlayStation], partOf: "ps1", words: "memory card save shared global"),
             FromMenu("ps1-analog", "Pads start in analog mode (DualShock)", SettingRowKind.Switch, m => m.PlayStation(), [ConsoleSystem.PlayStation], partOf: "ps1", words: "dualshock sticks analog"),
+            FromMenu("ps1-precise", "Precise geometry (PGXP, less wobble)", SettingRowKind.Switch, m => m.PlayStation(), [ConsoleSystem.PlayStation], partOf: "ps1",
+                words: "pgxp wobble jitter enhancement gte"),
+            FromMenu("ps1-perspective", "Perspective-correct textures", SettingRowKind.Switch, m => m.PlayStation(), [ConsoleSystem.PlayStation], partOf: "ps1",
+                words: "affine warping texture enhancement"),
+            FromMenu("ps1-subpixel", "Subpixel rasterising", SettingRowKind.Switch, m => m.PlayStation(), [ConsoleSystem.PlayStation], partOf: "ps1",
+                words: "floating point precision enhancement"),
+            FromMenu("ps1-interp", "Sound interpolation (PlayStation)", SettingRowKind.Choice, m => m.PlayStation(), [ConsoleSystem.PlayStation], partOf: "ps1",
+                words: "gaussian cubic sinc linear spu adpcm muffled"),
             FromMenu("a8-model", "Model", SettingRowKind.Choice, m => m.Atari8(), SystemScope.Atari8, true, "atari8", words: "400 800 xl xe"),
             FromMenu("a8-video", "Video standard", SettingRowKind.Choice, m => m.Atari8(), SystemScope.Atari8, true, partOf: "atari8", words: "ntsc pal"),
             FromMenu("a8-os", "Operating system", SettingRowKind.Choice, m => m.Atari8(), SystemScope.Atari8, true, partOf: "atari8", words: "bios firmware basic"),
@@ -554,7 +565,7 @@ public sealed partial class SettingsModel
                 tip: SystemMenusModel.VsDipTip));
 
         // every family's enhancements: one row each, on the Enhancements page and on the system's page
-        bool firstOverclock = true, firstColour = true;
+        bool firstOverclock = true, firstColour = true, firstHiRes = true;
         foreach (var f in EnhancementSet.All)
         {
             var family = f;
@@ -577,6 +588,14 @@ public sealed partial class SettingsModel
                     partOf: firstColour ? null : "gb-colour-correction", words: "lcd color"));
                 firstColour = false;
             }
+            if ((offered & EnhancementKinds.HiResAffine) != 0)
+            {
+                rows.Add(FromMenu("hires." + fk, family == EnhancementFamily.SuperNes ? "High-resolution Mode 7" : "High-resolution rotation", SettingRowKind.Choice, Tree, systems,
+                    entry: firstHiRes ? "hires-affine" : null, partOf: firstHiRes ? null : "hires-affine", words: "mode 7 rotation scaling affine upscale hd"));
+                firstHiRes = false;
+            }
+            if ((offered & EnhancementKinds.SmoothPerspective) != 0)
+                rows.Add(FromMenu("smooth." + fk, "Smooth Mode 7 perspective", SettingRowKind.Switch, Tree, systems, partOf: "hires-affine", words: "mode 7 perspective floor"));
         }
         return rows;
     }
@@ -638,18 +657,19 @@ public sealed partial class SettingsModel
         ("video-output", "Video output", null, ["renderer", "sync", "hdr", "hdr-nits", "hdr-status"], []),
         ("osd", "On-screen display", null, ["show-fps", "slowdown-flash", "slowdown-counts", "osd-frame", "osd-lag", "osd-input", "osd-rerecords", "osd-movie", "idmode", "idcorner", "idsize",
             "idopacity", "tas-bar"], []),
-        ("sound", "Sound", null, ["stereo", "volume", "mute", "pitch"], ["md-lowpass", "md-ladder"]),
+        ("sound", "Sound", null, ["stereo", "volume", "mute", "pitch"], ["md-lowpass", "md-ladder", "snes-interp", "ps1-interp"]),
         ("speed", "Speed and rewind", null, ["speed", "ff-speed", "frameskip", "pal60", "run-ahead", "rewind-on", "rewind-speed", "rewind-length"], []),
-        ("enhancements", "Enhancements", null, ["reduce-slowdown", "sprite-limit", "*sprites.", "*overclock.", "*colour."], []),
+        ("enhancements", "Enhancements", null, ["reduce-slowdown", "sprite-limit", "*sprites.", "*overclock.", "*colour.", "*hires.", "*smooth."], []),
         ("input", "Input", null, ["controllers", "hotkeys", "nes-port1", "nes-port2", "nes-expansion", "four-score", "auto-devices", "turbo", "turbo-keys", "touch-dpad", "turbo-buttons",
             "kbd-symbolic", "kbd-opacity"], []),
         ("nes", "NES", SystemScope.Nes, ["nes-cpu", "nes-ppu", "nes-region", "nes-suggested", "fds-bios", "fds-bios-set", "*vs-dip-", "oam", "hd-pack"],
             ["nes-palette", "reduce-slowdown", "sprite-limit", "glasses"]),
         ("gameboy", "Game Boy", SystemScope.GameBoy, ["gb-model", "gb-boot", "gb-boot-dmg", "gb-boot-cgb", "gb-camera", "gb-tilt"],
             ["gbpalette", "colour.gb", "sprites.gb", "overclock.gb"]),
-        ("snes", "Super NES", SystemScope.SuperNes, ["snes-region", "snes-superfx", "snes-addon-bios", "snes-addon-set-st", "snes-addon-set-bsx", "snes-slotb", "snes-slotb-empty"],
-            ["sprites.snes", "overclock.snes"]),
-        ("gba", "Game Boy Advance", SystemScope.GameBoyAdvance, ["gba-bios", "gba-bios-set"], ["colour.gba", "sprites.gba", "overclock.gba"]),
+        ("snes", "Super NES", SystemScope.SuperNes, ["snes-region", "snes-superfx", "snes-addon-bios", "snes-addon-set-st", "snes-addon-set-bsx", "snes-slotb", "snes-slotb-empty",
+            "snes-interp"],
+            ["sprites.snes", "overclock.snes", "hires.snes", "smooth.snes"]),
+        ("gba", "Game Boy Advance", SystemScope.GameBoyAdvance, ["gba-bios", "gba-bios-set"], ["colour.gba", "sprites.gba", "overclock.gba", "hires.gba"]),
         ("sega8", "Master System / Game Gear", SystemScope.Sega8, ["sms-video", "sms-region", "sms-fm", "sms-phaser"], ["sprites.sega8", "overclock.sega8", "glasses"]),
         ("virtualboy", "Virtual Boy", SystemScope.VirtualBoy, ["vb-display"], []),
         ("pokemonmini", "Pokémon Mini", SystemScope.PokemonMini, ["pm-bios", "pm-bios-set", "pm-rumble", "pm-shake"], []),
@@ -663,7 +683,7 @@ public sealed partial class SettingsModel
         ("msx", "MSX / MSX2", SystemScope.Msx, ["msx-machine", "msx-region", "msx-video", "msx-bios", "msx-rom-main", "msx-rom-sub", "msx-rom-disk", "msx-forget", "msx-fm",
             "msx-mouse"], ["sprites.msx", "overclock.msx"]),
         ("towns", "FM Towns", [ConsoleSystem.FmTowns], ["towns-firmware", "towns-roms", "towns-forget", "towns-mouse"], []),
-        ("ps1", "PlayStation", [ConsoleSystem.PlayStation], ["ps1-bios-set", "ps1-bios-forget", "ps1-fastboot", "ps1-card2", "ps1-analog"], []),
+        ("ps1", "PlayStation", [ConsoleSystem.PlayStation], ["ps1-bios-set", "ps1-bios-forget", "ps1-fastboot", "ps1-card2", "ps1-shared-cards", "ps1-analog", "ps1-precise", "ps1-perspective", "ps1-subpixel", "ps1-interp"], []),
         ("atari8", "Atari computers", SystemScope.Atari8, ["a8-model", "a8-video", "a8-os", "a8-roms", "a8-forget"], ["overclock.atari8"]),
         ("firmware", "Firmware", null, [], ["fds-bios", "fds-bios-set", "gb-boot", "gb-boot-dmg", "gb-boot-cgb", "snes-addon-bios", "gba-bios", "gba-bios-set", "pm-bios",
             "pm-bios-set", "32x-bios", "32x-bios-set", "scd-bios", "cbm-firmware", "msx-bios", "towns-firmware", "ps1-bios-set", "a8-os"]),

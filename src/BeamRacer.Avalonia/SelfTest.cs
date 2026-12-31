@@ -426,6 +426,9 @@ static partial class SelfTest
         public void ShowLibrary(bool systemsIfMany = false) { }
         public void ShowControllers() { }
         public void ShowBarcode() { }
+        /// <summary>How often File &gt; Memory cards was opened.</summary>
+        public int MemoryCardsShown { get; private set; }
+        public void ShowMemoryCards() => MemoryCardsShown++;
         /// <summary>The Settings pages asked for (null: the default page).</summary>
         public List<string?> SettingsPages { get; } = [];
         public void ShowSettings(string? pageId) => SettingsPages.Add(pageId);

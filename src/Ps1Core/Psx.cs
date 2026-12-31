@@ -99,6 +99,7 @@ public sealed partial class Psx
         Mdec.Reset();
         Sio.Reset();
         Timers.InVblank = Gpu.InVblank;
+        Pgxp?.Clear();
     }
 
     /// <summary>Schedules event <paramref name="ev"/> at <paramref name="at"/> (long.MaxValue cancels it).</summary>
@@ -253,6 +254,8 @@ public sealed partial class Psx
         foreach (long t in EventAt) if (t < n) n = t;
         NextEvent = n;
         Cpu.SetInterruptLine((IStat & IMask & 0x7FF) != 0);
+        Pgxp?.Clear(); // the tags are not in states: the next frame's vertices are tracked again
+        Gpu.AfterStateLoad(Cycles);
     }
 
     public void Write32(uint p, uint v)

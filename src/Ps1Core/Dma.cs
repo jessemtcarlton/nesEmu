@@ -184,7 +184,10 @@ public sealed class Dma
                 switch (ch)
                 {
                     case 0: m.Mdec.WriteCommand(v); break;
-                    case 2: m.Gpu.WriteGp0(v); break;
+                    case 2:
+                        if (m.Pgxp != null) m.Pgxp.Incoming = m.Pgxp.RamTag[ra >> 2]; // precise geometry: the word's tag goes along
+                        m.Gpu.WriteGp0(v);
+                        break;
                     case 4: m.Spu.DmaWrite(v); break;
                 }
             }
@@ -216,6 +219,7 @@ public sealed class Dma
             for (int i = 0; i < n; i++)
             {
                 a = (a + 4) & 0x1FFFFC;
+                if (_m.Pgxp != null) _m.Pgxp.Incoming = _m.Pgxp.RamTag[a >> 2]; // precise geometry: the word's tag goes along
                 _m.Gpu.WriteGp0(_m.ReadRam32(a));
             }
             words += n + 1;

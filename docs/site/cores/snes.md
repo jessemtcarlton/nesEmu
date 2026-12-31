@@ -230,7 +230,7 @@ constants"). `NesTest snestest --part joypad` measures the read's edges with the
   pitch and pitch modulation, 4-point Gaussian interpolation using the 512 table values printed in fullsnes, ADSR and GAIN
   envelopes with the rate table, the noise generator, echo with the 8-tap FIR, echo feedback and write-enable, main and
   echo volumes, FLG reset / mute / echo disable, ENDX. KON / KOFF are acted on every second sample (fullsnes "KON/KOFF
-  Notes").
+  Notes"). The dry mix may read between samples another way, an output-only choice (see "Improvements" below).
 - **Resampling** (`SnesApu.Output`): each 32 kHz DSP sample produces as many host samples as fall before it, linearly
   interpolated between the previous and current DSP sample, into a 16384-frame ring. `snestest` checks that one second
   gives 44100 / 48000 samples at those rates. The MSU-1 track (when the game has one) is mixed into the same output
@@ -463,8 +463,37 @@ Test ROMs are fetched by `scripts/fetch-snes-testroms.sh` into `testroms/snes`. 
   `Snes.Dma.cs`).
 - **Optional enhancements** ([manual](../manual/enhancements.md)), off by default: "Remove sprite limit" draws sprites past
   32 in range and 34 tiles while the range-over and time-over flags follow the chip (`SnesPpu.RenderObj`); "Overclock CPU"
-  gives the 65816 held extra time after the last visible line's HDMA (`Snes.Enhance.cs`). A high-resolution Mode 7 is not
-  offered: the renderer draws each line once at the console's resolution and the frame buffer is the console's picture.
+  gives the 65816 held extra time after the last visible line's HDMA (`Snes.Enhance.cs`); "High-resolution Mode 7" and
+  "Smooth Mode 7 perspective" (below).
+- **High-resolution Mode 7** (`SnesPpu.HiRes.cs`, off by default; 2x, 3x, 4x): an extra picture (`IHiResPictureCore`) next to
+  the console's, which stays as it was, so the state, movies and netplay are unchanged. On a Mode 7 line BG1 is sampled for
+  every output sub-pixel (x + i/S, y + j/S): the line's start X0, Y0 (with the hardware's truncation of each product to a
+  multiple of 64) plus A, C per pixel across and B, D per line down, in units of 1/(256 S²) texel, so sub-pixel (0, 0) is the
+  console's own pixel exactly. Each sub-pixel is then mixed again from what the line's mix used: the best of the other layers
+  on the main and sub screens per pixel (Pick without BG1), the window and colour-math flags, the fixed colour and the
+  brightness; a sub-pixel with BG1's colour equal to the console pixel's reuses it. BG2 of EXTBG, sprites, windows and colour
+  math are the console's pixel repeated. "Smooth Mode 7 perspective" defers each Mode 7 line until the next is drawn and
+  blends its start and step into the next line's for the sub-lines (not where the next line's start is more than a few line
+  widths from the expected place, or its step more than twice or half as long: a split screen). Lines not in Mode 7, a mosaic
+  BG1, forced blank and lines without BG1 are pixel-repeated; a frame with a hi-res or interlaced line, an HD pack or a frame
+  begun mid-way (a state load) has no picture, and the apps show the console's. The apps show it through the HD picture path
+  (`EmulatorHost.HiRes.cs` on the desktop and Android, `RetroCore.Shown` in libretro). Speed over 600 frames (`NesTest
+  hiresshot --bench 600`, one desktop machine): about 3 ms a frame with it off and 9 ms at 4x with smooth perspective in
+  F-Zero, Super Mario Kart and Pilotwings.
+- **Sound interpolation** ([manual](../manual/sound.md#super-nes-and-playstation-sound-interpolation)), Gaussian (the
+  console) by default; Cubic (Catmull-Rom), Sinc (8 taps, a Lanczos window, a = 4) or None / linear for what is heard
+  (`SnesDsp.Interp.cs`, the tables in `NesCore/Audio/SampleInterpolator.cs`: 256 phases, weights adding up to exactly 1).
+  Only the dry mix changes: OUTX, ENVX, the pitch modulation (the previous voice's output) and the echo input stay the
+  Gaussian result, because the echo buffer is in audio RAM where the SPC700 can read it, so the emulated state is the same
+  under every choice and the echo is heard as the console made it. The sinc reads two samples ahead and five back: the next
+  block is decoded ahead from audio RAM without touching the voice, and the previous block's samples are kept aside (not
+  state; after a state load that does not match the three samples the state keeps, the oldest kept sample stands in for
+  them). Noise voices and the pitch modulation are unchanged. The SPC player follows the same setting. `snestest --part
+  interp` checks Gaussian bit for bit against hashes recorded before the choice existed, the same registers and audio RAM
+  under every choice, samples worked by hand (including across both ends of a block) and that sinc keeps a 9 kHz tone
+  8.8 dB louder than Gaussian (cubic 6.9 dB); `NesTest sndinterp` measures a game: on ActRaiser sinc raises 4-8 kHz by 2.7 dB and 8-16 kHz by 2.2-2.6
+  dB, below 2 kHz within 0.2 dB; the chip alone takes about 100 ns more per sample with six voices playing (0.3% of a
+  core; cubic and linear 40-70 ns), and the game's speed did not change measurably.
 - **No firmware files at all:** the IPL boot ROM and the DSP-1, DSP-2 and ST010 programs are replaced, and the Cx4 data
   ROM is rebuilt (`SnesApu.BootRom`, `SnesDsp1`, `SnesDsp2`, `SnesSt010`, `SnesCx4.DataRom`).
 - **Region override:** `Snes.RegionOverride` runs a game as NTSC or PAL regardless of its country code (Auto / NTSC / PAL in

@@ -61,6 +61,7 @@ name ends in "…") closes it as before.
 | Auto states | | submenu, below |
 | State Slot | | Slot 0 ... Slot 9, each with its thumbnail and the time it was saved ("(empty)" otherwise); shortcuts 0 ... 9 |
 | Battery Save | | submenu, below |
+| Memory cards… | | the memory card manager: every game's PlayStation cards, Sega CD and PC Engine backup RAM, side by side ([Memory cards](saves-and-states.md#memory-cards)) |
 | Movie | | submenu, below |
 | Screenshot | F12 | save the game's picture as PNG |
 | Screenshot (as displayed) | Shift+F12 | save the picture as displayed (filter, frame) |
@@ -139,7 +140,7 @@ Movies, recording and playback are not available during netplay ("Not available 
 | Console revision | | NES only; submenu, below |
 | Vs. System DIP switches… | | NES only; greyed out unless a Vs. System game runs |
 | Game Boy | | submenu, below |
-| Super NES | | Auto (the cartridge's region), NTSC (60 Hz), PAL (50 Hz); Super FX timing: Match emulators (Mesen, bsnes), the default, or Match documentation (Nintendo's manual), see below |
+| Super NES | | Auto (the cartridge's region), NTSC (60 Hz), PAL (50 Hz); Super FX timing: Match emulators (Mesen, bsnes), the default, or Match documentation (Nintendo's manual), see below; Sound interpolation: Gaussian (console), the default, Cubic, Sinc, None / linear ([Sound](sound.md#super-nes-and-playstation-sound-interpolation)) |
 | Game Boy Advance | | BIOS submenu, below |
 | Master System / Game Gear | | submenu, below |
 | Virtual Boy | | Display submenu, below |
@@ -186,7 +187,9 @@ A change restarts the game. A chip that exists in one region only also sets the 
 
 Each console's menu below ends with its enhancements (off by default): **Remove sprite limit (less flicker)**, **Overclock
 CPU (reduce slowdown)** (Off (the real console), +25% CPU time, +50% CPU time, +100% CPU time) and, for the Game Boy and the
-Game Boy Advance, **Colour correction (LCD colours)**. The overclock is greyed out in RetroAchievements hardcore mode; the
+Game Boy Advance, **Colour correction (LCD colours)**; for the Super NES **High-resolution Mode 7** (Off (the console's
+resolution), 2x, 3x, 4x) and **Smooth Mode 7 perspective**, for the Game Boy Advance **High-resolution rotation** (the same
+choices). The overclock is greyed out in RetroAchievements hardcore mode; the
 sprite limit and the overclock are greyed out during netplay and while a movie records or plays. See [Enhancements](enhancements.md).
 
 ### Emulation > Game Boy
@@ -320,11 +323,22 @@ Every item restarts a running MSX game.
   BeamRacer has no PlayStation BIOS of its own. See [Firmware](firmware.md).
 - **Fast boot (skip the BIOS intro)**: the game starts where the BIOS would show its intro.
 - **Memory card in slot 2**: a second memory card (saved with the first in the game's save once anything is on it).
+- **Every game uses the shared memory cards**: one pair of cards for every game, as on a console, instead of each game's own;
+  a game can still choose its own in [File > Memory cards](saves-and-states.md#memory-cards). Applies at the next start of
+  the game.
 - **Pads start in analog mode (DualShock)**: the pads come up in analog mode, as if Analog were pressed (the Analog row
   still switches it).
+- **Precise geometry (PGXP, less wobble)**: 3D vertices keep the GTE's full precision and depth, so models wobble and jitter
+  less. On its own the vertices are still rounded to whole pixels.
+- **Perspective-correct textures**: textures on 3D polygons follow their depth instead of warping. Needs precise geometry.
+- **Subpixel rasterising**: 3D edges fall between pixels instead of snapping to them. Needs precise geometry.
+- **Sound interpolation**: Gaussian (console), the default, Cubic, Sinc, None / linear: how the voices read between their
+  samples for what you hear ([Sound](sound.md#super-nes-and-playstation-sound-interpolation)). Applies at once.
 
-The BIOS and fast boot restart a running PlayStation game; the card is put in or taken out at once, and the analog mode applies at
-the next reset.
+The BIOS and fast boot restart a running PlayStation game; the card is put in or taken out at once, the analog mode applies at
+the next reset, and the three picture switches and the sound interpolation apply at once. The picture switches change only
+the picture (the game runs exactly as on the console), so they work in netplay, movies and hardcore mode. See
+[Enhancements](enhancements.md#playstation-picture-enhancements).
 
 ### Emulation > Atari computers (400 / 800 / XL / XE)
 

@@ -13,7 +13,7 @@ Diagram source: [`diagrams/core-vb.txt`](../diagrams/core-vb.txt), drawn from `s
 
 | Part | Class | Notes |
 |---|---|---|
-| CPU | `V810` (`V810*.cs`) | 32-bit RISC at 20 MHz (`Vb.CpuClock`), with the floating-point and bit-string instructions |
+| CPU | `V810` (`V810*.cs`) | 32-bit RISC at 20 MHz (`Vb.CpuClock`), with the floating-point and bit-string instructions. An interpreter that decodes each instruction as it runs: a decode cache was measured at 0.85-0.90x its frame rate and not adopted ([feasibility](../feasibility.md#decode-caches-in-the-cores-measured)) |
 | Bus | `Vb.Memory.cs` | 27 bits; the upper 5 address bits are ignored. VIP 0, VSU 1, hardware 2, game pak expansion 4, work RAM 5 (64 KB), game pak RAM 6, game pak ROM 7. The game pak's 16-bit bus pays the wait controller's waits per transfer |
 | Video | `Vip`, `Vip.Draw.cs`, `Vip.Display.cs` | 256 KB of video memory (four frame buffers, characters, maps, worlds, objects); each eye's picture is 384 x 224 |
 | Sound | `Vsu` | five wave channels (32-sample, 6-bit waveforms; channel 5 with sweep and modulation) and a noise channel, stereo, run in steps of 480 CPU cycles |

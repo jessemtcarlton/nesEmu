@@ -120,6 +120,11 @@ app is not part of the Windows solution). The installable file is
 Install it with `adb install <file>`, or copy it to the device and open it (Android asks you to allow installing from
 that source).
 
+The APKs on the project's GitHub releases are signed with BeamRacer's release key, so each new release installs over the
+last one and keeps the app's saves and settings. An APK you build yourself is signed with the Android SDK's debug key
+(unless you set up your own key, see the README), and Android refuses to install it over a release APK, or a release APK
+over it: uninstall first, after exporting your saves.
+
 A store build is made with `-p:NetplayRomReceive=false`: in that build the app cannot receive a game file from a netplay
 host (matching the host's game and receiving its patch still work). See [Netplay](netplay.md).
 

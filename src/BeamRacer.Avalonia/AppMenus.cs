@@ -38,6 +38,7 @@ static partial class AppMenus
         }
         file.Items.Add(slots);
         file.Items.Add(BatteryMenu(c)); // AppMenus.Battery.cs
+        file.Items.Add(new MenuNode { Text = NesCore.MemoryCards.MemoryCardManager.MenuText.Replace('&', '_'), Click = c.Ui.ShowMemoryCards, Description = NesCore.MemoryCards.MemoryCardManager.MenuTip });
         file.Items.Add(AutoStatesMenu(c)); // AppMenus.Extras.cs
         file.Items.Add(MenuNode.Separator());
         file.Items.Add(new MenuNode { Text = "Screens_hot", Click = c.Screenshot, Enabled = Loaded, Shortcut = () => Key(Hotkey.Screenshot) });

@@ -15,6 +15,8 @@ interface IAppUi
     void ShowControllers();
     /// <summary>Input &gt; Datach barcode: the barcode window (Datach games).</summary>
     void ShowBarcode();
+    /// <summary>File &gt; Memory cards: the memory card manager (MemoryCardsWindow).</summary>
+    void ShowMemoryCards();
     /// <summary>The Settings window (File &gt; Settings…) at a page by its id (SettingsModel.Pages; null: the running system's page, else the first).</summary>
     void ShowSettings(string? pageId);
     /// <summary>Emulation &gt; Game Boy &gt; Tilt controls.</summary>

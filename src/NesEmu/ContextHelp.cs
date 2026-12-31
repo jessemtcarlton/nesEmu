@@ -47,6 +47,7 @@ static class ContextHelp
         LibraryForm l => l.SystemsShown ? HelpTopics.LibrarySystems : HelpTopics.Library,
         CheatsForm or CheatPasteForm => HelpTopics.Cheats,
         CheatDbForm => HelpTopics.CheatDatabase,
+        MemoryCardsForm => HelpTopics.MemoryCards,
         RamSearchForm => HelpTopics.RamSearch,
         DebuggerForm => HelpTopics.Debugger,
         CpuDebuggerForm => HelpTopics.CpuDebugger,

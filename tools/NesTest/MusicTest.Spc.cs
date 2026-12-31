@@ -1,4 +1,6 @@
 using MusicCore;
+using NesCore.Audio;
+using SnesCore;
 
 static partial class MusicTest
 {
@@ -57,6 +59,18 @@ static partial class MusicTest
         var hi = Play(MusicEngines.Open(TestSpc(pitch: 0x2000), "hi.spc"), 0, 1000);
         Check("SPC: pitch 2000h is an octave up", Crossings(hi) is > 7600 and < 8400, $"({Crossings(hi)})");
         Check("SPC: restart repeats", Hash(Play(e, 0, 1000)) == Hash(a));
+        // the Super NES setting's output-only interpolation (SnesDsp.DefaultInterpolation) is the player's too; Gaussian as before
+        var before = SnesDsp.DefaultInterpolation;
+        try
+        {
+            SnesDsp.DefaultInterpolation = SampleInterpolation.Sinc;
+            var sinc = Play(MusicEngines.Open(TestSpc(), "sinc.spc"), 0, 1000);
+            SnesDsp.DefaultInterpolation = SampleInterpolation.Gaussian;
+            var gauss = Play(MusicEngines.Open(TestSpc(), "gauss.spc"), 0, 1000);
+            Check("SPC: the Super NES sound interpolation plays in the player (sinc another sound, Gaussian the same as before, same pitch)",
+                Hash(sinc) != Hash(a) && Hash(gauss) == Hash(a) && Math.Abs(Crossings(sinc) - x) < 100, $"({Crossings(sinc)} crossings)");
+        }
+        finally { SnesDsp.DefaultInterpolation = before; }
         var cut = TestSpc().AsSpan(0, 0x10000).ToArray();
         bool refused; try { MusicEngines.Open(cut, "cut.spc"); refused = false; } catch (InvalidDataException) { refused = true; }
         Check("SPC: a file cut short refused", refused);

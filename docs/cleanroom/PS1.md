@@ -93,8 +93,57 @@ PS-X EXE header's addresses, [SPX]) and starts it there instead, as a loaded EXE
   signed byte per axis (the frame has no room for pad 2's right stick); a key or button bound to a stick direction pushes it
   all the way.
 
+## Picture enhancements (precise geometry, perspective correction, subpixel)
+
+Three optional enhancements, off by default (Settings > PlayStation; `Psx.Enhance.cs`, `Pgxp.cs`, `Gte.Pgxp.cs`,
+`R3000A.Pgxp.cs`, `Gpu.Enhance.cs`). **Where the idea comes from:** only public descriptions of the technique, never code.
+The general idea, "keep the GTE's full-precision vertex output, follow it through the CPU's moves to the GPU, and draw from it",
+is how the PlayStation enhancement known as PGXP is described in public (emulator feature lists, articles and forum
+explanations of why PlayStation polygons wobble); no implementation of it was read. The wobble itself is in [SPX] GTE: RTPS
+stores SX / SY as 16-bit integers and SZ as an integer depth. Perspective-correct interpolation (interpolating attribute / depth
+and 1 / depth linearly on the screen) is textbook computer graphics (for example Heckbert and Moreton, *Interpolation for
+Polygon Texture Mapping and Shading*, 1991). The design below is BeamRacer's own.
+
+- **Precise vertices.** RTPS / RTPT also compute X = H * IR1 / SZ3 + OFX in floating point from MAC1-3 before they are cut to
+  integers, with an exact division. The copy is not made where the hardware result is not a plain projection (the divide's
+  overflow, IR1 / IR2 saturated, SX / SY clamped) or where it is more than 8 pixels from the integer (a guard; the integer SZ3
+  and the Newton-Raphson divide differ from the exact ones by at most a few pixels close to the camera).
+- **Tracking by tag and word.** Each copy gets a tag; the tag follows the 32-bit word through the SXY FIFO, MFC2 / SWC2,
+  LW / SW (RAM and scratchpad), register moves (ADDU / OR with r0, ADDIU / ORI of 0), MTC2 / LWC2, and SW or DMA (block and
+  linked list) to GP0. The GPU uses a copy only when the word it receives still equals the word the copy was made for; anything
+  else keeps the integer vertex. Other instructions leave a register's tag alone: if the value changed the word test fails.
+  The tracking costs one test of a field per load, store and move while the enhancement is off.
+- **What the CPU sees does not change.** The real VRAM is always drawn exactly as before; the enhanced picture is drawn into
+  a second VRAM that gets every write too, and the picture is made from it. So GPUREAD and VRAM-to-CPU transfers, the state
+  and its hash are the same with the enhancements on or off (checked by `NesTest ps1test --determinism`). The tables and the
+  second VRAM are not saved in states; the second VRAM is kept in memory beside the last 8 states saved (run-ahead, rewind and
+  rollbacks load those), else it restarts as a copy of the real VRAM.
+- **Rasterising.** Fractional vertices are drawn with the console's rules: pixel (x, y) is drawn when the point (x, y) is
+  inside or on a top or left edge, so whole-number vertices cover the same pixels as the console's rasteriser. Attributes come
+  from barycentric weights, rounded as the console's 16.16 interpolation rounds. Without subpixel rasterising the precise
+  positions are rounded to whole pixels. Quads are two triangles (1-2-3, 2-3-4) as on the console. A polygon with both kinds of
+  vertex moves its integer ones by the precise ones' mean offset: Silent Hill draws each snowflake as a triangle from one
+  RTPS point and two corners it adds to that point's integer word, and the mixed triangle shrank or vanished (found by
+  logging the small polygons of one frame). A particle-sized triangle (at most 2 x 2 pixels on the console's grid) that
+  would cover fewer pixels from its precise vertices than from the integer ones is drawn from the integer ones. (Drawing
+  every thin triangle that covers no pixel from its integers was tried and dropped: inside a model it put slivers over the
+  neighbours.)
+- Unverified: how often real games' vertex words reach the GPU unchanged (the tracking covers the moves above only); games
+  that add an offset to the GTE's words on the CPU keep the integer vertex.
+
 ## What a BeamRacer BIOS would need
 
 A replacement would have to provide the kernel's A0h / B0h / C0h function tables, the exception handler and the event /
 thread / file APIs games call ([SPX] Kernel lists them), the CD boot (SYSTEM.CNF, the EXE loader), the memory card file system
 and the controller drivers; the shell and the intro are optional. That is a large job, queued, not started.
+
+## Memory card manager (NesCore/MemoryCards)
+
+- The card layout (header frame, the 15 directory frames, their states, sizes, links and XOR checksums, the broken-sector list,
+  the title frame with its Shift-JIS title, CLUT and 4-bit icon frames) and the .gme and .mcs files: psx-spx, "Memory Card
+  Data Format". The 4-bit pixel order (low nibble on the left) as psx-spx gives it for the GPU's 4-bit textures.
+- .mem (Connectix): the 64-byte header psx-spx names, skipped. .psv (PlayStation 3) saves: psx-spx gives no field layout, so
+  they are refused, not guessed.
+- Undelete: a deleted entry keeps its state's low nibble (A1-A3) and its links, as psx-spx describes; BeamRacer brings it
+  back only while every block of its chain is still deleted and in no other save (its own rule, not from a document).
+- No card tool's or emulator's code was read.

@@ -17,12 +17,23 @@ namespace NesCore.Systems;
 /// their timing. It changes how the game runs, so it is refused in RetroAchievements hardcore mode.</item>
 /// <item><see cref="ColourCorrection"/>: the colours of a handheld's LCD (Game Boy Color, Game Boy Advance) instead of the raw
 /// RGB values; picture only.</item>
+/// <item><see cref="HiResAffine"/>: the rotated and scaled layers (the Super NES's Mode 7, the GBA's affine backgrounds and
+/// sprites) drawn at 2, 3 or 4 times the console's resolution, each output pixel sampled at its own place on the layer, in an
+/// extra picture (<see cref="IHiResPictureCore"/>); <see cref="SmoothPerspective"/> (Super NES) also blends the Mode 7 matrix of
+/// one line into the next for the sub-lines in between. Picture only: the console's own picture and state stay as they are.</item>
 /// </list>
 /// Sprites and overclock change what two consoles show or do, so netplay sessions run with the host's set and movies record the
-/// set they were made with ("enhance" block, <see cref="Movie"/>). Colour correction is a personal display choice and is neither.
+/// set they were made with ("enhance" block, <see cref="Movie"/>). Colour correction and the high-resolution layers are personal
+/// display choices and are neither (<see cref="Picture"/>).
 /// </summary>
-public readonly record struct Enhancements(bool NoSpriteLimit, int Overclock, bool ColourCorrection)
+public readonly record struct Enhancements(bool NoSpriteLimit, int Overclock, bool ColourCorrection, int HiResAffine = 0, bool SmoothPerspective = false)
 {
+    /// <summary>The scales <see cref="HiResAffine"/> offers (0 = off: the console's resolution).</summary>
+    public static readonly int[] HiResSteps = [0, 2, 3, 4];
+
+    /// <summary><paramref name="scale"/> as an offered step (settings are untrusted): 2-4, else 0.</summary>
+    public static int ClampHiRes(int scale) => scale is >= 2 and <= 4 ? scale : 0;
+
     /// <summary>The overclock's name in every app's menus, the NES's "reduce slowdown" too (one name; "&amp;" before the access key).</summary>
     public const string OverclockMenuText = "&Overclock CPU (reduce slowdown)";
     /// <summary>The overclock levels offered, in percent of a frame's CPU time added (0 = off).</summary>
@@ -38,10 +49,15 @@ public readonly record struct Enhancements(bool NoSpriteLimit, int Overclock, bo
     public static Enhancements Off => default;
 
     /// <summary>Nothing is changed from the real console.</summary>
-    public bool IsOff => !NoSpriteLimit && Overclock == 0 && !ColourCorrection;
+    public bool IsOff => !NoSpriteLimit && Overclock == 0 && !ColourCorrection && HiResAffine == 0 && !SmoothPerspective;
 
     /// <summary>The parts that change what two consoles show or compute (netplay and movies carry them): sprites and overclock.</summary>
-    public Enhancements Shared => this with { ColourCorrection = false };
+    public Enhancements Shared => this with { ColourCorrection = false, HiResAffine = 0, SmoothPerspective = false };
+
+    /// <summary>This set with <paramref name="local"/>'s display choices (colour correction, the high-resolution layers): what a
+    /// movie or a netplay host decides never changes how this player's picture looks.</summary>
+    public Enhancements Picture(Enhancements local) =>
+        this with { ColourCorrection = local.ColourCorrection, HiResAffine = local.HiResAffine, SmoothPerspective = local.SmoothPerspective };
 
     /// <summary>What <paramref name="core"/> really runs of its set, in the <see cref="Shared"/> parts: the overclock is dropped
     /// while it is blocked (hardcore) and where the core does not offer it, the sprite limit where it is not offered. A movie
@@ -63,13 +79,15 @@ public readonly record struct Enhancements(bool NoSpriteLimit, int Overclock, bo
         return best;
     }
 
-    /// <summary>Settings text: "sprites", "oc=50", "colour", separated by spaces; "" when off.</summary>
+    /// <summary>Settings text: "sprites", "oc=50", "colour", "hires=3", "smooth", separated by spaces; "" when off.</summary>
     public string ToText()
     {
         var sb = new StringBuilder();
         if (NoSpriteLimit) sb.Append("sprites");
         if (Overclock > 0) sb.Append(sb.Length > 0 ? " " : "").Append("oc=").Append(Overclock.ToString(CultureInfo.InvariantCulture));
         if (ColourCorrection) sb.Append(sb.Length > 0 ? " " : "").Append("colour");
+        if (HiResAffine > 0) sb.Append(sb.Length > 0 ? " " : "").Append("hires=").Append(HiResAffine.ToString(CultureInfo.InvariantCulture));
+        if (SmoothPerspective) sb.Append(sb.Length > 0 ? " " : "").Append("smooth");
         return sb.ToString();
     }
 
@@ -82,6 +100,9 @@ public readonly record struct Enhancements(bool NoSpriteLimit, int Overclock, bo
         {
             if (word == "sprites") e = e with { NoSpriteLimit = true };
             else if (word == "colour") e = e with { ColourCorrection = true };
+            else if (word == "smooth") e = e with { SmoothPerspective = true };
+            else if (word.StartsWith("hires=", StringComparison.Ordinal) && int.TryParse(word.AsSpan(6), NumberStyles.None, CultureInfo.InvariantCulture, out int h))
+                e = e with { HiResAffine = ClampHiRes(h) };
             else if (word.StartsWith("oc=", StringComparison.Ordinal) && int.TryParse(word.AsSpan(3), NumberStyles.None, CultureInfo.InvariantCulture, out int p))
                 e = e with { Overclock = ClampOverclock(p) };
         }
@@ -113,6 +134,10 @@ public enum EnhancementKinds
     NoSpriteLimit = 1,
     Overclock = 2,
     ColourCorrection = 4,
+    /// <summary>The rotated and scaled layers at 2-4 times the resolution (<see cref="Enhancements.HiResAffine"/>).</summary>
+    HiResAffine = 8,
+    /// <summary>The Mode 7 matrix blended between lines (<see cref="Enhancements.SmoothPerspective"/>).</summary>
+    SmoothPerspective = 16,
 }
 
 /// <summary>The systems that share one set of enhancement settings (one menu each in the apps).</summary>
