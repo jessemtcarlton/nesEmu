@@ -74,3 +74,11 @@ A replacement would have to start both SH-2s, set up the SCU, VDP1, VDP2 and the
 function table games call (the system calls documented in Sega's *System Library* manuals), check and boot a disc (the
 CD block's authentication, the IP.BIN loading, the area code check), and run the backup RAM's file functions. It is a
 possible later item, not started.
+
+## Backup memory (NesCore/MemoryCards/SaturnBackupMemory.cs, tests only)
+
+From a public reverse-engineering note of the format (unverified against a Saturn): 64-byte blocks inside, 512-byte blocks on
+a cartridge, "BackUpRam Format" filling the first block; a save's first block tagged 80000000h with its 11-byte name, 10-byte
+comment, language, date (minutes since 1980) and size, then its block list (16-bit numbers ending in 0) and its data, the
+other blocks tagged 0. The two blocks kept back at the start are an assumption (unverified). The manager offers it only once
+the Saturn is in the apps.

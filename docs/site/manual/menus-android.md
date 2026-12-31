@@ -52,7 +52,8 @@ whatever runs.
 - **Insert coin (Vs.)**, **Vs. System DIP switches…** (Vs. System games; opens the Settings screen at its NES page, where the
   eight switches are)
 - **Battery saves**: **Export battery save…**, **Import battery save…** (games with a battery). Every game's saves in one
-  zip (export and import) are in Settings > **Saves and states**.
+  zip (export and import) are in Settings > **Saves and states**. **Memory cards…** opens the memory card manager: every
+  game's PlayStation cards, Sega CD and PC Engine backup RAM ([Memory cards](saves-and-states.md#memory-cards)).
 
 ## RetroAchievements
 
@@ -357,7 +358,7 @@ its track files.
 ### PlayStation
 
 **Import a PlayStation BIOS…** (a 512 KB BIOS file, kept in the app's files and used for every region), **Forget the imported
-BIOS**, **Fast boot (skip the BIOS intro)** (each restarts a running PlayStation game), **Memory card in slot 2** (at once) and
+BIOS**, **Fast boot (skip the BIOS intro)** (each restarts a running PlayStation game), **Memory card in slot 2** (at once), **Every game uses the shared memory cards** (at the next start of a game) and
 **Pads start in analog mode (DualShock)** (at the next reset). Without an imported BIOS one in a library
 folder is used, the disc's region first. Discs (`.cue`, `.ccd`, `.iso`, `.chd`) open from the library folder that holds their
 track files.

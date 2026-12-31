@@ -267,6 +267,7 @@ public static partial class SettingsPages
             new("ps1-bios-forget", "Use the library's BIOS (forget the file)", "firmware scph", "", true),
             new("ps1-fastboot", "Fast boot (skip the BIOS intro)", "intro logo", "", true),
             new("ps1-card2", "Memory card in slot 2", "memory card save slot", "", false),
+            new("ps1-shared-cards", "Every game uses the shared memory cards", "memory card save shared global", "", false),
             new("ps1-analog", "Pads start in analog mode (DualShock)", "dualshock sticks analog", "", false),
         ],
         []),

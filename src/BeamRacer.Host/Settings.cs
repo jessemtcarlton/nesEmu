@@ -245,6 +245,10 @@ public sealed class Settings
     /// start in analog mode (DualShock) instead of digital.</summary>
     public bool Ps1Card2 { get; set; }
     public bool Ps1Analog { get; set; }
+    /// <summary>PlayStation: every game uses the shared memory cards (NesCore.MemoryCards.Ps1CardChoice.SharedFile) unless it chose
+    /// its own; the games' choices by name ("own" or "shared"; a game not listed follows this setting).</summary>
+    public bool Ps1SharedCards { get; set; }
+    public Dictionary<string, string> Ps1CardChoices { get; set; } = new();
     /// <summary>Six-button pads on the Mega Drive (else three-button pads, for the few games that misread a six-button pad).</summary>
     public bool MdSixButton { get; set; } = true;
     /// <summary>The Mega Drive Model 1's output low-pass filter (a softer, console-like sound).</summary>

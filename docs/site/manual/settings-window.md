@@ -227,8 +227,9 @@ The firmware, Set the ROMs, Forget the ROMs and the mouse in pad port 2.
 
 ### PlayStation
 
-Set the BIOS file, Use the library's BIOS (forget the file), fast boot, the memory card in slot 2 and the pads starting in analog
-mode.
+Set the BIOS file, Use the library's BIOS (forget the file), fast boot, the memory card in slot 2, **Every game uses the shared
+memory cards** (one pair of cards for every game unless a game chose its own in the [memory card
+manager](saves-and-states.md#memory-cards); applies at the next start of the game) and the pads starting in analog mode.
 
 ### Atari computers
 

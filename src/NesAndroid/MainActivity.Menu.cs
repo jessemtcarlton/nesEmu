@@ -311,6 +311,8 @@ public partial class MainActivity
         Label("Battery saves");
         Row(PanelButton("Export battery save…", Leave(() => BatteryTransfer.Start(this, _host, BatteryTransfer.ReqExportOne)), () => _host.HasBattery),
             PanelButton("Import battery save…", Leave(() => BatteryTransfer.Start(this, _host, BatteryTransfer.ReqImportOne)), () => _host.HasBattery));
+        // every game's PlayStation cards and Sega CD / PC Engine backup RAM (NesCore/MemoryCards, MemoryCardsActivity.cs)
+        Row(PanelButton("Memory cards…", Leave(() => StartActivity(new Intent(this, typeof(MemoryCardsActivity))))));
         // all saves as a .zip: Settings > Saves and states
 
         // ---- RetroAchievements

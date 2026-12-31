@@ -409,7 +409,7 @@ static class Ps1Test
     /// boot program (2 sectors and a bit) when <paramref name="cnf"/> is given, or only the program when not.</summary>
     static CdImage HashDisc(string? cnf, byte[] exe) => CdImage.FromIso("hash.iso", new MemoryStream(HashIso(cnf, exe)));
 
-    static byte[] HashIso(string? cnf, byte[] exe)
+    internal static byte[] HashIso(string? cnf, byte[] exe)
     {
         var data = new byte[32 * 2048];
         var pvd = data.AsSpan(16 * 2048, 2048);
@@ -683,7 +683,7 @@ static class Ps1Test
     // ------------------------------------------------------------------ save states on the test ROM
 
     /// <summary>A ROM that counts in RAM and draws a moving rectangle every vertical blank (polled through I_STAT).</summary>
-    static byte[] CountingRom()
+    internal static byte[] CountingRom()
     {
         uint[] code =
         [

@@ -11,6 +11,10 @@ public sealed partial class EmulatorHost
     public volatile bool Ps1FastBootSetting;
     /// <summary>A memory card in slot 2 and the pads starting in analog mode (Settings &gt; PlayStation); both apply at once.</summary>
     public volatile bool Ps1Card2Setting, Ps1AnalogSetting;
+    /// <summary>Every game uses the shared memory cards unless it chose its own (Settings &gt; PlayStation); a game's choice comes from
+    /// <see cref="Ps1CardChoiceOf"/> (its name to "", "own" or "shared"). Both apply at the next start of a game.</summary>
+    public volatile bool Ps1SharedCardsSetting;
+    public Func<string, string>? Ps1CardChoiceOf;
 
     /// <summary>The running PlayStation, or null.</summary>
     public Playstation? Ps1 => _core as Playstation;

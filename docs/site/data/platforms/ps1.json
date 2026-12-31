@@ -106,7 +106,10 @@
   "compat": [
     "ps1"
   ],
-  "improvements": [],
+  "improvements": [
+    {"title": "Memory card manager", "detail": "File > Memory cards… on the desktop, ☰ > Memory cards… on Android: two cards side by side (this game's, another game's, the shared cards or a file), each save with its product code, its Shift-JIS title, its animated icon and its blocks (a linked save as one row), the free blocks; copy and move between the cards, delete and undelete (while no newer save took its blocks), format, a check of the frame checksums, links, sizes and the broken-sector list that names what is damaged; whole cards imported and exported as raw .mcr / .mcd / .mc (128 KB), DexDrive .gme and Connectix .mem (read), single saves as .mcs; PlayStation 3 .psv saves not supported (no public description of the format). The running game's cards are read-only in the manager (every change refused, copying from them allowed). The card layout follows psx-spx (src/NesCore/MemoryCards/Ps1MemoryCard.cs, MemoryCardManager.cs; NesTest cardtest; docs/site/manual/saves-and-states.md#memory-cards)."},
+    {"title": "Shared memory cards", "detail": "Settings > PlayStation > Every game uses the shared memory cards: one pair of cards (saves/PlayStation shared memory cards.mcr) for every game, as on a console, instead of each game's own; each game can choose its own cards or the shared ones in the memory card manager. Applies at the next start of a game; the core is unchanged (the app gives it the chosen file; src/NesCore/MemoryCards/Ps1CardChoice.cs; NesTest cardtest checks the core reads and writes the shared file)."}
+  ],
   "knownIssues": [
     {
       "title": "BIOS shell artefacts",

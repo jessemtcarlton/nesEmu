@@ -186,6 +186,7 @@ public sealed partial class MainForm : Form
         var battery = BatteryMenu.Build(this, Host, t => _statusLabel.Text = t);
         AddSyncMenu(battery); // sync folder items (MainForm.Sync.cs)
         file.DropDownItems.Add(battery);
+        file.DropDownItems.Add(new ToolStripMenuItem(NesCore.MemoryCards.MemoryCardManager.MenuText, null, (_, _) => ShowMemoryCards()) { ToolTipText = NesCore.MemoryCards.MemoryCardManager.MenuTip });
         file.DropDownItems.Add(BuildMovieMenu());
         file.DropDownItems.Add(new ToolStripSeparator());
         AddScreenshotMenu(file);
@@ -383,6 +384,13 @@ public sealed partial class MainForm : Form
         BuildKeyboardMenu(input); // MainForm.Keyboard.cs
         _menu.Items.AddRange(new ToolStripItem[] { file, emu, NesOnly(disk), _mediaMenu, view, input, tools, BuildNetplayMenu(), dbg, help });
         RefreshInputTexts();
+    }
+
+    /// <summary>File &gt; Memory cards… (MemoryCardsForm on the shared NesCore.MemoryCards.MemoryCardManager).</summary>
+    internal void ShowMemoryCards()
+    {
+        using var f = new MemoryCardsForm(Host, _settings);
+        f.ShowDialog(this);
     }
 
     // ------------------------------------------------------------------ save states
