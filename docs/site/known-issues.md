@@ -33,10 +33,10 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **Rumble not felt.** MBC5 rumble is exposed by the core but the apps do not use it. (`src/GbCore/GameBoy.cs`)
 - **DMG wave RAM starts at zero.** The power-on pattern of wave RAM is not modelled. (`src/GbCore/GbApu.cs`)
 - **Camera sensor registers simplified.** Gain, offset and Vref have no effect; the picture is written at the end of the capture. (`docs/cleanroom/GBSENSORS.md`)
-- **33 test ROM failures.** gbtest fails blargg oam_bug 7-timing_effect and 32 Mealybug Tearoom pictures (18 DMG, 14 CGB), mostly a few pixels at the edge of a mid-line write's effect; the window cases (WX 0-6, WX or LCDC bit 5 changed mid-line) are not modelled. The list is in the core page. Re-run 2026-12-31 (gbtest --only mealybug: DMG 6/24, CGB 13/27, the same 32): the first left, m3_scx_low_3_bits, differs where objects from x 150 on meet a mid-line SCX write; these need the pixel fetcher to take mid-line writes at the dot they land, a larger change not made yet. (`NesTest gbtest, branch gb-fixes, 2026-12-28; re-run 2026-12-31`)
+- **10 test ROM failures.** gbtest fails blargg oam_bug 7-timing_effect and 9 Mealybug Tearoom pictures: DMG 4 (m3_lcdc_obj_en_change_variant, m3_lcdc_tile_sel_win_change, m3_lcdc_win_en_change_multiple_wx, m3_wx_6_change) and CGB 5 (the four m3_lcdc_tile_sel pictures, whose TILE_SEL glitches are not modelled, and m3_scy_change). The list with pixel counts is in the core page. (`NesTest gbtest, 2026-12-31`)
 - **Hidden-layer check false alarms (looked at).** Mikeneko Holmes no Kishidou (Game Boy) and Bakukyuu Renpatsu!! Super B-Daman: Gekitan! Rising Valkyrie!! (Game Boy Color) draw their pictures in the window and sprites and leave the BG at colour 0 for the first 30 s, so the check says layer-missing: BG; seen again on 2026-12-28 and put in the check's explained list (tools/NesTest/LayerCheck.cs, layercheck.md). (`docs/site/layercheck.md`)
-- **Sweep, Game Boy.** 0 fail, 2 unsupported, 1 flagged of 1051 (2026-12-28): [list](compat/gb.md).
-- **Sweep, Game Boy Color.** 0 fail, 6 unsupported, 4 flagged of 928 (2026-12-28): [list](compat/gb.md).
+- **Sweep, Game Boy.** 0 fail, 2 unsupported, 1 flagged of 1051 (2026-12-31): [list](compat/gb.md).
+- **Sweep, Game Boy Color.** 0 fail, 6 unsupported, 4 flagged of 928 (2026-12-31): [list](compat/gb.md).
 
 ## Super NES / Super Famicom
 

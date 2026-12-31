@@ -4,18 +4,18 @@
 
 [All sets](index.md) · [hidden-layer check](../layercheck.md)
 
-Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input; the layer report was on for one frame in 4. Frames are sampled frames in which the mode was in effect on at least one line; share is of the game's sampled frames; shown is the share of each layer's opaque pixels that reached the screen while the mode was in effect, holes the share of front sprite pixels that showed a layer from behind. A game is flagged when the sweep's check found something (see the compatibility page).
+Swept 2026-12-31 with NesTest compat, 60 s per game, scripted input; the layer report was on for one frame in 4. Frames are sampled frames in which the mode was in effect on at least one line; share is of the game's sampled frames; shown is the share of each layer's opaque pixels that reached the screen while the mode was in effect, holes the share of front sprite pixels that showed a layer from behind. A game is flagged when the sweep's check found something (see the compatibility page).
 
 | Mode | Games | Flagged |
 |---|---|---|
-| [window from mid-line](#window-from-mid-line) | 164 | 0 |
+| [window from mid-line](#window-from-mid-line) | 156 | 0 |
 | [BG and window off (LCDC bit 0)](#bg-and-window-off-lcdc-bit-0) | 263 | 0 |
 | [8x16 objects](#8x16-objects) | 449 | 0 |
 | [window](#window) | 508 | 0 |
 
 ## window from mid-line
 
-164 games.
+156 games.
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
@@ -35,7 +35,6 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input; the layer r
 | Bomberman GB 3 (Japan) (SGB Enhanced) | 67 | 7.8% | 695 | BG 100%, window 99.2%, OBJ 100% | 0% | ok |
 | Boxxle (USA, Europe) (Rev 1) | 140 | 16.1% | 1827 | window 100% |  | ok |
 | Boxxle II (USA, Europe) | 244 | 28.3% | 759 | BG 100%, window 100%, OBJ 100% | 0% | ok |
-| Bubble Ghost (USA, Europe) | 1 | 0.1% | 679 | window 100% |  | ok |
 | Bugs Bunny Crazy Castle 2, The (USA) | 489 | 55.6% | 947 | BG 97.5%, window 100%, OBJ 100% | 0% | ok |
 | BurgerTime Deluxe (World) | 56 | 6.3% | 623 | BG 100%, window 100%, OBJ 100% | 0% | ok |
 | Capcom Quiz - Hatena no Daibouken (Japan) | 4 | 0.4% | 1543 | BG 100%, window 100% |  | ok |
@@ -46,13 +45,11 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input; the layer r
 | Darkman (USA, Europe) | 77 | 8.6% | 651 | BG 100%, window 100% |  | ok |
 | Donkey Kong (Japan, USA) (En) (SGB Enhanced) | 60 | 7.1% | 91 | BG 95.5%, window 97.5%, OBJ 100% | 0% | ok |
 | Doraemon no Study Boy 6 - Gakushuu Kanji Master 1006 (Japan) | 182 | 20.6% | 1207 | window 100% |  | ok |
-| Double Dribble - 5 on 5 (USA) | 1 | 0.1% | 7 |  |  | ok |
 | Dr. Franken II (USA, Europe) (En,Fr,De,Es,It,Nl,Sv) | 75 | 8.5% | 607 | BG 100%, window 100%, OBJ (behind BG) 67.2% |  | ok |
 | Dragon Ball Z - Gokuu Hishouden (Japan) (SGB Enhanced) | 69 | 7.7% | 3311 | BG 98.7%, window 100%, OBJ 100%, OBJ (behind BG) 100% | 0% | ok |
 | Final Fantasy Legend III (USA) | 3 | 0.3% | 375 | BG 92.1%, window 100%, OBJ 100%, OBJ (behind BG) 31.4% | 0% | ok |
 | Fish Dude (USA) | 436 | 49.1% | 1247 | BG 99.6%, window 99.6%, OBJ 100% | 0% | ok |
 | Fist of the North Star (USA) | 150 | 16.9% | 1503 | BG 100%, window 100%, OBJ 100% | 0% | ok |
-| From TV Animation Slam Dunk 2 - Zenkoku e no Tip Off (Japan) (SGB Enhanced) | 7 | 0.9% | 539 | BG 100%, window 100% |  | ok |
 | G Arms - Operation Gundam (Japan) | 418 | 48.7% | 1895 | BG 96.6%, window 100%, OBJ 100%, OBJ (behind BG) 55.8% | 0% | ok |
 | Gargoyle's Quest (USA, Europe) | 1 | 0.1% | 7 |  |  | ok |
 | GB Genjin Land - Viva! Chikkun Oukoku (Japan) | 590 | 67% | 1227 | BG 97.2%, window 99.2%, OBJ 100% | 0% | ok |
@@ -78,13 +75,12 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input; the layer r
 | Janshirou II - Sekai Saikyou no Janshi (Japan) | 72 | 8.3% | 915 | BG 100%, window 99.8%, OBJ 100% | 0% | ok |
 | Jikuu Senki Mu (Japan) | 17 | 2% | 2743 | BG 97.2%, window 100%, OBJ 100% | 0% | ok |
 | Jordan vs Bird - One on One (USA, Europe) | 236 | 26.3% | 2643 | BG 99.1%, window 99.6%, OBJ 100% | 0% | ok |
-| Kachiuma Yosou Keiba Kizoku (Japan) | 1 | 0.1% | 2115 | BG 100% |  | ok |
 | Kamen Rider SD - Hashire! Mighty Riders (Japan) | 504 | 59.2% | 1571 | BG 98.4%, window 100%, OBJ 100% | 0% | ok |
 | Kattobi Road (Japan) | 521 | 58.1% | 395 | BG 99%, window 100%, OBJ 100% | 0% | ok |
 | Kinin Koumaroku Oni (Japan) (Rev 1) | 41 | 4.6% | 31 | BG 100% |  | ok |
 | Kirby's Block Ball (USA, Europe) (SGB Enhanced) | 508 | 58.6% | 1535 | BG 99.8%, window 99.8%, OBJ 100% | 0% | ok |
 | Konami GB Collection Vol.3 (Japan) (SGB Enhanced) | 63 | 7.2% | 1551 | BG 100%, window 100%, OBJ 100% | 0% | ok |
-| Kung-Fu Master (USA, Europe) | 778 | 88.7% | 7 | BG 99.8%, window 100%, OBJ 100%, OBJ (behind BG) 72.9% | 0% | ok |
+| Kung-Fu Master (USA, Europe) | 778 | 88.7% | 7 | BG 99.8%, window 100%, OBJ 100%, OBJ (behind BG) 70.5% | 0% | ok |
 | Kwirk - He's A-maze-ing! (USA, Europe) | 146 | 16.4% | 2703 | BG 100%, window 100% |  | ok |
 | Lamborghini American Challenge (USA, Europe) | 435 | 50% | 1847 | BG 96.7%, window 91.4%, OBJ 100% | 0% | ok |
 | Lazlos' Leap (USA) | 670 | 75% | 907 | BG 99.8%, window 100%, OBJ 100% | 0% | ok |
@@ -109,7 +105,6 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input; the layer r
 | Ms. Pac-Man (USA) | 706 | 83% | 703 | BG 99.3%, window 100%, OBJ 100%, OBJ (behind BG) 85.8% | 0% | ok |
 | Namco Gallery Vol.1 (Japan) (SGB Enhanced) | 514 | 59.6% | 1531 | BG 99.8%, window 100%, OBJ 100% | 0% | ok |
 | Namco Gallery Vol.3 (Japan) (SGB Enhanced) | 39 | 4.5% | 659 | BG 100%, window 100% |  | ok |
-| NBA Live 96 (USA, Europe) (SGB Enhanced) | 285 | 31.8% | 1871 | BG 100%, window 100% |  | ok |
 | Nettou Garou Densetsu 2 - Aratanaru Tatakai (Japan) (SGB Enhanced) | 215 | 25.4% | 647 | BG 100%, window 100%, OBJ 100% | 0% | ok |
 | Nettou Real Bout Garou Densetsu Special (Japan) (SGB Enhanced) | 69 | 7.9% | 2407 | BG 100%, window 100%, OBJ (behind BG) 100% |  | ok |
 | Nettou Samurai Spirits - Zankurou Musouken (Japan) (SGB Enhanced) | 205 | 22.9% | 2423 | BG 100%, window 100%, OBJ 100% | 0% | ok |
@@ -138,8 +133,7 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input; the layer r
 | Sanrio Carnival (Japan) | 658 | 74.3% | 11 | BG 99.9%, window 100%, OBJ 100% | 0% | ok |
 | Sanrio Carnival 2 (Japan) | 298 | 33.3% | 1207 | BG 98%, window 97.9%, OBJ 100% | 0% | ok |
 | Shaq Fu (USA) (SGB Enhanced) | 11 | 1.2% | 2667 | BG 99.4%, window 98.8%, OBJ 100% | 0% | ok |
-| Shin SD Gundam Gaiden - Knight Gundam Monogatari (Japan) (SGB Enhanced) | 1 | 0.1% | 3019 | BG 100%, window 100% |  | ok |
-| Shippuu! Iron Leaguer (Japan) | 39 | 4.5% | 259 | BG 100%, window 98.6%, OBJ 100% | 0% | ok |
+| Shippuu! Iron Leaguer (Japan) | 38 | 4.4% | 259 | BG 100%, window 100%, OBJ 100% | 0% | ok |
 | Shisenshou - Match-Mania (Japan) | 160 | 18% | 1803 | BG 100%, window 100%, OBJ 100% | 0% | ok |
 | Smurfs Nightmare, The (Europe) (En,Fr,De,Es) | 8 | 0.9% | 1011 | BG 100%, window 100%, OBJ (behind BG) 24.8% |  | ok |
 | Smurfs, The (USA, Europe) (En,Fr,De) (Rev 1) (SGB Enhanced) | 49 | 5.6% | 1547 | BG 99.7%, window 100%, OBJ 100% | 0% | ok |
@@ -149,9 +143,8 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input; the layer r
 | Spanky's Quest (USA) | 5 | 0.6% | 55 | BG 100%, window 100% |  | ok |
 | Spot - The Video Game (USA) | 511 | 57.6% | 1543 | BG 99.7%, window 100%, OBJ 100%, OBJ (behind BG) 100% | 0% | ok |
 | Spy vs Spy - Operation Boobytrap (USA) | 46 | 5.2% | 2639 | BG 99.5%, window 84.4%, OBJ 100% | 0% | ok |
-| Star Trek - 25th Anniversary (USA, Europe) | 742 | 83.1% | 619 | BG 100%, window 100%, OBJ 100%, OBJ (behind BG) 82.6% | 0% | ok |
 | Stop That Roach! (USA) | 517 | 58.4% | 1511 | BG 100%, window 100%, OBJ 100% | 0% | ok |
-| Sumo Fighter (USA) | 37 | 4.1% | 119 | BG 100%, window 100% |  | ok |
+| Sumo Fighter (USA) | 36 | 4% | 119 | BG 100%, window 100% |  | ok |
 | Super Bikkuriman - Densetsu no Sekiban (Japan) | 8 | 0.9% | 603 | BG 100%, window 100%, OBJ 100% | 0% | ok |
 | Super Black Bass (USA) | 57 | 6.5% | 87 | BG 100% |  | ok |
 | Super Black Bass Pocket 2 (Japan) (SGB Enhanced) | 68 | 7.8% | 107 | BG 100%, OBJ 100% | 0% | ok |
@@ -166,7 +159,6 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input; the layer r
 | Tetris Attack (USA, Europe) (Rev 1) (SGB Enhanced) | 574 | 64.9% | 1291 | BG 99.2%, window 100%, OBJ 100% | 0% | ok |
 | Tiny Toon Adventures - Wacky Sports (USA) | 115 | 12.8% | 3127 | BG 93.2%, window 100%, OBJ 100% | 0% | ok |
 | Tom & Jerry (USA, Europe) | 595 | 67.8% | 1207 | BG 99.2%, window 100%, OBJ 100% | 0% | ok |
-| Total Carnage (USA, Europe) | 1 | 0.1% | 3039 | BG 100%, window 100% |  | ok |
 | Track & Field (USA, Europe) | 134 | 15% | 667 | BG 100%, window 99.9%, OBJ 100% | 0% | ok |
 | Track Meet (USA, Europe) | 62 | 6.9% | 355 | window 100% |  | ok |
 | Trax (USA, Europe) | 717 | 81.8% | 719 | BG 99.5%, window 100%, OBJ 100% | 0% | ok |
@@ -177,7 +169,7 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input; the layer r
 | Volley Fire (Japan) | 474 | 53.5% | 1691 | BG 100%, window 100%, OBJ 100% | 0% | ok |
 | Wave Race (USA, Europe) | 268 | 30.4% | 1831 | BG 97%, window 99.3%, OBJ 100% | 0% | ok |
 | We're Back! - A Dinosaur's Story (USA, Europe) | 279 | 32% | 2471 | BG 96.9%, window 100%, OBJ 100% | 0% | ok |
-| Who Framed Roger Rabbit (USA) | 66 | 7.6% | 667 | BG 99.4%, window 99.1%, OBJ 100%, OBJ (behind BG) 81.2% | 0% | ok |
+| Who Framed Roger Rabbit (USA) | 10 | 1.1% | 667 | BG 99.7%, window 99%, OBJ 100%, OBJ (behind BG) 81.2% | 0% | ok |
 | World Beach Volley - 1992 GB Cup (Europe) | 75 | 8.4% | 1503 | BG 100%, window 100%, OBJ 100% | 0% | ok |
 | World Ice Hockey (Japan) | 71 | 8% | 19 | BG 100%, window 100%, OBJ 100%, OBJ (behind BG) 94.9% | 0% | ok |
 | WWF Superstars (USA, Europe) | 59 | 6.8% | 423 | BG 100%, window 100% |  | ok |
@@ -460,7 +452,7 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input; the layer r
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
-| 3 Choume no Tama - Tama and Friends - 3 Choume Obake Panic!! (Japan) | 657 | 73.5% | 927 | BG 99%, window 98%, OBJ 100%, OBJ (behind BG) 74.4% | 0% | ok |
+| 3 Choume no Tama - Tama and Friends - 3 Choume Obake Panic!! (Japan) | 657 | 73.5% | 927 | BG 99%, window 98%, OBJ 100%, OBJ (behind BG) 74.3% | 0% | ok |
 | Addams Family, The (USA) | 652 | 73.8% | 979 | BG 97%, window 100%, OBJ 100% | 0% | ok |
 | Addams Family, The - Pugsley's Scavenger Hunt (USA, Europe) | 895 | 99.9% | 7 | BG 99.1%, OBJ 100% | 0% | ok |
 | Adventure Island (USA, Europe) | 871 | 99.8% | 31 | BG 98.2%, window 100%, OBJ 100% | 0% | ok |
@@ -778,7 +770,7 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input; the layer r
 | Purikura Pocket 2 - Kareshi Kaizou Daisakusen (Japan) (SGB Enhanced) | 866 | 98.3% | 95 | BG 100%, window 98.4%, OBJ 100% | 0% | ok |
 | Puzzle Nintama Rantarou GB (Japan) (SGB Enhanced) | 154 | 17.6% | 199 | BG 99.8%, OBJ 100% | 0% | ok |
 | Puzznic (Japan) | 808 | 90.8% | 11 | BG 99.7%, window 100%, OBJ 100% | 0% | ok |
-| Q-bert for Game Boy (USA, Europe) | 848 | 99.9% | 3 | BG 99%, OBJ 100%, OBJ (behind BG) 100% | 0% | ok |
+| Q-bert for Game Boy (USA, Europe) | 848 | 99.9% | 3 | BG 99%, OBJ 100% | 0% | ok |
 | Quarth (USA, Europe) | 1 | 0.1% | 7 |  |  | ok |
 | Quiz Nihon Mukashibanashi - Athena no Hatena (Japan) | 848 | 100% | 11 | BG 99.2%, OBJ 100% | 0% | ok |
 | R-Type (USA, Europe) | 896 | 100% | 3 | BG 100%, OBJ 100% | 0% | ok |
@@ -858,7 +850,7 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input; the layer r
 | Tiny Toon Adventures - Babs' Big Break (USA, Europe) | 766 | 85.6% | 7 | BG 100%, window 100%, OBJ 100%, OBJ (behind BG) 19.9% | 0% | ok |
 | Tiny Toon Adventures - Wacky Sports (USA) | 746 | 83.3% | 603 | BG 98.8%, window 100%, OBJ 100% | 0% | ok |
 | Tiny Toon Adventures 2 - Montana's Movie Madness (USA, Europe) | 800 | 89.3% | 387 | BG 99.8%, OBJ 100%, OBJ (behind BG) 100% | 0% | ok |
-| Tip Off (Europe) | 893 | 99.7% | 15 | BG 99.3%, OBJ 100%, OBJ (behind BG) 73% | 0% | ok |
+| Tip Off (Europe) | 893 | 99.7% | 15 | BG 99.4%, OBJ 100%, OBJ (behind BG) 73% | 0% | ok |
 | Tokoro's Mahjong Jr. (Japan) (SGB Enhanced) | 864 | 97.4% | 71 | BG 98.5%, OBJ 100%, OBJ (behind BG) 82.1% | 0% | ok |
 | Tokyo Disneyland - Mickey no Cinderella-jou Mystery Tour (Japan) (SGB Enhanced) | 870 | 99.5% | 19 | BG 99.2%, window 100%, OBJ 100% | 0% | ok |
 | Torpedo Range (USA) | 728 | 81.2% | 675 | BG 99.2%, window 99.3%, OBJ 100% | 0% | ok |
@@ -1079,7 +1071,7 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input; the layer r
 | Ghostbusters II (USA, Europe) | 6 | 0.7% | 587 | window 100% |  | ok |
 | Go Go Ackman (Japan) (SGB Enhanced) | 326 | 38.8% | 1143 | BG 98%, window 100%, OBJ 100% | 0% | ok |
 | Go! Go! Hitchhike (Japan) (SGB Enhanced) | 585 | 65.3% | 983 | BG 100%, window 100% |  | ok |
-| Go! Go! Tank (USA) | 119 | 13.4% | 307 | BG 99.5%, window 100%, OBJ 100%, OBJ (behind BG) 28.6% | 0% | ok |
+| Go! Go! Tank (USA) | 119 | 13.4% | 307 | BG 99.5%, window 100%, OBJ 100%, OBJ (behind BG) 28.4% | 0% | ok |
 | Goal! (USA) | 144 | 16.4% | 3011 | BG 97.6%, window 100%, OBJ 100% | 0% | ok |
 | God Medicine - Fantasy Sekai no Tanjou (Japan) | 666 | 74.3% | 51 | BG 100%, window 96.1%, OBJ 100% | 0% | ok |
 | God Medicine - Fukkokuban (Japan) (SGB Enhanced) | 589 | 65.7% | 71 | BG 100%, window 97.6%, OBJ 100% | 0% | ok |
@@ -1299,7 +1291,7 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input; the layer r
 | SD Gundam Gaiden - Lacroan' Heroes (Japan) | 71 | 7.9% | 3303 | BG 99.3%, window 100%, OBJ 100% | 0% | ok |
 | SD Sengokuden 2 - Tenka Touitsu Hen (Japan) | 666 | 76% | 923 | BG 99%, window 100%, OBJ 100% | 0% | ok |
 | SD Sengokuden 3 - Chijou Saikyou Hen (Japan) | 666 | 76.5% | 923 | BG 98.9%, window 100%, OBJ 100% | 0% | ok |
-| seaQuest DSV (USA, Europe) (SGB Enhanced) | 278 | 31.2% | 2475 | BG 97.9%, window 100%, OBJ 100% | 0% | ok |
+| seaQuest DSV (USA, Europe) (SGB Enhanced) | 278 | 31.2% | 2475 | BG 98%, window 100%, OBJ 100% | 0% | ok |
 | Selection I & II - Erabareshi Mono & Ankoku no Fuuin (Japan) (SGB Enhanced) | 736 | 83.3% | 643 | BG 100%, window 100%, OBJ 100% | 0% | ok |
 | Shaq Fu (USA) (SGB Enhanced) | 220 | 24.6% | 2107 | BG 95.1%, window 100%, OBJ 100% | 0% | ok |
 | Shikinjou (Japan) | 84 | 9.5% | 247 | BG 100%, window 90.7%, OBJ 100% | 0% | ok |
@@ -1307,7 +1299,7 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input; the layer r
 | Shin SD Gundam Gaiden - Knight Gundam Monogatari (Japan) (SGB Enhanced) | 737 | 82.3% | 603 | BG 99.1%, window 99.9%, OBJ 100% | 0% | ok |
 | Shinri Game 2, The - Oosaka Hen (Japan) | 1 | 0.1% | 11 |  |  | ok |
 | Shinri Game, The (Japan) | 466 | 52.1% | 11 | BG 100%, window 100%, OBJ (behind BG) 91.4% |  | ok |
-| Shippuu! Iron Leaguer (Japan) | 50 | 5.8% | 411 | BG 100%, window 99.7%, OBJ 100% | 0% | ok |
+| Shippuu! Iron Leaguer (Japan) | 50 | 5.8% | 411 | BG 100%, window 99.8%, OBJ 100% | 0% | ok |
 | Side Pocket (World) | 150 | 16.9% | 1803 | BG 100%, window 100%, OBJ 100% | 0% | ok |
 | Simpsons, The - Bart & the Beanstalk (USA, Europe) | 394 | 47.5% | 1247 | BG 94.6%, window 100%, OBJ 100% | 0% | ok |
 | Simpsons, The - Itchy & Scratchy - Miniature Golf Madness (USA, Europe) | 282 | 32.3% | 1859 | BG 98.8%, window 100%, OBJ 100% | 0% | ok |
@@ -1331,7 +1323,7 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input; the layer r
 | Spider-Man 3 - Invasion of the Spider-Slayers (USA, Europe) | 363 | 40.5% | 2135 | BG 96.8%, window 100%, OBJ 100% | 0% | ok |
 | Sports Illustrated for Kids - The Ultimate Triple Dare! (USA) | 194 | 22.6% | 543 | BG 89.4%, window 95.5%, OBJ 100% | 0% | ok |
 | Spot - The Cool Adventure (USA) | 647 | 72.5% | 931 | BG 99.7%, window 100%, OBJ 100% | 0% | ok |
-| Spot - The Video Game (USA) | 308 | 34.7% | 19 | BG 90.1%, window 95.3%, OBJ 100% | 0% | ok |
+| Spot - The Video Game (USA) | 308 | 34.7% | 19 | BG 90.1%, window 95.4%, OBJ 100% | 0% | ok |
 | Spud's Adventure (USA) | 102 | 11.7% | 1047 | BG 98.1%, window 99.1%, OBJ 100% | 0% | ok |
 | Star Trek - 25th Anniversary (USA, Europe) | 742 | 83.1% | 619 | BG 100%, window 100%, OBJ 100%, OBJ (behind BG) 82.6% | 0% | ok |
 | Star Wars (USA, Europe) (Rev 1) | 11 | 1.2% | 1263 | window 100%, OBJ (behind BG) 100% |  | ok |
@@ -1404,7 +1396,7 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input; the layer r
 | WCW - The Main Event (USA, Europe) | 217 | 25% | 2719 | BG 97%, window 100%, OBJ 100% | 0% | ok |
 | Wedding Peach - Jamapii Panic (Japan) (SGB Enhanced) | 651 | 72.7% | 23 | BG 89.4%, window 99.9%, OBJ 100% | 0% | ok |
 | Welcome Nakayoshi Park (Japan) | 282 | 32.2% | 1847 | BG 98.9%, window 100%, OBJ 100%, OBJ (behind BG) 46.2% | 0% | ok |
-| Who Framed Roger Rabbit (USA) | 151 | 17.3% | 331 | BG 98%, window 98.7%, OBJ 100%, OBJ (behind BG) 50.5% | 0% | ok |
+| Who Framed Roger Rabbit (USA) | 151 | 17.3% | 331 | BG 98.1%, window 98.7%, OBJ 100%, OBJ (behind BG) 50.5% | 0% | ok |
 | Winner's Horse (Japan) | 76 | 8.5% | 919 | BG 100%, window 100% |  | ok |
 | Winter Olympic Games (USA) | 575 | 64.4% | 1247 | BG 96.9%, window 99.5%, OBJ 100%, OBJ (behind BG) 97.7% | 0% | ok |
 | World Beach Volley - 1992 GB Cup (Europe) | 71 | 8% | 19 | BG 100%, window 100% |  | ok |

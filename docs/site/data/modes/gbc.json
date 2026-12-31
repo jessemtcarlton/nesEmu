@@ -1,7 +1,7 @@
 {
   "set": "gbc",
   "name": "Game Boy Color",
-  "date": "2026-12-28",
+  "date": "2026-12-31",
   "tool": "NesTest compat, 60 s per game, scripted input",
   "games": 922,
   "sampleEvery": 4,
@@ -1477,7 +1477,7 @@
           "shown": {
             "BG": 95.7,
             "OBJ": 100,
-            "OBJ (behind BG)": 83
+            "OBJ (behind BG)": 83.2
           },
           "holes": 0
         },
@@ -1712,7 +1712,7 @@
           "shown": {
             "BG": 99.3,
             "window": 100,
-            "OBJ": 98.4
+            "OBJ": 99.5
           },
           "holes": 0
         },
@@ -2905,7 +2905,7 @@
           "shown": {
             "BG": 96.5,
             "window": 97.4,
-            "OBJ": 98.3
+            "OBJ": 98.4
           },
           "holes": 0
         },
@@ -6346,7 +6346,7 @@
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 97.9,
+            "BG": 98,
             "OBJ": 98.1
           },
           "holes": 0
@@ -6525,7 +6525,7 @@
             "BG": 97.5,
             "window": 99.3,
             "OBJ": 100,
-            "OBJ (behind BG)": 87.2
+            "OBJ (behind BG)": 87.1
           },
           "holes": 0
         },
@@ -9812,7 +9812,7 @@
           "shown": {
             "BG": 98.8,
             "window": 100,
-            "OBJ": 97.6
+            "OBJ": 99.2
           },
           "holes": 0
         },
@@ -10032,7 +10032,7 @@
           "shown": {
             "BG": 98,
             "window": 100,
-            "OBJ": 92.9
+            "OBJ": 93
           },
           "holes": 0
         },
@@ -10045,7 +10045,7 @@
           "check": "ok",
           "shown": {
             "BG": 96.9,
-            "OBJ": 94.3
+            "OBJ": 94.2
           },
           "holes": 0
         },
@@ -10167,7 +10167,7 @@
           "shown": {
             "BG": 95,
             "window": 100,
-            "OBJ": 74.5
+            "OBJ": 74.6
           },
           "holes": 0
         },
@@ -10313,7 +10313,7 @@
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 97.2,
+            "BG": 97.3,
             "window": 100,
             "OBJ": 70.8
           },
@@ -12283,7 +12283,7 @@
           "shown": {
             "BG": 98.8,
             "window": 100,
-            "OBJ": 97.6
+            "OBJ": 99.2
           },
           "holes": 0
         },
@@ -16215,7 +16215,7 @@
             "BG": 97.5,
             "window": 99.3,
             "OBJ": 100,
-            "OBJ (behind BG)": 87.2
+            "OBJ (behind BG)": 87.1
           },
           "holes": 0
         },
@@ -16820,13 +16820,13 @@
         },
         {
           "title": "Armada - FX Racers (USA)",
-          "frames": 288,
-          "share": 32.3,
-          "first": 2423,
+          "frames": 287,
+          "share": 32.2,
+          "first": 2439,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 96.5,
+            "BG": 96.4,
             "window": 100,
             "OBJ": 100
           },
@@ -16845,18 +16845,6 @@
             "OBJ": 100
           },
           "holes": 0
-        },
-        {
-          "title": "Asterix & Obelix Contre Cesar (Europe) (En,Fr,De,Es,Nl) (GB Compatible)",
-          "frames": 1,
-          "share": 0.1,
-          "first": 607,
-          "status": "ok",
-          "check": "ok",
-          "shown": {
-            "BG": 100,
-            "window": 100
-          }
         },
         {
           "title": "B-Daman Bakugaiden V - Final Mega Tune (Japan)",
@@ -16937,18 +16925,6 @@
           }
         },
         {
-          "title": "Bugs Bunny in - Crazy Castle 4 (USA)",
-          "frames": 1,
-          "share": 0.1,
-          "first": 963,
-          "status": "ok",
-          "check": "ok",
-          "shown": {
-            "BG": 100,
-            "window": 100
-          }
-        },
-        {
           "title": "Cardcaptor Sakura - Itsumo Sakura-chan to Issho (Japan) (Rev 2) (GB Compatible)",
           "frames": 13,
           "share": 1.6,
@@ -16973,17 +16949,6 @@
             "OBJ": 100
           },
           "holes": 0
-        },
-        {
-          "title": "Catwoman (USA)",
-          "frames": 1,
-          "share": 0.1,
-          "first": 1551,
-          "status": "ok",
-          "check": "ok",
-          "shown": {
-            "BG": 100
-          }
         },
         {
           "title": "Choro Q - Hyper Customable GB (Japan) (SGB Enhanced) (GB Compatible)",
@@ -17080,20 +17045,6 @@
           }
         },
         {
-          "title": "Doki x Doki Sasete!! (Japan)",
-          "frames": 1,
-          "share": 0.1,
-          "first": 975,
-          "status": "ok",
-          "check": "ok",
-          "shown": {
-            "BG": 96.3,
-            "window": 93.2,
-            "OBJ": 100
-          },
-          "holes": 0
-        },
-        {
           "title": "Duke Nukem (USA) (En,Fr,De,Es,It)",
           "frames": 182,
           "share": 20.3,
@@ -17172,18 +17123,6 @@
             "OBJ": 100
           },
           "holes": 0
-        },
-        {
-          "title": "Galaga - Destination Earth (USA)",
-          "frames": 1,
-          "share": 0.1,
-          "first": 2711,
-          "status": "ok",
-          "check": "ok",
-          "shown": {
-            "BG": 100,
-            "window": 100
-          }
         },
         {
           "title": "Game Conveni 21 (Japan) (GB Compatible)",
@@ -17367,7 +17306,7 @@
           "shown": {
             "BG": 100,
             "window": 100,
-            "OBJ": 22.6
+            "OBJ": 22.7
           },
           "holes": 0
         },
@@ -17825,34 +17764,10 @@
           "holes": 0
         },
         {
-          "title": "Nakayoshi Cooking Series 1 - Oishii Cake-ya-san (Japan)",
-          "frames": 762,
-          "share": 87.7,
-          "first": 427,
-          "status": "ok",
-          "check": "ok",
-          "shown": {
-            "BG": 100,
-            "window": 100
-          }
-        },
-        {
-          "title": "Nakayoshi Cooking Series 2 - Oishii Panya-san (Japan)",
-          "frames": 405,
-          "share": 47.1,
-          "first": 403,
-          "status": "ok",
-          "check": "ok",
-          "shown": {
-            "BG": 100,
-            "window": 100
-          }
-        },
-        {
           "title": "NASCAR Racers (USA)",
-          "frames": 162,
-          "share": 18.3,
-          "first": 1327,
+          "frames": 161,
+          "share": 18.2,
+          "first": 1635,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -18090,48 +18005,6 @@
           "holes": 0
         },
         {
-          "title": "Powerpuff Girls, The - Bad Mojo Jojo (USA) (Rev 2)",
-          "frames": 76,
-          "share": 8.5,
-          "first": 603,
-          "status": "ok",
-          "check": "ok",
-          "shown": {
-            "BG": 99.7,
-            "window": 100,
-            "OBJ": 100
-          },
-          "holes": 0
-        },
-        {
-          "title": "Powerpuff Girls, The - Battle Him (USA) (Rev 1)",
-          "frames": 79,
-          "share": 8.9,
-          "first": 603,
-          "status": "ok",
-          "check": "ok",
-          "shown": {
-            "BG": 99.7,
-            "window": 100,
-            "OBJ": 100
-          },
-          "holes": 0
-        },
-        {
-          "title": "Powerpuff Girls, The - Paint the Townsville Green (USA) (Rev 2)",
-          "frames": 78,
-          "share": 8.8,
-          "first": 603,
-          "status": "ok",
-          "check": "ok",
-          "shown": {
-            "BG": 99.7,
-            "window": 100,
-            "OBJ": 100
-          },
-          "holes": 0
-        },
-        {
           "title": "Project S-11 (USA)",
           "frames": 502,
           "share": 56.2,
@@ -18224,20 +18097,6 @@
           "check": "ok",
           "shown": {
             "BG": 98.5,
-            "window": 100,
-            "OBJ": 100
-          },
-          "holes": 0
-        },
-        {
-          "title": "Senkai Ibunroku Juntei Taisen - TV Animation Senkaiden Houshin Engi Yori (Japan) (SGB Enhanced) (GB Compatible)",
-          "frames": 26,
-          "share": 2.9,
-          "first": 1999,
-          "status": "ok",
-          "check": "ok",
-          "shown": {
-            "BG": 100,
             "window": 100,
             "OBJ": 100
           },
@@ -18431,15 +18290,6 @@
             "OBJ": 100
           },
           "holes": 0
-        },
-        {
-          "title": "Toki Tori (USA, Europe) (En,Ja,Fr,De,Es)",
-          "frames": 1,
-          "share": 0.1,
-          "first": 23,
-          "status": "ok",
-          "check": "ok",
-          "shown": {}
         },
         {
           "title": "Tom and Jerry (USA, Europe)",

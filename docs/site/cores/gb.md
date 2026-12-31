@@ -282,7 +282,8 @@ locations (desktop Emulation > Game Boy, Android Menu > Game Boy).
 | `NesTest gbsensortest` | Camera registers, capture timing, sensor processing, MBC7 latch and EEPROM, states, movie determinism | No recorded counts |
 | `NesTest coretest` (`CoreTest.Gb.cs`) | Rewind, run-ahead, rollback netplay, movies with a power cycle, RAM search, achievement memory, through `IConsoleCore`, on DMG and CGB; a netplay handshake between the two models must be refused | No recorded counts |
 | `NesTest baseline check tools/NesTest/baselines/gb-library.json` (and `gbc-library.json`) | No-Intro set regression: hashes of work RAM and picture at frames 600, 1800, 3000 | Commit `41c83cd`: 1051 GB and 928 GBC entries, identical on a second run. The baselines record load errors for 2 GB and 6 GBC entries (unsupported cartridge types, below). |
-| `NesTest gbframes`, `gbshot`, `gbsensorshot` | Speed and screenshots | Tools, not pass/fail |
+| `NesTest compat --json docs/site/data/compat` on the No-Intro GB and GBC sets | 60 s per game with scripted input | 2026-12-31, after the fetcher and FIFO rework: GB 1048 of 1051 ok (2 unsupported, 1 frozen), GBC 918 of 928 ok (6 unsupported, 2 blank at the end, 2 frozen), the same statuses and layer checks as main `6c36c25` the same day; 5 GB and 5 GBC games end on slightly different pictures (mid-line timing; which is right is unverified). |
+| `NesTest gbframes`, `gbshot`, `gbsensorshot` | Speed and screenshots | Tools, not pass/fail. 3600 frames, before (`6c36c25`) and after the rework: Tetris 551 / 574 fps, Super Mario Land 550 / 523, Pokemon Red 508 / 495, Pokemon Crystal 529 / 496, Wario Land 3 452 / 435 (a shared PC, so a few per cent is noise). |
 
 ## Accuracy notes and known gaps
 
@@ -315,7 +316,8 @@ locations (desktop Emulation > Game Boy, Android Menu > Game Boy).
   (`m3_lcdc_tile_sel_change` 520, `m3_lcdc_tile_sel_change2` 408, `m3_lcdc_tile_sel_win_change` 260,
   `m3_lcdc_tile_sel_win_change2` 401, `m3_scy_change` 296). Not modelled: the Color's TILE_SEL glitches that Mealybug's
   notes describe (a bitplane read on the dot bit 4 changes returns the tile number or other data; a first try made the
-  pictures worse and was left out), WX 6 changed mid-line, and the window started one dot later after an object at X 4.
+  pictures worse and was left out), WX 6 changed mid-line, and the window that seems to start one dot later after an
+  object at X 4 (unverified).
 - **Audio**: the output is a box-filtered average per host sample with a simple high-pass; there is no band-limited
   synthesis (`GbApu.Output.cs`).
 
