@@ -32,7 +32,8 @@ public static class GamepadInput
     public static InputSettings Settings => Router.S;
     public static bool Ready => _router != null;
 
-    /// <summary>2, or 4 when a Four Score / Famicom 4-player adapter is selected: gamepads can claim slots P3/P4 only then.</summary>
+    /// <summary>2, or 4 when a Four Score / Famicom 4-player adapter is selected, or the running system's ports (up to 8 with a
+    /// multitap): gamepads can claim the slots past P2 only then.</summary>
     public static int PlayerCount
     {
         get => _players;
@@ -199,6 +200,8 @@ public static class GamepadInput
         _input.Pad2 = o.P2;
         _input.Pad3 = o.P3;
         _input.Pad4 = o.P4;
+        Volatile.Write(ref _input.MorePads[0], o.P5); Volatile.Write(ref _input.MorePads[1], o.P6);
+        Volatile.Write(ref _input.MorePads[2], o.P7); Volatile.Write(ref _input.MorePads[3], o.P8);
         _input.Mahjong = o.Mahjong;
         _input.PadRewind = o.Rewind;
         _input.PadFastForward = o.FastForward;

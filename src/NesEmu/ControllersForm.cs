@@ -30,13 +30,13 @@ public sealed class ControllersForm : Form
     readonly ComboBox _port1 = Combo(100, 18, 220), _port2 = Combo(384, 18, 210), _exp = Combo(100, 46, 300); // Port 1 and Expansion share a left edge
     readonly CheckBox _four = new() { Left = 604, Top = 19, AutoSize = true, Text = "Four Score (4 players)" };
     readonly CheckBox _auto = new() { Left = 450, Top = 47, Width = 320, Text = "Choose devices by the game" };
-    readonly ComboBox[] _kb = new ComboBox[4], _pad = new ComboBox[4];
-    readonly Button[] _detect = new Button[4];
-    readonly Label[] _now = new Label[4];
-    readonly ComboBox _swapA = Combo(100, 152, 50), _swapB = Combo(200, 152, 50);
-    readonly ListView _devList = new() { Left = 10, Top = 20, Width = 758, Height = 332, View = View.Details, FullRowSelect = true, HideSelection = false, HeaderStyle = ColumnHeaderStyle.Nonclickable };
-    readonly CheckBox _background = new() { Left = 200, Top = 359, Width = 560, Text = "Controllers keep working while BeamRacer is in the background (keyboard and mouse never do)" };
-    readonly CheckBox _playerLights = new() { Left = 200, Top = 383, Width = 560, Text = "PlayStation controllers: the light bar shows the player's colour" };
+    readonly ComboBox[] _kb = new ComboBox[InputMap.Players], _pad = new ComboBox[InputMap.Players];
+    readonly Button[] _detect = new Button[InputMap.Players];
+    readonly Label[] _now = new Label[InputMap.Players];
+    readonly ComboBox _swapA = Combo(100, 264, 50), _swapB = Combo(200, 264, 50);
+    readonly ListView _devList = new() { Left = 10, Top = 20, Width = 758, Height = 220, View = View.Details, FullRowSelect = true, HideSelection = false, HeaderStyle = ColumnHeaderStyle.Nonclickable };
+    readonly CheckBox _background = new() { Left = 200, Top = 247, Width = 560, Text = "Controllers keep working while BeamRacer is in the background (keyboard and mouse never do)" };
+    readonly CheckBox _playerLights = new() { Left = 200, Top = 271, Width = 560, Text = "PlayStation controllers: the light bar shows the player's colour" };
     int _devVersion = -1;
 
     // buttons tab
@@ -155,13 +155,13 @@ public sealed class ControllersForm : Form
         _four.CheckedChanged += (_, _) => { if (!_loading) _ed.Config.FourScore = _four.Checked; _port1.Enabled = _port2.Enabled = !_four.Checked; };
         _auto.CheckedChanged += (_, _) => { if (!_loading) _ed.AutoDevices = _auto.Checked; };
 
-        var players = new GroupBox { Text = "Players: which device drives each player", Left = 8, Top = 86, Width = 780, Height = 184 };
+        var players = new GroupBox { Text = "Players: which device drives each player", Left = 8, Top = 86, Width = 780, Height = 296 }; // eight players
         players.Controls.Add(new Label { Text = "Keyboard", Left = 80, Top = 18, Width = 120 });
         players.Controls.Add(new Label { Text = "Controller", Left = 210, Top = 18, Width = 200 });
         var nowDriven = new Label { Text = "Now driven by", Left = 594, Top = 18, Width = 170 };
         _kbTip.SetToolTip(nowDriven, "The device this player answers to right now.");
         players.Controls.Add(nowDriven);
-        for (int p = 0; p < 4; p++)
+        for (int p = 0; p < InputMap.Players; p++)
         {
             int pl = p, y = 38 + p * 28;
             players.Controls.Add(new Label { Text = "Player " + (p + 1), Left = 10, Top = y + 3, Width = 66 });
@@ -183,17 +183,17 @@ public sealed class ControllersForm : Form
             _now[p] = new Label { Left = 594, Top = y + 3, Width = 178, Height = 18, AutoEllipsis = true };
             players.Controls.AddRange(new Control[] { _kb[p], _pad[p], _detect[p], _now[p] });
         }
-        for (int p = 1; p <= 4; p++) { _swapA.Items.Add(p.ToString(CultureInfo.InvariantCulture)); _swapB.Items.Add(p.ToString(CultureInfo.InvariantCulture)); }
+        for (int p = 1; p <= InputMap.Players; p++) { _swapA.Items.Add(p.ToString(CultureInfo.InvariantCulture)); _swapB.Items.Add(p.ToString(CultureInfo.InvariantCulture)); }
         _swapA.SelectedIndex = 0; _swapB.SelectedIndex = 1;
-        var swap = new Button { Text = "Swap", Left = 258, Top = 151, Width = 70, Height = 25 };
+        var swap = new Button { Text = "Swap", Left = 258, Top = 263, Width = 70, Height = 25 };
         _kbTip.SetToolTip(_swapA, "The first player of the two to swap.");
         _kbTip.SetToolTip(_swapB, "The second player of the two to swap.");
         _kbTip.SetToolTip(swap, "Swap the two players' devices and controller bindings.");
         swap.Click += (_, _) => SwapPlayers(_swapA.SelectedIndex, _swapB.SelectedIndex);
-        players.Controls.AddRange(new Control[] { new Label { Text = "Swap player", Left = 10, Top = 155, Width = 88 }, _swapA, new Label { Text = "with", Left = 160, Top = 155, Width = 36 }, _swapB, swap,
-            new Label { Text = "(devices and controller bindings change places)", Left = 336, Top = 155, Width = 400, ForeColor = Theme.Dim } });
+        players.Controls.AddRange(new Control[] { new Label { Text = "Swap player", Left = 10, Top = 267, Width = 88 }, _swapA, new Label { Text = "with", Left = 160, Top = 267, Width = 36 }, _swapB, swap,
+            new Label { Text = "(devices and controller bindings change places)", Left = 336, Top = 267, Width = 400, ForeColor = Theme.Dim } });
 
-        var devs = new GroupBox { Text = "Devices: press a button and watch its row light up", Left = 8, Top = 274, Width = 780, Height = 414 };
+        var devs = new GroupBox { Text = "Devices: press a button and watch its row light up", Left = 8, Top = 386, Width = 780, Height = 302 };
         _devList.Columns.Add("Device", 330);
         _devList.Columns.Add("Drives", 110);
         _devList.Columns.Add("Pressed", 300);
@@ -201,7 +201,7 @@ public sealed class ControllersForm : Form
             "The buttons held on it now: press one to find its row.");
         _kbTip.SetToolTip(_background, "Controllers still drive the game while another window has the focus; the keyboard and mouse never do.");
         _kbTip.SetToolTip(_playerLights, "A PlayStation controller's light bar takes its player's colour.");
-        var identify = new Button { Text = "Identify (rumble)", Left = 10, Top = 357, Width = 130, Height = 26 };
+        var identify = new Button { Text = "Identify (rumble)", Left = 10, Top = 245, Width = 130, Height = 26 };
         _kbTip.SetToolTip(identify, "Make the selected controller rumble (Xbox-compatible and PlayStation only).");
         identify.Click += (_, _) =>
         {
@@ -220,7 +220,7 @@ public sealed class ControllersForm : Form
         var devs = Dev.Connected;
         bool was = _loading;
         _loading = true;
-        for (int p = 0; p < 4; p++)
+        for (int p = 0; p < InputMap.Players; p++)
         {
             var c = _pad[p];
             c.BeginUpdate();
@@ -255,7 +255,7 @@ public sealed class ControllersForm : Form
     TabPage BuildButtonsTab()
     {
         var page = new TabPage("Buttons");
-        for (int p = 1; p <= 4; p++) _player.Items.Add("Player " + p);
+        for (int p = 1; p <= InputMap.Players; p++) _player.Items.Add("Player " + p);
         _player.SelectedIndex = 0;
         _player.SelectedIndexChanged += (_, _) => { EndCapture(); RefreshBindings(); };
         _console.SelectedIndexChanged += (_, _) => { EndCapture(); RefreshBindings(); };
@@ -407,7 +407,7 @@ public sealed class ControllersForm : Form
         _loading = true;
         _port1.SelectedIndex = (int)_ed.Config.Port1; _port2.SelectedIndex = (int)_ed.Config.Port2; _exp.SelectedIndex = (int)_ed.Config.Expansion;
         _four.Checked = _ed.Config.FourScore; _port1.Enabled = _port2.Enabled = !_ed.Config.FourScore; _auto.Checked = AutoDevices;
-        for (int p = 0; p < 4; p++) _kb[p].SelectedIndex = Math.Clamp(_ed.Map.Player[p].Keyboard, 0, 2);
+        for (int p = 0; p < InputMap.Players; p++) _kb[p].SelectedIndex = Math.Clamp(_ed.Map.Player[p].Keyboard, 0, 2);
         _background.Checked = _ed.Map.BackgroundControllers;
         _playerLights.Checked = _ed.Map.PlayerLights;
         _upperRole.SelectedIndex = (int)_ed.Map.UpperShoulders;
@@ -573,7 +573,7 @@ public sealed class ControllersForm : Form
             var bg = row.Pressed.Length > 0 ? Theme.Lit : Theme.Void;
             if (it.BackColor != bg) it.BackColor = bg;
         }
-        for (int p = 0; p < 4; p++)
+        for (int p = 0; p < InputMap.Players; p++)
         {
             var (text, lit) = players[p];
             if (_now[p].Text != text) { _now[p].Text = text; }

@@ -263,11 +263,12 @@ public class ControllerSetupActivity : Activity
         {
             int pl = p;
             bool on = p < n;
-            Header($"Player {p + 1}" + (on ? "" : "  (needs a 4-player adapter)"));
+            Header($"Player {p + 1}" + (on ? "" : p < 4 ? "  (needs a 4-player adapter)" : "  (needs a multitap)"));
             var info = Text("", 12, on ? UiUtil.Fg : UiUtil.Dim);
             _content.AddView(info);
             _live.Add(() => info.Text = PlayerText(pl));
-            if (!on) Caption("Select Four Score or Famicom 4-player in Menu > Input to use players 3 and 4.");
+            if (!on) Caption(p < 4 ? "Select Four Score or Famicom 4-player in Menu > Input (NES), or a multitap in Controller ports, to use players 3 and 4."
+                : "Players 5-8 play on a multitap (Super NES, Mega Drive, PlayStation: Controller ports) and in netplay.");
             bool detecting = _mode == Mode.Detect && _detectPlayer == p;
             Row(Chip(detecting ? "Press a button now…" : "Press a button…", detecting ? UiUtil.Accent : UiUtil.Panel,
                     () => { StartDetect(pl); }, "det" + p, on),

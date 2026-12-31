@@ -278,18 +278,19 @@ public sealed class PlayerMap
 }
 
 /// <summary>
-/// Every binding: players 1-4 (devices + controller bindings), keyboard profiles 1-2, hotkeys, stick threshold.
+/// Every binding: players 1-8 (devices + controller bindings; players 5-8 for the multitaps and netplay), keyboard profiles 1-2,
+/// hotkeys, stick threshold. A settings file written for four players loads with players 5-8 at their defaults.
 /// <see cref="Defaults"/> reproduces the original hard-coded input exactly.
 /// </summary>
 public sealed class InputMap
 {
-    public const int Players = 4, Slots = 2, Profiles = 2;
+    public const int Players = 8, Slots = 2, Profiles = 2;
     public const string AnyController = "any";
     public static readonly int Buttons = Enum.GetValues<NesButton>().Length;
     public static readonly int HotkeyCount = Enum.GetValues<Hotkey>().Length;
     public const int DefaultStickThreshold = 16000;
 
-    public readonly PlayerMap[] Player = { new(), new(), new(), new() };
+    public readonly PlayerMap[] Player = [.. Enumerable.Range(0, Players).Select(_ => new PlayerMap())];
     /// <summary>Keyboard profile bindings [profile 0-1][NesButton, slot]; keys or mouse buttons.</summary>
     public readonly Bind[][,] Keyboard = { new Bind[Buttons, Slots], new Bind[Buttons, Slots] };
     /// <summary>Hotkey bindings [Hotkey, slot].</summary>
@@ -1081,8 +1082,8 @@ public sealed class InputResolver
 /// <summary>Where a binding lives (for conflict messages and capture).</summary>
 public readonly record struct BindTarget(int Table, int Row, int Slot)
 {
-    /// <summary>Table: 0-1 = keyboard profile, 2-5 = player 1-4 controller, 6 = hotkeys.</summary>
-    public const int Keyboard1 = 0, Keyboard2 = 1, Pad1 = 2, HotkeyTable = 6;
+    /// <summary>Table: 0-1 = keyboard profile, 2-9 = player 1-8 controller, 10 = hotkeys.</summary>
+    public const int Keyboard1 = 0, Keyboard2 = 1, Pad1 = 2, HotkeyTable = Pad1 + InputMap.Players;
     public bool IsHotkey => Table == HotkeyTable;
     public bool IsKeyboard => Table is Keyboard1 or Keyboard2;
     public bool IsPad => Table is >= Pad1 and < Pad1 + InputMap.Players;

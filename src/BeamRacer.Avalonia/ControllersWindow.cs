@@ -34,9 +34,9 @@ sealed class ControllersWindow : Window
     // players
     readonly ComboBox _port1 = new() { Width = 320 }, _port2 = new() { Width = 320 }, _exp = new() { Width = 320 };
     readonly CheckBox _four = new() { Content = "Four Score (4 players)" }, _auto = new() { Content = "Choose devices by the game" };
-    readonly ComboBox[] _kb = new ComboBox[4], _pad = new ComboBox[4];
-    readonly Button[] _detect = new Button[4];
-    readonly Border[] _now = new Border[4];
+    readonly ComboBox[] _kb = new ComboBox[InputMap.Players], _pad = new ComboBox[InputMap.Players];
+    readonly Button[] _detect = new Button[InputMap.Players];
+    readonly Border[] _now = new Border[InputMap.Players];
     readonly ComboBox _swapA = new() { Width = 60 }, _swapB = new() { Width = 60 };
     readonly StackPanel _devRows = new();
     readonly CheckBox _background = new() { Content = "Controllers keep working while BeamRacer is in the background (keyboard and mouse never do)" };
@@ -178,13 +178,13 @@ sealed class ControllersWindow : Window
         ports.Children.Add(checks);
 
         var players = new Grid { ColumnDefinitions = new("70,130,260,130,*"), ColumnSpacing = 6, RowSpacing = 4 };
-        for (int r = 0; r < 6; r++) players.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+        for (int r = 0; r < InputMap.Players + 2; r++) players.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
         void P(Control c, int col, int row) { Grid.SetColumn(c, col); Grid.SetRow(c, row); players.Children.Add(c); }
         P(Label("Keyboard"), 1, 0); P(Label("Controller"), 2, 0);
         var nowDriven = Label("Now driven by");
         ToolTip.SetTip(nowDriven, "The device this player answers to right now.");
         P(nowDriven, 4, 0);
-        for (int p = 0; p < 4; p++)
+        for (int p = 0; p < InputMap.Players; p++)
         {
             int pl = p;
             P(Label("Player " + (p + 1)), 0, p + 1);
@@ -205,7 +205,7 @@ sealed class ControllersWindow : Window
             _now[p] = new Border { Padding = new Thickness(4, 2), Child = new TextBlock { TextTrimming = TextTrimming.CharacterEllipsis } };
             P(_kb[p], 1, p + 1); P(_pad[p], 2, p + 1); P(_detect[p], 3, p + 1); P(_now[p], 4, p + 1);
         }
-        for (int p = 1; p <= 4; p++) { _swapA.Items.Add(p.ToString(CultureInfo.InvariantCulture)); _swapB.Items.Add(p.ToString(CultureInfo.InvariantCulture)); }
+        for (int p = 1; p <= InputMap.Players; p++) { _swapA.Items.Add(p.ToString(CultureInfo.InvariantCulture)); _swapB.Items.Add(p.ToString(CultureInfo.InvariantCulture)); }
         _swapA.SelectedIndex = 0; _swapB.SelectedIndex = 1;
         var swap = new Button { Content = "Swap" };
         ToolTip.SetTip(_swapA, "The first player of the two to swap.");
@@ -217,7 +217,7 @@ sealed class ControllersWindow : Window
             Orientation = Orientation.Horizontal, Spacing = 8,
             Children = { Label("Swap player"), _swapA, Label("with"), _swapB, swap, new TextBlock { Text = "(devices and controller bindings change places)", Foreground = B(Brand.Dim), VerticalAlignment = VerticalAlignment.Center } },
         };
-        Grid.SetRow(swapRow, 5); Grid.SetColumnSpan(swapRow, 5);
+        Grid.SetRow(swapRow, InputMap.Players + 1); Grid.SetColumnSpan(swapRow, 5);
         players.Children.Add(swapRow);
 
         var identify = new Button { Content = "Identify (rumble)" };
@@ -275,7 +275,7 @@ sealed class ControllersWindow : Window
         var devs = _pads.Connected;
         bool was = _loading;
         _loading = true;
-        for (int p = 0; p < 4; p++)
+        for (int p = 0; p < InputMap.Players; p++)
         {
             var items = _ed.ControllerChoices(p, devs, out int sel);
             _pad[p].ItemsSource = items;
@@ -302,7 +302,7 @@ sealed class ControllersWindow : Window
     // ================================================================ buttons tab
     Control BuildButtonsTab()
     {
-        for (int p = 1; p <= 4; p++) _player.Items.Add("Player " + p);
+        for (int p = 1; p <= InputMap.Players; p++) _player.Items.Add("Player " + p);
         _player.SelectedIndex = 0;
         _player.SelectionChanged += (_, _) => { EndCapture(); RefreshBindings(); };
         _console.SelectionChanged += (_, _) => { EndCapture(); RefreshBindings(); };
@@ -445,7 +445,7 @@ sealed class ControllersWindow : Window
         _port1.SelectedIndex = (int)c.Port1; _port2.SelectedIndex = (int)c.Port2;
         _exp.SelectedIndex = Math.Max(0, Array.FindIndex(InputSetup.ExpansionNames, e => e.Device == c.Expansion));
         _four.IsChecked = c.FourScore; _port1.IsEnabled = _port2.IsEnabled = !c.FourScore; _auto.IsChecked = _ed.AutoDevices;
-        for (int p = 0; p < 4; p++) _kb[p].SelectedIndex = Math.Clamp(_ed.Map.Player[p].Keyboard, 0, 2);
+        for (int p = 0; p < InputMap.Players; p++) _kb[p].SelectedIndex = Math.Clamp(_ed.Map.Player[p].Keyboard, 0, 2);
         _background.IsChecked = _ed.Map.BackgroundControllers;
         _playerLights.IsChecked = _ed.Map.PlayerLights;
         _upperRole.SelectedIndex = (int)_ed.Map.UpperShoulders;
@@ -633,7 +633,7 @@ sealed class ControllersWindow : Window
             ((TextBlock)g.Children[2]).Text = row.Pressed;
             if (g.Tag != _selectedDev || g.Tag == null) g.Background = row.Pressed.Length > 0 ? B(Lit) : Brushes.Transparent;
         }
-        for (int p = 0; p < 4; p++)
+        for (int p = 0; p < InputMap.Players; p++)
         {
             ((TextBlock)_now[p].Child!).Text = players[p].Text;
             _now[p].Background = B(players[p].Lit ? Lit : Brand.Night);

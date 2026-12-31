@@ -76,6 +76,9 @@ public sealed class TouchControlsView : View
     public bool DeviceGunMode { get; set; }
     /// <summary>A mouse of another console: a drag on the picture moves it, a tap clicks the left button.</summary>
     public bool DeviceMouseMode { get; set; }
+    /// <summary>A paddle of another console: a finger on the picture sets it by its X (left = 0, right = 255), a tap on it presses
+    /// its button.</summary>
+    public bool DeviceAxisMode { get; set; }
     float _dragX = -1, _dragY = -1, _dragFromX, _dragFromY;
     Action? _mouseUp;
     /// <summary>Arkanoid mode: dragging on the game image moves the paddle, a tap presses its button.</summary>
@@ -685,6 +688,40 @@ public sealed class TouchControlsView : View
         }
     }
 
+    void DeviceAxisTouch(MotionEvent e, MotionEventActions action)
+    {
+        var d = Devices;
+        if (d == null || e.PointerCount == 0) return;
+        float x = e.GetX(0), y = e.GetY(0);
+        bool inside = GameToNes(x, y, out int nx, out int ny);
+        switch (action)
+        {
+            case MotionEventActions.Down:
+                if (!inside || HitTest(x, y) != 0) { _dragX = -1; return; }
+                _dragX = _dragFromX = nx; _dragFromY = ny;
+                d.SetAxis(0, 0, nx * 255 / Math.Max(1, Ppu.Width - 1));
+                break;
+            case MotionEventActions.Move:
+                if (_dragX < 0 || !inside) return;
+                d.SetAxis(0, 0, nx * 255 / Math.Max(1, Ppu.Width - 1));
+                _dragX = nx;
+                break;
+            case MotionEventActions.Up:
+                if (_dragX >= 0 && Math.Abs(nx - _dragFromX) + Math.Abs(ny - _dragFromY) < 3)
+                {
+                    d.SetPointerButtons(0, DeviceSampler.PointerLeft);
+                    _mouseUp ??= () => Devices?.SetPointerButtons(0, 0);
+                    RemoveCallbacks(_mouseUp);
+                    PostDelayed(_mouseUp, 100);
+                }
+                _dragX = -1;
+                break;
+            case MotionEventActions.Cancel:
+                _dragX = -1;
+                break;
+        }
+    }
+
     void Shoot(int nx, int ny)
     {
         var g = Sampler;
@@ -953,6 +990,7 @@ public sealed class TouchControlsView : View
         if (_rwLatch.Owner >= 0) mask |= RewindBit;
         if (PaddleMode && action != MotionEventActions.Cancel) PaddleTouch(e, action, skip);
         if (DeviceMouseMode) DeviceMouseTouch(e, action);
+        if (DeviceAxisMode) DeviceAxisTouch(e, action);
         if (lockChanged) Invalidate();
         if (mask != _mask)
         {

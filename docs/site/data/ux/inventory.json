@@ -3433,6 +3433,114 @@
    "cleanup": "left both desktop apps' menus: Settings > Input only"
   },
   {
+   "id": "ports",
+   "name": "Controller ports (Android)",
+   "kind": "screen",
+   "systems": "the consoles with port choices",
+   "category": "Input",
+   "windows": null,
+   "avalonia": null,
+   "android": {
+    "path": "☰ > Settings > Input > Controller ports",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Android only: the desktop has each system's Controller ports menu.",
+   "proposed": "Settings > Input",
+   "step1": "added with the devices (2026-12-31)",
+   "cleanup": "unchanged"
+  },
+  {
+   "id": "device-speed",
+   "name": "Paddle and dial speed (keys and pads)",
+   "kind": "slider 1-32",
+   "systems": "all",
+   "category": "Input",
+   "windows": {
+    "path": "Settings > Input > Paddle and dial speed",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "avalonia": {
+    "path": "Settings > Input > Paddle and dial speed",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "android": {
+    "path": "☰ > Settings > Input > Paddle and dial speed",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > Input",
+   "step1": "added with the devices (2026-12-31)",
+   "cleanup": "unchanged"
+  },
+  {
+   "id": "touch-tilt",
+   "name": "Tilt turns paddles",
+   "kind": "toggle",
+   "systems": "the consoles with paddles",
+   "category": "Input",
+   "windows": null,
+   "avalonia": null,
+   "android": {
+    "path": "☰ > Settings > Input > Tilt turns paddles",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Android only.",
+   "proposed": "Settings > Input",
+   "step1": "added with the devices (2026-12-31)",
+   "cleanup": "unchanged"
+  },
+  {
+   "id": "arcade-4way",
+   "name": "4-way joystick (arcade)",
+   "kind": "toggle",
+   "systems": "arcade",
+   "category": "Input",
+   "windows": {
+    "path": "Settings > Input > 4-way joystick (arcade)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "avalonia": {
+    "path": "Settings > Input > 4-way joystick (arcade)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "android": {
+    "path": "☰ > Settings > Input > 4-way joystick (arcade)",
+    "steps": 3,
+    "live": "at once",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > Input",
+   "step1": "added with the devices (2026-12-31)",
+   "cleanup": "unchanged"
+  },
+  {
    "id": "autofire",
    "name": "Autofire / autohold (TAS)",
    "kind": "toggle",

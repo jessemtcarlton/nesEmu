@@ -84,6 +84,10 @@ public sealed class Settings
     public bool FourScore { get; set; }
     /// <summary>Pick the devices from the ROM header / known-title list when a ROM is loaded.</summary>
     public bool AutoDevices { get; set; } = true;
+    /// <summary>How fast keys and pad buttons turn a paddle, dial or wheel (NesCore DeviceSampler.AxisSpeed; 1-32).</summary>
+    public int DeviceSpeed { get; set; } = 4;
+    /// <summary>Arcade games: the joystick takes 4 ways, as a restrictor plate (NesCore JammaInputLayout.Restrict4Way).</summary>
+    public bool Arcade4Way { get; set; }
     /// <summary>Turbo presses per second: 30, 20, 15 or 10.</summary>
     public int TurboRate { get; set; } = 15;
     /// <summary>Controller / keyboard / hotkey bindings and player assignment (see InputMap). Null in settings files written before

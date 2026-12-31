@@ -1,4 +1,5 @@
 using NesCore;
+using NesCore.Arcade;
 using NesCore.Systems;
 
 namespace NesEmu;
@@ -18,6 +19,10 @@ public sealed partial class EmulatorHost
     /// <summary>Choose devices by the game (Settings &gt; Input): a game that a public list or its header ties to a device gets it.</summary>
     public volatile bool AutoDevicesSetting = true;
 
+    /// <summary>Arcade games' joystick takes 4 ways (Settings &gt; Input).</summary>
+    public volatile bool Arcade4Way;
+    readonly int[] _arcadeSticks = new int[4];
+
     /// <summary>The settings key of a plug of a system ("snes:Port 2").</summary>
     public static string PlugKey(ConsoleSystem system, InputPlug plug)
     {
@@ -30,6 +35,7 @@ public sealed partial class EmulatorHost
     public static string PortFamily(ConsoleSystem system) => system switch
     {
         ConsoleSystem.Sega32X or ConsoleSystem.SegaCd => SystemIdOf(ConsoleSystem.MegaDrive),
+        ConsoleSystem.Sg1000 => SystemIdOf(ConsoleSystem.MasterSystem),
         ConsoleSystem.SuperGrafx or ConsoleSystem.PcEngineCd => SystemIdOf(ConsoleSystem.PcEngine),
         _ => SystemIdOf(system),
     };
@@ -72,9 +78,11 @@ public sealed partial class EmulatorHost
     PortInput WithDevices(in PortInput q)
     {
         var layout = _core.Input;
-        if (layout.Plugs.Count == 0 && layout.Slots.Count == 0) return q;
+        bool restrict = Arcade4Way && layout is JammaInputLayout;
+        if (layout.Plugs.Count == 0 && layout.Slots.Count == 0 && !restrict) return q;
         var f = q.ToFrame();
         Devices.Fill(ref f, layout);
+        if (restrict) ((JammaInputLayout)layout).RestrictSticks(ref f, _arcadeSticks);
         return PortInput.FromFrame(f);
     }
 

@@ -6,12 +6,17 @@ namespace BeamRacer.Libretro;
 
 // The ports' devices for a frontend (RETRO_ENVIRONMENT_SET_CONTROLLER_INFO): each choice of a core's port (NesCore InputPlug) is
 // a device id: a pad RETRO_DEVICE_JOYPAD, a mouse RETRO_DEVICE_MOUSE, a light gun RETRO_DEVICE_LIGHTGUN, a multitap a joypad,
-// each subclassed by the choice (RETRO_DEVICE_SUBCLASS(base, choice)) so the frontend's choice names it. The frame's devices are
-// read from the frontend's mouse and light gun of the slot's player.
+// a trackball or a dial RETRO_DEVICE_MOUSE, a paddle or a twist RETRO_DEVICE_ANALOG, each subclassed by the choice
+// (RETRO_DEVICE_SUBCLASS(base, choice)) so the frontend's choice names it. The frame's devices are read from the frontend's
+// mouse, light gun and analog sticks of the slot's player: a paddle the left stick's X (0-255), an arcade cabinet's axes (no
+// plug) the left stick's X and Y and the right analog trigger, in the order the layout lists them.
 public sealed unsafe partial class RetroCore
 {
     /// <summary>The ports' device lists, kept for the frontend while the game runs.</summary>
     IntPtr _controllerInfo, _controllerTypes;
+
+    /// <summary>RETRO_DEVICE_INDEX_ANALOG_BUTTON and RETRO_DEVICE_ID_JOYPAD_R2 (an analog trigger, 0-7FFFh).</summary>
+    const uint AnalogButton = 2, JoypadR2 = 13;
 
     /// <summary>RETRO_DEVICE_SUBCLASS(base, id).</summary>
     public static uint Subclass(uint device, int id) => (uint)(id + 1) << 8 | device;
@@ -24,11 +29,18 @@ public sealed unsafe partial class RetroCore
         foreach (var s in layout.Slots)
         {
             if (s.Plug != plug || (s.Choices >> choice & 1) == 0) continue;
-            return Subclass(s.Kind == InputDeviceKind.LightGun ? RetroDevice.Lightgun : s.Kind == InputDeviceKind.Mouse || s.Kind == InputDeviceKind.Trackball
-                ? RetroDevice.Mouse : RetroDevice.Analog, choice);
+            return Subclass(KindDevice(s.Kind), choice);
         }
         return Subclass(RetroDevice.Joypad, choice); // a multitap
     }
+
+    /// <summary>The frontend's device type of a slot's kind (a dial reads the mouse's X).</summary>
+    public static uint KindDevice(InputDeviceKind kind) => kind switch
+    {
+        InputDeviceKind.LightGun => RetroDevice.Lightgun,
+        InputDeviceKind.Mouse or InputDeviceKind.Trackball or InputDeviceKind.Dial => RetroDevice.Mouse,
+        _ => RetroDevice.Analog,
+    };
 
     /// <summary>The choice the frontend's device id names for a plug (a plain RetroPad: the first).</summary>
     static int ChoiceOf(InputPlug plug, uint device)
@@ -111,9 +123,15 @@ public sealed unsafe partial class RetroCore
                         (byte)(state(port, RetroDevice.Mouse, 0, 2) != 0 ? 1 : 0));
                     break;
                 default:
-                    s.WriteMotion(ref frame, Math.Clamp((state(port, RetroDevice.Analog, 0, RetroDevice.AnalogX) + 0x8000) >> 8, 0, 255), 0,
-                        (byte)(state(port, RetroDevice.Joypad, 0, RetroDevice.B) != 0 ? 1 : 0));
+                {
+                    // a port's paddles take a port each; a cabinet's axes (no plug) the player's stick X, Y and the right trigger
+                    uint at2 = s.Plug < 0 ? (uint)at : port;
+                    int v = s.Plug >= 0 || n == 0 ? (state(at2, RetroDevice.Analog, RetroDevice.AnalogLeft, RetroDevice.AnalogX) + 0x8000) >> 8
+                        : n == 1 ? (state(at2, RetroDevice.Analog, RetroDevice.AnalogLeft, RetroDevice.AnalogY) + 0x8000) >> 8
+                        : state(at2, RetroDevice.Analog, AnalogButton, JoypadR2) >> 7;
+                    s.WriteMotion(ref frame, Math.Clamp(v, 0, 255), 0, (byte)(state(at2, RetroDevice.Joypad, 0, RetroDevice.B) != 0 ? 1 : 0));
                     break;
+                }
             }
         }
     }

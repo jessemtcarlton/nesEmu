@@ -562,6 +562,13 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             int p1 = _input.Combined, p2 = SnesActive || MdActive || _core is Ps1Core.Playstation ? _input.Pad2 : 0;
             s.Pad1 = p1 & 0xFF; s.Pad2 = (p1 >> 8) & 0xFF; s.Pad3 = p2 & 0xFF; s.Pad4 = (p2 >> 8) & 0xFF;
             s.Turbo = 0; s.Mic = false; s.PowerPad = 0;
+            // players 3-8 on a multitap (the core's layout says where: DeviceSampler.Fill)
+            if (_core.Input.Ports.Count > 2)
+            {
+                Devices.SetPort(2, (uint)_input.Pad3);
+                Devices.SetPort(3, (uint)_input.Pad4);
+                for (int p = 4; p < 8; p++) Devices.SetPort(p, (uint)Volatile.Read(ref _input.MorePads[p - 4]));
+            }
             return s.Sample();
         }
         s.Pad1 = _input.Combined & 0xFF; s.Pad2 = _input.Pad2; s.Pad3 = _input.Pad3; s.Pad4 = _input.Pad4;

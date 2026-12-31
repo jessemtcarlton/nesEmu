@@ -52,6 +52,7 @@ public sealed partial class SystemMenusModel
                 _settings.Save();
                 _ui.RefreshPointer();
             }, Tip: "Light gun games: the mouse aims; left click fires, right click fires off-screen.", Row: "sms-phaser"),
+            PortsMenu(ConsoleSystem.MasterSystem),
         };
         items.AddRange(EnhancementItems(EnhancementFamily.Sega8));
         return Menu(SegaText, items);

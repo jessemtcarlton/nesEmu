@@ -218,7 +218,8 @@ public interface IInputStore
 
 public sealed class InputSettings
 {
-    public const int Players = 4;
+    /// <summary>Players 1-8 (5-8 for the multitaps; settings saved for four load with the others at their defaults).</summary>
+    public const int Players = 8;
     public const int Version = 2;
 
     public static readonly string[] ActionIds = { "up", "down", "left", "right", "a", "b", "select", "start", "turboa", "turbob", "snesa", "snesb", "snesx", "snesy", "l", "r",
@@ -887,12 +888,14 @@ public sealed class InputDev
 public struct InputOutput
 {
     public int P1, P2, P3, P4;
+    /// <summary>Players 5-8 (the multitaps: EmulatorHost.FillSampler gives them to the devices' ports).</summary>
+    public int P5, P6, P7, P8;
     /// <summary>The Jissen Mahjong controller's held buttons (<see cref="JissenMahjong.Buttons"/> bits; with <see cref="InputRouter.Mahjong"/>).</summary>
     public int Mahjong;
     /// <summary>Turbo A/B held per player (2 bits per player, P1 in bits 0-1).</summary>
     public int Turbo;
     public bool FastForward, Rewind, Mic;
-    public readonly int this[int p] => p switch { 0 => P1, 1 => P2, 2 => P3, _ => P4 };
+    public readonly int this[int p] => p switch { 0 => P1, 1 => P2, 2 => P3, 3 => P4, 4 => P5, 5 => P6, 6 => P7, _ => P8 };
 }
 
 /// <summary>
@@ -1289,13 +1292,14 @@ public sealed class InputRouter
         if (sys is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance or ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X or ConsoleSystem.SegaCd or ConsoleSystem.VirtualBoy or ConsoleSystem.PcEngine)
         {
             // the console's own pad bits (12 / 10 / 14 of them); no turbo buttons
-            o.P1 = m[0]; o.P2 = m[1]; o.P3 = m[2]; o.P4 = m[3];
+            o.P1 = m[0]; o.P2 = m[1]; o.P3 = m[2]; o.P4 = m[3]; o.P5 = m[4]; o.P6 = m[5]; o.P7 = m[6]; o.P8 = m[7];
         }
         else
         {
             o.P1 = m[0] & 0xFF; o.P2 = m[1] & 0xFF; o.P3 = m[2] & 0xFF; o.P4 = m[3] & 0xFF;
+            o.P5 = m[4] & 0xFF; o.P6 = m[5] & 0xFF; o.P7 = m[6] & 0xFF; o.P8 = m[7] & 0xFF;
             if ((m[0] & ShakeBit) != 0) o.Mic = true; // the Pokémon Mini's shake travels as the microphone flag (PmCore.PmNesPad)
-            for (int i = 0; i < m.Length; i++) o.Turbo |= ((m[i] >> 8) & 3) << (i * 2);
+            for (int i = 0; i < 4; i++) o.Turbo |= ((m[i] >> 8) & 3) << (i * 2); // the NES's four players' turbo
         }
         for (int a = 0; mj >> a != 0; a++) if ((mj >> a & 1) != 0 && InputSettings.MahjongBit(a) is var bit and >= 0) o.Mahjong |= 1 << bit;
         Output = o;

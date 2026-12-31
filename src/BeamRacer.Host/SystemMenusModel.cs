@@ -294,6 +294,9 @@ public sealed partial class SystemMenusModel
                     _ui.Status(no ?? command.Label);
                 }, Tip: tip));
             }
+        // a plugin platform's ports (SDK 1.1: the Atari 2600's paddles, driving controllers, keypads and Trak-Balls)
+        if (_host.PluginCore is { IsLoaded: true } withPorts && withPorts.Input.Plugs.Count > 0)
+            items.Add(PortsMenu(withPorts.System, withPorts.Input.Plugs));
         return Menu(PlatformsText, items);
     }
 }
