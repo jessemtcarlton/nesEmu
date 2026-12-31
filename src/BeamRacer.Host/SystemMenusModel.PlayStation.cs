@@ -18,8 +18,9 @@ public sealed partial class SystemMenusModel
         h.SetPs1Enhancements(s.Ps1PreciseGeometry, s.Ps1PerspectiveCorrect, s.Ps1SubpixelRaster);
     }
 
-    /// <summary>Settings &gt; PlayStation: the BIOS (the library's for the disc's region, or one file the user chose) and fast
-    /// boot. A change re-inserts a running PlayStation game.</summary>
+    /// <summary>Settings &gt; PlayStation: the BIOS (the library's for the disc's region, or one file the user chose), fast boot
+    /// (a change re-inserts a running PlayStation game), the slot 2 card, the analog start, the picture enhancements and the
+    /// sound interpolation (applied at once).</summary>
     public SettingsMenuItem PlayStation()
     {
         bool running = _host.RunningSystem == ConsoleSystem.PlayStation;
@@ -53,6 +54,7 @@ public sealed partial class SystemMenusModel
             new SettingsMenuItem("&Subpixel rasterising", _settings.Ps1SubpixelRaster, _settings.Ps1PreciseGeometry,
                 () => { _settings.Ps1SubpixelRaster = !_settings.Ps1SubpixelRaster; ChangedPs1(false); },
                 Tip: "3D edges fall between pixels instead of snapping to them (needs precise geometry).", Row: "ps1-subpixel"),
+            InterpolationMenu(() => _settings.Ps1Interpolation, v => _settings.Ps1Interpolation = v, "ps1-interp"),
         ]);
     }
 

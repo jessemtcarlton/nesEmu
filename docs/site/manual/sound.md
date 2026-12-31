@@ -50,6 +50,31 @@ its pitch instead of speeding up or slowing down." Fast-forward and slow motion 
 - **Emulation > Master System / Game Gear > FM sound unit** (on by default): the Japanese Master System's FM sound, for games
   that support it.
 
+## Super NES and PlayStation sound interpolation
+
+The Super NES's sound chip (the S-DSP) and the PlayStation's (the SPU) read between a sample's points with a 4-point Gaussian
+filter, which rolls off the highs: part of their soft, slightly muffled sound. **Sound interpolation** chooses how the voices
+read between their samples for what you hear:
+
+- **Gaussian (console)**, the default: the console's own filter, bit for bit.
+- **Cubic**: a curve through the samples (Catmull-Rom); crisper.
+- **Sinc**: an 8-tap windowed sinc; keeps the most of the highs the samples hold and filters out their mirror images.
+- **None / linear**: a straight line between the samples; crisp, but its extra highs above about 12 kHz are partly mirror
+  images of the samples rather than their own sound (unverified: from the theory, not measured apart; on ActRaiser it adds 4.2 dB at 12-16 kHz where sinc adds 2.2 dB).
+
+Where: **Emulation > Super NES > Sound interpolation** and **Emulation > PlayStation > Sound interpolation** on the desktop;
+Settings > **Super NES**, **PlayStation** or **Sound** in the Settings window and on Android; the libretro cores' **Sound
+interpolation** option. The Super NES choice also plays in the [music player](music-player.md) for SPC files. In the apps a
+change is heard at once; the libretro option applies at the next game load.
+
+Only the sound you hear changes. What the game can read stays as the console makes it with the Gaussian filter: the voices'
+output and envelope registers, the pitch modulation, and the echo (Super NES) or reverb (PlayStation), whose buffer is in
+the sound chip's memory, so the echo and reverb are heard as the console made them. Save states, movies, netplay and
+RetroAchievements hardcore mode are unaffected and the setting is allowed in all of them.
+
+On games measured (ActRaiser, Crash Bandicoot), the bands below 2 kHz stay within 0.6 dB; sinc raises 4-8 kHz by about
+1.5-2.7 dB and 8-16 kHz by 2-4 dB over Gaussian.
+
 ## Channels and mixing (NES)
 
 The NES APU's channels (and the Game Boy's four) can be watched in **Debug > Audio Viewer**, which can also mute a channel for the host's output (refused in hardcore mode and during netplay). In the [NSF player](nsf-player.md), "Channels (untick to

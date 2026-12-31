@@ -28,8 +28,8 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 6 partial, 4 in progress, 1 queued |
 | Core and CPU projects | 21 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 383,152 in 2,154 files |
-| Test commands | 181 `NesTest` commands (`tools/NesTest/Program.cs`) |
+| Source lines (non-blank C# and assembly) | 385,621 in 2,174 files |
+| Test commands | 183 `NesTest` commands (`tools/NesTest/Program.cs`) |
 | Games checked by sweeps | 11,688 titles in 37 sets, 11,050 ok (94.5%) |
 
 ## Platforms
@@ -38,12 +38,12 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 
 | Platform | Status | Coverage | vs reference cores | Firmware | Code lines | Known issues | Pages |
 |---|---|---|---|---|---|---|---|
-| [NES / Famicom](#nes--famicom) | done | NES / Famicom (No-Intro, headered): 1392 of 1392 ok, 2026-12-28<br>Famicom Disk System: 198 of 200 ok, 2 flagged, 2026-12-28 | 20 match, 0 close of 20 | None for cartridges; FDS built-in, original optional | 14,225 | 15 | [core](cores/nes.md), [compat](compat/nes.md) |
+| [NES / Famicom](#nes--famicom) | done | NES / Famicom (No-Intro, headered): 1392 of 1392 ok, 2026-12-28<br>Famicom Disk System: 198 of 200 ok, 2 flagged, 2026-12-28 | 20 match, 0 close of 20 | None for cartridges; FDS built-in, original optional | 14,328 | 15 | [core](cores/nes.md), [compat](compat/nes.md) |
 | [Game Boy / Game Boy Color](#game-boy--game-boy-color) | done | Game Boy: 1048 of 1051 ok, 1 flagged, 2026-12-28<br>Game Boy Color: 918 of 928 ok, 4 flagged, 2026-12-28 | gb: 14 match, 5 close of 20; gbc: 0 match, 6 close of 20 | Built-in; original optional | 5,523 | 10 | [core](cores/gb.md), [compat](compat/gb.md) |
-| [Super NES / Super Famicom](#super-nes--super-famicom) | done | Super NES / Super Famicom (No-Intro): 1570 of 1746 ok, 158 flagged, 2026-12-28<br>Satellaview (BS-X) (built-in BIOS): 178 of 212 ok, 5 flagged, 2026-12-27<br>Sufami Turbo (built-in BIOS): 12 of 13 ok, 2026-12-27<br>Super NES / Super Famicom, Super FX games: 8 of 9 ok, 1 flagged, 2026-12-28<br>Super NES / Super Famicom, SA-1 games: 33 of 34 ok, 1 flagged, 2026-12-27 | 7 match, 10 close of 20 | Built-in; none needed | 10,625 | 33 | [core](cores/snes.md), [compat](compat/snes.md) |
+| [Super NES / Super Famicom](#super-nes--super-famicom) | done | Super NES / Super Famicom (No-Intro): 1570 of 1746 ok, 158 flagged, 2026-12-28<br>Satellaview (BS-X) (built-in BIOS): 178 of 212 ok, 5 flagged, 2026-12-27<br>Sufami Turbo (built-in BIOS): 12 of 13 ok, 2026-12-27<br>Super NES / Super Famicom, Super FX games: 8 of 9 ok, 1 flagged, 2026-12-28<br>Super NES / Super Famicom, SA-1 games: 33 of 34 ok, 1 flagged, 2026-12-27 | 7 match, 10 close of 20 | Built-in; none needed | 10,737 | 33 | [core](cores/snes.md), [compat](compat/snes.md) |
 | [Game Boy Advance](#game-boy-advance) | done | Game Boy Advance: 1541 of 1543 ok, 2026-12-28 | 10 match, 8 close of 20 | Built-in; original optional | 6,159 | 14 | [core](cores/gba.md), [compat](compat/gba.md) |
 | [SG-1000 / Master System / Game Gear](#sg-1000--master-system--game-gear) | done | SG-1000: 73 of 73 ok, 2026-12-27<br>Master System / Mark III: 347 of 348 ok, 2026-12-28<br>Game Gear: 353 of 354 ok, 2026-12-28 | sg1000: 3 match, 17 close of 20; sms: 18 match, 2 close of 20; gg: 20 match, 0 close of 20 | None needed | 3,956 | 10 | [core](cores/sega8.md), [compat](compat/sega8.md) |
-| [Mega Drive / Genesis / 32X / Sega CD](#mega-drive--genesis--32x--sega-cd) | done | Mega Drive / Genesis: 925 of 932 ok, 4 flagged, 2026-12-28<br>32X: 34 of 34 ok, 2026-12-27<br>Sega CD / Mega-CD (built-in BIOS): 44 of 62 ok, 18 flagged, 2026-12-28<br>Sega CD / Mega-CD (the user's BIOS files: bios_CD_U/E/J.bin): 50 of 62 ok, 12 flagged, 2026-12-28 | md: 14 match, 6 close of 20; 32x: 0 match, 9 close of 20; segacd: 0 match, 0 close of 6 | None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional | 14,270 | 16 | [core](cores/md.md), [compat](compat/md.md) |
+| [Mega Drive / Genesis / 32X / Sega CD](#mega-drive--genesis--32x--sega-cd) | done | Mega Drive / Genesis: 925 of 932 ok, 4 flagged, 2026-12-28<br>32X: 34 of 34 ok, 2026-12-27<br>Sega CD / Mega-CD (built-in BIOS): 44 of 62 ok, 18 flagged, 2026-12-28<br>Sega CD / Mega-CD (the user's BIOS files: bios_CD_U/E/J.bin): 50 of 62 ok, 12 flagged, 2026-12-28 | md: 14 match, 6 close of 20; 32x: 0 match, 9 close of 20; segacd: 0 match, 0 close of 6 | None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional | 14,471 | 16 | [core](cores/md.md), [compat](compat/md.md) |
 | [Virtual Boy](#virtual-boy) | done | Virtual Boy (No-Intro): 22 of 22 ok, 2026-12-27 | 4 match, 16 close of 20 | - | - | 0 | [core](cores/vb.md), [compat](compat/vb.md) |
 | [Pokémon Mini](#pokémon-mini) | done | Pokémon Mini (No-Intro): 16 of 16 ok, 2026-12-27 | 0 match, 9 close of 16 | - | - | 0 | [core](cores/pokemini.md), [compat](compat/pokemini.md) |
 | [Game & Watch](#game--watch) | partial | Game & Watch (No-Intro program ROM dumps): 12 of 12 ok, 2026-12-27 | - | - | 2,476 | 6 | [core](cores/gameandwatch.md), [compat](compat/gameandwatch.md) |
@@ -53,9 +53,9 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 | [MSX / MSX2](#msx--msx2) | partial | MSX: 498 of 545 ok, 46 flagged, 2026-12-28<br>MSX2: 132 of 149 ok, 17 flagged, 2026-12-28 | msx: 0 match, 4 close of 20; msx2: 0 match, 5 close of 20 | Built-in, original optional | 13,604 | 4 | [core](cores/msx.md), [compat](compat/msx.md) |
 | [Atari 2600 / 5200 / 7800 / 8-bit computers / Lynx](#atari-2600--5200--7800--8-bit-computers--lynx) | in progress | Atari 2600: 470 of 482 ok, 8 flagged, 2026-12-27<br>Atari 5200: 67 of 71 ok, 3 flagged, 2026-12-27<br>Atari 7800: 55 of 59 ok, 3 flagged, 2026-12-27<br>Atari Lynx: 73 of 74 ok, 1 flagged, 2026-12-27<br>Atari 400/800/XL/XE: 3 of 8 ok, 2 flagged, 2026-12-27 | a2600: 0 match, 6 close of 20; a5200: 0 match, 5 close of 20; a7800: 0 match, 2 close of 20; lynx: 0 match, 9 close of 20 | None for the 2600; built-in firmware for the 5200, 7800, the Lynx and the 400/800/XL/XE (OS only, no BASIC), originals optional | 14,418 | 14 | [core](cores/atari8.md), [compat](compat/atari8.md) |
 | [FM Towns](#fm-towns) | partial | FM Towns: 7 of 9 ok, 2 flagged, 2026-12-27 | - | Original only (for now) | 7,853 | 6 | [core](cores/fmtowns.md), [compat](compat/fmtowns.md) |
-| [Atari Jaguar](#atari-jaguar) | in progress | Atari Jaguar: 46 of 46 ok, 2026-12-27 | - | Built-in boot; the original boot ROM optional | 4,836 | 3 | [core](cores/jaguar.md), [compat](compat/jaguar.md) |
+| [Atari Jaguar](#atari-jaguar) | in progress | Atari Jaguar: 46 of 46 ok, 2026-12-27 | - | Built-in boot; the original boot ROM optional | 4,935 | 3 | [core](cores/jaguar.md), [compat](compat/jaguar.md) |
 | [Atari ST](#atari-st) | queued | - | - | - | - | 0 | - |
-| [PlayStation](#playstation) | in progress | PlayStation: 8 of 11 ok, 2026-12-30 | - | Original only | 5,727 | 4 | [core](cores/ps1.md), [compat](compat/ps1.md) |
+| [PlayStation](#playstation) | in progress | PlayStation: 8 of 11 ok, 2026-12-30 | - | Original only | 6,319 | 4 | [core](cores/ps1.md), [compat](compat/ps1.md) |
 | [Saturn](#saturn) | in progress | - | - | Original only | 5,815 | 2 | [core](cores/saturn.md) |
 
 ## Platforms and variants
@@ -382,7 +382,7 @@ Sony. Status: **in progress** (branch `worktree-agent-a4b658e541f1432a0`). Being
 
 Firmware: None: BeamRacer has no PlayStation BIOS. A disc opened without one says so (the desktop apps ask for the file). The user's 512 KB BIOS, found by its CRC32 among the known images (docs/cleanroom/PS1.md: names, sizes and hashes only), the disc's region first: the file chosen in Settings > PlayStation (read where it is, never copied), the library's firmware store (catalog platform "ps1"), the settings folder, the disc's folder; Android: one imported into the app's files; libretro: the system directory. Its CRC is the IBiosCore identity in states and netplay. Fast boot starts the disc's boot file where the BIOS would start its shell, with no BIOS code changed.
 
-[how the core is built](cores/ps1.md) · [compatibility](compat/ps1.md) · [PS1 clean-room notes](../cleanroom/PS1.md) · [known issues](known-issues.md#playstation)
+[how the core is built](cores/ps1.md) · [compatibility](compat/ps1.md) · [PS1 clean-room notes](../cleanroom/PS1.md) · [known issues](known-issues.md#playstation) · [improvements](improvements.md#playstation)
 
 ### Saturn
 
@@ -431,6 +431,7 @@ As stated in the repository (the source column says where); `docsite` does not r
 | Game Boy / Game Boy Color | Built-in boot programs against 8 header cases | `NesTest gbboot` | match apart from documented differences | commit 3ec274f message |
 | Game Boy / Game Boy Color | Regression baselines (RAM + picture hashes at frames 600/1800/3000) | `NesTest baseline check tools/NesTest/baselines/gb-library.json (and gbc-library.json)` | 1051 GB + 928 GBC entries | tools/NesTest/baselines |
 | Game Boy / Game Boy Color | tasall: the TAS editor round trip (record from power on with two controllers, lag frames, greenzone seeks and play-on, re-record of P1 only, an edit in the past with auto-restore, branch, native movie reopened, BizHawk .bk2 export / import / replay) on Tetris (Game Boy) and Pokémon Gold (Color) | `NesTest tasall` | 40 checks passed; .bk2 as in BizHawk's Gambatte movies; 49 KB / 81 KB states | tools/NesTest/TasAllTest.cs, run on branch tas-all, 2026-12-28 |
+| Super NES / Super Famicom | snestest --part interp: the S-DSP's output-only sample interpolation: Gaussian output and registers bit for bit against hashes recorded before the choice existed (six voices, pitch modulation, noise, echo) and on two games' audio hashes (ActRaiser, Chrono Trigger, 900 frames); every register and the echo buffer the same under cubic, sinc and linear; samples worked by hand on an impulse (also across both ends of a block); sinc keeps a 9 kHz tone 8.8 dB louder than Gaussian (cubic 6.9 dB); each check proven by breaking the code on purpose | `NesTest snestest --part interp` | snestest: 0 failed (11 checks) | tools/NesTest/SoundInterpTest.Checks.cs, run on branch worktree-agent-ab591bce7fcea29be, 2026-12-30 |
 | Super NES / Super Famicom | cpudebugtest --more: the processor debugger on the Super FX (a GSU program in the cartridge ROM, LINK / JMP R11 call and return): an execute range, a condition, a hit count and a logpoint, the trace filter, the code/data logger where the program runs from ROM, Frame and Scanline steps (or their refusal where the picture has no lines), step over / into / out of a call, and a twin run with breakpoints that never stop ending in the same state as one without the debugger; the hooks, the line refusal, the delay-slot step out, the read watch and the idle twin each proven by breaking them on purpose | `NesTest cpudebugtest --more` | cpudebugtest: all passed (304 checks over every processor in the full run; 140 in --more) | tools/NesTest/CpuDebugTest.More.cs, run on branch debuggers-rest, 2026-12-29 |
 | Super NES / Super Famicom | hdtiletest: HD packs on every tile-based system: the picture is the same with the capture on, a recorded pack loads and draws the console picture exactly, recorded pixels agree with the tiles' bytes, one replaced tile is drawn exactly (flips too) where the tile is and nothing else changes (proven by twelve mutations) | `NesTest hdtiletest` | hdtiletest: 237/237 checks passed | tools/NesTest/HdTileTest.cs, run on branch hdpacks-all, 2026-12-28 |
 | Super NES / Super Famicom | cheatsystest: every system's cheat decoders against the public format descriptions, cheat files and imports, ROM and RAM codes applied on the core with a synthetic cartridge, netplay / hardcore suspension, RAM search export, Lua addCheat (proven by ten mutations) | `NesTest cheatsystest` | cheatsystest: all 239 checks passed | tools/NesTest/CheatSystemsTest.cs, run on branch cheats-all, 2026-12-28 |
@@ -484,6 +485,7 @@ As stated in the repository (the source column says where); `docsite` does not r
 | SG-1000 / Master System / Game Gear | FluBBa's VDP test | `NesTest smstest` | 55 / 55 | commit 7804f3a |
 | SG-1000 / Master System / Game Gear | Regression baselines | `NesTest baseline check tools/NesTest/baselines/sg-set.json (sms-set, gg-set)` | 74 + 336 + 366 entries | tools/NesTest/baselines |
 | SG-1000 / Master System / Game Gear | tasall: the TAS editor round trip (record from power on with two controllers, lag frames, greenzone seeks and play-on, re-record of P1 only, an edit in the past with auto-restore, branch, native movie reopened, BizHawk .bk2 export / import / replay) on Sonic The Hedgehog (SMS), Sonic The Hedgehog 2 (GG) and Zaxxon (SG-1000) | `NesTest tasall` | 60 checks passed; .bk2 as in BizHawk's SMSHawk movies; 57 KB states | tools/NesTest/TasAllTest.cs, run on branch tas-all, 2026-12-28 |
+| Mega Drive / Genesis / 32X / Sega CD | dcachetest: the 68000's code pages (the cached interpreter's fetch path) against the plain interpreter: Mega Drive games and Sega CD discs run twice side by side with scripted input, the picture, sound and state compared every frame and a cross state load half way; programs that rewrite their own code (two instructions ahead, and the one in the prefetch queue), Super Street Fighter II bank switches under code, a cheat code over ROM code, the RAM trace hook, a debugger poke, and Sega CD Word RAM handed to the sub CPU under the main CPU's code; proven by six mutations (each skipped invalidation, a stale RAM snapshot) | `NesTest dcachetest --frames 18000` | dcachetest: all identical (7 Mega Drive games and 7 Sega CD discs, 18,000 frames each; 3.7 to 8.9% faster) | tools/NesTest/DecodeCacheTest.cs, 2026-12-30 |
 | Mega Drive / Genesis / 32X / Sega CD | cpudebugtest --more: the processor debugger on the 32X master SH-2 (a program assembled into the 32X boot test cart, BSR with its delay slot): an execute range, a condition, a hit count and a logpoint, the trace filter, the code/data logger where the program runs from ROM, Frame and Scanline steps (or their refusal where the picture has no lines), step over / into / out of a call, and a twin run with breakpoints that never stop ending in the same state as one without the debugger; the hooks, the line refusal, the delay-slot step out, the read watch and the idle twin each proven by breaking them on purpose | `NesTest cpudebugtest --more` | cpudebugtest: all passed (304 checks over every processor in the full run; 140 in --more) | tools/NesTest/CpuDebugTest.More.cs, run on branch debuggers-rest, 2026-12-29 |
 | Mega Drive / Genesis / 32X / Sega CD | hdtiletest: HD packs on the Mega Drive: a scene built through the VDP's ports (flipped plane A tiles, plane B, sprites, a high-priority tile), the 240p suite and Sonic The Hedgehog: the picture is the same with the capture on, a recorded pack draws the console picture exactly, recorded pixels agree with the tiles' bytes, one replaced tile is drawn exactly (flips too) where the tile is and nothing else changes, shadowed pixels record no tile, a pack of another system is refused (proven by five mutations) | `NesTest hdtiletest` | hdtiletest: 346/346 checks passed (every system) | tools/NesTest/HdTileTest.cs, run on branch hdpacks-md-pce, 2026-12-29 |
 | Mega Drive / Genesis / 32X / Sega CD | inspecttest: the viewer interfaces on Space Harrier (32X) and BeamRacer's Sega CD test disc (reads leave state and picture unchanged, recorded image hashes, 120 frames viewed against a twin run, the main layer, sprites, palettes and tiles hold what the core drew, each check proven by a mutation) | `NesTest inspecttest` | inspecttest: all checks passed (1076 checks over every system with test ROMs and the ROM sets present) | tools/NesTest/InspectTest.Newer.cs, run on branch viewers-new, 2026-12-29 |
@@ -563,8 +565,11 @@ As stated in the repository (the source column says where); `docsite` does not r
 | Atari Jaguar | inspecttest: the viewer interfaces on BeamRacer's Jaguar test program and Tempest 2000 (reads leave state and picture unchanged, recorded image hashes, 120 frames viewed against a twin run, the main layer, sprites, palettes and tiles hold what the core drew, each check proven by a mutation) | `NesTest inspecttest` | inspecttest: all checks passed (1076 checks over every system with test ROMs and the ROM sets present) | tools/NesTest/InspectTest.Newer.cs, run on branch viewers-new, 2026-12-29 |
 | Atari Jaguar | Jaguar test programs (GPU / DSP instructions and the scoreboard's wait states, Object Processor, CRY / RGB colour, blitter, file formats, the whole machine: video interrupt, GPU / DSP start, DSP sound, joypads, states, built-in boot, the picture's columns and PWIDTH per line; the UART, the cartridge window, IINC's sign, B_CMD's diagnostic bit, the blitter's and Object Processor's times, the 68000's bus priority) | `NesTest jaguartest` | all pass (177 checks); 32 deliberate breaks each caught (14 before, 18 this round) | tools/NesTest/JaguarTest.cs |
 | Atari Jaguar | Speed (one thread, scripted input, 1200 frames) | `NesTest consolebench <game>... --frames 1200` | Fight for Life 242 fps (25% of real time; was 55, 108%), Tempest 2000 204 (29%; was 141), Doom 198 (30%; was 168), Alien vs Predator 193 (31%; was 203), Cybermorph 147 (41%; was 191); all 46 games at least twice real time (the slowest, Bubsy, 125 fps, 48%); no allocation a frame | branch jaguar |
+| PlayStation | The SPU's output-only sample interpolation (in ps1test): Gaussian output, ports and sound RAM bit for bit against hashes recorded before the choice existed (eight voices with pitch modulation, noise, reverb and the captures; with the BIOS, its intro's sound and state hash after 900 frames); the same ports, sound RAM and state hash under cubic, sinc and linear; samples worked by hand on an impulse (also across both ends of a block); sinc keeps an 11.8 kHz tone 6.6 dB louder than Gaussian (cubic 4.9 dB); each check proven by breaking the code on purpose | `NesTest ps1test --bios <file>` | ps1test: all passed | tools/NesTest/SoundInterpTest.Checks.cs, run on branch worktree-agent-ab591bce7fcea29be, 2026-12-30 |
 | PlayStation | PlayStation unit checks: CPU delay slots and exceptions, GTE results, GPU rasteriser pixels against hand-worked cases, DMA / timers / vertical blank period, CD command sequences on a synthetic disc, pad and memory card protocol (both slots, the analog start), save-state round trip and determinism, the RetroAchievements hash and an .m3u disc swap on synthetic discs; each group proven by breaking the code on purpose | `NesTest ps1test` | all passed | tools/NesTest/Ps1Test.cs |
 | PlayStation | Boot of the user's discs on SCPH-1001 (5400 frames each, headless, Start and Cross pressed in turn from frame 2000; what the pictures showed noted by a person) | `NesTest ps1test --bios <file> --disc <path>... --frames 5400 --press 2000 --notes <file> --json docs/site/data/compat/ps1.json` | see the compatibility list | tools/NesTest/Ps1Test.cs |
+| PlayStation | Picture enhancements: a GTE vertex carried through SWC2, a RAM copy and SW lands at subpixel edges, an arithmetic change falls back, hand-worked perspective-correct texels differ from affine, a sprite's integer corners move with its precise point, particle-sized polygons keep their integer vertices, RTPS with lm makes no precise copy of a clamped vertex, states with and without them load either way; each proven by breaking the code on purpose | `NesTest ps1test` | all passed | tools/NesTest/Ps1Test.Enhance.cs |
+| PlayStation | With the enhancements off, every boot disc's picture and state hashes every 30 frames are the same as the build before them; with them on, the CPU-visible state hashes are the same as off | `NesTest ps1test --bios <file> --disc <path>... --frames 5400 --press 2000 --against <hashes> / --enhance --determinism` | all passed (10 discs, 180 picture and state hashes each; 90 state hashes each with them on) | tools/NesTest/Ps1Test.Enhance.cs |
 | PlayStation | Core contract: determinism, rewind, run-ahead, netplay, movies (with PS1_BIOS, the BIOS shell) | `NesTest coretest` | all passed | tools/NesTest/CoreTest.Ps1.cs |
 | PlayStation | Debugger and viewers on a stand-in boot ROM: the R3000A disassembler, breakpoints (execution, reads, writes, conditions, hit counts, logpoints), steps over the delay slot, COP0 and GTE registers, the VRAM, texture page, CLUT and SPU voice viewers, the GDB layout | `NesTest disasmtest, cpudebugtest --more ps1, inspecttest --only ps1, idedebugtest` | all passed | tools/NesTest/CpuDebugTest.Ps1.cs, tools/NesTest/InspectTest.Ps1.cs, tools/NesTest/DisasmTest.R3000A.cs |
 | PlayStation | PlayStation input: the rows, the keys and controller defaults, the sticks by how far they are moved, the frame the apps send (desktop and Android) | `NesTest inputmaptest, androidinputtest` | all passed | tools/NesTest/InputMapTest.cs, tools/NesTest/AndroidInputTest.cs |
@@ -582,29 +587,29 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 |---|---|---|
 | `src/AtariCore` | 100 | 13,579 |
 | `src/BeamRacer.Avalonia` | 104 | 17,195 |
-| `src/BeamRacer.Host` | 128 | 18,506 |
-| `src/BeamRacer.Libretro` | 23 | 1,558 |
+| `src/BeamRacer.Host` | 129 | 18,597 |
+| `src/BeamRacer.Libretro` | 23 | 1,580 |
 | `src/BeamRacer.Sdk` | 42 | 788 |
 | `src/CommodoreCore` | 64 | 10,405 |
 | `src/FmTownsCore` | 23 | 3,888 |
 | `src/GbCore` | 52 | 5,523 |
 | `src/GbaCore` | 38 | 6,159 |
 | `src/GwCore` | 15 | 1,539 |
-| `src/M68kCore` | 8 | 1,736 |
-| `src/MdCore` | 50 | 8,944 |
+| `src/M68kCore` | 10 | 1,835 |
+| `src/MdCore` | 52 | 9,046 |
 | `src/Mos6502Core` | 8 | 839 |
 | `src/MsxCore` | 48 | 9,648 |
 | `src/MusicCore` | 51 | 6,380 |
-| `src/NesAndroid` | 149 | 27,376 |
-| `src/NesCore` | 466 | 74,156 |
+| `src/NesAndroid` | 149 | 27,433 |
+| `src/NesCore` | 468 | 74,259 |
 | `src/NesEmu` | 154 | 27,589 |
 | `src/PceCore` | 43 | 10,385 |
 | `src/PmCore` | 26 | 2,825 |
-| `src/Ps1Core` | 22 | 5,727 |
+| `src/Ps1Core` | 29 | 6,319 |
 | `src/SaturnCore` | 11 | 4,312 |
 | `src/Sh2Core` | 7 | 1,503 |
 | `src/SmsCore` | 31 | 3,078 |
-| `src/SnesCore` | 65 | 10,625 |
+| `src/SnesCore` | 66 | 10,737 |
 | `src/VbCore` | 23 | 2,745 |
 | `src/X86Core` | 14 | 3,965 |
 | `src/Z80Core` | 6 | 878 |
@@ -612,8 +617,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `tools/Feasibility` | 3 | 470 |
 | `tools/FeasibilityAndroid` | 1 | 61 |
 | `tools/FeasibilityKernels` | 30 | 5,007 |
-| `tools/NesTest` | 344 | 95,179 |
-| total | 2,154 | 383,152 |
+| `tools/NesTest` | 349 | 96,470 |
+| total | 2,174 | 385,621 |
 
 ## Compatibility statuses
 

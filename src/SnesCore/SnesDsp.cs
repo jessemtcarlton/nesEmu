@@ -1,4 +1,5 @@
 using NesCore;
+using NesCore.Audio;
 
 namespace SnesCore;
 
@@ -6,7 +7,8 @@ namespace SnesCore;
 /// The S-DSP: eight BRR voices with pitch (and pitch modulation), Gaussian interpolation, ADSR/GAIN envelopes, the noise
 /// generator, the echo unit with its 8-tap FIR filter, and the mixer. It produces one stereo sample per 32 SPC700 cycles
 /// (32000 Hz). Emulated per sample (not per DSP cycle), from the fullsnes "SNES APU DSP" chapters; KON is acted on every
-/// second sample as fullsnes describes ("KON/KOFF Notes").
+/// second sample as fullsnes describes ("KON/KOFF Notes"). The dry mix may read between samples another way (an output-only
+/// choice, SnesDsp.Interp.cs); everything else is the console's Gaussian result.
 /// </summary>
 public sealed partial class SnesDsp
 {
@@ -91,13 +93,21 @@ public sealed partial class SnesDsp
     void DecodeBlock(int v)
     {
         int a = _addr[v];
-        byte header = _ram[a & 0xFFFF];
-        _header[v] = header;
-        int shift = header >> 4, filter = header >> 2 & 3;
+        _header[v] = _ram[a & 0xFFFF];
         int b = v * 19;
+        _buf.AsSpan(b + 3, 16).CopyTo(_prevBlock.AsSpan(v * 16, 16)); // for the sinc's earlier taps (SnesDsp.Interp.cs)
+        _aheadValid &= ~(1 << v);
         // keep the previous block's last three samples
         _buf[b] = _buf[b + 16]; _buf[b + 1] = _buf[b + 17]; _buf[b + 2] = _buf[b + 18];
-        int old = _buf[b + 2], older = _buf[b + 1];
+        DecodeBrr(a, _buf[b + 2], _buf[b + 1], _buf.AsSpan(b + 3, 16));
+    }
+
+    /// <summary>Decodes the 16 samples of the BRR block at <paramref name="a"/> into <paramref name="dest"/>, the two samples
+    /// before it being <paramref name="old"/> and <paramref name="older"/>. Reads audio RAM only.</summary>
+    void DecodeBrr(int a, int old, int older, Span<short> dest)
+    {
+        byte header = _ram[a & 0xFFFF];
+        int shift = header >> 4, filter = header >> 2 & 3;
         for (int i = 0; i < 16; i++)
         {
             byte data = _ram[(a + 1 + (i >> 1)) & 0xFFFF];
@@ -113,7 +123,7 @@ public sealed partial class SnesDsp
             };
             s = Clamp16(s);
             s = (short)(s << 1) >> 1; // 15-bit wrap
-            _buf[b + 3 + i] = (short)s;
+            dest[i] = (short)s;
             older = old; old = s;
         }
     }
@@ -223,6 +233,8 @@ public sealed partial class SnesDsp
         int sumL = 0, sumR = 0, echoL = 0, echoR = 0;
         byte pmon = Regs[0x2D], non = Regs[0x3D], eon = Regs[0x4D];
         var g = GaussTable.Values;
+        var mode = Interpolation ?? DefaultInterpolation;
+        bool other = mode != SampleInterpolation.Gaussian;
         for (int v = 0; v < 8; v++)
         {
             int b = v * 16;
@@ -234,8 +246,8 @@ public sealed partial class SnesDsp
                 continue;
             }
             int bb = v * 19 + (_counter[v] >> 12);
-            int s;
-            if ((non >> v & 1) != 0) s = (short)(_noise << 1) >> 1;
+            int s, dry = 0;
+            if ((non >> v & 1) != 0) dry = s = (short)(_noise << 1) >> 1;
             else
             {
                 int i = _counter[v] >> 4 & 0xFF;
@@ -245,6 +257,7 @@ public sealed partial class SnesDsp
                 s = (short)s;
                 s += (g[i] * _buf[bb + 3]) >> 10;
                 s = Clamp16(s) >> 1;
+                if (other && (_envMode[v] != Release || _env[v] != 0)) dry = OtherSample(mode, v, _counter[v]); // the dry mix only (SnesDsp.Interp.cs); a silent voice stays 0
             }
             Envelope(v);
             s = (s * _env[v]) >> 11;
@@ -252,7 +265,13 @@ public sealed partial class SnesDsp
             Regs[b + 8] = (byte)(_env[v] >> 4);
             Regs[b + 9] = (byte)(s >> 7);
             int l = (s * (sbyte)Regs[b]) >> 6, r = (s * (sbyte)Regs[b + 1]) >> 6;
-            if ((MuteMask >> v & 1) == 0) { sumL = Clamp16(sumL + l); sumR = Clamp16(sumR + r); } // a debug mute leaves the voice out of the dry mix only (SnesDsp.Inspect.cs)
+            int dl = l, dr = r;
+            if (other)
+            {
+                dry = (dry * _env[v]) >> 11;
+                dl = (dry * (sbyte)Regs[b]) >> 6; dr = (dry * (sbyte)Regs[b + 1]) >> 6;
+            }
+            if ((MuteMask >> v & 1) == 0) { sumL = Clamp16(sumL + dl); sumR = Clamp16(sumR + dr); } // a debug mute leaves the voice out of the dry mix only (SnesDsp.Inspect.cs)
             if ((eon >> v & 1) != 0) { echoL = Clamp16(echoL + l); echoR = Clamp16(echoR + r); }
             // pitch
             int step = (Regs[b + 2] | Regs[b + 3] << 8) & 0x3FFF;

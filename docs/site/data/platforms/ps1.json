@@ -73,6 +73,12 @@
   },
   "tests": [
     {
+      "suite": "The SPU's output-only sample interpolation (in ps1test): Gaussian output, ports and sound RAM bit for bit against hashes recorded before the choice existed (eight voices with pitch modulation, noise, reverb and the captures; with the BIOS, its intro's sound and state hash after 900 frames); the same ports, sound RAM and state hash under cubic, sinc and linear; samples worked by hand on an impulse (also across both ends of a block); sinc keeps an 11.8 kHz tone 6.6 dB louder than Gaussian (cubic 4.9 dB); each check proven by breaking the code on purpose",
+      "command": "NesTest ps1test --bios <file>",
+      "result": "ps1test: all passed",
+      "source": "tools/NesTest/SoundInterpTest.Checks.cs, run on branch worktree-agent-ab591bce7fcea29be, 2026-12-30"
+    },
+    {
       "suite": "PlayStation unit checks: CPU delay slots and exceptions, GTE results, GPU rasteriser pixels against hand-worked cases, DMA / timers / vertical blank period, CD command sequences on a synthetic disc, pad and memory card protocol (both slots, the analog start), save-state round trip and determinism, the RetroAchievements hash and an .m3u disc swap on synthetic discs; each group proven by breaking the code on purpose",
       "command": "NesTest ps1test",
       "result": "all passed",
@@ -121,7 +127,11 @@
   "improvements": [
     { "title": "Precise geometry (PGXP, optional)", "detail": "RTPS / RTPT keep a floating-point copy of each projected vertex (X, Y and its depth) beside the 16-bit integers, followed through SWC2 / MFC2, LW / SW of the same word, register moves, MTC2 / LWC2 and DMA or SW to GP0; a polygon vertex that arrives unchanged is drawn from it, anything else keeps the integer. Alone it rounds the precise positions to whole pixels. Picture only: the real VRAM, the CPU-visible state and states are unchanged (NesTest ps1test --determinism), so it is allowed in netplay, movies and hardcore (src/Ps1Core/Pgxp.cs, Gte.Pgxp.cs, R3000A.Pgxp.cs, Gpu.Enhance.cs). Off by default." },
     { "title": "Perspective-correct textures (optional)", "detail": "Triangles whose three vertices have a precise depth get their texture coordinates and Gouraud colours interpolated as value / depth and 1 / depth instead of affinely: no warping or swimming textures; quads stay two triangles as on the console. Checked against hand-worked texels (NesTest ps1test). Needs precise geometry (src/Ps1Core/Gpu.Enhance.cs). Off by default." },
-    { "title": "Subpixel rasterising (optional)", "detail": "Precise vertices keep their fractions, with the console's fill rule (a pixel's point inside or on a top or left edge), so 3D edges move smoothly and whole-number vertices (2D, the interface) cover exactly the console's pixels; with all three off every disc's pictures are the same as before, frame for frame (NesTest ps1test --against). Needs precise geometry (src/Ps1Core/Gpu.Enhance.cs). Off by default." }
+    { "title": "Subpixel rasterising (optional)", "detail": "Precise vertices keep their fractions, with the console's fill rule (a pixel's point inside or on a top or left edge), so 3D edges move smoothly and whole-number vertices (2D, the interface) cover exactly the console's pixels; with all three off every disc's pictures are the same as before, frame for frame (NesTest ps1test --against). Needs precise geometry (src/Ps1Core/Gpu.Enhance.cs). Off by default." },
+    {
+      "title": "Sound interpolation",
+      "detail": "Emulation > PlayStation > Sound interpolation (and the Settings window's PlayStation and Sound pages, Android, the libretro option beamracer_ps1_interpolation): Gaussian (the console's, bit for bit, the default), cubic (Catmull-Rom), an 8-tap windowed sinc (Lanczos, a = 4) or linear, for the voices' share of the main mix only. The voice output used by pitch modulation and the capture buffers, the reverb input and every register the CPU reads stay the Gaussian result, so the emulated state, states, movies, netplay and hardcore mode are unaffected. On Crash Bandicoot's intro sinc raises 2-4 kHz by 2.0 dB, 8-12 kHz by 2.5 dB and 12-16 kHz by 4.1 dB over Gaussian; about 130 ns more per 44.1 kHz sample with eight voices playing (0.6% of a core) (src/Ps1Core/Spu.Interp.cs, src/NesCore/Audio/SampleInterpolator.cs; NesTest ps1test, sndinterp)."
+    }
   ],
   "knownIssues": [
     {
