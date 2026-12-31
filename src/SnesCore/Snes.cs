@@ -63,7 +63,6 @@ public sealed partial class Snes : ICpuBus
     // joypads
     readonly ushort[] _pad = new ushort[2];
     readonly ushort[] _joy = new ushort[4];
-    readonly uint[] _shift = new uint[2];
     bool _joyLatch;
     long _autoJoyStart, _autoJoyEnd;
     bool _joyPolled;
@@ -156,7 +155,7 @@ public sealed partial class Snes : ICpuBus
         _mdr = 0; _nmitimen = 0; Wrio = 0xFF; _wrmpya = _wrmpyb = _wrdivb = 0xFF; _wrdiv = 0xFFFF;
         _htime = _vtime = 0x1FF; _memsel = 0; _hdmaen = 0; _rddiv = _rdmpy = 0;
         _nmiFlag = _irqFlag = false; InVblank = false; _wramAddr = 0;
-        _joyLatch = false; _joyLatchPending = false; Array.Clear(_joy); Array.Clear(_shift); _autoJoyStart = _autoJoyEnd = 0; _frameDone = false;
+        _joyLatch = false; _joyLatchPending = false; Array.Clear(_joy); Array.Clear(_line); Array.Clear(_tapLine); _autoJoyStart = _autoJoyEnd = 0; _frameDone = false;
         _mdmaPending = 0;
         Msu?.Reset();
         Array.Clear(_dma); Array.Fill(_dma, (byte)0xFF);
@@ -299,6 +298,7 @@ public sealed partial class Snes : ICpuBus
                     {
                         int row = Ppu.Interlace ? (_v - 1) * 2 + (Field ? 1 : 0) : _v - 1;
                         Ppu.RenderLine(_v, row);
+                        if (_plug2 >= Port2SuperScope) GunLine(_v, row); // a light gun aimed at this line (Snes.Ports.cs)
                     }
                     break;
                 }
@@ -389,12 +389,7 @@ public sealed partial class Snes : ICpuBus
     void LatchPads()
     {
         _joyLatchPending = false;
-        for (int p = 0; p < 2; p++)
-        {
-            _joy[p] = Reverse16(_pad[p]);
-            _shift[p] = 0xFFFFFFFF;
-        }
-        _joy[2] = _joy[3] = 0;
+        AutoReadPorts(); // Snes.Ports.cs: the devices' first 16 bits of both lines; the rest is left for manual reads (the mouse's motion)
         _joyPolled = true;
     }
 
@@ -418,13 +413,6 @@ public sealed partial class Snes : ICpuBus
         long earliest = lineStart + 130;
         if (earliest <= AutoJoypadFirst) return AutoJoypadFirst;
         return AutoJoypadFirst + (earliest - AutoJoypadFirst + 255) / 256 * 256;
-    }
-
-    static ushort Reverse16(ushort v)
-    {
-        int r = 0;
-        for (int i = 0; i < 16; i++) r |= (v >> i & 1) << (15 - i);
-        return (ushort)r;
     }
 
     // ---------------------------------------------------------------- the CPU's bus
@@ -568,16 +556,12 @@ public sealed partial class Snes : ICpuBus
             case 0x4016:
             {
                 _joyPolled = true;
-                byte v = (byte)((_mdr & 0xFC) | (int)(_shift[0] & 1));
-                if (!_joyLatch) _shift[0] = _shift[0] >> 1 | 0x80000000;
-                return v;
+                return (byte)((_mdr & 0xFC) | ReadPort(0)); // Snes.Ports.cs
             }
             case 0x4017:
             {
                 _joyPolled = true;
-                byte v = (byte)((_mdr & 0xE0) | 0x1C | (int)(_shift[1] & 1));
-                if (!_joyLatch) _shift[1] = _shift[1] >> 1 | 0x80000000;
-                return v;
+                return (byte)((_mdr & 0xE0) | 0x1C | ReadPort(1));
             }
             case 0x4210:
             {
@@ -640,10 +624,12 @@ public sealed partial class Snes : ICpuBus
         switch (a)
         {
             case 0x4016:
+            {
+                bool was = _joyLatch;
                 _joyLatch = (v & 1) != 0;
-                if (_joyLatch)
-                    for (int p = 0; p < 2; p++) _shift[p] = _pad[p] | 0xFFFF0000u; // 12 buttons, 4 zero bits, then ones
+                if (_joyLatch && !was) StrobeDevices(); // Snes.Ports.cs: pads, mouse, multitap, light guns
                 break;
+            }
             case 0x4200:
                 if ((v & 0x80) != 0 && (_nmitimen & 0x80) == 0 && _nmiFlag) Cpu.NmiAfterNext = true; // after the next instruction
                 _nmitimen = v;

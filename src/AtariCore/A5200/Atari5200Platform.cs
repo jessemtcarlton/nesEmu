@@ -17,6 +17,9 @@ public sealed class Atari5200Platform : IPlatform
         new("9"), new("*"), new("0"), new("#"),
     ];
 
+    /// <summary>A controller port's choices.</summary>
+    public static readonly string[] PortChoices = ["Controller", "Trak-Ball"];
+
     public static readonly InputLayoutSpec Layout = new(
     [
         new PortSpec("Controller 1", 0, 3, PadButtons),
@@ -24,7 +27,23 @@ public sealed class Atari5200Platform : IPlatform
         // controllers 3 and 4 have two bytes (the input frame's twelve): their keypads stop at 7
         new PortSpec("Controller 3", 6, 2, PadButtons[..16]),
         new PortSpec("Controller 4", 8, 2, PadButtons[..16]),
-    ]);
+    ])
+    {
+        // SDK 1.1: what each controller port holds (bytes 12-13) and the Trak-Balls (bytes 14-25)
+        Bytes = Atari5200.TailEnd,
+        Plugs =
+        [
+            new PlugSpec("Controller 1", PortChoices, Atari5200.PlugByte, 0), new PlugSpec("Controller 2", PortChoices, Atari5200.PlugByte, 4),
+            new PlugSpec("Controller 3", PortChoices, Atari5200.PlugByte + 1, 0), new PlugSpec("Controller 4", PortChoices, Atari5200.PlugByte + 1, 4),
+        ],
+        Devices =
+        [
+            new DeviceSpec("Trak-Ball 1", DeviceKind.Trackball, 0, Atari5200.BallBytes, 0, 1 << Atari5200.PortTrackball),
+            new DeviceSpec("Trak-Ball 2", DeviceKind.Trackball, 1, Atari5200.BallBytes + 3, 1, 1 << Atari5200.PortTrackball),
+            new DeviceSpec("Trak-Ball 3", DeviceKind.Trackball, 2, Atari5200.BallBytes + 6, 2, 1 << Atari5200.PortTrackball),
+            new DeviceSpec("Trak-Ball 4", DeviceKind.Trackball, 3, Atari5200.BallBytes + 9, 3, 1 << Atari5200.PortTrackball),
+        ],
+    };
 
     public PlatformInfo Info { get; } = new()
     {

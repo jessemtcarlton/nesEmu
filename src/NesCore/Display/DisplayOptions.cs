@@ -189,6 +189,16 @@ public sealed class DisplayOptions
         o.Signal = SignalMode.Rgb;
     }
 
+    /// <summary>These options with the picture shown <paramref name="widen"/> times as wide (a core's widescreen picture,
+    /// <see cref="Systems.IWidePictureCore"/>); this instance itself when <paramref name="widen"/> is 1 or less.</summary>
+    public DisplayOptions Widened(double widen)
+    {
+        if (!(widen > 1)) return this;
+        var o = Clone();
+        o.SourceStretch *= Math.Min(widen, 2);
+        return o;
+    }
+
     /// <summary>A copy that draws no frame at all (TV or handheld): captures of the picture alone, recordings of the console's pixels.</summary>
     public DisplayOptions WithoutFrame()
     {

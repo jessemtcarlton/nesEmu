@@ -226,6 +226,30 @@ static partial class GbaTest
             HwCheck(refused, "the Band-Brothers DS expansion cartridge is refused as unsupported");
         }
 
+        // A read of unused memory in the instruction after a DMA sees the DMA's last value; the one after that sees the prefetched
+        // opcode again. Hello Kitty Collection - Miracle Fashion Maker walks a heap list through open bus until a read gives 0,
+        // which a sound FIFO DMA of silence leaves on the bus (seen black-box: a load that waited for a DMA got 0)
+        {
+            var g = NewBiosGba(bios);
+            const uint code = 0x03007000;
+            g.Write32(code, 0xE1C010B0, false); // strh r1, [r0] (DMA3CNT_H: on, 32-bit, at once)
+            g.Write32(code + 4, 0xE5954000, false); // ldr r4, [r5] (10000000h: nothing answers)
+            g.Write32(code + 8, 0xE5956000, false); // ldr r6, [r5]
+            g.Write32(code + 12, 0xEAFFFFFE, false); // b .
+            g.Write32(code + 16, 0xE1A00000, false); // nop: the opcode prefetched while the second load runs
+            g.Write32(0x03006100, 0x12345678, false);
+            g.Write32(0x040000D4, 0x03006100, false); // DMA3SAD
+            g.Write32(0x040000D8, 0x03006104, false); // DMA3DAD
+            g.Write16(0x040000DC, 1, false); // one word
+            var c = g.Cpu;
+            c.R[0] = 0x040000DE; c.R[1] = 0x8400; c.R[5] = 0x10000000;
+            c.T = false; c.I = true;
+            c.Jump(code);
+            for (int k = 0; k < 8; k++) g.StepInstruction();
+            HwCheck(c.R[4] == 0x12345678 && c.R[6] == 0xE1A00000,
+                $"open bus after a DMA: its value for one instruction, then the prefetched opcode ({c.R[4]:X8}, {c.R[6]:X8})");
+        }
+
         RunHiResHw(bios); // high-resolution rotation (GbaTest.HiRes.cs)
 
         Console.WriteLine($"hardware rules{(bios != null ? " (user's BIOS)" : "")}: {(_hwFail == 0 ? "all passed" : _hwFail + " FAILED")}");

@@ -603,7 +603,8 @@ public partial class MainActivity : Activity
         };
         if (!p.Contains(PrefPort2) && p.GetBoolean(PrefZapper, false)) c.Port2 = PortDevice.Zapper; // old "Zapper" toggle
         _manualCfg = c;
-        _autoDev = p.GetBoolean(PrefAutoDev, true);
+        _host.AutoDevicesSetting = _autoDev = p.GetBoolean(PrefAutoDev, true);
+        LoadPortPrefs(); // MainActivity.Ports.cs
         _turboRate = p.GetInt(PrefTurbo, 15);
         _showTurbo = p.GetBoolean(PrefShowTurbo, false);
         _micBtn = p.GetBoolean(PrefMic, false);
@@ -649,7 +650,7 @@ public partial class MainActivity : Activity
 
     void SetExpansion(ExpansionDevice d) { var c = _host.Nes.InputConfig; c.Expansion = d; SetInputConfig(c, true); }
     void SetFourScore(bool on) { var c = _host.Nes.InputConfig; c.FourScore = on; SetInputConfig(c, true); }
-    void SetAutoDevices(bool on) { _autoDev = on; Store.Edit()!.PutBoolean(PrefAutoDev, on)!.Apply(); }
+    void SetAutoDevices(bool on) { _host.AutoDevicesSetting = _autoDev = on; Store.Edit()!.PutBoolean(PrefAutoDev, on)!.Apply(); }
 
     void SetTurboRate(int rate)
     {

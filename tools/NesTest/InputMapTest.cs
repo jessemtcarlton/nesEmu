@@ -316,7 +316,15 @@ static class InputMapTest
         Check(r.PadEdges(back, back | rb) == UInt128.One << (int)Hotkey.SaveState, "Back+RB fires save state only (combo suppresses the RB hotkey)");
         Check(r.Held(Hotkey.FastForward, null, 1UL << PadElem.RT, false), "RT held = fast forward (controller, window not in front)");
         Check(r.PadEdges(0, 1UL << PadElem.RT) == 0, "held hotkeys never fire as edges");
+        // the last hotkey that fires on a press (held ones, the arcade switches at the end, never fire as edges)
         var last = (Hotkey)(InputMap.HotkeyCount - 1);
+        while (InputMap.IsHeld(last)) last--;
+        var lastHeld = (Hotkey)(InputMap.HotkeyCount - 1);
+        var mHeld = InputMap.Defaults();
+        mHeld.Hotkeys[(int)lastHeld, 0] = Bind.Pad(PadElem.LB);
+        var rHeld = new InputResolver(mHeld);
+        Check(InputMap.IsHeld(lastHeld) && rHeld.Held(lastHeld, null, 1UL << PadElem.LB, false) && rHeld.PadEdges(0, 1UL << PadElem.LB) == 0,
+            $"the last hotkey ({InputMap.HotkeyName(lastHeld)}, number {(int)lastHeld}) is held from a controller, never an edge");
         var mLast = InputMap.Defaults();
         mLast.Hotkeys[(int)last, 0] = Bind.Pad(PadElem.LB);
         var rLast = new InputResolver(mLast);
@@ -448,19 +456,19 @@ static class InputMapTest
         var pt = new BindTarget(BindTarget.Pad1, (int)NesButton.Start, 1);
         Check(InputConflicts.UsesOf(m, pt, Bind.Pad(PadElem.A)).SequenceEqual(new[] { "Player 1 controller: A", "Player 1 controller: Super NES B" }),
             "same controller element twice for one player collides: " + string.Join(", ", InputConflicts.UsesOf(m, pt, Bind.Pad(PadElem.A))));
-        Check(InputConflicts.UsesOf(m, ht, Bind.Pad(PadElem.Start)).Count == 4, "a single controller hotkey on Start collides with every player's Start");
+        Check(InputConflicts.UsesOf(m, ht, Bind.Pad(PadElem.Start)).Count == InputMap.Players, "a single controller hotkey on Start collides with every player's Start (all eight)");
         Check(InputConflicts.UsesOf(m, ht, Bind.Pad(PadElem.Back, PadElem.RB)).Count == 0, "a combo hotkey does not collide with game buttons");
         {
             var mp = InputMap.Defaults();
-            for (int p = 0; p < 4; p++) mp.Player[p].Pad[(int)NesButton.PsL3, 0] = default; // LS free: the PlayStation's L3 has it by default
+            for (int p = 0; p < InputMap.Players; p++) mp.Player[p].Pad[(int)NesButton.PsL3, 0] = default; // LS free: the PlayStation's L3 has it by default
             mp.Player[0].Pad[(int)NesButton.B, 1] = Bind.Pad(PadElem.LS);
             for (int p = 1; p < 4; p++) mp.Player[p].Pad[(int)NesButton.TurboB, 0] = Bind.Pad(PadElem.LS);
-            var one = new[] { true, false, false, false };
+            var one = new bool[InputMap.Players]; one[0] = true; // players 1-8: only player 1 has a controller
             Check(InputConflicts.UsesOf(mp, ht, Bind.Pad(PadElem.LS), one).SequenceEqual(new[] { "Player 1 controller: B" }), "LS hotkey with one controller: only player 1 is reported");
-            Check(InputConflicts.UsesOf(mp, ht, Bind.Pad(PadElem.LS), new[] { false, true, false, false }).Count == 2, "LS hotkey: a connected player 2 is reported too");
+            Check(InputConflicts.UsesOf(mp, ht, Bind.Pad(PadElem.LS), [false, true, false, false, false, false, false, false]).Count == 2, "LS hotkey: a connected player 2 is reported too");
             mp.Player[0].Controller = "";
             Check(InputConflicts.UsesOf(mp, ht, Bind.Pad(PadElem.LS), one).Count == 0, "player set to no controller is never reported");
-            Check(InputConflicts.All(mp, padPlayers: one).Count == 0, "no clash list for unused players 2-4");
+            Check(InputConflicts.All(mp, padPlayers: one).Count == 0, "no clash list for unused players 2-8");
         }
         Check(InputConflicts.UsesOf(m, new BindTarget(BindTarget.Keyboard2, 0, 0), Bind.Key('X')).Count == 0, "keyboard 2 unused: no collision with keyboard 1");
     }
@@ -555,8 +563,11 @@ static class InputMapTest
         pads = new List<PadInfo> { P(Sw), P("xinput:1"), P(A), P(B), P(A2) };
         asg = PadAssigner.Assign(pads, m);
         Check(Owner(asg, pads, 1) == "xinput:1" && Owner(asg, pads, 0) == Sw && Owner(asg, pads, 2) == A && Owner(asg, pads, 3) == B, "any: XInput 2 -> player 2, others dealt in order");
-        Check(asg[0].Length == 2 && pads[asg[0][1]].Id == A2, "leftover pad also drives the first 'any' player");
-        m.Player[1].Controller = ""; m.Player[2].Controller = ""; m.Player[3].Controller = "";
+        Check(asg[4].Length == 1 && pads[asg[4][0]].Id == A2, "the fifth pad drives player 5");
+        pads = [.. Enumerable.Range(0, 9).Select(i => P("hid:pad" + i))];
+        asg = PadAssigner.Assign(pads, m);
+        Check(asg[0].Length == 2 && pads[asg[0][1]].Id == "hid:pad8", "a ninth pad, past the eight players, also drives the first 'any' player");
+        for (int o = 1; o < InputMap.Players; o++) m.Player[o].Controller = "";
         pads = new List<PadInfo> { P(A), P(B) };
         asg = PadAssigner.Assign(pads, m);
         Check(asg[0].Length == 2 && asg[1].Length == 0, "single 'any' player takes every unassigned pad");

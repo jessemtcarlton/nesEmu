@@ -40,6 +40,12 @@ public static class InputDb
         if (Has(n, Vaus)) return n.Contains("(j)") || n.Contains("japan") || n.Contains("arkanoid ii")
             ? new InputConfig { Expansion = ExpansionDevice.ArkanoidFamicom } : new InputConfig { Port2 = PortDevice.Arkanoid };
         if (Has(n, Zapper)) return new InputConfig { Port2 = PortDevice.Zapper };
+        if (n.Contains("oeka kids")) return new InputConfig { Expansion = ExpansionDevice.OekaKids };
+        if (n.Contains("hyper olympic") || n.Contains("hyper sports")) return n.Contains("(j)") || n.Contains("japan")
+            ? new InputConfig { Expansion = ExpansionDevice.KonamiHyperShot } : null;
+        if (n.Contains("exciting boxing")) return new InputConfig { Expansion = ExpansionDevice.ExcitingBoxing };
+        if (n.Contains("pachinko daisakusen")) return new InputConfig { Expansion = ExpansionDevice.Pachinko };
+        if (Has(n, PowerPad) && (n.Contains("family trainer") || n.Contains("(j)") || n.Contains("japan"))) return new InputConfig { Expansion = ExpansionDevice.FamilyTrainer };
         if (Has(n, PowerPad)) return new InputConfig { Port2 = n.Contains("track meet") || n.Contains("athletic world") || n.Contains("super team games") ? PortDevice.PowerPadB : PortDevice.PowerPadA };
         if (Has(n, FourScoreNames)) return new InputConfig { FourScore = true };
         return null;

@@ -359,6 +359,11 @@ public static class CoreFactory
                     PreciseGeometry = option("beamracer_ps1_precise") == "on",
                     PerspectiveCorrect = option("beamracer_ps1_perspective") == "on",
                     SubpixelRaster = option("beamracer_ps1_subpixel") == "on",
+                    RenderScale = option("beamracer_ps1_scale") is { Length: 2 } sc && sc[1] == 'x' && sc[0] is >= '1' and <= '8' ? sc[0] - '0' : 1,
+                    TrueColour = option("beamracer_ps1_true_colour") == "on",
+                    Widescreen = option("beamracer_ps1_widescreen") == "on",
+                    TextureFilter = option("beamracer_ps1_filter") == "on",
+                    Sharp2D = option("beamracer_ps1_sharp_2d") != "off",
                 };
                 if (fileName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) || fileName.EndsWith(".psx", StringComparison.OrdinalIgnoreCase))
                 {

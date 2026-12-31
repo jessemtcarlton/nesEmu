@@ -13,7 +13,7 @@ namespace BeamRacer.Libretro;
 /// (<see cref="MemoryMirror"/>) and its states in a fixed-size envelope (<see cref="StateSize"/>). libretro allows one core per
 /// process image, so this is a singleton (<see cref="Current"/>).
 /// </summary>
-public sealed unsafe class RetroCore : IDisposable
+public sealed unsafe partial class RetroCore : IDisposable
 {
     /// <summary>The loaded game's core, or null between retro_unload_game and retro_load_game.</summary>
     public static RetroCore? Current { get; private set; }
@@ -189,6 +189,7 @@ public sealed unsafe class RetroCore : IDisposable
         try { Current = new RetroCore(core); }
         catch { (core as IDisposable)?.Dispose(); throw; }
         Current.Describe();
+        Current.DescribeControllers(); // RetroCore.Devices.cs
         return true;
     }
 
@@ -235,6 +236,7 @@ public sealed unsafe class RetroCore : IDisposable
     {
         foreach (var m in _mirrors) m.Dispose();
         _mirrors.Clear();
+        FreeControllers();
         _save?.Dispose(); _system?.Dispose(); _video?.Dispose(); // also in _mirrors; Dispose is idempotent
         _raw.Dispose();
 #if LR_MD
@@ -261,12 +263,20 @@ public sealed unsafe class RetroCore : IDisposable
     {
         var (_, sw, sh) = Shown();
         int w = Math.Max(1, sw), h = Math.Max(1, sh);
-        // a core with a high-resolution picture can grow to 4 times its own (the Super NES's 1024 x 956, the GBA's 960 x 640)
-        int maxH = _core is IHiResPictureCore ? 960 : 512;
+        // a core with a high-resolution picture can grow to 4 times its own (the Super NES's 1024 x 956, the GBA's 960 x 640); the
+        // PlayStation's to its internal resolution times 512 x 480 (8x: 4096 x 3840)
+        int maxW = 1024, maxH = _core is IHiResPictureCore ? 960 : 512;
+        if (_core.System == ConsoleSystem.PlayStation && _core is IHiResPictureCore ps)
+        {
+            maxW = Math.Max(maxW, 512 * ps.HiResScale);
+            maxH = Math.Max(maxH, 480 * ps.HiResScale);
+        }
+        // a widescreen picture (the PlayStation's) is shown 4/3 as wide: 16:9
+        float widen = _core is IWidePictureCore wide ? (float)wide.PictureWiden : 1;
         return new RetroGameGeometry
         {
-            BaseWidth = (uint)w, BaseHeight = (uint)h, MaxWidth = (uint)Math.Max(w, 1024), MaxHeight = (uint)Math.Max(h, maxH),
-            AspectRatio = Handheld(_core.System) ? 0 : 4f / 3,
+            BaseWidth = (uint)w, BaseHeight = (uint)h, MaxWidth = (uint)Math.Max(w, maxW), MaxHeight = (uint)Math.Max(h, maxH),
+            AspectRatio = Handheld(_core.System) ? 0 : 4f / 3 * widen,
         };
     }
 
@@ -345,6 +355,7 @@ public sealed unsafe class RetroCore : IDisposable
                     int rk = RetroKeys.ToRetro(hid);
                     if (rk != 0 && state(0, RetroDevice.Keyboard, 0, (uint)rk) != 0) { kb.Set(ref frame, key.Bit, true); break; }
                 }
+        if (layout.Plugs.Count > 0 || layout.Slots.Count > 0) ReadDevices(ref frame, state); // RetroCore.Devices.cs
         return frame;
     }
 

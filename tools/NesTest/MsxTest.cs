@@ -39,6 +39,7 @@ static partial class MsxTest
         SnsmatEnablesInterrupts();
         VramRoutineFlags();
         Basic();
+        JapaneseFont();
         Fixture();
         Console.WriteLine(_fail == 0 ? "msxtest: all passed" : $"msxtest: {_fail} FAILED");
         return _fail == 0 ? 0 : 1;
@@ -253,6 +254,30 @@ static partial class MsxTest
                 $"{N(model)}: LDIRVM and LDIRMV leave F = 44h whatever F was ({F(0):X2} {F(1):X2} {F(3):X2} {F(4):X2})");
             Check(F(2) == (msx2 ? 0x43 : 0x00) && F(5) == (msx2 ? 0x43 : 0xFF),
                 $"{N(model)}: FILVRM leaves F = {(msx2 ? "43h" : "as it was")} ({F(2):X2} from 00h, {F(5):X2} from FFh)");
+        }
+    }
+
+    /// <summary>A Japanese machine's BIOS has the Japanese character set: kana where the international set has accented letters and
+    /// blocks, the yen sign at 5Ch; the international machines keep theirs. Animal Land's menu prints its Japanese through it.</summary>
+    static void JapaneseFont()
+    {
+        byte[] jp = MsxFont.Japanese, intl = MsxFont.Rom;
+        bool Drawn(int c) => jp.AsSpan(c * 8, 8).IndexOfAnyExcept((byte)0) >= 0;
+        bool Same(int c) => jp.AsSpan(c * 8, 8).SequenceEqual(intl.AsSpan(c * 8, 8));
+        int missing = Enumerable.Range(0x86, 0x9F - 0x86 + 1).Concat(Enumerable.Range(0xA1, 0xDF - 0xA1 + 1)).Concat(Enumerable.Range(0xE0, 0xFD - 0xE0 + 1))
+            .Count(c => c != 0x90 && !Drawn(c));
+        Check(missing == 0 && !Same(0xB1) && !Same(0x5C) && Same('A') && Same('a') && Drawn(0x01),
+            $"font: the Japanese set has every kana drawn ({missing} blank), differs at B1h and 5Ch and keeps ASCII letters");
+        foreach (var (region, want) in new[] { (MsxRegion.Japan, jp), (MsxRegion.Europe, intl) })
+        {
+            var m = new Msx(MsxModel.Msx1, region, false) { SampleRate = 44100 };
+            m.Load("test.rom", TestCartridge());
+            Frames(m, 120);
+            var vram = m.Vdp.Vram;
+            bool found = false;
+            foreach (int pattern in new[] { 0x0000, 0x0800 })
+                found |= vram.AsSpan(pattern + 0xB1 * 8, 8).SequenceEqual(want.AsSpan(0xB1 * 8, 8)) && vram.AsSpan(pattern + 0x5C * 8, 8).SequenceEqual(want.AsSpan(0x5C * 8, 8));
+            Check(found, $"font: a {region} MSX's screen uses its own character set (B1h and 5Ch in the pattern table)");
         }
     }
 

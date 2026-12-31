@@ -96,6 +96,18 @@ public static class StateSnapshot
         return new(doc);
     }
 
+    /// <summary>The body of a console's state file: format <paramref name="version"/> 2 is the named body (<see cref="SaveNamed"/>)
+    /// of this or another build; 1 is the raw body (<see cref="Save"/>) of an earlier build, with that build's
+    /// <see cref="LayoutSignature"/> in <paramref name="signature"/>, read through the layouts of the earlier builds kept as the
+    /// resource <paramref name="resource"/> of <paramref name="live"/>'s assembly. <paramref name="live"/> is the running console,
+    /// the root of the state. Nothing is changed until <see cref="NamedState.Apply"/>; a damaged body, or one of a build whose layout
+    /// is not kept, is an InvalidDataException.</summary>
+    public static NamedState ReadFile(int version, byte[] body, uint signature, object live, string resource)
+    {
+        ArgumentNullException.ThrowIfNull(live);
+        return version >= 2 ? ReadNamed(body, live.GetType()) : ReadEarlier(body, signature, live, live.GetType().Assembly, resource);
+    }
+
     /// <summary>A load by <see cref="NamedState.Apply"/> went through: the undo data a failed one keeps is not needed.</summary>
     public static void NamedLoadSucceeded() => StateSerializer.ClearUndo();
 
@@ -121,4 +133,8 @@ public sealed class NamedState
     /// when the state lacks some of this build's fields <paramref name="powerOn"/> runs first, so those get power-on values. May
     /// throw half way: the caller keeps an undo snapshot (<see cref="StateSnapshot.Save"/>) and loads it back.</summary>
     public void Apply(object root, Action powerOn) => _doc.Apply(root, powerOn);
+
+    /// <summary>The state holds an object of the class <paramref name="typeName"/> (its full name in the build that wrote it): an
+    /// optional part such as a drive, so a console can say why a state does not fit before it is applied.</summary>
+    public bool Holds(string typeName) => _doc.Holds(typeName);
 }

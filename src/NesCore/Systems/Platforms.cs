@@ -336,7 +336,28 @@ public static class Platforms
             Claim($"control {c.Device} {c.Name}", c.Offset, kind == InputControlKind.Axis ? c.Width : 1, kind == InputControlKind.Axis ? (c.Width == 2 ? 0xFFFFu : 0xFFu) : c.Mask);
             controls.Add(ic);
         }
-        try { return new InputLayout(ports, InputLayoutSpec.FlagsOffset, InputLayoutSpec.ResetFlag, InputLayoutSpec.PowerFlag, controls); }
+        // SDK 1.1: devices and plugs, in the platform's frame of up to InputLayoutSpec.MaxFrameSize bytes
+        int bytes = spec.Bytes;
+        if (bytes is < InputLayoutSpec.FrameSize or > InputLayoutSpec.MaxFrameSize)
+            throw new ArgumentException($"Platform {id}: the input frame's size {bytes} is not {InputLayoutSpec.FrameSize} to {InputLayoutSpec.MaxFrameSize} bytes");
+        Array.Resize(ref used, bytes);
+        var plugs = new List<InputPlug>();
+        foreach (var g in spec.Plugs ?? [])
+        {
+            if (g == null || g.Choices == null || g.Choices.Count is < 1 or > 16 || g.Offset < 0 || g.Offset >= bytes || g.Shift is not (0 or 4))
+                throw new ArgumentException($"Platform {id}: a plug does not fit the input frame (1-16 choices in a nibble of bytes 0-{bytes - 1})");
+            Claim("plug " + g.Port, g.Offset, 1, 0xFu << g.Shift);
+            plugs.Add(new InputPlug(g.Port, g.Choices, g.Offset, g.Shift));
+        }
+        var slots = new List<InputDeviceSlot>();
+        foreach (var d in spec.Devices ?? [])
+        {
+            if (d == null || !Enum.IsDefined(d.Kind) || d.Offset < 0 || d.Offset + d.Bytes > bytes || d.Player is < 0 or > 7 || d.Plug >= plugs.Count || (d.Plug >= 0 && d.Choices == 0))
+                throw new ArgumentException($"Platform {id}: device {d?.Device} does not fit the input frame");
+            for (int i = 0; i < d.Bytes; i++) Claim("device " + d.Device, d.Offset + i, 1, 0xFF);
+            slots.Add(new InputDeviceSlot(d.Device, (InputDeviceKind)(int)d.Kind, d.Player, d.Offset, d.Plug, d.Choices));
+        }
+        try { return new InputLayout(ports, InputLayoutSpec.FlagsOffset, InputLayoutSpec.ResetFlag, InputLayoutSpec.PowerFlag, controls, null, slots, plugs); }
         catch (ArgumentException e) { throw new ArgumentException($"Platform {id}: {e.Message}", e); }
     }
 

@@ -106,6 +106,7 @@ public sealed partial class Sms : IZ80Bus
     {
         var cart = SmsCartridge.Parse(rom, model);
         Cart = cart;
+        _fileName = fileName; // Sms.Paddle.cs: the paddle games by title
         _rom = cart.Rom;
         Model = model;
         // the file name wins (many Japanese releases carry an export region code), then the header

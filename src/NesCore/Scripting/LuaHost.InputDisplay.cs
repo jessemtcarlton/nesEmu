@@ -63,6 +63,7 @@ public sealed partial class LuaHost
         g["input"] = input;
         Fn(input, "layout", a => DynValue.NewTable(LayoutTable(InputCore)));
         RegisterKeyboard(input); // LuaHost.Keyboard.cs
+        RegisterDevices(input); // LuaHost.Devices.cs
     }
 
     // ------------------------------------------------------------------ get / set

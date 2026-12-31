@@ -1,7 +1,7 @@
 {
   "set": "msx2",
   "name": "MSX2",
-  "date": "2026-12-28",
+  "date": "2026-12-31",
   "tool": "NesTest compat, 60 s per game, scripted input",
   "source": "NesTest compat --json",
   "games": [
@@ -15,7 +15,7 @@
           "BG": {
             "on": 100,
             "shown": 98.8,
-            "drawn": 29865137,
+            "drawn": 29907120,
             "big": 872,
             "hidden": 0
           },
@@ -1639,7 +1639,7 @@
           "BG": {
             "on": 100,
             "shown": 100,
-            "drawn": 22962946,
+            "drawn": 23055679,
             "big": 858,
             "hidden": 0
           },
@@ -2123,7 +2123,7 @@
           "BG": {
             "on": 100,
             "shown": 100,
-            "drawn": 58807026,
+            "drawn": 58844681,
             "big": 875,
             "hidden": 0
           }
@@ -2170,19 +2170,19 @@
           "BG": {
             "on": 100,
             "shown": 100,
-            "drawn": 78857,
+            "drawn": 79531,
             "big": 12,
             "hidden": 0
           },
           "sprites": {
             "on": 100,
             "shown": 100,
-            "drawn": 296189,
-            "big": 150,
+            "drawn": 296352,
+            "big": 152,
             "hidden": 0
           }
         },
-        "pictured": 162,
+        "pictured": 164,
         "bare": 898,
         "modes": [
           "colour 0 opaque (TP)",
@@ -3426,7 +3426,7 @@
           "BG": {
             "on": 100,
             "shown": 100,
-            "drawn": 82704267,
+            "drawn": 82862729,
             "big": 886,
             "hidden": 0
           },
@@ -4092,7 +4092,7 @@
           "BG": {
             "on": 100,
             "shown": 100,
-            "drawn": 15207310,
+            "drawn": 15206336,
             "big": 891,
             "hidden": 0
           },
@@ -4124,7 +4124,7 @@
           "BG": {
             "on": 100,
             "shown": 100,
-            "drawn": 240664,
+            "drawn": 197560,
             "big": 0,
             "hidden": 0
           }

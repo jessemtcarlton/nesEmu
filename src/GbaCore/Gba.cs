@@ -153,6 +153,7 @@ public sealed partial class Gba
         {
             StepHook?.Invoke();
             Cpu.Step();
+            _dmaBusHeld = false;
         }
         if (_now >= _nextEvent) RunEvents();
     }

@@ -203,8 +203,8 @@ public partial class MainActivity
         {
             Choice(RL, ["Text", "Diagram"], () => (int)_host.InputDisplay.Options.Mode, i => SetInputDisplay(_host.InputDisplay.Options with { Mode = (InputDisplayMode)i }),
                 help: "Shown while On-screen display > Input display is on.");
-            int[] players = [1, 3, 0x1F];
-            Choice("Input display players", ["Player 1", "Players 1-2", "All"], () => Array.IndexOf(players, _host.InputDisplay.Options.Players & 0x1F),
+            int[] players = [1, 3, 0xFF];
+            Choice("Input display players", ["Player 1", "Players 1-2", "All"], () => Array.IndexOf(players, _host.InputDisplay.Options.Players & 0xFF),
                 i => SetInputDisplay(_host.InputDisplay.Options with { Players = players[i] }));
         }, [PrefInputDisplay]);
         Bind("idcorner", () => Choice(RL, ["Top left", "Top right", "Bottom left", "Bottom right"], () => (int)_host.InputDisplay.Options.Corner,
@@ -284,11 +284,11 @@ public partial class MainActivity
             off: FourScoreOff, reset: () => LoadInputPrefs(Store));
         Bind("nes-port2", () => Dropdown(RL, devNames, () => (int)_host.Nes.InputConfig.Port2, i => SetPortDevice(2, (PortDevice)i), help: RT), [PrefPort2],
             off: FourScoreOff);
-        Bind("nes-expansion", () => Choice(RL, ["None", "Famicom 4-player", "Arkanoid (FC)", "Family BASIC", "Hyper Shot", "Jissen Mahjong"],
-            () => (int)_host.Nes.InputConfig.Expansion, i => SetExpansion((ExpansionDevice)i), perRow: 2, help: RT), [PrefExp]);
+        Bind("nes-expansion", () => Choice(RL, ExpansionNames, () => (int)_host.Nes.InputConfig.Expansion, i => SetExpansion((ExpansionDevice)i), perRow: 2, help: RT), [PrefExp]);
         Bind("four-score", () => Toggle(RL, () => _host.Nes.InputConfig.FourScore, SetFourScore, help: RT), [PrefFourScore]);
         Bind("auto-devices", () => Toggle(RL, () => _autoDev, SetAutoDevices,
             help: "On: the game's header or name picks the devices (Zapper, paddle, Four Score). Off: your own choice."), [PrefAutoDev]);
+        BindPortRows(); // MainActivity.Ports.cs
         Bind("turbo", () => Stepper(RL, () => _turboRate + " / s", () => StepTurboRate(-1), () => StepTurboRate(1), RT), [PrefTurbo]);
         Bind("touch-dpad", () => Choice(RL, ["8-way (diagonals)", "4-way"], () => _controls.FourWay ? 1 : 0, i => SetFourWay(i == 1), help: RT), [PrefFourWay]);
         Bind("turbo-buttons", () => Toggle(RL, () => _showTurbo, SetShowTurbo, help: RT), [PrefShowTurbo]);

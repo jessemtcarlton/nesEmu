@@ -227,12 +227,14 @@ The firmware, Set the ROMs, Forget the ROMs and the mouse in pad port 2.
 
 ### PlayStation
 
-Set the BIOS file, Use the library's BIOS (forget the file), fast boot, the memory card in slot 2, **Every game uses the shared
+Set the BIOS file, Use the library's BIOS (forget the file), fast boot, and the three picture enhancements: Precise geometry
+(PGXP, less wobble), Perspective-correct textures and Subpixel rasterising (the last two need the first; they apply at once).
+Then Internal resolution (1x-8x), True colour (no dithering), Widescreen (16:9; needs precise geometry), Texture filtering
+(bilinear) and Keep 2D sharp (with filtering), all applied at once. Then the memory card in slot 2, **Every game uses the shared
 memory cards** (one pair of cards for every game unless a game chose its own in the [memory card
-manager](saves-and-states.md#memory-cards); applies at the next start of the game), the pads starting in analog
-mode, the three picture enhancements: Precise geometry (PGXP, less wobble), Perspective-correct textures and Subpixel
-rasterising (the last two need the first; they apply at once), and the sound interpolation (also on the Sound page). See
-[Enhancements](enhancements.md#playstation-picture-enhancements).
+manager](saves-and-states.md#memory-cards); applies at the next start of the game), the pads starting in analog mode, the
+sound interpolation (also on the Sound page) and the controller ports.
+See [Enhancements](enhancements.md#playstation-picture-enhancements).
 
 ### Atari computers
 

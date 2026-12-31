@@ -42,7 +42,7 @@ public sealed partial class Psx
 
     // ------------------------------------------------------------------ scheduler
 
-    public const int EvGpu = 0, EvTimers = 1, EvCd = 2, EvSio = 3, EvDma = 4, EvMdec = 5, EvCount = 6;
+    public const int EvGpu = 0, EvTimers = 1, EvCd = 2, EvSio = 3, EvDma = 4, EvMdec = 5, EvGun = 6, EvCount = 7;
     /// <summary>When each event is due (long.MaxValue: not scheduled).</summary>
     public readonly long[] EventAt = new long[EvCount];
     /// <summary>The earliest of <see cref="EventAt"/>: the CPU runs until then.</summary>
@@ -136,12 +136,13 @@ public sealed partial class Psx
             EventAt[ev] = long.MaxValue;
             switch (ev)
             {
-                case EvGpu: Gpu.LineEvent(); break;
+                case EvGpu: Gpu.LineEvent(); Sio.LineStarted(); break;
                 case EvTimers: Timers.Event(); break;
                 case EvCd: Cd.Event(); break;
                 case EvSio: Sio.Event(); break;
                 case EvDma: Dma.Event(); break;
                 case EvMdec: Mdec.Event(); break;
+                case EvGun: Sio.GunEvent(); break; // a Justifier's IRQ10 (Sio.Devices.cs)
             }
         }
         long n = long.MaxValue;

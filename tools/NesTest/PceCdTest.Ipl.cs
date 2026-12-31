@@ -293,6 +293,9 @@ static partial class PceCdTest
         finally { Directory.Delete(dir, true); }
     }
 
+    /// <summary>The ipl part's test disc (the cue sheet, two audio tracks and the data track with the program), for statecompat.</summary>
+    internal static Dictionary<string, byte[]> TestDiscFiles() => DiscFiles(AssembleProgram());
+
     static int Ipl()
     {
         int failed = 0;

@@ -25,9 +25,9 @@ static partial class CoreTest
         string sys = ConsoleSystems.Name(probe.System);
         probe.RunFrame();
         Check(probe.System == ConsoleSystem.SuperNes && Math.Abs(probe.FrameRate - 60.0988) < 1e-4 && probe.FrameWidth == 256
-            && probe.FrameHeight == 224 && probe.AudioChannels == 2 && probe.Input.Ports.Count == 2
+            && probe.FrameHeight == 224 && probe.AudioChannels == 2 && probe.Input.Ports.Count == 5
             && probe.Input.Ports[0].Buttons.Count == 12 && probe.Input.Ports[0].Buttons[3] == "Start" && probe.Input.FlagsOffset == 11,
-            $"{sys}: system, {probe.FrameRate:F4} fps, 256x224, stereo, two 12-button ports, flags at byte 11");
+            $"{sys}: system, {probe.FrameRate:F4} fps, 256x224, stereo, five 12-button ports (the Multiplayer 5), flags at byte 11");
         GbDeterminism(make, sys);
         StateFileMutations(make, sys, 40);
         GbRewind(make, sys);

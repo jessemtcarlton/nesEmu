@@ -124,7 +124,7 @@ public sealed unsafe partial class EmulatorHost
     /// <summary>Host input as the running core takes it. The NES gets every device. The other consoles get pad bytes holding the
     /// core's own frame (<see cref="FillSampler"/>): the Game Boy pad 1 (turbo pressed into its buttons here, so movies and netplay
     /// carry plain buttons), the Super NES pads 1-2 in bytes 0-3, the GBA's pad in bytes 0-1; plus the reset / power flags.</summary>
-    PortInput ForCore(in PortInput p) => NesActive ? p : WithTail(ForCoreBase(p)); // keys and media commands: EmulatorHost.Keyboard.cs
+    PortInput ForCore(in PortInput p) => NesActive ? p : WithDevices(WithTail(ForCoreBase(p))); // keys and media commands: EmulatorHost.Keyboard.cs; devices: EmulatorHost.Devices.cs
 
     PortInput ForCoreBase(in PortInput p)
     {
@@ -409,6 +409,7 @@ public sealed unsafe partial class EmulatorHost
             DetachTileHdLocked(); // EmulatorHost.HdTiles.cs: the last game's pack or recording
             _core = core;
             AttachKeyboard(); // EmulatorHost.Keyboard.cs
+            AttachDevices(); // EmulatorHost.Devices.cs
             ApplyDisplay(UserDisplay);
             _gameImage = image;
             _lastRom = ephemeralName == null ? (data, displayName, patch, patchName) : null;
@@ -458,6 +459,7 @@ public sealed unsafe partial class EmulatorHost
         ReleaseCpuDebugLocked(); // EmulatorHost.CpuDebug.cs
         _core = Nes;
         AttachKeyboard();
+        AttachDevices();
         _gameImage = null; _lastSaved = null;
         Md.CloseDiscs(); // a Sega CD game's files
         Snes.CloseMsu(); // a Super NES game's MSU-1 files (SnesCore/SnesMsuMedia.cs)
@@ -491,9 +493,11 @@ public sealed unsafe partial class EmulatorHost
                 for (int x = 0; x < W; x++) d[y * W + x] = Swap(_snesLow[sy * W + x]);
             }
             if (ConvertTileHd(src, w, h)) { } // an HD pack's picture (EmulatorHost.HdTiles.cs)
+            else if (ConvertHiResWide(w, h)) { } // the PlayStation's internal resolution (EmulatorHost.HiRes.cs)
             else if (w > Ppu.Width || h > Ppu.Height) ConvertConsoleHd(src, w, h);
             else if (!ConvertHiRes(w, h)) _hdValid = false; // high-resolution Mode 7 (EmulatorHost.HiRes.cs)
-            if ((MdActive || PceActive || bigPlugin) && (Display.SourceHeight != lh)) ApplyDisplay(UserDisplay); // 224 or 240 lines (PAL's V30)
+            // 224 or 240 lines (PAL's V30); a PlayStation game's widescreen switched
+            if ((MdActive || PceActive || bigPlugin) && (Display.SourceHeight != lh || Display.SourceStretch != PictureWiden)) ApplyDisplay(UserDisplay);
             return;
         }
         if (w > Ppu.Width)

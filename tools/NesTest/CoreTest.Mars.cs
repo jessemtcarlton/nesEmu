@@ -26,8 +26,8 @@ static partial class CoreTest
         for (int i = 0; i < 120; i++) probe.RunFrame();
         int count = md.Mars!.Comm[6];
         Check(probe.System == ConsoleSystem.Sega32X && probe.FrameWidth == 320 && probe.FrameHeight is 224 or 240 && probe.AudioChannels == 2
-            && probe.Input.Ports.Count == 2 && count > 60,
-            $"{sys}: system {probe.System}, {probe.FrameWidth}x{probe.FrameHeight}, {probe.AudioChannels} channels, the master SH-2 drew {count} frames in 120");
+            && probe.Input.Ports.Count == 8 && count > 60, // eight pads: a Team Player in each port (MdInputLayout)
+            $"{sys}: system {probe.System}, {probe.FrameWidth}x{probe.FrameHeight}, {probe.AudioChannels} channels, {probe.Input.Ports.Count} pads, the master SH-2 drew {count} frames in 120");
         var colours = new HashSet<uint>(probe.FrameBuffer.Take(probe.FrameWidth * probe.FrameHeight));
         Check(colours.Count > 100, $"{sys}: the 32X picture shows the pattern ({colours.Count} colours)");
         GbDeterminism(make, sys);

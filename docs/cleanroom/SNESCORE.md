@@ -523,3 +523,11 @@ the MSU-1 game's state of main e96937b (fixtures/States/snes/chips), whose raw c
 
 Where games showed a public document wrong or incomplete, the finding, its evidence and the proposed correction are in
 `docs/site/errata.md` ("Super NES and add-ons: details the documents leave open"). Nothing was sent to the documents' maintainers.
+
+## Controller-port devices (`Snes.Ports.cs`)
+
+Written from fullsnes ("SNES Controllers": "Mouse", "Mouse Bits", "Mouse Sensitivity", "Multiplayer 5", "Super Scope",
+"Justifier", "Light Pen/Gun I/O Ports" and the WRIO / OPHCT / OPVCT registers) only. Choices not given there (unverified):
+the mouse's normal and fast curves (the motion times itself, capped at 3 and 6), the guns' latch offset (X+40, Y+1 here),
+the brightness the sensor needs (G at 80h or B at C0h within two dots), the device each game wants (fullsnes' lists of Super
+Scope and Justifier titles; Mario Paint the mouse; the "START OF MULTI5 BIOS" string the Multiplayer 5).

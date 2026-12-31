@@ -322,22 +322,28 @@ Every item restarts a running MSX game.
   **Use the library's BIOS (forget the file)** goes back to the BIOS found in the library folders for the disc's region.
   BeamRacer has no PlayStation BIOS of its own. See [Firmware](firmware.md).
 - **Fast boot (skip the BIOS intro)**: the game starts where the BIOS would show its intro.
+- **Precise geometry (PGXP, less wobble)**: 3D vertices keep the GTE's full precision and depth, so models wobble and jitter
+  less. On its own the vertices are still rounded to whole pixels.
+- **Perspective-correct textures**: textures on 3D polygons follow their depth instead of warping. Needs precise geometry.
+- **Subpixel rasterising**: 3D edges fall between pixels instead of snapping to them. Needs precise geometry.
+- **Internal resolution**: **1x (the console's resolution)**, **2x** to **8x**: the picture drawn at that many times the
+  console's resolution.
+- **True colour (no dithering)**: 24-bit colour, no dither; off keeps the console's 15-bit look.
+- **Widescreen (16:9)**: 3D drawn narrower and the picture shown 16:9; 2D is stretched. Needs precise geometry.
+- **Texture filtering (bilinear)**, with **Keep 2D sharp** (on by default): textures blended smoothly; sprites and 2D screens
+  keep their sharp texels.
 - **Memory card in slot 2**: a second memory card (saved with the first in the game's save once anything is on it).
 - **Every game uses the shared memory cards**: one pair of cards for every game, as on a console, instead of each game's own;
   a game can still choose its own in [File > Memory cards](saves-and-states.md#memory-cards). Applies at the next start of
   the game.
 - **Pads start in analog mode (DualShock)**: the pads come up in analog mode, as if Analog were pressed (the Analog row
   still switches it).
-- **Precise geometry (PGXP, less wobble)**: 3D vertices keep the GTE's full precision and depth, so models wobble and jitter
-  less. On its own the vertices are still rounded to whole pixels.
-- **Perspective-correct textures**: textures on 3D polygons follow their depth instead of warping. Needs precise geometry.
-- **Subpixel rasterising**: 3D edges fall between pixels instead of snapping to them. Needs precise geometry.
 - **Sound interpolation**: Gaussian (console), the default, Cubic, Sinc, None / linear: how the voices read between their
   samples for what you hear ([Sound](sound.md#super-nes-and-playstation-sound-interpolation)). Applies at once.
 
 The BIOS and fast boot restart a running PlayStation game; the card is put in or taken out at once, the analog mode applies at
-the next reset, and the three picture switches and the sound interpolation apply at once. The picture switches change only
-the picture (the game runs exactly as on the console), so they work in netplay, movies and hardcore mode. See
+the next reset, and the picture switches and the sound interpolation apply at once. The picture switches change only the
+picture (the game runs exactly as on the console), so they work in netplay, movies and hardcore mode. See
 [Enhancements](enhancements.md#playstation-picture-enhancements).
 
 ### Emulation > Atari computers (400 / 800 / XL / XE)

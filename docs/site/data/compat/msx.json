@@ -1,7 +1,7 @@
 {
   "set": "msx",
   "name": "MSX",
-  "date": "2026-12-28",
+  "date": "2026-12-31",
   "tool": "NesTest compat, 60 s per game, scripted input",
   "source": "NesTest compat --json",
   "games": [
@@ -53,10 +53,10 @@
       "status": "ok",
       "check": "ok",
       "layers": {
-        "sampled": 882,
+        "sampled": 881,
         "layers": {},
         "pictured": 0,
-        "bare": 882,
+        "bare": 881,
         "modes": [
           "TMS graphics II",
           "TMS text mode"
@@ -1088,14 +1088,17 @@
     },
     {
       "title": "Car Jamboree (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 2",
+      "status": "ok",
+      "check": "ok",
       "layers": {
-        "sampled": 0,
+        "sampled": 828,
         "layers": {},
         "pictured": 0,
-        "bare": 0
+        "bare": 828,
+        "modes": [
+          "TMS graphics II",
+          "TMS text mode"
+        ]
       }
     },
     {
@@ -1145,12 +1148,12 @@
       "title": "Casio Ski Command (Japan)",
       "status": "ok",
       "check": "ok",
-      "reason": "one colour for the last 90 frames (a fade)",
+      "reason": "one colour for the last 369 frames (a fade)",
       "layers": {
-        "sampled": 32,
+        "sampled": 38,
         "layers": {},
         "pictured": 0,
-        "bare": 32,
+        "bare": 38,
         "modes": [
           "TMS graphics II",
           "TMS text mode"
@@ -3898,9 +3901,9 @@
     },
     {
       "title": "Karamaru (Japan)",
-      "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 1",
+      "status": "fails",
+      "check": "basic-error",
+      "reason": "Syntax error",
       "layers": {
         "sampled": 898,
         "layers": {},
@@ -4267,11 +4270,12 @@
       "title": "Ladder Building (Japan)",
       "status": "ok",
       "check": "ok",
+      "reason": "one colour for the last 56 frames (a fade)",
       "layers": {
-        "sampled": 883,
+        "sampled": 869,
         "layers": {},
         "pictured": 0,
-        "bare": 883,
+        "bare": 869,
         "modes": [
           "TMS graphics II"
         ]
@@ -5870,8 +5874,7 @@
         "pictured": 0,
         "bare": 898,
         "modes": [
-          "TMS graphics II",
-          "TMS text mode"
+          "TMS graphics II"
         ]
       }
     },
@@ -6905,8 +6908,8 @@
     {
       "title": "Super Billiards (Japan)",
       "status": "flagged",
-      "check": "blank-end",
-      "reason": "one colour since frame 1",
+      "check": "frozen",
+      "reason": "picture unchanged since frame 91",
       "layers": {
         "sampled": 898,
         "layers": {},
@@ -7066,10 +7069,10 @@
       "status": "ok",
       "check": "ok",
       "layers": {
-        "sampled": 878,
+        "sampled": 892,
         "layers": {},
         "pictured": 0,
-        "bare": 878,
+        "bare": 892,
         "modes": [
           "TMS graphics II",
           "TMS text mode"

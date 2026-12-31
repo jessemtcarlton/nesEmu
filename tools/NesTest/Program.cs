@@ -10,6 +10,7 @@ using NesCore;
 //   NesTest fuzz [--seed N] [--iters N] [--secs N] [--jobs N] [--only a,b] [--out dir]   (mutation fuzzer for every file/packet parser, see FuzzTest.cs)
 //   NesTest leaktest [dir] [--rounds N] [--max N]                   (load/run/state/movie/rewind every ROM repeatedly; heap and handles must not grow)
 //   NesTest shot <rom> <frames> <out.png> [input options, see InputOpts.cs]; inputtest   (controller devices)
+//   NesTest inputdevtest   (shared device kinds and plugs, light guns, mice, multitaps, the arcade panel; movies and netplay)
 //   NesTest wav <rom> <seconds> <out.wav> [--press <hex>@<from>-<to>]...   (render audio to a 16-bit mono WAV)
 //   NesTest nsfwav <file.nsf> <track> <seconds> <out.wav> [--rate <hz>]   (render one NSF track (1-based) to a WAV)
 //   NesTest audiotest                                               (poke expansion-audio chips, check frequencies)
@@ -29,7 +30,7 @@ using NesCore;
 //   NesTest sneschips [sweep <dir> <outdir> [--seconds S]]   (Super NES enhancement-chip replacements, SnesChipTest.cs)
 //   NesTest msutest   (the Super NES MSU-1 add-on on synthetic files: registers, tracks, loop, volume, mixing, zip, save states; SnesMsuTest.cs)
 //   NesTest snesscrolltest [--roms <dir>]   (Super NES BGnHOFS write-twice and HDMA started mid-frame, synthetic ROMs; --roms Aladdin and Earthworm Jim; SnesScrollTest.cs)
-//   NesTest statelayouts <dir> [--state <rom> <stem>]   (an earlier build's Super NES save-state layouts, or a fixture state of it; scripts/snes-state-layouts.sh)
+//   NesTest statelayouts <dir> [--core <name>] [--state <rom> <stem>]   (an earlier build's save-state layouts of a core, or a Super NES fixture state of it; scripts/state-layouts.sh)
 //   NesTest gbframes <rom> [frames] [--model dmg|cgb]; gbshot <rom> <frames> <out.png>   (Game Boy speed, screenshot)
 //   NesTest hiresshot <rom|zip> <frames> <out-prefix> [--scale 2|3|4] [--smooth] [--press frame:hex]... [--bench N]   (high-resolution Mode 7 / rotation: before / after pictures and speed, HiResShot.cs)
 //   NesTest gbsensortest [--verbose]; gbsensorshot <rom|zip> <script> <outdir> [--model dmg|cgb] [--picture png]   (Game Boy Camera / MBC7 tilt, GbSensorTest.cs)
@@ -163,6 +164,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "ntsccal" => FilterTest.Calibrate(),
     "debugtest2" => DebugTest2.Run(args),
     "inputtest" => InputTest.Run(),
+    "inputdevtest" => InputDevTest.Run(args),
     "familybasictest" => FamilyBasicTest.Run(args),
     "androidinputtest" => AndroidInputTest.Run(),
     "tvtest" => TvTest.Run(),

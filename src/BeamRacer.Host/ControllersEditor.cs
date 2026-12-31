@@ -134,7 +134,7 @@ public sealed class ControllersEditor
         if (cap.PadIndex >= 0 && cap.PadIndex < capDevs.Length)
         {
             var d = capDevs[cap.PadIndex];
-            for (int o = 0; o < 4; o++)
+            for (int o = 0; o < InputMap.Players; o++)
                 if (o != p && string.Equals(Map.Player[o].Controller, d.Id, StringComparison.OrdinalIgnoreCase)) Map.Player[o].Controller = InputMap.AnyController;
             pl.Controller = d.Id;
             pl.ControllerName = d.Name;
@@ -312,12 +312,12 @@ public sealed class ControllersEditor
         for (int i = 0; i < devs.Length; i++)
         {
             int idx = i;
-            string drives = string.Join(", ", Enumerable.Range(0, 4).Where(p => assign[p].Contains(idx)).Select(p => "Player " + (p + 1)));
+            string drives = string.Join(", ", Enumerable.Range(0, InputMap.Players).Where(p => assign[p].Contains(idx)).Select(p => "Player " + (p + 1)));
             rows.Add((devs[i].Name, drives.Length == 0 ? "nobody" : drives, i < masks.Length ? Pressed(masks[i], devs[i].Family) : "", devs[i]));
         }
         if (devs.Length == 0) rows.Add(("(no controllers connected)", "", "", null));
-        var players = new (string, bool)[4];
-        for (int p = 0; p < 4; p++)
+        var players = new (string, bool)[InputMap.Players];
+        for (int p = 0; p < InputMap.Players; p++)
         {
             var parts = new List<string>();
             var pl = Map.Player[p];

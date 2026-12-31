@@ -1,4 +1,5 @@
 using NesCore;
+using NesCore.Arcade;
 using NesCore.Systems;
 
 namespace NesEmu;
@@ -63,15 +64,25 @@ public sealed class Input
     /// <summary>UI thread: a hotkey's key / controller combination is down right now (frame advance / rewind hold-to-repeat).</summary>
     public bool HotkeyHeld(Hotkey h) => _res.Held(h, Keys(AppActive()), _hotPrev | _anyPads, false);
 
-    /// <summary>Vs. System front panel: coin 1/2 (held), service.</summary>
-    public void ApplyVs(VsSystem? vs)
+    /// <summary>The arcade panel (a Vs. System's coin door): the coin, Service, Test and Tilt hotkeys held now, into the sampler's
+    /// panel byte, which travels in the frame (movies and netplay replay a coin). <paramref name="plugged"/>: the running game has
+    /// a coin door (else the byte stays empty).</summary>
+    public void ApplyPanel(InputSampler s, bool plugged)
     {
-        if (vs == null) return;
+        ArgumentNullException.ThrowIfNull(s);
+        s.PanelPlugged = plugged;
+        if (!plugged) { s.Panel.Hold(0); return; }
         var r = _res;
         var k = Keys(AppActive());
-        vs.SetCoin(0, r.Held(Hotkey.VsCoin1, k, _anyPads, false));
-        vs.SetCoin(1, r.Held(Hotkey.VsCoin2, k, _anyPads, false));
-        vs.Service = r.Held(Hotkey.VsService, k, _anyPads, false);
+        int b = 0;
+        if (r.Held(Hotkey.VsCoin1, k, _anyPads, false)) b |= ArcadePanel.Coin1;
+        if (r.Held(Hotkey.VsCoin2, k, _anyPads, false)) b |= ArcadePanel.Coin2;
+        if (r.Held(Hotkey.ArcadeCoin3, k, _anyPads, false)) b |= ArcadePanel.Coin3;
+        if (r.Held(Hotkey.ArcadeCoin4, k, _anyPads, false)) b |= ArcadePanel.Coin4;
+        if (r.Held(Hotkey.VsService, k, _anyPads, false)) b |= ArcadePanel.Service;
+        if (r.Held(Hotkey.ArcadeTest, k, _anyPads, false)) b |= ArcadePanel.Test;
+        if (r.Held(Hotkey.ArcadeTilt, k, _anyPads, false)) b |= ArcadePanel.Tilt;
+        s.Panel.Hold(b);
     }
 
     /// <summary>Polls the controllers and returns each connected one's active elements (index = <see cref="IPadBackend.Connected"/>).</summary>
@@ -115,18 +126,38 @@ public sealed class Input
         bool familyKeyboard = system == ConsoleSystem.Nes && cfg.Expansion == ExpansionDevice.FamilyBasicKeyboard;
         _typing = familyKeyboard && KeyboardMode;
         var keys = Keys(active);
-        bool powerPad = cfg.Port1 is PortDevice.PowerPadA or PortDevice.PowerPadB || cfg.Port2 is PortDevice.PowerPadA or PortDevice.PowerPadB;
+        bool powerPad = cfg.Port1 is PortDevice.PowerPadA or PortDevice.PowerPadB || cfg.Port2 is PortDevice.PowerPadA or PortDevice.PowerPadB
+            || (system == ConsoleSystem.Nes && UsesMatKeys(cfg.Expansion));
         bool mahjong = system == ConsoleSystem.Nes && cfg.Expansion == ExpansionDevice.JissenMahjong;
         s.MahjongPlugged = mahjong;
         if (!mahjong) s.Mahjong = 0;
         var devs = PollPads(r, active || r.Background);
         EnsureAssignment(r, devs);
         int turbo = 0, p1 = 0;
+        var dev = DeviceSink;
         for (int p = 0; p < InputMap.Players; p++)
         {
             ulong m = 0;
             foreach (int i in _assign[p]) if (i < devs.Length) m |= _masks[i];
             int v = r.Resolve(p, keys, m, powerPad, system);
+            dev?.SetPad(p, DevicePadOf(r.ResolveRows(p, keys, m, powerPad, system))); // the player's light gun, mouse or paddle
+            if (dev != null && (active || r.Background))
+            {
+                // the player's first pad's left stick and right trigger drive its paddles, dials, trackballs and pedals
+                foreach (int i in _assign[p])
+                {
+                    if (i >= devs.Length || !devs[i].Connected) continue;
+                    var st = devs[i].State;
+                    dev.SetAnalog(p, st.LX, st.LY, st.RT);
+                    break;
+                }
+            }
+            if (p >= 4 && !(system is ConsoleSystem.SuperNes or ConsoleSystem.MegaDrive || Platforms.IsPlugin(system)))
+            {
+                // players 5-8: the multitaps in the core's layout (DeviceSampler.Fill puts them where it says; netplay and scripts too)
+                dev?.SetPort(p, (uint)InputResolver.Clean(v, system));
+                continue;
+            }
             if (system == ConsoleSystem.PcEngine)
             {
                 // the PC Engine's 16-bit pads (InputSampler.WidePads: players 1-4 in frame bytes 0-7; EmulatorHost.ForCore)
@@ -136,10 +167,11 @@ public sealed class Input
             }
             if (system == ConsoleSystem.PlayStation)
             {
-                // the PlayStation's pads and sticks (InputSampler.Ps1Pads; EmulatorHost.ForCore): pads 1-2 only
+                // the PlayStation's pads and sticks (InputSampler.Ps1Pads; EmulatorHost.ForCore): pads 1-2 with their sticks, pads
+                // 3-8 (on multitaps) as buttons only, through the device sampler (DeviceSampler.Fill: the layout's ports)
                 // (a controller element bound to a stick row moves the stick only: the d-pad rows share the left stick by default)
-                if (p > 1) continue;
                 int c = InputResolver.Clean(r.Resolve(p, keys, m & ~r.Ps1StickElems(p), powerPad, system), system);
+                if (p > 1) { dev?.SetPort(p, (uint)(c & 0xFFFF)); continue; }
                 int sticks = Ps1Sticks(r, p, keys, m, devs);
                 if (p == 0) { s.Pad1 = c & 0x1FFFF; s.Pad3 = sticks; }
                 else { s.Pad2 = c & 0x1FFFF; s.Pad4 = sticks & 0xFFFF; }
@@ -154,6 +186,7 @@ public sealed class Input
                 if (p == 0) { s.Pad1 = c & 0xFF; s.Pad2 = c >> 8; }
                 else if (p == 1 && system is not (ConsoleSystem.GameBoyAdvance or ConsoleSystem.VirtualBoy)) { s.Pad3 = c & 0xFF; s.Pad4 = c >> 8; }
                 else if (p == 1) s.Pad3 = s.Pad4 = 0;
+                else dev?.SetPort(p, (uint)c); // players 3 and 4 on a multitap (the core's layout says where; DeviceSampler.Fill)
                 continue;
             }
             if (p == 0 && mahjong)
@@ -212,6 +245,33 @@ public sealed class Input
             packed |= (value & 0xFF) << (8 * a);
         }
         return packed;
+    }
+
+    /// <summary>The Famicom expansion devices whose buttons are the Power Pad's key grid (the Family Trainer mat, the punching bag's
+    /// sensors on 1-8, the Party Tap's buttons on 1-6).</summary>
+    public static bool UsesMatKeys(ExpansionDevice e) => e is ExpansionDevice.FamilyTrainer or ExpansionDevice.ExcitingBoxing or ExpansionDevice.PartyTap;
+
+    /// <summary>Where <see cref="Apply"/> puts each player's device actions and the pads of players 3 and 4 on the consoles with
+    /// two-byte pads (a multitap), or null. Set by the host.</summary>
+    public DeviceSampler? DeviceSink { get; set; }
+
+    /// <summary>The device actions of a player's held rows (<see cref="InputResolver.ResolveRows"/>): the d-pad moves, B (the Super
+    /// NES B) fires, A is the second button, Y / X the third and fourth, Start, Select shoots off the screen.</summary>
+    public static DevicePad DevicePadOf(long rows)
+    {
+        bool R(NesButton b) => (rows >> (int)b & 1) != 0;
+        var d = DevicePad.None;
+        if (R(NesButton.Up)) d |= DevicePad.Up;
+        if (R(NesButton.Down)) d |= DevicePad.Down;
+        if (R(NesButton.Left)) d |= DevicePad.Left;
+        if (R(NesButton.Right)) d |= DevicePad.Right;
+        if (R(NesButton.B) || R(NesButton.SnesB)) d |= DevicePad.Fire;
+        if (R(NesButton.A) || R(NesButton.SnesA)) d |= DevicePad.Second;
+        if (R(NesButton.SnesY)) d |= DevicePad.Third;
+        if (R(NesButton.SnesX)) d |= DevicePad.Fourth;
+        if (R(NesButton.Start)) d |= DevicePad.Start;
+        if (R(NesButton.Select)) d |= DevicePad.OffScreen;
+        return d;
     }
 
     /// <summary>Emulation thread, after <see cref="Apply"/>: the state of the first connected controller that drives player 1

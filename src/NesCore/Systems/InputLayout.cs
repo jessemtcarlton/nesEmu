@@ -7,23 +7,38 @@ namespace NesCore.Systems;
 /// (player 1) contributes its whole frame, and player k+1 the first port of its own frame, which becomes port k.
 /// A system with special rules (the NES's turbo bits) derives from this class. Devices that are not a port's buttons (the
 /// NES light gun, paddle and mat) are <see cref="Controls"/>; the input display and scripts find them there. A computer's
-/// keyboard is <see cref="Keyboard"/> (a bit per key; every player's keys are combined in netplay).
+/// keyboard is <see cref="Keyboard"/> (a bit per key; every player's keys are combined in netplay). Light guns, mice, axes,
+/// dials and trackballs are <see cref="Slots"/> (one encoding per kind, filled by the apps' shared device sampler), and what is
+/// plugged into each port is a <see cref="InputPlug"/> in the frame.
 /// </summary>
 public class InputLayout
 {
     public InputLayout(IReadOnlyList<InputPort> ports, int flagsOffset, byte resetFlag, byte powerFlag, IReadOnlyList<InputControl>? controls = null,
-        InputKeyboard? keyboard = null)
+        InputKeyboard? keyboard = null, IReadOnlyList<InputDeviceSlot>? slots = null, IReadOnlyList<InputPlug>? plugs = null)
     {
         ArgumentNullException.ThrowIfNull(ports);
+        // pads, devices and plugs may sit anywhere before the media command (a multitap's pads and the guns in the tail)
+        const int End = InputFrame.MediaOffset;
         foreach (var p in ports)
-            if (p.Width is < 1 or > 4 || p.Offset < 0 || p.Offset + p.Width > InputFrame.PadBytes || p.Buttons.Count > 8 * p.Width)
+            if (p.Width is < 1 or > 4 || p.Offset < 0 || p.Offset + p.Width > End || p.Buttons.Count > 8 * p.Width)
                 throw new ArgumentException($"Input port {p.Name} does not fit an input frame", nameof(ports));
         if ((uint)flagsOffset >= InputFrame.PadBytes) throw new ArgumentOutOfRangeException(nameof(flagsOffset));
-        controls ??= [];
-        var devices = new List<string>();
-        foreach (var c in controls)
+        plugs ??= [];
+        foreach (var g in plugs)
+            if (g.Offset is < 0 or >= End || g.Shift is not (0 or 4) || g.Choices.Count is < 1 or > 16)
+                throw new ArgumentException($"Input plug {g.Port} does not fit an input frame", nameof(plugs));
+        slots ??= [];
+        var all = new List<InputControl>(controls ?? []);
+        foreach (var d in slots)
         {
-            if (c.Width is < 1 or > 2 || c.Offset < 0 || c.Offset + (c.Kind == InputControlKind.Axis ? c.Width : 1) > InputFrame.PadBytes
+            if (d.Offset < 0 || d.Offset + d.Bytes > End || d.Player is < 0 or > 7 || d.Plug >= plugs.Count || (d.Plug >= 0 && d.Choices == 0))
+                throw new ArgumentException($"Input device {d.Device} does not fit an input frame", nameof(slots));
+            all.AddRange(d.Controls());
+        }
+        var devices = new List<string>();
+        foreach (var c in all)
+        {
+            if (c.Width is < 1 or > 2 || c.Offset < 0 || c.Offset + (c.Kind == InputControlKind.Axis ? c.Width : 1) > End
                 || (c.Kind != InputControlKind.Axis && c.Mask == 0) || c.Max <= c.Min)
                 throw new ArgumentException($"Input control {c.Device} {c.Name} does not fit an input frame", nameof(controls));
             if (!devices.Contains(c.Device)) devices.Add(c.Device);
@@ -35,9 +50,25 @@ public class InputLayout
                     throw new ArgumentException($"The keyboard overlaps input port {p.Name}", nameof(keyboard));
             if (flagsOffset >= keyboard.Offset && flagsOffset < keyboard.Offset + keyboard.Bytes)
                 throw new ArgumentException("The keyboard overlaps the reset / power flags", nameof(keyboard));
+            foreach (var d in slots)
+                if (d.Offset < keyboard.Offset + keyboard.Bytes && keyboard.Offset < d.Offset + d.Bytes)
+                    throw new ArgumentException($"The keyboard overlaps input device {d.Device}", nameof(keyboard));
         }
-        Ports = ports; FlagsOffset = flagsOffset; ResetFlag = resetFlag; PowerFlag = powerFlag; Controls = controls; Devices = devices;
-        Keyboard = keyboard;
+        Ports = ports; FlagsOffset = flagsOffset; ResetFlag = resetFlag; PowerFlag = powerFlag; Controls = all; Devices = devices;
+        Keyboard = keyboard; Slots = slots; Plugs = plugs;
+    }
+
+    /// <summary>The devices besides the pads that the apps fill (light guns, mice, axes, dials, trackballs); empty for most systems.</summary>
+    public IReadOnlyList<InputDeviceSlot> Slots { get; }
+
+    /// <summary>What can be plugged into the ports (the pad, a light gun, a mouse, a multitap); empty for most systems.</summary>
+    public IReadOnlyList<InputPlug> Plugs { get; }
+
+    /// <summary>The live slot of a kind that player <paramref name="player"/> drives in a frame, or null.</summary>
+    public InputDeviceSlot? LiveSlot(in InputFrame frame, int player, InputDeviceKind kind)
+    {
+        foreach (var d in Slots) if (d.Player == player && d.Kind == kind && d.Live(this, frame)) return d;
+        return null;
     }
 
     /// <summary>The system's keyboard, or null (the consoles).</summary>
@@ -91,7 +122,32 @@ public class InputLayout
         var f = new InputFrame();
         SetButtons(ref f, 0, GetButtons(live, 0));
         Keyboard?.CopyKeys(live, ref f, false); // a shared keyboard: anyone may type
+        CopyOwnDevices(live, ref f);
         return f;
+    }
+
+    /// <summary>Netplay: a joiner's own devices are the slots of player 1 in its frame (its mouse, its aim).</summary>
+    protected void CopyOwnDevices(in InputFrame live, ref InputFrame contribution)
+    {
+        foreach (var d in Slots)
+            if (d.Player == 0)
+                for (int i = 0; i < d.Bytes; i++) contribution[d.Offset + i] = live[d.Offset + i];
+    }
+
+    /// <summary>Netplay: player <paramref name="player"/>'s slots in the merged frame get the devices of player 1's slots of the same
+    /// kind in that player's contribution.</summary>
+    protected void MergeDevices(ref InputFrame merged, int player, in InputFrame contribution)
+    {
+        foreach (var d in Slots)
+        {
+            if (d.Player != player) continue;
+            foreach (var own in Slots)
+            {
+                if (own.Player != 0 || own.Kind != d.Kind) continue;
+                for (int i = 0; i < d.Bytes; i++) merged[d.Offset + i] = contribution[own.Offset + i];
+                break;
+            }
+        }
     }
 
     /// <summary>Netplay: the frame every peer applies, from each player's contribution (index = player).</summary>
@@ -100,6 +156,7 @@ public class InputLayout
         var m = perPlayer[0];
         for (int k = 1; k < perPlayer.Length && k < Ports.Count; k++) SetButtons(ref m, k, GetButtons(perPlayer[k], 0));
         if (Keyboard is { } kb) for (int k = 1; k < perPlayer.Length; k++) kb.CopyKeys(perPlayer[k], ref m, true);
+        for (int k = 1; k < perPlayer.Length; k++) MergeDevices(ref m, k, perPlayer[k]);
         return m;
     }
 }

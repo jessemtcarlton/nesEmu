@@ -46,7 +46,13 @@ and the late-HBLANK comb, NUSIZ copies, VDEL, collisions every visible pixel, th
 the shown window and frame rate follow it, so games with odd counts stay still. Bank switching (`Cart2600.cs`, `.Dpc.cs`,
 `.Ar.cs`) covers 2K/4K, F8/F6/F4/EF (+ Superchip), FA, FE, E0, E7 (16 and 8 KB), 3F, 3E, UA, 0840, SB, X07, CV, DPC and
 the Supercharger; `Detect2600.cs` picks the scheme from size and code patterns. Controllers: joystick, paddles, driving,
-keypad, booster grip (`Atari2600.Input.cs`); console switches are platform commands with hotkeys.
+keypad, booster grip and the Trak-Ball in joystick and trackball mode (`Atari2600.Input.cs`, `AtariTrackball.cs`); console
+switches are platform commands with hotkeys. With SDK 1.1 the platform's frame is 31 bytes: byte 12 says what each port holds
+(Automatic = the Controllers settings, else the game), and the app fills the paddles (axes), the driving controllers (dials)
+and the Trak-Balls from the mouse, a pad's stick or keys, so they are chosen in Emulation > Platforms and recorded in movies.
+The 5200's Trak-Ball (a port's choice, SDK 1.1) pushes the pots by the roll's speed (scale unverified). The 8-bit computers'
+ports (`A8/Atari8.Ports.cs`, Emulation > Atari > Controller ports) take a joystick, two paddles (POT0-7: 228 to 1) or the
+Trak-Ball in either mode (four ports on the 400 / 800, two on the XL / XE).
 
 ## 5200
 

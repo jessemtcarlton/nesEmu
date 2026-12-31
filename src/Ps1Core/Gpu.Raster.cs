@@ -61,7 +61,7 @@ public sealed partial class Gpu
         u = ((u & 0xFF) & _winAndU) | _winOrU;
         v = ((v & 0xFF) & _winAndV) | _winOrV;
         int row = ((_tpY + v) & 511) * VramWidth;
-        var vram = _draw;
+        var vram = Vram;
         switch (_tpDepth)
         {
             case 0:
@@ -93,7 +93,7 @@ public sealed partial class Gpu
     void Shade(int x, int y, int r, int g, int b, int u, int v)
     {
         int i = y * VramWidth + x;
-        var vram = _draw;
+        var vram = Vram;
         ushort old = vram[i];
         if (CheckMask && (old & 0x8000) != 0) return;
         int r5, g5, b5;
@@ -182,7 +182,7 @@ public sealed partial class Gpu
         }
         Triangle(v[0], v[1], v[2], gouraud);
         if (quad) Triangle(v[1], v[2], v[3], gouraud);
-        if (_shadow != null) EnhancedPolygon(v, c);
+        if (_hd != null) HdPolygon(v, c);
     }
 
     void Triangle(Vertex a, Vertex b, Vertex c, bool gouraud)
@@ -324,8 +324,15 @@ public sealed partial class Gpu
         uint c0 = Fifo[0];
         uint p0 = Fifo[1];
         uint c1 = gouraud ? Fifo[2] : c0;
-        uint p1 = Fifo[gouraud ? 3 : 2];
+        int at1 = gouraud ? 3 : 2;
+        uint p1 = Fifo[at1];
         DrawLine(Sx(p0) + OffsetX, Sy(p0) + OffsetY, c0, Sx(p1) + OffsetX, Sy(p1) + OffsetY, c1);
+        if (_hd != null)
+        {
+            // the enhanced VRAM's line, from precise ends where they came from the GTE (Gpu.Hd.cs)
+            HdLineStart(_fifoTag[1], p0);
+            HdLineTo(_fifoTag[at1], p1, c0, c1);
+        }
     }
 
     void DrawFirstPolylineSegment()
@@ -358,6 +365,7 @@ public sealed partial class Gpu
         _semiMode = (int)((TexPage >> 5) & 3);
         _dither = (TexPage & 0x200) != 0;
         DrawLine(_plX, _plY, prev, nx, ny, col);
+        if (_hd != null) HdLineTo(_pg?.Incoming ?? 0, v, prev, col);
         _plX = nx; _plY = ny;
         if (gouraud) { _plR = (int)(col & 0xFF); _plG = (int)((col >> 8) & 0xFF); _plB = (int)((col >> 16) & 0xFF); }
         _plWords = 0;
@@ -366,15 +374,6 @@ public sealed partial class Gpu
     /// <summary>A line from (x0, y0) to (x1, y1), both ends drawn, colours interpolated along it.</summary>
     void DrawLine(int x0, int y0, uint c0, int x1, int y1, uint c1)
     {
-        if (_shadow != null && _draw == Vram)
-        {
-            // the enhanced VRAM gets the same line (Gpu.Enhance.cs)
-            long kept = PixelsDrawn;
-            _draw = _shadow;
-            DrawLine(x0, y0, c0, x1, y1, c1);
-            _draw = Vram;
-            PixelsDrawn = kept;
-        }
         int dx = x1 - x0, dy = y1 - y0;
         if (Math.Abs(dx) > 1023 || Math.Abs(dy) > 511) return;
         int steps = Math.Max(Math.Abs(dx), Math.Abs(dy));

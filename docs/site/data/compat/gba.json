@@ -1,7 +1,7 @@
 {
   "set": "gba",
   "name": "Game Boy Advance",
-  "date": "2026-12-28",
+  "date": "2026-12-31",
   "tool": "NesTest gbatest --part library, 30 s per game, scripted input",
   "source": "NesTest gbatest --json",
   "games": [
@@ -28987,14 +28987,57 @@
     },
     {
       "title": "Hello Kitty Collection - Miracle Fashion Maker (Japan)",
-      "status": "fails",
-      "check": "black",
-      "reason": "(pc 080427A6, 2 different pictures)",
+      "status": "ok",
+      "check": "boots",
       "layers": {
         "sampled": 446,
-        "layers": {},
-        "pictured": 0,
-        "bare": 446
+        "layers": {
+          "BG0": {
+            "on": 81.8,
+            "shown": 68.7,
+            "drawn": 13906509,
+            "big": 365,
+            "hidden": 2
+          },
+          "BG1": {
+            "on": 67.9,
+            "shown": 99.1,
+            "drawn": 2856859,
+            "big": 293,
+            "hidden": 0
+          },
+          "BG2": {
+            "on": 13,
+            "shown": 100,
+            "drawn": 2227200,
+            "big": 58,
+            "hidden": 0
+          },
+          "BG3": {
+            "on": 32.3,
+            "shown": 100,
+            "drawn": 64463,
+            "big": 86,
+            "hidden": 0
+          },
+          "OBJ": {
+            "on": 94.8,
+            "shown": 99.9,
+            "drawn": 1452700,
+            "big": 294,
+            "hidden": 0
+          }
+        },
+        "pictured": 423,
+        "bare": 26,
+        "frontFrames": 295,
+        "holedFrames": 0,
+        "holes": 0,
+        "modes": [
+          "BG mode 3 bitmap",
+          "brightness down",
+          "brightness up"
+        ]
       }
     },
     {

@@ -9,7 +9,7 @@ namespace Ps1Core;
 /// <para>Sources: psx-spx "Serial Interfaces (SIO)", "Controllers - Communication Sequence", "Controllers - Standard
 /// Digital/Analog Controllers", "Controllers - Configuration Commands", "Memory Card Read/Write Commands".</para>
 /// </summary>
-public sealed class Sio
+public sealed partial class Sio
 {
     public const int CardSize = 128 * 1024;
 
@@ -24,7 +24,8 @@ public sealed class Sio
     /// <summary>1: the byte is in flight, 2: the device's /ACK is due.</summary>
     public int Phase;
 
-    // the device being talked to: 0 none, 1 pad, 2 card, 3 nothing answered (the rest of the transfer is ignored)
+    // the device being talked to: 0 none, 1 pad, 2 card, 3 nothing answered (the rest of the transfer is ignored), 4 a mouse, gun
+    // or multitap (Sio.Devices.cs)
     public int Device, Step;
     public int Port => (Control >> 13) & 1;
 
@@ -194,6 +195,12 @@ public sealed class Sio
         ack = false;
         if (Step == 0)
         {
+            if (RouteDevice(port, tx)) // Sio.Devices.cs: a mouse, gun or multitap
+            {
+                Step = 1;
+                ack = Device != 3;
+                return 0xFF;
+            }
             Device = tx == 0x01 && PadPlugged[port] ? 1 : tx == 0x81 && CardInserted[port] ? 2 : 3;
             if (Device == 1) PadReads++;
             Step = 1;
@@ -202,6 +209,7 @@ public sealed class Sio
         }
         if (Device == 1) return PadByte(port, tx, out ack);
         if (Device == 2) return CardByte(port, tx, out ack);
+        if (Device == 4) return DeviceByte(port, tx, out ack);
         return 0xFF;
     }
 

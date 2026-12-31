@@ -278,6 +278,7 @@ public sealed partial class C64 : CbmMachine, IMos6502Bus, IVicIIBus
                 return Vic.Read(a & 0x3F);
             case 0xD400: case 0xD500: case 0xD600: case 0xD700:
                 SyncSid();
+                if ((a & 0x1F) is 0x19 or 0x1A) UpdatePots(); // C64.Mouse.cs: the POT lines of the port CIA 1 selects
                 return Sid.Read(a & 0x1F);
             case 0xD800: case 0xD900: case 0xDA00: case 0xDB00:
                 return (byte)(ColorRam[a & 0x3FF] & 0x0F | Vic.LastBusValue & 0xF0);
@@ -329,6 +330,7 @@ public sealed partial class C64 : CbmMachine, IMos6502Bus, IVicIIBus
         byte cols = CbmKeyboard.SenseReverse(Keys, pb);
         Cia1.PortBIn = (byte)(rows & ~Joy[0] & 0xFF);
         Cia1.PortAIn = (byte)(cols & ~Joy[1] & 0xFF);
+        UpdatePots(); // C64.Mouse.cs: port A bits 7-6 pick the port whose POT lines the SID reads
     }
 
     void UpdateCia2Ports()

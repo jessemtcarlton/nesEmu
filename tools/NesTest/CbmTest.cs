@@ -1131,7 +1131,7 @@ static partial class CbmTest
     }
 
     // a .crt file: the 64-byte header (hardware type, EXROM / GAME as the cartridge's lines, name) and one 8 KB CHIP at 8000h
-    static byte[] Crt(int hardware, byte[] rom, string name)
+    internal static byte[] Crt(int hardware, byte[] rom, string name)
     {
         var f = new byte[0x40 + 0x10 + rom.Length];
         "C64 CARTRIDGE   "u8.CopyTo(f);
@@ -1148,7 +1148,7 @@ static partial class CbmTest
     }
 
     // a BASIC program file from tokenized lines (line number, bytes), linked from the start of BASIC
-    static byte[] BasicPrg(int start, params (int Line, byte[] Code)[] lines)
+    internal static byte[] BasicPrg(int start, params (int Line, byte[] Code)[] lines)
     {
         var p = new List<byte> { (byte)start, (byte)(start >> 8) };
         int at = start;
