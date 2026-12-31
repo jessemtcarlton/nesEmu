@@ -11,5 +11,13 @@ public sealed partial class Md : ICheatCore
     [NonState] CheatPatches? _cheatPatches;
 
     /// <inheritdoc/>
-    public CheatPatches? CheatPatches { get => _cheatPatches; set => _cheatPatches = value; }
+    public CheatPatches? CheatPatches
+    {
+        get => _cheatPatches;
+        set
+        {
+            _cheatPatches = value;
+            Cpu.InvalidateCode(0, 0x3FFFFF); // the 68000 fetches patched ROM through the bus (Md.Code.cs)
+        }
+    }
 }

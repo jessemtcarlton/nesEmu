@@ -152,13 +152,38 @@ What the table shows (measured, unless marked):
   there. On Android the attribute would also keep those methods out of the ReadyToRun image, so they would be compiled at
   start-up (.NET's documented behaviour; not measured on a device). The cores do not use it.
 
-### Decode caches in the cores (measured)
+### Decode caches in the shipped cores (measured, desktop, December 2026)
+
+BeamRacer's own interpreters already decode through tables keyed by the opcode's value (the 68000's 65,536-entry map, the
+ARM7TDMI's 4096-entry ARM table), so their decoding is never stale and costs little. Measured with `NesTest dcachetest`,
+which runs each game twice side by side, the plain and the cached interpreter frame by frame in alternating order, and
+compares the picture, the sound and the state every frame:
+
+- **68000 code pages (kept).** What the cache removes is the fetch through the console's bus: an interface call and the
+  address decoding for every opcode and extension word. The bus hands the CPU 2 KB pages of plain memory (cartridge ROM,
+  work RAM, the Sega CD's boot ROM, Word RAM and program RAM) and the CPU reads them directly (`M68k.Code.cs`). The CPU-bound
+  `m68ktest --bench` program ran 45.0 -> 56.9 million instructions per second (+26%). Games ran 3.7 to 8.9% faster
+  (18,000 frames each: Mega Drive, 7 games, +3.8 to +8.9%; Sega CD, 7 discs, +3.7 to +8.2%), with every frame identical. The
+  rest of a Mega Drive frame is video and sound: a profile of Sonic The Hedgehog 2 put the VDP's line renderer at 45 to 50%,
+  the sound chips at 19%, the Z80 at 11% and the 68000 at 20 to 25%.
+- **ARM7TDMI decoded dispatch (tried, not kept).** An ARM table with the data-processing operations split by opcode and a
+  1024-entry THUMB table measured within the noise on CPU-bound loops (ARM 42.6 -> 45.8 MIPS, while the unchanged THUMB
+  path moved by as much, 56.2 -> 60.9), and 0 to 2% slower in all 7 GBA games (18,000 frames each, every frame identical).
+  An ARM7TDMI instruction's cost is mostly its fetch and the wait states and prefetch buffer the bus works out for it, which a
+  decode cache does not remove; and the PPU's line renderer is 57 to 72% of a GBA frame (Golden Sun, Mario Kart: Super
+  Circuit), the CPU 20 to 33%.
+- **Android.** Not measured on the Android emulator for these cores (unverified): the gain should be of the same order,
+  since the work removed (interface calls and address decoding) is the same on ARM64 (estimate).
+
+For both consoles a faster picture would gain more than a faster CPU.
+
+#### The V810 and the 386 (tried, not kept)
 
 The PS1's R3000A runs from a decode cache (Ps1Core: one operation number kept beside each instruction word). In December 2026
 the same was tried on two more of BeamRacer's own CPUs, the V810 (VbCore) and the 386 (X86Core, the FM Towns), and measured
 against their plain interpreters: desktop, headless, one thread, below-normal priority on a machine shared with other work;
 each figure is the median of 30 paired rounds of 100 frames, the two runs of a game taken in turn. The experiment's code and its
-test command (`dcachetest`) were not merged.
+own version of the test command were not merged (the `dcachetest` in NesTest is the 68000's).
 
 | CPU | What the cache kept | Frame rate with the cache, against without | Measured on |
 |---|---|---|---|

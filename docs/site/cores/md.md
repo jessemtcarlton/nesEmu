@@ -173,6 +173,17 @@ These wait states are rounded from the manual's tables. 32X.md calls them approx
   `M68k.Ea.cs`.
 - **The prefetch queue:** `IR` / `IRC` is the real two-word queue, so code that changes memory under it sees the stale
   words.
+- **Code pages (the cached interpreter's fetch path, `M68k.Code.cs`):** decoding never goes stale, because the operation table
+  is keyed by the opcode's value. What costs time is the fetch through `IM68kBus` and the console's address decoding. A bus
+  that implements `IM68kCodePages` hands the CPU 2 KB pages of plain memory (no wait states, no side effects): the CPU then
+  reads opcode words from the live array, so a write to code is seen at once and needs no invalidation. The bus calls
+  `InvalidateCode` when a mapping changes: the Super Street Fighter II banks, cheat codes, a RAM trace hook, the Sega CD's
+  BIOS overlay, word RAM's 2M / 1M mode and its owner. The Mega Drive maps cartridge ROM (not pages under save memory, and
+  not the 32X's vectors) and work RAM; the Sega CD maps the main BIOS (not page 0: the H-int vector), word RAM when the main
+  CPU owns it in 2M mode, and the sub CPU's program RAM. Everything else (I/O, the 32X windows, the Jaguar's bus) is fetched
+  through the bus as before. The pages are not in save states (`Attach`, called after a load, and `Reset` drop them).
+  `M68k.CodePageMap = false` is the plain interpreter, a hidden test switch. `NesTest dcachetest` runs games both ways and
+  compares the picture, sound and state every frame; `m68ktest` runs every single-step case both ways.
 - **Timing:** internal cycles follow the user's manual tables, and MULU / MULS / DIVU / DIVS times depend on the data.
 - **Exceptions:** address errors with the 7-word group 0 frame (`AddressFault`, thrown and caught inside `Step`), trace,
   autovectored and vectored interrupts with the level-7 edge, illegal and line A / F opcodes, privilege violation,

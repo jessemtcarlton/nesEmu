@@ -16,7 +16,7 @@ namespace MdCore;
 /// original. Mode 2 only (boot from the disc); mode 1 (a cartridge using the CD hardware) and the 32X together with it are not
 /// emulated. Sources: Sega's Mega-CD Hardware Manual, Mega-CD BIOS Manual and Mega-CD software manual (docs/cleanroom/SEGACD.md).
 /// </summary>
-public sealed partial class MegaCd : IM68kBus
+public sealed partial class MegaCd : IM68kBus, IM68kCodePages
 {
     /// <summary>The sub CPU's clock (Hz).</summary>
     public const int SubClock = 12_500_000;
@@ -94,7 +94,11 @@ public sealed partial class MegaCd : IM68kBus
     public McdBios Bios => _bios;
 
     /// <summary>Uses <paramref name="bios"/> from the next power-on.</summary>
-    public void UseBios(McdBios bios) => _bios = bios ?? throw new ArgumentNullException(nameof(bios));
+    public void UseBios(McdBios bios)
+    {
+        _bios = bios ?? throw new ArgumentNullException(nameof(bios));
+        _md.Cpu.InvalidateCode(0, 0x1FFFF); // the main CPU's code pages of the boot ROM (MegaCd.Code.cs)
+    }
 
     /// <summary>Puts a disc in the drive (null takes it out); a swap opens and closes the tray (the drive reads the new table of
     /// contents).</summary>
@@ -122,6 +126,7 @@ public sealed partial class MegaCd : IM68kBus
         _subRunning = _subBusReq = false;
         _wp = 0; _prgBank = 0;
         _mode1M = false; _dmna = false; _ret = true; _pm = 0; _dmnaUntil = 0; _wramToSubAt = 0; _mainDmna = false;
+        WordRamMapChanged();
         _bramPrepared = false;
         _flagsMain = _flagsSub = 0;
         Array.Clear(_cmd); Array.Clear(_status);
@@ -454,8 +459,14 @@ public sealed partial class MegaCd : IM68kBus
     }
 
     /// <summary>Debug hook: each main-CPU word read (false) or write (true) of the boot ROM, program RAM window, Word RAM and RAM
-    /// cartridge areas (NesTest scdprobe --areas).</summary>
-    [NonState] public Action<uint, bool>? MainAreaTrace;
+    /// cartridge areas (NesTest scdprobe --areas). The main CPU fetches its instructions from these through the bus while it is
+    /// set (MegaCd.Code.cs).</summary>
+    public Action<uint, bool>? MainAreaTrace
+    {
+        get => _mainAreaTrace;
+        set { _mainAreaTrace = value; _md.Cpu.InvalidateCode(0, 0x7FFFFF); }
+    }
+    [NonState] Action<uint, bool>? _mainAreaTrace;
 
     /// <summary>The program RAM bank the main CPU sees at 020000h (A12003h bits 7-6), for debuggers.</summary>
     public int MainProgramBank => _prgBank;
@@ -724,6 +735,7 @@ public sealed partial class MegaCd : IM68kBus
         if (_mode1M) return;
         _dmna = true;
         _ret = false;
+        WordRamMapChanged();
     }
 
     /// <summary>DMNA as read: a 1M-mode swap ends by itself.</summary>
@@ -757,6 +769,7 @@ public sealed partial class MegaCd : IM68kBus
             _dmna = true;
             _dmnaUntil = Sub.Cycles + SwapClocks;
         }
+        WordRamMapChanged();
     }
 
     /// <summary>The font generator: four pixels of the font bits (most significant first) in the colours of FF804Dh.</summary>
