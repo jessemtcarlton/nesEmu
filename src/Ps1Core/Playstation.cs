@@ -461,8 +461,12 @@ public sealed partial class Playstation : ICartridgeCore, IBiosCore, IMediaCore
     Array[] Excluded => _excluded ??= [Machine.Ram, Machine.Gpu.Vram, Machine.Spu.Ram, Machine.Sio.Cards, Machine.Mdec.Input, Machine.Mdec.Output];
     const int PageBytes = 4096;
     const uint StateMagic = 0x58535350; // "PSSX"
-    const int StateVersion = 1;
+    /// <summary>2: the named format (NesCore's StateFormat.cs), which later builds load by field name, then the pages. 1: the raw
+    /// format, which carried only a hash of its layout; it loads through the layouts of the builds that wrote it
+    /// (Resources/state-layouts.txt.gz, recovered from the git history by scripts/state-layouts.sh). The pages are the same in both.</summary>
+    const int StateVersion = 2;
     const int StateLimit = 24 << 20;
+    const string EarlierLayouts = "Ps1Core.state-layouts.txt.gz";
 
     static Span<byte> Bytes(Array a) => a switch
     {
@@ -501,14 +505,20 @@ public sealed partial class Playstation : ICartridgeCore, IBiosCore, IMediaCore
         body.Write(word);
     }
 
-    ReadOnlyMemory<byte> LoadPages(ReadOnlyMemory<byte> data)
+    /// <summary>Where the pages start in a body: what comes before them is the snapshot.</summary>
+    static int PagesAt(ReadOnlySpan<byte> all)
     {
-        var all = data.Span;
         if (all.Length < 4) throw new InvalidDataException("Bad save state");
         int len = BinaryPrimitives.ReadInt32LittleEndian(all[^4..]);
         if (len < 0 || len > all.Length - 4) throw new InvalidDataException("Bad save state");
-        int at = all.Length - 4 - len;
-        var sec = all.Slice(at, len);
+        return all.Length - 4 - len;
+    }
+
+    ReadOnlyMemory<byte> LoadPages(ReadOnlyMemory<byte> data)
+    {
+        var all = data.Span;
+        int at = PagesAt(all);
+        var sec = all[at..^4];
         int pos = 0;
         foreach (var arr in Excluded)
         {
@@ -560,18 +570,21 @@ public sealed partial class Playstation : ICartridgeCore, IBiosCore, IMediaCore
         Machine.UpdateWatch();
     }
 
+    /// <summary>A save-state file: header (magic, version, content CRC, this build's layout signature, BIOS) then the
+    /// Brotli-compressed named state and the pages.</summary>
     public byte[] SaveState()
     {
         if (!_loaded) throw new InvalidOperationException("Nothing loaded");
         _stateBody ??= new MemoryStream();
         _stateBody.SetLength(0);
-        SaveStateRaw(_stateBody);
+        _stateBody.Write(StateSnapshot.SaveNamed(this, Excluded, out uint signature));
+        SavePages(_stateBody);
         using var ms = new MemoryStream();
         Span<byte> head = stackalloc byte[20];
         BinaryPrimitives.WriteUInt32LittleEndian(head, StateMagic);
         BinaryPrimitives.WriteInt32LittleEndian(head[4..], StateVersion);
         BinaryPrimitives.WriteUInt32LittleEndian(head[8..], _contentCrc);
-        BinaryPrimitives.WriteUInt32LittleEndian(head[12..], StateSnapshot.LayoutSignature(this, Excluded));
+        BinaryPrimitives.WriteUInt32LittleEndian(head[12..], signature);
         BinaryPrimitives.WriteUInt32LittleEndian(head[16..], BiosId ?? 0);
         ms.Write(head);
         using (var br = new global::System.IO.Compression.BrotliStream(ms, global::System.IO.Compression.CompressionLevel.Fastest, true))
@@ -579,25 +592,41 @@ public sealed partial class Playstation : ICartridgeCore, IBiosCore, IMediaCore
         return ms.ToArray();
     }
 
+    /// <summary>Loads a file from <see cref="SaveState"/> of this or an earlier build: values are matched by field name, a field
+    /// this build no longer has is skipped and one the state lacks gets its power-on value. A state of a later build loads the
+    /// same way; one with a later format version is refused. Throws <see cref="InvalidDataException"/> for another game, a BIOS
+    /// that is not here, a later format or a damaged file (the console is then unchanged).</summary>
     public void LoadState(byte[] data)
     {
         ArgumentNullException.ThrowIfNull(data);
         if (!_loaded) throw new InvalidOperationException("Nothing loaded");
         if (data.Length < 20 || BinaryPrimitives.ReadUInt32LittleEndian(data) != StateMagic) throw new InvalidDataException("Not a PlayStation save state");
-        if (BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(4)) != StateVersion) throw new InvalidDataException("Unsupported save state version");
+        int version = BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(4));
+        if (version > StateVersion) throw new InvalidDataException("This save state was made by a newer version of the emulator");
+        if (version < 1) throw new InvalidDataException("Unsupported save state version");
         if (BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(8)) != _contentCrc) throw new InvalidDataException("Save state is for another game");
-        if (BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(12)) != StateSnapshot.LayoutSignature(this, Excluded)) throw new InvalidDataException("Save state is from another build");
+        uint signature = BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(12));
         uint bios = BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(16));
-        if (bios != (BiosId ?? 0) && !UseBios(bios)) throw new InvalidDataException(BiosIds.Missing(System, bios, "save state"));
         byte[] raw = StateSnapshot.InflateBody(data, 20, StateLimit);
+        // the whole snapshot is parsed before the console changes
+        var state = StateSnapshot.ReadFile(version, raw[..PagesAt(raw)], signature, this, EarlierLayouts);
+        if (bios != (BiosId ?? 0) && !UseBios(bios)) throw new InvalidDataException(BiosIds.Missing(System, bios, "save state"));
         var undo = new MemoryStream();
         SaveStateRaw(undo);
-        try { LoadStateRaw(raw); }
-        catch (Exception e)
+        try
+        {
+            state.Apply(this, PowerOn);
+            LoadPages(raw);
+            Machine.AfterStateLoad();
+            RestoreDisc();
+            ArmShellAfterLoad();
+        }
+        catch (Exception e) // any failure (also OOM, NullReference) restores the undo copy first
         {
             LoadStateRaw(undo.ToArray());
             throw e as InvalidDataException ?? new InvalidDataException("Bad save state", e);
         }
+        StateSnapshot.NamedLoadSucceeded();
         ClearAudio();
     }
 

@@ -30,7 +30,7 @@ using NesCore;
 //   NesTest sneschips [sweep <dir> <outdir> [--seconds S]]   (Super NES enhancement-chip replacements, SnesChipTest.cs)
 //   NesTest msutest   (the Super NES MSU-1 add-on on synthetic files: registers, tracks, loop, volume, mixing, zip, save states; SnesMsuTest.cs)
 //   NesTest snesscrolltest [--roms <dir>]   (Super NES BGnHOFS write-twice and HDMA started mid-frame, synthetic ROMs; --roms Aladdin and Earthworm Jim; SnesScrollTest.cs)
-//   NesTest statelayouts <dir> [--state <rom> <stem>]   (an earlier build's Super NES save-state layouts, or a fixture state of it; scripts/snes-state-layouts.sh)
+//   NesTest statelayouts <dir> [--core <name>] [--state <rom> <stem>]   (an earlier build's save-state layouts of a core, or a Super NES fixture state of it; scripts/state-layouts.sh)
 //   NesTest gbframes <rom> [frames] [--model dmg|cgb]; gbshot <rom> <frames> <out.png>   (Game Boy speed, screenshot)
 //   NesTest gbsensortest [--verbose]; gbsensorshot <rom|zip> <script> <outdir> [--model dmg|cgb] [--picture png]   (Game Boy Camera / MBC7 tilt, GbSensorTest.cs)
 //   NesTest scoreboard [--root <dir with testroms/>] [--mesen <Mesen.exe>] [--out md]   (docs/accuracy/scoreboard.md, see Scoreboard.cs)

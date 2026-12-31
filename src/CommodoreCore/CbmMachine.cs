@@ -37,7 +37,6 @@ public abstract partial class CbmMachine : ICartridgeCore, IBiosCore, IMediaCore
     [NonState] bool _loaded;
     [NonState] int _specDepth;
     [NonState] bool _specDiscard;
-    [NonState] MemoryStream? _stateBody;
     [NonState] MemorySpace[]? _memory;
     [NonState] protected string ContentName = "";
 
@@ -53,7 +52,7 @@ public abstract partial class CbmMachine : ICartridgeCore, IBiosCore, IMediaCore
     protected bool InputRead;
     public readonly Datasette Tape = new();
     /// <summary>Text the machine types once its firmware waits for input (autostart).</summary>
-    byte[] _autoType = [];
+    [StateSized] byte[] _autoType = [];
     int _autoPos, _autoWait;
     [NonState] public bool DiscardOutput;
     /// <summary>A debugging hook run before every CPU instruction (NesTest cbmprobe's trace); null in normal use.</summary>
@@ -458,7 +457,7 @@ public abstract partial class CbmMachine : ICartridgeCore, IBiosCore, IMediaCore
     static readonly Array[] Excluded = [];
 
     /// <summary>The media bay's state (what is inserted, the images' written sectors), carried in the snapshot.</summary>
-    byte[] _mediaState = [];
+    [StateSized] byte[] _mediaState = [];
 
     public void SaveStateRaw(MemoryStream body)
     {
@@ -493,59 +492,86 @@ public abstract partial class CbmMachine : ICartridgeCore, IBiosCore, IMediaCore
     }
 
     const uint StateMagic = 0x4D424D43; // "CMBM"
-    const int StateVersion = 1;
+    /// <summary>2: the named format (NesCore's StateFormat.cs), which later builds load by field name. 1: the raw format, which
+    /// carried only a hash of its layout; it loads through the layouts of the builds that wrote it (Resources/state-layouts.txt.gz,
+    /// recovered from the git history by scripts/state-layouts.sh).</summary>
+    const int StateVersion = 2;
+    const string EarlierLayouts = "CommodoreCore.state-layouts.txt.gz";
+    const string DriveType = "CommodoreCore.Drive1541";
     const int FixedState = 8 << 20; // the console's own state (a few hundred KB); the media's overlays are added to it
     /// <summary>The most a state body may inflate to: the console's own state and the media's overlays at worst. A Brotli bomb is small and is refused here.</summary>
     int StateLimit => (int)global::System.Math.Min(int.MaxValue / 2, FixedState + _media.MaxStateBytes);
 
+    /// <summary>A save-state file: header (magic, version, content CRC, this build's layout signature, machine, firmware) then
+    /// the Brotli-compressed named state.</summary>
     public byte[] SaveState()
     {
         if (!_loaded) throw new InvalidOperationException("Nothing loaded");
-        _stateBody ??= new MemoryStream();
-        _stateBody.SetLength(0);
-        SaveStateRaw(_stateBody);
-        if (_stateBody.Length > StateLimit) throw new InvalidOperationException("The state is larger than it can be loaded: the media are larger than a state allows");
-        using var ms = new MemoryStream();
+        using (var ms = new MemoryStream())
+        {
+            using (var w = new BinaryWriter(ms, global::System.Text.Encoding.UTF8, true)) _media.WriteState(w);
+            _mediaState = ms.ToArray();
+        }
+        byte[] body = StateSnapshot.SaveNamed(this, Excluded, out uint signature);
+        if (body.Length > StateLimit) throw new InvalidOperationException("The state is larger than it can be loaded: the media are larger than a state allows");
+        using var file = new MemoryStream();
         Span<byte> head = stackalloc byte[24];
         BinaryPrimitives.WriteUInt32LittleEndian(head, StateMagic);
         BinaryPrimitives.WriteInt32LittleEndian(head[4..], StateVersion);
         BinaryPrimitives.WriteUInt32LittleEndian(head[8..], _contentCrc);
-        BinaryPrimitives.WriteUInt32LittleEndian(head[12..], StateSnapshot.LayoutSignature(this, Excluded));
+        BinaryPrimitives.WriteUInt32LittleEndian(head[12..], signature);
         BinaryPrimitives.WriteInt32LittleEndian(head[16..], (int)System);
         BinaryPrimitives.WriteUInt32LittleEndian(head[20..], BiosId ?? 0);
-        ms.Write(head);
-        using (var br = new global::System.IO.Compression.BrotliStream(ms, global::System.IO.Compression.CompressionLevel.Fastest, true))
-            br.Write(_stateBody.GetBuffer(), 0, (int)_stateBody.Length);
-        return ms.ToArray();
+        file.Write(head);
+        using (var br = new global::System.IO.Compression.BrotliStream(file, global::System.IO.Compression.CompressionLevel.Fastest, true))
+            br.Write(body);
+        return file.ToArray();
     }
 
+    /// <summary>Loads a file from <see cref="SaveState"/> of this or an earlier build: values are matched by field name, a field
+    /// this build no longer has is skipped and one the state lacks gets its power-on value. A state of a later build loads the
+    /// same way; one with a later format version is refused. Throws <see cref="InvalidDataException"/> for another program or
+    /// machine, a 1541 drive the state was not made with (or without), firmware that is not here, a later format or a damaged
+    /// file (the console is then unchanged).</summary>
     public void LoadState(byte[] data)
     {
         ArgumentNullException.ThrowIfNull(data);
         if (!_loaded) throw new InvalidOperationException("Nothing loaded");
         if (data.Length < 24 || BinaryPrimitives.ReadUInt32LittleEndian(data) != StateMagic) throw new InvalidDataException("Not a Commodore save state");
-        if (BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(4)) != StateVersion) throw new InvalidDataException("Unsupported save state version");
+        int version = BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(4));
+        if (version > StateVersion) throw new InvalidDataException("This save state was made by a newer version of the emulator");
+        if (version < 1) throw new InvalidDataException("Unsupported save state version");
         if (BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(8)) != _contentCrc) throw new InvalidDataException("Save state is for another game");
-        if (BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(12)) != StateSnapshot.LayoutSignature(this, Excluded))
-            throw new InvalidDataException(HasTrueDrive
-                ? "Save state does not match this machine: the 1541 drive is on here (the original firmware with a 1541 ROM runs it), and the state was made without one. Set the Firmware setting to the one the state was made with, or the state is from another build"
-                : "Save state does not match this machine: the 1541 drive is off here (the built-in firmware is in use, or no 1541 ROM is set), and the state was made with one. Set the Firmware setting to the one the state was made with, and import the 1541 drive ROM if none is set (desktop: Firmware, Set 1541 drive ROM; Android: Import 1541 drive ROM), or the state is from another build");
+        uint signature = BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(12));
         if (BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(16)) != (int)System) throw new InvalidDataException("Save state is for another machine");
         // the firmware it was made with is checked here and switched to after the load has gone through: a refused state leaves it alone
         uint bios = BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(20));
         if (bios != (BiosId ?? 0) && !CanUseBios(bios)) throw new InvalidDataException($"This state was made with {BiosIds.Describe(System, bios)}, which is not available here");
         byte[] raw = StateSnapshot.InflateBody(data, 24, StateLimit);
+        // the whole file is parsed before the console changes
+        var state = StateSnapshot.ReadFile(version, raw, signature, this, EarlierLayouts);
+        if (state.Holds(DriveType) != HasTrueDrive) throw DriveMismatch();
         var undo = new MemoryStream();
         SaveStateRaw(undo);
-        try { LoadStateRaw(raw); }
-        catch (Exception e) // any failure of the reader (also OOM, NullReference) restores the undo copy first
+        try
+        {
+            state.Apply(this, PowerOn);
+            using (var r = new BinaryReader(new MemoryStream(_mediaState))) _media.ReadState(r);
+            AfterStateLoad();
+        }
+        catch (Exception e) // any failure (also OOM, NullReference) restores the undo copy first
         {
             LoadStateRaw(undo.ToArray());
             throw e as InvalidDataException ?? new InvalidDataException("Bad save state", e);
         }
+        StateSnapshot.NamedLoadSucceeded();
         if (bios != (BiosId ?? 0)) UseBios(bios);
         ClearAudio();
     }
+
+    InvalidDataException DriveMismatch() => new(HasTrueDrive
+        ? "Save state does not match this machine: the 1541 drive is on here (the original firmware with a 1541 ROM runs it), and the state was made without one. Set the Firmware setting to the one the state was made with"
+        : "Save state does not match this machine: the 1541 drive is off here (the built-in firmware is in use, or no 1541 ROM is set), and the state was made with one. Set the Firmware setting to the one the state was made with, and import the 1541 drive ROM if none is set (desktop: Firmware, Set 1541 drive ROM; Android: Import 1541 drive ROM)");
 
     public virtual uint StateHash()
     {

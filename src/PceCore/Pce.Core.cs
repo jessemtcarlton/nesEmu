@@ -45,7 +45,6 @@ public sealed partial class Pce : ICartridgeCore
     [NonState] int _specDepth;
     [NonState] bool _specDiscard;
     [NonState] MemorySpace[]? _memory;
-    [NonState] MemoryStream? _stateBody;
 
     /// <summary>NTSC frame rate with 263-line frames.</summary>
     public static readonly double NominalFrameRate = MasterClock / (LineClocks * 263.0);
@@ -142,73 +141,70 @@ public sealed partial class Pce : ICartridgeCore
         && (Cd == null || Cd.IsConsistent());
 
     const uint StateMagic = 0x53454350; // "PCES"
-    const int StateVersion = 1;
+    /// <summary>2: the named format (NesCore's StateFormat.cs), which later builds load by field name. 1: the raw format, which
+    /// carried only a hash of its layout; it loads through the layouts of the builds that wrote it (Resources/state-layouts.txt.gz,
+    /// recovered from the git history by scripts/state-layouts.sh).</summary>
+    const int StateVersion = 2;
     const int MaxState = 4 << 20;
+    const string EarlierLayouts = "PceCore.state-layouts.txt.gz";
 
-    /// <summary>A save-state file: header (magic, version, game CRC, layout signature, console flags) then the Brotli-compressed
-    /// raw state.</summary>
+    /// <summary>A save-state file: header (magic, version, game CRC, this build's layout signature, console flags, CD BIOS) then
+    /// the Brotli-compressed named state.</summary>
     public byte[] SaveState()
     {
         if (_cart == null) throw new InvalidOperationException("No game loaded");
-        _stateBody ??= new MemoryStream();
-        _stateBody.SetLength(0);
-        StateSnapshot.Save(this, _stateBody, Excluded);
+        byte[] body = StateSnapshot.SaveNamed(this, Excluded, out uint signature);
         using var ms = new MemoryStream();
         Span<byte> head = stackalloc byte[24];
         BinaryPrimitives.WriteUInt32LittleEndian(head, StateMagic);
         BinaryPrimitives.WriteInt32LittleEndian(head[4..], StateVersion);
         BinaryPrimitives.WriteUInt32LittleEndian(head[8..], _romCrc);
-        BinaryPrimitives.WriteUInt32LittleEndian(head[12..], StateSnapshot.LayoutSignature(this, Excluded));
+        BinaryPrimitives.WriteUInt32LittleEndian(head[12..], signature);
         BinaryPrimitives.WriteInt32LittleEndian(head[16..], ConsoleFlags);
         BinaryPrimitives.WriteUInt32LittleEndian(head[20..], Cd?.BiosId ?? 0);
         ms.Write(head);
         using (var br = new System.IO.Compression.BrotliStream(ms, System.IO.Compression.CompressionLevel.Fastest, true))
-            br.Write(_stateBody.GetBuffer(), 0, (int)_stateBody.Length);
+            br.Write(body);
         return ms.ToArray();
     }
 
     int ConsoleFlags => (SuperGrafx ? 1 : 0) | (Cd != null ? 2 : 0);
 
-    /// <summary>Loads a file from <see cref="SaveState"/>; throws <see cref="InvalidDataException"/> for another game or console,
-    /// another build's layout or a damaged file (the console is then unchanged).</summary>
+    /// <summary>Loads a file from <see cref="SaveState"/> of this or an earlier build: values are matched by field name, a field
+    /// this build no longer has is skipped and one the state lacks gets its power-on value. A state of a later build loads the
+    /// same way; one with a later format version is refused. Throws <see cref="InvalidDataException"/> for another game or
+    /// console, a later format or a damaged file (the console is then unchanged).</summary>
     public void LoadState(byte[] data)
     {
         ArgumentNullException.ThrowIfNull(data);
         if (_cart == null) throw new InvalidOperationException("No game loaded");
         if (data.Length < 24 || BinaryPrimitives.ReadUInt32LittleEndian(data) != StateMagic) throw new InvalidDataException("Not a PC Engine save state");
-        if (BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(4)) != StateVersion) throw new InvalidDataException("Unsupported save state version");
+        int version = BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(4));
+        if (version > StateVersion) throw new InvalidDataException("This save state was made by a newer version of the emulator");
+        if (version < 1) throw new InvalidDataException("Unsupported save state version");
         if (BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(8)) != _romCrc) throw new InvalidDataException("Save state is for another game");
-        if (BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(12)) != StateSnapshot.LayoutSignature(this, Excluded))
-            throw new InvalidDataException("Save state is from another build");
+        uint signature = BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(12));
         if (BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(16)) != ConsoleFlags) throw new InvalidDataException("Save state is for another console");
         uint bios = BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(20));
         if (Cd != null && bios != Cd.BiosId && !PceCd.CanUseBios(bios))
             throw new InvalidDataException(BiosIds.Missing(ConsoleSystem.PcEngineCd, bios, "save state"));
-        using var raw = new MemoryStream();
-        try
-        {
-            using var br = new System.IO.Compression.BrotliStream(new MemoryStream(data, 24, data.Length - 24), System.IO.Compression.CompressionMode.Decompress);
-            var buf = new byte[81920];
-            int n;
-            while ((n = br.Read(buf)) > 0)
-            {
-                raw.Write(buf, 0, n);
-                if (raw.Length > MaxState) throw new InvalidDataException("Save state too large");
-            }
-        }
-        catch (Exception e) when (e is IOException or InvalidOperationException) { throw new InvalidDataException("Damaged save state", e); }
+        byte[] raw = StateSnapshot.InflateBody(data, 24, MaxState);
+        // the whole file is parsed before the console changes
+        var state = StateSnapshot.ReadFile(version, raw, signature, this, EarlierLayouts);
         var undo = new MemoryStream();
         StateSnapshot.Save(this, undo, Excluded);
         try
         {
-            StateSnapshot.Load(this, raw.ToArray(), Excluded, StateIsConsistent);
+            state.Apply(this, PowerOn);
+            if (!StateIsConsistent()) throw new InvalidDataException("Save state values out of range");
         }
-        catch (Exception e) // any failure of the reader (also OOM, NullReference) restores the undo copy first
+        catch (Exception e) // any failure (also OOM, NullReference) restores the undo copy first
         {
             StateSnapshot.Load(this, undo.ToArray(), Excluded);
             AfterStateLoad();
             throw e as InvalidDataException ?? new InvalidDataException("Bad save state", e);
         }
+        StateSnapshot.NamedLoadSucceeded();
         if (Cd != null && bios != Cd.BiosId) Cd.UseBios(bios);
         AfterStateLoad();
         ClearAudio();

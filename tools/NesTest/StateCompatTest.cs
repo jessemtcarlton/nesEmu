@@ -13,6 +13,10 @@ using SnesCore;
 //                                .sfc per chip, the MSU-1 game's files beside it), to make those fixtures with another build.
 // statecompat --makegwrom <file> : writes the Game & Watch fixtures' program (fixtures/States/gameandwatch: a state of it at
 //                                frame 100, made by an earlier build's GwCore).
+// statecompat --earlier <dir> [--build <name>] [--write <dir>] [--ps1disc <cue>] [--only <scenario>] : the PC Engine (HuCard,
+//                                SuperGrafx, CD), C64 (program, disk, tape, cartridge) and, with PS1_BIOS and a disc, PlayStation
+//                                states of the earlier build whose cores are in <dir> load here and run on the same frames as that
+//                                build (StateCompatTest.Cores.cs); --write keeps the shareable ones as fixtures/States/cores.
 // statecompat --check <dir> <rom>... : states made by earlier builds from real ROMs: <dir>/<build>/rom<n>.ss at frame 600, with
 //                                the RAM (.ram) and picture (.fb) that build had 60 frames later.
 static partial class StateCompatTest
@@ -100,6 +104,7 @@ static partial class StateCompatTest
         if (a.Length > 2 && a[1] == "--makegwrom") { File.WriteAllBytes(a[2], MakeGwRom()); return 0; }
         if (a.Length > 2 && a[1] == "--makesnesroms") return MakeSnesRoms(a[2]);
         if (a.Length > 3 && a[1] == "--check") return CheckReal(a[2], a[3..]);
+        if (a.Length > 2 && a[1] == "--earlier") return CheckEarlier(a);
         _fail = _pass = 0;
 
         // round trip
@@ -207,6 +212,8 @@ static partial class StateCompatTest
         SnesStates(FixtureDir());
         SnesNamedStates(FixtureDir());
         GwStates(FixtureDir());
+        CoreFixtures(FixtureDir());
+        CoreNamedStates();
 
         Console.WriteLine($"statecompat: {_pass} passed, {_fail} failed");
         return _fail == 0 ? 0 : 1;

@@ -196,8 +196,8 @@ static partial class CoreTest
     {
         for (int k = 0; k < 30; k++) { pce.ApplyInput(PceScript(k)); pce.RunFrame(); }
         byte[] file = pce.SaveState();
-        using var rawMs = new MemoryStream();
-        pce.SaveStateRaw(rawMs);
+        using var rawMs = new MemoryStream(); // the file's body: the named state
+        using (var z = new System.IO.Compression.BrotliStream(new MemoryStream(file, 24, file.Length - 24), System.IO.Compression.CompressionMode.Decompress)) z.CopyTo(rawMs);
         byte[] body = rawMs.ToArray();
         for (int k = 30; k < 45; k++) { pce.ApplyInput(PceScript(k)); pce.RunFrame(); } // the console has moved on: a load that sets fields visibly changes it
         uint h = pce.StateHash();
