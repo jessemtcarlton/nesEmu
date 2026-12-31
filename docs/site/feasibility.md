@@ -152,6 +152,38 @@ What the table shows (measured, unless marked):
   there. On Android the attribute would also keep those methods out of the ReadyToRun image, so they would be compiled at
   start-up (.NET's documented behaviour; not measured on a device). The cores do not use it.
 
+### Decode caches in the cores (measured)
+
+The PS1's R3000A runs from a decode cache (Ps1Core: one operation number kept beside each instruction word). In December 2026
+the same was tried on two more of BeamRacer's own CPUs, the V810 (VbCore) and the 386 (X86Core, the FM Towns), and measured
+against their plain interpreters: desktop, headless, one thread, below-normal priority on a machine shared with other work;
+each figure is the median of 30 paired rounds of 100 frames, the two runs of a game taken in turn. The experiment's code and its
+test command (`dcachetest`) were not merged.
+
+| CPU | What the cache kept | Frame rate with the cache, against without | Measured on |
+|---|---|---|---|
+| V810 | Each instruction in ROM or WRAM (32 K slots by address, keyed by the instruction's bits): its bits and its immediate, already extended | 0.85-0.90x | 6 Virtual Boy games |
+| 386 | Each instruction start in the fetch window (4 K slots by linear address, keyed by its bytes and CS's D bit): the prefixes, the opcode, ModR/M's fields and the effective address as a recipe of registers, shifts and displacement | 0.90-0.95x, with 98.6-100% of instruction starts found in the cache | 4 FM Towns discs |
+
+Both caches were exact. Each game ran twice in lockstep, once with the cache and once without, and every frame's picture and
+sound and every 30th frame's state were equal over 3000 frames, on 6 Virtual Boy games and 6 FM Towns discs (two of the discs
+ended on the same picture and state, so they had not left the boot ROM; why was not looked into). Synthetic checks
+covered self-modifying code on both CPUs, a fault inside a cached 386 instruction, and the 386 going from real mode to 16-bit and
+32-bit protected mode with paging off and then on. The SingleStepTests 386 suite passed the same 1,758,659 of 1,758,699 tests
+with the cache, without it, and with each test run twice so that the second run can find its instruction in the cache (that the
+second run did find it was not checked separately: unverified). Both were slower, so neither is in the cores:
+
+- **The decode is already cheap.** The V810's is a shift and a switch, and loading and checking a table entry costs more. Reading
+  both halfwords of an instruction straight from ROM or WRAM, with no table, measured 0.86 to 1.08x depending on how the JIT laid
+  out the code: no reliable gain either. The 386 already fetches from a window on the current code page, so its prefixes and
+  ModR/M are a few array reads and a switch.
+- **The CPU is not most of the frame.** The V810 took about 53 to 77% of a Virtual Boy frame (4 games). The 386 took 26 to 58% of an FM Towns
+  frame (3 discs); the rest is the video, the sound and the catch-up of the other chips every 64 clocks. Where the 386's own time goes was
+  not profiled per method. Its operand accesses (segment checks, the TLB, the physical page map, the debugger and Lua hook tests)
+  are the likely part (estimate).
+- **For scale.** Without the cache the desktop ran Virtual Boy games at 190 to 500 frames a second (real time is 50.27) and FM
+  Towns discs at 130 to 380 (real time is 60), varying with the machine's load. Android was not measured (unverified).
+
 ## Scheduler
 
 The R3000A kernel runs in slices: one instruction, 64 cycles, 1000 cycles, or one PS1 scanline (2148 cycles). After each
