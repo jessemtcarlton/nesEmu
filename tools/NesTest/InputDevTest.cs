@@ -236,7 +236,7 @@ static class InputDevTest
         sw.InsertCoin(1);
         int frames = 0;
         while ((sw.Sample() & ArcadePanel.Coin2) != 0) frames++;
-        Check(frames == ArcadePanel.CoinPulseFrames, $"panel: a coin pulse lasts {frames} frames");
+        Check(frames == 8, $"panel: a coin pulse lasts 8 frames ({frames})");
         sw.Hold(ArcadePanel.Service | ArcadePanel.Coin1);
         Check(sw.Sample() == (ArcadePanel.Service | ArcadePanel.Coin1), "panel: held switches");
         sw.Clear();
