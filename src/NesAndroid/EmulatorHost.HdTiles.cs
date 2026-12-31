@@ -2,6 +2,7 @@ using Android.Graphics;
 using Android.Runtime;
 using Java.Nio;
 using NesCore;
+using NesCore.Display;
 using NesCore.HdPacks;
 using NesCore.Systems;
 
@@ -103,10 +104,11 @@ public sealed unsafe partial class EmulatorHost
         hd.AfterFrame(src, w);
         if (!hd.HasGraphics || !hd.Capture.Valid || w != hd.Capture.W || h != hd.Capture.H) return false; // nothing to compose (a Super NES hi-res frame)
         // a picture wider than 256 (the Mega Drive's 320, the PC Engine's 342 and 512) keeps its width, as the console's own wide picture
-        int s = hd.Scale, stride = Math.Max(Ppu.Width, w) * s, hh = Ppu.Height * s, n = stride * hh;
+        // a double-resolution one (448 lines) its 480 rows, as FrontFrame.CopyWide lays it out
+        int s = hd.Scale, stride = Math.Max(Ppu.Width, w) * s, hh = FrontFrame.HdRows(h) * s, n = stride * hh;
         if (_hdTmp.Length != n) _hdTmp = new uint[n];
         if (!hd.Render(src, w, h, _hdTmp, stride)) return false;
-        if (w > Ppu.Width && h * s < hh) _hdTmp.AsSpan(h * s * stride).Fill(0xFF000000u); // below a 224-line picture
+        if (w > Ppu.Width && h * s < hh) _hdTmp.AsSpan(h * s * stride).Fill(0xFF000000u); // below a 224 / 448-line picture
         if (_hdBuf == null || _hdW != stride || _hdH != hh)
         {
             _hdBuf = ByteBuffer.AllocateDirect(n * 4)!;
@@ -117,7 +119,7 @@ public sealed unsafe partial class EmulatorHost
             old?.Recycle();
             _hdW = stride; _hdH = hh;
         }
-        _hdScale = s;
+        _hdScale = hh / Ppu.Height;
         uint* d = _hdPix;
         for (int i = 0; i < n; i++) d[i] = Swap(_hdTmp[i]);
         _hdNarrow = w < Ppu.Width || h < Ppu.Height ? (w * s, h * s) : (0, 0);

@@ -3,6 +3,7 @@ using System.IO.Compression;
 using NesCore;
 using NesCore.Display;
 using NesCore.HdPacks;
+using NesCore.Systems;
 
 /// <summary>
 /// HD pack tests.
@@ -200,6 +201,8 @@ static class HdPackTest
         Audio(cans, fixture);
         Console.WriteLine("[state] save states / run-ahead unaffected by recording");
         StateUnaffected(cans, fixture);
+        Console.WriteLine("[md / pce] a recorded pack loaded (from a zip) and a recording leave save states and pictures unchanged");
+        TileStates(roms);
         Console.WriteLine("[timing]");
         Timing(cans, fixture);
         Console.WriteLine($"hdpacktest: {_checks - _fail}/{_checks} checks passed ({sw.Elapsed.TotalSeconds:0.0} s)");
@@ -625,6 +628,88 @@ static class HdPackTest
         b.RunFrameAhead(2);
         a.RunFrameAhead(2);
         Check(a.Ppu.FrameBuffer.AsSpan().SequenceEqual(b.Ppu.FrameBuffer) && s.Capture.Valid && s.Capture.Frame == b.Ppu.FrameCount + 1, "run-ahead: records the speculative frame");
+    }
+
+    // ------------------------------------------------------------------ Mega Drive and PC Engine: picture only
+
+    /// <summary>
+    /// The Mega Drive's and PC Engine's packs change the picture only: per scene (the hdtiletest pictures, shadow / highlight and
+    /// double-resolution interlace, both SuperGrafx priorities; the 240p suite and, when the ROM sets are there, Sonic and Bonk)
+    /// a pack is recorded, zipped and loaded, then the game runs with that pack composing every frame and a recording on beside a
+    /// console with none: the save states and the console's pictures are the same byte for byte.
+    /// </summary>
+    static void TileStates(string roms)
+    {
+        string tmp = Path.Combine(Path.GetTempPath(), "beamracer-hdpacktest-tiles-" + Environment.ProcessId);
+        var scenes = new List<(string Name, int Frames, Func<IConsoleCore> Make)>
+        {
+            ("Mega Drive shadow / highlight scene", 30, () => HdTileTest.MdScene(shadow: true)),
+            ("Mega Drive double-resolution interlace scene", 30, () => HdTileTest.MdScene(shadow: true, interlace: true)),
+            ("PC Engine scene", 30, () => HdTileTest.PceScene(false)),
+            ("SuperGrafx scene, VDC 1's sprites behind VDC 2", 30, () => HdTileTest.PceScene(true, 0xBB)),
+        };
+        foreach (var (name, path, system, frames) in new[]
+                 {
+                     ("Mega Drive 240p suite", Path.Combine(roms, "md", "240p", "240pSuite-1.21.bin"), ConsoleSystem.MegaDrive, 300),
+                     ("Mega Drive Sonic", Path.Combine(HdTileTest.RomSets, "Sega - Mega Drive - Genesis", "Sonic The Hedgehog (Japan, Europe, Korea) (En).zip"), ConsoleSystem.MegaDrive, 900),
+                     ("PC Engine Bonk", Path.Combine(HdTileTest.RomSets, "NEC - PC Engine - TurboGrafx-16", "Bonk's Adventure (USA).zip"), ConsoleSystem.PcEngine, 900),
+                 })
+        {
+            if (!File.Exists(path)) { Console.WriteLine($"  (skipped, not found: {path})"); continue; }
+            var data = File.ReadAllBytes(path);
+            scenes.Add((name, frames, () => HdTileTest.LoadRom(data, Path.GetFileName(path), system)));
+        }
+        try
+        {
+            foreach (var (name, frames, make) in scenes)
+            {
+                string dir = Path.Combine(tmp, string.Concat(name.Where(char.IsLetterOrDigit)));
+                var rec = make();
+                using (var session = new HdTileSession((IHdTileCore)rec, null))
+                {
+                    session.StartRecording(2);
+                    HdTileTest.Run(rec, frames, session);
+                    session.StopRecording()!.Save(dir);
+                }
+                string zip = dir + ".zip";
+                ZipFile.CreateFromDirectory(dir, zip);
+                var plain = make();
+                HdTileTest.Run(plain, frames, null);
+                var core = make();
+                int composed = 0;
+                using (var session = new HdTileSession((IHdTileCore)core, HdPack.Load(zip)))
+                {
+                    session.StartRecording(2);
+                    var output = new uint[512 * 2 * 480 * 2];
+                    for (int f = 0; f < frames; f++)
+                    {
+                        core.RunFrame();
+                        session.AfterFrame(core.FrameBuffer, core.FrameWidth);
+                        if (session.Render(core.FrameBuffer, core.FrameWidth, core.FrameHeight, output, Math.Max(256, core.FrameWidth) * 2)) composed++;
+                    }
+                    Check(session.HasGraphics && composed > frames / 2, $"{name}: the zipped pack composed {composed} of {frames} frames");
+                }
+                var sa = plain.SaveState();
+                var sb = core.SaveState();
+                Check(sa.AsSpan().SequenceEqual(sb), $"{name}: the save state is the same with a pack ({sa.Length} bytes, hash {Hash(sa):X16} / {Hash(sb):X16})");
+                int n = plain.FrameWidth * plain.FrameHeight;
+                Check(plain.FrameWidth == core.FrameWidth && plain.FrameHeight == core.FrameHeight && plain.FrameBuffer.AsSpan(0, n).SequenceEqual(core.FrameBuffer.AsSpan(0, n)),
+                    $"{name}: the console's picture is the same with a pack");
+                Console.WriteLine($"  {name}: {frames} frames, {composed} composed, state {Hash(sb):X16}");
+            }
+        }
+        finally
+        {
+            if (Directory.Exists(tmp)) Directory.Delete(tmp, true);
+        }
+    }
+
+    /// <summary>64-bit FNV-1a of a save state (for the report).</summary>
+    static ulong Hash(byte[] d)
+    {
+        ulong h = 0xCBF29CE484222325;
+        foreach (byte b in d) h = (h ^ b) * 0x100000001B3;
+        return h;
     }
 
     // ------------------------------------------------------------------ timing
