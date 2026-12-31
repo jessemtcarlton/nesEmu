@@ -409,7 +409,7 @@ static class InputMapTest
         var pt = new BindTarget(BindTarget.Pad1, (int)NesButton.Start, 1);
         Check(InputConflicts.UsesOf(m, pt, Bind.Pad(PadElem.A)).SequenceEqual(new[] { "Player 1 controller: A", "Player 1 controller: Super NES B" }),
             "same controller element twice for one player collides: " + string.Join(", ", InputConflicts.UsesOf(m, pt, Bind.Pad(PadElem.A))));
-        Check(InputConflicts.UsesOf(m, ht, Bind.Pad(PadElem.Start)).Count == 4, "a single controller hotkey on Start collides with every player's Start");
+        Check(InputConflicts.UsesOf(m, ht, Bind.Pad(PadElem.Start)).Count == InputMap.Players, "a single controller hotkey on Start collides with every player's Start (all eight)");
         Check(InputConflicts.UsesOf(m, ht, Bind.Pad(PadElem.Back, PadElem.RB)).Count == 0, "a combo hotkey does not collide with game buttons");
         {
             var mp = InputMap.Defaults();
@@ -515,8 +515,11 @@ static class InputMapTest
         pads = new List<PadInfo> { P(Sw), P("xinput:1"), P(A), P(B), P(A2) };
         asg = PadAssigner.Assign(pads, m);
         Check(Owner(asg, pads, 1) == "xinput:1" && Owner(asg, pads, 0) == Sw && Owner(asg, pads, 2) == A && Owner(asg, pads, 3) == B, "any: XInput 2 -> player 2, others dealt in order");
-        Check(asg[0].Length == 2 && pads[asg[0][1]].Id == A2, "leftover pad also drives the first 'any' player");
-        m.Player[1].Controller = ""; m.Player[2].Controller = ""; m.Player[3].Controller = "";
+        Check(asg[4].Length == 1 && pads[asg[4][0]].Id == A2, "the fifth pad drives player 5");
+        pads = [.. Enumerable.Range(0, 9).Select(i => P("hid:pad" + i))];
+        asg = PadAssigner.Assign(pads, m);
+        Check(asg[0].Length == 2 && pads[asg[0][1]].Id == "hid:pad8", "a ninth pad, past the eight players, also drives the first 'any' player");
+        for (int o = 1; o < InputMap.Players; o++) m.Player[o].Controller = "";
         pads = new List<PadInfo> { P(A), P(B) };
         asg = PadAssigner.Assign(pads, m);
         Check(asg[0].Length == 2 && asg[1].Length == 0, "single 'any' player takes every unassigned pad");
