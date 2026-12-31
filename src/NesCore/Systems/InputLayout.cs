@@ -88,6 +88,18 @@ public class InputLayout
     /// or Famicom adapter for ports 3 and 4, no light gun in its place). Read without the emulation lock by the input display.</summary>
     public virtual bool PortConnected(IConsoleCore core, int port) => true;
 
+    /// <summary>A pad answers as port <paramref name="port"/> (a player) with the plugs of <paramref name="plugs"/> (only its
+    /// <see cref="Plugs"/> are read): a multitap's sockets only with the multitap plugged in. Every port by default.</summary>
+    public virtual bool PortPlugged(in InputFrame plugs, int port) => true;
+
+    /// <summary>The players the plugs of <paramref name="plugs"/> give pads to: one past the last port with a pad (0 when none
+    /// has). The apps size their player list by it, so a console without a multitap has two players.</summary>
+    public int PlayersPlugged(in InputFrame plugs)
+    {
+        for (int p = Ports.Count - 1; p >= 0; p--) if (PortPlugged(plugs, p)) return p + 1;
+        return 0;
+    }
+
     /// <summary>The device <paramref name="device"/> (a name from <see cref="Devices"/>) is plugged in on <paramref name="core"/> now.</summary>
     public virtual bool DeviceConnected(IConsoleCore core, string device) => true;
 

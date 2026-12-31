@@ -202,8 +202,9 @@ public sealed partial class Playstation : ICartridgeCore, IBiosCore, IMediaCore
 
     public const int FlagsByte = 11, AnalogByte = 4, StickByte = 5;
 
-    /// <summary>The frame's layout (Ps1InputLayout.cs): pads, sticks, flags, multitap pads, the ports' devices.</summary>
-    public static readonly InputLayout Layout = Ps1InputLayout.Instance;
+    /// <summary>The frame's layout (Ps1InputLayout.cs): pads, sticks, flags, multitap pads, the ports' devices. A property: the
+    /// layout's constructor reads <see cref="PadButtons"/>, so a field here would be null when the layout is touched first.</summary>
+    public static InputLayout Layout => Ps1InputLayout.Instance;
 
     /// <summary>The previous frame's Analog buttons (a press toggles the pad's analog mode).</summary>
     byte _analogHeld;
@@ -218,12 +219,12 @@ public sealed partial class Playstation : ICartridgeCore, IBiosCore, IMediaCore
         var sio = Machine.Sio;
         for (int p = 0; p < 2; p++)
         {
-            for (int a = 0; a < (p == 0 ? 4 : 2); a++)
+            for (int a = 0; a < 4; a++)
             {
                 // the frame's sticks are signed with 0 the centre; the pad's are 0-255 with 80h the centre (left X, Y, right X, Y
-                // in the frame; right X, Y, left X, Y on the wire)
+                // in the frame, pad 2's right stick after the neGcons; right X, Y, left X, Y on the wire)
                 int wire = a < 2 ? a + 2 : a - 2;
-                sio.Sticks[p * 4 + wire] = (byte)((sbyte)frame[StickByte + p * 4 + a] + 0x80);
+                sio.Sticks[p * 4 + wire] = (byte)((sbyte)frame[Ps1InputLayout.StickOffset(p, a)] + 0x80);
             }
         }
         byte analog = frame[AnalogByte];
@@ -240,17 +241,7 @@ public sealed partial class Playstation : ICartridgeCore, IBiosCore, IMediaCore
     }
 
     /// <summary>Player <paramref name="player"/> has a pad: a port's own pad, or a multitap's socket.</summary>
-    internal bool PlayerHasPad(int player)
-    {
-        var sio = Machine.Sio;
-        for (int port = 0; port < 2; port++)
-        {
-            int plug = sio.Plug[port];
-            if (plug == Sio.PlugMultitap) { for (int s = 0; s < 4; s++) if (sio.PlayerOf(port, s) == player) return true; }
-            else if (plug is Sio.PlugPad or Sio.PlugNeGcon or Sio.PlugJoystick && sio.PlayerOf(port, 0) == player) return true; // the neGcon and the joystick take the pad's buttons
-        }
-        return false;
-    }
+    internal bool PlayerHasPad(int player) => Sio.PlayerHasPad(Machine.Sio.Plug[0], Machine.Sio.Plug[1], player);
 
     internal bool DeviceConnected(string device)
     {

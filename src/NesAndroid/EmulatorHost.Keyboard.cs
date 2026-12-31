@@ -52,7 +52,7 @@ public sealed partial class EmulatorHost
             _tail = PortInput.FromFrame(f).Tail;
             _tailTick = _loopTick;
         }
-        q.Tail = _tail;
+        q.Tail = InputTail.WithKeysAndMedia(q.Tail, _tail, _core.Input.Keyboard); // the sampler's own tail bytes stay (the PlayStation's pad 2 right stick)
         return q;
     }
 }

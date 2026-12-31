@@ -47,6 +47,9 @@ public sealed class MdInputLayout : InputLayout
         new InputPort("Pad 7", Buttons, 16, 2), new InputPort("Pad 8", Buttons, 18, 2)], FlagsByte,
         PortInput.FlagReset, PortInput.FlagPower, slots: [.. MouseSlots, .. GunSlots], plugs: PlugList) { }
 
+    /// <summary>The pads the plugs give (a Team Player's or the 4-Way Play's sockets only with it).</summary>
+    public override bool PortPlugged(in InputFrame plugs, int port) => Md.PlayerHasPad(PlugList[0].Read(plugs), PlugList[1].Read(plugs), port);
+
     /// <summary>The pads the ports and multitaps hold.</summary>
     public override bool PortConnected(IConsoleCore core, int port) => core is not Md m || m.PlayerHasPad(port);
 
@@ -92,13 +95,16 @@ public sealed partial class Md : ICartridgeCore, IBiosCore, NesCore.Media.IMedia
     }
 
     /// <summary>Player <paramref name="player"/> has a pad: on a port without a mouse or gun, or on a multitap's socket.</summary>
-    internal bool PlayerHasPad(int player)
+    internal bool PlayerHasPad(int player) => PlayerHasPad(_plug1, _plug2, player);
+
+    /// <summary>Player <paramref name="player"/> has a pad with port 1 holding <paramref name="plug1"/> and port 2 <paramref name="plug2"/>.</summary>
+    internal static bool PlayerHasPad(int plug1, int plug2, int player)
     {
-        bool tap1 = _plug1 is Port1TeamPlayer or Port1EaFourWay;
-        if (tap1 ? player < 4 : player == 0) return tap1 || _plug1 == Port1Pad;
-        if (_plug1 == Port1EaFourWay) return false;
+        bool tap1 = plug1 is Port1TeamPlayer or Port1EaFourWay;
+        if (tap1 ? player < 4 : player == 0) return tap1 || plug1 == Port1Pad;
+        if (plug1 == Port1EaFourWay) return false;
         int first = tap1 ? 4 : 1;
-        return _plug2 switch { Port2Pad => player == first, Port2TeamPlayer => player >= first && player < first + 4, _ => false };
+        return plug2 switch { Port2Pad => player == first, Port2TeamPlayer => player >= first && player < first + 4, _ => false };
     }
 
     internal bool DeviceConnected(string device) => device switch

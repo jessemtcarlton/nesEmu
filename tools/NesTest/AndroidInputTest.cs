@@ -386,6 +386,7 @@ static class AndroidInputTest
         }
 
         fail += SnesGba();
+        fail += Ps1Multitap();
         fail += MenuScopeTest.Run(); // the in-game menu shows only the running system's sections (MenuScopeTest.cs)
         fail += SettingsPagesTest.Run([]); // the Settings screen's pages are the model's, every row bound once (SettingsPagesTest.cs)
 
@@ -581,6 +582,53 @@ static class AndroidInputTest
         st.D["shoulder_lower"] = "garbage";
         Check("no saved roles: L1 / R1 nothing, L2 / R2 rewind / fast-forward; junk keeps the default", fresh.UpperShoulders == ShoulderRole.None
             && fresh.LowerShoulders == ShoulderRole.RewindFastForward && InputSettings.Load(st).LowerShoulders == ShoulderRole.RewindFastForward);
+        return fail;
+    }
+
+    /// <summary>The PlayStation's players 3-8 on two multitaps, the way the app sends them (the router's output, which
+    /// GamepadInput.Publish copies to InputState, then EmulatorHost.MultitapPorts: DeviceSampler.SetMultitapPads with the 16-button
+    /// mask, then Fill into the layout's ports): a button pressed on player N's pad reaches multitap socket N of the core. Pad 2's
+    /// right stick: the router's Sticks2 is the sampler's Pad4, into the frame's bytes 51-52.</summary>
+    static int Ps1Multitap()
+    {
+        int fail = 0;
+        void Check(string name, bool ok, string extra = "") { Console.WriteLine($"{(ok ? "ok  " : "FAIL")} {name} {extra}"); if (!ok) fail++; }
+        // wire bits (psx-spx "Controllers"): Cross 14, L1 10; 0 = pressed in the multitap's long reply
+        const ushort Pressed = unchecked((ushort)(~(1 << 14 | 1 << 10) | 0x06)), Idle = 0xFFFF;
+        for (int player = 2; player < 8; player++)
+        {
+            var r = new InputRouter(new InputSettings()) { System = NesCore.Systems.ConsoleSystem.PlayStation, PlayerCount = 8 };
+            var pad = r.Device("p" + player, "desc" + player, "Pad", DevKind.Pad);
+            r.AssignToPlayer(pad, player);
+            r.Input(pad, InputRef.Key(AKey.ButtonA), true); // Cross
+            r.Input(pad, InputRef.Key(AKey.L1), true);
+            var o = r.Output;
+            var dev = new DeviceSampler();
+            dev.SetPlug(0, Ps1Core.Sio.PlugMultitap);
+            dev.SetPlug(1, Ps1Core.Sio.PlugMultitap);
+            dev.SetMultitapPads(Ps1Core.Ps1InputLayout.Instance, [o.P3, o.P4, o.P5, o.P6, o.P7, o.P8], InputSampler.Ps1MultitapMask);
+            var s = new InputSampler { Ps1Pads = true, Pad1 = o.P1 & 0x1FFFF, Pad2 = o.P2 & 0x1FFFF, Pad3 = o.Sticks1, Pad4 = o.Sticks2 };
+            var f = Ps1Core.Ps1PadFrame.Frame(s.Sample()).ToFrame();
+            dev.Fill(ref f, Ps1Core.Ps1InputLayout.Instance);
+            var ps = InputDevTest.Ps1With(f);
+            bool others = true;
+            for (int k = 2; k < 8; k++)
+                if (k != player) others &= InputDevTest.Ps1SocketKeys(ps.Machine, k / 4, k % 4) == Idle;
+            ushort got = InputDevTest.Ps1SocketKeys(ps.Machine, player / 4, player % 4);
+            Check($"PlayStation: player {player + 1}'s Cross and L1 reach multitap {player / 4 + 1}'s socket {(char)('A' + player % 4)}", got == Pressed && others && r.PadPlayer(pad, false) == player, $"keys {got:X4}");
+        }
+        {
+            var r = new InputRouter(new InputSettings()) { System = NesCore.Systems.ConsoleSystem.PlayStation };
+            var a = r.Device("p1", "d1", "Pad 1", DevKind.Pad);
+            var b = r.Device("p2", "d2", "Pad 2", DevKind.Pad);
+            r.AssignToPlayer(a, 0); r.AssignToPlayer(b, 1);
+            r.Axis(b, AKey.AxisZ, 0.5f); r.Axis(b, AKey.AxisRz, -1f); // pad 2's right stick: right a little, all the way up
+            var o = r.Output;
+            var f = Ps1Core.Ps1PadFrame.Frame(new InputSampler { Ps1Pads = true, Pad4 = o.Sticks2 }.Sample()).ToFrame();
+            var ps = InputDevTest.Ps1With(f);
+            Check("PlayStation: pad 2's right stick reaches the core (bytes 51-52)", (sbyte)f[51] > 0 && (sbyte)f[52] == -127 && ps.Machine.Sio.Sticks[5] == 0x80 - 127 && ps.Machine.Sio.Sticks[4] > 0x80,
+                $"{(sbyte)f[51]} {(sbyte)f[52]}");
+        }
         return fail;
     }
 }

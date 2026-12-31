@@ -41,6 +41,7 @@ static partial class InputDevTest
         PlayStation();
         PcEngine();
         Commodore();
+        Gaps(); // InputDevTest.Gaps.cs: pad 2's right stick, the PlayStation in netplay, the players the plugs take
         Wacky(); // InputDevTest.Wacky.cs: paddles, trackballs, the neGcon, the Famicom expansion devices, the arcade extras
         Console.WriteLine(_fail == 0 ? "inputdevtest: all passed" : $"inputdevtest: {_fail} failed");
         return _fail == 0 ? 0 : 1;
@@ -664,6 +665,36 @@ static partial class InputDevTest
     }
 
     static string Hex(byte[] b) => string.Join(" ", b.Select(v => v.ToString("X2")));
+
+    /// <summary>A PlayStation core on a stand-in ROM (the reset vector loops), with <paramref name="frame"/> applied: the apps' frame
+    /// reaches the core the way a running game's does (frontendtest and androidinputtest drive the apps' input code into it).</summary>
+    internal static Playstation Ps1With(in InputFrame frame)
+    {
+        var ps = new Playstation();
+        Ps1Test.Boot(ps.Machine, 0x1000FFFF, 0);
+        ps.ApplyInput(frame);
+        ps.Machine.Write16(0x1F80104E, 0x88);
+        ps.Machine.Write16(0x1F801048, 0x0D);
+        return ps;
+    }
+
+    /// <summary>The keys (the wire's halfword, 0 = pressed) that socket <paramref name="socket"/> of the multitap in port
+    /// <paramref name="port"/> answers in the long reply (psx-spx "Multitap", method 1).</summary>
+    internal static ushort Ps1SocketKeys(Psx m, int port, int socket)
+    {
+        ushort cs = (ushort)(0x1003 | (port == 1 ? 0x2000 : 0)); // TX enable, /CS, DSR interrupt; bit 13 the port
+        byte[] Access(byte[] tx)
+        {
+            m.Write16(0x1F80104A, cs);
+            var r = new byte[tx.Length];
+            for (int i = 0; i < tx.Length; i++) r[i] = Ps1Test.SioByte(m, tx[i]);
+            m.Write16(0x1F80104A, 0);
+            return r;
+        }
+        Access([0x01, 0x42, 0x01, 0, 0]); // asks for the long reply
+        var lng = Access([0x01, 0x42, 0, .. new byte[32]]);
+        return (ushort)(lng[5 + socket * 8] | lng[6 + socket * 8] << 8);
+    }
 
     static void PlayStation()
     {

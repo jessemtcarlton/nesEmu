@@ -168,7 +168,7 @@ Desktop **File > Close game** (Ctrl+W); Android ☰ > **Game** > **Close game**.
 
 ## Save sync folder
 
-Mirrors battery saves and states with a folder you choose, for example a Google Drive, OneDrive or Syncthing folder,
+Mirrors battery saves, memory cards and states with a folder you choose, for example a Google Drive, OneDrive or Syncthing folder,
 so two PCs, or a PC and a phone, share saves.
 
 - Desktop: **File > Settings… > Saves and states** > **Sync folder** (**Choose…** and **Clear**), **Sync now** and **Stop
@@ -178,8 +178,9 @@ so two PCs, or a PC and a phone, share saves.
 
 What it does:
 
-- Copies battery saves (`.sav`, `.srm`, `.fds.sav`) and states (with their `.png` thumbnails and `.mv` markers) both
-  ways. The file names are the same on both apps, so one folder can serve both.
+- Copies battery saves (`.sav`, `.srm`, `.fds.sav`, the PlayStation's memory cards `.mcr`, the shared cards' file
+  `PlayStation shared memory cards.mcr` included) and states (with their `.png` thumbnails and `.mv` markers) both
+  ways. A sync for one game also takes the shared cards' file, which any PlayStation game may use. The file names are the same on both apps, so one folder can serve both.
 - A file changed on one side is copied to the other. Changed on both sides: the newest wins and the older copy is kept in
   `sync-conflicts`.
 - Deletions are not mirrored.

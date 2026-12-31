@@ -81,11 +81,27 @@ public sealed partial class Sio
 
     /// <summary>The player on port <paramref name="port"/>'s socket <paramref name="socket"/>: a multitap in port 1 takes players
     /// 1-4, port 2's device or multitap the next ones.</summary>
-    public int PlayerOf(int port, int socket)
+    public int PlayerOf(int port, int socket) => PlayerOf(Plug[0], Plug[1], port, socket);
+
+    /// <summary>The player on a socket with port 1 holding <paramref name="plug1"/> and port 2 <paramref name="plug2"/>.</summary>
+    public static int PlayerOf(int plug1, int plug2, int port, int socket)
     {
-        if (port == 0) return Plug[0] == PlugMultitap ? socket : 0;
-        int first = Plug[0] == PlugMultitap ? 4 : 1;
-        return first + (Plug[1] == PlugMultitap ? socket : 0);
+        if (port == 0) return plug1 == PlugMultitap ? socket : 0;
+        int first = plug1 == PlugMultitap ? 4 : 1;
+        return first + (plug2 == PlugMultitap ? socket : 0);
+    }
+
+    /// <summary>Player <paramref name="player"/> has a pad with these plugs: a port's own pad (a neGcon or the joystick takes the
+    /// pad's buttons too), or a multitap's socket.</summary>
+    public static bool PlayerHasPad(int plug1, int plug2, int player)
+    {
+        for (int port = 0; port < 2; port++)
+        {
+            int plug = port == 0 ? plug1 : plug2;
+            if (plug == PlugMultitap) { for (int s = 0; s < 4; s++) if (PlayerOf(plug1, plug2, port, s) == player) return true; }
+            else if (plug is PlugPad or PlugNeGcon or PlugJoystick && PlayerOf(plug1, plug2, port, 0) == player) return true;
+        }
+        return false;
     }
 
     /// <summary>The first byte of an access to a port whose device is not a plain pad: routes it (true) or leaves it to the pad and

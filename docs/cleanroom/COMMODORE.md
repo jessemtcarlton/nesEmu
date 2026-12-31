@@ -169,5 +169,8 @@ rather than every 512 cycles (a simplification).
 
 The paddles: two per port on POT X / POT Y of the port CIA 1 selects (the Programmer's Reference Guide's game-port and SID
 POT descriptions); the X paddle's button on the left line (bit 2), the Y paddle's on the right line (bit 3). The knob's
-direction (255 anticlockwise) is unverified. The Koala Pad follows its commonly published description (POT X / POT Y the pen's
+direction: the Programmer's Reference Guide (Appendix O, POTX / POTY) gives "0 at minimum resistance, to 255 ($FF) at maximum
+resistance" with a 470 kOhm pot; it does not say which way the knob turns. C64-Wiki's "Paddle" page measured a paddle at
+791 kOhm fully anticlockwise and about 125 ohm fully clockwise (a secondary source), so BeamRacer reads 255 anticlockwise and 0
+clockwise; checked 2026-12-31, still unverified against a primary document. The Koala Pad follows its commonly published description (POT X / POT Y the pen's
 position, the buttons on the left and right lines, 255 off the pad), unverified against a document.

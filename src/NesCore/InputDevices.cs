@@ -218,10 +218,15 @@ public sealed class InputSampler
     /// returns them as frame bytes 0-1, 2-3, 4-5 and 6-7 and nothing else but the flags the host adds.</summary>
     public volatile bool WidePads;
     /// <summary>Pad1-Pad4 hold the PlayStation's pads (Ps1Core.Playstation.Layout): Pad1 / Pad2 pads 1 / 2 (the 16 buttons, the
-    /// Analog button in bit 16), Pad3 pad 1's sticks (left X, Y, right X, Y: one signed byte each, from bit 0), Pad4 pad 2's left
-    /// stick (X, Y); <see cref="Sample"/> returns them as the PlayStation's frame bytes 0-10 and nothing else but the flags the
-    /// host adds.</summary>
+    /// Analog button in bit 16), Pad3 pad 1's sticks (left X, Y, right X, Y: one signed byte each, from bit 0), Pad4 pad 2's
+    /// (the same); <see cref="Sample"/> returns them as the PlayStation's frame bytes 0-10 (pad 2's right stick in bytes
+    /// <see cref="Ps1Pad2RightStickByte"/> and the next) and nothing else but the flags the host adds.</summary>
     public volatile bool Ps1Pads;
+    /// <summary>The PlayStation frame's byte of pad 2's right stick X (Y follows): after the neGcons, before the media command.</summary>
+    public const int Ps1Pad2RightStickByte = 51;
+    /// <summary>The bits of a PlayStation pad of players 3-8 (on a multitap): its 16 buttons; the Analog button (bit 16) is pads 1
+    /// and 2's only.</summary>
+    public const uint Ps1MultitapMask = 0xFFFF;
     /// <summary>The Jissen Mahjong controller's held buttons (bit n = <see cref="JissenMahjong.Names"/>[n]); with
     /// <see cref="MahjongPlugged"/> <see cref="Sample"/> puts them in the bytes <see cref="JissenMahjong.FromInput"/> reads.</summary>
     public volatile int Mahjong;
@@ -256,11 +261,14 @@ public sealed class InputSampler
         if (Ps1Pads)
         {
             int a = Pad1, b = Pad2, c = Pad3, d = Pad4;
-            return new PortInput
+            var q = new PortInput
             {
                 Pad1 = (byte)a, Pad2 = (byte)(a >> 8), Pad3 = (byte)b, Pad4 = (byte)(b >> 8), Turbo = (byte)((a >> 16 & 1) | (b >> 16 & 1) << 1),
                 TurboPeriod = (byte)c, ZapperX = (byte)(c >> 8), ZapperY = (byte)(c >> 16), Paddle = (byte)(c >> 24), PowerPad = (ushort)d,
             };
+            q.Tail[Ps1Pad2RightStickByte - PortInput.Size] = (byte)(d >> 16);
+            q.Tail[Ps1Pad2RightStickByte + 1 - PortInput.Size] = (byte)(d >> 24);
+            return q;
         }
         if (WidePads)
         {

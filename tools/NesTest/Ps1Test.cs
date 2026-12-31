@@ -99,13 +99,19 @@ static partial class Ps1Test
     /// <summary>A machine whose ROM holds <paramref name="code"/> at the reset vector and a loop at the exception vector.</summary>
     internal static Psx Machine(params uint[] code)
     {
+        var m = new Psx();
+        Boot(m, code);
+        return m;
+    }
+
+    /// <summary>Gives <paramref name="m"/> (a core's own machine) a ROM with <paramref name="code"/> at the reset vector and powers it on.</summary>
+    internal static void Boot(Psx m, params uint[] code)
+    {
         var rom = new byte[Ps1Bios.Size];
         for (int i = 0; i < code.Length; i++) BitConverter.TryWriteBytes(rom.AsSpan(i * 4), code[i]);
         BitConverter.TryWriteBytes(rom.AsSpan(0x180), Loop);
-        var m = new Psx();
         m.SetBios(rom);
         m.PowerOn();
-        return m;
     }
 
     /// <summary>Runs until the CPU reaches <paramref name="pc"/> (true) or <paramref name="max"/> instructions pass.</summary>

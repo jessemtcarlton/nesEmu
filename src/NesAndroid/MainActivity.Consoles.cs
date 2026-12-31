@@ -364,7 +364,7 @@ public partial class MainActivity
         _controls.ConsoleLayout = _controls.Ps1 ? NesCore.Systems.ConsoleSystem.SuperNes : sys;
         if (GamepadInput.Ready) GamepadInput.Router.System = sys;
         // controllers claim players 3 and 4 with the NES's Four Score, or on the PC Engine with its multitap
-        // and on the other consoles with as many players as their ports take (the multitaps: up to 8)
+        // and on the other consoles with as many players as the plugged devices take (two without a multitap; up to 8 with two)
         GamepadInput.PlayerCount = sys == NesCore.Systems.ConsoleSystem.PcEngine ? (_host.PceMultitapSetting ? 4 : 2)
             : _host.NesActive ? _host.Nes.InputConfig.PlayerCount : Math.Clamp(_host.CorePorts, 2, GamepadInput.MaxSlots);
         if (!_host.NesActive) { _controls.ZapperMode = _controls.PaddleMode = _controls.PowerPadMode = false; _controls.Invalidate(); }
