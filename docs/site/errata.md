@@ -1157,3 +1157,41 @@ sources in `docs/cleanroom/FMTOWNS.md`).
   `docs/cleanroom/JAGUAR.md`.
 - **Confidence**: confirmed (two games, and the manual's example agrees once its top byte is ignored).
 - **Status**: drafted, not offered (2026-12-27).
+
+## PlayStation: GPUSTAT bit 31 in 480-line mode during vertical blanking
+
+- **Document**: psx-spx (the Nocash PSX Specifications as kept at psx-spx.consoledev.net), "GPU Status Register", bit 31
+  ("Drawing even/odd lines in interlace mode (0=Even or Vblank, 1=Odd)") and the note under it ("In 480-lines mode, bit31
+  changes per frame. And in 240-lines mode, the bit changes per scanline. The bit is always zero during Vblank").
+- **Says**: the bit reads 0 in vertical blanking in both modes.
+- **Shown**: in 480-line interlaced mode Chrono Cross needs the bit to keep the field that was shown through vertical
+  blanking. After New Game its vertical blank callback (run from the interrupt handler with interrupts off) waits until bit 31
+  differs from the value it saw the previous time, then swaps the display. With the bit at 0 in blanking, two callbacks in a
+  row both start at 0, the second waits a whole field, the next vertical blank is already pending when it returns, and the
+  handler calls it again: the game never leaves its interrupt handler and the screen stays black. With the bit following the
+  field through blanking, every callback finds a new value at once and the game goes on to its name entry and the first
+  scene. Seen by tracing the game's exceptions, its callback's entry and exit and its GPUSTAT reads (never by reading another
+  emulator's code). 240-line mode is unchanged (the per-line toggle, zero in blanking).
+- **Evidence**: Chrono Cross (USA) disc 1: New Game; `NesTest ps1test --bios <file> --disc <Chrono Cross CD1> --frames 5400
+  --press 2000` (before: a black screen after New Game; after: the name entry and the first scene);
+  `NesTest ps1test` ("GPU: in 480-line mode GPUSTAT bit 31 is the field in vertical blanking").
+- **Proposed correction**: "In 480-line mode bit 31 changes per frame (field) and keeps its value during Vblank; in 240-line
+  mode it changes per scanline and is zero during Vblank."
+- **In BeamRacer**: `src/Ps1Core/Gpu.cs` (`Status`); clean-room note in `docs/cleanroom/PS1.md`.
+- **Confidence**: likely (one game depends on it; no game was seen to need the bit at 0 in blanking in 480-line mode; not
+  measured on hardware). Where in blanking the field changes (BeamRacer: at line 0) is not known.
+
+## Sega Saturn: which bits of the SCU DSP's ALU MOV ALH reads
+
+- **Document**: Sega, *SCU User's Manual* (ST-097-R5-072694), chapter 4, "MOV [s],[d]" (D1-bus source codes 1001 "ALU LOW"
+  and 1010 "ALU HIGH") and the ALU description ("able to output up to 48 bits").
+- **Says**: the source codes name ALL and ALH as the ALU's low and high parts, and the ALU is 48 bits wide, but the passage
+  does not say which bits ALH is: the upper 16 bits (47-32) or the upper 32 bits (47-16).
+- **Shown**: nothing yet. No Saturn game or test program was at hand; this is a gap in the document, recorded so it can be
+  settled when games run.
+- **Evidence**: the manual's pages only. `NesTest saturntest` does not depend on ALH.
+- **Proposed correction**: none until games or a test program show which is right.
+- **In BeamRacer**: `src/SaturnCore/ScuDsp.cs` reads ALH as bits 47-32 (marked unverified); clean-room note in
+  `docs/cleanroom/SATURN.md`.
+- **Confidence**: open (no evidence).
+- **Status**: drafted, not offered (2026-12-30).

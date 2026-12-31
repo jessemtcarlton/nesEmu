@@ -363,7 +363,11 @@ public sealed partial class Psx
         IoTrace?.Invoke(p, v, size, true);
         uint o = p & 0xFFF;
         // the 32-bit ports take an 8- or 16-bit store as the whole register shifted to the address's lane (psx-spx,
-        // "Unpredictable Things", I/O write datasize: "(w32)"); a DMA channel's length register takes the lanes as written
+        // "Unpredictable Things", I/O write datasize: "(w32)"); a DMA channel's length register takes the lanes as written.
+        // DICR (F4h) is not a length register: a byte store to its enable byte (F6h) writes zero to the flag bits, so the
+        // flags that are pending stay pending (merging the lane with the register acknowledged them: Tail Concerto's movie
+        // player sets and clears the enable bits this way and lost the MDEC-out interrupt)
+        bool lengthRegister = o >= 0x080 && o < 0x0F0 && (o & 0xC) == 0x4;
         if (size == 1 && o >= 0x040 && o < 0x060 && (o & 1) != 0)
         {
             // the serial ports are "(w16)": a byte store to an odd address is the register shifted into the halfword
@@ -371,13 +375,13 @@ public sealed partial class Psx
             o &= ~1u;
             size = 2;
         }
-        else if (size < 4 && ((o < 0x080 && (o < 0x040 || o >= 0x060)) || (o >= 0x080 && o < 0x100 && (o & 0xC) != 0x4) || (o >= 0x100 && o < 0x130)))
+        else if (size < 4 && ((o < 0x080 && (o < 0x040 || o >= 0x060)) || (o >= 0x080 && o < 0x100 && !lengthRegister) || (o >= 0x100 && o < 0x130)))
         {
             v <<= (int)((o & 3) * 8);
             o &= ~3u;
             size = 4;
         }
-        else if (size < 4 && o >= 0x080 && o < 0x100)
+        else if (size < 4 && lengthRegister)
         {
             int sh = (int)((o & 3) * 8);
             uint lane = (size == 1 ? 0xFFu : 0xFFFFu) << sh;

@@ -8,7 +8,9 @@ namespace Sh2Core;
 /// two-channel DMA controller, the free-running timer, the watchdog timer, the serial port, the bus state controller's
 /// registers). Instruction-stepped: <see cref="Run"/> executes whole instructions (a delayed branch together with its slot)
 /// and counts their execution states from the programming manual; devices add their wait states to <see cref="Cycles"/>.
-/// Sources: Hitachi SH-1/SH-2 programming manual, SH7604 hardware manual (docs/cleanroom/32X.md).
+/// A cached interpreter: codes are decoded once into a table and RAM / ROM can be mapped for direct instruction fetch
+/// (Sh2.Decode.cs). Used by the 32X (MdCore) and the Saturn (SaturnCore).
+/// Sources: Hitachi SH-1/SH-2 programming manual, SH7604 hardware manual (docs/cleanroom/32X.md, docs/cleanroom/SATURN.md).
 /// </summary>
 /// <remarks>
 /// The cache is not modelled as a cache: memory is always coherent (a program that purges sees what it expects; one that
@@ -80,6 +82,7 @@ public sealed partial class Sh2
         Sleeping = false;
         Irl = 0;
         _noInterrupt = false;
+        _nmiPending = false;
         ResetOnchip();
     }
 
@@ -92,6 +95,7 @@ public sealed partial class Sh2
         SR = 0xF0;
         Sleeping = false;
         _noInterrupt = false;
+        _nmiPending = false;
         PC = Rd32(0);
         R[15] = Rd32(4);
         Cycles += 4;
@@ -107,13 +111,37 @@ public sealed partial class Sh2
     /// <summary>Runs until <see cref="Cycles"/> reaches <paramref name="until"/> (the last instruction may pass it).</summary>
     public void Run(long until)
     {
+        // the try is entered once per run, not per instruction; an address error leaves the loop and comes back to it
+        while (true)
+        {
+            try
+            {
+                RunInstructions(until);
+                return;
+            }
+            catch (AddressFault)
+            {
+                // the faulting instruction's address is stacked (the PC of a branch for its slot)
+                uint pc = _instructionPc;
+                PC = pc;
+                Cycles += 8;
+                ExceptionEntry(9, pc);
+            }
+        }
+    }
+
+    /// <summary>The address of the instruction running (the address error's return address).</summary>
+    [NonState] uint _instructionPc;
+
+    void RunInstructions(long until)
+    {
         while (Cycles < until)
         {
             if (Cycles >= _nextEvent) RunOnchip();
             if (!_noInterrupt)
             {
                 int imask = (int)(SR >> 4) & 15;
-                if (Irl > imask || _onchipLevel > imask)
+                if (Irl > imask || _onchipLevel > imask || _nmiPending)
                 {
                     TakeInterrupt();
                     continue;
@@ -127,22 +155,13 @@ public sealed partial class Sh2
                 continue;
             }
             uint pc = PC;
+            _instructionPc = pc;
             Debug?.Exec(pc); // the processor debugger (Sh2.Debug.cs)
             Script?.Exec(pc); // Lua exec hooks (NesCore.Scripting)
-            try
-            {
-                ushort op = Fetch(pc);
-                PC = pc + 2;
-                Instructions++;
-                Execute(op);
-            }
-            catch (AddressFault)
-            {
-                // the faulting instruction's address is stacked (the PC of a branch for its slot)
-                PC = pc;
-                Cycles += 8;
-                ExceptionEntry(9, pc);
-            }
+            ushort op = Fetch(pc);
+            PC = pc + 2;
+            Instructions++;
+            Execute(op);
         }
     }
 
@@ -156,12 +175,31 @@ public sealed partial class Sh2
 
     // ---------------------------------------------------------------- exceptions and interrupts
 
+    /// <summary>An edge on the NMI pin waits to be taken (the Saturn's reset button through the SMPC).</summary>
+    bool _nmiPending;
+
+    /// <summary>The external vector fetch: called with the IRL level being taken when ICR selects external vectors; returns the
+    /// vector number the device supplies, or -1 for the auto-vector. Wired by the console (state lives in the device).</summary>
+    [NonState] public Func<int, int>? IrlAcknowledge;
+
+    /// <summary>Raises the non-maskable interrupt: taken at the next instruction boundary whatever the mask (vector 11, the
+    /// mask then 15; SH7604 hardware manual, interrupt controller).</summary>
+    public void Nmi() => _nmiPending = true;
+
     void TakeInterrupt()
     {
         int imask = (int)(SR >> 4) & 15;
         int level, vector;
+        if (_nmiPending) { _nmiPending = false; level = 15; vector = 11; }
         // the external lines win over an on-chip module of the same level
-        if (Irl > imask && Irl >= _onchipLevel) { level = Irl; vector = 64 + (Irl >> 1); }
+        else if (Irl > imask && Irl >= _onchipLevel)
+        {
+            level = Irl;
+            vector = 64 + (Irl >> 1);
+            // ICR's VECMD: the vector is fetched from the device that raised the level (the Saturn's SCU) instead of the
+            // auto-vector
+            if ((_icr & 1) != 0 && IrlAcknowledge?.Invoke(level) is int v and >= 0) vector = v;
+        }
         else { level = _onchipLevel; vector = _onchipVector; }
         // woken from SLEEP: the return address is the instruction after it
         uint ret = Sleeping ? PC + 2 : PC;
@@ -211,7 +249,8 @@ public sealed partial class Sh2
     ushort Fetch(uint a)
     {
         if ((a & 1) != 0 && StrictAlignment) throw Fault;
-        if (a < 0x40000000 || FlatAddressSpace) return _bus.Fetch16(a);
+        if (a < 0x40000000) return FetchMapped(a);
+        if (FlatAddressSpace) return _bus.Fetch16(a);
         return Rd16Bus(a);
     }
 

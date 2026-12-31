@@ -34,6 +34,7 @@ static partial class DisasmTest
         X86(); // DisasmTest.X86.cs
         Sm510(); // DisasmTest.Sm510.cs
         JaguarRisc(); // DisasmTest.Jaguar.cs
+        R3000A(); // DisasmTest.R3000A.cs
         Console.WriteLine(_fail == 0 ? "disasmtest: all passed" : $"disasmtest: {_fail} check(s) FAILED");
         return _fail == 0 ? 0 : 1;
     }

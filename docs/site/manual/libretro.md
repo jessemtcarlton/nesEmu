@@ -65,15 +65,16 @@ The cores were tested through BeamRacer's own libretro test host (`NesTest lrtes
 | Model (Game Boy) | auto, dmg, cgb | next game load |
 | Sprite limit, Colour correction (Game Boy) | on / off; off / on | next game load |
 | Region (Super NES) | auto, ntsc, pal | next game load |
-| Sprite limit (Super NES) | on, off | next game load |
+| Sprite limit, High-resolution Mode 7, Smooth Mode 7 perspective (Super NES) | on / off; off / 2x / 3x / 4x; off / on | next game load |
 | BIOS (GBA) | auto, builtin, original | next game load |
-| Sprite limit, Colour correction (GBA) | on / off; off / on | next game load |
+| Sprite limit, Colour correction, High-resolution rotation (GBA) | on / off; off / on; off / 2x / 3x / 4x | next game load |
 | Video standard, FM sound unit, Sprite limit (Sega 8-bit) | auto / ntsc / pal; on / off; on / off | next game load |
 | Region, Six-button pads, Sega CD BIOS, Sprite limit (Mega Drive) | auto / usa / japan / europe; on / off; auto / builtin / original; on / off | next game load |
 | Console, Six-button pads, Multitap, Sprite limit (PC Engine) | auto / pce / tg16; off / on; off / on; on / off | next game load |
 | 3-D view (Virtual Boy) | anaglyph, left, side-by-side, cross-eye | next game load |
 | Fast boot (PlayStation) | off, on | next game load |
 | Precise geometry (PGXP), Perspective-correct textures, Subpixel rasterising (PlayStation; the last two need the first) | off, on | next game load |
+| Pads start in analog mode (PlayStation) | off, on | next game load |
 | BIOS (Pokémon Mini) | auto, builtin, original | next game load |
 | Machine, Video standard, C64 SID (Commodore) | auto / c64 / vic20; auto / pal / ntsc; 6581 / 8580 | next game load |
 | Machine, BIOS, FM unit, Sprite limit (MSX) | auto / msx1 / msx2; auto / builtin / original; on / off; on / off | next game load |
@@ -81,8 +82,10 @@ The cores were tested through BeamRacer's own libretro test host (`NesTest lrtes
 "auto" for a BIOS uses the original file when it is in the system directory, else the built-in one; "original" refuses to
 start without it.
 
-"Sprite limit" off and "Colour correction" on are the apps' [enhancements](enhancements.md) of the same names (picture only;
-games on the sprite-limit exception list keep the limit). The apps' "Overclock CPU" is not a core option: it changes how a
+"Sprite limit" off, "Colour correction" on and the high-resolution Mode 7 / rotation options are the apps'
+[enhancements](enhancements.md) of the same names (picture only; games on the sprite-limit exception list keep the limit). With
+high-resolution Mode 7 or rotation on, the core sends the larger picture (up to 1024 x 960 at 4x) on frames that have one and
+the console's on the others (a hi-res or interlaced Super NES frame), changing the size it reports. The apps' "Overclock CPU" is not a core option: it changes how a
 game runs, and a libretro core cannot tell when the frontend is in RetroAchievements hardcore mode, where BeamRacer refuses it.
 
 ## What works

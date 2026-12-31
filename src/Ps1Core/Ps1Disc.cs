@@ -116,6 +116,25 @@ public static class Ps1Disc
         return null;
     }
 
+    /// <summary>
+    /// The hash RetroAchievements identifies a PlayStation disc by, as docs.retroachievements.org "Game Identification" gives it:
+    /// SYSTEM.CNF's BOOT= line names the primary executable; its name and path, then its contents, go into one buffer, which is
+    /// hashed (MD5, as RetroAchievements' other hashes). The name is written as <see cref="BootPath"/> gives it: without the
+    /// "cdrom:" device and the leading backslash, with its ";1" version (the page does not say which form: unverified). Null
+    /// when the disc has no SYSTEM.CNF (the page names no fallback) or the executable is missing.
+    /// </summary>
+    public static string? AchievementsHash(CdImage disc)
+    {
+        ArgumentNullException.ThrowIfNull(disc);
+        if (Find(disc, "SYSTEM.CNF") == null || BootPath(disc) is not { } boot) return null;
+        if (Read(disc, boot, 64 * 1024 * 1024) is not { } exe) return null;
+        var name = Encoding.ASCII.GetBytes(boot);
+        var buffer = new byte[name.Length + exe.Length];
+        name.CopyTo(buffer, 0);
+        exe.CopyTo(buffer, name.Length);
+        return Convert.ToHexStringLower(System.Security.Cryptography.MD5.HashData(buffer));
+    }
+
     /// <summary>The game's code from its boot file name ("SLUS_000.67" gives "SLUS-00067"), or null.</summary>
     public static string? Serial(CdImage disc)
     {

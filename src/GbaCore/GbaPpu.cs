@@ -79,6 +79,7 @@ public sealed partial class GbaPpu
         _inHBlank = false;
         _lineStart += LineCycles;
         if (++VCount >= Lines) VCount = 0;
+        if (VCount == 0) HiResStartFrame(); // GbaPpu.HiRes.cs
         if (VCount == VisibleLines)
         {
             // the reference points are reloaded for the next frame

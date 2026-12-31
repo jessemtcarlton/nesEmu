@@ -463,8 +463,23 @@ Test ROMs are fetched by `scripts/fetch-snes-testroms.sh` into `testroms/snes`. 
   `Snes.Dma.cs`).
 - **Optional enhancements** ([manual](../manual/enhancements.md)), off by default: "Remove sprite limit" draws sprites past
   32 in range and 34 tiles while the range-over and time-over flags follow the chip (`SnesPpu.RenderObj`); "Overclock CPU"
-  gives the 65816 held extra time after the last visible line's HDMA (`Snes.Enhance.cs`). A high-resolution Mode 7 is not
-  offered: the renderer draws each line once at the console's resolution and the frame buffer is the console's picture.
+  gives the 65816 held extra time after the last visible line's HDMA (`Snes.Enhance.cs`); "High-resolution Mode 7" and
+  "Smooth Mode 7 perspective" (below).
+- **High-resolution Mode 7** (`SnesPpu.HiRes.cs`, off by default; 2x, 3x, 4x): an extra picture (`IHiResPictureCore`) next to
+  the console's, which stays as it was, so the state, movies and netplay are unchanged. On a Mode 7 line BG1 is sampled for
+  every output sub-pixel (x + i/S, y + j/S): the line's start X0, Y0 (with the hardware's truncation of each product to a
+  multiple of 64) plus A, C per pixel across and B, D per line down, in units of 1/(256 S²) texel, so sub-pixel (0, 0) is the
+  console's own pixel exactly. Each sub-pixel is then mixed again from what the line's mix used: the best of the other layers
+  on the main and sub screens per pixel (Pick without BG1), the window and colour-math flags, the fixed colour and the
+  brightness; a sub-pixel with BG1's colour equal to the console pixel's reuses it. BG2 of EXTBG, sprites, windows and colour
+  math are the console's pixel repeated. "Smooth Mode 7 perspective" defers each Mode 7 line until the next is drawn and
+  blends its start and step into the next line's for the sub-lines (not where the next line's start is more than a few line
+  widths from the expected place, or its step more than twice or half as long: a split screen). Lines not in Mode 7, a mosaic
+  BG1, forced blank and lines without BG1 are pixel-repeated; a frame with a hi-res or interlaced line, an HD pack or a frame
+  begun mid-way (a state load) has no picture, and the apps show the console's. The apps show it through the HD picture path
+  (`EmulatorHost.HiRes.cs` on the desktop and Android, `RetroCore.Shown` in libretro). Speed over 600 frames (`NesTest
+  hiresshot --bench 600`, one desktop machine): about 3 ms a frame with it off and 9 ms at 4x with smooth perspective in
+  F-Zero, Super Mario Kart and Pilotwings.
 - **No firmware files at all:** the IPL boot ROM and the DSP-1, DSP-2 and ST010 programs are replaced, and the Cx4 data
   ROM is rebuilt (`SnesApu.BootRom`, `SnesDsp1`, `SnesDsp2`, `SnesSt010`, `SnesCx4.DataRom`).
 - **Region override:** `Snes.RegionOverride` runs a game as NTSC or PAL regardless of its country code (Auto / NTSC / PAL in

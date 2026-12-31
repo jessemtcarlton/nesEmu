@@ -92,6 +92,8 @@ public sealed class TouchControlsView : View
         set { if (_console == value) return; _console = value; ReleaseTouches(); Relayout(); Invalidate(); }
     }
     ConsoleSystem _console = ConsoleSystem.Nes;
+    /// <summary>A PlayStation game on the Super NES layout: the buttons report the PlayStation's pad bits.</summary>
+    public bool Ps1 { get; set; }
     bool Snes => _console == ConsoleSystem.SuperNes;
     /// <summary>The Virtual Boy: a second d-pad on the right with A / B under it, Select / Start under the left one, L / R.</summary>
     bool Vb => _console == ConsoleSystem.VirtualBoy;
@@ -678,6 +680,12 @@ public sealed class TouchControlsView : View
     int ConsoleBits(int mask)
     {
         int Bit(int m, int b) => (mask & m) != 0 ? b : 0;
+        // the PlayStation on the Super NES layout (Ps1Core.Playstation.PadButtons: Up Down Left Right Cross Circle Square Triangle
+        // Start Select L1 R1)
+        if (Ps1)
+            return Bit(Controller.Up, 1 << 0) | Bit(Controller.Down, 1 << 1) | Bit(Controller.Left, 1 << 2) | Bit(Controller.Right, 1 << 3)
+                | Bit(Controller.B, 1 << 4) | Bit(Controller.A, 1 << 5) | Bit(YBit, 1 << 6) | Bit(XBit, 1 << 7)
+                | Bit(Controller.Start, 1 << 8) | Bit(Controller.Select, 1 << 9) | Bit(LBit, 1 << 10) | Bit(RBit, 1 << 11);
         return _console switch
         {
             ConsoleSystem.SuperNes => Bit(Controller.B, 1 << 0) | Bit(YBit, 1 << 1) | Bit(Controller.Select, 1 << 2) | Bit(Controller.Start, 1 << 3)

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Sega Saturn core: two SH-2s (Sh2Core), the SMPC, the SCU with its DMA and DSP, VDP1, VDP2, the CD block, the SCSP with
+       the 68EC000 sound CPU (M68kCore). Written clean-room from Sega's published Saturn hardware manuals and the Hitachi SH-2
+       manuals (docs/cleanroom/SATURN.md); runs on the user's original BIOS. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Optimize>true</Optimize>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <EnableAotAnalyzer>true</EnableAotAnalyzer>
+    <RootNamespace>SaturnCore</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NesCore\NesCore.csproj" />
+    <ProjectReference Include="..\Sh2Core\Sh2Core.csproj" />
+    <ProjectReference Include="..\M68kCore\M68kCore.csproj" />
+  </ItemGroup>
+</Project>

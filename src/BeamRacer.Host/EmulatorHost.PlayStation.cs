@@ -9,6 +9,8 @@ public sealed partial class EmulatorHost
     /// <summary>Skip the BIOS intro (Settings &gt; PlayStation): the disc's boot program starts where the BIOS would start its
     /// shell. Applies at the next game load.</summary>
     public volatile bool Ps1FastBootSetting;
+    /// <summary>A memory card in slot 2 and the pads starting in analog mode (Settings &gt; PlayStation); both apply at once.</summary>
+    public volatile bool Ps1Card2Setting, Ps1AnalogSetting;
 
     /// <summary>The picture enhancements (Settings &gt; PlayStation): precise geometry, perspective-correct textures, subpixel
     /// rasterising. They change only the picture, so they apply at once, in netplay, movies and hardcore mode too.</summary>
@@ -54,9 +56,19 @@ public sealed partial class EmulatorHost
         }
     }
 
+    /// <summary>Puts the slot 2 card and the analog start setting on the running PlayStation (the card is there at once; the
+    /// pads' mode at the next reset).</summary>
+    public void ApplyPs1Pads()
+    {
+        lock (EmuLock)
+            if (Ps1 is { } ps) { ps.Card2Inserted = Ps1Card2Setting; ps.PadsStartAnalog = Ps1AnalogSetting; }
+    }
+
     void ConfigurePs1(Playstation ps, string? discPath)
     {
         ps.FastBoot = Ps1FastBootSetting;
+        ps.Card2Inserted = Ps1Card2Setting;
+        ps.PadsStartAnalog = Ps1AnalogSetting;
         ps.BiosFor = region => Ps1BiosFile.Find(region, discPath);
         ApplyPs1Enhancements(ps);
     }

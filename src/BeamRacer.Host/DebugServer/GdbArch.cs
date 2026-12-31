@@ -191,7 +191,8 @@ public sealed class GdbArch
             }
             default:
             {
-                // a processor GDB has no architecture for (the V810, the S1C88, the SM510, the Super FX, the Jaguar's RISCs): every
+                // a processor GDB has no architecture for (the V810, the S1C88, the SM510, the Super FX, the Jaguar's RISCs; the R3000A too, as GDB's MIPS
+                // description spans several features and this layout has one): every
                 // register the debugger shows, in its order and width, for tools that read the description themselves
                 var regs = new List<Reg>();
                 int pcIndex = 0;
@@ -199,8 +200,9 @@ public sealed class GdbArch
                 {
                     string name = cpu.RegisterNames[i];
                     int bits = Math.Max(8, (cpu.RegisterDigits(i) + 1) / 2 * 8);
-                    if (name == "PC") pcIndex = i;
-                    regs.Add(Of(name.ToLowerInvariant(), bits, name, name == "PC" ? "code_ptr" : "int"));
+                    bool pc = string.Equals(name, "PC", StringComparison.OrdinalIgnoreCase); // the R3000A names its registers in lower case
+                    if (pc) pcIndex = i;
+                    regs.Add(Of(name.ToLowerInvariant(), bits, name, pc ? "code_ptr" : "int"));
                 }
                 string feature = "org.beamracer." + new string([.. cpu.Disassembler.Name.ToLowerInvariant().Where(char.IsLetterOrDigit)]);
                 // the Jaguar's RISCs are big-endian like the bus they share with the 68000; the rest of these are little-endian

@@ -78,6 +78,7 @@ public sealed class NetplayGameOffer
     /// <summary>Systems whose games netplay can't carry (the headless test cores, a plugin platform without netplay support): a
     /// host doesn't announce one and a joiner refuses one with a clear message.</summary>
     public static bool Unsupported(ConsoleSystem system) => system is ConsoleSystem.Test or ConsoleSystem.PcEngineCd // CD games: the disc is not offered over netplay yet
+        or ConsoleSystem.Saturn // being built: no app runs it yet
         or ConsoleSystem.Music // the music player: nothing to play together
         || (byte)system == Platforms.WireExternal || Platforms.Find(system)?.Info is { Netplay: false };
 

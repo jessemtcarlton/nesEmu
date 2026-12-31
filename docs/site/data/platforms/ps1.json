@@ -4,9 +4,9 @@
   "name": "PlayStation",
   "maker": "Sony",
   "status": "in progress",
-  "branch": "worktree-agent-a4caaef617d63438d",
+  "branch": "worktree-agent-a4b658e541f1432a0",
   "summary": "Being built: the R3000A with a decoded-instruction cache, the GTE, the GPU's software rasteriser in 1 MB of VRAM, the seven DMA channels, the root counters, the CD-ROM controller with XA-ADPCM and CD-DA, the pads and memory cards, the SPU and the MDEC, written from psx-spx. Runs the user's BIOS (BeamRacer has none): commercial discs boot through the Sony intro to their movies and title screens, and several go into play.",
-  "planned": "Phase 1 (this sitting): the whole console on the user's BIOS, discs from the shared CD layer (.cue, .ccd, .iso, .chd, zips, .m3u sets), the digital pads, memory card 1 as the battery save, save states, rewind and run-ahead, in the three apps and libretro. Next: play past the title screens on every disc at hand, Tail Concerto's hang, the shell's menu artefacts, L2 / R2 / L3 / R3 and the sticks in the apps, the memory card in slot 2, the VRAM viewer and an R3000A debugger with its disassembler, GTE registers in the debugger, the RetroAchievements hash, Android speed, timing checked against public test programs.",
+  "planned": "Phase 1 (done): the whole console on the user's BIOS, discs from the shared CD layer (.cue, .ccd, .iso, .chd, zips, .m3u sets), the digital pads, memory card 1 as the battery save, save states, rewind and run-ahead, in the three apps and libretro. Phase 2 (this sitting): Chrono Cross past New Game and Tail Concerto's movies, L1-R3, Analog and both sticks bound in the three apps and libretro, DualShock analog mode at start, the memory card in slot 2, the VRAM / texture page / CLUT viewers, the SPU voice viewer, the R3000A debugger with COP0 and GTE registers, the RetroAchievements disc hash, disc swaps from .m3u sets. Next: the shell's menu artefacts, DMA / GPU / MDEC timing, the achievements memory map, .m3u sets on Android, Android speed, timing checked against public test programs.",
   "core": "cores/ps1.md",
   "cleanroom": [
     "../cleanroom/PS1.md"
@@ -43,7 +43,7 @@
     {
       "name": "Pads and memory cards",
       "status": "in progress",
-      "notes": "digital pad and DualShock (analog mode, config commands) in the core; the apps bind the digital buttons on the Super NES rows; memory card 1 is the battery save (.mcr), slot 2 is empty"
+      "notes": "digital pad and DualShock (analog mode, config commands); the apps and libretro bind every button, Analog and both sticks (pad 2 has its left stick only: the input frame has no room for its right one); Settings > PlayStation starts the pads in analog mode; memory card 1 is the battery save (.mcr), the card in slot 2 is a setting and is saved with card 1 once used (not in libretro, whose save memory is card 1 only)"
     },
     {
       "name": "SPU",
@@ -57,7 +57,8 @@
     },
     {
       "name": "Viewers, processor debugger, GTE registers",
-      "status": "queued"
+      "status": "in progress",
+      "notes": "the whole 1024 x 512 VRAM as a layer, the drawing mode's texture page as 4-bit, 8-bit and 15-bit sheets through the CLUTs the last textured primitives used (the palettes), the 24 SPU voices with mute and waveforms; the R3000A debugger with breakpoints on execution, reads and writes, steps that know the delay slot, and the general, COP0 and GTE registers; no sprites (the GPU keeps no sprite table) and no code/data logger"
     },
     {
       "name": "BeamRacer BIOS",
@@ -72,7 +73,7 @@
   },
   "tests": [
     {
-      "suite": "PlayStation unit checks: CPU delay slots and exceptions, GTE results, GPU rasteriser pixels against hand-worked cases, DMA / timers / vertical blank period, CD command sequences on a synthetic disc, pad and memory card protocol, save-state round trip and determinism; each group proven by breaking the code on purpose",
+      "suite": "PlayStation unit checks: CPU delay slots and exceptions, GTE results, GPU rasteriser pixels against hand-worked cases, DMA / timers / vertical blank period, CD command sequences on a synthetic disc, pad and memory card protocol (both slots, the analog start), save-state round trip and determinism, the RetroAchievements hash and an .m3u disc swap on synthetic discs; each group proven by breaking the code on purpose",
       "command": "NesTest ps1test",
       "result": "all passed",
       "source": "tools/NesTest/Ps1Test.cs"
@@ -100,6 +101,18 @@
       "command": "NesTest coretest",
       "result": "all passed",
       "source": "tools/NesTest/CoreTest.Ps1.cs"
+    },
+    {
+      "suite": "Debugger and viewers on a stand-in boot ROM: the R3000A disassembler, breakpoints (execution, reads, writes, conditions, hit counts, logpoints), steps over the delay slot, COP0 and GTE registers, the VRAM, texture page, CLUT and SPU voice viewers, the GDB layout",
+      "command": "NesTest disasmtest, cpudebugtest --more ps1, inspecttest --only ps1, idedebugtest",
+      "result": "all passed",
+      "source": "tools/NesTest/CpuDebugTest.Ps1.cs, tools/NesTest/InspectTest.Ps1.cs, tools/NesTest/DisasmTest.R3000A.cs"
+    },
+    {
+      "suite": "PlayStation input: the rows, the keys and controller defaults, the sticks by how far they are moved, the frame the apps send (desktop and Android)",
+      "command": "NesTest inputmaptest, androidinputtest",
+      "result": "all passed",
+      "source": "tools/NesTest/InputMapTest.cs, tools/NesTest/AndroidInputTest.cs"
     }
   ],
   "compat": [
@@ -112,29 +125,19 @@
   ],
   "knownIssues": [
     {
-      "title": "Tail Concerto freezes in its intro",
-      "detail": "The disc boots through the BIOS and the ATLUS logo to a 3-D intro scene, whose picture then stops changing after about 40 s while the game's code keeps running (cause not found).",
-      "source": "docs/site/data/compat/ps1.json"
-    },
-    {
-      "title": "Chrono Cross: black after New Game",
-      "detail": "The intro movie and the title menu work; after New Game the screen stays black (cause not found).",
-      "source": "docs/site/data/compat/ps1.json"
-    },
-    {
       "title": "BIOS shell artefacts",
       "detail": "The BIOS's own memory card and CD player menu shows coloured artefacts around its items (cause not found; the games' pictures look right).",
       "source": "docs/site/cores/ps1.md"
     },
     {
-      "title": "No L2 / R2 / L3 / R3 or sticks in the apps",
-      "detail": "The pads are bound on the Super NES rows; the core reads the other buttons and the DualShock's sticks, but the apps have no rows for them yet.",
-      "source": "src/Ps1Core/Ps1SnesPad.cs"
+      "title": "No achievements",
+      "detail": "The disc hash RetroAchievements documents is written (Ps1Disc.AchievementsHash, checked on a synthetic disc), but the memory map it reads PlayStation games by is not verified from its public documents, so achievements stay off.",
+      "source": "src/NesCore/Achievements/AchievementSession.cs"
     },
     {
-      "title": "No achievements",
-      "detail": "The RetroAchievements hash for PlayStation discs is not written yet.",
-      "source": "src/NesCore/Achievements/AchievementSession.cs"
+      "title": "No .m3u disc sets on Android",
+      "detail": "On Android an .m3u opens as a music playlist; a disc set there is the \"(Disc n)\" files of one folder. The desktop apps and libretro open .m3u sets, and the Media menu swaps their discs.",
+      "source": "src/NesAndroid/MainActivity.cs"
     },
     {
       "title": "Speed on Android not measured",

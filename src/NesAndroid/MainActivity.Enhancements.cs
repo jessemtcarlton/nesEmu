@@ -3,7 +3,8 @@ using NesCore.Systems;
 namespace NesAndroid;
 
 /// <summary>Enhancements of the other consoles (NesCore.Systems.Enhancements) in each system's section of the menu: "Remove
-/// sprite limit", "Overclock CPU" and, for the handhelds with a colour LCD, "Colour correction". Off by default; kept per family
+/// sprite limit", "Overclock CPU", for the handhelds with a colour LCD "Colour correction", and the Super NES's and the GBA's
+/// high-resolution Mode 7 / rotation. Off by default; kept per family
 /// as "enh_&lt;key&gt;" (Enhancements.ToText). The host hands the running core its family's set before each pass of frames
 /// (EnhancementGate), the same rule as the desktop's.</summary>
 public partial class MainActivity
@@ -46,6 +47,9 @@ public partial class MainActivity
         Bind("overclock.atari8", () => OverclockRow(EnhancementFamily.Atari8), [EnhancementPref(EnhancementFamily.Atari8)]);
         Bind("colour.gb", () => ColourRow(EnhancementFamily.GameBoy), [EnhancementPref(EnhancementFamily.GameBoy)]);
         Bind("colour.gba", () => ColourRow(EnhancementFamily.GameBoyAdvance), [EnhancementPref(EnhancementFamily.GameBoyAdvance)]);
+        Bind("hires.snes", () => HiResRow(EnhancementFamily.SuperNes), [EnhancementPref(EnhancementFamily.SuperNes)]);
+        Bind("smooth.snes", () => SmoothRow(EnhancementFamily.SuperNes), [EnhancementPref(EnhancementFamily.SuperNes)]);
+        Bind("hires.gba", () => HiResRow(EnhancementFamily.GameBoyAdvance), [EnhancementPref(EnhancementFamily.GameBoyAdvance)]);
     }
 
     static string EnhancementPref(EnhancementFamily family) => PrefEnhancePrefix + EnhancementSet.Key(family);
@@ -72,6 +76,20 @@ public partial class MainActivity
         Caption(() => (EnhancementOff() ?? (_host.Hardcore ? "Off in hardcore mode." : NotOffered() ? "The running game's console has no overclock." : "")
             + (family == EnhancementFamily.MegaDrive ? " Not for 32X and Sega CD games." : "")).Trim());
     }
+
+    /// <summary>High-resolution Mode 7 (Super NES) or rotation (GBA): Off, 2x, 3x, 4x (picture only).</summary>
+    void HiResRow(EnhancementFamily family)
+    {
+        var names = Enhancements.HiResSteps.Select(p => p == 0 ? "Off" : p + "x").ToArray();
+        Choice(RL, names, () => Math.Max(0, Array.IndexOf(Enhancements.HiResSteps, EnhancementsOf(family).HiResAffine)),
+            i => SetEnhancements(family, EnhancementsOf(family) with { HiResAffine = Enhancements.HiResSteps[Math.Clamp(i, 0, Enhancements.HiResSteps.Length - 1)] }),
+            help: family == EnhancementFamily.SuperNes ? "Draws Mode 7 at 2-4 times the console's resolution. Only the picture changes."
+                : "Draws rotated and scaled layers at 2-4 times the resolution. Only the picture changes.");
+    }
+
+    void SmoothRow(EnhancementFamily family) =>
+        Toggle(RL, () => EnhancementsOf(family).SmoothPerspective, v => SetEnhancements(family, EnhancementsOf(family) with { SmoothPerspective = v }),
+            help: "Blends Mode 7's matrix from line to line: a smooth floor. With high-resolution Mode 7.");
 
     void ColourRow(EnhancementFamily family) =>
         Toggle(RL, () => EnhancementsOf(family).ColourCorrection, v => SetEnhancements(family, EnhancementsOf(family) with { ColourCorrection = v }),

@@ -49,6 +49,7 @@ static partial class InspectTest
         AddPlugin(games, "jaguar box", Path.Combine(fx, "box_jaguar.abs"), 60, 0xF7F7D6EFu, new Draws(SpriteShare: 0.9, MinSprites: 1, Palette: false));
         AddSegaCdDisc(games);
         AddTowns(games);
+        AddPs1(games); // InspectTest.Ps1.cs
 
         // games from the ROM sets (read-only; a set's zip is read in place, its game unpacked to a temporary folder)
         AddAny(games, "vb Wario Land", Path.Combine(roms, "Nintendo - Virtual Boy", "Virtual Boy Wario Land (Japan, USA) (En).zip"), 600, 0x60D1FD09u, new Draws(0, FrameMatch.Lit, 0.995));

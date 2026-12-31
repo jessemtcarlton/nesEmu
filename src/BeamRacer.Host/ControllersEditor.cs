@@ -19,14 +19,15 @@ public sealed class ControllersEditor
          (ConsoleSystem.MegaDrive, "Mega Drive / Genesis"),
          (ConsoleSystem.VirtualBoy, "Virtual Boy"), (ConsoleSystem.PokemonMini, "Pokémon Mini (NES buttons)"),
          (ConsoleSystem.GameAndWatch, "Game & Watch (NES buttons)"),
-         (ConsoleSystem.PcEngine, "PC Engine / TurboGrafx-16"),
+         (ConsoleSystem.PcEngine, "PC Engine / TurboGrafx-16"), (ConsoleSystem.PlayStation, "PlayStation"),
          (JissenMahjong.SetupId, "Jissen Mahjong controller (Famicom)")];
 
     /// <summary>The Hotkeys tab's choices for the shoulder buttons on consoles without them (<see cref="ShoulderRole"/> order).</summary>
     public static readonly string[] RoleNames = ["Nothing", "Rewind (LB / LT) / fast-forward (RB / RT)", "Load state (LB / LT) / save state (RB / RT)"];
 
-    /// <summary>The most rows one console shows (the Jissen Mahjong controller; the Virtual Boy has 14).</summary>
-    public const int ShownRows = 21;
+    /// <summary>The most rows one console shows (the PlayStation: 17 buttons and the sticks' 8 directions; the Jissen Mahjong
+    /// controller has 21).</summary>
+    public const int ShownRows = 25;
 
     /// <summary>The widths of the two reset buttons and their texts (the selftests measure both states of each text).</summary>
     public const int ResetKeyboardWidth = 220, ResetComputerKeyboardWidth = 240;

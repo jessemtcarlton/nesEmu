@@ -204,6 +204,8 @@ public static class GamepadInput
         _input.PadFastForward = o.FastForward;
         _input.PadMic = o.Mic;
         _input.TurboPad = o.Turbo;
+        _input.Sticks1 = o.Sticks1;
+        _input.Sticks2 = o.Sticks2;
     }
 
     /// <summary>Menu summary: "P1: Touch + Xbox Wireless Controller\nP2: any controller".</summary>

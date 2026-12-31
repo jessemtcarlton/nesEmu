@@ -61,6 +61,8 @@ static partial class Ps1Test
         CdChecks();
         SioChecks();
         States();
+        AchievementsHash();
+        DiscSwap();
         if (bios != null && File.Exists(bios)) Boot(bios, discs, frames, shots, json, fast, notes, press);
         else Console.WriteLine("SKIP  boot checks: no BIOS (--bios file or PS1_BIOS)");
         Console.WriteLine(_fail == 0 ? "ps1test: all passed" : $"ps1test: {_fail} FAILED");
@@ -367,6 +369,39 @@ static partial class Ps1Test
         m.RunFrame();
         long period = m.Cycles - v1;
         Check(Math.Abs(period - 566204) <= 32, $"GPU: the NTSC frame is 566204 CPU cycles, give or take the instruction that passes it ({period})");
+
+        // GPUSTAT bit 31 in 480-line interlace is the field shown, through vertical blanking too (Chrono Cross's vblank callback
+        // waits for it to change from the value of the previous vblank); in 240-line mode it reads zero in blanking
+        m = Machine(Loop, Nop);
+        m.Gpu.WriteGp1(0x08000024);
+        bool seenOdd = false, seenEven = false, follows = true;
+        for (int i = 0; i < 6; i++)
+        {
+            m.RunFrame(); // ends at the start of vertical blanking
+            bool bit = (m.Gpu.Status & 0x80000000) != 0;
+            follows &= m.Gpu.InVblank && bit == m.Gpu.Field;
+            if (bit) seenOdd = true; else seenEven = true;
+        }
+        Check(follows && seenOdd && seenEven, $"GPU: in 480-line mode GPUSTAT bit 31 is the field in vertical blanking (both fields seen: {seenOdd && seenEven}, follows the field: {follows})");
+        m.Gpu.WriteGp1(0x08000001);
+        m.RunFrame();
+        Check(m.Gpu.InVblank && (m.Gpu.Status & 0x80000000) == 0, "GPU: in 240-line mode GPUSTAT bit 31 reads zero in vertical blanking");
+
+        // a byte store to DICR's enable byte (1F8010F6h) leaves the pending flags alone (Tail Concerto's movie player sets and
+        // clears enable bits this way between the MDEC-out transfer and its interrupt)
+        m = Machine(Loop, Nop);
+        m.Write32(0x1F8010F0, 0x08000000 | 0x07654321);
+        m.Write32(0x1F8010F4, 0x00800000 | 1u << 22);
+        m.Write32(0x1F8010E0, 0x100C);
+        m.Write32(0x1F8010E4, 4);
+        m.Write32(0x1F8010E8, 0x11000002);
+        uint before = m.Read32(0x1F8010F4);
+        m.Write8(0x1F8010F6, 0xC8); // channel 3 enabled as well
+        uint after = m.Read32(0x1F8010F4);
+        Check((before & 0x40000000) != 0 && (after & 0xC0000000) == 0xC0000000 && ((after >> 16) & 0xFF) == 0xC8,
+            $"DMA: a byte store to DICR's enable byte keeps the pending flag (DICR {before:X8} then {after:X8})");
+        m.Write8(0x1F8010F7, 0x40);
+        Check((m.Read32(0x1F8010F4) & 0x40000000) == 0, $"DMA: a byte store of 1 to a flag bit acknowledges it (DICR {m.Read32(0x1F8010F4):X8})");
     }
 
     static void Advance(Psx m, long cycles)
@@ -377,6 +412,108 @@ static partial class Ps1Test
             m.Cpu.Run(Math.Min(until, m.NextEvent));
             if (m.Cycles >= m.NextEvent) m.RunEvents();
         }
+    }
+
+    // ------------------------------------------------------------------ the RetroAchievements hash on a synthetic disc
+
+    /// <summary>A tiny ISO 9660 image: the primary volume descriptor ("PLAYSTATION"), a root directory with SYSTEM.CNF and the
+    /// boot program (2 sectors and a bit) when <paramref name="cnf"/> is given, or only the program when not.</summary>
+    static CdImage HashDisc(string? cnf, byte[] exe) => CdImage.FromIso("hash.iso", new MemoryStream(HashIso(cnf, exe)));
+
+    static byte[] HashIso(string? cnf, byte[] exe)
+    {
+        var data = new byte[32 * 2048];
+        var pvd = data.AsSpan(16 * 2048, 2048);
+        pvd[0] = 1; "CD001"u8.CopyTo(pvd[1..]); "PLAYSTATION"u8.CopyTo(pvd[8..]);
+        void Record(Span<byte> at, int lba, int size, string name, bool dir)
+        {
+            at[0] = (byte)(33 + name.Length + (name.Length % 2 == 0 ? 1 : 0));
+            BitConverter.TryWriteBytes(at[2..], lba);
+            BitConverter.TryWriteBytes(at[10..], size);
+            at[25] = (byte)(dir ? 2 : 0);
+            at[32] = (byte)name.Length;
+            System.Text.Encoding.ASCII.GetBytes(name).CopyTo(at[33..]);
+        }
+        Record(pvd[156..], 20, 2048, "\0", true);
+        const int root = 20 * 2048; // the root directory's sector
+        int pos = 0;
+        void Add(string name, int lba, int size) { Record(data.AsSpan(root + pos, 2048 - pos), lba, size, name, false); pos += data[root + pos]; }
+        if (cnf != null)
+        {
+            var text = System.Text.Encoding.ASCII.GetBytes(cnf);
+            text.CopyTo(data, 21 * 2048);
+            Add("SYSTEM.CNF;1", 21, text.Length);
+        }
+        Add("SLUS_123.45;1", 22, exe.Length);
+        exe.CopyTo(data, 22 * 2048);
+        return data;
+    }
+
+    /// <summary>docs.retroachievements.org "Game Identification": the MD5 of the boot program's name (from SYSTEM.CNF) followed
+    /// by its contents.</summary>
+    static void AchievementsHash()
+    {
+        var exe = new byte[2048 * 2 + 300];
+        for (int i = 0; i < exe.Length; i++) exe[i] = (byte)(i * 7 + 1);
+        "PS-X EXE"u8.CopyTo(exe);
+        using var disc = HashDisc("BOOT = cdrom:\\SLUS_123.45;1\r\nTCB = 4\r\n", exe);
+        var expect = new List<byte>(System.Text.Encoding.ASCII.GetBytes("SLUS_123.45;1"));
+        expect.AddRange(exe);
+        string want = Convert.ToHexStringLower(System.Security.Cryptography.MD5.HashData(expect.ToArray()));
+        string? got = Ps1Disc.AchievementsHash(disc);
+        Check(got == want, $"RetroAchievements hash: MD5 of the boot program's name and its contents ({got})");
+        var other = (byte[])exe.Clone();
+        other[^1] ^= 1;
+        using var disc2 = HashDisc("BOOT = cdrom:\\SLUS_123.45;1\r\n", other);
+        using var bare = HashDisc(null, exe);
+        Check(Ps1Disc.AchievementsHash(disc2) is { } h2 && h2 != got && Ps1Disc.AchievementsHash(bare) == null,
+            "RetroAchievements hash: the program's last byte changes it; no SYSTEM.CNF, no hash");
+    }
+
+    // ------------------------------------------------------------------ a disc set from an .m3u (the apps' Media menu)
+
+    /// <summary>Two synthetic discs named by an .m3u, opened as the desktop apps open them (EmulatorHost.OpenDiscSet), on the
+    /// counting ROM: the first in the drive, the set in the Media menu; eject opens the lid, inserting the second puts it in the
+    /// drive, a save state keeps which disc is in, and a media command in an input frame (netplay, movies) swaps too.</summary>
+    static void DiscSwap()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), $"ps1test-m3u-{Environment.ProcessId}");
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var exe = new byte[2048];
+            "PS-X EXE"u8.CopyTo(exe);
+            File.WriteAllBytes(Path.Combine(dir, "Game (Disc 1).iso"), HashIso("BOOT = cdrom:\\SLUS_123.45;1\r\n", exe));
+            exe[100] = 1;
+            File.WriteAllBytes(Path.Combine(dir, "Game (Disc 2).iso"), HashIso("BOOT = cdrom:\\SLUS_123.45;1\r\n", exe));
+            string m3u = Path.Combine(dir, "Game.m3u");
+            File.WriteAllText(m3u, "# the set\r\nGame (Disc 1).iso\r\nGame (Disc 2).iso\r\n");
+            var (discs, names, first) = NesEmu.EmulatorHost.OpenDiscSet(m3u);
+            var bios = Ps1Bios.FromImage(CountingRom());
+            var ps = new Playstation { BiosFor = _ => bios };
+            ps.LoadDiscs(discs, names, first);
+            var media = ps.Media!;
+            var cd = ps.Machine.Cd;
+            Check(discs.Count == 2 && first == 0 && media.Set.Count == 2 && media.Mounted(0) == 0 && ReferenceEquals(cd.Disc, discs[0])
+                && media.Set[1].Name.Contains("Disc 2", StringComparison.Ordinal),
+                $"Disc set: an .m3u opens both discs, the first in the drive and both in the Media menu ({media.Set.Count}, \"{(media.Set.Count > 1 ? media.Set[1].Name : "")}\")");
+            for (int i = 0; i < 10; i++) ps.RunFrame();
+            media.Apply(new MediaCommand(MediaAction.Eject, 0, 0));
+            bool ejected = cd.Disc == null && media.Mounted(0) < 0;
+            media.Insert(0, 1);
+            Check(ejected && ReferenceEquals(cd.Disc, discs[1]) && media.Mounted(0) == 1, "Disc set: eject empties the drive, inserting disc 2 puts it in");
+            for (int i = 0; i < 10; i++) ps.RunFrame();
+            var state = ps.SaveState();
+            media.Insert(0, 0);
+            ps.LoadState(state);
+            Check(ReferenceEquals(cd.Disc, discs[1]) && media.Mounted(0) == 1, "Disc set: a save state keeps which disc is in the drive");
+            var frame = new InputFrame();
+            new MediaCommand(MediaAction.Insert, 0, 0).WriteTo(ref frame);
+            ps.ApplyInput(frame);
+            Check(ReferenceEquals(cd.Disc, discs[0]) && media.Mounted(0) == 0, "Disc set: a media command in the input frame swaps the disc (netplay, movies)");
+            ps.CloseDiscs();
+        }
+        finally { Directory.Delete(dir, true); }
     }
 
     // ------------------------------------------------------------------ CD-ROM on a synthetic disc
@@ -616,6 +753,53 @@ static partial class Ps1Test
         try { ps.LoadState([1, 2, 3]); }
         catch (InvalidDataException) { refused = true; }
         Check(refused && ps.StateHash() == ps.StateHash(), "State: a damaged state is refused");
+        CardsAndAnalog(bios);
+    }
+
+    /// <summary>The memory card in slot 2 (Settings &gt; PlayStation) and the pads starting in analog mode.</summary>
+    static void CardsAndAnalog(Ps1Bios bios)
+    {
+        var ps = new Playstation { BiosFor = _ => bios };
+        ps.LoadBiosOnly();
+        var m = ps.Machine;
+        m.Write16(0x1F80104E, 0x88);
+        m.Write16(0x1F801048, 0x0D);
+        byte CardFlag(int port)
+        {
+            m.Write16(0x1F80104A, (ushort)(0x1003 | port << 13)); // TX enable, /CS, the slot
+            SioByte(m, 0x81);
+            byte f = SioByte(m, (byte)'R');
+            m.Write16(0x1F80104A, 0);
+            return f;
+        }
+        byte absent = CardFlag(1);
+        ps.Card2Inserted = true;
+        byte present = CardFlag(1);
+        Check(absent == 0xFF && present == 0x08 && CardFlag(0) == 0x08, $"SIO: slot 2 answers only with its card inserted ({absent:X2} then {present:X2})");
+        Check(ps.GetBatteryRam()!.Length == Sio.CardSize, "Battery: slot 1's card alone while slot 2's is blank (a plain .mcr)");
+        m.Sio.Cards[Sio.CardSize + 77] = 0x5A;
+        var both = ps.GetBatteryRam()!;
+        Check(both.Length == 2 * Sio.CardSize && both[Sio.CardSize + 77] == 0x5A, "Battery: both cards once slot 2's has been written");
+        var ps2 = new Playstation { BiosFor = _ => bios, Card2Inserted = true };
+        ps2.LoadBiosOnly();
+        ps2.LoadBatteryRam(both);
+        var one = new byte[Sio.CardSize];
+        one[3] = 0x11;
+        var ps3 = new Playstation { BiosFor = _ => bios };
+        ps3.LoadBiosOnly();
+        ps3.LoadBatteryRam(one);
+        Check(ps2.Machine.Sio.Cards[Sio.CardSize + 77] == 0x5A && ps3.Machine.Sio.Cards[3] == 0x11 && ps3.Machine.Sio.Cards[Sio.CardSize + 77] == 0,
+            "Battery: a 256 KB save fills both slots, a 128 KB one slot 1");
+        var pa = new Playstation { BiosFor = _ => bios, PadsStartAnalog = true };
+        pa.LoadBiosOnly();
+        bool atStart = pa.Machine.Sio.Analog[0] && pa.Machine.Sio.Analog[1];
+        var frame = new InputFrame();
+        frame[Playstation.AnalogByte] = 1;
+        pa.ApplyInput(frame);
+        bool toggled = !pa.Machine.Sio.Analog[0] && pa.Machine.Sio.Analog[1];
+        pa.Reset();
+        Check(atStart && toggled && pa.Machine.Sio.Analog[0] && !ps.Machine.Sio.Analog[0],
+            "SIO: pads start in analog mode with the setting (Analog still switches them; a reset starts them analog again)");
     }
 
     // ------------------------------------------------------------------ boot checks on the user's discs

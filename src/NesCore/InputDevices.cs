@@ -198,6 +198,11 @@ public sealed class InputSampler
     /// <summary>Pad1-Pad4 hold 16-bit pads of a console with wide pads (the PC Engine's five-pad frame): <see cref="Sample"/>
     /// returns them as frame bytes 0-1, 2-3, 4-5 and 6-7 and nothing else but the flags the host adds.</summary>
     public volatile bool WidePads;
+    /// <summary>Pad1-Pad4 hold the PlayStation's pads (Ps1Core.Playstation.Layout): Pad1 / Pad2 pads 1 / 2 (the 16 buttons, the
+    /// Analog button in bit 16), Pad3 pad 1's sticks (left X, Y, right X, Y: one signed byte each, from bit 0), Pad4 pad 2's left
+    /// stick (X, Y); <see cref="Sample"/> returns them as the PlayStation's frame bytes 0-10 and nothing else but the flags the
+    /// host adds.</summary>
+    public volatile bool Ps1Pads;
     /// <summary>The Jissen Mahjong controller's held buttons (bit n = <see cref="JissenMahjong.Names"/>[n]); with
     /// <see cref="MahjongPlugged"/> <see cref="Sample"/> puts them in the bytes <see cref="JissenMahjong.FromInput"/> reads.</summary>
     public volatile int Mahjong;
@@ -224,6 +229,15 @@ public sealed class InputSampler
 
     public PortInput Sample()
     {
+        if (Ps1Pads)
+        {
+            int a = Pad1, b = Pad2, c = Pad3, d = Pad4;
+            return new PortInput
+            {
+                Pad1 = (byte)a, Pad2 = (byte)(a >> 8), Pad3 = (byte)b, Pad4 = (byte)(b >> 8), Turbo = (byte)((a >> 16 & 1) | (b >> 16 & 1) << 1),
+                TurboPeriod = (byte)c, ZapperX = (byte)(c >> 8), ZapperY = (byte)(c >> 16), Paddle = (byte)(c >> 24), PowerPad = (ushort)d,
+            };
+        }
         if (WidePads)
         {
             int a = Pad1, b = Pad2, c = Pad3, d = Pad4;

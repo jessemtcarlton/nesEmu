@@ -213,6 +213,7 @@ public sealed partial class Gba
     {
         Ppu.HdTiles?.EndFrame(); // GbaPpu.Hd.cs
         Array.Copy(Ppu.Output, FrameBuffer, FrameBuffer.Length);
+        Ppu.HiResEndFrame(); // high-resolution rotation (GbaPpu.HiRes.cs)
         FrameCount++;
         _frameDone = true;
     }

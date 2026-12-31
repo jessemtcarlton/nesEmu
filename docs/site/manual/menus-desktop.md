@@ -186,7 +186,9 @@ A change restarts the game. A chip that exists in one region only also sets the 
 
 Each console's menu below ends with its enhancements (off by default): **Remove sprite limit (less flicker)**, **Overclock
 CPU (reduce slowdown)** (Off (the real console), +25% CPU time, +50% CPU time, +100% CPU time) and, for the Game Boy and the
-Game Boy Advance, **Colour correction (LCD colours)**. The overclock is greyed out in RetroAchievements hardcore mode; the
+Game Boy Advance, **Colour correction (LCD colours)**; for the Super NES **High-resolution Mode 7** (Off (the console's
+resolution), 2x, 3x, 4x) and **Smooth Mode 7 perspective**, for the Game Boy Advance **High-resolution rotation** (the same
+choices). The overclock is greyed out in RetroAchievements hardcore mode; the
 sprite limit and the overclock are greyed out during netplay and while a movie records or plays. See [Enhancements](enhancements.md).
 
 ### Emulation > Game Boy
@@ -323,10 +325,13 @@ Every item restarts a running MSX game.
   less. On its own the vertices are still rounded to whole pixels.
 - **Perspective-correct textures**: textures on 3D polygons follow their depth instead of warping. Needs precise geometry.
 - **Subpixel rasterising**: 3D edges fall between pixels instead of snapping to them. Needs precise geometry.
+- **Memory card in slot 2**: a second memory card (saved with the first in the game's save once anything is on it).
+- **Pads start in analog mode (DualShock)**: the pads come up in analog mode, as if Analog were pressed (the Analog row
+  still switches it).
 
-A change to the BIOS or fast boot restarts a running PlayStation game; the three picture switches apply at once. They change
-only the picture (the game runs exactly as on the console), so they work in netplay, movies and hardcore mode. See
-[Enhancements](enhancements.md#playstation-picture-enhancements).
+The BIOS and fast boot restart a running PlayStation game; the card is put in or taken out at once, and the analog mode applies at
+the next reset. The three picture switches apply at once. They change only the picture (the game runs exactly as on the
+console), so they work in netplay, movies and hardcore mode. See [Enhancements](enhancements.md#playstation-picture-enhancements).
 
 ### Emulation > Atari computers (400 / 800 / XL / XE)
 

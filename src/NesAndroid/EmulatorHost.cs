@@ -548,6 +548,13 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         s.FamilyKeyboard = FamilyKeyboardPlugged; // the key bytes come from the on-screen / physical keyboard (MainActivity.FamilyBasic.cs)
         s.MahjongPlugged = false; // the NES's own frame sets it below
         s.WidePads = PceActive;
+        s.Ps1Pads = _core is Ps1Core.Playstation;
+        if (s.Ps1Pads)
+        {
+            // the PlayStation's pads (17 bits: InputSettings.ActionBit) and sticks (InputSampler.Ps1Pads; ForCore)
+            s.Pad1 = _input.Combined & 0x1FFFF; s.Pad2 = _input.Pad2 & 0x1FFFF; s.Pad3 = _input.Sticks1; s.Pad4 = _input.Sticks2 & 0xFFFF;
+            return s.Sample();
+        }
         if (PceActive)
         {
             // the PC Engine's 16-bit pads, players 1-4 (InputSampler.WidePads; ForCore)

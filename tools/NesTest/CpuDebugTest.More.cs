@@ -3,13 +3,13 @@ using NesCore.Systems;
 
 /// <summary>
 /// cpudebugtest, the processors added last: the Super NES's Super FX, the Virtual Boy's V810, the Pokémon mini's S1C88, the 32X's
-/// two SH-2s, the FM Towns's 386, the Game &amp; Watch SM510 / SM-5A and the Jaguar's 68000, GPU and DSP. Each runs a tiny program of
+/// two SH-2s, the FM Towns's 386, the Game &amp; Watch SM510 / SM-5A, the Jaguar's 68000, GPU and DSP and the PlayStation's R3000A. Each runs a tiny program of
 /// its own (in RAM or a synthetic cartridge, never a game) through the same checks as the extras (<see cref="Extras(Probe, ICpuDebugger, Action)"/>),
 /// and a twin run shows that a session whose breakpoints never stop changes nothing (<see cref="IdleTwin"/>).
 /// </summary>
 static partial class CpuDebugTest
 {
-    /// <summary>Runs the probes; <paramref name="only"/> keeps those whose name it contains ("superfx,v810,pm,sh2,towns,gw,jaguar";
+    /// <summary>Runs the probes; <paramref name="only"/> keeps those whose name it contains ("superfx,v810,pm,sh2,towns,gw,jaguar,ps1";
     /// null: all).</summary>
     static void More(string? only = null)
     {
@@ -21,6 +21,7 @@ static partial class CpuDebugTest
         if (Run("towns")) MoreTowns(); // CpuDebugTest.Towns.cs
         if (Run("gw")) MoreGw(); // CpuDebugTest.Gw.cs
         if (Run("jaguar")) MoreJaguar(); // CpuDebugTest.Jaguar.cs
+        if (Run("ps1")) MorePs1(); // CpuDebugTest.Ps1.cs
     }
 
     /// <summary>Two consoles made alike run <paramref name="frames"/> frames, one with a debugger session on processor

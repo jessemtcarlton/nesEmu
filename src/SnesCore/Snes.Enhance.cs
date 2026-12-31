@@ -3,7 +3,8 @@ using NesCore.Systems;
 
 namespace SnesCore;
 
-// Enhancements (NesCore.Systems.Enhancements): the sprite limits (SnesPpu.NoSpriteLimit) and extra 65816 time per frame.
+// Enhancements (NesCore.Systems.Enhancements): the sprite limits (SnesPpu.NoSpriteLimit), extra 65816 time per frame and
+// high-resolution Mode 7 (SnesPpu.HiRes.cs, picture only).
 //
 // Overclock: after the last visible line's HDMA (in its HBlank, before vertical blank and its NMI) the CPU runs on for a share of
 // a frame while time stands still for everything else: its cycles do not advance the master clock (Tick), so the PPU's counters,
@@ -11,7 +12,7 @@ namespace SnesCore;
 // loop overran the frame finishes its work before the NMI and slows down less. The hold ends early when the CPU waits (WAI) or
 // stops (STP). Only while the picture is not force-blanked. Games whose slowdown is in the coprocessor (SA-1, Super FX) gain
 // little: the chip runs on the master clock, which the hold stands still, so it gets no extra time.
-public sealed partial class Snes : IEnhancedCore
+public sealed partial class Snes : IEnhancedCore, IHiResPictureCore
 {
     [NonState] Enhancements _enhancements;
     /// <summary>Master clocks of the hold still to run without ticking the rest of the console (0 = time runs).</summary>
@@ -22,7 +23,16 @@ public sealed partial class Snes : IEnhancedCore
     /// <summary>Extra master clocks of CPU time given since power on (statistics; the tests read it).</summary>
     [NonState] public long OverclockClocks;
 
-    public EnhancementKinds Offered => EnhancementKinds.NoSpriteLimit | EnhancementKinds.Overclock;
+    public EnhancementKinds Offered => EnhancementKinds.NoSpriteLimit | EnhancementKinds.Overclock | EnhancementKinds.HiResAffine | EnhancementKinds.SmoothPerspective;
+
+    /// <inheritdoc/>
+    public uint[]? HiResFrame => Ppu.HiResFrame;
+    /// <inheritdoc/>
+    public int HiResWidth => Ppu.HiResWidth;
+    /// <inheritdoc/>
+    public int HiResHeight => Ppu.HiResHeight;
+    /// <inheritdoc/>
+    public int HiResScale => Ppu.HiResFrameScale;
 
     public Enhancements Enhancements
     {
@@ -38,7 +48,12 @@ public sealed partial class Snes : IEnhancedCore
     [field: NonState] public bool OverclockBlocked { get; set; }
 
     /// <summary>After a load or a change: the sprite limits stay for games that rely on them (<see cref="SpriteLimitExceptions"/>).</summary>
-    void ApplyEnhancements() => Ppu.NoSpriteLimit = _enhancements.NoSpriteLimit && !SpriteLimitExceptions.Keeps(ConsoleSystem.SuperNes, _romCrc);
+    void ApplyEnhancements()
+    {
+        Ppu.NoSpriteLimit = _enhancements.NoSpriteLimit && !SpriteLimitExceptions.Keeps(ConsoleSystem.SuperNes, _romCrc);
+        Ppu.HiResScale = NesCore.Systems.Enhancements.ClampHiRes(_enhancements.HiResAffine);
+        Ppu.SmoothPerspective = _enhancements.SmoothPerspective;
+    }
 
     /// <summary>At the last visible line's HDMA: arm the hold (see the top of this file).</summary>
     void ArmExtraTime()

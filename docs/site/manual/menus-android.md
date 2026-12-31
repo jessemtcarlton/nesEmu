@@ -93,8 +93,8 @@ screen's **Video** and **Video output** pages. Here:
   (CD-ROM², SuperGrafx)): **Use HD pack**, **Load HD pack (zip)…**, **Record HD
   pack** ("Stop recording HD pack (<n> tiles)" while recording), **Recording scale** (1x to 4x), a status caption
 
-The systems' enhancements (Remove sprite limit, Overclock CPU, Colour correction) are on the Settings screen's
-**Enhancements** page and each system's page. See [Enhancements](enhancements.md).
+The systems' enhancements (Remove sprite limit, Overclock CPU, Colour correction, High-resolution Mode 7 or rotation) are on
+the Settings screen's **Enhancements** page and each system's page. See [Enhancements](enhancements.md).
 
 ## Layers
 
@@ -248,8 +248,9 @@ steps of 10%), **Mute**, **Pitch-corrected audio at other speeds**; also the Meg
 The NES's **Overclock CPU (reduce slowdown)** (Off, Adaptive, +25%, +50%, +100%; off in hardcore mode) and **Remove sprite
 limit (NES, less flicker)**, then each family's **Remove sprite limit (...)** (Master System / Game Gear, Mega Drive, PC Engine,
 Game Boy, Super NES, Game Boy Advance, MSX), **Overclock CPU (...)** (Off, +25%, +50%, +100%; the same families and the Atari
-computers; off in hardcore mode, and for 32X and Sega CD games) and **Colour correction (...)** (Game Boy, Game Boy Advance). The
-sprite limit and overclock are off in netplay and movies. Each system's page shows its family's rows too. See
+computers; off in hardcore mode, and for 32X and Sega CD games), **Colour correction (...)** (Game Boy, Game Boy Advance),
+**High-resolution Mode 7** (Off, 2x, 3x, 4x) with **Smooth Mode 7 perspective** (Super NES) and **High-resolution rotation**
+(Off, 2x, 3x, 4x; Game Boy Advance). The sprite limit and overclock are off in netplay and movies. Each system's page shows its family's rows too. See
 [Enhancements](enhancements.md).
 
 ### Input
@@ -357,7 +358,8 @@ its track files.
 ### PlayStation
 
 **Import a PlayStation BIOS…** (a 512 KB BIOS file, kept in the app's files and used for every region), **Forget the imported
-BIOS**, **Fast boot (skip the BIOS intro)**. Each restarts a running PlayStation game. **Precise geometry (PGXP, less wobble)**,
+BIOS**, **Fast boot (skip the BIOS intro)** (each restarts a running PlayStation game), **Memory card in slot 2** (at once) and
+**Pads start in analog mode (DualShock)** (at the next reset). **Precise geometry (PGXP, less wobble)**,
 **Perspective-correct textures** and **Subpixel rasterising** (the last two need the first) apply at once and change only the
 picture; see [Enhancements](enhancements.md#playstation-picture-enhancements). Without an imported BIOS one in a library
 folder is used, the disc's region first. Discs (`.cue`, `.ccd`, `.iso`, `.chd`) open from the library folder that holds their

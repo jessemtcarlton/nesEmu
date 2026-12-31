@@ -179,7 +179,7 @@ public sealed partial class EmulatorHost
                 FrontFrame.CopyDouble(c.FrameBuffer, w, h, HdFront);
                 HdW = Hw; HdH = Hh; HdScale = 2; HdValid = true; HdIsConsolePicture = true;
             }
-            else if (!PublishTileHd()) HdValid = false; // an HD pack's picture (EmulatorHost.HdTiles.cs)
+            else if (!PublishTileHd() && !PublishHiRes(c, w, h)) HdValid = false; // an HD pack's picture (EmulatorHost.HdTiles.cs), high-resolution Mode 7 (EmulatorHost.HiRes.cs)
             return;
         }
         if (RomFiles.HasWidePicture(c.System) || (c is PluginConsoleCore && (w > Ppu.Width || h > Ppu.Height))) // and a 320-wide one as the Mega Drive's
@@ -228,7 +228,7 @@ public sealed partial class EmulatorHost
                 return;
             }
         }
-        if (!PublishTileHd()) HdValid = false; // an HD pack's picture (EmulatorHost.HdTiles.cs)
+        if (!PublishTileHd() && !PublishHiRes(c, w, h)) HdValid = false; // an HD pack's picture (EmulatorHost.HdTiles.cs), high-resolution rotation (EmulatorHost.HiRes.cs)
     }
 
     /// <summary>Emulation &gt; Virtual Boy: how the two eyes are shown. The running picture is composed again at once (so a paused
@@ -275,7 +275,7 @@ public sealed partial class EmulatorHost
         if (SnesActive || MdActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Flags = q.Flags, Tail = q.Tail }; // the tail: the Sega CD's media commands
         if (_core is PluginConsoleCore pc) return PluginFrame(pc.Platform, q);
         if (TownsActive) return TownsFrame(q); // pads, the mouse, keys: EmulatorHost.FmTowns.cs
-        if (Ps1Active) return Ps1SnesPad.Frame(q); // the Super NES rows on the PlayStation pads (Ps1Core)
+        if (Ps1Active) return Ps1PadFrame.Frame(q); // the PlayStation's pads and sticks (Input.Apply, InputSampler.Ps1Pads)
         if (SmsActive)
         {
             q.BakeTurbo(Sms.FrameCount);

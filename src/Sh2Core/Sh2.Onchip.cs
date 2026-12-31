@@ -119,6 +119,18 @@ public sealed partial class Sh2
         }
     }
 
+    /// <summary>An edge on the FTI pin: FRC is copied into the input capture register and ICF set (its interrupt, ICI, if
+    /// TIER's ICIE allows). The Saturn wires each CPU's FTI to a write the other CPU makes (the master's "MINIT", the slave's
+    /// "SINIT"), which is how the two signal each other.</summary>
+    public void FrtInputCapture()
+    {
+        FrtAdvance();
+        _icrFrt = _frc;
+        _ftcsr |= 0x80;
+        _nextEvent = Cycles;
+        UpdateOnchipIrq();
+    }
+
     long FrtNext()
     {
         int div = FrtDivs[_frtTcr & 3];

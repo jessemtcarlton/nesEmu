@@ -68,6 +68,7 @@ public sealed partial class R3000A
             Exception(ExcAdEL);
             return;
         }
+        Debug?.Exec(pc); // the processor debugger: may stop here until it resumes
         if (BeforeInstruction != null && !BeforeInstruction(pc)) { _m.StopCpu = true; _branch = _delaySlot; return; }
         if (_m.WatchPc && _m.Watch(pc)) { pc = Pc; CurrentPc = pc; } // a program was started in place of the shell
         int k = Fetch(pc, out uint instr);

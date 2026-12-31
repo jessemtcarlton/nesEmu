@@ -47,6 +47,31 @@ public sealed class Spu
     /// <summary>When false the samples are made (the state moves on) but not kept (a run-ahead frame).</summary>
     [NonState] public bool KeepOutput = true;
 
+    /// <summary>Voices the audio viewer muted (bit n: voice n): they run on, but are left out of the mix.</summary>
+    [NonState] public int MuteMask;
+    /// <summary>The audio viewer's waveforms (null until it asks for them).</summary>
+    [NonState] public NesCore.Inspect.SoundHistory? History;
+
+    static readonly string[] PhaseNames = ["off", "attack", "decay", "sustain", "release"];
+
+    /// <summary>Voice <paramref name="v"/> as the audio viewer shows it: its envelope phase and level, pitch, volumes and
+    /// sample address, and whether it is keyed on.</summary>
+    public string VoiceState(int v)
+    {
+        int b = 0xC00 + v * 16;
+        int step = Reg(b + 4);
+        return string.Create(System.Globalization.CultureInfo.InvariantCulture,
+            $"{PhaseNames[Phase[v]]} level {Level[v]:X4} pitch {step:X4} ({step * 44100 / 4096} Hz) vol {(short)VolX[v * 2]}/{(short)VolX[v * 2 + 1]} at {Addr[v]:X5}{((Endx >> v & 1) != 0 ? " end" : "")}");
+    }
+
+    /// <summary>The whole SPU as the audio viewer describes it: the control bits, the main and CD volumes, reverb.</summary>
+    public string Description()
+    {
+        ushort attr = Attr;
+        return string.Create(System.Globalization.CultureInfo.InvariantCulture,
+            $"SPUCNT {attr:X4} ({((attr & 0x8000) != 0 ? "on" : "off")}, {((attr & 0x4000) != 0 ? "unmuted" : "muted")}, reverb {((attr & 0x80) != 0 ? "on" : "off")}, CD {((attr & 1) != 0 ? "on" : "off")}); main volume {(short)MainL}/{(short)MainR}; CD volume {(short)Reg(0xDB0)}/{(short)Reg(0xDB2)}; reverb base {Reg(0xDA2) * 8:X5}; IRQ at {Reg(0xDA4) * 8:X5}{(IrqFlag ? " (raised)" : "")}\r\n");
+    }
+
     static readonly int[] PosTable = [0, 60, 115, 98, 122];
     static readonly int[] NegTable = [0, 0, -52, -55, -60];
 
@@ -278,7 +303,9 @@ public sealed class Spu
             else if (v == 3) Capture(0xC00, o);
             Sweep(ref VolX[v * 2], ref VolCounter[v * 2], Reg(baseReg));
             Sweep(ref VolX[v * 2 + 1], ref VolCounter[v * 2 + 1], Reg(baseReg + 2));
+            if (History is { On: true } h) h.Put(v, o / 32768f); // the audio viewer (Playstation.Inspect.cs)
             int l = o * VolX[v * 2] >> 15, r = o * VolX[v * 2 + 1] >> 15;
+            if ((MuteMask >> v & 1) != 0) l = r = 0; // muted in the audio viewer (not the console's state: the voice runs on)
             sumL += l; sumR += r;
             if ((eon & (1u << v)) != 0) { revL += l; revR += r; }
         }
@@ -301,6 +328,7 @@ public sealed class Spu
         int outL = Math.Clamp(Math.Clamp(sumL, -32768, 32767) * MainL >> 15, -32768, 32767);
         int outR = Math.Clamp(Math.Clamp(sumR, -32768, 32767) * MainR >> 15, -32768, 32767);
         if ((attr & 0x8000) == 0) outL = outR = 0;
+        if (History is { On: true } hm) { hm.Put(Voices, (outL + outR) / 65536f); hm.Next(); }
         if (KeepOutput && OutputCount + 2 <= Output.Length)
         {
             Output[OutputCount++] = (short)outL;

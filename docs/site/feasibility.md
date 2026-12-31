@@ -176,6 +176,24 @@ Two Sh2Cores in lockstep (the Saturn), measured, desktop, over 2 runs:
 | 4 cycles | 50-53 MIPS | 73-81 % |
 | 1 cycle | 39-42 MIPS | 58-63 % |
 
+The same measurement on 2026-12-30, one run each, before and after Sh2Core's mapped instruction fetch (a flat decode table
+and instruction fetch straight from the RAM and ROM a machine maps, `Sh2.MapFetch`; the Saturn core's first step). The
+machine was busy with other work, so the numbers are noisy:
+
+| Slice | Before | After |
+|---|---|---|
+| 100000 cycles | 83.5 MIPS | 78.4 MIPS |
+| 1000 cycles | 76.5 MIPS | 84.2 MIPS |
+| 64 cycles | 85.5 MIPS | 85.7 MIPS |
+| 16 cycles | 70.0 MIPS | 67.2 MIPS |
+| 4 cycles | 51.5 MIPS | 62.3 MIPS |
+| 1 cycle | 42.6 MIPS | 55.9 MIPS |
+
+A scratch benchmark of two Sh2Cores alone (no other device) ran 89-92 MIPS unsynchronised and 56-59 MIPS in 1-cycle
+lockstep after the change. The gain is about 8 % unsynchronised and about 30 % in 1-cycle lockstep; two SH-2s at
+28.6 MHz need about 2 x 25 MIPS, so the interpreter is enough for the CPUs alone, and block caching would be the next
+step if the rest of the machine leaves too little time.
+
 - **Per-instruction synchronisation cancels a recompiler.** A block of one instruction costs a dispatch and a delegate
   call, and the recompiler falls to 11 to 26 MIPS, below the interpreter. A recompiler needs slices of at least about 64
   cycles. Chips that must see the CPU at an exact cycle then need their next event predicted, so that the CPU runs exactly

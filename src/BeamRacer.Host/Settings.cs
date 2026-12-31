@@ -246,6 +246,10 @@ public sealed class Settings
     public bool Ps1PreciseGeometry { get; set; }
     public bool Ps1PerspectiveCorrect { get; set; }
     public bool Ps1SubpixelRaster { get; set; }
+    /// <summary>PlayStation: a memory card in slot 2 too (its contents follow slot 1's in the game's battery save), and the pads
+    /// start in analog mode (DualShock) instead of digital.</summary>
+    public bool Ps1Card2 { get; set; }
+    public bool Ps1Analog { get; set; }
     /// <summary>Six-button pads on the Mega Drive (else three-button pads, for the few games that misread a six-button pad).</summary>
     public bool MdSixButton { get; set; } = true;
     /// <summary>The Mega Drive Model 1's output low-pass filter (a softer, console-like sound).</summary>
