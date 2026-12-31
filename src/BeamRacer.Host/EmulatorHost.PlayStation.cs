@@ -16,24 +16,18 @@ public sealed partial class EmulatorHost
     public volatile bool Ps1SharedCardsSetting;
     public Func<string, string>? Ps1CardChoiceOf;
 
-    /// <summary>The picture enhancements (Settings &gt; PlayStation): precise geometry, perspective-correct textures, subpixel
-    /// rasterising. They change only the picture, so they apply at once, in netplay, movies and hardcore mode too.</summary>
-    public void SetPs1Enhancements(bool precise, bool perspective, bool subpixel)
+    /// <summary>The picture enhancements (Settings &gt; PlayStation: precise geometry, perspective-correct textures, subpixel
+    /// rasterising, internal resolution, true colour, widescreen, texture filtering). They change only the picture, so they apply
+    /// at once, in netplay, movies and hardcore mode too.</summary>
+    public void SetPs1Picture(PictureOptions picture)
     {
-        _ps1Precise = precise;
-        _ps1Perspective = perspective;
-        _ps1Subpixel = subpixel;
+        _ps1Picture = picture ?? new PictureOptions();
         lock (EmuLock) if (_core is Playstation ps) ApplyPs1Enhancements(ps);
     }
 
-    bool _ps1Precise, _ps1Perspective, _ps1Subpixel;
+    PictureOptions _ps1Picture = new();
 
-    void ApplyPs1Enhancements(Playstation ps)
-    {
-        ps.PreciseGeometry = _ps1Precise;
-        ps.PerspectiveCorrect = _ps1Perspective;
-        ps.SubpixelRaster = _ps1Subpixel;
-    }
+    void ApplyPs1Enhancements(Playstation ps) => ps.Picture = _ps1Picture;
 
     /// <summary>The running PlayStation, or null.</summary>
     public Playstation? Ps1 => _core as Playstation;

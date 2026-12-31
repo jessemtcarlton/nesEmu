@@ -135,7 +135,7 @@ public sealed partial class EmulatorHost
     {
         ArgumentNullException.ThrowIfNull(o);
         var (w, h) = FrameSource;
-        return o.ForSystem(RunningSystem, w, h);
+        return o.ForSystem(RunningSystem, w, h).Widened(PictureWiden);
     }
 
     /// <summary>Frames since the running console was switched on (autofire phase, OSD frame counter).</summary>
@@ -190,6 +190,7 @@ public sealed partial class EmulatorHost
             var front = System.Runtime.InteropServices.MemoryMarshal.Cast<int, uint>(Front.AsSpan());
             FrontFrame.CopyNarrow(c.FrameBuffer, w, h, front);
             if (PublishTileHd()) return; // an HD pack's picture (EmulatorHost.HdTiles.cs): Mega Drive, PC Engine
+            if (PublishHiResWide(c, w, h)) return; // the PlayStation's internal resolution (EmulatorHost.HiRes.cs)
             if (w > Ppu.Width || h > Ppu.Height)
             {
                 int hh = FrontFrame.HdRows(h);

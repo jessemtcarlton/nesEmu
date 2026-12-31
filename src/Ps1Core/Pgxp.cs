@@ -21,6 +21,9 @@ public sealed class Pgxp
 
     /// <summary>The precise screen X / Y (with the GTE's offset, without the GPU's drawing offset) and the view depth.</summary>
     public readonly float[] X = new float[PoolSize], Y = new float[PoolSize], W = new float[PoolSize];
+    /// <summary>The GTE's screen offset X (OFX) the vertex was projected with: the centre of the projection, about which
+    /// widescreen narrows it.</summary>
+    public readonly float[] Cx = new float[PoolSize];
     /// <summary>The SXY word each precise vertex was made for (the test a tag must pass).</summary>
     public readonly uint[] Word = new uint[PoolSize];
     int _next;
@@ -48,11 +51,11 @@ public sealed class Pgxp
     }
 
     /// <summary>A new precise vertex for the SXY word <paramref name="word"/>; returns its tag.</summary>
-    internal int Add(uint word, float x, float y, float w)
+    internal int Add(uint word, float x, float y, float w, float cx)
     {
         int t = ++_next & (PoolSize - 1);
         if (t == 0) t = ++_next & (PoolSize - 1);
-        X[t] = x; Y[t] = y; W[t] = w; Word[t] = word;
+        X[t] = x; Y[t] = y; W[t] = w; Cx[t] = cx; Word[t] = word;
         return t;
     }
 

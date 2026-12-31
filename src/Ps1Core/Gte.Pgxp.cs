@@ -25,6 +25,6 @@ public sealed partial class Gte
         // the hardware's integer SZ3 and divide differ from the exact ones by a few pixels at most (near the camera); further
         // off means a case this formula does not describe: keep the integer vertex
         if (Math.Abs(x - ox) > 8 || Math.Abs(y - oy) > 8) return 0;
-        return pg.Add(D[14], (float)x, (float)y, (float)z);
+        return pg.Add(D[14], (float)x, (float)y, (float)z, (float)(Cr(24) / 65536.0));
     }
 }

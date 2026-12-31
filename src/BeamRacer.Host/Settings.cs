@@ -249,10 +249,6 @@ public sealed class Settings
     /// disc's region; the file is read where it is) and fast boot (the disc's program starts where the BIOS shows its intro).</summary>
     public string Ps1Bios { get; set; } = "";
     public bool Ps1FastBoot { get; set; }
-    /// <summary>PlayStation: a memory card in slot 2 too (its contents follow slot 1's in the game's battery save), and the pads
-    /// start in analog mode (DualShock) instead of digital.</summary>
-    public bool Ps1Card2 { get; set; }
-    public bool Ps1Analog { get; set; }
     /// <summary>PlayStation picture enhancements (Settings &gt; PlayStation; Ps1Core Psx.Enhance.cs): precise geometry, perspective-
     /// correct textures and subpixel rasterising (the last two need the first). Picture only: off is the console's picture.</summary>
     public bool Ps1PreciseGeometry { get; set; }
@@ -268,6 +264,17 @@ public sealed class Settings
     /// <summary>What the controller ports hold (Emulation &gt; the system &gt; Controller ports): "snes:Port 2" = "Super Scope";
     /// a port that is not here holds a pad (EmulatorHost.PlugKey).</summary>
     public Dictionary<string, string> PortDevices { get; set; } = new();
+    /// <summary>More PlayStation picture enhancements: the internal resolution (1-8 times the console's; Android at most 4), true
+    /// colour (no dithering), widescreen (16:9, needs precise geometry), texture filtering and, with it, 2D kept sharp.</summary>
+    public int Ps1Scale { get; set; } = 1;
+    public bool Ps1TrueColour { get; set; }
+    public bool Ps1Widescreen { get; set; }
+    public bool Ps1TextureFilter { get; set; }
+    public bool Ps1Sharp2D { get; set; } = true;
+    /// <summary>PlayStation: a memory card in slot 2 too (its contents follow slot 1's in the game's battery save), and the pads
+    /// start in analog mode (DualShock) instead of digital.</summary>
+    public bool Ps1Card2 { get; set; }
+    public bool Ps1Analog { get; set; }
     /// <summary>Six-button pads on the Mega Drive (else three-button pads, for the few games that misread a six-button pad).</summary>
     public bool MdSixButton { get; set; } = true;
     /// <summary>The Mega Drive Model 1's output low-pass filter (a softer, console-like sound).</summary>

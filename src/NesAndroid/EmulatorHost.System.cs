@@ -493,9 +493,11 @@ public sealed unsafe partial class EmulatorHost
                 for (int x = 0; x < W; x++) d[y * W + x] = Swap(_snesLow[sy * W + x]);
             }
             if (ConvertTileHd(src, w, h)) { } // an HD pack's picture (EmulatorHost.HdTiles.cs)
+            else if (ConvertHiResWide(w, h)) { } // the PlayStation's internal resolution (EmulatorHost.HiRes.cs)
             else if (w > Ppu.Width || h > Ppu.Height) ConvertConsoleHd(src, w, h);
             else if (!ConvertHiRes(w, h)) _hdValid = false; // high-resolution Mode 7 (EmulatorHost.HiRes.cs)
-            if ((MdActive || PceActive || bigPlugin) && (Display.SourceHeight != lh)) ApplyDisplay(UserDisplay); // 224 or 240 lines (PAL's V30)
+            // 224 or 240 lines (PAL's V30); a PlayStation game's widescreen switched
+            if ((MdActive || PceActive || bigPlugin) && (Display.SourceHeight != lh || Display.SourceStretch != PictureWiden)) ApplyDisplay(UserDisplay);
             return;
         }
         if (w > Ppu.Width)

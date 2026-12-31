@@ -31,16 +31,17 @@ public sealed unsafe partial class DisplayControl : Control
             var o = Options;
             var (w, h) = _host.FrameSource;
             var sys = _host.RunningSystem;
+            double widen = _host.PictureWiden; // a PlayStation game in widescreen
             var c = _view;
-            if (c != null && ReferenceEquals(c.User, o) && c.W == w && c.H == h && c.System == sys) return c.Drawn;
-            var drawn = o.ForSystem(sys, w, h);
-            _view = new ViewCache(o, w, h, sys, drawn);
+            if (c != null && ReferenceEquals(c.User, o) && c.W == w && c.H == h && c.System == sys && c.Widen == widen) return c.Drawn;
+            var drawn = o.ForSystem(sys, w, h).Widened(widen);
+            _view = new ViewCache(o, w, h, sys, widen, drawn);
             return drawn;
         }
     }
     /// <summary>The options as drawn for the running console (window sizing).</summary>
     public DisplayOptions DrawnOptions => View;
-    sealed record ViewCache(DisplayOptions User, int W, int H, NesCore.Systems.ConsoleSystem System, DisplayOptions Drawn);
+    sealed record ViewCache(DisplayOptions User, int W, int H, NesCore.Systems.ConsoleSystem System, double Widen, DisplayOptions Drawn);
     volatile ViewCache? _view;
     public bool ShowFps;
     public string Message = "";

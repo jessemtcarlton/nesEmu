@@ -362,11 +362,12 @@ its track files.
 
 **Import a PlayStation BIOS…** (a 512 KB BIOS file, kept in the app's files and used for every region), **Forget the imported
 BIOS**, **Fast boot (skip the BIOS intro)** (each restarts a running PlayStation game), **Memory card in slot 2** (at once), **Every game uses the shared memory cards** (at the next start of a game),
-**Pads start in analog mode (DualShock)** (at the next reset), **Precise geometry (PGXP, less wobble)**,
-**Perspective-correct textures** and **Subpixel rasterising** (the last two need the first; they apply at once and change only the
-picture; see [Enhancements](enhancements.md#playstation-picture-enhancements)) and **Sound interpolation (PlayStation)** (Gaussian
-(console), the default, Cubic, Sinc, None / linear; applies at once: [Sound](sound.md#super-nes-and-playstation-sound-interpolation)).
-Without an imported BIOS one in a library
+**Pads start in analog mode (DualShock)** (at the next reset) and **Sound interpolation (PlayStation)** (Gaussian (console), the
+default, Cubic, Sinc, None / linear; applies at once: [Sound](sound.md#super-nes-and-playstation-sound-interpolation)).
+**Precise geometry (PGXP, less wobble)**, **Perspective-correct textures** and **Subpixel rasterising** (the last two need the
+first), **Internal resolution** (1x-4x), **True colour (no dithering)**, **Widescreen (16:9)** (needs precise geometry),
+**Texture filtering (bilinear)** and **Keep 2D sharp** apply at once and change only the picture; see
+[Enhancements](enhancements.md#playstation-picture-enhancements). Without an imported BIOS one in a library
 folder is used, the disc's region first. Discs (`.cue`, `.ccd`, `.iso`, `.chd`) open from the library folder that holds their
 track files.
 
