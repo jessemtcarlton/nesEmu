@@ -186,7 +186,9 @@ A change restarts the game. A chip that exists in one region only also sets the 
 
 Each console's menu below ends with its enhancements (off by default): **Remove sprite limit (less flicker)**, **Overclock
 CPU (reduce slowdown)** (Off (the real console), +25% CPU time, +50% CPU time, +100% CPU time) and, for the Game Boy and the
-Game Boy Advance, **Colour correction (LCD colours)**. The overclock is greyed out in RetroAchievements hardcore mode; the
+Game Boy Advance, **Colour correction (LCD colours)**; for the Super NES **High-resolution Mode 7** (Off (the console's
+resolution), 2x, 3x, 4x) and **Smooth Mode 7 perspective**, for the Game Boy Advance **High-resolution rotation** (the same
+choices). The overclock is greyed out in RetroAchievements hardcore mode; the
 sprite limit and the overclock are greyed out during netplay and while a movie records or plays. See [Enhancements](enhancements.md).
 
 ### Emulation > Game Boy

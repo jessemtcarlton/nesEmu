@@ -4,7 +4,8 @@
 
 Optional changes to how the Master System family, Mega Drive (with the 32X and the Sega CD), PC Engine, Game Boy, Super
 NES, Game Boy Advance, MSX and the Atari 400 / 800 / XL / XE computers run: fewer vanishing sprites, less slowdown, the
-colours of a handheld's own screen. All of them are off by default: off is the real console. The NES has its own options for the same things (**Remove sprite limit**
+colours of a handheld's own screen, sharper rotated and scaled pictures (the Super NES's Mode 7, the Game Boy Advance's
+rotation). All of them are off by default: off is the real console. The NES has its own options for the same things (**Remove sprite limit**
 in [Display](display.md#nes-picture-options), View > Layers and **Overclock CPU (reduce slowdown)** in [Speed](speed.md#overclock-cpu-on-the-nes-reduce-slowdown)).
 
 ## Where
@@ -14,12 +15,16 @@ in [Display](display.md#nes-picture-options), View > Layers and **Overclock CPU 
   +25% CPU time, +50% CPU time, +100% CPU time, and, for the Game Boy and the Game Boy Advance, **Colour correction (LCD
   colours)**. The running system's **Remove sprite limit** is also in **View > Layers**.
 - Android: ☰ > **Settings…** > **Enhancements** (and the system's page): **Remove sprite limit (*system*)**, **Overclock
-  CPU (*system*)** (Off, +25%, +50%, +100%) and **Colour correction (*system*)**.
+  CPU (*system*)** (Off, +25%, +50%, +100%), **Colour correction (*system*)**, and for the Super NES **High-resolution
+  Mode 7** (Off, 2x, 3x, 4x) and **Smooth Mode 7 perspective**, for the Game Boy Advance **High-resolution rotation** (Off,
+  2x, 3x, 4x).
 - Both desktop apps: **File > Settings… > Enhancements** (and the system's page), the same settings; the cross-platform
-  app (preview) has them there only.
+  app (preview) has them there only. **High-resolution Mode 7**, **Smooth Mode 7 perspective** and **High-resolution
+  rotation** are in Settings only.
 - The Atari computers (Windows: Emulation > Atari computers; Settings > **Atari computers**) have **Overclock CPU** only
   (see below).
-- libretro cores: "Sprite limit" and "Colour correction" core options ([libretro](libretro.md#core-options)); no overclock.
+- libretro cores: "Sprite limit", "Colour correction", "High-resolution Mode 7", "Smooth Mode 7 perspective" and
+  "High-resolution rotation" core options ([libretro](libretro.md#core-options)); no overclock.
 
 Each family has its own setting: the Master System, Game Gear and SG-1000 share one, the Mega Drive, 32X and Sega CD share
 one, the PC Engine and SuperGrafx share one, the Game Boy and Game Boy Color share one, MSX and MSX2 share one, the Atari
@@ -134,12 +139,42 @@ those screens (the Game Boy Color mapping uses the formula in the Pan Docs; the 
 model of its unlit screen (unverified against measurements)). Original Game Boy games keep their palette choice (**Game Boy
 colours** in [Display](display.md)).
 
+## High-resolution Mode 7 and rotation
+
+The Super NES's Mode 7 (the floors of F-Zero, Super Mario Kart and Pilotwings, the maps and title screens of many games)
+and the Game Boy Advance's rotated and scaled backgrounds and sprites (Mario Kart: Super Circuit, F-Zero: Maximum Velocity)
+turn, shrink and tilt a picture. The console works out one point of that picture for each pixel of its screen, so a far-off
+floor breaks up into shimmering dots and stair-steps. With **High-resolution Mode 7** (Super NES) or **High-resolution
+rotation** (Game Boy Advance) at 2x, 3x or 4x, BeamRacer works out a point for each pixel of a picture 2, 3 or 4 times as
+wide and as tall: the same scene, with the detail between the console's pixels filled in.
+
+- Only the rotated layer is drawn finer: on the Super NES, BG1 in Mode 7; on the Game Boy Advance, the rotation backgrounds
+  (BG2 in mode 1, BG2 and BG3 in mode 2) and the rotated sprites. Everything else (other backgrounds, sprites, text, the
+  windows, colour effects and brightness) is the console's own pixels made bigger, and each finer pixel is mixed with them
+  as the console mixes its own, so transparency, priorities and colour effects stay right.
+- A layer with mosaic on shows big blocks on the console too, so it stays as it is.
+- **Smooth Mode 7 perspective** (Super NES): games tilt their Mode 7 floor by changing it on every line of the screen, so
+  the finer lines between two console lines would show small steps. With this on, those in-between lines blend one line's
+  view into the next, for a smooth floor. Lines where the view jumps (a split screen's two halves) are not blended. It only
+  shows with High-resolution Mode 7 on.
+- A Super NES frame with a hi-res (512-dot) or interlaced line keeps the console's picture, as does a game with an
+  [HD pack](../tools/hd-packs.md) attached (the pack's picture is shown).
+- The game runs exactly as on the console: only the picture changes, never what the game sees, so save states, movies,
+  netplay and RetroAchievements (hardcore mode too) are as with the option off. It is not recorded in movies and each
+  netplay player chooses their own.
+- What still shows the console's resolution: the scanline and CRT filters (they draw the console's picture, one line per
+  console line), the video recorder, thumbnails and the layer viewers. Screenshots (the raw kind) save the larger picture.
+- The layer switches (View > Layers) work with it on: a hidden layer is hidden at the higher resolution too.
+- Speed: see the [Super NES core page](../cores/snes.md) and the [GBA core page](../cores/gba.md).
+
 ## Netplay, movies and states
 
 - Netplay: every player runs the host's sprite-limit and overclock settings (they travel with the game when a player joins),
-  so the games stay in step; the items are greyed out during a session. Colour correction is each player's own.
+  so the games stay in step; the items are greyed out during a session. Colour correction and the high-resolution layers
+  are each player's own.
   A session with a player in RetroAchievements hardcore mode runs no overclock on any peer.
-- Movies record the sprite-limit and overclock settings, and play them back the same; colour correction is not recorded.
+- Movies record the sprite-limit and overclock settings, and play them back the same; colour correction and the
+  high-resolution layers are not recorded.
   A movie stores what the console ran: a recording made in RetroAchievements hardcore mode has no overclock, since none ran.
   The sprite-limit and overclock items are greyed out while a movie records or plays (the movie sets them; the desktop,
   Android and cross-platform menus alike), so a change cannot seem to apply to a movie that ignores it. Colour correction stays

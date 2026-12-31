@@ -104,8 +104,8 @@ public sealed class TasEditor
         {
             if (Movie.StartState != null) core.LoadState(Movie.StartState);
             else { MovieSession.UseMovieBios(core, Movie); core.PowerOn(); Array.Clear(core.FrameBuffer); }
-            // the movie's enhancements, as a playback runs them (the user's colour choice stays); the host's gate puts its own back after
-            if (core is IEnhancedCore ec) ec.Enhancements = Movie.Enhancements.Shared with { ColourCorrection = ec.Enhancements.ColourCorrection };
+            // the movie's enhancements, as a playback runs them (the user's display choices stay); the host's gate puts its own back after
+            if (core is IEnhancedCore ec) ec.Enhancements = Movie.Enhancements.Shared.Picture(ec.Enhancements);
         }
         if (Movie.RomCrc == 0) Movie.RomCrc = core.ContentCrc;
         _layout = TasLayout.For(core, Movie);

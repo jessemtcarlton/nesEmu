@@ -388,6 +388,19 @@ Not emulated:
 - **Optional enhancements** ([manual](../manual/enhancements.md)), off by default: "Remove sprite limit" ignores the line's
   sprite cycle budget (`GbaPpu.Render.cs`); "Overclock CPU" gives the ARM7 extra time after the last visible line
   (`Gba.Enhance.cs`); "Colour correction" (`LcdColours.Gba`, BeamRacer's own model, unverified against measurements).
+- **High-resolution rotation** (`GbaPpu.HiRes.cs`, off by default; 2x, 3x, 4x): an extra picture (`IHiResPictureCore`) next to
+  the console's, which stays as it was. On a line in mode 1 or 2 with a rotation/scaling background or an affine sprite, the
+  line is drawn S times: each affine background without mosaic sampled at sub-pixel (x + i/S, y + j/S) from the line's
+  internal reference point, in 1/(256 S²) texel. Down the sub-lines it follows the change from the line before (the reference
+  point's step and PA / PC's), because games draw a perspective floor by rewriting the reference point and PA every line by
+  H-blank DMA and PB / PD then say nothing; for a picture only rotated or scaled that change is PB / PD, and after a jump (the
+  point moved more than a few line widths, PA / PC's length more than doubled or halved) or a line without the background PB /
+  PD are used. Each affine sprite without mosaic is sampled at its matrix times the sub-pixel's distance from its centre, in
+  the same OAM order, cycle budget and priorities as `RenderSprites`; text backgrounds, plain sprites and the windows (the OBJ
+  window too) are the console's pixels repeated. The sub-pixels are composed as `Compose` does (two top layers,
+  semi-transparent sprites, blending, brightness), and the layer switches (hidden layers, a layer in front) apply. Modes 0 and
+  3-5, forced blank, the green swap and an HD pack keep the console's pixels (or no picture). Speed over 600 frames (`NesTest
+  hiresshot --bench 600`): 2.5 ms a frame off, 12.5 ms at 4x in F-Zero: Maximum Velocity.
 - **No BIOS needed, and faster boot.** The built-in clean-room BIOS skips the logo intro and starts the game at once
   (`Gba.Bios.cs` `Boot`). The user's original BIOS can be used optionally (`GbaBiosFile`).
 - **Automatic save type.** The save type comes from the library ID string. Without one, it is detected from the first access, or
@@ -399,6 +412,4 @@ Not emulated:
   RetroAchievements memory map (`Gba.Core.cs`).
 - **State safety.** States are validated and rolled back on failure. They carry the BIOS identity, which prevents desyncs
   between BIOSes (`Gba.Core.cs` `LoadState`).
-- No sprite-limit removal or other graphics enhancement options exist in this core. The OBJ cycle budget is always enforced
-  (`GbaPpu.Render.cs`).
 - **Layer switches.** `GbaPpu.View.cs`: BG0-BG3, OBJ and its four priority groups, windows and blending, per line before `Compose`; a layer in front is a pass after it. The BG priorities `Compose` uses are a per-line copy, so the registers stay the game's.

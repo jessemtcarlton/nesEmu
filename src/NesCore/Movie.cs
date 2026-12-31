@@ -538,7 +538,7 @@ public sealed class MovieSession
         {
             // what runs, and what the core is then held to: a hardcore switch that ends mid-recording must not unblock the overclock
             m.Enhancements = Enhancements.Applied(ec);
-            ec.Enhancements = m.Enhancements with { ColourCorrection = ec.Enhancements.ColourCorrection };
+            ec.Enhancements = m.Enhancements.Picture(ec.Enhancements);
         }
         if (fromPowerOn) core.PowerOn(); else m.StartState = core.SaveState();
         Begin(core, m, MovieMode.Recording);
@@ -575,8 +575,8 @@ public sealed class MovieSession
             }
         }
         catch { if (nes != null) nes.InputConfig = cfg!.Value; (core as IMovieOptionsCore)?.EndMovieOptions(); throw; }
-        // the movie's enhancements (the user's colour choice stays); the hosts put their own back when it ends (EnhancementGate)
-        if (core is IEnhancedCore ec) ec.Enhancements = m.Enhancements.Shared with { ColourCorrection = ec.Enhancements.ColourCorrection };
+        // the movie's enhancements (the user's display choices stay); the hosts put their own back when it ends (EnhancementGate)
+        if (core is IEnhancedCore ec) ec.Enhancements = m.Enhancements.Shared.Picture(ec.Enhancements);
         ReadOnly = readOnly;
         Begin(core, m, MovieMode.Playing, cfg);
     }

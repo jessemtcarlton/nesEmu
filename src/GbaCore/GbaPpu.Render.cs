@@ -42,6 +42,7 @@ public sealed partial class GbaPpu
         if ((_dispcnt & 0x80) != 0)
         {
             dst.Fill(0xFFFFFFFF);
+            if (_hiScale != 0) HiResLine(line, dst, -1, 0, false); // GbaPpu.HiRes.cs
             return;
         }
         int mode = _dispcnt & 7;
@@ -65,6 +66,7 @@ public sealed partial class GbaPpu
         if (_viewEdit) ViewLine(ref bgEnable, ref objOn); // the layer switches (GbaPpu.View.cs): picture only
         Compose(dst, bgEnable, objOn);
         if (_viewEdit && _view.OnTop >= 0) ViewTop(dst, bgEnable, objOn);
+        if (_hiScale != 0) HiResLine(line, dst, mode, bgEnable, objOn); // GbaPpu.HiRes.cs
     }
 
     // ---------------------------------------------------------------- backgrounds
@@ -200,6 +202,7 @@ public sealed partial class GbaPpu
         bool oneD = (_dispcnt & 0x40) != 0;
         bool bitmap = BitmapMode;
         int mh = (_mosaic >> 8 & 0xF) + 1, mv = (_mosaic >> 12 & 0xF) + 1;
+        _objAffineSeen = false;
         for (int n = 0; n < 128; n++)
         {
             int o = n * 8;
@@ -228,6 +231,7 @@ public sealed partial class GbaPpu
                 int my = (line - line % mv - y) & 0xFF;
                 dy = my < bh ? my : 0;
             }
+            else if (affine && objMode != 2) _objAffineSeen = true; // high-resolution rotation samples it (GbaPpu.HiRes.cs)
             bool c256 = (a0 & 0x2000) != 0;
             int tileBase = a2 & 0x3FF;
             if (c256 && !oneD) tileBase &= ~1;

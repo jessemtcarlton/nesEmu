@@ -491,7 +491,7 @@ public sealed unsafe partial class EmulatorHost
             }
             if (ConvertTileHd(src, w, h)) { } // an HD pack's picture (EmulatorHost.HdTiles.cs)
             else if (w > Ppu.Width || h > Ppu.Height) ConvertConsoleHd(src, w, h);
-            else _hdValid = false;
+            else if (!ConvertHiRes(w, h)) _hdValid = false; // high-resolution Mode 7 (EmulatorHost.HiRes.cs)
             if ((MdActive || PceActive || bigPlugin) && (Display.SourceHeight != lh)) ApplyDisplay(UserDisplay); // 224 or 240 lines (PAL's V30)
             return;
         }
@@ -509,6 +509,7 @@ public sealed unsafe partial class EmulatorHost
             for (int x = 0; x <= w && x < W; x++) d[y * W + x] = Swap(src[sy * w + Math.Min(x, w - 1)]);
         }
         if (ConvertTileHd(src, w, h)) return; // an HD pack's picture (EmulatorHost.HdTiles.cs)
+        if (ConvertHiRes(w, h)) return; // high-resolution rotation (EmulatorHost.HiRes.cs)
         // a narrow Game & Watch unit's artwork (Multi Screen, 194 wide) brings an HD picture at 3x its own size: placed where the
         // picture's columns are, drawn sharp at the picture's aspect
         if (GwActive && Gw.ArtworkHd is { } narrowHd)

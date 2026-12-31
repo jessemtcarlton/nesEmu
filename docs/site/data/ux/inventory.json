@@ -4466,6 +4466,38 @@
    "cleanup": "left the cross-platform menus: Settings > each system's page and Enhancements only"
   },
   {
+   "id": "hires-affine",
+   "name": "High-resolution Mode 7 / rotation (and Smooth Mode 7 perspective)",
+   "kind": "choice among 4",
+   "systems": "Super NES, GBA",
+   "category": "Enhancements",
+   "windows": {
+    "path": "Settings > Enhancements > High-resolution Mode 7 > (choice)",
+    "steps": 3,
+    "live": "at the next frame",
+    "closesMenu": false
+   },
+   "avalonia": {
+    "path": "Settings > Enhancements > High-resolution Mode 7 > (choice)",
+    "steps": 3,
+    "live": "at the next frame",
+    "closesMenu": false
+   },
+   "android": {
+    "path": "☰ > Settings > Enhancements > High-resolution Mode 7",
+    "steps": 4,
+    "live": "at the next frame",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > Enhancements",
+   "step1": "added 2026-12-30 (Settings only)",
+   "cleanup": "added 2026-12-30 in Settings > each system's page and Enhancements"
+  },
+  {
    "id": "plugin-settings",
    "name": "Plugin platform settings",
    "kind": "window",
