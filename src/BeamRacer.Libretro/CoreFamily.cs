@@ -88,6 +88,9 @@ public sealed record CoreFamily(string Id, string Name, IReadOnlyList<string> Ex
         [
             new("beamracer_ps1_fast_boot", "Fast boot (skip the BIOS intro)", ["off", "on"]),
             new("beamracer_ps1_analog", "Pads start in analog mode (DualShock; the RetroPad has no Analog button)", ["off", "on"]),
+            new("beamracer_ps1_precise", "Precise geometry (PGXP, less wobble)", ["off", "on"]),
+            new("beamracer_ps1_perspective", "Perspective-correct textures (needs precise geometry)", ["off", "on"]),
+            new("beamracer_ps1_subpixel", "Subpixel rasterising (needs precise geometry)", ["off", "on"]),
         ], [.. Ps1Core.Ps1Bios.KnownFileNames]),
         new("atari", "BeamRacer Atari", ["a26", "a78", "a52", "lnx", "lyx", "j64", "jag", "abs"], [], [], ["5200.rom", "lynxboot.img", "jagboot.rom"]),
     ];

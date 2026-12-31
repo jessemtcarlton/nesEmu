@@ -85,6 +85,18 @@
       "source": "tools/NesTest/Ps1Test.cs"
     },
     {
+      "suite": "Picture enhancements: a GTE vertex carried through SWC2, a RAM copy and SW lands at subpixel edges, an arithmetic change falls back, hand-worked perspective-correct texels differ from affine, a sprite's integer corners move with its precise point, particle-sized polygons keep their integer vertices, RTPS with lm makes no precise copy of a clamped vertex, states with and without them load either way; each proven by breaking the code on purpose",
+      "command": "NesTest ps1test",
+      "result": "all passed",
+      "source": "tools/NesTest/Ps1Test.Enhance.cs"
+    },
+    {
+      "suite": "With the enhancements off, every boot disc's picture and state hashes every 30 frames are the same as the build before them; with them on, the CPU-visible state hashes are the same as off",
+      "command": "NesTest ps1test --bios <file> --disc <path>... --frames 5400 --press 2000 --against <hashes> / --enhance --determinism",
+      "result": "all passed (10 discs, 180 picture and state hashes each; 90 state hashes each with them on)",
+      "source": "tools/NesTest/Ps1Test.Enhance.cs"
+    },
+    {
       "suite": "Core contract: determinism, rewind, run-ahead, netplay, movies (with PS1_BIOS, the BIOS shell)",
       "command": "NesTest coretest",
       "result": "all passed",
@@ -106,7 +118,11 @@
   "compat": [
     "ps1"
   ],
-  "improvements": [],
+  "improvements": [
+    { "title": "Precise geometry (PGXP, optional)", "detail": "RTPS / RTPT keep a floating-point copy of each projected vertex (X, Y and its depth) beside the 16-bit integers, followed through SWC2 / MFC2, LW / SW of the same word, register moves, MTC2 / LWC2 and DMA or SW to GP0; a polygon vertex that arrives unchanged is drawn from it, anything else keeps the integer. Alone it rounds the precise positions to whole pixels. Picture only: the real VRAM, the CPU-visible state and states are unchanged (NesTest ps1test --determinism), so it is allowed in netplay, movies and hardcore (src/Ps1Core/Pgxp.cs, Gte.Pgxp.cs, R3000A.Pgxp.cs, Gpu.Enhance.cs). Off by default." },
+    { "title": "Perspective-correct textures (optional)", "detail": "Triangles whose three vertices have a precise depth get their texture coordinates and Gouraud colours interpolated as value / depth and 1 / depth instead of affinely: no warping or swimming textures; quads stay two triangles as on the console. Checked against hand-worked texels (NesTest ps1test). Needs precise geometry (src/Ps1Core/Gpu.Enhance.cs). Off by default." },
+    { "title": "Subpixel rasterising (optional)", "detail": "Precise vertices keep their fractions, with the console's fill rule (a pixel's point inside or on a top or left edge), so 3D edges move smoothly and whole-number vertices (2D, the interface) cover exactly the console's pixels; with all three off every disc's pictures are the same as before, frame for frame (NesTest ps1test --against). Needs precise geometry (src/Ps1Core/Gpu.Enhance.cs). Off by default." }
+  ],
   "knownIssues": [
     {
       "title": "BIOS shell artefacts",

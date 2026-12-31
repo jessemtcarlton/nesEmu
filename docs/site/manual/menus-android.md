@@ -358,8 +358,10 @@ its track files.
 ### PlayStation
 
 **Import a PlayStation BIOS…** (a 512 KB BIOS file, kept in the app's files and used for every region), **Forget the imported
-BIOS**, **Fast boot (skip the BIOS intro)** (each restarts a running PlayStation game), **Memory card in slot 2** (at once) and
-**Pads start in analog mode (DualShock)** (at the next reset). Without an imported BIOS one in a library
+BIOS**, **Fast boot (skip the BIOS intro)** (each restarts a running PlayStation game), **Memory card in slot 2** (at once),
+**Pads start in analog mode (DualShock)** (at the next reset), **Precise geometry (PGXP, less wobble)**,
+**Perspective-correct textures** and **Subpixel rasterising** (the last two need the first; they apply at once and change only the
+picture; see [Enhancements](enhancements.md#playstation-picture-enhancements)). Without an imported BIOS one in a library
 folder is used, the disc's region first. Discs (`.cue`, `.ccd`, `.iso`, `.chd`) open from the library folder that holds their
 track files.
 

@@ -15,6 +15,7 @@ public sealed partial class SystemMenusModel
         h.Ps1Card2Setting = s.Ps1Card2;
         h.Ps1AnalogSetting = s.Ps1Analog;
         h.ApplyPs1Pads();
+        h.SetPs1Enhancements(s.Ps1PreciseGeometry, s.Ps1PerspectiveCorrect, s.Ps1SubpixelRaster);
     }
 
     /// <summary>Settings &gt; PlayStation: the BIOS (the library's for the disc's region, or one file the user chose) and fast
@@ -43,6 +44,15 @@ public sealed partial class SystemMenusModel
                 Tip: "A second memory card. Its contents are kept with slot 1's in the game's save.", Row: "ps1-card2"),
             new SettingsMenuItem("Pads start in &analog mode (DualShock)", _settings.Ps1Analog, true, () => { _settings.Ps1Analog = !_settings.Ps1Analog; ChangedPs1(false); },
                 Tip: "The pads start with their sticks on, as if Analog were pressed; Analog still toggles them.", Row: "ps1-analog"),
+            new SettingsMenuItem("&Precise geometry (PGXP, less wobble)", _settings.Ps1PreciseGeometry, true,
+                () => { _settings.Ps1PreciseGeometry = !_settings.Ps1PreciseGeometry; ChangedPs1(false); },
+                Tip: "3D vertices keep the GTE's full precision and depth, so models wobble less.", Row: "ps1-precise"),
+            new SettingsMenuItem("Perspective-correct &textures", _settings.Ps1PerspectiveCorrect, _settings.Ps1PreciseGeometry,
+                () => { _settings.Ps1PerspectiveCorrect = !_settings.Ps1PerspectiveCorrect; ChangedPs1(false); },
+                Tip: "Textures on 3D polygons follow their depth instead of warping (needs precise geometry).", Row: "ps1-perspective"),
+            new SettingsMenuItem("&Subpixel rasterising", _settings.Ps1SubpixelRaster, _settings.Ps1PreciseGeometry,
+                () => { _settings.Ps1SubpixelRaster = !_settings.Ps1SubpixelRaster; ChangedPs1(false); },
+                Tip: "3D edges fall between pixels instead of snapping to them (needs precise geometry).", Row: "ps1-subpixel"),
         ]);
     }
 

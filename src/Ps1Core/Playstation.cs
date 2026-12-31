@@ -532,6 +532,7 @@ public sealed partial class Playstation : ICartridgeCore, IBiosCore, IMediaCore
         if (!_loaded) throw new InvalidOperationException("Nothing loaded");
         StateSnapshot.Save(this, body, Excluded);
         SavePages(body);
+        Machine.Gpu.ShadowSaved(Machine.Cycles); // the enhanced picture is not in the state: kept here for a load of it
     }
 
     public void LoadStateRaw(ReadOnlyMemory<byte> data, bool keepAudio = false)

@@ -8,7 +8,7 @@ namespace Ps1Core;
 /// <para>Source: psx-spx "Geometry Transformation Engine (GTE)". The registers are stored as they read back (16-bit fields
 /// sign- or zero-extended on write).</para>
 /// </summary>
-public sealed class Gte
+public sealed partial class Gte
 {
     /// <summary>The data registers (cop2r0-31).</summary>
     public readonly uint[] D = new uint[32];
@@ -261,6 +261,7 @@ public sealed class Gte
         if (sy != oy) _flag |= 1u << 13;
         D[12] = D[13]; D[13] = D[14];
         D[14] = (uint)(ushort)ox | (uint)oy << 16;
+        if (Pg != null) Pg.PushSxy(PreciseVertex(m1, m2, m3, sx, sy, ox, oy));
         if (last)
         {
             long mac0 = F((long)n * (short)C[27] + Cr(28));

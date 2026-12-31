@@ -74,6 +74,7 @@ The cores were tested through BeamRacer's own libretro test host (`NesTest lrtes
 | 3-D view (Virtual Boy) | anaglyph, left, side-by-side, cross-eye | next game load |
 | Fast boot (PlayStation) | off, on | next game load |
 | Pads start in analog mode (PlayStation) | off, on | next game load |
+| Precise geometry (PGXP), Perspective-correct textures, Subpixel rasterising (PlayStation; the last two need the first) | off, on | next game load |
 | BIOS (Pokémon Mini) | auto, builtin, original | next game load |
 | Machine, Video standard, C64 SID (Commodore) | auto / c64 / vic20; auto / pal / ntsc; 6581 / 8580 | next game load |
 | Machine, BIOS, FM unit, Sprite limit (MSX) | auto / msx1 / msx2; auto / builtin / original; on / off; on / off | next game load |
