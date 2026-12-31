@@ -369,9 +369,9 @@ public sealed unsafe partial class EmulatorHost
             }
             case ConsoleSystem.Nintendo64:
             {
-                var n = NewN64(); // EmulatorHost.Nintendo64.cs
-                core = n;
-                load = () => n.LoadRom(image);
+                var n64 = NewN64(); // EmulatorHost.Nintendo64.cs
+                core = n64;
+                load = () => n64.LoadRom(image);
                 break;
             }
             case ConsoleSystem.PokemonMini:

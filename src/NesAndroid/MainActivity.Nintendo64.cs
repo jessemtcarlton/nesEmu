@@ -28,14 +28,20 @@ public partial class MainActivity
             help: "4 MB more memory. Some games need it; turn it off for the few that misbehave with it."), [PrefN64Expansion]);
         Bind("n64-controllers", () => Choice(RL, ["1", "2", "3", "4"], () => _host.N64ControllersSetting - 1,
             i => { Store.Edit()!.PutInt(PrefN64Controllers, i + 1)!.Apply(); N64Changed(); }), [PrefN64Controllers]);
-        for (int p = 0; p < 4; p++)
-        {
-            int port = p;
-            string pref = PrefN64Pak + (port + 1);
-            Bind($"n64-pak{port + 1}", () => Choice(RL, ["Controller Pak", "Rumble Pak", "None"], () => Array.IndexOf(N64PakChoices, _host.N64PaksSetting[port]),
-                i => { Store.Edit()!.PutInt(pref, i)!.Apply(); N64Changed(); },
-                help: port == 0 ? "A Controller Pak keeps game saves (in the game's save file); a Rumble Pak runs the phone's vibrator." : null), [pref]);
-        }
+        // one Bind each, by its literal key (settingspages finds every row's binding by its text)
+        Bind("n64-pak1", () => N64PakChoice(0), [PrefN64Pak + 1]);
+        Bind("n64-pak2", () => N64PakChoice(1), [PrefN64Pak + 2]);
+        Bind("n64-pak3", () => N64PakChoice(2), [PrefN64Pak + 3]);
+        Bind("n64-pak4", () => N64PakChoice(3), [PrefN64Pak + 4]);
+    }
+
+    /// <summary>The pak choice of one controller port.</summary>
+    void N64PakChoice(int port)
+    {
+        string pref = PrefN64Pak + (port + 1);
+        Choice(RL, ["Controller Pak", "Rumble Pak", "None"], () => Array.IndexOf(N64PakChoices, _host.N64PaksSetting[port]),
+            i => { Store.Edit()!.PutInt(pref, i)!.Apply(); N64Changed(); },
+            help: port == 0 ? "A Controller Pak keeps game saves (in the game's save file); a Rumble Pak runs the phone's vibrator." : null);
     }
 
     void N64Changed()

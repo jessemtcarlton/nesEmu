@@ -1,10 +1,11 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using BeamRacer.CrossPlatform;
 using N64Core;
 using NesCore.Inspect.Cpu;
 using NesCore.Systems;
 using NesEmu;
+
+namespace BeamRacer.CrossPlatform;
 
 static partial class SelfTest
 {
