@@ -51,9 +51,6 @@ public sealed partial class EmulatorHost
         ApplyPlugs(true);
     }
 
-    /// <summary>The running core's pad ports (players), with a multitap's.</summary>
-    public int CorePorts => NesActive ? Nes.InputConfig.PlayerCount : _core.Input.Ports.Count;
-
     /// <summary>The running core's plugs from the user's choices; <paramref name="byGame"/>: the game's own devices win.</summary>
     void ApplyPlugs(bool byGame)
     {
