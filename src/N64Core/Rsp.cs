@@ -188,6 +188,7 @@ public sealed partial class Rsp
     internal void SliceEvent()
     {
         if ((Status & StHalt) != 0) return;
+        long t0 = global::System.Diagnostics.Stopwatch.GetTimestamp();
         Owed += SliceCpuCycles * 2 / 3;
         while (Owed > 0 && (Status & StHalt) == 0)
         {
@@ -196,7 +197,11 @@ public sealed partial class Rsp
         }
         if ((Status & StHalt) == 0) _m.Schedule(N64.EvRsp, _m.EventTime + SliceCpuCycles);
         else Owed = 0;
+        Ticks += global::System.Diagnostics.Stopwatch.GetTimestamp() - t0;
     }
+
+    /// <summary>The time spent running RSP code, in Stopwatch ticks (the speed report).</summary>
+    [NonState] public long Ticks;
 
     /// <summary>Runs RSP instructions until it halts or <paramref name="max"/> have run (tests).</summary>
     public int RunUntilHalt(int max)

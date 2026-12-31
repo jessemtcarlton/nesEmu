@@ -160,6 +160,12 @@ static partial class N64Test
         while (m.Cycles - start < 220) { m.Cpu.Step(); if (m.Cycles >= m.NextEvent) m.RunEvents(); }
         Check(!early && (m.Cpu.Cause & 0x8000) != 0, $"VR4300: Compare 100 sets IP7 after 200 CPU cycles, not before (Count {m.Cpu.Count})");
 
+        // Count read back: 20 instructions after it was cleared it has counted about 10
+        p = [Mtc0(0, 9), .. Enumerable.Repeat(Nop, 19), Mfc0(T1, 9), Loop];
+        m = Machine(p);
+        RunTo(m, End(21));
+        Check(m.Cpu.R[T1] is >= 9 and <= 11, $"VR4300: Count reads half the CPU cycles (after 20 instructions: {m.Cpu.R[T1]})");
+
         // the timer interrupt is taken when IE and IM7 are set: exception 0 at 80000180h
         p = [Addiu(T0, 0, 20), Mtc0(T0, 11), Mtc0(0, 9), Lui(T1, 0x3400), Ori(T1, T1, 0x8001), Mtc0(T1, 12), Loop];
         m = Machine(p);
@@ -253,8 +259,8 @@ static partial class N64Test
         // a miss: the refill vector 80000000h, code 2 (TLBL), BadVAddr, Context's BadVPN2
         p = [Ori(T1, 0, 0x6008), Lw(T2, 0, T1), Loop];
         m = Machine(p);
-        RunTo(m, 0x80000000);
-        Check(((m.Cpu.Cause >> 2) & 31) == 2 && (uint)m.Cpu.BadVAddr == 0x6008 && ((m.Cpu.Context >> 4) & 0x7FFFF) == 3,
+        bool refill = RunTo(m, 0x80000000);
+        Check(refill && ((m.Cpu.Cause >> 2) & 31) == 2 && (uint)m.Cpu.BadVAddr == 0x6008 && ((m.Cpu.Context >> 4) & 0x7FFFF) == 3,
             $"TLB: a miss goes to the refill vector with TLBL, BadVAddr 6008h, BadVPN2 3 (code {(m.Cpu.Cause >> 2) & 31})");
 
         // a store to a clean page (D = 0): TLB modification, code 1
@@ -344,8 +350,9 @@ static partial class N64Test
         r = Vector(0x27, [1, 2, 3, 4, 5, 6, 7, 8], [-1, -2, -3, -4, -5, -6, -7, -8], 0, rsp => { rsp.Vcc = 0x00AA; });
         Check(r.Res[0] == -1 && r.Res[1] == 2 && r.Res[6] == -7 && r.Res[7] == 8, $"RSP: VMRG selects by VCC ({Lanes(r.Res)})");
         // VCH: s = 5, t = 3 (same signs): s >= t sets the GE bit (VCC bits 8-15), result t; s = -5, t = 3: s + t <= 0 sets LE, result -t
-        r = Vector(0x25, [5, -5, 2, 0, 0, 0, 0, 0], [3, 3, 3, 0, 0, 0, 0, 0]);
-        Check(r.Res[0] == 3 && r.Res[1] == -3 && r.Res[2] == 2 && (r.Vcc & 0x0101) == 0x0100 && (r.Vcc & 0x0002) == 0x0002,
+        // lane 3: s = -5, t = 0 (signs differ): GE is t < 0 (clear), LE is s + t <= 0 (set), the result -t = 0
+        r = Vector(0x25, [5, -5, 2, -5, 0, 0, 0, 0], [3, 3, 3, 0, 0, 0, 0, 0]);
+        Check(r.Res[0] == 3 && r.Res[1] == -3 && r.Res[2] == 2 && r.Res[3] == 0 && (r.Vcc & 0x0101) == 0x0100 && (r.Vcc & 0x0002) == 0x0002 && (r.Vcc & 0x0808) == 0x0008,
             $"RSP: VCH clips to +/- t (VCC {r.Vcc:X4}, {Lanes(r.Res)})");
         // VAND / VXOR
         r = Vector(0x28, [0x0F0F, -1, 0, 0, 0, 0, 0, 0], [0x00FF, 0x1234, 0, 0, 0, 0, 0, 0]);
@@ -365,10 +372,19 @@ static partial class N64Test
         for (int i = 0; i < 2; i++) BinaryPrimitives.WriteUInt32BigEndian(m.Rsp.Mem.AsSpan(0x1000 + i * 4), code[i]);
         m.Rsp.Pc = 0; m.Rsp.NextPc = 4; m.Rsp.Status &= ~1u;
         m.Rsp.RunUntilHalt(10);
-        m.Write32(0x04001000, Addiu(T0, 0, 2), ~0u);
+        m.Write32(0x04001000, Ori(T0, 0, 2), ~0u); // another operation: the cache holds decoded operations
         m.Rsp.Pc = 0; m.Rsp.NextPc = 4; m.Rsp.Status &= ~1u;
         m.Rsp.RunUntilHalt(10);
         Check(m.Rsp.R[T0] == 2, $"RSP: a CPU write to IMEM replaces the cached decode (t0 {m.Rsp.R[T0]})");
+        // and so does a DMA into IMEM: RDRAM 1000h (lui t0,3; break) to IMEM 0
+        BinaryPrimitives.WriteUInt32BigEndian(m.Rdram.AsSpan(0x1000), Lui(T0, 3));
+        BinaryPrimitives.WriteUInt32BigEndian(m.Rdram.AsSpan(0x1004), Break);
+        m.Write32(0x04040000, 0x1000, ~0u);
+        m.Write32(0x04040004, 0x1000, ~0u);
+        m.Write32(0x04040008, 7, ~0u);
+        m.Rsp.Pc = 0; m.Rsp.NextPc = 4; m.Rsp.Status &= ~1u;
+        m.Rsp.RunUntilHalt(10);
+        Check(m.Rsp.R[T0] == 0x30000, $"RSP: a DMA into IMEM replaces the cached decode (t0 {m.Rsp.R[T0]})");
         Check((m.Rsp.Status & 2) != 0, "RSP: BREAK halts and sets the broke bit");
     }
 

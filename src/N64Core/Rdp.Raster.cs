@@ -376,7 +376,9 @@ public sealed partial class Rdp
         else CombineCycle(1, 0, 0, 0, 0, out cr, out cg, out cb, out ca);
 
         int cvg = _cvg;
-        if (((om >> 12) & 1) != 0) cvg = Math.Max(1, cvg * ca >> 8); // cvg_x_alpha
+        // cvg_x_alpha: the coverage times the combiner's alpha; a pixel left with no coverage is not written (a texture's
+        // transparent texels on a sprite's edge mode)
+        if (((om >> 12) & 1) != 0) { cvg = cvg * (ca + 1) >> 8; if (cvg == 0) return; }
         int alpha = ((om >> 13) & 1) != 0 ? Math.Min(255, cvg * 32) : ca; // alpha_cvg_sel
         if ((om & 1) != 0)
         {
@@ -411,24 +413,29 @@ public sealed partial class Rdp
         if (read) ReadMemory(fa, out mr, out mg, out mb, out memCvg);
         int pr = cr, pg = cg, pb = cb;
         bool aa = ((om >> 3) & 1) != 0, force = ((om >> 14) & 1) != 0;
+        // antialiasing blends a pixel with memory only while the coverages do not overflow (a second triangle sharing the
+        // pixel's edge); a pixel that overflows is a new surface over the old and is written as it is (programming manual,
+        // "Antialiasing"; the exact rule unverified)
+        bool overflow = !read || cvg + memCvg + 1 > 8;
+        bool edgeBlend = force || (aa && !overflow);
         if (cycle == 1)
         {
             Blend(0, pr, pg, pb, alpha, ca, mr, mg, mb, memCvg, out pr, out pg, out pb);
-            if (force || (aa && read && cvg < 8)) Blend(1, pr, pg, pb, alpha, ca, mr, mg, mb, memCvg, out pr, out pg, out pb);
+            if (edgeBlend) Blend(1, pr, pg, pb, alpha, ca, mr, mg, mb, memCvg, out pr, out pg, out pb);
         }
-        else if (force || (aa && read && cvg < 8)) Blend(0, pr, pg, pb, alpha, ca, mr, mg, mb, memCvg, out pr, out pg, out pb);
+        else if (edgeBlend) Blend(0, pr, pg, pb, alpha, ca, mr, mg, mb, memCvg, out pr, out pg, out pb);
         else SelectP(0, ref pr, ref pg, ref pb);
 
         // coverage
         int cvgDest = (int)(om >> 8) & 3;
         int outCvg = cvgDest switch
         {
-            0 => (force || (aa && read && cvg < 8)) ? Math.Min(7, cvg - 1 + (read ? memCvg + 1 : 0)) : cvg - 1,
+            0 => !overflow ? Math.Min(7, cvg + memCvg) : cvg - 1,
             1 => (cvg - 1 + memCvg + 1) & 7,
             2 => 7,
             _ => memCvg,
         };
-        bool colorOnCvg = ((om >> 7) & 1) != 0 && read && cvg - 1 + memCvg + 1 <= 7;
+        bool colorOnCvg = ((om >> 7) & 1) != 0 && !overflow;
         if (zUpdate) SetRamHalf(za, (ushort)(ZEncode(depth) << 2));
         WriteColor(fa, x, y, pr, pg, pb, outCvg, colorOnCvg);
     }
@@ -629,9 +636,13 @@ public sealed partial class Rdp
         int bb = bsel switch { 0 => 255 - a, 1 => memCvg * 32 + 31, 2 => 255, _ => 0 };
         BlendInput(psel, pr, pg, pb, mr, mg, mb, out int p0, out int p1, out int p2);
         BlendInput(msel, pr, pg, pb, mr, mg, mb, out int m0, out int m1, out int m2);
-        r = Math.Min(255, (p0 * a + m0 * bb + 127) / 255);
-        g = Math.Min(255, (p1 * a + m1 * bb + 127) / 255);
-        b = Math.Min(255, (p2 * a + m2 * bb + 127) / 255);
+        // n64brew "Reality Display Processor/Commands", Set Other Modes: the blender gives P x A + M x B, or with force_blend
+        // off and antialiasing on (edge pixels) (P x A + M x B) / (A + B). A sum of 0 gives P (unverified).
+        int sum = (OtherModes & (1UL << 14)) != 0 ? 255 : a + bb;
+        if (sum == 0) { r = p0; g = p1; b = p2; return; }
+        r = Math.Min(255, (p0 * a + m0 * bb + sum / 2) / sum);
+        g = Math.Min(255, (p1 * a + m1 * bb + sum / 2) / sum);
+        b = Math.Min(255, (p2 * a + m2 * bb + sum / 2) / sum);
     }
 
     void BlendInput(int sel, int pr, int pg, int pb, int mr, int mg, int mb, out int r, out int g, out int b)

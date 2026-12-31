@@ -43,9 +43,13 @@ public sealed class Si
         }
     }
 
+    /// <summary>The DMAs started each way and the ones refused while busy (the speed report and the debugger).</summary>
+    [NonState] public long Reads, Writes, Refused;
+
     void Start(bool toRdram)
     {
-        if (Busy) return;
+        if (Busy) { Refused++; return; }
+        if (toRdram) Reads++; else Writes++;
         ToRdram = toRdram;
         Busy = true;
         if (!toRdram)

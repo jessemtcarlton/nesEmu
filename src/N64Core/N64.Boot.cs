@@ -56,7 +56,7 @@ public sealed partial class N64
         Pif.WriteBootInfo(seed, Vi.TvType == 0);
         SetBootRegisters(seed, resetType);
         uint entry = Cart.EntryPoint;
-        // the CIC 6103 and 6106 IPL3s load at an offset from the header's address (n64brew "IPL3"; unverified)
+        // the CIC 6103 and 6106 IPL3s load and start at an offset from the header's address (n64brew "IPL3"; unverified)
         uint load = Cart.Cic switch
         {
             N64Cic.Cic6103 => entry - 0x100000,
@@ -78,6 +78,6 @@ public sealed partial class N64
         BinaryPrimitives.WriteUInt32BigEndian(Rdram.AsSpan((int)memSizeAt), RdramSize);
         RdramWritten(0x300, 0x100);
         Cpu.R[29] = 0xFFFFFFFFA4001FF0;
-        Cpu.Jump(entry);
+        Cpu.Jump(load);
     }
 }

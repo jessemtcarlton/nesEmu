@@ -68,7 +68,9 @@ public sealed partial class Nintendo64 : ICartridgeCore
     {
         var m = Machine;
         m.Vi.TvType = m.Cart.Pal ? 0 : 1;
-        if (SkipIpl3 || m.Cart.Cic == N64Cic.Unknown) m.BootDirect(resetType);
+        // the CIC 6105's IPL3 needs the PIF's answer to its challenge, whose transform is not publicly described (n64brew
+        // "CIC-NUS"): those games boot past their IPL3, as do games whose IPL3 is not known
+        if (SkipIpl3 || m.Cart.Cic is N64Cic.Unknown or N64Cic.Cic6105) m.BootDirect(resetType);
         else m.BootIpl3(resetType);
     }
 

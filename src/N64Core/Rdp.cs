@@ -20,6 +20,8 @@ public sealed partial class Rdp
     public int PartialCount;
     /// <summary>Commands and SYNC_FULLs seen (the speed report and the tests).</summary>
     [NonState] public long CommandCount, FullSyncs;
+    /// <summary>The time spent drawing, in Stopwatch ticks (the speed report; read after <see cref="WaitIdle"/>).</summary>
+    [NonState] public long Ticks;
 
     [NonState] readonly N64 _m;
 
@@ -138,7 +140,9 @@ public sealed partial class Rdp
     {
         if (!Threaded)
         {
+            long t0 = global::System.Diagnostics.Stopwatch.GetTimestamp();
             Execute(cmd);
+            Ticks += global::System.Diagnostics.Stopwatch.GetTimestamp() - t0;
             return;
         }
         lock (_lock)
@@ -182,7 +186,9 @@ public sealed partial class Rdp
                 _head += n;
                 Monitor.PulseAll(_lock);
             }
+            long t0 = global::System.Diagnostics.Stopwatch.GetTimestamp();
             Execute(cmd.AsSpan(0, n));
+            Ticks += global::System.Diagnostics.Stopwatch.GetTimestamp() - t0;
         }
     }
 }

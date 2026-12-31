@@ -78,14 +78,18 @@ public sealed class Pif
     {
         var span = Ram.AsSpan((int)(o & 0x3C), 4);
         BinaryPrimitives.WriteUInt32BigEndian(span, (BinaryPrimitives.ReadUInt32BigEndian(span) & ~mask) | (v & mask));
-        AfterWrite();
+        if ((o & 0x3C) == 0x3C) AfterWrite(); // the command byte is the last word's low byte
     }
 
     /// <summary>The command byte after a write: the boot commands act at once, the joybus bit waits for the next read.</summary>
     internal void AfterWrite()
     {
         byte c = Ram[0x3F];
-        if ((c & 0x01) != 0) { JoybusPending = true; Ram[0x3F] = (byte)(c & ~0x01); }
+        // the joybus bit: the frame in PIF RAM runs at every following read until a write clears the bit again. libultra
+        // writes its controller frame once and then only reads, so the PIF must run it again at each read (shown by Super
+        // Mario 64, Mario Kart 64 and Wave Race 64, which poll their pads that way; recorded in docs/site/errata.md)
+        JoybusPending = (c & 0x01) != 0;
+        Ram[0x3F] = (byte)(c & ~0x01);
         if ((c & 0x08) != 0) Ram[0x3F] &= unchecked((byte)~0x08); // terminate boot
         if ((c & 0x10) != 0) Ram[0x3F] &= unchecked((byte)~0x10); // ROM lockout (there is no PIF ROM to lock)
         if ((c & 0x20) != 0) Ram[0x3F] = (byte)((Ram[0x3F] & ~0x20) | 0x80); // acquire checksum: done
@@ -100,10 +104,13 @@ public sealed class Pif
     }
 
     /// <summary>Runs the joybus frame in PIF RAM: each channel's command and its reply.</summary>
+    /// <summary>The joybus frames run (the debugger and the speed report).</summary>
+    [NonState] public long JoybusFrames;
+
     public void RunJoybus()
     {
         if (!JoybusPending) return;
-        JoybusPending = false;
+        JoybusFrames++;
         int ch = 0, i = 0;
         while (i < 63 && ch < 5)
         {

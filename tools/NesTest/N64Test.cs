@@ -11,7 +11,7 @@ using NesCore.Systems;
 /// the DMA and interrupt timing, the joybus commands, the save-type detection, and a save-state round trip with determinism.
 /// With cartridges (--rom file, any number, or --romdir folder with --list names): a bounded headless run of each that records
 /// how far it gets (the picture, the RSP tasks, the RDP's frames) and the speed. Exit code 1 on any failure.
-///   NesTest n64test [--part units|boot|all] [--rom file]... [--romdir dir --list a,b,c] [--frames N] [--shots dir]
+///   NesTest n64test [--part units|boot|all] [--rom file]... [--romdir dir --list a;b;c] [--frames N] [--shots dir]
 ///                   [--json file] [--press N] [--nocache] [--sync] [--skipipl3] [--notes file]
 /// (--press N: Start and A pressed in turn from frame N on; --nocache: the decode caches off, for the speed comparison;
 /// --sync: the RDP on the emulation thread; --notes: what a person saw in the --shots pictures, "title&lt;TAB&gt;stage&lt;TAB&gt;what
@@ -38,7 +38,7 @@ static partial class N64Test
                 case "--part" when i + 1 < a.Length: part = a[++i]; break;
                 case "--rom" when i + 1 < a.Length: roms.Add(a[++i]); break;
                 case "--romdir" when i + 1 < a.Length: romDir = a[++i]; break;
-                case "--list" when i + 1 < a.Length: list.AddRange(a[++i].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)); break;
+                case "--list" when i + 1 < a.Length: list.AddRange(a[++i].Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)); break;
                 case "--frames" when i + 1 < a.Length: frames = int.Parse(a[++i], Inv); break;
                 case "--shots" when i + 1 < a.Length: shots = a[++i]; break;
                 case "--json" when i + 1 < a.Length: json = a[++i]; break;
@@ -68,8 +68,8 @@ static partial class N64Test
 
     // ------------------------------------------------------------------ boot checks on cartridges
 
-    sealed record BootResult(string Title, string Code, string Cic, string Save, int Frames, int Pictures, long RspTasks, long RdpSyncs,
-        long PadReads, double Fps, string Stage, string Reason, string Profile);
+    sealed record BootResult(string Title, string Code, string Cic, string Save, int Frames, int Pictures, int LastChange, double Fps,
+        string Stage, string Reason, string Profile);
 
     static void Boot(List<string> roms, int frames, string? shots, string? json, int press, bool noCache, bool sync, bool skipIpl3, string? notesPath)
     {
@@ -92,15 +92,21 @@ static partial class N64Test
         }
         if (json != null)
         {
+            // the compatibility list's format (docs/site/data/compat): ok / boots while the picture still changes in the last
+            // 600 frames, fails / partial with a picture that has stopped, fails / fail without one
             var w = new System.Text.StringBuilder();
-            w.Append("{\n  \"set\": \"n64-boot\",\n  \"system\": \"n64\",\n  \"date\": \"").Append(DateTime.UtcNow.ToString("yyyy-MM-dd", Inv))
-                .Append("\",\n  \"frames\": ").Append(frames).Append(",\n  \"games\": [\n");
+            w.Append("{\n  \"set\": \"n64\",\n  \"name\": \"Nintendo 64\",\n  \"date\": \"").Append(DateTime.UtcNow.ToString("yyyy-MM-dd", Inv))
+                .Append("\",\n  \"tool\": ").Append(Q(string.Create(Inv, $"NesTest n64test, {frames} frames per cartridge, booted through the cartridge's own IPL3 (CIC 6105 past it)")
+                    + (press > 0 ? string.Create(Inv, $", Start and A pressed in turn from frame {press}") : "")))
+                .Append(",\n  \"source\": \"NesTest n64test --json\",\n  \"games\": [\n");
             for (int i = 0; i < results.Count; i++)
             {
                 var r = results[i];
-                w.Append("    { \"title\": ").Append(Q(r.Title)).Append(", \"code\": ").Append(Q(r.Code)).Append(", \"cic\": ").Append(Q(r.Cic))
-                    .Append(", \"save\": ").Append(Q(r.Save)).Append(", \"stage\": ").Append(Q(r.Stage)).Append(", \"frames\": ").Append(r.Frames)
-                    .Append(", \"fps\": ").Append(r.Fps.ToString("0.0", Inv)).Append(", \"reason\": ").Append(Q(r.Reason)).Append(" }")
+                bool moving = r.Pictures > 0 && r.LastChange >= r.Frames - 600;
+                string status = moving ? "ok" : "fails", check = moving ? "boots" : r.Pictures > 0 ? "partial" : "fail";
+                string reason = string.Create(Inv, $"{r.Frames} frames: {r.Stage}; {r.Reason}; {r.Fps:0.0} fps headless");
+                w.Append("    {\n      \"title\": ").Append(Q(r.Title)).Append(",\n      \"status\": ").Append(Q(status))
+                    .Append(",\n      \"check\": ").Append(Q(check)).Append(",\n      \"reason\": ").Append(Q(reason)).Append("\n    }")
                     .Append(i + 1 < results.Count ? ",\n" : "\n");
             }
             w.Append("  ]\n}\n");
@@ -124,13 +130,12 @@ static partial class N64Test
         core.Machine.Cpu.DecodeCache = !noCache;
         core.Machine.Rsp.DecodeCache = !noCache;
         try { core.LoadRom(File.ReadAllBytes(path)); }
-        catch (InvalidDataException e) { return new BootResult(title, "?", "?", "?", 0, 0, 0, 0, 0, 0, "load error", e.Message, ""); }
+        catch (InvalidDataException e) { return new BootResult(title, "?", "?", "?", 0, 0, 0, 0, "load error", e.Message, ""); }
         var m = core.Machine;
         string? shotDir = shots == null ? null : Path.Combine(shots, Sanitize(title));
         if (shotDir != null) Directory.CreateDirectory(shotDir);
         var hashes = new HashSet<uint>();
         int pictures = 0, lastChange = 0;
-        long cpuTicks = 0, rspTicks = 0;
         var sw = Stopwatch.StartNew();
         long rspStarts = 0;
         int f;
@@ -157,14 +162,19 @@ static partial class N64Test
             if (shotDir != null && f % 300 == 299) PngWriter.Save(Path.Combine(shotDir, $"f{f + 1:D5}.png"), fb, m.Vi.FrameWidth, m.Vi.FrameHeight);
         }
         sw.Stop();
-        _ = cpuTicks; _ = rspTicks;
         double fps = f / Math.Max(0.001, sw.Elapsed.TotalSeconds);
-        string stage = pictures == 0 ? "no picture" : pictures < 3 ? "logo" : "running";
+        string stage = pictures == 0 ? "no picture" : pictures < 3 ? "a still picture" : "pictures";
         string reason = string.Create(Inv, $"{pictures} distinct pictures, last change at frame {lastChange}, RSP ran in {rspStarts} frames, "
             + $"{m.Rdp.FullSyncs} RDP frames, {m.Pif.PadReads} pad reads, PC {m.Cpu.Pc:X8}, VI {m.Vi.FrameWidth}x{m.Vi.FrameHeight} at {m.Vi.Origin:X6}");
-        string profile = string.Create(Inv, $"CPU {m.Cycles / Math.Max(1, f)} cycles a frame, RSP {m.Rsp.Instructions / Math.Max(1, f)} instructions a frame, "
-            + $"RDP {m.Rdp.PixelCount / Math.Max(1, f)} pixels a frame");
-        return new BootResult(title, m.Cart.GameCode, m.Cart.Cic.ToString(), m.Cart.SaveType.ToString(), f, pictures, rspStarts, m.Rdp.FullSyncs,
-            m.Pif.PadReads, fps, stage, reason, profile);
+        // where the time went: the RSP's slices and the RDP's drawing are timed (the RDP on its worker thread unless --sync,
+        // where it runs inside the RSP's or the CPU's time); the VR4300 and the rest are the remainder of the emulation thread
+        m.Rdp.WaitIdle();
+        double total = sw.Elapsed.TotalSeconds, rspS = m.Rsp.Ticks / (double)Stopwatch.Frequency, rdpS = m.Rdp.Ticks / (double)Stopwatch.Frequency;
+        double cpuS = total - rspS;
+        string rdpPart = sync ? string.Create(Inv, $" (the RDP's {100 * rdpS / total:0}% inside it or the CPU's)")
+            : string.Create(Inv, $", RDP worker busy {100 * rdpS / total:0}% of the time on its own thread");
+        string profile = string.Create(Inv, $"time: VR4300 and the rest {100 * cpuS / total:0}%, RSP {100 * rspS / total:0}%{rdpPart}; per frame: ")
+            + string.Create(Inv, $"{m.Cycles / Math.Max(1, f)} CPU cycles, {m.Rsp.Instructions / Math.Max(1, f)} RSP instructions, {m.Rdp.PixelCount / Math.Max(1, f)} RDP pixels");
+        return new BootResult(title, m.Cart.GameCode, m.Cart.Cic.ToString(), m.Cart.SaveType.ToString(), f, pictures, lastChange, fps, stage, reason, profile);
     }
 }
