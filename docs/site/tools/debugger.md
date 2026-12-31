@@ -35,6 +35,8 @@ buttons, keys, lists and fields; its selftest checks the NES and the Game Boy.
 | FM Towns | the processor debugger | i386 (linear addresses; reads and writes at physical ones, page-table walks included; 16- or 32-bit code by the code segment) | no (the software runs from RAM) | yes |
 | Game & Watch | the processor debugger | SM510 or SM-5A (addresses in execution order: see below) | the program ROM (code only: the data memory is inside the chip) | Frame only |
 | Atari Jaguar | the processor debugger | 68000, GPU, DSP (24-bit addresses of the shared bus) | the cartridge, for all three | yes |
+| PlayStation | the processor debugger | R3000A (the general, COP0 and GTE registers; a step knows the delay slot) | no (games run from RAM) | yes |
+| Saturn (in progress: no app opens Saturn discs yet) | the processor debugger, through `NesTest cpudebugtest` only until the apps run the Saturn | master and slave SH-2 (32-bit addresses; the cache-through mirror and the cache's data array read as the processor sees them) | no (games run from work RAM) | yes |
 
 The memory, pattern, nametable and audio viewers work on more systems: see [Viewers](viewers.md). On Android the Debug screen
 has the same two debuggers (the 6502 debugger on the NES, the processor debugger on the other systems of the table) as its
