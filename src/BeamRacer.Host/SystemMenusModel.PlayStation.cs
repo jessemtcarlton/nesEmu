@@ -14,8 +14,8 @@ public sealed partial class SystemMenusModel
         h.Ps1FastBootSetting = s.Ps1FastBoot;
     }
 
-    /// <summary>Settings &gt; PlayStation: the BIOS (the library's for the disc's region, or one file the user chose) and fast
-    /// boot. A change re-inserts a running PlayStation game.</summary>
+    /// <summary>Settings &gt; PlayStation: the BIOS (the library's for the disc's region, or one file the user chose), fast boot
+    /// (a change re-inserts a running PlayStation game) and the sound interpolation (applied at once).</summary>
     public SettingsMenuItem PlayStation()
     {
         bool running = _host.RunningSystem == ConsoleSystem.PlayStation;
@@ -36,6 +36,7 @@ public sealed partial class SystemMenusModel
             Menu("&BIOS", bios, "Sony's BIOS from your files: BeamRacer has none of its own. It is read where it is."),
             new SettingsMenuItem("&Fast boot (skip the BIOS intro)", _settings.Ps1FastBoot, true, () => { _settings.Ps1FastBoot = !_settings.Ps1FastBoot; ChangedPs1(true); },
                 Tip: "The disc's program starts where the BIOS would show its intro. No BIOS code is changed.", Row: "ps1-fastboot"),
+            InterpolationMenu(() => _settings.Ps1Interpolation, v => _settings.Ps1Interpolation = v, "ps1-interp"),
         ]);
     }
 

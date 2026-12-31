@@ -11,7 +11,8 @@ using Ps1Core;
 /// worked by hand (the triangle fill rule, the drawing offset and area, semi-transparency, the mask bit, a 4-bit CLUT
 /// texture, dithering, a line, a fill); DMA 6 (the ordering table) with its interrupt, the root counters, the vertical
 /// blank's period; CD-ROM command sequences on a disc image built here (Nop, Setloc / SeekL, ReadN with the data port,
-/// GetTN, GetTD, GetID, Pause, the response times); the pad and memory card protocol; save-state round trip and
+/// GetTN, GetTD, GetID, Pause, the response times); the pad and memory card protocol; the SPU's output-only sample
+/// interpolation (SoundInterpTest.Checks.cs: Gaussian as before, the CPU-visible state the same under every choice); save-state round trip and
 /// determinism. With the user's BIOS (--bios file or PS1_BIOS) and discs (--disc path, any number): a bounded boot of each
 /// disc that records how far it gets and the speed (--fastboot: started where the BIOS would show its intro). Exit code 1 on any failure.
 ///   NesTest ps1test [--bios file] [--disc path]... [--frames N] [--shots dir] [--json file] [--fastboot] [--notes file]
@@ -50,6 +51,7 @@ static class Ps1Test
         CdChecks();
         SioChecks();
         States();
+        SoundInterpTest.Ps1Checks(Check, bios != null && File.Exists(bios) ? bios : null); // the SPU's output-only interpolation
         if (bios != null && File.Exists(bios)) Boot(bios, discs, frames, shots, json, fast, notes, press);
         else Console.WriteLine("SKIP  boot checks: no BIOS (--bios file or PS1_BIOS)");
         Console.WriteLine(_fail == 0 ? "ps1test: all passed" : $"ps1test: {_fail} FAILED");

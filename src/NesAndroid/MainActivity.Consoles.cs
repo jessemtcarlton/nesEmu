@@ -1,5 +1,6 @@
 using Android.Content;
 using GbaCore;
+using NesCore.Audio;
 
 namespace NesAndroid;
 
@@ -12,7 +13,7 @@ public partial class MainActivity
     // request codes are unique across MainActivity's partial files (RequestSyncTree is 95, BatteryTransfer 76-79)
     const int RequestGbaBios = 94, RequestMarsBios = 93, RequestPmBios = 100;
     const string PrefPmBios = "pm_bios", PrefPmShake = "pm_shake", PrefPmRumble = "pm_rumble";
-    const string PrefSuperFxTiming = "snes_superfx_timing";
+    const string PrefSuperFxTiming = "snes_superfx_timing", PrefSnesInterp = "snes_interpolation";
     const string PrefSnesRegion = "snes_region", PrefGbaBios = "gba_bios", PrefSmsVideo = "sms_video", PrefSmsRegion = "sms_region", PrefSmsFm = "sms_fm", PrefVbDisplay = "vb_display";
     const string PrefMarsBios = "mars_bios", PrefMdRegion = "md_region", PrefMdSix = "md_six", PrefMdLowPass = "md_lowpass", PrefMdLadder = "md_ladder";
     static readonly string[] MdRegionKeys = ["auto", "usa", "japan", "europe"];
@@ -25,6 +26,7 @@ public partial class MainActivity
     {
         _host.SnesRegionSetting = Store.GetString(PrefSnesRegion, "auto") switch { "ntsc" => false, "pal" => true, _ => null };
         SnesCore.SnesSuperFx.DefaultTiming = (SnesCore.SuperFxTiming)Math.Clamp(Store.GetInt(PrefSuperFxTiming, 0), 0, 1);
+        SnesCore.SnesDsp.DefaultInterpolation = SampleInterpolator.FromNumber(Store.GetInt(PrefSnesInterp, 0));
         GbaBiosFile.Mode = (GbaBiosMode)Math.Clamp(Store.GetInt(PrefGbaBios, 0), 0, 3);
         LoadAddOnPrefs();
         MdCore.MarsBiosFile.Mode = (MdCore.MarsBiosMode)Math.Clamp(Store.GetInt(PrefMarsBios, 0), 0, 3);
@@ -87,6 +89,12 @@ public partial class MainActivity
             Caption(() => "Emulators: as Mesen and bsnes. Documentation: as Nintendo's manual. Only Super FX games.");
         }, [PrefSuperFxTiming]);
         BindAddOnRows(); // MainActivity.SnesAddOn.cs
+        Bind("snes-interp", () => Choice(RL, SampleInterpolator.Names, () => (int)SnesCore.SnesDsp.DefaultInterpolation, i =>
+        {
+            Store.Edit()!.PutInt(PrefSnesInterp, i)!.Apply();
+            SnesCore.SnesDsp.DefaultInterpolation = SampleInterpolator.FromNumber(i); // output only: a running game hears it at once
+        }, help: SampleInterpolator.Tip), [PrefSnesInterp],
+            reset: () => SnesCore.SnesDsp.DefaultInterpolation = SampleInterpolator.FromNumber(Store.GetInt(PrefSnesInterp, 0)));
 
         Bind("gba-bios", () =>
         {

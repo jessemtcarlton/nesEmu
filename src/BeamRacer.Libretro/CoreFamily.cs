@@ -31,6 +31,7 @@ public sealed record CoreFamily(string Id, string Name, IReadOnlyList<string> Ex
         [
             new("beamracer_snes_region", "Region", ["auto", "ntsc", "pal"]),
             new("beamracer_snes_sprite_limit", "Sprite limit (32 sprites / 34 tiles per line)", ["on", "off"]),
+            new("beamracer_snes_interpolation", "Sound interpolation (Gaussian = the console)", NesCore.Audio.SampleInterpolator.Keys),
         ], []),
         new("gba", "BeamRacer GBA", ["gba", "agb"], [ConsoleSystem.GameBoyAdvance],
         [
@@ -84,6 +85,7 @@ public sealed record CoreFamily(string Id, string Name, IReadOnlyList<string> Ex
         new("ps1", "BeamRacer PlayStation", ["cue", "ccd", "iso", "chd", "m3u", "exe", "psx"], [ConsoleSystem.PlayStation],
         [
             new("beamracer_ps1_fast_boot", "Fast boot (skip the BIOS intro)", ["off", "on"]),
+            new("beamracer_ps1_interpolation", "Sound interpolation (Gaussian = the console)", NesCore.Audio.SampleInterpolator.Keys),
         ], [.. Ps1Core.Ps1Bios.KnownFileNames]),
         new("atari", "BeamRacer Atari", ["a26", "a78", "a52", "lnx", "lyx", "j64", "jag", "abs"], [], [], ["5200.rom", "lynxboot.img", "jagboot.rom"]),
     ];

@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using NesCore.Audio;
 
 namespace Ps1Core;
 
@@ -7,11 +8,12 @@ namespace Ps1Core;
 /// pitch counter, pitch modulation and 4-point Gaussian interpolation, the ADSR envelope and the volume sweeps (one
 /// envelope routine, psx-spx "Envelope Operation"), the noise generator, the reverb unit (the psx-spx formula at 22050 Hz,
 /// without its 39-tap resampling filter), the CD input with its volume and the four capture buffers, transfers by I/O and
-/// DMA 4, and the SPU IRQ on the IRQ address (voice reads, transfers, capture writes).
+/// DMA 4, and the SPU IRQ on the IRQ address (voice reads, transfers, capture writes). The main mix may read between samples
+/// another way (an output-only choice, Spu.Interp.cs); everything else is the console's Gaussian result.
 /// <para>The SPU makes one stereo sample per 768 CPU cycles (44100 Hz); it runs in catch-up steps when its registers are
 /// touched and at the end of every line, so a register write lands on the right sample.</para>
 /// </summary>
-public sealed class Spu
+public sealed partial class Spu
 {
     public const int RamSize = 512 * 1024, Voices = 24, SampleCycles = 768;
 
@@ -214,26 +216,34 @@ public sealed class Spu
     {
         int a = Addr[v] & (RamSize - 16);
         CheckIrq(a);
-        byte hdr = Ram[a];
         BlockFlags[v] = Ram[a + 1];
+        var d = Decoded.AsSpan(v * 31, 31);
+        d.Slice(3, 28).CopyTo(_prevBlock.AsSpan(v * 28, 28)); // for the sinc's earlier taps (Spu.Interp.cs)
+        _aheadValid &= ~(1u << v);
+        d[0] = d[28]; d[1] = d[29]; d[2] = d[30];
+        (Prev1[v], Prev2[v]) = DecodeAdpcm(a, Prev1[v], Prev2[v], d[3..]);
+        if ((BlockFlags[v] & 4) != 0) Repeat[v] = a;
+    }
+
+    /// <summary>Decodes the 28 samples of the block at <paramref name="a"/> (a multiple of 16) into <paramref name="dest"/>, the
+    /// two samples before it being <paramref name="p1"/> and <paramref name="p2"/>; returns the last two. Reads sound RAM only.</summary>
+    (int, int) DecodeAdpcm(int a, int p1, int p2, Span<short> dest)
+    {
+        byte hdr = Ram[a];
         int shift = hdr & 0xF;
         if (shift > 12) shift = 9;
         int filter = Math.Min((hdr >> 4) & 7, 4);
         int f0 = PosTable[filter], f1 = NegTable[filter];
-        var d = Decoded.AsSpan(v * 31, 31);
-        d[0] = d[28]; d[1] = d[29]; d[2] = d[30];
-        int p1 = Prev1[v], p2 = Prev2[v];
         for (int j = 0; j < 28; j++)
         {
             int nib = (Ram[a + 2 + (j >> 1)] >> ((j & 1) * 4)) & 0xF;
             int t = (short)(nib << 12) >> shift;
             int s = t + ((p1 * f0 + p2 * f1 + 32) >> 6);
             s = Math.Clamp(s, -32768, 32767);
-            d[3 + j] = (short)s;
+            dest[j] = (short)s;
             p2 = p1; p1 = s;
         }
-        Prev1[v] = p1; Prev2[v] = p2;
-        if ((BlockFlags[v] & 4) != 0) Repeat[v] = a;
+        return (p1, p2);
     }
 
     void Tick()
@@ -243,6 +253,8 @@ public sealed class Spu
         uint eon = (uint)(Reg(0xD98) | Reg(0xD9A) << 16);
         Noise(attr);
         int sumL = 0, sumR = 0, revL = 0, revR = 0;
+        var mode = Interpolation ?? DefaultInterpolation;
+        bool other = mode != SampleInterpolation.Gaussian;
         for (int v = 0; v < Voices; v++)
         {
             int baseReg = 0xC00 + v * 16;
@@ -257,12 +269,13 @@ public sealed class Spu
             int idx = c >> 12;
             int i = (c >> 4) & 0xFF;
             var d = Decoded.AsSpan(v * 31, 31);
-            int sample;
-            if ((non & (1u << v)) != 0) sample = (short)NoiseLevel;
+            int sample, dry = 0;
+            if ((non & (1u << v)) != 0) dry = sample = (short)NoiseLevel;
             else
             {
                 sample = (Gauss[0xFF - i] * d[idx] >> 15) + (Gauss[0x1FF - i] * d[idx + 1] >> 15)
                     + (Gauss[0x100 + i] * d[idx + 2] >> 15) + (Gauss[i] * d[idx + 3] >> 15);
+                if (other && (Phase[v] != PhaseOff || Level[v] != 0)) dry = OtherSample(mode, v, c); // the main mix only (Spu.Interp.cs); a silent voice stays 0
             }
             c += step;
             while ((c >> 12) >= 28)
@@ -279,7 +292,12 @@ public sealed class Spu
             Sweep(ref VolX[v * 2], ref VolCounter[v * 2], Reg(baseReg));
             Sweep(ref VolX[v * 2 + 1], ref VolCounter[v * 2 + 1], Reg(baseReg + 2));
             int l = o * VolX[v * 2] >> 15, r = o * VolX[v * 2 + 1] >> 15;
-            sumL += l; sumR += r;
+            if (other)
+            {
+                int od = dry * Level[v] >> 15;
+                sumL += od * VolX[v * 2] >> 15; sumR += od * VolX[v * 2 + 1] >> 15;
+            }
+            else { sumL += l; sumR += r; }
             if ((eon & (1u << v)) != 0) { revL += l; revR += r; }
         }
         // the CD input

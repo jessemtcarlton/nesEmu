@@ -1,15 +1,16 @@
 using Android.Content;
+using NesCore.Audio;
 using NesCore.Firmware;
 using Ps1Core;
 
 namespace NesAndroid;
 
 /// <summary>Settings > PlayStation: the BIOS (BeamRacer has none of its own: the library's for the disc's region, or one file
-/// imported into the app's files) and fast boot.</summary>
+/// imported into the app's files), fast boot and the sound interpolation.</summary>
 public partial class MainActivity
 {
     const int RequestPs1Bios = 181;
-    const string PrefPs1FastBoot = "ps1_fast_boot";
+    const string PrefPs1FastBoot = "ps1_fast_boot", PrefPs1Interp = "ps1_interpolation";
 
     string Ps1BiosPath => System.IO.Path.Combine(_host.SaveFolder, "ps1-bios.bin");
 
@@ -17,10 +18,11 @@ public partial class MainActivity
     {
         FirmwareIndex.OpenLocation ??= s => ContentResolver!.OpenInputStream(Android.Net.Uri.Parse(s)!);
         _host.Ps1FastBootSetting = Store.GetBoolean(PrefPs1FastBoot, false);
+        Spu.DefaultInterpolation = SampleInterpolator.FromNumber(Store.GetInt(PrefPs1Interp, 0));
         Ps1BiosFile.Chosen = File.Exists(Ps1BiosPath) ? Ps1BiosPath : null; // an imported BIOS runs every region
     }
 
-    /// <summary>Settings > PlayStation: import a BIOS, forget it, fast boot.</summary>
+    /// <summary>Settings > PlayStation: import a BIOS, forget it, fast boot, the sound interpolation.</summary>
     void BindPs1Rows()
     {
         Bind("ps1-bios-set", () =>
@@ -38,6 +40,12 @@ public partial class MainActivity
             Store.Edit()!.PutBoolean(PrefPs1FastBoot, v)!.Apply();
             Ps1Changed();
         }), [PrefPs1FastBoot]);
+        Bind("ps1-interp", () => Choice(RL, SampleInterpolator.Names, () => (int)Spu.DefaultInterpolation, i =>
+        {
+            Store.Edit()!.PutInt(PrefPs1Interp, i)!.Apply();
+            Spu.DefaultInterpolation = SampleInterpolator.FromNumber(i); // output only: a running game hears it at once
+        }, help: SampleInterpolator.Tip), [PrefPs1Interp],
+            reset: () => Spu.DefaultInterpolation = SampleInterpolator.FromNumber(Store.GetInt(PrefPs1Interp, 0)));
     }
 
     string DescribePs1Bios()
