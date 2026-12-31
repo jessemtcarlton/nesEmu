@@ -270,6 +270,7 @@ public sealed partial class MainForm : Form
         emu.DropDownItems.Add(ForSystems(ModelMenu(m.Msx), NesCore.Systems.SystemScope.Msx));
         emu.DropDownItems.Add(ForSystems(ModelMenu(m.FmTowns), NesCore.Systems.ConsoleSystem.FmTowns));
         emu.DropDownItems.Add(ForSystems(ModelMenu(m.PlayStation), NesCore.Systems.ConsoleSystem.PlayStation)); // SystemMenusModel.PlayStation.cs
+        emu.DropDownItems.Add(ForSystems(ModelMenu(m.Nintendo64), NesCore.Systems.ConsoleSystem.Nintendo64)); // SystemMenusModel.Nintendo64.cs
         emu.DropDownItems.Add(ForSystems(ModelMenu(m.Atari8), NesCore.Systems.SystemScope.Atari8));
         emu.DropDownItems.Add(ForSystemsWhere(BuildPlatformsMenu(), PlatformMenuShows)); // the plugin platform's commands (MainForm.Plugins.cs)
         emu.DropDownOpening += (_, _) => { vsDip.Enabled = Host.Nes.Vs != null; vsDip.Text = "Vs. System &DIP switches…" + (vsDip.Enabled ? "" : " - Vs. System games only"); UpdatePauseText(); };

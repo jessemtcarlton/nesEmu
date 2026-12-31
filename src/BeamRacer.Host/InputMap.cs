@@ -377,6 +377,15 @@ public sealed class InputMap
             NesButton.PsL3 => "L3", NesButton.PsR3 => "R3", NesButton.PsAnalog => "Analog",
             _ => ButtonName(b),
         },
+        // the Nintendo 64 pad (N64Core.Nintendo64.PadButtons) on the PlayStation's rows: A / B where Cross / Square are, Z on L2,
+        // the stick on the left stick's rows and the C buttons on the right stick's
+        ConsoleSystem.Nintendo64 => b switch
+        {
+            NesButton.SnesB => "A", NesButton.SnesY => "B", NesButton.PsL2 => "Z", NesButton.PsL1 => "L", NesButton.PsR1 => "R",
+            NesButton.PsLStickUp => "Stick Up", NesButton.PsLStickDown => "Stick Down", NesButton.PsLStickLeft => "Stick Left", NesButton.PsLStickRight => "Stick Right",
+            NesButton.PsRStickUp => "C Up", NesButton.PsRStickDown => "C Down", NesButton.PsRStickLeft => "C Left", NesButton.PsRStickRight => "C Right",
+            _ => ButtonName(b),
+        },
         // the Pokémon Mini reads the NES rows (PmCore.PmNesPad): Select is its C key, Start its power key
         ConsoleSystem.PokemonMini => b switch
         {
@@ -446,6 +455,11 @@ public sealed class InputMap
         NesButton.PsL3, NesButton.PsR3, NesButton.Select, NesButton.Start, NesButton.PsAnalog,
         NesButton.PsLStickUp, NesButton.PsLStickDown, NesButton.PsLStickLeft, NesButton.PsLStickRight,
         NesButton.PsRStickUp, NesButton.PsRStickDown, NesButton.PsRStickLeft, NesButton.PsRStickRight];
+    // the Nintendo 64 pad: the d-pad, A, B, Z, L, R, Start, the stick and the C buttons (PlayStation rows, labelled for the N64)
+    static readonly NesButton[] N64Rows = [NesButton.Up, NesButton.Down, NesButton.Left, NesButton.Right,
+        NesButton.SnesB, NesButton.SnesY, NesButton.PsL2, NesButton.PsL1, NesButton.PsR1, NesButton.Start,
+        NesButton.PsLStickUp, NesButton.PsLStickDown, NesButton.PsLStickLeft, NesButton.PsLStickRight,
+        NesButton.PsRStickUp, NesButton.PsRStickDown, NesButton.PsRStickLeft, NesButton.PsRStickRight];
 
     /// <summary>The actions a console reads, in the order the setup screen lists them: the NES and Game Boy the NES pad with turbo;
     /// the Super NES the D-pad, A B X Y, L R, Select, Start (its face buttons are rows of their own, so their defaults can sit
@@ -459,6 +473,7 @@ public sealed class InputMap
         ConsoleSystem.PcEngine => PceRows,
         ConsoleSystem.VirtualBoy => VbRows,
         ConsoleSystem.PlayStation => Ps1Rows,
+        ConsoleSystem.Nintendo64 => N64Rows,
         JissenMahjong.SetupId => MahjongRows,
         _ when Platforms.Find(system) is { IsBuiltIn: false } p => p.FourFaceButtons ? SnesRows : GbaRows, // a plugin platform: by the roles it declared
         _ => NesRows,
@@ -906,7 +921,7 @@ public sealed class InputResolver
     {
         long rows = ResolveRows(player, keys, padElems, powerPad, system);
         int r = 0;
-        var map = system switch { ConsoleSystem.SuperNes => SnesBits, ConsoleSystem.GameBoyAdvance => GbaBits, ConsoleSystem.MegaDrive => MdBits, ConsoleSystem.VirtualBoy => VbBits, ConsoleSystem.PcEngine => PceBits, ConsoleSystem.PlayStation => Ps1Bits, _ when Platforms.IsPlugin(system) => PluginBits, _ => NesBits };
+        var map = system switch { ConsoleSystem.SuperNes => SnesBits, ConsoleSystem.GameBoyAdvance => GbaBits, ConsoleSystem.MegaDrive => MdBits, ConsoleSystem.VirtualBoy => VbBits, ConsoleSystem.PcEngine => PceBits, ConsoleSystem.PlayStation => Ps1Bits, ConsoleSystem.Nintendo64 => N64Bits, _ when Platforms.IsPlugin(system) => PluginBits, _ => NesBits };
         for (int b = 0; b < map.Length; b++) if ((rows >> b & 1) != 0) r |= map[b];
         return r;
     }
@@ -938,12 +953,28 @@ public sealed class InputResolver
         for (int i = 0; i < 8; i++) m[(int)NesButton.PsLStickUp + i] = Ps1StickBit << i;
         return m;
     }
+    // the Nintendo 64 pad (N64Core.Nintendo64.PadButtons: A B Z Start Up Down Left Right L R C-Up C-Down C-Left C-Right), then the
+    // stick's directions from <see cref="N64StickBit"/> (up, down, left, right): the host turns those into the analog stick
+    static readonly int[] N64Bits = N64Map();
+    static int[] N64Map()
+    {
+        var m = new int[InputMap.Buttons];
+        m[(int)NesButton.SnesB] = 1 << 0; m[(int)NesButton.SnesY] = 1 << 1; m[(int)NesButton.PsL2] = 1 << 2; m[(int)NesButton.Start] = 1 << 3;
+        m[(int)NesButton.Up] = 1 << 4; m[(int)NesButton.Down] = 1 << 5; m[(int)NesButton.Left] = 1 << 6; m[(int)NesButton.Right] = 1 << 7;
+        m[(int)NesButton.PsL1] = 1 << 8; m[(int)NesButton.PsR1] = 1 << 9;
+        for (int i = 0; i < 4; i++) m[(int)NesButton.PsRStickUp + i] = 1 << (10 + i);
+        for (int i = 0; i < 4; i++) m[(int)NesButton.PsLStickUp + i] = N64StickBit << i;
+        return m;
+    }
+    /// <summary>The Nintendo 64 stick's first direction (up) in a <see cref="Resolve"/> result.</summary>
+    public const int N64StickBit = 1 << 14;
+
     /// <summary>The PlayStation's Analog button and its first stick direction in a <see cref="Resolve"/> result.</summary>
     public const int Ps1AnalogBit = 1 << 16, Ps1StickBit = 1 << 17;
     // the rows each console reads, as masks (bit n = NesButton n): resolving allocates nothing
     static readonly long NesUse = RowMask(ConsoleSystem.Nes), SnesUse = RowMask(ConsoleSystem.SuperNes), GbaUse = RowMask(ConsoleSystem.GameBoyAdvance),
         MdUse = RowMask(ConsoleSystem.MegaDrive), VbUse = RowMask(ConsoleSystem.VirtualBoy), PceUse = RowMask(ConsoleSystem.PcEngine),
-        MahjongUse = RowMask(JissenMahjong.SetupId), Ps1Use = RowMask(ConsoleSystem.PlayStation);
+        MahjongUse = RowMask(JissenMahjong.SetupId), Ps1Use = RowMask(ConsoleSystem.PlayStation), N64Use = RowMask(ConsoleSystem.Nintendo64);
     static long RowMask(ConsoleSystem system)
     {
         long m = 0;
@@ -993,12 +1024,13 @@ public sealed class InputResolver
     }
 
     /// <summary>The controller elements bound to the PlayStation's stick rows for <paramref name="player"/>: on the PlayStation
-    /// they move its sticks and press none of its buttons (the d-pad rows' defaults share the left stick, for the other consoles).</summary>
-    public ulong Ps1StickElems(int player)
+    /// they move its sticks and press none of its buttons (the d-pad rows' defaults share the left stick, for the other consoles).
+    /// <paramref name="leftOnly"/>: the left stick's rows only (the Nintendo 64, whose C buttons are the right stick's rows).</summary>
+    public ulong Ps1StickElems(int player, bool leftOnly = false)
     {
         ulong m = 0;
         if (!_hasPad[player]) return 0;
-        for (int b = (int)NesButton.PsLStickUp; b <= (int)NesButton.PsRStickRight && b < _buttons; b++)
+        for (int b = (int)NesButton.PsLStickUp; b <= (int)(leftOnly ? NesButton.PsLStickRight : NesButton.PsRStickRight) && b < _buttons; b++)
             for (int s = 0; s < InputMap.Slots; s++)
                 if (_pad[(player * _buttons + b) * InputMap.Slots + s] is int e and >= 0 and < 64) m |= 1UL << e;
         return m;
@@ -1031,6 +1063,8 @@ public sealed class InputResolver
         if (system == ConsoleSystem.MegaDrive) return CleanPair(CleanPair(b, 1, 2), 4, 8) & 0xFFF;
         if (system == ConsoleSystem.PcEngine) return CleanPair(CleanPair(b, 1, 2), 4, 8) & 0x3FFF;
         if (system == ConsoleSystem.PlayStation) return CleanPair(CleanPair(b, 1, 2), 4, 8) & 0x1FFFFFF; // the pad, Analog, the stick directions
+        if (system == ConsoleSystem.Nintendo64) // the d-pad, the C buttons and the stick's directions
+            return CleanPair(CleanPair(CleanPair(CleanPair(CleanPair(CleanPair(b, 1 << 4, 1 << 5), 1 << 6, 1 << 7), 1 << 10, 1 << 11), 1 << 12, 1 << 13), 1 << 14, 1 << 15), 1 << 16, 1 << 17) & 0x3FFFF;
         if (Platforms.IsPlugin(system)) return CleanPair(CleanPair(b, 1, 2), 4, 8) & 0xFFF; // the standard controller's bits
         return Clean(b);
     }
@@ -1130,6 +1164,7 @@ public sealed class InputResolver
     {
         ConsoleSystem.SuperNes => SnesUse, ConsoleSystem.GameBoyAdvance => GbaUse, ConsoleSystem.MegaDrive => MdUse, ConsoleSystem.VirtualBoy => VbUse, ConsoleSystem.PcEngine => PceUse,
         ConsoleSystem.PlayStation => Ps1Use,
+        ConsoleSystem.Nintendo64 => N64Use,
         JissenMahjong.SetupId => MahjongUse,
         _ when Platforms.IsPlugin(system) && Platforms.Find(system) is { } p => p.FourFaceButtons ? SnesUse : GbaUse,
         _ => NesUse,

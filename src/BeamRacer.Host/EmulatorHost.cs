@@ -309,6 +309,7 @@ public sealed partial class EmulatorHost : IDisposable
             bool step = Interlocked.Exchange(ref _stepReq, 0) != 0;
             if (Tas is { } tasEnd && tasEnd.WillStop) { if (!Paused) { Paused = true; Notice?.Invoke("TAS editor: end of the input log (turn recording on to extend it)"); } step = false; }
             UpdatePmRumble(); // the Pokémon Mini's motor on the controller: off while paused or after another game (EmulatorHost.PokemonMini.cs)
+            UpdateN64Rumble(); // the Rumble Paks' motors on the players' controllers likewise (EmulatorHost.Nintendo64.cs)
             if (!_core.IsLoaded || _netHold || ((Paused || NesDebugger is { Broken: true }) && !step))
             {
                 _audio?.Pump();
