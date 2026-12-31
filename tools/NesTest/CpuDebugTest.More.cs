@@ -3,13 +3,14 @@ using NesCore.Systems;
 
 /// <summary>
 /// cpudebugtest, the processors added last: the Super NES's Super FX, the Virtual Boy's V810, the Pokémon mini's S1C88, the 32X's
-/// two SH-2s, the FM Towns's 386, the Game &amp; Watch SM510 / SM-5A, the Jaguar's 68000, GPU and DSP and the PlayStation's R3000A. Each runs a tiny program of
+/// two SH-2s, the FM Towns's 386, the Game &amp; Watch SM510 / SM-5A, the Jaguar's 68000, GPU and DSP, the PlayStation's R3000A and the Saturn's two SH-2s. Each runs a tiny program of
 /// its own (in RAM or a synthetic cartridge, never a game) through the same checks as the extras (<see cref="Extras(Probe, ICpuDebugger, Action)"/>),
-/// and a twin run shows that a session whose breakpoints never stop changes nothing (<see cref="IdleTwin"/>).
+/// read and write breakpoints and run to cursor (<see cref="AccessSteps"/>), and a twin run shows that a session whose breakpoints
+/// never stop changes nothing (<see cref="IdleTwin"/>).
 /// </summary>
 static partial class CpuDebugTest
 {
-    /// <summary>Runs the probes; <paramref name="only"/> keeps those whose name it contains ("superfx,v810,pm,sh2,towns,gw,jaguar,ps1";
+    /// <summary>Runs the probes; <paramref name="only"/> keeps those whose name it contains ("superfx,v810,pm,sh2,towns,gw,jaguar,ps1,saturn";
     /// null: all).</summary>
     static void More(string? only = null)
     {
@@ -22,6 +23,7 @@ static partial class CpuDebugTest
         if (Run("gw")) MoreGw(); // CpuDebugTest.Gw.cs
         if (Run("jaguar")) MoreJaguar(); // CpuDebugTest.Jaguar.cs
         if (Run("ps1")) MorePs1(); // CpuDebugTest.Ps1.cs
+        if (Run("saturn")) MoreSaturn(); // CpuDebugTest.Saturn.cs
     }
 
     /// <summary>Two consoles made alike run <paramref name="frames"/> frames, one with a debugger session on processor
@@ -45,11 +47,13 @@ static partial class CpuDebugTest
         run.Start();
         bool finished = run.Join(300_000);
         int stops = s.StopCount;
+        // the save state with the session still attached, then after it is released
+        uint attached = finished ? used.StateHash() : 0;
         s.Release();
         if (!finished) run.Join(20_000);
         uint a = plain.StateHash(), b = used.StateHash();
-        Check(finished && watching && stops == 0 && a == b,
+        Check(finished && watching && stops == 0 && a == b && attached == b,
             $"{who}: {frames} frames with breakpoints set that never stop leave the console exactly as without the debugger"
-            + (finished ? $" (stops {stops}, state {a:X8} / {b:X8})" : " (the frames did not finish in 5 minutes)"));
+             + (finished ? $" (stops {stops}, state {a:X8} / {b:X8}, {attached:X8} attached)" : " (the frames did not finish in 5 minutes)"));
     }
 }

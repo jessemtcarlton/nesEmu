@@ -52,6 +52,11 @@ but no Saturn BIOS or disc has been run yet: none was at hand in the first sitti
 - **SCSP** (`Scsp.cs`): the 32 slots (8- and 16-bit PCM, noise, loops, the four-stage envelope, the LFOs, pitch, FM through
   the sound stack, direct and effect sends with pan), the timers, the interrupts of the 68EC000 and of the main CPU, DMA,
   and the 68EC000 running from sound RAM after SNDON. The effect DSP is not run yet.
+- **Processor debugger** (`Saturn.Debug.cs`): the master and slave SH-2s in the shared debugger
+  ([Debugger](../tools/debugger.md)), at their own 32-bit addresses (the cache-through mirror reads the same memory, the
+  cache's data array is at C0000000h, the on-chip registers read as 0), with VDP2's frame and line for the Frame and
+  Scanline steps. No code/data logger (games run from work RAM). The 68EC000 is not in it yet. Until the apps open Saturn
+  discs it is reached through `NesTest cpudebugtest` only.
 
 ## BIOS
 
@@ -61,7 +66,8 @@ none, the core says what is needed. A BeamRacer BIOS (a clean replacement) is a 
 
 ## Not done yet
 
-- The apps: registration, disc detection, Settings > Saturn (BIOS, region), the pads, viewers and the debugger, libretro.
+- The apps: registration, disc detection, Settings > Saturn (BIOS, region), the pads, viewers, Debug > Debugger (the core's
+  debugger is ready), libretro.
 - A boot on a real BIOS and disc (`NesTest saturntest --bios <file> --disc <path>` is ready for it).
 - The SCSP's DSP, MIDI; VDP2 mosaic, sprite window, shadow, line colour, gradation, RBG1 and the rotation window; VDP1
   high-speed shrink and pre-clipping; the CD block's file system commands and MPEG; the cartridge port (RAM and ROM carts).

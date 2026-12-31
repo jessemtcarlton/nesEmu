@@ -7,8 +7,9 @@ static partial class CpuDebugTest
     static int _jaguarLoop;
 
     /// <summary>A Jaguar cartridge (no signature: the built-in boot starts it at 802000h). The 68000 writes the same small program
-    /// into the GPU's and the DSP's local RAMs (MOVEI table,R1 / loop: LOAD (R1),R2 / ADDQ #1,R3 / JR loop / NOP, at
-    /// F03000h and F1B000h), sets G_PC / D_PC and GO, then loops: move.b $803000,d0 / addq.w #1,d1 / bra.s loop.</summary>
+    /// into the GPU's and the DSP's local RAMs (MOVEI table,R1 / loop: LOAD (R1),R2 / ADDQ #1,R3 / JR loop / STORE R3,(R1)
+    /// in the slot, at F03000h and F1B000h), sets G_PC / D_PC and GO, then loops: move.b $803000,d0 / addq.w #1,d1 /
+    /// move.w d1,$1F0000 / bra.s loop.</summary>
     internal static byte[] JaguarRom()
     {
         var rom = new byte[0x8000];
@@ -18,7 +19,7 @@ static partial class CpuDebugTest
         void W(ushort w) { rom[at++] = (byte)(w >> 8); rom[at++] = (byte)w; }
         void Risc(uint ram, uint regs)
         {
-            ushort[] code = [0x9801, (ushort)(ram + 0x100), (ushort)(ram >> 16), 0xA422, 0x0823, 0xD7A0, 0xE400];
+            ushort[] code = [0x9801, (ushort)(ram + 0x100), (ushort)(ram >> 16), 0xA422, 0x0823, 0xD7A0, 0xBC23];
             for (int i = 0; i < code.Length; i++)
             {
                 W(0x33FC); W(code[i]); W((ushort)((ram + (uint)i * 2) >> 16)); W((ushort)(ram + (uint)i * 2)); // move.w #w,(addr).l
@@ -31,7 +32,8 @@ static partial class CpuDebugTest
         _jaguarLoop = at;
         W(0x1039); W(0x0080); W(0x3000); // move.b $803000,d0
         W(0x5241); // addq.w #1,d1
-        W(0x60F6); // bra.s loop
+        W(0x33C1); W(0x001F); W(0x0000); // move.w d1,$1F0000.l
+        W(0x60F0); // bra.s loop
         rom[0x3000] = 0x5A; // the table
         return rom;
     }
@@ -55,6 +57,9 @@ static partial class CpuDebugTest
         Extras(new Probe("Jaguar", 1, 0xF03006, 0xF0300D, "R3 == 9", c => c.GetRegister(3) == 9), dbg, frame);
         (_, dbg, frame) = Make();
         Extras(new Probe("Jaguar", 2, 0xF1B006, 0xF1B00D, "R3 == 9", c => c.GetRegister(3) == 9), dbg, frame);
+        AccessSteps(new AccessProbe("Jaguar", 0, loop, 0x803000, loop + 6, _ => (0x1F0000, 0x1F0001), loop + 14, loop + 6), Make);
+        AccessSteps(new AccessProbe("Jaguar", 1, 0xF03006, 0xF03100, 0xF03008, _ => (0xF03100, 0xF03103), 0xF03006, 0xF0300A), Make);
+        AccessSteps(new AccessProbe("Jaguar", 2, 0xF1B006, 0xF1B100, 0xF1B008, _ => (0xF1B100, 0xF1B103), 0xF1B006, 0xF1B00A), Make);
         IdleTwin("Jaguar (68000)", Make, 0, 0xDFFFFE, 0x000000, 0x1FFFFF, "PC == $1", 10);
         // the RISCs run their loop without a pause (millions of instructions a frame, each seen by the hook): a few frames
         IdleTwin("Jaguar (GPU)", Make, 1, 0xF03FFE, 0xF03000, 0xF03FFF, "PC == $1", 3);

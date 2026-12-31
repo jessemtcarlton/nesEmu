@@ -42,7 +42,7 @@ static class MarsBootTest
         bool same = v.AsSpan().SequenceEqual(MarsBios.BuiltIn.Vectors) && m.AsSpan().SequenceEqual(MarsBios.BuiltIn.Master)
             && s.AsSpan().SequenceEqual(MarsBios.BuiltIn.Slave);
         Console.WriteLine($"marsboot: {(same ? "the committed images are what the sources assemble to" : "FAIL: MarsBios.Data.cs is out of date (run marsboot build)")}");
-        bool demo = File.Exists(DemoFile) && File.ReadAllText(DemoFile) == DemoText(Demo());
+        bool demo = File.Exists(DemoFile) && File.ReadAllText(DemoFile).Replace("\r\n", "\n") == DemoText(Demo()).Replace("\r\n", "\n"); // a checkout may turn LF into CRLF
         Console.WriteLine($"marsboot: {(demo ? "the committed test program is what demo.s assembles to" : "FAIL: MarsDemoRom.cs is out of date (run marsboot build)")}");
         return same && demo ? 0 : 1;
     }

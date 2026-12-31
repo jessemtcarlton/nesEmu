@@ -36,6 +36,8 @@ static partial class CpuDebugTest
         Extras(new Probe("Game & Watch", 0, Main(1), Main(5), "ACC == 9", c => c.GetRegister(4) == 9,
             DisasmSm510.RomOffset(Main(1)), -1, 0x100), dbg, frame);
         LinkSteps("Game & Watch", Make, 0, Main(3), Main(5), GwSub * 64, 6);
+        // the data memory is inside the chip: run to cursor only
+        AccessSteps(new AccessProbe("Game & Watch", 0, Main(1), -1, 0, null, 0, Main(5)), Make);
         IdleTwin("Game & Watch (SM510)", Make, 0, 0xFFF, 0, 0x7F, "PC == $1");
     }
 }
