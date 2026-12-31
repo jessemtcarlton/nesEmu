@@ -91,10 +91,17 @@ public sealed partial class M68k
     {
         ArgumentNullException.ThrowIfNull(bus);
         _bus = bus;
+        _codePages = bus as IM68kCodePages;
     }
 
-    /// <summary>Connects the CPU to another bus (tests, a console that rebuilds its bus).</summary>
-    public void Attach(IM68kBus bus) => _bus = bus ?? throw new ArgumentNullException(nameof(bus));
+    /// <summary>Connects the CPU to another bus (tests, a console that rebuilds its bus, a state load) and forgets the code
+    /// pages (M68k.Code.cs).</summary>
+    public void Attach(IM68kBus bus)
+    {
+        _bus = bus ?? throw new ArgumentNullException(nameof(bus));
+        _codePages = bus as IM68kCodePages;
+        InvalidateCode();
+    }
 
     /// <summary>The supervisor stack pointer, whichever register holds it now.</summary>
     public uint SupervisorSp
@@ -126,6 +133,7 @@ public sealed partial class M68k
     /// supervisor stack pointer from vector 0 and PC from vector 1, then the prefetch from PC: 40 clocks (6 reads).</summary>
     public void Reset()
     {
+        InvalidateCode();
         Halted = Stopped = false;
         _nmiEdge = _irqLate = false;
         _lastIrq = 0;
@@ -269,13 +277,6 @@ public sealed partial class M68k
         _bus.Write16((a + 2) & 0xFFFFFF, (ushort)v);
         Cycles += 4;
         _bus.Write16(a & 0xFFFFFF, (ushort)(v >> 16));
-    }
-
-    ushort ReadProgram(uint a)
-    {
-        if ((a & 1) != 0) Odd(a, true, true);
-        Cycles += 4;
-        return _bus.Read16(a & 0xFFFFFF);
     }
 
     /// <summary>Takes the extension word in IRC and refills it from the next address.</summary>

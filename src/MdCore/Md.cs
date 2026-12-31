@@ -361,8 +361,14 @@ public sealed partial class Md : IM68kBus, IZ80Bus
 
     // ---------------------------------------------------------------- 68000 bus
 
-    /// <summary>Debug hook: each 68000 access of work RAM (its offset, true for a write; NesTest mdprobe --pc).</summary>
-    [NonState] public Action<uint, bool>? RamTrace;
+    /// <summary>Debug hook: each 68000 access of work RAM (its offset, true for a write; NesTest mdprobe --pc). Instruction
+    /// fetches from work RAM go through the bus while it is set (the 68000's code pages, Md.Code.cs).</summary>
+    public Action<uint, bool>? RamTrace
+    {
+        get => _ramTrace;
+        set { _ramTrace = value; Cpu.InvalidateCode(0xE00000, 0xFFFFFF); }
+    }
+    [NonState] Action<uint, bool>? _ramTrace;
 
     public ushort Read16(uint a)
     {
