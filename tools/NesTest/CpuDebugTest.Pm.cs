@@ -31,6 +31,7 @@ static partial class CpuDebugTest
         var (_, dbg, frame) = Make();
         Extras(new Probe("Pokémon mini", 0, 0x2305, 0x230A, "B == 9", c => c.GetRegister(1) == 9, 0x2305, 0x3000, 0x3800), dbg, frame);
         LinkSteps("Pokémon mini", Make, 0, 0x2307, 0x2309, 0x230B, 10);
+        AccessSteps(new AccessProbe("Pokémon mini", 0, 0x2305, 0x3000, 0x2306, BelowStack, 0x230B, 0x2309), Make); // CARS pushes its return
         IdleTwin("Pokémon mini (S1C88)", Make, 0, 0x1FFFFF, 0x1000, 0x1FFF, "PC == $1");
     }
 }

@@ -6,7 +6,7 @@
   "status": "in progress",
   "branch": "worktree-agent-ac7d660f0629c32e1",
   "summary": "Being built: two SH-2s (Sh2Core, now with a flat decode table and mapped instruction fetch), the SMPC, the SCU with its DMA and DSP, VDP2's scroll and rotation screens, VDP1's command list and rasteriser, the CD block and the SCSP with its 68EC000, written from Sega's own hardware manuals. Checked piece by piece on hand-worked cases; no Saturn BIOS or disc has been run yet, and no app opens Saturn discs yet.",
-  "planned": "Phase 1 (this sitting): the hardware in src/SaturnCore with NesTest saturntest, the BIOS through the firmware store (known images from libretro's System.dat). Next: boot the user's BIOS and discs (saturntest --bios / --disc is ready), the app wiring in the Windows, Avalonia and Android apps and libretro (registration, disc detection, Settings > Saturn with the BIOS and region, the pads, save states, rewind and run-ahead, the backup RAM beside the game, viewers and both SH-2 debuggers), the SCSP's DSP, the VDP2 and VDP1 parts not drawn yet, the CD block's file system commands, cartridges, timing checked against games.",
+  "planned": "Phase 1 (this sitting): the hardware in src/SaturnCore with NesTest saturntest, the BIOS through the firmware store (known images from libretro's System.dat). Next: boot the user's BIOS and discs (saturntest --bios / --disc is ready), the app wiring in the Windows, Avalonia and Android apps and libretro (registration, disc detection, Settings > Saturn with the BIOS and region, the pads, save states, rewind and run-ahead, the backup RAM beside the game, viewers, and Debug > Debugger on the two SH-2s, whose debugger is in the core already), the SCSP's DSP, the VDP2 and VDP1 parts not drawn yet, the CD block's file system commands, cartridges, timing checked against games.",
   "core": "cores/saturn.md",
   "cleanroom": [
     "../cleanroom/SATURN.md"
@@ -47,6 +47,11 @@
       "notes": "32 slots of PCM and FM with envelopes, loops and LFOs, the timers and interrupts, DMA, CD-DA mixed in; the effect DSP is not run yet"
     },
     {
+      "name": "Processor debugger (master and slave SH-2)",
+      "status": "done",
+      "notes": "in the core (src/SaturnCore/Saturn.Debug.cs, the shared engine and DisasmSh2): the two SH-2s at their own 32-bit addresses (the cache-through mirror and the cache's data array read as the processor sees them), breakpoints on execution, reads and writes with conditions, hit counts and logpoints, step into / over / out (BSR / JSR / RTS counted, a delayed branch and its slot one step), run to cursor, Frame and Scanline steps, the trace and its filter; no code/data logger (games run from work RAM). Reached through NesTest cpudebugtest only until the apps open Saturn discs, when Debug > Debugger gets it with the rest of the app wiring"
+    },
+    {
       "name": "App wiring (Windows, Avalonia, Android, libretro)",
       "status": "queued"
     },
@@ -67,6 +72,12 @@
       "command": "NesTest saturntest",
       "result": "all passed",
       "source": "tools/NesTest/SaturnTest.cs"
+    },
+    {
+      "suite": "cpudebugtest --more saturn: the processor debugger on both SH-2s (a program of its own in high work RAM, no BIOS, run by the master and by the slave after SSHON): an execute range, a condition, a hit count and a logpoint, the trace filter, Frame and Scanline steps, step over / into / out of a BSR with its delay slot, the register view, read and write breakpoints, run to cursor, and a twin run with breakpoints that never stop ending in the same save state as one without the debugger, attached and after; the peek, the line, the read watch, run to cursor and the idle twin each proven by breaking them on purpose",
+      "command": "NesTest cpudebugtest --more saturn",
+      "result": "cpudebugtest: all passed (41 checks)",
+      "source": "tools/NesTest/CpuDebugTest.Saturn.cs, CpuDebugTest.Access.cs, run on branch worktree-agent-a1a869dadf194c16b, 2026-12-31"
     },
     {
       "suite": "Boot of the user's BIOS and disc (headless, bounded, prints how far it got); not run yet: no BIOS or disc at hand",
