@@ -36,6 +36,8 @@ public sealed partial class Rsp
     [NonState] readonly byte[] _op = new byte[1024];
     /// <summary>The decode cache is used.</summary>
     [NonState] public bool DecodeCache = true;
+    /// <summary>The processor debugger's hook (Nintendo64.Debug.cs), or null.</summary>
+    [NonState] public NesCore.Inspect.Cpu.CpuDebugHook? Debug;
 
     /// <summary>CPU cycles between RSP slices while it runs.</summary>
     public const int SliceCpuCycles = 600;
@@ -237,6 +239,7 @@ public sealed partial class Rsp
     {
         uint pc = Pc & 0xFFC;
         CurrentPc = pc;
+        Debug?.Exec(0x1000 | pc); // the processor debugger (IMEM addresses as the RSP's 1000h-1FFFh): may stop here until it resumes
         uint instr = Fetch(pc, out int op);
         Pc = NextPc & 0xFFC;
         NextPc = (Pc + 4) & 0xFFC;

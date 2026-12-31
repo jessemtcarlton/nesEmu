@@ -577,21 +577,9 @@ static partial class N64Test
         Check((m.Read32(0x0450000C) & 0x40000000) != 0, $"AI: a queued buffer makes the AI busy (rate {m.Ai.SampleRate} Hz)");
     }
 
-    /// <summary>A cartridge image of this test's own: a header naming the game "N64TEST" with code "NT", an IPL3 area of zeros,
-    /// a program of loops.</summary>
-    static byte[] TestRom(string code = "NT")
-    {
-        var rom = new byte[0x200000];
-        BinaryPrimitives.WriteUInt32BigEndian(rom, 0x80371240);
-        BinaryPrimitives.WriteUInt32BigEndian(rom.AsSpan(8), 0x80001000);
-        "N64TEST             "u8.ToArray().CopyTo(rom, 0x20);
-        rom[0x3B] = (byte)'N'; rom[0x3C] = (byte)code[0]; rom[0x3D] = (byte)code[1]; rom[0x3E] = (byte)'E';
-        for (int i = 0x1000; i < rom.Length; i += 8) BinaryPrimitives.WriteUInt32BigEndian(rom.AsSpan(i), Loop);
-        // a program at the entry that counts frames into RDRAM (so the state checks see the CPU working)
-        uint[] prog = [Lui(T0, 0x8000), Lw(T1, 0x7000, T0), Addiu(T1, T1, 1), Sw(T1, 0x7000, T0), I(4, 0, 0, -4), Nop];
-        for (int i = 0; i < prog.Length; i++) BinaryPrimitives.WriteUInt32BigEndian(rom.AsSpan(0x1000 + i * 4), prog[i]);
-        return rom;
-    }
+    /// <summary>A cartridge image of this test's own (N64Core.N64TestCartridge): a header naming the game "N64TEST" with code
+    /// "NT", an IPL3 area of zeros, a program that counts frames into RDRAM at 7000h.</summary>
+    internal static byte[] TestRom(string code = "NT") => N64TestCartridge.Build(code);
 
     // ------------------------------------------------------------------ joybus (n64brew "Joybus Protocol", "Controller Pak")
 

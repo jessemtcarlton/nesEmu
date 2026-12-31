@@ -12,11 +12,13 @@ public static class RewindPlan
 {
     /// <summary>Frames between snapshots: 1 (real-time reverse play), except the consoles whose state is near a megabyte: a 32X
     /// state is ~680 KB (SDRAM and both frame buffers), a Sega CD one ~1 MB (program RAM, Word RAM, PCM RAM), an FM Towns one
-    /// 0.4-1 MB (its non-zero memory pages), a PlayStation one 1-3 MB (RAM, VRAM, sound RAM). Phones take them less often.</summary>
+    /// 0.4-1 MB (its non-zero memory pages), a PlayStation one 1-3 MB (RAM, VRAM, sound RAM), a Nintendo 64 one 3-9 MB (RDRAM's
+    /// non-zero pages). Phones take them less often.</summary>
     public static int Interval(ConsoleSystem system, bool phone) => system switch
     {
         ConsoleSystem.FmTowns => phone ? 4 : 3,
         ConsoleSystem.PlayStation => phone ? 6 : 4,
+        ConsoleSystem.Nintendo64 => phone ? 8 : 6,
         ConsoleSystem.Sega32X or ConsoleSystem.SegaCd => phone ? 3 : 2,
         _ => 1,
     };

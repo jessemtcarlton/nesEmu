@@ -79,6 +79,7 @@ public sealed class NetplayGameOffer
     /// host doesn't announce one and a joiner refuses one with a clear message.</summary>
     public static bool Unsupported(ConsoleSystem system) => system is ConsoleSystem.Test or ConsoleSystem.PcEngineCd // CD games: the disc is not offered over netplay yet
         or ConsoleSystem.Saturn // being built: no app runs it yet
+        or ConsoleSystem.Nintendo64 // a state of several megabytes saves and loads too slowly for rollback (docs/site/cores/n64.md)
         or ConsoleSystem.Music // the music player: nothing to play together
         || (byte)system == Platforms.WireExternal || Platforms.Find(system)?.Info is { Netplay: false };
 

@@ -68,6 +68,11 @@ public static class CartridgeSaves
                 if (length != 8192)
                     throw new InvalidDataException($"A Pokémon Mini save (its EEPROM) is 8 KB (8192 bytes); this file has {length} bytes.");
                 break;
+            case ConsoleSystem.Nintendo64:
+                // the raw save (EEPROM, SRAM, FlashRAM) or, with Controller Paks, the same followed by 32 KB per pak and a 16-byte footer
+                if (length is not (512 or 2048 or 32768 or 131072) && (length - 16) % 32768 is not (0 or 512 or 2048))
+                    throw new InvalidDataException($"A Nintendo 64 save is 512 or 2048 bytes (EEPROM), 32 KB (SRAM) or 128 KB (FlashRAM), with any Controller Paks after it; this file has {length} bytes.");
+                break;
             default:
                 if (length != need && length != need + 44 && length != need + 48)
                     throw new InvalidDataException($"Size mismatch: file is {length} bytes, this game needs {need} (plus 48 with a clock).");

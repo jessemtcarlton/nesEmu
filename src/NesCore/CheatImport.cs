@@ -260,7 +260,7 @@ public static class CheatImport
     static List<string> Tokenize(string line, Systems.ConsoleSystem system = Systems.ConsoleSystem.Nes)
     {
         var raw = line.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries).ToList();
-        if (CheatCodes.FamilyOf(system) == CheatFamily.GameBoyAdvance) raw = CheatCodes.GbaGlueWords(raw);
+        if (CheatCodes.FamilyOf(system) is CheatFamily.GameBoyAdvance or CheatFamily.Nintendo64) raw = CheatCodes.GbaGlueWords(raw); // "XXXXXXXX YYYY" as one code
         var r = new List<string>();
         for (int i = 0; i < raw.Count; i++)
         {
