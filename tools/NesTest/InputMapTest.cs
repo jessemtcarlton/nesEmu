@@ -460,15 +460,15 @@ static class InputMapTest
         Check(InputConflicts.UsesOf(m, ht, Bind.Pad(PadElem.Back, PadElem.RB)).Count == 0, "a combo hotkey does not collide with game buttons");
         {
             var mp = InputMap.Defaults();
-            for (int p = 0; p < 4; p++) mp.Player[p].Pad[(int)NesButton.PsL3, 0] = default; // LS free: the PlayStation's L3 has it by default
+            for (int p = 0; p < InputMap.Players; p++) mp.Player[p].Pad[(int)NesButton.PsL3, 0] = default; // LS free: the PlayStation's L3 has it by default
             mp.Player[0].Pad[(int)NesButton.B, 1] = Bind.Pad(PadElem.LS);
             for (int p = 1; p < 4; p++) mp.Player[p].Pad[(int)NesButton.TurboB, 0] = Bind.Pad(PadElem.LS);
-            var one = new[] { true, false, false, false };
+            var one = new bool[InputMap.Players]; one[0] = true; // players 1-8: only player 1 has a controller
             Check(InputConflicts.UsesOf(mp, ht, Bind.Pad(PadElem.LS), one).SequenceEqual(new[] { "Player 1 controller: B" }), "LS hotkey with one controller: only player 1 is reported");
-            Check(InputConflicts.UsesOf(mp, ht, Bind.Pad(PadElem.LS), new[] { false, true, false, false }).Count == 2, "LS hotkey: a connected player 2 is reported too");
+            Check(InputConflicts.UsesOf(mp, ht, Bind.Pad(PadElem.LS), [false, true, false, false, false, false, false, false]).Count == 2, "LS hotkey: a connected player 2 is reported too");
             mp.Player[0].Controller = "";
             Check(InputConflicts.UsesOf(mp, ht, Bind.Pad(PadElem.LS), one).Count == 0, "player set to no controller is never reported");
-            Check(InputConflicts.All(mp, padPlayers: one).Count == 0, "no clash list for unused players 2-4");
+            Check(InputConflicts.All(mp, padPlayers: one).Count == 0, "no clash list for unused players 2-8");
         }
         Check(InputConflicts.UsesOf(m, new BindTarget(BindTarget.Keyboard2, 0, 0), Bind.Key('X')).Count == 0, "keyboard 2 unused: no collision with keyboard 1");
     }
