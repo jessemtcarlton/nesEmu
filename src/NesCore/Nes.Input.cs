@@ -110,6 +110,7 @@ public sealed partial class Nes
     {
         LastInput = input;
         if (input.Has(PortInput.FlagPower)) PowerOn(); else if (input.Has(PortInput.FlagReset)) Reset();
+        Vs?.ApplyPanel(input.Tail[NesInputLayout.PanelByte - PortInput.Size]); // the coin door (frame byte 12)
         var p = input;
         if (_inputConfig.Expansion == ExpansionDevice.FamilyBasicKeyboard)
         {

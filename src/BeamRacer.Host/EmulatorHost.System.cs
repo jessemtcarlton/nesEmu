@@ -258,7 +258,7 @@ public sealed partial class EmulatorHost
     /// Phaser (<see cref="SegaInput"/>); the Pokémon Mini the NES pad 1 bindings (A, B, Select = C, Start = power) and the shake
     /// hotkey as its shock sensor, which <see cref="Input.Apply"/> sends as the microphone flag (<see cref="PmNesPad"/>); the Game &amp;
     /// Watch the NES pad 1 bindings too (A = Action, B = Time, Start = Game A, Select = Game B, Turbo B = Alarm: <see cref="GwNesPad"/>).</summary>
-    PortInput ForCore(in PortInput p) => NesActive ? p : WithTail(ForCoreBase(p)); // keys and media commands: EmulatorHost.Keyboard.cs
+    PortInput ForCore(in PortInput p) => NesActive ? p : WithDevices(WithTail(ForCoreBase(p))); // keys and media commands: EmulatorHost.Keyboard.cs; devices: EmulatorHost.Devices.cs
 
     PortInput ForCoreBase(in PortInput p)
     {
@@ -271,7 +271,7 @@ public sealed partial class EmulatorHost
             AddTilt(ref frame); // MBC7: the accelerometer travels in bytes 1-4 (EmulatorHost.Sensors.cs)
             return PortInput.FromFrame(frame);
         }
-        if (PceActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Turbo = q.Turbo, TurboPeriod = q.TurboPeriod, ZapperX = q.ZapperX, ZapperY = q.ZapperY, Paddle = q.Paddle, PowerPad = (byte)q.PowerPad, Flags = (byte)(q.Flags & (PortInput.FlagReset | PortInput.FlagPower)) };
+        if (PceActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Turbo = q.Turbo, TurboPeriod = q.TurboPeriod, ZapperX = q.ZapperX, ZapperY = q.ZapperY, Paddle = q.Paddle, PowerPad = (byte)q.PowerPad, Flags = (byte)(q.Flags & (PortInput.FlagReset | PortInput.FlagPower)), Tail = q.Tail }; // the tail: the CD's media commands, the mouse
         if (SnesActive || MdActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Flags = q.Flags, Tail = q.Tail }; // the tail: the Sega CD's media commands
         if (_core is PluginConsoleCore pc) return PluginFrame(pc.Platform, q);
         if (TownsActive) return TownsFrame(q); // pads, the mouse, keys: EmulatorHost.FmTowns.cs
@@ -506,6 +506,7 @@ public sealed partial class EmulatorHost
             DetachTileHdLocked(); // EmulatorHost.HdTiles.cs: the last game's pack or recording
             _core = core;
             AttachKeyboard();
+            AttachDevices(); // EmulatorHost.Devices.cs
             _gameImage = image;
             ResetRewind();
             RomPath = path;
@@ -542,6 +543,7 @@ public sealed partial class EmulatorHost
         ReleaseCpuDebugLocked(); // EmulatorHost.CpuDebug.cs
         _core = Nes;
         AttachKeyboard();
+        AttachDevices();
         _gameImage = null; _cartSaved = null; _gbaBios = null; _pmBios = null;
         Md.CloseDiscs(); // a Sega CD game's files
         Snes.CloseMsu(); // a Super NES game's MSU-1 files (SnesCore/SnesMsuMedia.cs)

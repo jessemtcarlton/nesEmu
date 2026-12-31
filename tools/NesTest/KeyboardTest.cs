@@ -188,15 +188,15 @@ static class KeyboardTest
     static void FrameTail()
     {
         var f = new InputFrame();
-        f[0] = 0x81; f[11] = 0x10; f[31] = 0x5A; Kb.Set(ref f, Bit("Z"), true);
+        f[0] = 0x81; f[11] = 0x10; f[InputFrame.Size - 1] = 0x5A; Kb.Set(ref f, Bit("Z"), true);
         var p = PortInput.FromFrame(f);
-        Check(p.ToFrame() == f && !p.TailEmpty && p.Pad1 == 0x81, "tail: PortInput carries the frame's 20 extra bytes");
-        var q = p; q.Tail[19] = 0;
+        Check(p.ToFrame() == f && !p.TailEmpty && p.Pad1 == 0x81, "tail: PortInput carries the frame's 52 extra bytes");
+        var q = p; q.Tail[InputFrame.TailBytes - 1] = 0;
         Check(q != p, "tail: part of equality");
         var raw = new byte[PortInput.Size];
         p.WriteTo(raw);
         Check(raw.Length == 12 && PortInput.ReadFrom(raw).TailEmpty, "tail: the NES's 12-byte serialisation is unchanged");
-        Check(InputFrame.ReadFrom(raw).TailEmpty && InputFrame.Size == 32 && InputFrame.PadBytes == 12, "tail: a 12-byte frame reads with an empty tail");
+        Check(InputFrame.ReadFrom(raw).TailEmpty && InputFrame.Size == 64 && InputFrame.PadBytes == 12, "tail: a 12-byte frame reads with an empty tail");
     }
 
     static InputFrame KeyScript(int k)

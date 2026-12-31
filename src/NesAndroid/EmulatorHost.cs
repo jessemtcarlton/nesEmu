@@ -547,6 +547,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         var s = Sampler;
         s.FamilyKeyboard = FamilyKeyboardPlugged; // the key bytes come from the on-screen / physical keyboard (MainActivity.FamilyBasic.cs)
         s.MahjongPlugged = false; // the NES's own frame sets it below
+        s.PanelPlugged = NesActive && Nes.Vs != null; // a Vs. System's coin door: frame byte 12 (the coins go through the input)
         s.WidePads = PceActive;
         if (PceActive)
         {

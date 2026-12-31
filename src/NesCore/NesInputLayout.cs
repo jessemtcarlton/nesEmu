@@ -22,6 +22,9 @@ public sealed class NesInputLayout : InputLayout
         new InputPort("Player 3", PadButtons, 2, 1), new InputPort("Player 4", PadButtons, 3, 1),
     }, 11, PortInput.FlagReset, PortInput.FlagPower, DeviceControls()) { }
 
+    /// <summary>The frame byte of the Vs. System's coin door (<see cref="Arcade.ArcadePanel"/>: coins 1 and 2, Service).</summary>
+    public const int PanelByte = 12;
+
     public const string Zapper = "Zapper", Paddle = "Paddle", PowerPad = "Power Pad", Microphone = "Microphone", Mahjong = "Jissen Mahjong";
 
     static InputControl[] DeviceControls()
@@ -36,6 +39,7 @@ public sealed class NesInputLayout : InputLayout
         c.Add(new(Microphone, "Mic", InputControlKind.Button, 11, PortInput.FlagMic));
         // the Jissen Mahjong controller's buttons ride in pads 3 / 4 and the paddle byte (JissenMahjong.FromInput)
         for (int i = 0; i < JissenMahjong.Count; i++) c.Add(new(Mahjong, JissenMahjong.Names[i], InputControlKind.Button, i < 8 ? 2 : i < 16 ? 3 : 8, (byte)(1 << (i & 7))));
+        c.AddRange(Arcade.ArcadePanel.Controls(PanelByte, 2, false, false)); // the Vs. System's coin door
         return [.. c];
     }
 
@@ -62,6 +66,7 @@ public sealed class NesInputLayout : InputLayout
             PowerPad => On(PortDevice.PowerPadA) || On(PortDevice.PowerPadB),
             Microphone => nes.LastInput.Has(PortInput.FlagMic),
             Mahjong => cfg.Expansion == ExpansionDevice.JissenMahjong,
+            Arcade.ArcadePanel.Device => nes.Vs != null,
             _ => false,
         };
     }

@@ -11,7 +11,8 @@ namespace NesEmu;
 public static class NetplayDialog
 {
     public static readonly string[] PlayerChoices =
-        ["2 players", "3 players (needs Four Score / multitap)", "4 players (needs Four Score / multitap)", "5 players (PC Engine multitap)"];
+        ["2 players", "3 players (needs Four Score / multitap)", "4 players (needs Four Score / multitap)", "5 players (Super NES, PC Engine multitap)",
+            "6 players (PlayStation multitaps)", "7 players (PlayStation multitaps)", "8 players (PlayStation multitaps)"];
     public static readonly string[] ModeChoices =
         [$"Rollback (up to {NetplaySession.DefaultMaxRollback} frames, recommended)", "Rollback, deep (up to 15 frames, slow PCs stutter)", "Delay-based lockstep (no rollback)"];
     public const string ShareText = "Send the game to players who don't have it. I have the right to share this file (e.g. homebrew or my own work).";
