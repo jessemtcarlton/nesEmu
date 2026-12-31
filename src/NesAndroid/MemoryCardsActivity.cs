@@ -2,6 +2,7 @@ using Android.Content;
 using Android.Content.PM;
 using Android.Graphics;
 using Android.Graphics.Drawables;
+using Android.OS;
 using Android.Views;
 using NesAndroid.Debug;
 using NesCore.MemoryCards;
@@ -105,7 +106,8 @@ public class MemoryCardsActivity : Activity
         _system = Spin(_m.Systems.Select(MemoryCardManager.SystemName).ToArray(), T.SystemTip);
         _system.ItemSelected += (_, e) => { if (!_filling) { _m.Choose(_m.Systems[e.Position]); Fill(); } };
         root.AddView(_system, new LinearLayout.LayoutParams(-1, -2));
-        _shared = new CheckBox(this) { Text = Ps1CardChoice.SharedSettingText, TooltipText = T.SharedTip, ContentDescription = T.SharedTip };
+        _shared = new CheckBox(this) { Text = Ps1CardChoice.SharedSettingText };
+        Tip(_shared, T.SharedTip);
         UiUtil.StyleCheck(this, _shared);
         _shared.SetTextColor(UiUtil.Fg);
         _shared.CheckedChange += (_, e) =>
@@ -133,7 +135,7 @@ public class MemoryCardsActivity : Activity
         _status.SetPadding(0, p8, 0, p8);
         root.AddView(_status);
         var done = UiUtil.Btn(this, "Done");
-        done.TooltipText = T.CloseTip;
+        Tip(done, T.CloseTip);
         done.Click += (_, _) => Finish();
         root.AddView(done, new LinearLayout.LayoutParams(-1, -2));
         SetContentView(frame);
@@ -165,7 +167,8 @@ public class MemoryCardsActivity : Activity
 
     Spinner Spin(string[] items, string tip)
     {
-        var sp = new Spinner(this) { TooltipText = tip, ContentDescription = tip };
+        var sp = new Spinner(this);
+        Tip(sp, tip);
         UiUtil.StyleSpinner(this, sp); // the control tokens (NesCore.Branding.ControlTokens)
         sp.Adapter = new DropAdapter(this, items);
         return sp;
@@ -190,7 +193,7 @@ public class MemoryCardsActivity : Activity
         Button B(string key, string text, string tip, Action act)
         {
             var b = UiUtil.Btn(this, text);
-            b.TooltipText = tip;
+            Tip(b, tip);
             b.ContentDescription = text + ". " + tip;
             b.Click += (_, _) => act();
             s.Buttons[key] = b;
@@ -380,7 +383,20 @@ public class MemoryCardsActivity : Activity
         Enable(s);
     }
 
-    BitmapDrawable Icon(Bitmap b) => new(Resources, b) { FilterBitmap = false };
+    /// <summary>An icon frame drawn sharp (each of its 16x16 pixels a square).</summary>
+    BitmapDrawable Icon(Bitmap b)
+    {
+        var d = new BitmapDrawable(Resources, b);
+        d.SetFilterBitmap(false);
+        return d;
+    }
+
+    /// <summary>A long-press tip (Android 8 and later) and the spoken description.</summary>
+    static void Tip(View v, string tip)
+    {
+        v.ContentDescription = tip;
+        if (OperatingSystem.IsAndroidVersionAtLeast(26)) v.TooltipText = tip;
+    }
 
     static void DropIcons(Side s)
     {
