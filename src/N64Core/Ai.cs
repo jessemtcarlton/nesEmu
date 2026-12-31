@@ -116,6 +116,7 @@ public sealed class Ai
     void Emit(uint addr, uint samples, int rate)
     {
         var ram = _m.Rdram;
+        _m.Fence.BeforeRange(addr & (N64.RdramMax - 1), samples * 4L, write: false);
         for (uint i = 0; i < samples; i++)
         {
             uint a = (addr + i * 4) & (N64.RdramMax - 4);

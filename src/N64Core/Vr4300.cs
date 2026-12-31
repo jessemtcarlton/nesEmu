@@ -48,6 +48,8 @@ public sealed partial class Vr4300
 
     [NonState] readonly N64 _m;
     [NonState] readonly byte[] _ram;
+    /// <summary>The RDP worker's busy pages: a load waits for the RDP's writes to its page, a store for every use.</summary>
+    [NonState] readonly RdpFence _fence;
     /// <summary>The decoded operation per RDRAM word (0 = not decoded yet).</summary>
     [NonState] readonly byte[] _opRam = new byte[N64.RdramMax / 4];
     /// <summary>The decode cache is used (off: every instruction is decoded again, for the speed comparison).</summary>
@@ -65,6 +67,7 @@ public sealed partial class Vr4300
     {
         _m = m;
         _ram = m.Rdram;
+        _fence = m.Fence;
     }
 
     // ------------------------------------------------------------------ reset
@@ -174,6 +177,7 @@ public sealed partial class Vr4300
     internal void Exception(int code, int coprocessor = 0, bool refill = false)
     {
         bool exl = (Status & StatusExl) != 0;
+        if (code != ExcInt) _m.Trace?.Invoke($"exception {code} at {CurrentPc:X8} (EXL {(exl ? 1 : 0)}, BadVAddr {(uint)BadVAddr:X8})");
         Cause = (Cause & ~0xB000007Cu) | (uint)(code << 2) | (uint)(coprocessor << 28);
         if (!exl)
         {
@@ -313,7 +317,13 @@ public sealed partial class Vr4300
     {
         if (Debug is { WatchesAccess: true } dbg) dbg.Access(va, 0, false, 1);
         if (!Translate(va, false, out uint p)) { v = 0; return false; }
-        if (p < N64.RdramMax) { v = p < _m.RdramSize ? _ram[p] : 0u; return true; }
+        if (p < N64.RdramMax)
+        {
+            if (p >= _m.RdramSize) { v = 0; return true; }
+            _fence.BeforeRead(p);
+            v = _ram[p];
+            return true;
+        }
         uint w = _m.Read32(p & ~3u);
         v = (w >> (int)((3 - (p & 3)) * 8)) & 0xFF;
         return true;
@@ -324,7 +334,13 @@ public sealed partial class Vr4300
         if (Debug is { WatchesAccess: true } dbg) dbg.Access(va, 0, false, 2);
         if ((va & 1) != 0) { AddressError(va, false); v = 0; return false; }
         if (!Translate(va, false, out uint p)) { v = 0; return false; }
-        if (p < N64.RdramMax) { v = p < _m.RdramSize ? BinaryPrimitives.ReadUInt16BigEndian(_ram.AsSpan((int)p)) : 0u; return true; }
+        if (p < N64.RdramMax)
+        {
+            if (p >= _m.RdramSize) { v = 0; return true; }
+            _fence.BeforeRead(p);
+            v = BinaryPrimitives.ReadUInt16BigEndian(_ram.AsSpan((int)p));
+            return true;
+        }
         uint w = _m.Read32(p & ~3u);
         v = (w >> (int)((2 - (p & 2)) * 8)) & 0xFFFF;
         return true;
@@ -336,7 +352,7 @@ public sealed partial class Vr4300
         if (Debug is { WatchesAccess: true } dbg) dbg.Access(va, 0, false, 4);
         if ((va & 3) != 0) { AddressError(va, false); v = 0; return false; }
         if (!Translate(va, false, out uint p)) { v = 0; return false; }
-        if (p < _m.RdramSize) { v = BinaryPrimitives.ReadUInt32BigEndian(_ram.AsSpan((int)p)); return true; }
+        if (p < _m.RdramSize) { _fence.BeforeRead(p); v = BinaryPrimitives.ReadUInt32BigEndian(_ram.AsSpan((int)p)); return true; }
         v = _m.Read32(p);
         return true;
     }
@@ -346,7 +362,7 @@ public sealed partial class Vr4300
         if (Debug is { WatchesAccess: true } dbg) dbg.Access(va, 0, false, 8);
         if ((va & 7) != 0) { AddressError(va, false); v = 0; return false; }
         if (!Translate(va, false, out uint p)) { v = 0; return false; }
-        if (p < _m.RdramSize) { v = BinaryPrimitives.ReadUInt64BigEndian(_ram.AsSpan((int)p)); return true; }
+        if (p < _m.RdramSize) { _fence.BeforeRead(p); v = BinaryPrimitives.ReadUInt64BigEndian(_ram.AsSpan((int)p)); return true; }
         v = (ulong)_m.Read32(p) << 32 | _m.Read32(p + 4);
         return true;
     }
@@ -361,6 +377,7 @@ public sealed partial class Vr4300
         if (p < N64.RdramMax)
         {
             if (p >= _m.RdramSize) return true;
+            _fence.BeforeWrite(p);
             var span = _ram.AsSpan((int)p, 4);
             uint old = BinaryPrimitives.ReadUInt32BigEndian(span);
             BinaryPrimitives.WriteUInt32BigEndian(span, (old & ~mask) | (v & mask));
@@ -393,6 +410,7 @@ public sealed partial class Vr4300
             uint p = va & 0x1FFFFFFF;
             if (p < _m.RdramSize)
             {
+                _fence.BeforeWrite(p);
                 BinaryPrimitives.WriteUInt32BigEndian(_ram.AsSpan((int)p), v);
                 _opRam[p >> 2] = 0;
                 return true;
@@ -409,6 +427,7 @@ public sealed partial class Vr4300
         if (p < N64.RdramMax)
         {
             if (p >= _m.RdramSize) return true;
+            _fence.BeforeWrite(p);
             BinaryPrimitives.WriteUInt64BigEndian(_ram.AsSpan((int)p), v);
             _opRam[p >> 2] = 0;
             _opRam[(p >> 2) + 1] = 0;
@@ -451,11 +470,15 @@ public sealed partial class Vr4300
         return Decode(instr);
     }
 
-    /// <summary>Runs instructions until the clock reaches <paramref name="until"/> (or the bus asks to stop).</summary>
+    /// <summary>Runs instructions until the clock reaches <paramref name="until"/> (or the bus asks to stop). An event an
+    /// instruction schedules before then (a Compare write, an RSP start) runs at the end of the run, not at its own time:
+    /// stopping at it instead made Ocarina of Time hang at its start (why is not known yet).</summary>
     public void Run(long until)
     {
         var m = _m;
+        _until = until;
         while (m.Cycles < until && !m.StopCpu) Step();
+        _until = 0;
     }
 
     // ------------------------------------------------------------------ COP0

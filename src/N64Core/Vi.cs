@@ -121,7 +121,7 @@ public sealed class Vi
         switch ((p >> 2) & 15)
         {
             case 0: Ctrl = v & 0x1FBFF; break;
-            case 1: Origin = v & 0xFFFFFF; break;
+            case 1: Origin = v & 0xFFFFFF; _m.Trace?.Invoke($"VI_ORIGIN {Origin:X6}"); break;
             case 2: Width = v & 0xFFF; break;
             case 3: VIntr = v & 0x3FF; break;
             case 4: _m.ClearIrq(N64.IntrVi); break; // a write to VI_CURRENT acknowledges the interrupt
@@ -142,7 +142,6 @@ public sealed class Vi
     /// <summary>Makes the picture from the framebuffer as the registers describe it now.</summary>
     public void ScanOut()
     {
-        _m.Rdp.WaitIdle(); // the RDP worker has finished drawing what was sent before this field
         int type = (int)(Ctrl & 3);
         int hStart = (int)((HVideo >> 16) & 0x3FF), hEnd = (int)(HVideo & 0x3FF);
         int vStart = (int)((VVideo >> 16) & 0x3FF), vEnd = (int)(VVideo & 0x3FF);
@@ -164,6 +163,9 @@ public sealed class Vi
         uint size = _m.RdramSize;
         int stride = (int)Width;
         bool rgba32 = type == 3;
+        // the RDP worker has finished drawing what was sent before this field into the rows shown (a buffer still being
+        // drawn while another is shown is not waited for)
+        _m.Fence.BeforeRange(Origin, (long)h * stride * (rgba32 ? 4 : 2) + w * 4L, write: false);
         // the picture is sampled at the framebuffer's own resolution: the VI scale maps output pixels 1:1 to it here, and the
         // filter, when on, blends the neighbours by the scale's fraction of the window
         for (int y = 0; y < h; y++)
