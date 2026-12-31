@@ -32,7 +32,8 @@ public class ControllerSetupActivity : Activity
     {
         NesCore.Systems.ConsoleSystem.SuperNes or NesCore.Systems.ConsoleSystem.GameBoyAdvance or NesCore.Systems.ConsoleSystem.GameGear
             or NesCore.Systems.ConsoleSystem.MegaDrive or NesCore.Systems.ConsoleSystem.VirtualBoy or NesCore.Systems.ConsoleSystem.PokemonMini
-            or NesCore.Systems.ConsoleSystem.GameAndWatch or NesCore.Systems.ConsoleSystem.PcEngine or NesCore.Systems.ConsoleSystem.PlayStation => GamepadInput.Router.System,
+            or NesCore.Systems.ConsoleSystem.GameAndWatch or NesCore.Systems.ConsoleSystem.PcEngine or NesCore.Systems.ConsoleSystem.PlayStation
+            or NesCore.Systems.ConsoleSystem.Nintendo64 => GamepadInput.Router.System,
         NesCore.Systems.ConsoleSystem.MasterSystem or NesCore.Systems.ConsoleSystem.Sg1000 => NesCore.Systems.ConsoleSystem.MasterSystem,
         _ => NesCore.Systems.ConsoleSystem.Nes,
     };
@@ -43,7 +44,7 @@ public class ControllerSetupActivity : Activity
          (NesCore.Systems.ConsoleSystem.MegaDrive, "Mega Drive"),
          (NesCore.Systems.ConsoleSystem.VirtualBoy, "Virtual Boy"), (NesCore.Systems.ConsoleSystem.PokemonMini, "Pokémon Mini"),
          (NesCore.Systems.ConsoleSystem.GameAndWatch, "Game & Watch"), (NesCore.Systems.ConsoleSystem.PcEngine, "PC Engine"), (NesCore.Systems.ConsoleSystem.PlayStation, "PlayStation"),
-         (NesCore.JissenMahjong.SetupId, "Jissen Mahjong")];
+         (NesCore.Systems.ConsoleSystem.Nintendo64, "Nintendo 64"), (NesCore.JissenMahjong.SetupId, "Jissen Mahjong")];
     Mode _mode;
     int _detectPlayer, _capAction, _capSlot;
     bool _capHot;

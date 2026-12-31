@@ -288,6 +288,17 @@ public static partial class SettingsPages
             new("ps1-interp", "Sound interpolation (PlayStation)", "gaussian cubic sinc linear spu adpcm muffled", "", false),
         ],
         []),
+        new("n64", "Nintendo 64", [ConsoleSystem.Nintendo64],
+        [
+            new("n64-save", "Save type", "eeprom sram flashram battery save chip", "", true),
+            new("n64-expansion", "Expansion Pak (8 MB)", "memory ram 8mb", "", true),
+            new("n64-controllers", "Controllers plugged in", "players pads", "", true),
+            new("n64-pak1", "Pak in controller 1", "controller pak rumble pak memory vibration", "", true),
+            new("n64-pak2", "Pak in controller 2", "controller pak rumble pak memory", "", true),
+            new("n64-pak3", "Pak in controller 3", "controller pak rumble pak memory", "", true),
+            new("n64-pak4", "Pak in controller 4", "controller pak rumble pak memory", "", true),
+        ],
+        []),
         new("atari8", "Atari computers", [ConsoleSystem.Atari8Bit],
         [
             new("a8-model", "Model", "400 800 xl xe", "", true),

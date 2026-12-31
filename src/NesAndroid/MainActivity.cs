@@ -260,6 +260,7 @@ public partial class MainActivity : Activity
         LoadSnesGbaPrefs(); // MainActivity.Consoles.cs
         LoadCommodorePrefs(); // MainActivity.Commodore.cs
         LoadAtari8Prefs(); // MainActivity.Atari8.cs
+        LoadN64Prefs(); // MainActivity.Nintendo64.cs
         LoadMsxPrefs(); // MainActivity.Msx.cs
         InitSensors(); // camera and tilt (MainActivity.GameBoySensors.cs)
         _host.ApplyDisplay(DisplayPrefs.Load(this));

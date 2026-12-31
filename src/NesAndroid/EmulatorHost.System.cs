@@ -142,6 +142,7 @@ public sealed unsafe partial class EmulatorHost
         if (_core is PluginConsoleCore pc) return PluginFrame(pc.Platform, q); // EmulatorHost.Plugins.cs
         if (_core is FmTowns) return TownsFrame(q); // pads, the touch mouse, keys (EmulatorHost.FmTowns.cs)
         if (_core is Ps1Core.Playstation) return Ps1Core.Ps1PadFrame.Frame(q); // the PlayStation's pads and sticks (FillSampler, InputSampler.Ps1Pads)
+        if (N64Active) return N64Frame(q); // the four pads and sticks (EmulatorHost.Nintendo64.cs)
         if (SmsActive)
         {
             // the NES pad's B / A / Start are the Sega pad's 1 / 2 / Pause (Start on the Game Gear)
@@ -165,7 +166,7 @@ public sealed unsafe partial class EmulatorHost
         if (NesActive) { Nes.ApplyInput(p); return; }
         // the callers pass frames ForCore has made; the Sega, Pokémon Mini, Game & Watch and plugin conversions (NES pad bits to
         // the console's) must not run twice
-        var f = (SmsActive || PmActive || GwActive || PluginActive || _core is FmTowns || _core is Ps1Core.Playstation ? p : ForCoreBase(p)).ToFrame(); // not ForCore: a movie's keys must not be replaced by live ones
+        var f = (SmsActive || PmActive || GwActive || PluginActive || _core is FmTowns || _core is Ps1Core.Playstation || N64Active ? p : ForCoreBase(p)).ToFrame(); // not ForCore: a movie's keys must not be replaced by live ones
         InputDisplay.NoteApplied(f); // the NES keeps its own (Nes.LastInput)
         _core.ApplyInput(f);
     }
@@ -366,6 +367,13 @@ public sealed unsafe partial class EmulatorHost
                 load = () => Gba.Load(image, bios);
                 break;
             }
+            case ConsoleSystem.Nintendo64:
+            {
+                var n = NewN64(); // EmulatorHost.Nintendo64.cs
+                core = n;
+                load = () => n.LoadRom(image);
+                break;
+            }
             case ConsoleSystem.PokemonMini:
             {
                 var bios = PmCore.PmBios.ForGame(null); // the app's bios.min (EmulatorHost.Fds.cs) or the built-in one
@@ -482,6 +490,7 @@ public sealed unsafe partial class EmulatorHost
             || _core is CbmMachine // the VIC-20's and the C64's pictures with their borders (up to 403 wide)
             || _core is FmTowns // the FM Towns' 640 x 400 / 480
             || _core is Ps1Core.Playstation // the PlayStation's 256-640 x 240 / 480
+            || _core is N64Core.Nintendo64 // the Nintendo 64's 320 / 640 x 240 / 480
             || _core is MsxCore.Msx // the MSX2's 512-wide and interlaced pictures
             || _core is AtariCore.Atari8; // the Atari computers' 320-wide picture
         if (SnesActive || MdActive || PceActive || bigPlugin)
@@ -594,7 +603,7 @@ public sealed unsafe partial class EmulatorHost
     /// a Mega Drive 320-wide or double-resolution frame at its own size (320 or 256 x 240 / 480).</summary>
     void ConvertConsoleHd(uint[] src, int w, int h)
     {
-        bool md = MdActive || PceActive || _core is CbmMachine || _core is MsxCore.Msx || _core is FmTowns || _core is Ps1Core.Playstation || _core is AtariCore.Atari8 || (PluginActive && w != 2 * Ppu.Width); // a plugin's 512-wide picture as the Super NES's, others as the Mega Drive's
+        bool md = MdActive || PceActive || _core is CbmMachine || _core is MsxCore.Msx || _core is FmTowns || _core is Ps1Core.Playstation || _core is N64Core.Nintendo64 || _core is AtariCore.Atari8 || (PluginActive && w != 2 * Ppu.Width); // a plugin's 512-wide picture as the Super NES's, others as the Mega Drive's
         int Hw = md ? w : Ppu.Width * 2, Hh = md ? FrontFrame.HdRows(h) : Ppu.Height * 2, N = Hw * Hh;
         if (_hdTmp.Length != N) _hdTmp = new uint[N];
         if (md) FrontFrame.CopyWide(src, w, h, _hdTmp);

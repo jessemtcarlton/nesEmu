@@ -558,6 +558,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         s.MahjongPlugged = false; // the NES's own frame sets it below
         s.PanelPlugged = NesActive && Nes.Vs != null; // a Vs. System's coin door: frame byte 12 (the coins go through the input)
         s.WidePads = PceActive;
+        if (N64Active) { FillN64(s); return s.Sample(); } // EmulatorHost.Nintendo64.cs
         s.Ps1Pads = _core is Ps1Core.Playstation;
         if (s.Ps1Pads)
         {
@@ -634,6 +635,7 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
             // a debugger stop (breakpoint / step) idles the loop exactly like a pause; the debug screen resumes it
             bool running = _core.IsLoaded && !_netHold && !UserPaused && !LifecyclePaused && !(MenuPaused && Netplay == null) && NesDebugger is not { Broken: true };
             UpdatePmRumble(running); // the Pokémon Mini's motor on the vibrator (EmulatorHost.PokemonMini.cs)
+            UpdateN64(running); // the Rumble Pak likewise (EmulatorHost.Nintendo64.cs)
             if (!running)
             {
                 if (wasRunning) { AudioPause(); wasRunning = false; _speedAudio?.ResetMeasure(); _input.ReleaseLocks(); } // a pause releases locked fast-forward / rewind
