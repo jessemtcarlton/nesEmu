@@ -22,7 +22,6 @@ public sealed partial class Rsp
     /// <summary>The next instruction (IMEM offset, 12 bits) and the one after it.</summary>
     public uint Pc, NextPc;
     public uint CurrentPc;
-    bool _branch;
 
     // SP registers
     public uint MemAddr, DramAddr, RdLen, WrLen, Status = 1, Semaphore;
@@ -48,7 +47,6 @@ public sealed partial class Rsp
         Array.Clear(Mem);
         Array.Clear(R);
         Pc = 0; NextPc = 4; CurrentPc = 0;
-        _branch = false;
         MemAddr = DramAddr = RdLen = WrLen = Semaphore = 0;
         Status = StHalt;
         Owed = 0;
@@ -86,7 +84,7 @@ public sealed partial class Rsp
     {
         if (p >= 0x04080000)
         {
-            if ((p & 0xF) == 0) { Pc = v & 0xFFC; NextPc = Pc + 4; _branch = false; }
+            if ((p & 0xF) == 0) { Pc = v & 0xFFC; NextPc = Pc + 4; }
             return;
         }
         SetReg((int)((p >> 2) & 7), v);
@@ -145,7 +143,6 @@ public sealed partial class Rsp
         }
         if (wasHalted && (Status & StHalt) == 0)
         {
-            _branch = false;
             NextPc = (Pc + 4) & 0xFFC;
             _m.Schedule(N64.EvRsp, _m.Cycles + 1);
         }
@@ -227,7 +224,6 @@ public sealed partial class Rsp
     {
         uint pc = Pc & 0xFFC;
         CurrentPc = pc;
-        _branch = false;
         uint instr = Fetch(pc, out int op);
         Pc = NextPc & 0xFFC;
         NextPc = (Pc + 4) & 0xFFC;
@@ -274,7 +270,6 @@ public sealed partial class Rsp
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     void Branch(bool taken, uint instr)
     {
-        _branch = true;
         if (taken) NextPc = (Pc + ((uint)(short)instr << 2)) & 0xFFC;
     }
 
@@ -295,8 +290,8 @@ public sealed partial class Rsp
             case OpSllv: r[rd] = r[rt] << (int)(r[rs] & 31); break;
             case OpSrlv: r[rd] = r[rt] >> (int)(r[rs] & 31); break;
             case OpSrav: r[rd] = (uint)((int)r[rt] >> (int)(r[rs] & 31)); break;
-            case OpJr: _branch = true; NextPc = r[rs] & 0xFFC; break;
-            case OpJalr: { uint t = r[rs]; r[rd] = (Pc + 4) & 0xFFC; _branch = true; NextPc = t & 0xFFC; break; }
+            case OpJr: NextPc = r[rs] & 0xFFC; break;
+            case OpJalr: { uint t = r[rs]; r[rd] = (Pc + 4) & 0xFFC; NextPc = t & 0xFFC; break; }
             case OpBreak:
                 Status |= StHalt | StBroke;
                 if ((Status & StIntBreak) != 0) _m.Irq(N64.IntrSp);
@@ -313,8 +308,8 @@ public sealed partial class Rsp
             case OpBgez: Branch((int)r[rs] >= 0, instr); break;
             case OpBltzal: { bool t = (int)r[rs] < 0; r[31] = (Pc + 4) & 0xFFC; Branch(t, instr); break; }
             case OpBgezal: { bool t = (int)r[rs] >= 0; r[31] = (Pc + 4) & 0xFFC; Branch(t, instr); break; }
-            case OpJ: _branch = true; NextPc = (instr << 2) & 0xFFC; break;
-            case OpJal: r[31] = (Pc + 4) & 0xFFC; _branch = true; NextPc = (instr << 2) & 0xFFC; break;
+            case OpJ: NextPc = (instr << 2) & 0xFFC; break;
+            case OpJal: r[31] = (Pc + 4) & 0xFFC; NextPc = (instr << 2) & 0xFFC; break;
             case OpBeq: Branch(r[rs] == r[rt], instr); break;
             case OpBne: Branch(r[rs] != r[rt], instr); break;
             case OpBlez: Branch((int)r[rs] <= 0, instr); break;
