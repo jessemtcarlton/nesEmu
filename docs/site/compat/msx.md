@@ -8,13 +8,13 @@ Titles are the No-Intro names of the files in the set that was swept. No game da
 
 ## MSX
 
-Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
+Swept 2026-12-31 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
 
 | Status | Titles | Share |
 |---|---|---|
-| ok | 498 | 91.4% |
-| flagged | 46 | 8.4% |
-| fails | 1 | 0.2% |
+| ok | 499 | 91.6% |
+| flagged | 44 | 8.1% |
+| fails | 2 | 0.4% |
 | unsupported | 0 | 0.0% |
 | total | 545 | |
 
@@ -23,10 +23,10 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Title | Status | Check | Notes |
 |---|---|---|---|
 | Harryfox Yki No Maoh (Japan) | fails | basic-error | Undefined line number in 3880; known issue: BASIC cartridges that still stop on the built-in BASIC |
+| Karamaru (Japan) | fails | basic-error | Syntax error; known issue: BASIC cartridges that still stop on the built-in BASIC |
 | Animal Land (Japan) | flagged | frozen | picture unchanged since frame 491; known issue: Blank or still pictures after 60 s |
 | Batten Tanuki no Daibouken (Japan) (v1.03) | flagged | frozen | picture unchanged since frame 135; known issue: Blank or still pictures after 60 s |
 | Beam Rider (Japan) | flagged | blank-end | one colour since frame 116; known issue: Blank or still pictures after 60 s |
-| Car Jamboree (Japan) | flagged | blank-end | one colour since frame 2; known issue: Blank or still pictures after 60 s |
 | Chack'n Pop (Japan) | flagged | blank-end | one colour since frame 13; known issue: Blank or still pictures after 60 s |
 | Chess (Japan) | flagged | frozen | picture unchanged since frame 138; known issue: Blank or still pictures after 60 s |
 | Chess Game, The (Europe) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
@@ -48,7 +48,6 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Heist, The (Japan) | flagged | frozen | picture unchanged since frame 479; known issue: Blank or still pictures after 60 s |
 | Jigsaw Set (Japan) | flagged | frozen | picture unchanged since frame 171; known issue: Blank or still pictures after 60 s |
 | Jissen - 4-nin Mahjong (Japan) | flagged | frozen | picture unchanged since frame 535; known issue: Blank or still pictures after 60 s |
-| Karamaru (Japan) | flagged | blank-end | one colour since frame 1; known issue: BASIC cartridges that still stop on the built-in BASIC |
 | Karuizawa (Japan) | flagged | frozen | picture unchanged since frame 304; known issue: Blank or still pictures after 60 s |
 | Leonard (Spain) | flagged | frozen | picture unchanged since frame 33; known issue: Blank or still pictures after 60 s |
 | Master Chess (Europe) | flagged | frozen | picture unchanged since frame 26; known issue: Blank or still pictures after 60 s |
@@ -65,7 +64,7 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Star Force (Japan) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
 | Star Trap (Japan) | flagged | frozen | picture unchanged since frame 20; known issue: Blank or still pictures after 60 s |
 | Strange Loop (Japan) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
-| Super Billiards (Japan) | flagged | blank-end | one colour since frame 1; known issue: BASIC cartridges that still stop on the built-in BASIC |
+| Super Billiards (Japan) | flagged | frozen | picture unchanged since frame 91; known issue: BASIC cartridges that still stop on the built-in BASIC |
 | Tensidachino Gogo (Japan) | flagged | frozen | picture unchanged since frame 151; known issue: Blank or still pictures after 60 s |
 | Trumpaid (Japan) | flagged | frozen | picture unchanged since frame 55; known issue: BASIC cartridges that still stop on the built-in BASIC |
 | Zenji (Japan) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
@@ -149,11 +148,11 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Cannon Fighter (Japan) | ok | ok |  |
 | Captain Chef (Japan) | ok | ok |  |
 | Car Fighter (Japan) | ok | ok |  |
-| Car Jamboree (Japan) | flagged | blank-end | one colour since frame 2; known issue: Blank or still pictures after 60 s |
+| Car Jamboree (Japan) | ok | ok | known issue: Blank or still pictures after 60 s |
 | Car-Race (Japan) | ok | ok |  |
 | Casio Daishogai Keiba - Exciting Jockey (Japan) | ok | ok |  |
 | Casio Pachinko-U.F.O. (Japan) | ok | ok |  |
-| Casio Ski Command (Japan) | ok | ok | one colour for the last 90 frames (a fade) |
+| Casio Ski Command (Japan) | ok | ok | one colour for the last 369 frames (a fade) |
 | Casio Worldopen (Japan) | ok | ok |  |
 | Castle Excellent (Japan) | ok | ok |  |
 | Castle, The (Japan) | ok | ok |  |
@@ -342,7 +341,7 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Jyankyo (Japan) | ok | ok |  |
 | Jyanyuu (Japan) | ok | ok |  |
 | Kage no Densetsu - Legend of Kage, The (Japan) | ok | ok |  |
-| Karamaru (Japan) | flagged | blank-end | one colour since frame 1; known issue: BASIC cartridges that still stop on the built-in BASIC |
+| Karamaru (Japan) | fails | basic-error | Syntax error; known issue: BASIC cartridges that still stop on the built-in BASIC |
 | Karuizawa (Japan) | flagged | frozen | picture unchanged since frame 304; known issue: Blank or still pictures after 60 s |
 | Keystone Kapers (Japan) | ok | ok |  |
 | Kick It (Japan) | ok | ok |  |
@@ -367,7 +366,7 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Kung Fu Acho (Japan) | ok | ok |  |
 | Kung Fu Master (Japan) | ok | ok |  |
 | Kung Fu Taigun (Japan) | ok | ok |  |
-| Ladder Building (Japan) | ok | ok |  |
+| Ladder Building (Japan) | ok | ok | one colour for the last 56 frames (a fade) |
 | Laptick 2 (Japan) | ok | ok |  |
 | Le Mans 2 (Europe) | ok | ok |  |
 | Legendly Knight (Korea) | ok | ok |  |
@@ -547,7 +546,7 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input. Source: Nes
 | Stone of Wisdom, The (Japan) | ok | ok |  |
 | Strange Loop (Japan) | flagged | blank-end | one colour since frame 1; known issue: Blank or still pictures after 60 s |
 | Suparobo (Japan) | ok | ok |  |
-| Super Billiards (Japan) | flagged | blank-end | one colour since frame 1; known issue: BASIC cartridges that still stop on the built-in BASIC |
+| Super Billiards (Japan) | flagged | frozen | picture unchanged since frame 91; known issue: BASIC cartridges that still stop on the built-in BASIC |
 | Super Cobra (Japan) | ok | ok |  |
 | Super Columns (Japan) | ok | ok |  |
 | Super Cross Force (Europe) | ok | ok |  |
@@ -622,7 +621,7 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input. Source: Nes
 
 ## MSX2
 
-Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
+Swept 2026-12-31 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
 
 | Status | Titles | Share |
 |---|---|---|

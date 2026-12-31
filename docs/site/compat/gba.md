@@ -8,13 +8,13 @@ Titles are the No-Intro names of the files in the set that was swept. No game da
 
 ## Game Boy Advance
 
-Swept 2026-12-28 with NesTest gbatest --part library, 30 s per game, scripted input. Source: NesTest gbatest --json.
+Swept 2026-12-31 with NesTest gbatest --part library, 30 s per game, scripted input. Source: NesTest gbatest --json.
 
 | Status | Titles | Share |
 |---|---|---|
-| ok | 1541 | 99.9% |
+| ok | 1542 | 99.9% |
 | flagged | 0 | 0.0% |
-| fails | 1 | 0.1% |
+| fails | 0 | 0.0% |
 | unsupported | 1 | 0.1% |
 | total | 1543 | |
 
@@ -22,7 +22,6 @@ Swept 2026-12-28 with NesTest gbatest --part library, 30 s per game, scripted in
 
 | Title | Status | Check | Notes |
 |---|---|---|---|
-| Hello Kitty Collection - Miracle Fashion Maker (Japan) | fails | black | (pc 080427A6, 2 different pictures); known issue: Hello Kitty Collection - Miracle Fashion Maker stays black |
 | Daigassou! Band-Brothers - Request Selection (Japan) (DS Expansion Cartridge) | unsupported | unsupported | A Nintendo DS expansion cartridge (song data for Daigassou! Band-Brothers), not a Game Boy Advance game |
 
 ### All titles (1543)
@@ -614,7 +613,7 @@ Swept 2026-12-28 with NesTest gbatest --part library, 30 s per game, scripted in
 | Hatena Satena (Japan) | ok | boots |  |
 | Heidi - The Game (Europe) (En,Fr,De,Es,It) | ok | boots |  |
 | Hello Kitty - Happy Party Pals (USA) | ok | boots |  |
-| Hello Kitty Collection - Miracle Fashion Maker (Japan) | fails | black | (pc 080427A6, 2 different pictures); known issue: Hello Kitty Collection - Miracle Fashion Maker stays black |
+| Hello Kitty Collection - Miracle Fashion Maker (Japan) | ok | boots |  |
 | Hello! Idol Debut - Kids Idol Ikusei Game (Japan) (Rev 1) | ok | boots |  |
 | Herbie - Fully Loaded (USA) | ok | boots |  |
 | Hey Arnold! - The Movie (USA) | ok | boots |  |
