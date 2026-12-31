@@ -1,0 +1,81 @@
+# Sega Saturn core
+
+The Saturn core (`src/SaturnCore`) is being written to run Sega's Saturn on the user's own BIOS. It is clean-room work from
+Sega's own hardware manuals; the sources, the BIOS hashes and the simplifications are in
+[SATURN.md](../../cleanroom/SATURN.md).
+
+**Status: in progress.** The hardware is written and checked piece by piece against hand-worked cases (`NesTest saturntest`),
+but no Saturn BIOS or disc has been run yet: none was at hand in the first sitting. No app opens Saturn discs yet.
+
+## At a glance
+
+| | |
+|---|---|
+| CPUs | two SH-2s (Sh2Core, as in the 32X) at 26.85 or 28.64 MHz (the 320 / 352 dot clocks; PAL 26.69 / 28.44 MHz), the SCU DSP, the 68EC000 sound CPU (M68kCore) |
+| RAM | 1 MB low and 1 MB high work RAM, 512 KB VDP1 VRAM and two 256 KB frame buffers, 512 KB VDP2 VRAM and 4 KB colour RAM, 512 KB sound RAM, 32 KB backup RAM |
+| Frame | 263 lines (NTSC) or 313 (PAL) of 1708 or 1820 master states (unverified: from the dot clocks) |
+| Picture | VDP2's 320, 352, 640 or 704 dots by 224, 240 or 256 lines (448 / 480 / 512 interlaced) |
+| Sound | SCSP: 32 slots of PCM and FM, 44.1 kHz stereo, resampled to the host's rate; CD-DA mixed in |
+| Media | `.cue` / `.bin`, `.ccd`, `.iso`, `.chd` through the shared CD layer (`src/NesCore/Media/Cd`) |
+| Input | two digital pads through the SMPC's INTBACK |
+| Saves | the 32 KB backup RAM as the battery file; save states |
+
+## The parts
+
+- **SH-2s** (`src/Sh2Core`): the master and the slave, with the on-chip modules Sh2Core already had for the 32X (cache
+  arrays and purge, DIVU, FRT, WDT, DMAC, SCI) and, for the Saturn, NMI, the interrupt controller's external vector mode
+  (the SCU gives the vector) and the FRT input capture the master and the slave trigger in each other (SINIT / MINIT).
+  Instructions are decoded once through a 64K table and fetched straight from the BIOS and work RAM
+  ([feasibility.md](../feasibility.md) has the speed before and after).
+- **Bus** (`SaturnBus.cs`): the memory map, wait states, the B-bus devices, and the line loop: V-blank-out, H-blank, timer 0
+  and 1, V-blank-in with the frame change. The CPUs and devices run in slices of 32 master states.
+- **SMPC** (`Smpc.cs`): the commands (MSHON is ignored, SSHON / SSHOFF, SNDON / SNDOFF, CDON / CDOFF, SYSRES, CKCHG352 /
+  CKCHG320, INTBACK, SETTIME, SETSMEM, NMIREQ, RESENAB / RESDISA), INTBACK's status and pads with continue and break, the
+  clock (counted from SETTIME), the reset button, the SH-2 direct mode ports.
+- **SCU** (`Scu.cs`, `ScuDsp.cs`): the interrupt mask and status with the vectors and levels of the manual's table, the
+  three DMA levels (direct and indirect, the start factors, the address steps, the B-bus in 16-bit halves, the end
+  interrupts), timers 0 and 1, and the DSP with its whole instruction set (ALU, multiplier, X / Y / D1 bus moves, MVI with
+  conditions, the D0-bus DMA, JMP, LPS, BTM, END / ENDI).
+- **VDP2** (`Vdp2.cs`): NBG0-3 and RBG0, cell and bitmap screens, 16 to 16M colours, the three colour RAM modes, 1- and
+  2-word pattern names, scroll with fractions and reduction, line scroll and vertical cell scroll, rotation parameter A / B
+  with the coefficient table and the over-area modes, the sprite screen (data types 0-F, mixed RGB), priority, colour
+  calculation (ratio and addition, by the top two screens), windows W0 / W1 with line windows, colour offset A / B, the back
+  screen, the TV modes and interlace.
+- **VDP1** (`Vdp1.cs`): the command list (jump, call, return, skip, end), normal, scaled and distorted sprites, polygons,
+  polylines and lines, user and system clipping, local coordinates, colour modes 0-5 with end codes and transparency,
+  shadow, half-luminance, half-transparency, Gouraud, mesh, MSB on, 8- and 16-bit frame buffers, the frame change modes, and
+  an estimated drawing time so a game that waits for the end of drawing waits.
+- **CD block** (`CdBlock.cs`): the HIRQ and command registers, status and reports, the TOC, play by FAD or track with repeat,
+  seek, pause, the 200-sector buffer in 24 partitions, 24 filters (range, mode, subheader, true / false outputs), getting and
+  deleting sectors through the data port at the four sector sizes, CD-DA into the SCSP, and the Saturn disc check. Written
+  from public community descriptions (unverified).
+- **SCSP** (`Scsp.cs`): the 32 slots (8- and 16-bit PCM, noise, loops, the four-stage envelope, the LFOs, pitch, FM through
+  the sound stack, direct and effect sends with pan), the timers, the interrupts of the 68EC000 and of the main CPU, DMA,
+  and the 68EC000 running from sound RAM after SNDON. The effect DSP is not run yet.
+
+## BIOS
+
+The core needs the user's BIOS (512 KB; the known images are in [SATURN.md](../../cleanroom/SATURN.md)). It is found in the
+file chosen in the Saturn settings, the library's firmware store (catalogue platform "saturn"), or the disc's folder; with
+none, the core says what is needed. A BeamRacer BIOS (a clean replacement) is a possible later item.
+
+## Not done yet
+
+- The apps: registration, disc detection, Settings > Saturn (BIOS, region), the pads, viewers and the debugger, libretro.
+- A boot on a real BIOS and disc (`NesTest saturntest --bios <file> --disc <path>` is ready for it).
+- The SCSP's DSP, MIDI; VDP2 mosaic, sprite window, shadow, line colour, gradation, RBG1 and the rotation window; VDP1
+  high-speed shrink and pre-clipping; the CD block's file system commands and MPEG; the cartridge port (RAM and ROM carts).
+- Timing against hardware: the SMPC's and CD block's command times and VDP1's drawing time are estimates.
+- A BeamRacer BIOS (possible later item).
+
+## Tests
+
+`NesTest saturntest` checks, each on hand-worked expectations and each proven by breaking the code on purpose: the SH-2's
+mapped instruction fetch against the bus fetch on random self-rewriting programs; SCU DSP programs (ALU, multiplier, LPS,
+BTM, a conditional jump, D0-bus DMA, ENDI's interrupt); SCU DMA (direct to the B-bus, indirect) and an interrupt taken by the
+master through the SCU's vector; timer 0; SMPC commands (SETTIME and the clock, INTBACK status and pads, SETSMEM, SSHON /
+SSHOFF, NMIREQ); VDP2 pictures (cell and bitmap screens, scroll, reduction, priority, colour calculation, windows, colour
+offset, RBG0, the sprite screen); VDP1 dots (polygon, sprite, line, half-transparency, Gouraud, local coordinates, user
+clipping, drawing time, frame change); CD block command sequences on a disc image the test builds; the SCSP and 68EC000 (a
+program, timer A's interrupt, a PCM slot's output); save-state round trip, determinism and power cycle. With `--bios` (or
+`SATURN_BIOS`) and `--disc`, it boots for `--frames` frames headless and prints how far the boot got.

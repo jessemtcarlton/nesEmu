@@ -63,6 +63,18 @@ public sealed partial class Mars
         Master.SciPeer = Slave;
         Slave.SciPeer = Master;
         _bios = MarsBios.BuiltIn;
+        MapFetch();
+    }
+
+    /// <summary>The SDRAM (06000000h, mirrored to 06FFFFFFh) for the SH-2s' direct instruction fetch, with the bus's own wait
+    /// states (2 through, none cached, as CpuBus.Fetch16 counts them); everything else is fetched through the bus.</summary>
+    void MapFetch()
+    {
+        foreach (var cpu in (Sh2[])[Master, Slave])
+        {
+            cpu.UnmapFetch();
+            cpu.MapFetch(0x06000000, 0x01000000, _sdram, 2, 0);
+        }
     }
 
     /// <summary>A 32X game: the .32x extension, "32X" in the header's system name (100h) or the 32X user header's "MARS" module
@@ -604,6 +616,7 @@ public sealed partial class Mars
         Slave.Attach(_slaveBus);
         Master.AfterStateLoad();
         Slave.AfterStateLoad();
+        MapFetch();
         ClearPwmEvents();
         UpdateIrl();
     }

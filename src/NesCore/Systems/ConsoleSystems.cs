@@ -31,6 +31,7 @@ public static class ConsoleSystems
         ConsoleSystem.Msx2 => "MSX2",
         ConsoleSystem.FmTowns => "FM Towns",
         ConsoleSystem.PlayStation => "PlayStation",
+        ConsoleSystem.Saturn => "Saturn",
         ConsoleSystem.Test => "Test core",
         ConsoleSystem.Music => "Music",
         _ => Platforms.Find(s)?.Name ?? "Unknown system",
@@ -64,6 +65,7 @@ public static class ConsoleSystems
         ConsoleSystem.Msx or ConsoleSystem.Msx2 => 3579545.0 / (228 * 262),
         ConsoleSystem.FmTowns => 59.94, // the 31 kHz modes: 525 lines; the CRTC can program others (the core keeps this pace)
         ConsoleSystem.PlayStation => 53693175.0 / (263 * 3413), // NTSC: 263 lines of 3413 video clocks (59.83 Hz, psx-spx "GPU Timings")
+        ConsoleSystem.Saturn => 28636363.0 / (1820 * 263), // NTSC, the 352 mode's clock: 263 lines of 1820 states (unverified)
         _ when Platforms.Find(s)?.Info is { } p => p.NominalFrameRate,
         _ => Pacing.HostRate.NtscFps,
     };

@@ -76,6 +76,7 @@ public static class FirmwareCatalog
             [new("sys", "System ROM (FMT_SYS)"), new("dos", "DOS ROM (FMT_DOS)"), new("dic", "Dictionary ROM (FMT_DIC)"), new("font", "Font ROM (FMT_FNT)"),
              new("font20", "20-dot font ROM (FMT_F20)", Required: false)], FirmwareCoupling.Set),
         new("ps1", "PlayStation", [ConsoleSystem.PlayStation], [new("bios", "PlayStation BIOS (one per region)")], FirmwareCoupling.PerRole),
+        new("saturn", "Saturn", [ConsoleSystem.Saturn], [new("bios", "Saturn BIOS")], FirmwareCoupling.PerRole),
     ];
 
     // libretro-database dat/System.dat v1.20.0 (see the class comment): name, size, CRC32, SHA-1, copied as listed there
@@ -143,6 +144,17 @@ public static class FirmwareCatalog
         new("ps1", "bios", "J", "scph5000.bin", 524288, 0x8C93A399, "e340db2696274dda5fdc25e434a914db71e8b02b"),
         new("ps1", "bios", "J", "scph5500.bin", 524288, 0xFF3EEB8C, "b05def971d8ec59f346f2d9ac21fb742e3eb6917"),
         new("ps1", "bios", "J", "scph7000.bin", 524288, 0xEC541CD0, "77b10118d21ac7ffa9b35f9c4fd814da240eb3e9"),
+        // the Saturn BIOS images as System.dat lists them ("Sega - Saturn"); it gives no region per file, so the variant is left
+        // empty (sega_100.bin and saturn_bios.bin are the same image; the two 2 MB mpr-188xx / mpr-193xx files are cartridge
+        // ROMs, not BIOSes, and are left out)
+        new("saturn", "bios", "", "sega_101.bin", 524288, 0x224B752C, "df94c5b4d47eb3cc404d88b33a8fda237eaf4720"),
+        new("saturn", "bios", "", "mpr-17933.bin", 524288, 0x4AFCF0FA, "faa8ea183a6d7bbe5d4e03bb1332519800d3fbc3"),
+        new("saturn", "bios", "", "sega_100.bin", 524288, 0x2ABA43C2, "2b8cb4f87580683eb4d760e4ed210813d667f0a2"),
+        new("saturn", "bios", "", "sega_100a.bin", 524288, 0xF90F0089, "3bb41feb82838ab9a35601ac666de5aacfd17a58"),
+        new("saturn", "bios", "", "sega1003.bin", 524288, 0xB3C63C25, "7b23b53d62de0f29a23e423d0fe751dfb469c2fa"),
+        new("saturn", "bios", "", "mpr-18100.bin", 524288, 0x3408DBF4, "8a22710e09ce75f39625894366cafe503ed1942d"),
+        new("saturn", "bios", "", "hisaturn.bin", 524288, 0x721E1B60, "49d8493008fa715ca0c94d99817a5439d6f2c796"),
+        new("saturn", "bios", "", "vsaturn.bin", 524288, 0xE4D61811, "4154e11959f3d5639b11d7902b3a393a99fb5776"),
     ];
 
     static readonly object _gate = new();

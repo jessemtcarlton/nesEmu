@@ -1,0 +1,92 @@
+{
+  "id": "saturn",
+  "order": 180,
+  "name": "Saturn",
+  "maker": "Sega",
+  "status": "in progress",
+  "branch": "worktree-agent-ac7d660f0629c32e1",
+  "summary": "Being built: two SH-2s (Sh2Core, now with a flat decode table and mapped instruction fetch), the SMPC, the SCU with its DMA and DSP, VDP2's scroll and rotation screens, VDP1's command list and rasteriser, the CD block and the SCSP with its 68EC000, written from Sega's own hardware manuals. Checked piece by piece on hand-worked cases; no Saturn BIOS or disc has been run yet, and no app opens Saturn discs yet.",
+  "planned": "Phase 1 (this sitting): the hardware in src/SaturnCore with NesTest saturntest, the BIOS through the firmware store (known images from libretro's System.dat). Next: boot the user's BIOS and discs (saturntest --bios / --disc is ready), the app wiring in the Windows, Avalonia and Android apps and libretro (registration, disc detection, Settings > Saturn with the BIOS and region, the pads, save states, rewind and run-ahead, the backup RAM beside the game, viewers and both SH-2 debuggers), the SCSP's DSP, the VDP2 and VDP1 parts not drawn yet, the CD block's file system commands, cartridges, timing checked against games.",
+  "core": "cores/saturn.md",
+  "cleanroom": [
+    "../cleanroom/SATURN.md"
+  ],
+  "code": [
+    "src/SaturnCore",
+    "src/Sh2Core"
+  ],
+  "variants": [
+    {
+      "name": "Two SH-2s, the bus, the SMPC",
+      "status": "in progress",
+      "notes": "Sh2Core's on-chip modules with NMI, the SCU's external vector and the master / slave FRT input capture; fixed wait states per region, slices of 32 master states; the SMPC's commands, INTBACK status and pads, the clock, the reset button (command times estimated: unverified)"
+    },
+    {
+      "name": "SCU: interrupts, DMA, timers, DSP",
+      "status": "in progress",
+      "notes": "the manual's interrupt table, three DMA levels (direct, indirect, start factors; transfers finish at once), timers 0 and 1, the DSP's whole instruction set (which bits MOV ALH reads is open: errata)"
+    },
+    {
+      "name": "VDP2",
+      "status": "in progress",
+      "notes": "NBG0-3 and RBG0, cell and bitmap, colour RAM modes, line and vertical cell scroll, reduction, rotation parameters with the coefficient table, sprite data types, priority, colour calculation, windows, colour offset; not yet mosaic, sprite window, shadow, line colour, gradation, RBG1; VRAM cycle patterns ignored"
+    },
+    {
+      "name": "VDP1",
+      "status": "in progress",
+      "notes": "the command list, sprites (normal, scaled, distorted), polygons, polylines, lines, clipping, local coordinates, colour modes, shadow, half-luminance, half-transparency, Gouraud, mesh, 8- and 16-bit frame buffers, frame change modes; drawing time estimated (unverified)"
+    },
+    {
+      "name": "CD block",
+      "status": "in progress",
+      "notes": "the host commands, HIRQ, buffer partitions, filters, sector transfer at four sector sizes, CD-DA, the Saturn disc check; from public community descriptions (unverified); no file system commands or MPEG yet"
+    },
+    {
+      "name": "SCSP and the 68EC000",
+      "status": "in progress",
+      "notes": "32 slots of PCM and FM with envelopes, loops and LFOs, the timers and interrupts, DMA, CD-DA mixed in; the effect DSP is not run yet"
+    },
+    {
+      "name": "App wiring (Windows, Avalonia, Android, libretro)",
+      "status": "queued"
+    },
+    {
+      "name": "BeamRacer BIOS",
+      "status": "queued",
+      "notes": "a possible later item; what it must provide: docs/cleanroom/SATURN.md"
+    }
+  ],
+  "firmware": {
+    "summary": "Original only",
+    "builtIn": "None: BeamRacer has no Saturn BIOS. Without one the core says what is needed.",
+    "original": "The user's 512 KB BIOS, found by its CRC32 among the known images (docs/cleanroom/SATURN.md: names, sizes and hashes from libretro's System.dat): the file chosen in the settings, the library's firmware store (catalog platform \"saturn\"), or the disc's folder. Its CRC is the IBiosCore identity in save states."
+  },
+  "tests": [
+    {
+      "suite": "Saturn unit checks: SH-2 mapped fetch against the bus fetch, SCU DSP programs, SCU DMA and the SCU interrupt into the master, timer 0, SMPC commands, VDP2 pictures and VDP1 dots against hand-worked cases, CD block command sequences on a synthetic disc, SCSP and 68EC000, save-state round trip, determinism and power cycle; each check proven by breaking the code on purpose",
+      "command": "NesTest saturntest",
+      "result": "all passed",
+      "source": "tools/NesTest/SaturnTest.cs"
+    },
+    {
+      "suite": "Boot of the user's BIOS and disc (headless, bounded, prints how far it got); not run yet: no BIOS or disc at hand",
+      "command": "NesTest saturntest --bios <file> --disc <path> --frames 1800",
+      "result": "not run",
+      "source": "tools/NesTest/SaturnTest.cs"
+    }
+  ],
+  "compat": [],
+  "improvements": [],
+  "knownIssues": [
+    {
+      "title": "Not run on a real BIOS or disc",
+      "detail": "No Saturn BIOS or disc was at hand; the hardware is checked only on hand-worked cases.",
+      "source": "docs/site/cores/saturn.md"
+    },
+    {
+      "title": "No app opens Saturn discs yet",
+      "detail": "The core is not registered in the apps or libretro yet.",
+      "source": "docs/site/cores/saturn.md"
+    }
+  ]
+}

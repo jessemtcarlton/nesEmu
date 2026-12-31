@@ -1,0 +1,89 @@
+namespace SaturnCore;
+
+/// <summary>
+/// A Saturn BIOS image (the user's own: BeamRacer has none): 512 KB, identified by its CRC32. The known images are those of the
+/// public libretro-database System.dat (NesCore.Firmware.FirmwareCatalog, platform "saturn"); the DAT gives no region per file,
+/// so none is assumed here: the console's area code comes from the Saturn settings (docs/cleanroom/SATURN.md).
+/// </summary>
+public sealed class SaturnBios
+{
+    public const int Size = 512 * 1024;
+
+    public byte[] Image { get; }
+    public uint Crc { get; }
+    /// <summary>The file name the catalogue knows the image by, or null for an unknown image.</summary>
+    public string? KnownName { get; }
+
+    SaturnBios(byte[] image, uint crc, string? name)
+    {
+        Image = image;
+        Crc = crc;
+        KnownName = name;
+    }
+
+    /// <summary>The usual file names (System.dat), looked for in the libretro frontend's system directory.</summary>
+    public static readonly IReadOnlyList<string> KnownFileNames =
+        ["sega_101.bin", "mpr-17933.bin", "saturn_bios.bin", "sega_100.bin", "sega_100a.bin", "sega1003.bin", "mpr-18100.bin", "hisaturn.bin", "vsaturn.bin"];
+
+    /// <summary>The catalogue's name of a CRC, or null.</summary>
+    public static string? Lookup(uint crc)
+    {
+        foreach (var k in NesCore.Firmware.FirmwareCatalog.Known)
+            if (k.Platform == "saturn" && k.Crc == crc) return k.FileName;
+        return null;
+    }
+
+    /// <summary>A BIOS from its bytes; a wrong size is an InvalidDataException with a message for the user.</summary>
+    public static SaturnBios FromImage(byte[] image)
+    {
+        ArgumentNullException.ThrowIfNull(image);
+        if (image.Length != Size) throw new InvalidDataException($"A Saturn BIOS is 512 KB (524288 bytes); this file has {image.Length} bytes.");
+        uint crc = RomPatcher.Crc32(image);
+        return new SaturnBios(image, crc, Lookup(crc));
+    }
+
+    public static SaturnBios FromFile(string path) => FromImage(File.ReadAllBytes(path));
+}
+
+/// <summary>
+/// Finds the user's Saturn BIOS: the file chosen in the settings (<see cref="Chosen"/>), then the library's BIOS store
+/// (NesCore.Firmware.FirmwareIndex, platform "saturn", role "bios"), then a known image in <see cref="SearchDirs"/> or beside
+/// the disc. The files are read where they are; nothing is copied.
+/// </summary>
+public static class SaturnBiosFile
+{
+    /// <summary>The message when no BIOS is found (BeamRacer has none of its own), shown as the other consoles' missing firmware.</summary>
+    public const string MissingMessage =
+        "A Saturn BIOS is needed: BeamRacer has none of its own. Choose your BIOS file (for example sega_101.bin or mpr-17933.bin) in Settings > Saturn > Set the BIOS file, or put it in a library folder or next to the disc.";
+
+    public static string? Chosen;
+    public static readonly List<string> SearchDirs = [];
+
+    public static SaturnBios? Find(string? discPath = null)
+    {
+        if (Chosen != null)
+        {
+            try { return SaturnBios.FromFile(Chosen); }
+            catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException) { }
+        }
+        if (NesCore.Firmware.FirmwareIndex.Current.ReadPick("saturn", "bios") is { Length: SaturnBios.Size } lib)
+            return SaturnBios.FromImage(lib);
+        var dirs = new List<string>(SearchDirs) { AppContext.BaseDirectory };
+        try { var d = Path.GetDirectoryName(discPath ?? ""); if (!string.IsNullOrEmpty(d)) dirs.Add(d); }
+        catch (ArgumentException) { }
+        foreach (var dir in dirs)
+        {
+            IEnumerable<string> files;
+            try { files = Directory.EnumerateFiles(dir).Where(f => new FileInfo(f).Length == SaturnBios.Size).Take(64).ToList(); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException) { continue; }
+            foreach (var f in files)
+            {
+                SaturnBios b;
+                try { b = SaturnBios.FromFile(f); }
+                catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException) { continue; }
+                if (b.KnownName != null) return b; // only images the catalogue knows
+            }
+        }
+        return null;
+    }
+}
