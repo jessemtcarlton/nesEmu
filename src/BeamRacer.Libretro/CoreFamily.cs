@@ -99,6 +99,15 @@ public sealed record CoreFamily(string Id, string Name, IReadOnlyList<string> Ex
             new("beamracer_ps1_analog", "Pads start in analog mode (DualShock; the RetroPad has no Analog button)", ["off", "on"]),
             new("beamracer_ps1_interpolation", "Sound interpolation (Gaussian = the console)", NesCore.Audio.SampleInterpolator.Keys),
         ], [.. Ps1Core.Ps1Bios.KnownFileNames]),
+        new("n64", "BeamRacer Nintendo 64", ["z64", "n64", "v64"], [ConsoleSystem.Nintendo64],
+        [
+            new("beamracer_n64_save_type", "Save type (auto: the game list)", ["auto", "eeprom4k", "eeprom16k", "sram", "flash"]),
+            new("beamracer_n64_expansion", "Expansion Pak (8 MB)", ["on", "off"]),
+            new("beamracer_n64_pak1", "Pak in controller 1", ["controller", "rumble", "none"]),
+            new("beamracer_n64_pak2", "Pak in controller 2", ["none", "controller", "rumble"]),
+            new("beamracer_n64_pak3", "Pak in controller 3", ["none", "controller", "rumble"]),
+            new("beamracer_n64_pak4", "Pak in controller 4", ["none", "controller", "rumble"]),
+        ], []),
         new("atari", "BeamRacer Atari", ["a26", "a78", "a52", "lnx", "lyx", "j64", "jag", "abs"], [], [], ["5200.rom", "lynxboot.img", "jagboot.rom"]),
     ];
 

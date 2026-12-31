@@ -88,6 +88,9 @@ public static class CoreFactory
 #if LR_PS1
         "ps1" => true,
 #endif
+#if LR_N64
+        "n64" => true,
+#endif
         _ => false,
     };
 
@@ -394,6 +397,29 @@ public static class CoreFactory
                 catch { foreach (var d in discs) d.Dispose(); throw; }
 #pragma warning restore CA2000
                 return ps;
+            }
+#endif
+#if LR_N64
+            case "n64":
+            {
+                var n = new N64Core.Nintendo64
+                {
+                    SaveOverride = option("beamracer_n64_save_type") switch
+                    {
+                        "eeprom4k" => N64Core.N64SaveType.Eeprom4K, "eeprom16k" => N64Core.N64SaveType.Eeprom16K, "sram" => N64Core.N64SaveType.Sram,
+                        "flash" => N64Core.N64SaveType.FlashRam, _ => N64Core.N64SaveType.Auto,
+                    },
+                    ExpansionPak = option("beamracer_n64_expansion") != "off",
+                    SampleRate = SampleRate,
+                };
+                for (int p = 0; p < 4; p++)
+                    n.Paks[p] = option($"beamracer_n64_pak{p + 1}") switch
+                    {
+                        "controller" => N64Core.N64Pak.ControllerPak, "rumble" => N64Core.N64Pak.RumblePak, "none" => N64Core.N64Pak.None,
+                        _ => p == 0 ? N64Core.N64Pak.ControllerPak : N64Core.N64Pak.None,
+                    };
+                n.LoadRom(RomFiles.IsZip(data) ? RomFiles.ExtractRom(data, fileName, RomFiles.Nintendo64Extensions).Data : data);
+                return n;
             }
 #endif
             default:

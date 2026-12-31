@@ -17,6 +17,8 @@ public sealed class PadMap
     public uint[] Buttons { get; } = new uint[16];
     /// <summary>Up, down, left, right of the right analog stick (0 when the console has no second d-pad).</summary>
     public uint[] RightStick { get; } = new uint[4];
+    /// <summary>The core's stick Y is up-positive (the Nintendo 64's): the RetroPad's (down-positive) is negated.</summary>
+    public bool UpPositive { get; private set; }
     /// <summary>Up, down, left, right of the d-pad, which the left analog stick also drives.</summary>
     public uint[] Dpad { get; } = new uint[4];
     /// <summary>The port's analog stick axes (left X, Y, right X, Y; an entry is null when the port lacks it), or null when the
@@ -39,6 +41,8 @@ public sealed class PadMap
                 ["II", "III", "Select", "Run", null, null, null, null, "I", "IV", "V", "VI", "", "", "", ""],
             ConsoleSystem.PlayStation =>
                 ["Cross", "Square", "Select", "Start", null, null, null, null, "Circle", "Triangle", "L1", "R1", "L2", "R2", "L3", "R3"],
+            ConsoleSystem.Nintendo64 => // the C buttons are the right stick (RightStick), the stick the left one
+                ["A", "B", "", "Start", null, null, null, null, "", "", "L", "R", "Z", "", "", ""],
             ConsoleSystem.VirtualBoy =>
                 ["B", "", "Select", "Start", "Left Up", "Left Down", "Left Left", "Left Right", "A", "", "L", "R", "", "", "", ""],
             ConsoleSystem.PokemonMini =>
@@ -100,8 +104,13 @@ public sealed class PadMap
         for (int d = 0; d < 4; d++) map.Dpad[d] = map.Buttons[RetroDevice.Up + d];
         if (core.System == ConsoleSystem.VirtualBoy)
             for (int d = 0; d < 4; d++) map.RightStick[d] = Bit(new[] { "Right Up", "Right Down", "Right Left", "Right Right" }[d]);
-        // analog sticks the core describes for this port ("Left stick X" ... "Right stick Y" of the port's device)
-        string[] axes = ["Left stick X", "Left stick Y", "Right stick X", "Right stick Y"];
+        if (core.System == ConsoleSystem.Nintendo64)
+            for (int d = 0; d < 4; d++) map.RightStick[d] = Bit(new[] { "C Up", "C Down", "C Left", "C Right" }[d]);
+        // analog sticks the core describes for this port ("Left stick X" ... "Right stick Y" of the port's device; the Nintendo 64's
+        // one stick, "Stick X" / "Stick Y", is the left stick, its Y up-positive)
+        bool n64 = core.System == ConsoleSystem.Nintendo64;
+        map.UpPositive = n64;
+        string[] axes = n64 ? ["Stick X", "Stick Y", "", ""] : ["Left stick X", "Left stick Y", "Right stick X", "Right stick Y"];
         var sticks = new InputControl?[4];
         for (int a = 0; a < 4; a++)
             sticks[a] = core.Input.Controls.FirstOrDefault(c => c.Kind == InputControlKind.Axis && c.Device == ports[port].Name && c.Name == axes[a]);
