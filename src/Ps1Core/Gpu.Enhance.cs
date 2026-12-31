@@ -120,13 +120,18 @@ public sealed partial class Gpu
     }
 
     /// <summary>Draws the polygon just drawn into the real VRAM again into the enhanced one: from the precise copies of the
-    /// vertices that have one, the integer vertex for the rest (a polygon with none is drawn exactly as on the console).</summary>
+    /// vertices that have one, the integer vertex for the rest (a polygon with none is drawn exactly as on the console). The
+    /// integer vertices of a polygon that has both are moved by the precise ones' mean offset from their integers: a sprite
+    /// made from one projected point and corners the game adds to its integer word (Silent Hill's snowflakes) keeps its shape
+    /// and size and moves with the point.</summary>
     void EnhancedPolygon(ReadOnlySpan<Vertex> v, uint c)
     {
         bool gouraud = (c & 0x10) != 0, quad = (c & 0x08) != 0;
         int n = quad ? 4 : 3, per = _textured ? 2 : 1;
         Span<PreciseVertex> p = stackalloc PreciseVertex[4], whole = stackalloc PreciseVertex[4];
         bool any = false;
+        int matched = 0, got = 0; // got: bit i for a precise vertex i
+        double offX = 0, offY = 0;
         var pg = _pg!;
         for (int i = 0; i < n; i++)
         {
@@ -139,8 +144,18 @@ public sealed partial class Gpu
             if (!pg.Matches(tag, Fifo[at])) continue;
             double x = pg.X[tag] + OffsetX, y = pg.Y[tag] + OffsetY;
             if (!_subpixel) { x = Math.Floor(x + 0.5); y = Math.Floor(y + 0.5); }
+            offX += x - q.X; offY += y - q.Y; matched++; got |= 1 << i;
             q.X = x; q.Y = y; q.W = pg.W[tag];
             any = true;
+        }
+        if (any && matched < n)
+        {
+            offX /= matched; offY /= matched;
+            for (int i = 0; i < n; i++)
+            {
+                if ((got & 1 << i) != 0) continue;
+                p[i].X += offX; p[i].Y += offY;
+            }
         }
         int minX = v[0].X, maxX = v[0].X, minY = v[0].Y, maxY = v[0].Y;
         for (int i = 1; i < n; i++)

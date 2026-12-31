@@ -102,8 +102,36 @@ static partial class Ps1Test
 
         PerspectiveChecks();
         TinyChecks();
+        MixedChecks();
         LmChecks();
         EnhancedStates();
+    }
+
+    /// <summary>A sprite from one projected point: vertex 1 from RTPS at (10.5, 10.5), vertices 2 and 3 the game's integer
+    /// corners (16, 10) and (10, 16) (the point's word plus 6). The corners move by the precise vertex's offset, (0.5, 0.5), so
+    /// the triangle is (10.5, 10.5) (16.5, 10.5) (10.5, 16.5): rows 11-15, x from 11 to 26 - y, 15 pixels by hand, (15, 11)
+    /// among them; unmoved corners would leave (15, 11) on the right edge, not drawn.</summary>
+    static void MixedChecks()
+    {
+        var m = Machine(Loop, Nop);
+        var g = m.Gpu;
+        g.WriteGp1(0);
+        g.WriteGp0(0xE3000000); g.WriteGp0(0xE4000000 | 511u << 10 | 1023); g.WriteGp0(0xE5000000);
+        m.SetEnhancements(true, true, true);
+        var gte = m.Cpu.Gte;
+        gte.WriteControl(0, 0x1000); gte.WriteControl(1, 0); gte.WriteControl(2, 0x1000); gte.WriteControl(3, 0); gte.WriteControl(4, 0x1000);
+        for (int r = 5; r <= 7; r++) gte.WriteControl(r, 0);
+        gte.WriteControl(24, 0); gte.WriteControl(25, 0); gte.WriteControl(26, 1000);
+        gte.WriteData(0, 21u | 21u << 16); gte.WriteData(1, 2000); // 1000 * 21 / 2000 = 10.5
+        gte.Command(0x4A080001);
+        g.WriteGp0(0x200000FF);
+        m.Pgxp!.Incoming = m.Pgxp.SxyTag[2];
+        g.WriteGp0(gte.ReadData(14));
+        m.Pgxp.Incoming = 0;
+        g.WriteGp0(16u | 10u << 16);
+        g.WriteGp0(10u | 16u << 16);
+        Check(Count(m, 0, 0, 32, 32) == 21 && CountE(m, 0, 0, 32, 32) == 15 && Ev(m, 15, 11) != 0 && Ev(m, 11, 15) != 0 && Ev(m, 10, 10) == 0,
+            $"Enhance: a sprite's integer corners move with its precise point ({CountE(m, 0, 0, 32, 32)} pixels, 15 by hand; console {Count(m, 0, 0, 32, 32)}, 21 by hand; (15, 11) {Ev(m, 15, 11):X4})");
     }
 
     /// <summary>RTPS with lm set clamps a negative IR1 to 0, so SX is the screen centre and not the vertex's place: the precise
