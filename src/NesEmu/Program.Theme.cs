@@ -223,7 +223,7 @@ static partial class Program
     /// <summary>
     /// The windows the other passes don't open, shot and audited (Theme.Audit): netplay host / join and statistics, the
     /// licences (about), NTSC palette adjust, cheat list paste, a prompt, VR settings, tilt controls and the RetroAchievements
-    /// login. Modal dialogs are captured and closed by Theme.ShownHook as soon as they show (nothing is applied).
+    /// login, the memory card manager. Modal dialogs are captured and closed by Theme.ShownHook as soon as they show (nothing is applied).
     /// </summary>
     static int UiScreensSelfTest(MainForm form, EmulatorHost host, Action<Form, string> shot)
     {
@@ -276,6 +276,7 @@ static partial class Program
             Modal("tilt-controls", form.ShowTiltControls);
             if (host.IsLoaded) Modal("controllers", () => form.ShowControllers()); // four tab pages: the hidden ones are audited too
             Modal("about", () => { using var a = new AboutForm(); a.ShowDialog(form); });
+            Modal("memory-cards", form.ShowMemoryCards); // File > Memory cards: the running game's system, two panes
             Modal("prompt", () => Viewers.PromptDialog.Ask(form, "Rename", ("Name", "Selftest game"), ("Note", "")));
             Modeless(new LicencesForm(), "about-licences");
             Modeless(new CheatPasteForm(), "cheat-paste");

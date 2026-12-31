@@ -1,3 +1,4 @@
+using NesCore.MemoryCards;
 using NesCore.Systems;
 using Ps1Core;
 
@@ -14,6 +15,8 @@ public sealed partial class SystemMenusModel
         h.Ps1FastBootSetting = s.Ps1FastBoot;
         h.Ps1Card2Setting = s.Ps1Card2;
         h.Ps1AnalogSetting = s.Ps1Analog;
+        h.Ps1SharedCardsSetting = s.Ps1SharedCards;
+        h.Ps1CardChoiceOf = game => s.Ps1CardChoices.TryGetValue(game, out var c) ? c : "";
         h.ApplyPs1Pads();
         h.SetPs1Enhancements(s.Ps1PreciseGeometry, s.Ps1PerspectiveCorrect, s.Ps1SubpixelRaster);
     }
@@ -43,6 +46,9 @@ public sealed partial class SystemMenusModel
                 Tip: "The disc's program starts where the BIOS would show its intro. No BIOS code is changed.", Row: "ps1-fastboot"),
             new SettingsMenuItem("Memory card in slot &2", _settings.Ps1Card2, true, () => { _settings.Ps1Card2 = !_settings.Ps1Card2; ChangedPs1(false); },
                 Tip: "A second memory card. Its contents are kept with slot 1's in the game's save.", Row: "ps1-card2"),
+            new SettingsMenuItem(Ps1CardChoice.SharedSettingText.Replace("shared", "&shared", StringComparison.Ordinal), _settings.Ps1SharedCards, true,
+                () => { _settings.Ps1SharedCards = !_settings.Ps1SharedCards; ChangedPs1(false); },
+                Tip: Ps1CardChoice.SharedSettingTip, Row: "ps1-shared-cards"),
             new SettingsMenuItem("Pads start in &analog mode (DualShock)", _settings.Ps1Analog, true, () => { _settings.Ps1Analog = !_settings.Ps1Analog; ChangedPs1(false); },
                 Tip: "The pads start with their sticks on, as if Analog were pressed; Analog still toggles them.", Row: "ps1-analog"),
             new SettingsMenuItem("&Precise geometry (PGXP, less wobble)", _settings.Ps1PreciseGeometry, true,

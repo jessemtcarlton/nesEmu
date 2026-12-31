@@ -25,6 +25,7 @@ public partial class MainActivity
         _host.Ps1AnalogSetting = Store.GetBoolean(PrefPs1Analog, false);
         _host.SetPs1Enhancements(Store.GetBoolean(PrefPs1Precise, false), Store.GetBoolean(PrefPs1Perspective, false), Store.GetBoolean(PrefPs1Subpixel, false));
         Spu.DefaultInterpolation = SampleInterpolator.FromNumber(Store.GetInt(PrefPs1Interp, 0));
+        AndroidCardHost.Apply(_host, Store); // the shared memory cards and each game's choice
         Ps1BiosFile.Chosen = File.Exists(Ps1BiosPath) ? Ps1BiosPath : null; // an imported BIOS runs every region
     }
 
@@ -53,6 +54,11 @@ public partial class MainActivity
             LoadPs1Prefs();
             _host.ApplyPs1Pads();
         }), [PrefPs1Card2]);
+        Bind("ps1-shared-cards", () => Toggle(RL, () => Store.GetBoolean(AndroidCardHost.PrefShared, false), v =>
+        {
+            Store.Edit()!.PutBoolean(AndroidCardHost.PrefShared, v)!.Apply();
+            LoadPs1Prefs();
+        }), [AndroidCardHost.PrefShared]);
         Bind("ps1-analog", () => Toggle(RL, () => _host.Ps1AnalogSetting, v =>
         {
             Store.Edit()!.PutBoolean(PrefPs1Analog, v)!.Apply();

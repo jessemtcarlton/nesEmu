@@ -57,6 +57,7 @@ using NesCore;
 //   NesTest fmtownssweep <folder> --roms <folder> [--seconds N] [--jobs 1|2] [--json <file>]   (FM Towns: boots every disc image in a folder, no pictures kept; FmTownsProbe.cs)
 //   NesTest fmtownstest [--roms <folder or zip>]   (FM Towns: chips, floppy and CD images, input; with the user's ROMs a self-written boot floppy, states, determinism, FmTownsTest.cs)
 //   NesTest ps1test [--bios file] [--disc path]... [--frames N] [--shots dir] [--json file]   (PlayStation: CPU, GTE, GPU pixels, DMA, timers, CD on a synthetic disc, pad and card, states; with the BIOS boot checks, Ps1Test.cs)
+//   NesTest cardtest [--real dir]   (the memory card manager: PlayStation cards, Sega CD and PC Engine backup RAM, Saturn backup memory, the shared cards, the running game's memory read-only; --real lists a folder's cards, read only, CardTest.cs)
 //   NesTest saturntest [--bios file] [--disc path] [--frames N]   (Saturn: SH-2 fetch, SCU DSP / DMA / interrupts, SMPC, VDP2 and VDP1 pixels, CD block on a synthetic disc, SCSP and 68EC000, states; with a BIOS a boot check, SaturnTest.cs)
 //   NesTest ps1probe <disc|none|file.exe> --bios <file> [--frames N] [--every K] [--shots dir] [--fast] [--tty]   (PlayStation boot investigation, Ps1Probe.cs)
 //   NesTest sh2test [--root <dir with testroms/>] [--only <file>|extra] [--max N] [--show N] [--bench]   (SH-2: SH-4 single-step data + hand-written, Sh2Test.cs)
@@ -252,6 +253,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "x86test" => X86Test.Run(args),
     "fmtownstest" => FmTownsTest.Run(args),
     "ps1test" => Ps1Test.Run(args),
+    "cardtest" => CardTest.Run(args), // the memory card manager's formats and rules (CardTest.cs)
     "saturntest" => SaturnTest.Run(args),
     "sndinterp" => SoundInterpTest.Tool(args), // the S-DSP's and SPU's sample interpolation on a game: WAVs, bands, speed (SoundInterpTest.Tool.cs)
     "ps1probe" => Ps1Probe.Run(args),

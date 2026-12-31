@@ -61,6 +61,7 @@ name ends in "…") closes it as before.
 | Auto states | | submenu, below |
 | State Slot | | Slot 0 ... Slot 9, each with its thumbnail and the time it was saved ("(empty)" otherwise); shortcuts 0 ... 9 |
 | Battery Save | | submenu, below |
+| Memory cards… | | the memory card manager: every game's PlayStation cards, Sega CD and PC Engine backup RAM, side by side ([Memory cards](saves-and-states.md#memory-cards)) |
 | Movie | | submenu, below |
 | Screenshot | F12 | save the game's picture as PNG |
 | Screenshot (as displayed) | Shift+F12 | save the picture as displayed (filter, frame) |
@@ -322,6 +323,9 @@ Every item restarts a running MSX game.
   BeamRacer has no PlayStation BIOS of its own. See [Firmware](firmware.md).
 - **Fast boot (skip the BIOS intro)**: the game starts where the BIOS would show its intro.
 - **Memory card in slot 2**: a second memory card (saved with the first in the game's save once anything is on it).
+- **Every game uses the shared memory cards**: one pair of cards for every game, as on a console, instead of each game's own;
+  a game can still choose its own in [File > Memory cards](saves-and-states.md#memory-cards). Applies at the next start of
+  the game.
 - **Pads start in analog mode (DualShock)**: the pads come up in analog mode, as if Analog were pressed (the Analog row
   still switches it).
 - **Precise geometry (PGXP, less wobble)**: 3D vertices keep the GTE's full precision and depth, so models wobble and jitter

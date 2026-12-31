@@ -31,7 +31,7 @@ public sealed partial class EmulatorHost
     /// <summary>Size in bytes of the current cartridge's battery RAM (0 if none).</summary>
     public int BatterySize => CartCore is { } k ? (k.HasBattery ? k.BatteryRam?.Length ?? 0 : 0) : Nes.Cart is { HasBattery: true } c ? c.Mapper.SaveRam.Length : 0;
     /// <summary>The running game's battery save file (.srm for the Super NES, .sav for the rest), or null.</summary>
-    public string? BatteryFile => RomPath == null ? null : SavePathFor(RomName, RunningSystem);
+    public string? BatteryFile => RomPath == null ? null : CartCore != null ? CartSavePath(RunningSystem) : SavePathFor(RomName, RunningSystem);
     /// <summary>The battery save file extension of the running console (".sav", ".srm").</summary>
     public string BatteryExtension => RomFiles.BatteryExtension(RunningSystem);
 

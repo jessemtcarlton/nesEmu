@@ -8,6 +8,7 @@ using Java.Nio;
 using MdCore;
 using NesCore;
 using NesCore.Display;
+using NesCore.MemoryCards;
 using NesCore.Music;
 using NesCore.Systems;
 using PceCore;
@@ -619,6 +620,14 @@ public sealed unsafe partial class EmulatorHost
 
     // ------------------------------------------------------------------ battery saves of the other consoles
 
+    /// <summary>The running game's battery save file: its own, or for a PlayStation game the shared memory cards when it uses them
+    /// (Settings &gt; PlayStation and its own choice in the memory card manager; NesCore/MemoryCards/Ps1CardChoice.cs).</summary>
+    string? CartSavePath(ConsoleSystem system) =>
+        _saveFile == null ? null : system == ConsoleSystem.PlayStation && RomName != null ? Ps1CardChoice.FileFor(_saveFile, Ps1SharedCardsSetting, Ps1CardChoiceOf?.Invoke(SaveBase ?? RomName)) : _saveFile;
+
+    /// <summary>The file the running game's battery save is written to (the shared PlayStation cards when it uses them).</summary>
+    public string? BatteryPath => CartCore is { } k ? CartSavePath(k.System) : _saveFile;
+
     /// <summary>Loads the game's save file (RAM; for Game Boy MBC3 cartridges also the clock, which is moved on by the time the
     /// game was off).</summary>
     void LoadCartBattery()
@@ -626,7 +635,7 @@ public sealed unsafe partial class EmulatorHost
         var c = CartCore!;
         try
         {
-            if (c.HasBattery && _saveFile != null && _saves.Read(_saveFile) is { } save) // as staged, if a write is pending (the same lock)
+            if (c.HasBattery && CartSavePath(c.System) is { } path && _saves.Read(path) is { } save) // as staged, if a write is pending (the same lock)
             {
                 c.LoadBatteryRam(save);
                 if (c is GameBoy gb)
@@ -648,10 +657,10 @@ public sealed unsafe partial class EmulatorHost
         var c = CartCore!;
         SaveCbmMedia();
         SaveSlotBBattery();
-        if (!c.HasBattery || _saveFile == null || c.GetBatteryRam() is not { } data) return;
+        if (!c.HasBattery || CartSavePath(c.System) is not { } path || c.GetBatteryRam() is not { } data) return;
         var copy = (byte[])data.Clone(); // staged: the write happens outside EmuLock, from this copy
-        if (c.System == ConsoleSystem.SegaCd) _saves.Stage(_saveFile, copy, _cartLayout, (int)MegaCd.LayoutOf(copy));
-        else _saves.Stage(_saveFile, copy);
+        if (c.System == ConsoleSystem.SegaCd) _saves.Stage(path, copy, _cartLayout, (int)MegaCd.LayoutOf(copy));
+        else _saves.Stage(path, copy);
         _lastSaved = (byte[]?)c.BatteryRam?.Clone();
     }
 

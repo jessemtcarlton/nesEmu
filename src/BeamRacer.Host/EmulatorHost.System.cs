@@ -4,6 +4,7 @@ using GwCore;
 using MdCore;
 using NesCore;
 using NesCore.Display;
+using NesCore.MemoryCards;
 using NesCore.Systems;
 using PceCore;
 using PmCore;
@@ -554,6 +555,14 @@ public sealed partial class EmulatorHost
     /// <summary>Battery save file of a game identity on a system (.srm for the Super NES, .sav for the rest).</summary>
     public static string SavePathFor(string romName, ConsoleSystem system) => Path.Combine(Settings.SaveDir, romName + RomFiles.BatteryExtension(system));
 
+    /// <summary>The running game's battery save file: its own, or for a PlayStation game the shared memory cards when it uses them
+    /// (Settings &gt; PlayStation and its own choice in the memory card manager; NesCore/MemoryCards/Ps1CardChoice.cs).</summary>
+    string CartSavePath(ConsoleSystem system)
+    {
+        string own = SavePathFor(RomName, system);
+        return system == ConsoleSystem.PlayStation ? Ps1CardChoice.FileFor(own, Ps1SharedCardsSetting, Ps1CardChoiceOf?.Invoke(RomName)) : own;
+    }
+
     /// <summary>Loads the game's save file (RAM; for Game Boy MBC3 cartridges also the clock, which is moved on by the time the
     /// game was off).</summary>
     void LoadCartBattery()
@@ -561,7 +570,7 @@ public sealed partial class EmulatorHost
         var c = CartCore!;
         try
         {
-            var p = SavePathFor(RomName, c.System);
+            var p = CartSavePath(c.System);
             if (c.HasBattery && RomPath != null && _saves.Read(p) is { } save) // as staged, if a write is pending (the same lock)
             {
                 c.LoadBatteryRam(save);
@@ -585,7 +594,7 @@ public sealed partial class EmulatorHost
         SaveCbmMedia();
         SaveSlotBBattery();
         if (!c.HasBattery || RomPath == null || c.GetBatteryRam() is not { } data) return;
-        string path = SavePathFor(RomName, c.System);
+        string path = CartSavePath(c.System);
         var copy = (byte[])data.Clone(); // staged: the write happens outside EmuLock, from this copy
         if (c.System == ConsoleSystem.SegaCd) _saves.Stage(path, copy, _cartLayout, (int)MegaCd.LayoutOf(copy));
         else _saves.Stage(path, copy);

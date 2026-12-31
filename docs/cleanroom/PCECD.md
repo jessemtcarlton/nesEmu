@@ -240,3 +240,10 @@ loose files (forwards, backwards, scattered, a damaged entry), the drive's hands
 ADPCM's ports, decoding, flags and DMA, the System Card booting a test disc whose program calls the BIOS and checks the
 results, the PSG driver playing a test song (`--part psg`), and EX_GETFNT, CD_SUBRD and AD_CPLAY by another test program
 (`--part cdbios`). The Redump set's discs were run with `compat` (`docs/site/data/compat/pcecd.json`).
+
+## Memory card manager (NesCore/MemoryCards/PceBackupRam.cs)
+
+The backup RAM's "HUBM" layout as BeamRacer's own system card writes it (above): the end and first-free pointers, the
+entries (size with the 16-byte header, the negated byte sum, the 12-byte name) and the two zero bytes after the last. Games
+that wrote their RAM with an original system card read in the manager only as far as they follow the same layout
+(unverified on such a RAM).

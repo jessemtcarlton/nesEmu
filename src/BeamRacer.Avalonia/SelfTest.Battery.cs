@@ -40,5 +40,26 @@ static partial class SelfTest
         Check(files > before, $"sync: a state saved in a new slot reaches the sync folder in the background ({before} -> {files} files)");
         model.Press(SettingsModel.Row("sync-stop"));
         Check(s.SyncFolder == null && ui.Last == BatterySyncModel.SyncOff, "sync: Settings > Saves and states > Stop syncing turns it off");
+        MemoryCardChecks(session, ui, menus);
+    }
+
+    /// <summary>File &gt; Memory cards: the item opens the manager; the window shows the running system's memory in two panes, in
+    /// the dark theme, every control with a tip.</summary>
+    static void MemoryCardChecks(AppSession session, TestUi ui, List<MenuNode> menus)
+    {
+        var item = menus.First(m => m.Text == "_File").Items.FirstOrDefault(n => n.Text == NesCore.MemoryCards.MemoryCardManager.MenuText.Replace('&', '_'));
+        int before = ui.MemoryCardsShown;
+        item?.Click?.Invoke();
+        Check(item != null && ui.MemoryCardsShown == before + 1 && item.Description == NesCore.MemoryCards.MemoryCardManager.MenuTip,
+            "memory cards: File > Memory cards opens the manager, with its description");
+        var w = new MemoryCardsWindow(session, ui);
+        w.Show();
+        Pump();
+        var (system, left, right, summary) = w.TestState();
+        Check(system == NesCore.MemoryCards.MemoryCardManager.SystemName(NesCore.MemoryCards.CardSystem.PlayStation) && summary.Length > 0,
+            $"memory cards: the window opens on the PlayStation cards with a summary under each card ({left} and {right} saves; {summary})");
+        using (var shot = Shot(w, "avalonia-memory-cards")) Check(shot != null && DarkCorner(shot), "memory cards: the window is drawn in the dark theme");
+        TipsAudit(w, "memory cards");
+        w.Close();
     }
 }

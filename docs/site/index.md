@@ -28,8 +28,8 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 6 partial, 4 in progress, 1 queued |
 | Core and CPU projects | 21 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 385,624 in 2,174 files |
-| Test commands | 183 `NesTest` commands (`tools/NesTest/Program.cs`) |
+| Source lines (non-blank C# and assembly) | 388,941 in 2,187 files |
+| Test commands | 184 `NesTest` commands (`tools/NesTest/Program.cs`) |
 | Games checked by sweeps | 11,688 titles in 37 sets, 11,050 ok (94.5%) |
 
 ## Platforms
@@ -565,6 +565,7 @@ As stated in the repository (the source column says where); `docsite` does not r
 | Atari Jaguar | inspecttest: the viewer interfaces on BeamRacer's Jaguar test program and Tempest 2000 (reads leave state and picture unchanged, recorded image hashes, 120 frames viewed against a twin run, the main layer, sprites, palettes and tiles hold what the core drew, each check proven by a mutation) | `NesTest inspecttest` | inspecttest: all checks passed (1076 checks over every system with test ROMs and the ROM sets present) | tools/NesTest/InspectTest.Newer.cs, run on branch viewers-new, 2026-12-29 |
 | Atari Jaguar | Jaguar test programs (GPU / DSP instructions and the scoreboard's wait states, Object Processor, CRY / RGB colour, blitter, file formats, the whole machine: video interrupt, GPU / DSP start, DSP sound, joypads, states, built-in boot, the picture's columns and PWIDTH per line; the UART, the cartridge window, IINC's sign, B_CMD's diagnostic bit, the blitter's and Object Processor's times, the 68000's bus priority) | `NesTest jaguartest` | all pass (177 checks); 32 deliberate breaks each caught (14 before, 18 this round) | tools/NesTest/JaguarTest.cs |
 | Atari Jaguar | Speed (one thread, scripted input, 1200 frames) | `NesTest consolebench <game>... --frames 1200` | Fight for Life 242 fps (25% of real time; was 55, 108%), Tempest 2000 204 (29%; was 141), Doom 198 (30%; was 168), Alien vs Predator 193 (31%; was 203), Cybermorph 147 (41%; was 191); all 46 games at least twice real time (the slowest, Bubsy, 125 fps, 48%); no allocation a frame | branch jaguar |
+| PlayStation | Memory card manager: a hand-built card's directory, links and icons; copy, move, delete, undelete and format checked against psx-spx's layout by a validator of the test's own; .mcs / .gme / .mem round trips; damaged cards named; the Sega CD, PC Engine and Saturn layouts; the shared cards reaching the core; the running game's card refused; each group proven by breaking the code on purpose. With --real, the user's own cards read (directory only) | `NesTest cardtest [--real <folder>]` | all passed; the two real cards read (14 saves, one of them with no title frame, reported) | tools/NesTest/CardTest.cs |
 | PlayStation | The SPU's output-only sample interpolation (in ps1test): Gaussian output, ports and sound RAM bit for bit against hashes recorded before the choice existed (eight voices with pitch modulation, noise, reverb and the captures; with the BIOS, its intro's sound and state hash after 900 frames, re-recorded after GPUSTAT bit 31's 480-line change moved the intro's timing); the same ports, sound RAM and state hash under cubic, sinc and linear; samples worked by hand on an impulse (also across both ends of a block); sinc keeps an 11.8 kHz tone 6.6 dB louder than Gaussian (cubic 4.9 dB); each check proven by breaking the code on purpose | `NesTest ps1test --bios <file>` | ps1test: all passed | tools/NesTest/SoundInterpTest.Checks.cs, run on branch worktree-agent-ab591bce7fcea29be, 2026-12-30 |
 | PlayStation | PlayStation unit checks: CPU delay slots and exceptions, GTE results, GPU rasteriser pixels against hand-worked cases, DMA / timers / vertical blank period, CD command sequences on a synthetic disc, pad and memory card protocol (both slots, the analog start), save-state round trip and determinism, the RetroAchievements hash and an .m3u disc swap on synthetic discs; each group proven by breaking the code on purpose | `NesTest ps1test` | all passed | tools/NesTest/Ps1Test.cs |
 | PlayStation | Boot of the user's discs on SCPH-1001 (5400 frames each, headless, Start and Cross pressed in turn from frame 2000; what the pictures showed noted by a person) | `NesTest ps1test --bios <file> --disc <path>... --frames 5400 --press 2000 --notes <file> --json docs/site/data/compat/ps1.json` | see the compatibility list | tools/NesTest/Ps1Test.cs |
@@ -586,8 +587,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | Project | Files | Lines |
 |---|---|---|
 | `src/AtariCore` | 100 | 13,579 |
-| `src/BeamRacer.Avalonia` | 104 | 17,195 |
-| `src/BeamRacer.Host` | 129 | 18,597 |
+| `src/BeamRacer.Avalonia` | 105 | 17,561 |
+| `src/BeamRacer.Host` | 130 | 18,652 |
 | `src/BeamRacer.Libretro` | 23 | 1,580 |
 | `src/BeamRacer.Sdk` | 42 | 788 |
 | `src/CommodoreCore` | 64 | 10,405 |
@@ -600,9 +601,9 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/Mos6502Core` | 8 | 839 |
 | `src/MsxCore` | 48 | 9,648 |
 | `src/MusicCore` | 51 | 6,380 |
-| `src/NesAndroid` | 149 | 27,433 |
-| `src/NesCore` | 468 | 74,259 |
-| `src/NesEmu` | 154 | 27,589 |
+| `src/NesAndroid` | 150 | 27,846 |
+| `src/NesCore` | 476 | 75,793 |
+| `src/NesEmu` | 155 | 27,909 |
 | `src/PceCore` | 43 | 10,385 |
 | `src/PmCore` | 26 | 2,825 |
 | `src/Ps1Core` | 29 | 6,319 |
@@ -617,8 +618,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `tools/Feasibility` | 3 | 470 |
 | `tools/FeasibilityAndroid` | 1 | 61 |
 | `tools/FeasibilityKernels` | 30 | 5,007 |
-| `tools/NesTest` | 349 | 96,473 |
-| total | 2,174 | 385,624 |
+| `tools/NesTest` | 350 | 97,102 |
+| total | 2,187 | 388,941 |
 
 ## Compatibility statuses
 

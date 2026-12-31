@@ -227,7 +227,9 @@ The firmware, Set the ROMs, Forget the ROMs and the mouse in pad port 2.
 
 ### PlayStation
 
-Set the BIOS file, Use the library's BIOS (forget the file), fast boot, the memory card in slot 2, the pads starting in analog
+Set the BIOS file, Use the library's BIOS (forget the file), fast boot, the memory card in slot 2, **Every game uses the shared
+memory cards** (one pair of cards for every game unless a game chose its own in the [memory card
+manager](saves-and-states.md#memory-cards); applies at the next start of the game), the pads starting in analog
 mode, the three picture enhancements: Precise geometry (PGXP, less wobble), Perspective-correct textures and Subpixel
 rasterising (the last two need the first; they apply at once), and the sound interpolation (also on the Sound page). See
 [Enhancements](enhancements.md#playstation-picture-enhancements).

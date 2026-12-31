@@ -136,3 +136,14 @@ Polygon Texture Mapping and Shading*, 1991). The design below is BeamRacer's own
 A replacement would have to provide the kernel's A0h / B0h / C0h function tables, the exception handler and the event /
 thread / file APIs games call ([SPX] Kernel lists them), the CD boot (SYSTEM.CNF, the EXE loader), the memory card file system
 and the controller drivers; the shell and the intro are optional. That is a large job, queued, not started.
+
+## Memory card manager (NesCore/MemoryCards)
+
+- The card layout (header frame, the 15 directory frames, their states, sizes, links and XOR checksums, the broken-sector list,
+  the title frame with its Shift-JIS title, CLUT and 4-bit icon frames) and the .gme and .mcs files: psx-spx, "Memory Card
+  Data Format". The 4-bit pixel order (low nibble on the left) as psx-spx gives it for the GPU's 4-bit textures.
+- .mem (Connectix): the 64-byte header psx-spx names, skipped. .psv (PlayStation 3) saves: psx-spx gives no field layout, so
+  they are refused, not guessed.
+- Undelete: a deleted entry keeps its state's low nibble (A1-A3) and its links, as psx-spx describes; BeamRacer brings it
+  back only while every block of its chain is still deleted and in no other save (its own rule, not from a document).
+- No card tool's or emulator's code was read.
