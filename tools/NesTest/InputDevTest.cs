@@ -78,7 +78,8 @@ static partial class InputDevTest
         {
             var frame = new InputFrame();
             for (int i = 0; i < choice.Length; i++) layout.Plugs[i].Write(ref frame, choice[i]);
-            bool pulse = f % 60 < 4, start = f % 120 >= 60 && f % 120 < 64;
+            // Start (or the 2600's Game Reset) a few times in the first seconds only, so a game once started is not restarted
+            bool pulse = f % 60 < 4, start = f < 400 && f % 120 >= 60 && f % 120 < 64;
             if (start) layout.SetButtons(ref frame, 0, StartMask(layout));
             foreach (var slot in layout.Slots)
             {
@@ -168,7 +169,7 @@ static partial class InputDevTest
     static uint StartMask(InputLayout layout)
     {
         var b = layout.Ports[0].Buttons;
-        for (int i = 0; i < b.Count; i++) if (b[i] is "Start" or "Run") return 1u << i;
+        for (int i = 0; i < b.Count; i++) if (b[i] is "Start" or "Run" or "Reset") return 1u << i; // Reset: the 2600's Game Reset switch starts a game
         return 0;
     }
 
