@@ -27,6 +27,20 @@
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
     <AndroidPackageFormat>apk</AndroidPackageFormat>
   </PropertyGroup>
+  <!-- Release signing: a Release build is signed with the release key when its keystore is on this machine (never in the
+       repository). BeamRacerSigningDir holds beamracer-release.jks (alias beamracer) and two files with its password,
+       store.pass and key.pass (apksigner reads a password file line by line, so the key needs a file of its own). Without
+       them the SDK's debug key signs, as before. -->
+  <PropertyGroup>
+    <BeamRacerSigningDir Condition="'$(BeamRacerSigningDir)' == ''">$(USERPROFILE)\.beamracer-signing</BeamRacerSigningDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release' And Exists('$(BeamRacerSigningDir)\beamracer-release.jks') And Exists('$(BeamRacerSigningDir)\store.pass') And Exists('$(BeamRacerSigningDir)\key.pass')">
+    <AndroidKeyStore>true</AndroidKeyStore>
+    <AndroidSigningKeyStore>$(BeamRacerSigningDir)\beamracer-release.jks</AndroidSigningKeyStore>
+    <AndroidSigningKeyAlias>beamracer</AndroidSigningKeyAlias>
+    <AndroidSigningStorePass>file:$(BeamRacerSigningDir)\store.pass</AndroidSigningStorePass>
+    <AndroidSigningKeyPass>file:$(BeamRacerSigningDir)\key.pass</AndroidSigningKeyPass>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\NesCore\NesCore.csproj" />
     <ProjectReference Include="..\GbCore\GbCore.csproj" />
