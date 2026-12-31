@@ -262,5 +262,16 @@ static partial class Ps1Test
         // the sprite's texels, so it is texel 1 (blue) and the green texel 2 beside it in VRAM does not bleed in
         Check(Hc(soft, 3, 40) == 0x0000FF && Hc(soft, 3, 41) == 0x0000FF,
             $"Picture: filtering blends no texel outside the primitive's texture coordinates ((3,40) {Hc(soft, 3, 40):X6}, 0000FF by hand)");
+
+        // a red texel beside a transparent one (0000h), magnified 16 times: at u = 1/4 the opaque red has 3/4 of the weight and
+        // is drawn alone (pure red); at u = 3/4 it has 1/4, under half, and the pixel is left out (the sprite's edge stays clean)
+        var edge = PictureMachine(new PictureOptions { TrueColour = true, TextureFilter = true });
+        var e = edge.Gpu;
+        e.WriteGp0(0xA0000000); e.WriteGp0(1u << 16 | 512); e.WriteGp0(1u << 16 | 2); e.WriteGp0(0x001Fu);
+        uint p = 8 | 2u << 7;
+        e.WriteGp0(0x2D000000); e.WriteGp0(10u << 16); e.WriteGp0(1u << 8); e.WriteGp0(10u << 16 | 16); e.WriteGp0(1 | 1u << 8 | p << 16);
+        e.WriteGp0(11u << 16); e.WriteGp0(1u << 8); e.WriteGp0(11u << 16 | 16); e.WriteGp0(1 | 1u << 8);
+        Check(Hc(edge, 4, 10) == 0xFF0000 && Hc(edge, 12, 10) == 0 && Hw(edge, 12, 10) == 0,
+            $"Picture: filtering leaves transparent texels out ((4,10) {Hc(edge, 4, 10):X6}, FF0000 by hand) and a pixel mostly over them undrawn ((12,10) {Hc(edge, 12, 10):X6})");
     }
 }

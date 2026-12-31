@@ -78,6 +78,7 @@ public sealed partial class Gpu
     /// <summary>One enhanced pixel at index <paramref name="i"/> (enhanced coordinates <paramref name="sx"/>, <paramref name="sy"/>):
     /// modulation, dither, semi-transparency and the mask as <see cref="Shade"/>, in 8 bits with true colour. <paramref name="t"/>
     /// is the texel when textured.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     void HdPut(int i, int sx, int sy, int r, int g, int b, uint t)
     {
         var hd = _hd!;
@@ -186,13 +187,14 @@ public sealed partial class Gpu
     /// turns it off to compare (ps1test: the pictures are the same).</summary>
     public static bool ShareRows { get; set; } = true;
 
-    /// <summary>The last 4- or 8-bit texel <see cref="HdTexel"/> read, kept for one primitive (its texture page, CLUT or the VRAM
-    /// may differ for the next).</summary>
+    /// <summary>The last 4- or 8-bit texel <see cref="HdTexel"/> read and the last four <see cref="HdTexelSmooth"/> read, kept
+    /// for one primitive and band (its texture page, CLUT or the VRAM may differ for the next).</summary>
     struct TexelCache
     {
-        public int U, V;
+        public int U, V, BU, BV;
         public ushort W;
-        public TexelCache() => U = int.MinValue;
+        public uint P0, P1, P2, P3;
+        public TexelCache() => U = BU = int.MinValue;
     }
 
     [NonState] int _uMin, _uMax = 255, _vMin, _vMax = 255;
@@ -201,7 +203,7 @@ public sealed partial class Gpu
     /// distance (within the primitive's texels), transparent ones left out; false when more than half the weight is transparent. A 15-bit texel's colour is its
     /// sub-texel where the point falls in its own texel (a texture the game drew keeps its detail). The mask (semi-transparency)
     /// bit is the heaviest opaque texel's.</summary>
-    bool HdTexelSmooth(double tu, double tv, out uint t)
+    bool HdTexelSmooth(double tu, double tv, ref TexelCache tc, out uint t)
     {
         tu = Math.Clamp(tu, _uMin, _uMax); tv = Math.Clamp(tv, _vMin, _vMax);
         double bu = Math.Floor(tu), bv = Math.Floor(tv);
@@ -211,8 +213,14 @@ public sealed partial class Gpu
         uint p0, p1, p2, p3;
         if (_tpDepth < 2)
         {
-            p0 = Expand15Or0(Texel(u0, v0)); p1 = Expand15Or0(Texel(u1, v0));
-            p2 = Expand15Or0(Texel(u0, v1)); p3 = Expand15Or0(Texel(u1, v1));
+            // at N x the same four texels come N times running: kept for the next pixel
+            if (u0 != tc.BU || v0 != tc.BV)
+            {
+                tc.BU = u0; tc.BV = v0;
+                tc.P0 = Expand15Or0(Texel(u0, v0)); tc.P1 = Expand15Or0(Texel(u1, v0));
+                tc.P2 = Expand15Or0(Texel(u0, v1)); tc.P3 = Expand15Or0(Texel(u1, v1));
+            }
+            p0 = tc.P0; p1 = tc.P1; p2 = tc.P2; p3 = tc.P3;
         }
         else
         {
@@ -223,19 +231,30 @@ public sealed partial class Gpu
             p0 = hd[HdTexIndex(u0, su, v0, sv)]; p1 = hd[HdTexIndex(u1, su, v0, sv)];
             p2 = hd[HdTexIndex(u0, su, v1, sv)]; p3 = hd[HdTexIndex(u1, su, v1, sv)];
         }
-        int wsum = 0, r = 0, g = 0, b = 0, bestW = -1;
+        int w0 = (256 - ix) * (256 - iy), w1 = ix * (256 - iy), w2 = (256 - ix) * iy, w3 = ix * iy;
+        if ((p0 & Opaque) != 0 && (p1 & Opaque) != 0 && (p2 & Opaque) != 0 && (p3 & Opaque) != 0)
+        {
+            // all four opaque (the usual case): the weights make 65536
+            int r = (int)((p0 >> 16) & 0xFF) * w0 + (int)((p1 >> 16) & 0xFF) * w1 + (int)((p2 >> 16) & 0xFF) * w2 + (int)((p3 >> 16) & 0xFF) * w3;
+            int g = (int)((p0 >> 8) & 0xFF) * w0 + (int)((p1 >> 8) & 0xFF) * w1 + (int)((p2 >> 8) & 0xFF) * w2 + (int)((p3 >> 8) & 0xFF) * w3;
+            int b = (int)(p0 & 0xFF) * w0 + (int)(p1 & 0xFF) * w1 + (int)(p2 & 0xFF) * w2 + (int)(p3 & 0xFF) * w3;
+            uint heaviest = w0 >= w1 && w0 >= w2 && w0 >= w3 ? p0 : w1 >= w2 && w1 >= w3 ? p1 : w2 >= w3 ? p2 : p3;
+            t = (uint)((r + 32768) >> 16 << 16 | (g + 32768) >> 16 << 8 | (b + 32768) >> 16) | (heaviest & MaskBit);
+            return true;
+        }
+        int wsum = 0, rs = 0, gs = 0, bs = 0, bestW = -1;
         uint best = 0;
-        Add(p0, (256 - ix) * (256 - iy)); Add(p1, ix * (256 - iy)); Add(p2, (256 - ix) * iy); Add(p3, ix * iy);
+        Add(p0, w0); Add(p1, w1); Add(p2, w2); Add(p3, w3);
         if (wsum * 2 < 65536 || bestW < 0) { t = 0; return false; }
         int half = wsum >> 1;
-        t = (uint)((r + half) / wsum << 16 | (g + half) / wsum << 8 | (b + half) / wsum) | (best & MaskBit);
+        t = (uint)((rs + half) / wsum << 16 | (gs + half) / wsum << 8 | (bs + half) / wsum) | (best & MaskBit);
         return true;
 
         void Add(uint p, int w)
         {
             if ((p & Opaque) == 0) return;
             wsum += w;
-            r += w * (int)((p >> 16) & 0xFF); g += w * (int)((p >> 8) & 0xFF); b += w * (int)(p & 0xFF);
+            rs += w * (int)((p >> 16) & 0xFF); gs += w * (int)((p >> 8) & 0xFF); bs += w * (int)(p & 0xFF);
             if (w > bestW) { bestW = w; best = p; }
         }
     }
@@ -346,7 +365,7 @@ public sealed partial class Gpu
     /// with one band). Each pixel is worked out from the planes alone, so the picture does not depend on how rows are shared.</summary>
     void TriRows(int band, int bands)
     {
-        ref readonly TriJob j = ref _tri;
+        TriJob j = _tri; // a copy: its values stay in registers across the pixel writes
         var tc = new TexelCache();
         int hdW = _hdW;
         for (int y = j.Y0 + band; y <= j.Y1; y += bands)
@@ -369,7 +388,7 @@ public sealed partial class Gpu
                 {
                     double tu = uv * inv, tv = vv * inv;
                     bool shown = j.Smooth
-                        ? HdTexelSmooth(Math.Clamp(tu, 0, 255), Math.Clamp(tv, 0, 255), out t)
+                        ? HdTexelSmooth(Math.Clamp(tu, 0, 255), Math.Clamp(tv, 0, 255), ref tc, out t)
                         : HdTexel(Math.Clamp(tu, -0.5, 255.49), Math.Clamp(tv, -0.5, 255.49), ref tc, out t);
                     if (!shown) continue;
                 }
@@ -482,7 +501,7 @@ public sealed partial class Gpu
                 if (_textured)
                 {
                     double tu = j.U0 + j.Su * ((px + 0.5) / n - j.X - 0.5);
-                    if (!(j.Smooth ? HdTexelSmooth(tu, tv, out t) : HdTexel(tu, tv, ref tc, out t))) continue;
+                    if (!(j.Smooth ? HdTexelSmooth(tu, tv, ref tc, out t) : HdTexel(tu, tv, ref tc, out t))) continue;
                 }
                 HdPut(row + px, px, py, j.R, j.G, j.B, t);
             }
@@ -507,7 +526,7 @@ public sealed partial class Gpu
     }
 
     /// <summary>A primitive whose bounds hold at least this many enhanced pixels is drawn by <see cref="HdBands"/>.</summary>
-    const int BandPixels = 16384;
+    const int BandPixels = 4096;
 
     /// <summary>The fill just done (GP0 02h) in the enhanced VRAM: with true colour in the command's 24-bit colour.</summary>
     void HdFill()

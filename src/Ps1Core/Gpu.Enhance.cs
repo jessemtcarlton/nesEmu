@@ -273,7 +273,7 @@ public sealed partial class Gpu
     /// <summary>An interpolated attribute rounded to the nearest whole value and held to 0-255, as <see cref="Interp"/> does.</summary>
     static int Round8(double v)
     {
-        int r = (int)Math.Floor(v + 0.5);
+        int r = (int)(v + 0.5); // toward zero: only differs from rounding down below zero, which is held to 0 anyway
         return r < 0 ? 0 : r > 255 ? 255 : r;
     }
 }
