@@ -212,6 +212,7 @@ public sealed partial class Md : IM68kBus, IZ80Bus
         if (line < Vdp.PictureLines)
         {
             Vdp.RenderLine(line);
+            GunLine(line); // Md.Ports.cs: a light gun that sees this line
             if (Mars != null && Vdp.H40)
             {
                 int row = Vdp.RowOf(line);

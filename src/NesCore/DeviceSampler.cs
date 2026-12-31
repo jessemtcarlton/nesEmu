@@ -152,6 +152,11 @@ public sealed class DeviceSampler
             layout.SetButtons(ref frame, k, conv != null ? conv(b) : b);
         }
         Span<bool> used = stackalloc bool[Players * 5];
+        // the pointer (the mouse, a touch) is player 1's: when player 1 has no live device of a kind, the first live one of that
+        // kind takes it (a Super NES mouse in port 2 alone, a gun in port 2)
+        Span<bool> lent = stackalloc bool[5];
+        foreach (var d in layout.Slots)
+            if (d.Player == 0 && d.Live(layout, frame)) lent[(int)d.Kind] = true;
         foreach (var d in layout.Slots)
         {
             if (!d.Live(layout, frame)) continue;
@@ -159,8 +164,20 @@ public sealed class DeviceSampler
             int k = (int)d.Kind;
             if (used[p * 5 + k]) continue; // one live device of a kind per player takes the movement
             used[p * 5 + k] = true;
+            bool borrow = !lent[k];
+            lent[k] = true;
             var pad = (DevicePad)Volatile.Read(ref _pad[p]);
             int ptr = Volatile.Read(ref _buttons[p]);
+            if (borrow && p != 0)
+            {
+                ptr |= Volatile.Read(ref _buttons[0]);
+                Interlocked.Add(ref _mouseDx[p], Interlocked.Exchange(ref _mouseDx[0], 0));
+                Interlocked.Add(ref _mouseDy[p], Interlocked.Exchange(ref _mouseDy[0], 0));
+                Interlocked.Add(ref _dial[p], Interlocked.Exchange(ref _dial[0], 0));
+                Interlocked.Add(ref _fire[p], Interlocked.Exchange(ref _fire[0], 0));
+                int ax = Volatile.Read(ref _aimX[0]), ay = Volatile.Read(ref _aimY[0]);
+                if (ax >= 0 && ay >= 0) { Volatile.Write(ref _aimX[p], ax); Volatile.Write(ref _aimY[p], ay); } // a pad-aimed gun keeps its own
+            }
             switch (d.Kind)
             {
                 case InputDeviceKind.LightGun:

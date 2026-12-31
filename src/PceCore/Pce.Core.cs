@@ -6,23 +6,35 @@ namespace PceCore;
 
 /// <summary>
 /// The input frame of the PC Engine: five pads (the multitap's) at bytes 0-1, 2-3, 4-5, 6-7 and 8-9 (bits 0-13: Up, Down, Left,
-/// Right, I, II, Select, Run, III, IV, V, VI, Turbo I, Turbo II); reset / power at byte 11 with the NES's bit values. Pads 2-5
-/// answer only with the multitap plugged in.
+/// Right, I, II, Select, Run, III, IV, V, VI, Turbo I, Turbo II); what the port holds at byte 10 (pad or mouse); reset / power at
+/// byte 11 with the NES's bit values; the mouse at byte 12 (<see cref="InputDeviceSlot"/>). Pads 2-5 answer only with the multitap
+/// plugged in.
 /// </summary>
 public sealed class PceInputLayout : InputLayout
 {
     static readonly string[] Buttons = ["Up", "Down", "Left", "Right", "I", "II", "Select", "Run", "III", "IV", "V", "VI", "Turbo I", "Turbo II"];
 
-    public const int FlagsByte = 11;
+    /// <summary>The frame bytes of the plug and the flags.</summary>
+    public const int PlugByte = 10, FlagsByte = 11;
+
+    /// <summary>The joypad port's choices (<see cref="Pce.PortPad"/>, <see cref="Pce.PortMouse"/>).</summary>
+    public static readonly InputPlug PortPlug = new("Port", ["Pad", "Mouse"], PlugByte, 0);
+
+    /// <summary>The PC Engine Mouse.</summary>
+    public static readonly InputDeviceSlot Mouse = new("Mouse", InputDeviceKind.Mouse, 0, 12, 0, 1 << Pce.PortMouse);
 
     /// <summary>The one instance.</summary>
     public static readonly PceInputLayout Instance = new();
 
     PceInputLayout() : base([new InputPort("Pad 1", Buttons, 0, 2), new InputPort("Pad 2", Buttons, 2, 2), new InputPort("Pad 3", Buttons, 4, 2),
-        new InputPort("Pad 4", Buttons, 6, 2), new InputPort("Pad 5", Buttons, 8, 2)], FlagsByte, PortInput.FlagReset, PortInput.FlagPower) { }
+        new InputPort("Pad 4", Buttons, 6, 2), new InputPort("Pad 5", Buttons, 8, 2)], FlagsByte, PortInput.FlagReset, PortInput.FlagPower,
+        slots: [Mouse], plugs: [PortPlug]) { }
 
-    /// <summary>Pads 2-5 are on the multitap.</summary>
-    public override bool PortConnected(IConsoleCore core, int port) => port == 0 || core is Pce { Multitap: true };
+    /// <summary>Pads 2-5 are on the multitap; pad 1 unless the mouse takes the port.</summary>
+    public override bool PortConnected(IConsoleCore core, int port) => core is not Pce p ? port == 0 : port == 0 ? !p.MouseConnected : p.Multitap;
+
+    /// <summary>The mouse when it is plugged in.</summary>
+    public override bool DeviceConnected(IConsoleCore core, string device) => core is Pce p && device == Mouse.Device && p.MouseConnected;
 }
 
 /// <summary>The PC Engine / TurboGrafx-16 and SuperGrafx as an <see cref="IConsoleCore"/>: rewind, run-ahead, netplay, movies, RAM
@@ -62,7 +74,11 @@ public sealed partial class Pce : ICartridgeCore
         if ((flags & PortInput.FlagPower) != 0) PowerOn();
         else if ((flags & PortInput.FlagReset) != 0) Reset();
         for (int i = 0; i < MaxPads; i++) SetButtons(i, (ushort)(frame[i * 2] | (frame[i * 2 + 1] & 0x3F) << 8));
+        ApplyDevices(frame); // Pce.Input.cs: the mouse
     }
+
+    /// <summary>The mouse answers on the port.</summary>
+    public bool MouseConnected => MouseOn;
 
     public uint GetPortButtons(int port) => GetButtons(port);
     public void SetPortButtons(int port, uint buttons) => SetButtons(port, (ushort)buttons);

@@ -10,6 +10,7 @@ using NesCore;
 //   NesTest fuzz [--seed N] [--iters N] [--secs N] [--jobs N] [--only a,b] [--out dir]   (mutation fuzzer for every file/packet parser, see FuzzTest.cs)
 //   NesTest leaktest [dir] [--rounds N] [--max N]                   (load/run/state/movie/rewind every ROM repeatedly; heap and handles must not grow)
 //   NesTest shot <rom> <frames> <out.png> [input options, see InputOpts.cs]; inputtest   (controller devices)
+//   NesTest inputdevtest   (shared device kinds and plugs, light guns, mice, multitaps, the arcade panel; movies and netplay)
 //   NesTest wav <rom> <seconds> <out.wav> [--press <hex>@<from>-<to>]...   (render audio to a 16-bit mono WAV)
 //   NesTest nsfwav <file.nsf> <track> <seconds> <out.wav> [--rate <hz>]   (render one NSF track (1-based) to a WAV)
 //   NesTest audiotest                                               (poke expansion-audio chips, check frequencies)
@@ -159,6 +160,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "ntsccal" => FilterTest.Calibrate(),
     "debugtest2" => DebugTest2.Run(args),
     "inputtest" => InputTest.Run(),
+    "inputdevtest" => InputDevTest.Run(),
     "familybasictest" => FamilyBasicTest.Run(args),
     "androidinputtest" => AndroidInputTest.Run(),
     "tvtest" => TvTest.Run(),

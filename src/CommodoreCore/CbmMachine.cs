@@ -319,7 +319,12 @@ public abstract partial class CbmMachine : ICartridgeCore, IBiosCore, IMediaCore
         [
             new InputPort("Joystick (port 2)", JoyButtons, 0, 1),
             new InputPort("Joystick (port 1)", JoyButtons, 1, 1),
-        ], FlagsByte, PortInput.FlagReset, PortInput.FlagPower, null, Keyboard);
+        ], FlagsByte, PortInput.FlagReset, PortInput.FlagPower, null, Keyboard, LayoutSlots, LayoutPlugs);
+
+    /// <summary>The machine's mice and other devices in the frame (the C64's 1351), and the ports' choices.</summary>
+    protected virtual IReadOnlyList<InputDeviceSlot>? LayoutSlots => null;
+    /// <inheritdoc cref="LayoutSlots"/>
+    protected virtual IReadOnlyList<InputPlug>? LayoutPlugs => null;
 
     /// <summary>The joystick's frame bits, in the NES pad's order so the hosts' pad mapping applies: A = fire, B = fire, Select
     /// = SPACE, Start = RETURN (the keys most programs wait for), then the directions.</summary>

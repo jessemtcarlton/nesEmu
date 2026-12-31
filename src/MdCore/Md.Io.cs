@@ -30,6 +30,8 @@ public sealed partial class Md
     {
         Array.Clear(_ioData); Array.Clear(_ioCtrl);
         Array.Clear(_thCount); Array.Clear(_thFell);
+        Array.Clear(_nibble); Array.Clear(_packet); Array.Clear(_packetLength); Array.Clear(_tapTail); Array.Clear(_sentDx); Array.Clear(_sentDy);
+        _gunTh = false;
     }
 
     /// <summary>A pad's buttons (1 = pressed).</summary>
@@ -38,7 +40,14 @@ public sealed partial class Md
         if ((uint)port < 2) _pad[port] = (ushort)(buttons & 0xFFF);
     }
 
-    public ushort GetButtons(int port) => (uint)port < 2 ? _pad[port] : (ushort)0;
+    public ushort GetButtons(int port) => (uint)port < 8 ? PadOf(port) : (ushort)0;
+
+    /// <summary>Player <paramref name="port"/>'s pad (0-7; players 3-8 on multitaps).</summary>
+    public void SetAnyButtons(int port, ushort buttons)
+    {
+        if ((uint)port < 2) _pad[port] = (ushort)(buttons & 0xFFF);
+        else if ((uint)port < 8) _morePads[port - 2] = (ushort)(buttons & 0xFFF);
+    }
 
     /// <summary>A10001h: overseas (bit 7), PAL (bit 6), no expansion unit (bit 5), version 0 (a console without TMSS, which
     /// is what runs here: no licence screen).</summary>
@@ -56,7 +65,7 @@ public sealed partial class Md
                 {
                     int p = r - 1;
                     byte ctrl = _ioCtrl[p];
-                    int input = p < 2 ? ReadPad(p) : 0x7F;
+                    int input = p < 2 ? ReadPort(p) : 0x7F; // Md.Ports.cs
                     if (p < 2) _polled = true;
                     return (byte)((_ioData[p] & 0x80) | ((_ioData[p] & ctrl) | (input & ~ctrl)) & 0x7F);
                 }
@@ -76,16 +85,18 @@ public sealed partial class Md
         if (r is >= 1 and <= 3)
         {
             int p = r - 1;
-            bool before = Th(p);
+            bool before = Th(p), trBefore = Tr(p);
             _ioData[p] = v;
             ThChanged(p, before);
+            if (p < 2) HandshakeLines(p, before, trBefore);
         }
         else if (r is >= 4 and <= 6)
         {
             int p = r - 4;
-            bool before = Th(p);
+            bool before = Th(p), trBefore = Tr(p);
             _ioCtrl[p] = v;
             ThChanged(p, before);
+            if (p < 2) HandshakeLines(p, before, trBefore);
         }
     }
 
