@@ -43,6 +43,7 @@ debugger (`src/BeamRacer.Avalonia/NesDebuggerWindow.cs`, `CpuDebuggerWindow.cs`,
 | Atari 7800 | the 256 characters at CHARBASE (160A), every object of the display lists | the screen drawn again from the display lists | TIA 1-2, POKEY 1-4 on a cartridge with one | yes |
 | Atari Lynx | none; every sprite Suzy drew in the last frame | the display buffer, the drawing buffer and the collision buffer | Mikey's channels 0-3 | yes |
 | Atari Jaguar | none; every bit-mapped object of the last frame, whole | the largest object (most games' frame buffer) | the DAC's left and right | yes |
+| Nintendo 64 | TMEM as 16-bit RGBA, 8-bit and 4-bit intensity tiles (3 sheets, a grey ramp as the palette); no sprites | the framebuffer the VI shows (16- or 32-bit), with the RDRAM address under the pointer | none | yes |
 | FM Towns | the 1024 sprite patterns (16 and 32768 colours), 1024 sprites | the VRAM layers (one or two) from their start address | YM2612 FM 1-6, RF5C68 PCM 1-8 | yes |
 
 `NesTest inspecttest` checks every system in the table on test ROMs and on commercial games when the ROM sets are present, and
