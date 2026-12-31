@@ -99,6 +99,7 @@ public sealed partial class SystemMenusModel
         items.Add(SuperFxTimingMenu());
         items.Add(AddOnBios());
         items.Add(SlotB());
+        items.Add(PortsMenu(NesCore.Systems.ConsoleSystem.SuperNes));
         items.AddRange(EnhancementItems(EnhancementFamily.SuperNes));
         return Menu(SnesText, items, SnesTip);
     }

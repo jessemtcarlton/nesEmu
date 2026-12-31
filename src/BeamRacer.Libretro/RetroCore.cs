@@ -13,7 +13,7 @@ namespace BeamRacer.Libretro;
 /// (<see cref="MemoryMirror"/>) and its states in a fixed-size envelope (<see cref="StateSize"/>). libretro allows one core per
 /// process image, so this is a singleton (<see cref="Current"/>).
 /// </summary>
-public sealed unsafe class RetroCore : IDisposable
+public sealed unsafe partial class RetroCore : IDisposable
 {
     /// <summary>The loaded game's core, or null between retro_unload_game and retro_load_game.</summary>
     public static RetroCore? Current { get; private set; }
@@ -189,6 +189,7 @@ public sealed unsafe class RetroCore : IDisposable
         try { Current = new RetroCore(core); }
         catch { (core as IDisposable)?.Dispose(); throw; }
         Current.Describe();
+        Current.DescribeControllers(); // RetroCore.Devices.cs
         return true;
     }
 
@@ -235,6 +236,7 @@ public sealed unsafe class RetroCore : IDisposable
     {
         foreach (var m in _mirrors) m.Dispose();
         _mirrors.Clear();
+        FreeControllers();
         _save?.Dispose(); _system?.Dispose(); _video?.Dispose(); // also in _mirrors; Dispose is idempotent
         _raw.Dispose();
 #if LR_MD
@@ -327,6 +329,7 @@ public sealed unsafe class RetroCore : IDisposable
                     int rk = RetroKeys.ToRetro(hid);
                     if (rk != 0 && state(0, RetroDevice.Keyboard, 0, (uint)rk) != 0) { kb.Set(ref frame, key.Bit, true); break; }
                 }
+        if (layout.Plugs.Count > 0 || layout.Slots.Count > 0) ReadDevices(ref frame, state); // RetroCore.Devices.cs
         return frame;
     }
 

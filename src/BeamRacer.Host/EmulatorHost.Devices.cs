@@ -22,8 +22,17 @@ public sealed partial class EmulatorHost
     public static string PlugKey(ConsoleSystem system, InputPlug plug)
     {
         ArgumentNullException.ThrowIfNull(plug);
-        return SystemIdOf(system) + ":" + plug.Port;
+        return PortFamily(system) + ":" + plug.Port;
     }
+
+    /// <summary>The settings name of a system's ports: one for a family that shares them (the Mega Drive with the Sega CD and the
+    /// 32X, the PC Engine with its CD and the SuperGrafx).</summary>
+    public static string PortFamily(ConsoleSystem system) => system switch
+    {
+        ConsoleSystem.Sega32X or ConsoleSystem.SegaCd => SystemIdOf(ConsoleSystem.MegaDrive),
+        ConsoleSystem.SuperGrafx or ConsoleSystem.PcEngineCd => SystemIdOf(ConsoleSystem.PcEngine),
+        _ => SystemIdOf(system),
+    };
 
     /// <summary>What a plug of the running core holds now (the setting, or the game's own device), as an index of its choices.</summary>
     public int PlugChoice(int plug) => Devices.Plug(plug);
@@ -69,14 +78,17 @@ public sealed partial class EmulatorHost
         return PortInput.FromFrame(f);
     }
 
-    /// <summary>The running core has a live device of <paramref name="kind"/> for player 1 (the pointer drives it).</summary>
+    /// <summary>The running core has a live device of <paramref name="kind"/> (the pointer drives player 1's, or the first one
+    /// when player 1 has none: DeviceSampler.Fill).</summary>
     public bool PointerDrives(InputDeviceKind kind)
     {
         var layout = _core.Input;
         if (layout.Slots.Count == 0) return false;
         var f = new InputFrame();
         for (int i = 0; i < layout.Plugs.Count; i++) layout.Plugs[i].Write(ref f, Devices.Plug(i));
-        return layout.LiveSlot(f, 0, kind) != null;
+        foreach (var s in layout.Slots)
+            if (s.Kind == kind && s.Live(layout, f)) return true;
+        return false;
     }
 
     /// <summary>The picture size the light gun's aim is a fraction of (the running core's picture).</summary>

@@ -241,6 +241,9 @@ public sealed class Settings
     /// disc's region; the file is read where it is) and fast boot (the disc's program starts where the BIOS shows its intro).</summary>
     public string Ps1Bios { get; set; } = "";
     public bool Ps1FastBoot { get; set; }
+    /// <summary>What the controller ports hold (Emulation &gt; the system &gt; Controller ports): "snes:Port 2" = "Super Scope";
+    /// a port that is not here holds a pad (EmulatorHost.PlugKey).</summary>
+    public Dictionary<string, string> PortDevices { get; set; } = new();
     /// <summary>Six-button pads on the Mega Drive (else three-button pads, for the few games that misread a six-button pad).</summary>
     public bool MdSixButton { get; set; } = true;
     /// <summary>The Mega Drive Model 1's output low-pass filter (a softer, console-like sound).</summary>
