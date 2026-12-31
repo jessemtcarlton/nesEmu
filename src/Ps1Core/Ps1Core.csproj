@@ -15,4 +15,8 @@
   <ItemGroup>
     <ProjectReference Include="..\NesCore\NesCore.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- the built-in BIOS's character sets: the PC Engine core's Shinonome font (public domain), linked, not copied -->
+    <EmbeddedResource Include="..\PceCore\Resources\kanji.bin" LogicalName="Ps1Core.kanji.bin" Link="Resources\kanji.bin" />
+  </ItemGroup>
 </Project>

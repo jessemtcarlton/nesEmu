@@ -66,6 +66,7 @@ public sealed partial class Psx
         Spu = new Spu(this);
         Mdec = new Mdec(this);
         Sio = new Sio(this);
+        Kernel = new Ps1Kernel(this);
         Array.Fill(EventAt, long.MaxValue);
     }
 
@@ -98,6 +99,7 @@ public sealed partial class Psx
         Spu.Reset();
         Mdec.Reset();
         Sio.Reset();
+        Kernel.Reset();
         Timers.InVblank = Gpu.InVblank;
     }
 

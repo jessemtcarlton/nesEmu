@@ -3,15 +3,19 @@ namespace Ps1Core;
 /// <summary>
 /// Finds the user's PlayStation BIOS for a region: the file chosen in the settings (<see cref="Chosen"/>), then the library's
 /// BIOS store (NesCore.Firmware.FirmwareIndex, role "ps1" / "bios", by region), then a known image in <see cref="SearchDirs"/>
-/// or beside the disc. The files are read where they are; nothing is copied.
+/// or beside the disc; or BeamRacer's built-in BIOS when <see cref="UseBuiltIn"/>. The files are read where they are; nothing is
+/// copied.
 /// </summary>
 public static class Ps1BiosFile
 {
     /// <summary>The message when no BIOS is found for a disc (BeamRacer has none of its own): the apps show it as they show the
     /// FM Towns' missing firmware.</summary>
     public const string MissingMessage =
-        "A PlayStation BIOS is needed: BeamRacer has none of its own. Choose your BIOS file (for example SCPH1001.BIN) in Settings > PlayStation > Set the BIOS file, or put it in a library folder or next to the disc.";
+        "A PlayStation BIOS is needed. Choose your BIOS file (for example SCPH1001.BIN) in Settings > PlayStation > Set the BIOS file, or put it in a library folder or next to the disc. Or choose BeamRacer's built-in BIOS in Settings > PlayStation > BIOS (fewer games run on it).";
 
+    /// <summary>BeamRacer's built-in BIOS (<see cref="Ps1BuiltInBios"/>) in place of the user's (the setting "BIOS: BeamRacer's
+    /// built-in").</summary>
+    public static bool UseBuiltIn;
     /// <summary>A file the user chose for every region (null: by region from the library).</summary>
     public static string? Chosen;
     /// <summary>Extra folders to search (host-provided: the BIOS folder, the settings folder).</summary>
@@ -21,6 +25,7 @@ public static class Ps1BiosFile
     /// or null when there is none. <paramref name="discPath"/>: the disc's file (its folder is searched too).</summary>
     public static Ps1Bios? Find(char region, string? discPath = null)
     {
+        if (UseBuiltIn) return Ps1BuiltInBios.For(region == '?' ? 'U' : region);
         if (Chosen != null)
         {
             try { return Ps1Bios.FromFile(Chosen); }
