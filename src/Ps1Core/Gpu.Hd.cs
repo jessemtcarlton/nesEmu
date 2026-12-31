@@ -1,3 +1,4 @@
+using System.Numerics;
 using System.Runtime.CompilerServices;
 
 namespace Ps1Core;
@@ -158,15 +159,20 @@ public sealed partial class Gpu
 
     /// <summary>The nearest texel at texture coordinates (<paramref name="tu"/>, <paramref name="tv"/>) (texel i covers
     /// i - 1/2 to i + 1/2): false when it is transparent.</summary>
-    bool HdTexel(double tu, double tv, out uint t)
+    bool HdTexel(double tu, double tv, ref TexelCache tc, out uint t)
     {
         double fu = Math.Floor(tu + 0.5), fv = Math.Floor(tv + 0.5);
         int u = (int)fu, v = (int)fv;
         if (_tpDepth < 2)
         {
-            ushort w = Texel(u, v);
-            t = Expand15[w];
-            return w != 0;
+            // at N x the same texel comes N times running: the last one is kept (one cache per primitive and band)
+            if (u != tc.U || v != tc.V)
+            {
+                tc.U = u; tc.V = v;
+                tc.W = Texel(u, v);
+            }
+            t = Expand15[tc.W];
+            return tc.W != 0;
         }
         int n = _n;
         int su = Math.Clamp((int)((tu + 0.5 - fu) * n), 0, n - 1), sv = Math.Clamp((int)((tv + 0.5 - fv) * n), 0, n - 1);
@@ -174,58 +180,76 @@ public sealed partial class Gpu
         return (t & Opaque) != 0;
     }
 
+    // the texels the primitive being drawn maps (its texture coordinates' bounds): filtering blends no texel outside them, so
+    // a texture's neighbours in VRAM (another texture of the atlas) do not bleed in at its edges
+    /// <summary>Whether the rows of large primitives are shared among helper threads (<see cref="HdBands"/>); on unless a test
+    /// turns it off to compare (ps1test: the pictures are the same).</summary>
+    public static bool ShareRows { get; set; } = true;
+
+    /// <summary>The last 4- or 8-bit texel <see cref="HdTexel"/> read, kept for one primitive (its texture page, CLUT or the VRAM
+    /// may differ for the next).</summary>
+    struct TexelCache
+    {
+        public int U, V;
+        public ushort W;
+        public TexelCache() => U = int.MinValue;
+    }
+
+    [NonState] int _uMin, _uMax = 255, _vMin, _vMax = 255;
+
     /// <summary>The texture filtered at (<paramref name="tu"/>, <paramref name="tv"/>): the four nearest texels blended by
-    /// distance, transparent ones left out; false when more than half the weight is transparent. A 15-bit texel's colour is its
+    /// distance (within the primitive's texels), transparent ones left out; false when more than half the weight is transparent. A 15-bit texel's colour is its
     /// sub-texel where the point falls in its own texel (a texture the game drew keeps its detail). The mask (semi-transparency)
     /// bit is the heaviest opaque texel's.</summary>
     bool HdTexelSmooth(double tu, double tv, out uint t)
     {
-        Span<uint> px = stackalloc uint[4];
-        Span<bool> opaque = stackalloc bool[4];
+        tu = Math.Clamp(tu, _uMin, _uMax); tv = Math.Clamp(tv, _vMin, _vMax);
         double bu = Math.Floor(tu), bv = Math.Floor(tv);
         int u0 = (int)bu, v0 = (int)bv;
         int ix = (int)((tu - bu) * 256), iy = (int)((tv - bv) * 256);
+        int u1 = Math.Min(u0 + 1, _uMax), v1 = Math.Min(v0 + 1, _vMax);
+        uint p0, p1, p2, p3;
         if (_tpDepth < 2)
-            for (int k = 0; k < 4; k++)
-            {
-                ushort w = Texel(u0 + (k & 1), v0 + (k >> 1));
-                px[k] = Expand15[w];
-                opaque[k] = w != 0;
-            }
+        {
+            p0 = Expand15Or0(Texel(u0, v0)); p1 = Expand15Or0(Texel(u1, v0));
+            p2 = Expand15Or0(Texel(u0, v1)); p3 = Expand15Or0(Texel(u1, v1));
+        }
         else
         {
             int n = _n;
             double nu = Math.Floor(tu + 0.5), nv = Math.Floor(tv + 0.5);
             int su = Math.Clamp((int)((tu + 0.5 - nu) * n), 0, n - 1), sv = Math.Clamp((int)((tv + 0.5 - nv) * n), 0, n - 1);
-            for (int k = 0; k < 4; k++)
-            {
-                uint p = _hd![HdTexIndex(u0 + (k & 1), su, v0 + (k >> 1), sv)];
-                px[k] = p;
-                opaque[k] = (p & Opaque) != 0;
-            }
+            var hd = _hd!;
+            p0 = hd[HdTexIndex(u0, su, v0, sv)]; p1 = hd[HdTexIndex(u1, su, v0, sv)];
+            p2 = hd[HdTexIndex(u0, su, v1, sv)]; p3 = hd[HdTexIndex(u1, su, v1, sv)];
         }
-        int wsum = 0, r = 0, g = 0, b = 0, best = -1, bestW = -1;
-        for (int k = 0; k < 4; k++)
+        int wsum = 0, r = 0, g = 0, b = 0, bestW = -1;
+        uint best = 0;
+        Add(p0, (256 - ix) * (256 - iy)); Add(p1, ix * (256 - iy)); Add(p2, (256 - ix) * iy); Add(p3, ix * iy);
+        if (wsum * 2 < 65536 || bestW < 0) { t = 0; return false; }
+        int half = wsum >> 1;
+        t = (uint)((r + half) / wsum << 16 | (g + half) / wsum << 8 | (b + half) / wsum) | (best & MaskBit);
+        return true;
+
+        void Add(uint p, int w)
         {
-            int w = ((k & 1) != 0 ? ix : 256 - ix) * ((k >> 1) != 0 ? iy : 256 - iy);
-            if (!opaque[k]) continue;
-            uint p = px[k];
+            if ((p & Opaque) == 0) return;
             wsum += w;
             r += w * (int)((p >> 16) & 0xFF); g += w * (int)((p >> 8) & 0xFF); b += w * (int)(p & 0xFF);
-            if (w > bestW) { bestW = w; best = k; }
+            if (w > bestW) { bestW = w; best = p; }
         }
-        if (wsum * 2 < 65536 || best < 0) { t = 0; return false; }
-        int half = wsum >> 1;
-        t = (uint)((r + half) / wsum << 16 | (g + half) / wsum << 8 | (b + half) / wsum) | (px[best] & MaskBit);
-        return true;
     }
+
+    /// <summary>A 15-bit texel widened, or 0 (transparent) for the console's transparent 0000h.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    static uint Expand15Or0(ushort w) => w == 0 ? 0 : Expand15[w];
 
     // ------------------------------------------------------------------ triangles
 
     /// <summary>A triangle from vertices in console pixels (fractional or whole) at the internal resolution, with the console's
     /// fill rule; <paramref name="smooth"/>: texture filtering. Attributes come from the plane through the three vertices (as
-    /// value / depth and 1 / depth with perspective correction and a depth on all three). Returns the enhanced pixels covered;
-    /// <paramref name="countOnly"/> counts them without drawing.</summary>
+    /// value / depth and 1 / depth with perspective correction and a depth on all three). <paramref name="countOnly"/>: returns
+    /// the enhanced pixels it would cover, without drawing (else 0).</summary>
     int HdTriangle(PreciseVertex a, PreciseVertex b, PreciseVertex c, bool gouraud, bool smooth, bool countOnly)
     {
         double minX = Math.Min(a.X, Math.Min(b.X, c.X)), maxX = Math.Max(a.X, Math.Max(b.X, c.X));
@@ -244,14 +268,18 @@ public sealed partial class Gpu
         // edge functions as in Triangle, unbiased; the top-left rule decides the points exactly on an edge
         double abX = bx - ax, abY = by - ay, bcX = cx - bx, bcY = cy - by, caX = ax - cx, caY = ay - cy;
         bool abTl = (abY == 0 && abX > 0) || abY < 0, bcTl = (bcY == 0 && bcX > 0) || bcY < 0, caTl = (caY == 0 && caX > 0) || caY < 0;
-        int covered = 0;
         if (countOnly)
         {
+            var e = new TriJob
+            {
+                Ax = ax, Ay = ay, Bx = bx, By = by, Cx = cx, Cy = cy, AbX = abX, AbY = abY, BcX = bcX, BcY = bcY, CaX = caX, CaY = caY,
+                AbTl = abTl, BcTl = bcTl, CaTl = caTl, X0 = x0, X1 = x1,
+            };
+            int covered = 0;
             for (int y = y0; y <= y1; y++)
             {
-                double eab = abX * (y - ay) - abY * (x0 - ax), ebc = bcX * (y - by) - bcY * (x0 - bx), eca = caX * (y - cy) - caY * (x0 - cx);
-                for (int x = x0; x <= x1; x++, eab -= abY, ebc -= bcY, eca -= caY)
-                    if (Inside(eab, ebc, eca, abTl, bcTl, caTl)) covered++;
+                RowSpan(in e, y, out int xl, out int xr);
+                if (xl <= xr) covered += xr - xl + 1;
             }
             return covered;
         }
@@ -260,48 +288,29 @@ public sealed partial class Gpu
         // 1x on whole-number vertices: the console's 16.16 attribute planes, so the pixels are the console's
         bool exact = n == 1 && !persp && Whole(a) && Whole(b) && Whole(c);
         double qa = persp ? 1 / a.W : 1, qb = persp ? 1 / b.W : 1, qc = persp ? 1 / c.W : 1;
-        // the attributes' sample point: (x + 1/2) / N - 1/2 console pixels, x + (1 - N) / 2 enhanced ones
-        double d = 0.5 * (1 - n);
         bool tex = _textured;
-        Grad(qa, qb, qc, out double qdx, out double qdy);
-        Grad(a.R * qa, b.R * qb, c.R * qc, out double rdx, out double rdy);
-        Grad(a.G * qa, b.G * qb, c.G * qc, out double gdx, out double gdy);
-        Grad(a.B * qa, b.B * qb, c.B * qc, out double bdx, out double bdy);
-        double udx = 0, udy = 0, vdx = 0, vdy = 0;
+        var j = new TriJob
+        {
+            Ax = ax, Ay = ay, Bx = bx, By = by, Cx = cx, Cy = cy, AbX = abX, AbY = abY, BcX = bcX, BcY = bcY, CaX = caX, CaY = caY,
+            AbTl = abTl, BcTl = bcTl, CaTl = caTl, X0 = x0, X1 = x1, Y0 = y0, Y1 = y1,
+            // the attributes' sample point: (x + 1/2) / N - 1/2 console pixels, x + (1 - N) / 2 enhanced ones
+            D = 0.5 * (1 - n), Persp = persp, Gouraud = gouraud, Smooth = smooth, Tex = tex, R = a.R, G = a.G, B = a.B,
+            Q = qa, Rv = a.R * qa, Gv = a.G * qa, Bv = a.B * qa, Uv = a.U * qa, Vv = a.V * qa,
+        };
+        Grad(qa, qb, qc, out j.Qdx, out j.Qdy);
+        Grad(a.R * qa, b.R * qb, c.R * qc, out j.Rdx, out j.Rdy);
+        Grad(a.G * qa, b.G * qb, c.G * qc, out j.Gdx, out j.Gdy);
+        Grad(a.B * qa, b.B * qb, c.B * qc, out j.Bdx, out j.Bdy);
         if (tex)
         {
-            Grad(a.U * qa, b.U * qb, c.U * qc, out udx, out udy);
-            Grad(a.V * qa, b.V * qb, c.V * qc, out vdx, out vdy);
+            _uMin = Math.Min(a.U, Math.Min(b.U, c.U)); _uMax = Math.Max(a.U, Math.Max(b.U, c.U));
+            _vMin = Math.Min(a.V, Math.Min(b.V, c.V)); _vMax = Math.Max(a.V, Math.Max(b.V, c.V));
+            Grad(a.U * qa, b.U * qb, c.U * qc, out j.Udx, out j.Udy);
+            Grad(a.V * qa, b.V * qb, c.V * qc, out j.Vdx, out j.Vdy);
         }
-        for (int y = y0; y <= y1; y++)
-        {
-            double eab = abX * (y - ay) - abY * (x0 - ax), ebc = bcX * (y - by) - bcY * (x0 - bx), eca = caX * (y - cy) - caY * (x0 - cx);
-            double rx = x0 + d - ax, ry = y + d - ay;
-            double qv = qa + qdx * rx + qdy * ry;
-            double rv = a.R * qa + rdx * rx + rdy * ry, gv = a.G * qa + gdx * rx + gdy * ry, bv = a.B * qa + bdx * rx + bdy * ry;
-            double uv = a.U * qa + udx * rx + udy * ry, vv = a.V * qa + vdx * rx + vdy * ry;
-            int row = y * _hdW;
-            for (int x = x0; x <= x1; x++, eab -= abY, ebc -= bcY, eca -= caY, qv += qdx, rv += rdx, gv += gdx, bv += bdx, uv += udx, vv += vdx)
-            {
-                if (!Inside(eab, ebc, eca, abTl, bcTl, caTl)) continue;
-                covered++;
-                double inv = persp ? 1 / qv : 1;
-                int r, g, bl;
-                if (gouraud) { r = Round8(rv * inv); g = Round8(gv * inv); bl = Round8(bv * inv); }
-                else { r = a.R; g = a.G; bl = a.B; }
-                uint t = 0;
-                if (tex)
-                {
-                    double tu = uv * inv, tv = vv * inv;
-                    bool shown = smooth
-                        ? HdTexelSmooth(Math.Clamp(tu, 0, 255), Math.Clamp(tv, 0, 255), out t)
-                        : HdTexel(Math.Clamp(tu, -0.5, 255.49), Math.Clamp(tv, -0.5, 255.49), out t);
-                    if (!shown) continue;
-                }
-                HdPut(row + x, x, y, r, g, bl, t);
-            }
-        }
-        return covered;
+        _tri = j;
+        if (!InBands(x0, x1, y0, y1) || !HdBands.Shared.Run(_triRows ??= TriRows)) TriRows(0, 1);
+        return 0;
 
         // the plane through (a, b, c) of an attribute: its steps per enhanced pixel across and down
         void Grad(double fa, double fb, double fc, out double gx, out double gy)
@@ -318,6 +327,83 @@ public sealed partial class Gpu
             gx = ((fb - fa) * (cy - ay) - (fc - fa) * (by - ay)) / area;
             gy = ((fc - fa) * (bx - ax) - (fb - fa) * (cx - ax)) / area;
         }
+    }
+
+    /// <summary>The setup of one triangle for <see cref="TriRows"/>: its edges in enhanced pixels, the rows and columns it may
+    /// cover, and its attribute planes (the values at vertex a and the steps per enhanced pixel across and down).</summary>
+    struct TriJob
+    {
+        public double Ax, Ay, Bx, By, Cx, Cy, AbX, AbY, BcX, BcY, CaX, CaY, D;
+        public bool AbTl, BcTl, CaTl, Persp, Gouraud, Smooth, Tex;
+        public int X0, X1, Y0, Y1, R, G, B;
+        public double Q, Qdx, Qdy, Rv, Rdx, Rdy, Gv, Gdx, Gdy, Bv, Bdx, Bdy, Uv, Udx, Udy, Vv, Vdx, Vdy;
+    }
+
+    [NonState] TriJob _tri;
+    [NonState] Action<int, int>? _triRows, _rectRows;
+
+    /// <summary>Rows <paramref name="band"/>, + <paramref name="bands"/>, ... of the triangle in <see cref="_tri"/> (all of them
+    /// with one band). Each pixel is worked out from the planes alone, so the picture does not depend on how rows are shared.</summary>
+    void TriRows(int band, int bands)
+    {
+        ref readonly TriJob j = ref _tri;
+        var tc = new TexelCache();
+        int hdW = _hdW;
+        for (int y = j.Y0 + band; y <= j.Y1; y += bands)
+        {
+            RowSpan(in j, y, out int xl, out int xr);
+            if (xl > xr) continue;
+            double rx = xl + j.D - j.Ax, ry = y + j.D - j.Ay;
+            double qv = j.Q + j.Qdx * rx + j.Qdy * ry;
+            double rv = j.Rv + j.Rdx * rx + j.Rdy * ry, gv = j.Gv + j.Gdx * rx + j.Gdy * ry, bv = j.Bv + j.Bdx * rx + j.Bdy * ry;
+            double uv = j.Uv + j.Udx * rx + j.Udy * ry, vv = j.Vv + j.Vdx * rx + j.Vdy * ry;
+            int row = y * hdW;
+            for (int x = xl; x <= xr; x++, qv += j.Qdx, rv += j.Rdx, gv += j.Gdx, bv += j.Bdx, uv += j.Udx, vv += j.Vdx)
+            {
+                double inv = j.Persp ? 1 / qv : 1;
+                int r, g, bl;
+                if (j.Gouraud) { r = Round8(rv * inv); g = Round8(gv * inv); bl = Round8(bv * inv); }
+                else { r = j.R; g = j.G; bl = j.B; }
+                uint t = 0;
+                if (j.Tex)
+                {
+                    double tu = uv * inv, tv = vv * inv;
+                    bool shown = j.Smooth
+                        ? HdTexelSmooth(Math.Clamp(tu, 0, 255), Math.Clamp(tv, 0, 255), out t)
+                        : HdTexel(Math.Clamp(tu, -0.5, 255.49), Math.Clamp(tv, -0.5, 255.49), ref tc, out t);
+                    if (!shown) continue;
+                }
+                HdPut(row + x, x, y, r, g, bl, t);
+            }
+        }
+    }
+
+    /// <summary>The pixels of row <paramref name="y"/> the triangle covers, <paramref name="xl"/> to <paramref name="xr"/> (none
+    /// when xl &gt; xr; a triangle's are one run): each edge bounds the run on one side, rounded out by a pixel, and the exact edge
+    /// tests trim its ends.</summary>
+    static void RowSpan(in TriJob j, int y, out int xl, out int xr)
+    {
+        xl = j.X0; xr = j.X1;
+        double eab = j.AbX * (y - j.Ay), ebc = j.BcX * (y - j.By), eca = j.CaX * (y - j.Cy);
+        Bound(eab, j.AbY, j.Ax, j.AbTl, ref xl, ref xr);
+        Bound(ebc, j.BcY, j.Bx, j.BcTl, ref xl, ref xr);
+        Bound(eca, j.CaY, j.Cx, j.CaTl, ref xl, ref xr);
+        while (xl <= xr && !Inside(eab - j.AbY * (xl - j.Ax), ebc - j.BcY * (xl - j.Bx), eca - j.CaY * (xl - j.Cx), j.AbTl, j.BcTl, j.CaTl)) xl++;
+        while (xr >= xl && !Inside(eab - j.AbY * (xr - j.Ax), ebc - j.BcY * (xr - j.Bx), eca - j.CaY * (xr - j.Cx), j.AbTl, j.BcTl, j.CaTl)) xr--;
+    }
+
+    /// <summary>Narrows the run [<paramref name="xl"/>, <paramref name="xr"/>] to where the edge e - s (x - ox) is not below
+    /// zero, rounded out by a pixel (an edge along the row either keeps the whole row or none of it).</summary>
+    static void Bound(double e, double s, double ox, bool tl, ref int xl, ref int xr)
+    {
+        if (s == 0)
+        {
+            if (e < 0 || (e == 0 && !tl)) xr = int.MinValue / 2;
+            return;
+        }
+        double x = Math.Clamp(ox + e / s, -1e6, 1e6);
+        if (s > 0) xr = Math.Min(xr, (int)Math.Floor(x) + 1);
+        else xl = Math.Max(xl, (int)Math.Ceiling(x) - 1);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -359,23 +445,69 @@ public sealed partial class Gpu
         int n = _n;
         int xs = Math.Max(x * n, DrawX1 * n), xe = Math.Min((x + width) * n - 1, DrawX2 * n + n - 1);
         int ys = Math.Max(y * n, DrawY1 * n), ye = Math.Min((y + height) * n - 1, DrawY2 * n + n - 1);
-        bool smooth = _textured && _filter && !_sharp2D;
-        for (int py = ys; py <= ye; py++)
+        _uMin = su > 0 ? u0 : u0 - width + 1; _uMax = su > 0 ? u0 + width - 1 : u0;
+        _vMin = sv > 0 ? v0 : v0 - height + 1; _vMax = sv > 0 ? v0 + height - 1 : v0;
+        _rect = new RectJob
         {
-            double tv = v0 + sv * ((py + 0.5) / n - y - 0.5);
+            Xs = xs, Xe = xe, Ys = ys, Ye = ye, X = x, Y = y, U0 = u0, V0 = v0, Su = su, Sv = sv, R = r, G = g, B = b,
+            Smooth = _textured && _filter && !_sharp2D,
+        };
+        if (xs > xe || ys > ye) return;
+        if (!InBands(xs, xe, ys, ye) || !HdBands.Shared.Run(_rectRows ??= RectRows)) RectRows(0, 1);
+    }
+
+    /// <summary>The setup of one rectangle for <see cref="RectRows"/>: the enhanced pixels it covers, its place and texture
+    /// coordinates in console pixels and texels, and its colour.</summary>
+    struct RectJob
+    {
+        public int Xs, Xe, Ys, Ye, X, Y, U0, V0, Su, Sv, R, G, B;
+        public bool Smooth;
+    }
+
+    [NonState] RectJob _rect;
+
+    /// <summary>Rows <paramref name="band"/>, + <paramref name="bands"/>, ... of the rectangle in <see cref="_rect"/>.</summary>
+    void RectRows(int band, int bands)
+    {
+        ref readonly RectJob j = ref _rect;
+        var tc = new TexelCache();
+        int n = _n;
+        for (int py = j.Ys + band; py <= j.Ye; py += bands)
+        {
+            double tv = j.V0 + j.Sv * ((py + 0.5) / n - j.Y - 0.5);
             int row = py * _hdW;
-            for (int px = xs; px <= xe; px++)
+            for (int px = j.Xs; px <= j.Xe; px++)
             {
                 uint t = 0;
                 if (_textured)
                 {
-                    double tu = u0 + su * ((px + 0.5) / n - x - 0.5);
-                    if (!(smooth ? HdTexelSmooth(tu, tv, out t) : HdTexel(tu, tv, out t))) continue;
+                    double tu = j.U0 + j.Su * ((px + 0.5) / n - j.X - 0.5);
+                    if (!(j.Smooth ? HdTexelSmooth(tu, tv, out t) : HdTexel(tu, tv, ref tc, out t))) continue;
                 }
-                HdPut(row + px, px, py, r, g, b, t);
+                HdPut(row + px, px, py, j.R, j.G, j.B, t);
             }
         }
     }
+
+    /// <summary>Whether a primitive covering enhanced pixels (<paramref name="x0"/>-<paramref name="x1"/>,
+    /// <paramref name="y0"/>-<paramref name="y1"/>) is large enough to share its rows among <see cref="HdBands"/>, and safe to:
+    /// not a 15-bit texture whose page meets the rows and columns it draws (the rows would read each other's pixels).</summary>
+    bool InBands(int x0, int x1, int y0, int y1)
+    {
+        if (!ShareRows || (long)(x1 - x0 + 1) * (y1 - y0 + 1) < BandPixels) return false;
+        if (!_textured || _tpDepth < 2) return true;
+        int n = _n;
+        return !(Meets(_tpX, 256, x0 / n, x1 / n, VramWidth) && Meets(_tpY, 256, y0 / n, y1 / n, VramHeight));
+
+        static bool Meets(int start, int length, int lo, int hi, int size)
+        {
+            int end = start + length - 1;
+            return end < size ? hi >= start && lo <= end : hi >= start || lo <= end - size;
+        }
+    }
+
+    /// <summary>A primitive whose bounds hold at least this many enhanced pixels is drawn by <see cref="HdBands"/>.</summary>
+    const int BandPixels = 16384;
 
     /// <summary>The fill just done (GP0 02h) in the enhanced VRAM: with true colour in the command's 24-bit colour.</summary>
     void HdFill()
@@ -547,6 +679,7 @@ public sealed partial class Gpu
                     uint a = hd[row + ca], b = hd[row + cb];
                     dst[o + ox] = 0xFF000000 | (((a & 0xFEFEFE) >> 1) + ((b & 0xFEFEFE) >> 1));
                 }
+            else if (dxs + hw <= _hdW) Opaque24(hd.AsSpan(row + dxs, hw), dst.AsSpan(o, hw));
             else
                 for (int ox = 0; ox < hw; ox++)
                 {
@@ -559,6 +692,20 @@ public sealed partial class Gpu
         int mid = n / 2;
         for (int y = 0; y < h; y++)
             for (int x = 0; x < outW; x++) fb[y * outW + x] = _hdFrame[(y * n + mid) * hw + x * n + mid];
+    }
+
+    /// <summary>Enhanced pixels as opaque 0xFFRRGGBB (the mask bit left out), a vector at a time.</summary>
+    static void Opaque24(ReadOnlySpan<uint> src, Span<uint> dst)
+    {
+        int i = 0;
+        if (Vector.IsHardwareAccelerated)
+        {
+            var rgb = new Vector<uint>(0xFFFFFF);
+            var alpha = new Vector<uint>(0xFF000000);
+            for (; i + Vector<uint>.Count <= src.Length; i += Vector<uint>.Count)
+                ((new Vector<uint>(src[i..]) & rgb) | alpha).CopyTo(dst[i..]);
+        }
+        for (; i < src.Length; i++) dst[i] = 0xFF000000 | (src[i] & 0xFFFFFF);
     }
 
     /// <summary>The display is off: the larger picture is black too.</summary>

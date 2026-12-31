@@ -53,6 +53,40 @@ static partial class Ps1Test
         TrueColourChecks();
         WidescreenChecks();
         FilterChecks();
+        SharedRowsCheck();
+    }
+
+    /// <summary>At 4x, large primitives (a shaded, textured, semi-transparent triangle, a filtered one and a sprite) draw the same
+    /// enhanced VRAM with their rows shared among helper threads as on one thread.</summary>
+    static void SharedRowsCheck()
+    {
+        uint[] Draw(bool share)
+        {
+            Gpu.ShareRows = share;
+            try
+            {
+                var m = PictureMachine(new PictureOptions { Scale = 4, TrueColour = true, TextureFilter = true, Sharp2D = false });
+                var g = m.Gpu;
+                g.WriteGp0(0xA0000000); g.WriteGp0(512); g.WriteGp0(64u << 16 | 64);
+                for (uint i = 0; i < 64 * 64 / 2; i++) g.WriteGp0((i * 2654435761u) | 0x80000000); // every other texel semi-transparent
+                uint page = 8 | 2u << 7 | 1u << 5; // 15-bit at (512, 0), semi-transparency mode 1
+                g.WriteGp0(0x36FF8040); g.WriteGp0(0); g.WriteGp0(0); g.WriteGp0(0x40FF20u); g.WriteGp0(10u << 16 | 200);
+                g.WriteGp0(63 | page << 16); g.WriteGp0(0x2080FFu); g.WriteGp0(200u << 16 | 20); g.WriteGp0(63u << 8);
+                g.WriteGp0(0x2C808080); g.WriteGp0(220u << 16 | 300); g.WriteGp0(0); g.WriteGp0(230u << 16 | 480); g.WriteGp0(63 | page << 16);
+                g.WriteGp0(400u << 16 | 310); g.WriteGp0(63u << 8); g.WriteGp0(420u << 16 | 470); g.WriteGp0(63 | 63u << 8);
+                g.WriteGp0(0x64808080); g.WriteGp0(300u << 16); g.WriteGp0(0); g.WriteGp0(64u << 16 | 64);
+                return [.. m.Gpu.EnhancedVram!];
+            }
+            finally
+            {
+                Gpu.ShareRows = true;
+            }
+        }
+        var shared = Draw(true);
+        var alone = Draw(false);
+        int drawn = shared.Count(p => (p & 0xFFFFFF) != 0);
+        Check(drawn > 100000 && shared.AsSpan().SequenceEqual(alone),
+            $"Picture: 4x: large primitives draw the same enhanced VRAM with their rows shared among threads as on one ({drawn} pixels drawn)");
     }
 
     /// <summary>A flat triangle (10,10) (20,10) (10,20): the console covers x &gt;= 10, y &gt;= 10, x + y &lt; 30 (55 pixels). At 2x
@@ -199,7 +233,7 @@ static partial class Ps1Test
     /// <summary>Bilinear filtering of a known texel pair: texels red (31,0,0) and blue (0,0,31), magnified on a raw-textured quad
     /// 16 pixels across for u 0 to 2 (u = x / 8), true colour. At x = 4, u = 0.5: half and half, (255 + 1) / 2 = 128 red and blue;
     /// at x = 2, u = 0.25: 3/4 red, 191 (191.75 cut) and 64 (64.25). Without filtering x = 4 rounds to texel 1, blue. A 1:1
-    /// sprite at 2x with "keep 2D sharp" shows texel 1 at enhanced x 2; without it u = (2 + 1/2) / 2 - 1/2 = 0.75 and v = -0.25: the
+    /// sprite at 2x (texels 0 and 1; texel 2 beside them is green) with "keep 2D sharp" shows texel 1 at enhanced x 2; without it u = (2 + 1/2) / 2 - 1/2 = 0.75 and v = -0.25: the
     /// row above (v -1, transparent) is left out, red weighs 64 x 192, blue 192 x 192 of 49152: 64 (64.25) and 191 (191.75).</summary>
     static void FilterChecks()
     {
@@ -208,7 +242,7 @@ static partial class Ps1Test
             var m = PictureMachine(new PictureOptions { TrueColour = true, TextureFilter = filter, Sharp2D = sharp, Scale = scale });
             var g = m.Gpu;
             g.WriteGp0(0xA0000000); g.WriteGp0(512); g.WriteGp0(1u << 16 | 4);
-            g.WriteGp0(0x001Fu | 0x7C00u << 16); g.WriteGp0(0x7C00u | 0x7C00u << 16);
+            g.WriteGp0(0x001Fu | 0x7C00u << 16); g.WriteGp0(0x03E0u | 0x7C00u << 16); // red, blue, then green, blue
             uint page = 8 | 2u << 7;
             g.WriteGp0(0x2D000000); g.WriteGp0(0); g.WriteGp0(0); g.WriteGp0(16); g.WriteGp0(2 | page << 16);
             g.WriteGp0(1u << 16); g.WriteGp0(0); g.WriteGp0(1u << 16 | 16); g.WriteGp0(2);
@@ -224,5 +258,9 @@ static partial class Ps1Test
         var soft = Draw(true, false, 2);
         Check(Hc(sharp, 2, 40) == 0x0000FF && Hc(sharp, 1, 40) == 0xFF0000 && Hc(soft, 2, 40) == 0x4000BF,
             $"Picture: keep 2D sharp leaves a 1:1 sprite unfiltered at 2x ((2,40) {Hc(sharp, 2, 40):X6}); without it {Hc(soft, 2, 40):X6} (4000BF by hand)");
+        // the sprite's last enhanced column samples u = (3 + 1/2) / 2 - 1/2 = 1.25, past its last texel: filtering stays within
+        // the sprite's texels, so it is texel 1 (blue) and the green texel 2 beside it in VRAM does not bleed in
+        Check(Hc(soft, 3, 40) == 0x0000FF && Hc(soft, 3, 41) == 0x0000FF,
+            $"Picture: filtering blends no texel outside the primitive's texture coordinates ((3,40) {Hc(soft, 3, 40):X6}, 0000FF by hand)");
     }
 }

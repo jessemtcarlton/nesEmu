@@ -19,7 +19,7 @@ using Ps1Core;
 /// (--hashes: the picture and CPU-visible state hashes of every disc every 30 frames, one "title frame picture state" line each;
 /// --against: those of an earlier build, which this run must match: a change that leaves the picture alone proves it so;
 /// --enhance: the discs run with every picture enhancement on (precise geometry, perspective, subpixel, --scale N times the
-/// resolution (4 unless given), true colour, widescreen, filtering of 2D too), --shots then also saving the larger picture;
+/// resolution (4 unless given), true colour, widescreen, texture filtering with 2D kept sharp), --shots then also saving the larger picture;
 /// --determinism: each disc also runs twice more, enhancements off and on, whose CPU-visible state hashes must match frame for
 /// frame, with the speed of each)
 /// (--press N: Start and Cross pressed in turn from frame N on, to get past title screens; --notes: what a person saw in the --shots pictures, "title&lt;TAB&gt;what was seen" per line, added to each title's reason)

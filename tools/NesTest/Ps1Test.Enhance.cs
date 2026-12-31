@@ -296,7 +296,7 @@ static partial class Ps1Test
     static PictureOptions Everything => new()
     {
         PreciseGeometry = true, PerspectiveCorrect = true, SubpixelRaster = true, Scale = _scale, TrueColour = true, Widescreen = true,
-        TextureFilter = true, Sharp2D = false,
+        TextureFilter = true, Sharp2D = true,
     };
 
     /// <summary>The CPU-visible state hash (RAM, the real VRAM, the CPU's registers, the clock) every 60 frames of a disc and the
