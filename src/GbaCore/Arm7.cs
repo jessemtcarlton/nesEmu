@@ -224,8 +224,7 @@ public sealed partial class Arm7
             _pipe0 = _pipe1;
             _pipe1 = Fetch32(R[15] & ~3u, _nextSeq);
             _nextSeq = true;
-            if (!DecodeCache) { if (CondPassed(op >> 28)) ExecuteArm(op); }
-            else if (op >> 28 == 0xE || CondPassed(op >> 28)) ExecuteArmDecoded(op); // Arm7.Decoded.cs
+            if (CondPassed(op >> 28)) ExecuteArm(op);
             if (!_branched) R[15] += 4;
         }
     }

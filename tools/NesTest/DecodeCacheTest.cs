@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using GbaCore;
 using MdCore;
 using NesCore;
 using NesCore.Media;
@@ -7,16 +6,16 @@ using NesCore.Systems;
 
 /// <summary>
 /// "dcachetest [--part smc|games|speed] [--frames N] [--state-every N] [--mcdbios builtin|&lt;dir&gt;] [game...]": the cached
-/// interpreters against the plain ones (the 68000's code pages, M68k.Code.cs; the ARM7TDMI's decoded ARM table, Arm7.Decoded.cs).
+/// interpreter against the plain one: the 68000's code pages (M68k.Code.cs).
 /// <list type="bullet">
 /// <item>smc: small programs that rewrite their own code, switch cartridge banks, get cheat codes, a debug hook and a debugger
-/// poke while they run, each run with the cache on and off: the results must be the expected ones and the same both ways.</item>
+/// poke while they run, and a Sega CD disc whose Word RAM changes hands under the main CPU's code, each run with the cache on and off: the results must be the expected ones and the same both ways.</item>
 /// <item>games: each game run twice side by side, cache off and on, with the compat sweep's scripted input; the picture and the
 /// sound are compared every frame and the state hash every N frames (1 by default). Half way through each core loads the other's
-/// state (the cache is not in states and is rebuilt after a load). Mega Drive and Game Boy Advance games (.zip), Sega CD discs
+/// state (the cache is not in states and is rebuilt after a load). Mega Drive games (.zip, .md, .bin), Sega CD discs
 /// (.chd, .cue). Without games: a default set from X:\Emulators\Roms. The frames per second of both are printed too, each
 /// frame run in alternating order (A B, then B A) so a change of machine load counts the same for both.</item>
-/// <item>speed: the CPU-bound loops (68000 on a flat bus, ARM and THUMB loops from a GBA ROM), cache off and on.</item>
+/// <item>speed: m68ktest --bench (a CPU-bound 68000 program on a flat bus, without and with code pages).</item>
 /// </list>
 /// Exit code 1 when any check differs.
 /// </summary>
@@ -28,13 +27,6 @@ static class DecodeCacheTest
     [
         "Sonic The Hedgehog 2 (World) (Rev B).zip", "Streets of Rage 2 (USA).zip", "Gunstar Heroes (USA).zip", "Aladdin (USA).zip",
         "Contra - Hard Corps (USA, Korea) (En).zip", "Sonic The Hedgehog 3 (USA).zip", "Alien Soldier (Europe).zip",
-    ];
-
-    static readonly string[] DefaultGba =
-    [
-        "Metroid Fusion (USA).zip", "Golden Sun (USA, Europe).zip", "Mario Kart - Super Circuit (USA).zip",
-        "Castlevania - Aria of Sorrow (USA).zip", "Advance Wars (USA) (Rev 1).zip", "Pokemon - Ruby Version (USA, Europe) (Rev 2).zip",
-        "Super Mario Advance 2 - Super Mario World (USA, Australia).zip",
     ];
 
     static readonly string[] DefaultScd =
@@ -95,7 +87,6 @@ static class DecodeCacheTest
             }
         }
         Add("Sega - Mega Drive - Genesis", DefaultMd);
-        Add("Nintendo - Game Boy Advance", DefaultGba);
         Add(Path.Combine("cylums-sega-cd-rom-collection", "Cylum's Sega CD ROM Collection (02-19-2021)"), DefaultScd);
         return list;
     }
@@ -109,7 +100,6 @@ static class DecodeCacheTest
                 md.Cpu.CodePageMap = on;
                 if (md.Mcd != null) md.Mcd.Sub.CodePageMap = on;
                 break;
-            case Gba g: g.Cpu.DecodeCache = on; break;
             default: throw new ArgumentException("no cached interpreter in " + core.GetType().Name, nameof(core));
         }
     }
@@ -243,6 +233,22 @@ static class DecodeCacheTest
             Frames(md, 3);
             Check($"68000 {how}: a routine in RAM rewritten after each call (MOVEQ #3..#15 summed = 117)", md.Cpu.D[5] == 117);
 
+            // 68000, code that rewrites the instruction after next (beyond the two-word prefetch queue: the new one runs) and
+            // the next one (already in the queue: what runs is the queue's word, the same both ways)
+            md = MdCart(
+            [
+                0x4EB9, 0x00FF, 0x8000, // JSR $FF8000
+                0x2C00,                 // MOVE.L D0,D6
+                0x4EB9, 0x00FF, 0x8020, // JSR $FF8020
+                0x2E00,                 // MOVE.L D0,D7
+                0x60FE,                 // BRA *
+            ], on);
+            Poke(md, 0xFF8000, [0x33FC, 0x7005, 0x00FF, 0x800E, 0x4E71, 0x4E71, 0x4E71, 0x7001, 0x4E75]); // MOVE.W #$7005,$FF800E; NOPs; MOVEQ #1,D0; RTS
+            Poke(md, 0xFF8020, [0x33FC, 0x7006, 0x00FF, 0x8028, 0x7001, 0x4E75]); // MOVE.W #$7006,$FF8028; MOVEQ #1,D0; RTS
+            Frames(md, 2);
+            Check($"68000 {how}: an instruction rewritten two ahead runs as rewritten (D0 = 5), the next one as queued (D0 = {md.Cpu.D[7]})", md.Cpu.D[6] == 5);
+            NextInQueue[on ? 1 : 0] = md.Cpu.D[7];
+
             // the Super Street Fighter II banks: the same routine address in two banks
             md = MdCart(
             [
@@ -295,11 +301,8 @@ static class DecodeCacheTest
                 tracedFrame > 1000 && md.Cpu.D[0] == 9);
             TraceCounts[on ? 1 : 0] = tracedFrame;
 
-            // ARM7TDMI: a routine copied to IWRAM, called, rewritten, called again
-            var g = GbaArm(on);
-            for (int f = 0; f < 2; f++) g.RunFrame();
-            Check($"ARM7TDMI {how}: a routine in IWRAM rewritten between two calls (1, then 2)", g.Cpu.R[5] == 1 && g.Cpu.R[6] == 2);
         }
+        Check($"68000: the instruction in the prefetch queue gives the same both ways ({NextInQueue[0]} / {NextInQueue[1]})", NextInQueue[0] == NextInQueue[1]);
         Check($"68000: the RAM trace counts the same reads both ways ({TraceCounts[0]} / {TraceCounts[1]})", TraceCounts[0] == TraceCounts[1]);
         failed += WordRamHandOver();
         return failed;
@@ -364,6 +367,13 @@ static class DecodeCacheTest
     }
 
     static readonly long[] TraceCounts = new long[2];
+    static readonly uint[] NextInQueue = new uint[2];
+
+    static void Poke(Md md, int at, int[] words)
+    {
+        var bus = md.Memory.First(m => m.Kind == MemoryKind.Bus);
+        for (int i = 0; i < words.Length; i++) { bus.Poke(at + i * 2, (byte)(words[i] >> 8)); bus.Poke(at + i * 2 + 1, (byte)words[i]); }
+    }
 
     static void Frames(Md md, int n)
     {
@@ -392,92 +402,7 @@ static class DecodeCacheTest
         return md;
     }
 
-    /// <summary>A GBA ROM in ARM code: copies MOV R0,#1 / BX LR to IWRAM, calls it (R5), adds 1 to the MOV's immediate, calls it
-    /// again (R6), then loops.</summary>
-    static Gba GbaArm(bool cached)
-    {
-        var rom = new byte[0x1000];
-        void W32(int at, uint v) => BitConverter.GetBytes(v).CopyTo(rom, at);
-        W32(0, 0xEA00003E); // B 100h
-        uint[] code =
-        [
-            0xE3A01403, // MOV R1,#03000000h
-            0xE59F2038, // LDR R2,[PC,#38h] (MOV R0,#1)
-            0xE5812000, // STR R2,[R1]
-            0xE59F2034, // LDR R2,[PC,#34h] (BX LR)
-            0xE5812004, // STR R2,[R1,#4]
-            0xE1A0E00F, // MOV LR,PC
-            0xE1A0F001, // MOV PC,R1
-            0xE1A05000, // MOV R5,R0
-            0xE5912000, // LDR R2,[R1]
-            0xE2822001, // ADD R2,R2,#1
-            0xE5812000, // STR R2,[R1]
-            0xE1A0E00F, // MOV LR,PC
-            0xE1A0F001, // MOV PC,R1
-            0xE1A06000, // MOV R6,R0
-            0xEAFFFFFE, // B *
-        ];
-        for (int i = 0; i < code.Length; i++) W32(0x100 + i * 4, code[i]);
-        W32(0x144, 0xE3A00001);
-        W32(0x148, 0xE12FFF1E);
-        var g = new Gba { RtcStartTime = 0 };
-        g.SampleRate = 48000;
-        g.Load(rom);
-        g.Cpu.DecodeCache = cached;
-        return g;
-    }
-
     // ---------------------------------------------------------------- speed of the processors alone
 
-    static void Speed()
-    {
-        M68kTest.Run(["m68ktest", "--bench"]);
-        foreach (bool arm in new[] { true, false })
-        {
-            var gs = new[] { GbaLoop(arm, false), GbaLoop(arm, true) };
-            var samples = new float[16384];
-            long steps = 0;
-            gs[0].StepHook = () => steps++;
-            for (int f = 0; f < 60; f++) foreach (var g in gs) { g.RunFrame(); g.ReadSamples(samples); }
-            gs[0].StepHook = null;
-            double perFrame = steps / 60.0;
-            var t = new double[2];
-            for (int rep = 0; rep < 40; rep++)
-                for (int k = 0; k < 2; k++)
-                {
-                    int i = (rep & 1) == 0 ? k : 1 - k;
-                    long t0 = Stopwatch.GetTimestamp();
-                    for (int f = 0; f < 30; f++) { gs[i].RunFrame(); gs[i].ReadSamples(samples); }
-                    t[i] += Stopwatch.GetTimestamp() - t0;
-                }
-            double sec0 = t[0] / Stopwatch.Frequency, sec1 = t[1] / Stopwatch.Frequency;
-            Console.WriteLine(FormattableString.Invariant(
-                $"   ARM7TDMI {(arm ? "ARM" : "THUMB")} loop from ROM: plain {1200 * perFrame / sec0 / 1e6:F1} MIPS, cached {1200 * perFrame / sec1 / 1e6:F1} MIPS ({100 * (sec0 / sec1 - 1):+0.0;-0.0}%)"));
-        }
-    }
-
-    /// <summary>A GBA ROM that loops forever over moves, ALU operations, a shift, a store and a load to the stack and a compare:
-    /// in ARM code or in THUMB code.</summary>
-    static Gba GbaLoop(bool arm, bool cached)
-    {
-        var rom = new byte[0x1000];
-        void W32(int a, uint v) => BitConverter.GetBytes(v).CopyTo(rom, a);
-        void W16(int a, ushort v) => BitConverter.GetBytes(v).CopyTo(rom, a);
-        W32(0, arm ? 0xEA00003Eu : 0xEA00002Eu); // B 100h or B C0h
-        W32(0xC0, 0xE28F0001); // ADD R0,PC,#1
-        W32(0xC4, 0xE12FFF10); // BX R0 (THUMB at C8h)
-        ushort[] thumb = [0x2105, 0x188A, 0x0093, 0x400B, 0x4053, 0x9301, 0x9C01, 0x429C];
-        int at = 0xC8;
-        foreach (var h in thumb) { W16(at, h); at += 2; }
-        W16(at, (ushort)(0xE000 | (((0xC8 - (at + 4)) >> 1) & 0x7FF)));
-        uint[] code = [0xE3A01005, 0xE0812002, 0xE1A03102, 0xE0033001, 0xE0233002, 0xE58D3004, 0xE59D4004, 0xE1540003, 0x12855001];
-        at = 0x100;
-        foreach (var w in code) { W32(at, w); at += 4; }
-        W32(at, 0xEA000000u | (uint)(((0x100 - (at + 8)) >> 2) & 0xFFFFFF));
-        var g = new Gba { RtcStartTime = 0 };
-        g.SampleRate = 48000;
-        g.Load(rom);
-        g.Cpu.DecodeCache = cached;
-        return g;
-    }
+    static void Speed() => M68kTest.Run(["m68ktest", "--bench"]);
 }
