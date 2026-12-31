@@ -228,10 +228,11 @@ static partial class N64Test
             long waits = 0, fences = 0, idle = 0, cycles = 0;
             for (int run = 0; run < 2; run++)
             {
-                // run 0: the RDP worker, the RSP's SIMD, the idle skip and the decode caches; run 1: none of them
+                // run 0: the RDP worker and its fast pixel path, the RSP's SIMD, the idle skip and the decode caches; run 1: none of them
                 var core = new Nintendo64();
                 bool fast = run == 0;
                 core.Machine.Rdp.Threaded = fast;
+                core.Machine.Rdp.Fast = fast;
                 core.Machine.Rsp.UseSimd = fast && Rsp.SimdSupported;
                 core.Machine.Cpu.SkipIdle = fast;
                 core.Machine.Cpu.DecodeCache = fast;
@@ -264,8 +265,8 @@ static partial class N64Test
             }
             int first = -1;
             for (int f = 0; f < frames && first < 0; f++) if (hashes[0][f] != hashes[1][f]) first = f;
-            Check(first < 0 && states[0] == states[1], $"Fast paths: {title}: {frames} pictures and the final state the same with the RDP worker, "
-                + $"the RSP's SIMD, the idle skip and the decode caches as without them ({(first < 0 ? "all equal" : $"first difference at frame {first}")}; "
+            Check(first < 0 && states[0] == states[1], $"Fast paths: {title}: {frames} pictures and the final state the same with the RDP worker "
+                + $"and its fast pixel path, the RSP's SIMD, the idle skip and the decode caches as without them ({(first < 0 ? "all equal" : $"first difference at frame {first}")}; "
                 + $"{waits} waits for the worker, {fences} at a page in use; {100.0 * idle / Math.Max(1, cycles):0}% of the time skipped in waiting loops)");
         }
     }

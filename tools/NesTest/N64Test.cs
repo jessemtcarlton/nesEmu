@@ -13,9 +13,9 @@ using NesCore.Systems;
 /// how far it gets (the picture, the RSP tasks, the RDP's frames) and the speed. Exit code 1 on any failure.
 ///   NesTest n64test [--part units|boot|async|sptrace|all] [--rom file]... [--romdir dir --list a;b;c] [--frames N] [--shots dir]
 ///                   [--json file] [--press N] [--nocache] [--sync] [--skipipl3] [--notes file]
-/// (--press N: Start and A pressed in turn from frame N on; --nocache: the decode caches, the idle-loop skip and the RSP's SIMD off, for the speed comparison;
+/// (--press N: Start and A pressed in turn from frame N on; --nocache: the decode caches, the idle-loop skip, the RSP's SIMD and the RDP's fast pixel path off, for the speed comparison;
 /// --sync: the RDP on the emulation thread; --part sptrace: the SP's DMAs, status and PC writes of the first frames (a diagnosis);
-/// --part async: each cartridge run with the RDP worker and without, every picture compared; --notes: what a person saw in the --shots pictures, "title&lt;TAB&gt;stage&lt;TAB&gt;what
+/// --part async: each cartridge run with the fast paths (the RDP worker and fast pixel path, SIMD, idle skip, decode caches) and without, every picture compared; --notes: what a person saw in the --shots pictures, "title&lt;TAB&gt;stage&lt;TAB&gt;what
 /// was seen" per line)
 /// </summary>
 static partial class N64Test
@@ -147,6 +147,7 @@ static partial class N64Test
         string title = Path.GetFileNameWithoutExtension(path);
         var core = new Nintendo64 { SkipIpl3 = skipIpl3 };
         core.Machine.Rdp.Threaded = !sync;
+        core.Machine.Rdp.Fast = !noCache;
         core.Machine.Cpu.DecodeCache = !noCache;
         core.Machine.Cpu.SkipIdle = !noCache;
         core.Machine.Rsp.UseSimd = !noCache && Rsp.SimdSupported;
@@ -200,7 +201,7 @@ static partial class N64Test
         string waitPart = sync ? "" : string.Create(Inv, $", waiting for the RDP {100 * waitS / total:0}%");
         string profile = string.Create(Inv, $"time: VR4300 and the rest {100 * cpuS / total:0}%, RSP {100 * (sync ? rspS : rspOwn) / total:0}%{waitPart}{rdpPart}; per frame: ")
             + string.Create(Inv, $"{m.Cycles / Math.Max(1, f)} CPU cycles ({100.0 * m.Cpu.IdleCycles / Math.Max(1, m.Cycles):0}% in waiting loops, skipped), "
-                + $"{m.Rsp.Instructions / Math.Max(1, f)} RSP instructions, {m.Rdp.PixelCount / Math.Max(1, f)} RDP pixels, "
+                + $"{m.Rsp.Instructions / Math.Max(1, f)} RSP instructions, {m.Rdp.PixelCount / Math.Max(1, f)} RDP pixels ({m.Rdp.Splits / Math.Max(1, f)} triangles split), "
                 + $"{m.Rdp.Waits / Math.Max(1, f)} waits for the RDP worker a frame ({m.Rdp.FenceWaits / Math.Max(1, f)} at a page in use)");
         return new BootResult(title, m.Cart.GameCode, m.Cart.Cic.ToString(), m.Cart.SaveType.ToString(), f, pictures, lastChange, fps, stage, reason, profile);
     }

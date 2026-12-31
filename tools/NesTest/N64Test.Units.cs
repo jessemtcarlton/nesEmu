@@ -13,6 +13,7 @@ static partial class N64Test
         RspChecks();
         SimdChecks();
         RdpChecks();
+        RdpFastChecks();
         FenceChecks();
         FreezeChecks();
         IdleChecks();
