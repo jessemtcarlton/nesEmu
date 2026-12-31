@@ -12,6 +12,7 @@ public sealed partial class SystemMenusModel
     {
         Ps1BiosFile.Chosen = s.Ps1Bios.Length > 0 ? s.Ps1Bios : null;
         h.Ps1FastBootSetting = s.Ps1FastBoot;
+        h.SetPs1Enhancements(s.Ps1PreciseGeometry, s.Ps1PerspectiveCorrect, s.Ps1SubpixelRaster);
     }
 
     /// <summary>Settings &gt; PlayStation: the BIOS (the library's for the disc's region, or one file the user chose) and fast
@@ -36,6 +37,15 @@ public sealed partial class SystemMenusModel
             Menu("&BIOS", bios, "Sony's BIOS from your files: BeamRacer has none of its own. It is read where it is."),
             new SettingsMenuItem("&Fast boot (skip the BIOS intro)", _settings.Ps1FastBoot, true, () => { _settings.Ps1FastBoot = !_settings.Ps1FastBoot; ChangedPs1(true); },
                 Tip: "The disc's program starts where the BIOS would show its intro. No BIOS code is changed.", Row: "ps1-fastboot"),
+            new SettingsMenuItem("&Precise geometry (PGXP, less wobble)", _settings.Ps1PreciseGeometry, true,
+                () => { _settings.Ps1PreciseGeometry = !_settings.Ps1PreciseGeometry; ChangedPs1(false); },
+                Tip: "3D vertices keep the GTE's full precision and depth, so models wobble less.", Row: "ps1-precise"),
+            new SettingsMenuItem("Perspective-correct &textures", _settings.Ps1PerspectiveCorrect, _settings.Ps1PreciseGeometry,
+                () => { _settings.Ps1PerspectiveCorrect = !_settings.Ps1PerspectiveCorrect; ChangedPs1(false); },
+                Tip: "Textures on 3D polygons follow their depth instead of warping (needs precise geometry).", Row: "ps1-perspective"),
+            new SettingsMenuItem("&Subpixel rasterising", _settings.Ps1SubpixelRaster, _settings.Ps1PreciseGeometry,
+                () => { _settings.Ps1SubpixelRaster = !_settings.Ps1SubpixelRaster; ChangedPs1(false); },
+                Tip: "3D edges fall between pixels instead of snapping to them (needs precise geometry).", Row: "ps1-subpixel"),
         ]);
     }
 

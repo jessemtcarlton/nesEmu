@@ -10,6 +10,25 @@ public sealed partial class EmulatorHost
     /// shell. Applies at the next game load.</summary>
     public volatile bool Ps1FastBootSetting;
 
+    /// <summary>The picture enhancements (Settings &gt; PlayStation): precise geometry, perspective-correct textures, subpixel
+    /// rasterising. They change only the picture, so they apply at once, in netplay, movies and hardcore mode too.</summary>
+    public void SetPs1Enhancements(bool precise, bool perspective, bool subpixel)
+    {
+        _ps1Precise = precise;
+        _ps1Perspective = perspective;
+        _ps1Subpixel = subpixel;
+        lock (EmuLock) if (_core is Playstation ps) ApplyPs1Enhancements(ps);
+    }
+
+    bool _ps1Precise, _ps1Perspective, _ps1Subpixel;
+
+    void ApplyPs1Enhancements(Playstation ps)
+    {
+        ps.PreciseGeometry = _ps1Precise;
+        ps.PerspectiveCorrect = _ps1Perspective;
+        ps.SubpixelRaster = _ps1Subpixel;
+    }
+
     /// <summary>The running PlayStation, or null.</summary>
     public Playstation? Ps1 => _core as Playstation;
     /// <summary>A PlayStation game is running.</summary>
@@ -39,6 +58,7 @@ public sealed partial class EmulatorHost
     {
         ps.FastBoot = Ps1FastBootSetting;
         ps.BiosFor = region => Ps1BiosFile.Find(region, discPath);
+        ApplyPs1Enhancements(ps);
     }
 
     /// <summary>A copy of the running PlayStation with its game, for rendering a movie.</summary>

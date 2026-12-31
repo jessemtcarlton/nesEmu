@@ -10,6 +10,7 @@ public partial class MainActivity
 {
     const int RequestPs1Bios = 181;
     const string PrefPs1FastBoot = "ps1_fast_boot";
+    const string PrefPs1Precise = "ps1_precise", PrefPs1Perspective = "ps1_perspective", PrefPs1Subpixel = "ps1_subpixel";
 
     string Ps1BiosPath => System.IO.Path.Combine(_host.SaveFolder, "ps1-bios.bin");
 
@@ -17,6 +18,7 @@ public partial class MainActivity
     {
         FirmwareIndex.OpenLocation ??= s => ContentResolver!.OpenInputStream(Android.Net.Uri.Parse(s)!);
         _host.Ps1FastBootSetting = Store.GetBoolean(PrefPs1FastBoot, false);
+        _host.SetPs1Enhancements(Store.GetBoolean(PrefPs1Precise, false), Store.GetBoolean(PrefPs1Perspective, false), Store.GetBoolean(PrefPs1Subpixel, false));
         Ps1BiosFile.Chosen = File.Exists(Ps1BiosPath) ? Ps1BiosPath : null; // an imported BIOS runs every region
     }
 
@@ -38,6 +40,18 @@ public partial class MainActivity
             Store.Edit()!.PutBoolean(PrefPs1FastBoot, v)!.Apply();
             Ps1Changed();
         }), [PrefPs1FastBoot]);
+        // the picture enhancements apply at once (no restart): only the picture changes
+        void Enhance(string pref, bool v)
+        {
+            Store.Edit()!.PutBoolean(pref, v)!.Apply();
+            _host.SetPs1Enhancements(Store.GetBoolean(PrefPs1Precise, false), Store.GetBoolean(PrefPs1Perspective, false), Store.GetBoolean(PrefPs1Subpixel, false));
+        }
+        Bind("ps1-precise", () => Toggle(RL, () => _host.Ps1Precise, v => Enhance(PrefPs1Precise, v),
+            help: "3D vertices keep the GTE's full precision and depth, so models wobble less."), [PrefPs1Precise]);
+        Bind("ps1-perspective", () => Toggle(RL, () => _host.Ps1Perspective, v => Enhance(PrefPs1Perspective, v), () => _host.Ps1Precise,
+            "Textures on 3D polygons follow their depth instead of warping (needs precise geometry)."), [PrefPs1Perspective]);
+        Bind("ps1-subpixel", () => Toggle(RL, () => _host.Ps1Subpixel, v => Enhance(PrefPs1Subpixel, v), () => _host.Ps1Precise,
+            "3D edges fall between pixels instead of snapping to them (needs precise geometry)."), [PrefPs1Subpixel]);
     }
 
     string DescribePs1Bios()

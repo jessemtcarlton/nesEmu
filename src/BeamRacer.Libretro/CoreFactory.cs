@@ -335,6 +335,10 @@ public static class CoreFactory
                     FastBoot = option("beamracer_ps1_fast_boot") == "on",
                     BiosFor = r => known.FirstOrDefault(b => b.Region == r || r == '?') ?? (r == '?' ? null : known.FirstOrDefault()),
                     SampleRate = SampleRate,
+                    // the picture enhancements: only the picture changes (allowed in hardcore, not part of netplay or replays)
+                    PreciseGeometry = option("beamracer_ps1_precise") == "on",
+                    PerspectiveCorrect = option("beamracer_ps1_perspective") == "on",
+                    SubpixelRaster = option("beamracer_ps1_subpixel") == "on",
                 };
                 if (fileName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) || fileName.EndsWith(".psx", StringComparison.OrdinalIgnoreCase))
                 {

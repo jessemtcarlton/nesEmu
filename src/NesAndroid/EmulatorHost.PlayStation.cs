@@ -10,6 +10,28 @@ public sealed partial class EmulatorHost
     /// <summary>Skip the BIOS intro (the disc's program starts where the BIOS would show it). Applies at the next game load.</summary>
     public volatile bool Ps1FastBootSetting;
 
+    /// <summary>The picture enhancements (Settings &gt; PlayStation): precise geometry, perspective-correct textures, subpixel
+    /// rasterising. They change only the picture, so they apply at once, in netplay, movies and hardcore mode too.</summary>
+    public void SetPs1Enhancements(bool precise, bool perspective, bool subpixel)
+    {
+        Ps1Precise = precise;
+        Ps1Perspective = perspective;
+        Ps1Subpixel = subpixel;
+        lock (EmuLock) if (_core is Playstation ps) ApplyPs1Enhancements(ps);
+    }
+
+    /// <summary>The enhancement switches as last set (<see cref="SetPs1Enhancements"/>).</summary>
+    public bool Ps1Precise { get; private set; }
+    public bool Ps1Perspective { get; private set; }
+    public bool Ps1Subpixel { get; private set; }
+
+    void ApplyPs1Enhancements(Playstation ps)
+    {
+        ps.PreciseGeometry = Ps1Precise;
+        ps.PerspectiveCorrect = Ps1Perspective;
+        ps.SubpixelRaster = Ps1Subpixel;
+    }
+
     /// <summary>The running PlayStation, or null.</summary>
     public Playstation? Ps1 => _core as Playstation;
 
@@ -31,6 +53,7 @@ public sealed partial class EmulatorHost
         catch { foreach (var d in discs) d.Dispose(); throw; }
         int first = Math.Clamp(src.First, 0, discs.Count - 1);
         var ps = new Playstation { FastBoot = Ps1FastBootSetting, BiosFor = r => Ps1BiosFile.Find(r) };
+        ApplyPs1Enhancements(ps);
         core = ps;
         var identity = discs[0].Identity();
         return (identity, () =>
