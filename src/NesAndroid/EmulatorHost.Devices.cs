@@ -37,8 +37,8 @@ public sealed partial class EmulatorHost
         _ => system,
     }) + ":" + plug.Port;
 
-    /// <summary>The running core's pad ports (players), with a multitap's.</summary>
-    public int CorePorts => NesActive ? Nes.InputConfig.PlayerCount : _core.Input.Ports.Count;
+    /// <summary>The players the running core's plugged devices take (two without a multitap; up to eight with two multitaps).</summary>
+    public int CorePorts => NesActive ? Nes.InputConfig.PlayerCount : Devices.PlayersPlugged(_core.Input);
 
     /// <summary>The running core's plugs (empty for the NES and systems with nothing to choose).</summary>
     public IReadOnlyList<InputPlug> RunningPlugs => NesActive ? [] : _core.Input.Plugs;

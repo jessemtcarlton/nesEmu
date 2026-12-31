@@ -19,7 +19,7 @@ gets. Long play and sound quality have not been checked yet.
 | Picture | the display area at its own width (256, 320, 368, 512; 640 shown at half width), 240 or 480 lines; 15- and 24-bit display |
 | Sound | SPU: 24 voices of ADPCM, ADSR, noise, reverb, the CD input (CD-DA and XA-ADPCM); 44.1 kHz stereo, resampled to the host's rate |
 | Media | `.cue` / `.bin`, `.ccd` / `.img` / `.sub`, `.iso` (2048- or 2352-byte sectors), `.chd`, a zip of one, `.m3u` of several discs; `.psx` / PS-X EXE programs (libretro: `.exe` too). `.pbp` (PSP eboots) is not supported |
-| Input | two pads, digital or DualShock: every button, Analog and both sticks (pad 2: its left stick) on PlayStation rows of their own; memory cards in slots 1 and 2 |
+| Input | two pads, digital or DualShock: every button, Analog and both sticks on PlayStation rows of their own (pads 1 and 2; pads 3-8 on multitaps are digital); memory cards in slots 1 and 2 |
 | Saves | memory card 1 as the battery file (`.mcr`, 128 KB, raw), beside the game like other battery saves; save states, rewind, run-ahead |
 
 ## The parts
@@ -190,7 +190,6 @@ has not been measured.
 ## Not done yet
 
 - `.pbp` eboots: no public description of the format was used, so they are not supported.
-- Pad 2's right stick (the input frame has no room for it).
 - DualShock pads on a multitap's sockets (each answers as a digital pad).
 - The card in slot 2 in libretro (its save memory is card 1 only).
 - RetroAchievements: the disc hash is written (`Ps1Disc.AchievementsHash`, from RetroAchievements' "Game Identification"), the

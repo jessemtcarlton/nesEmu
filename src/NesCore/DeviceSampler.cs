@@ -179,6 +179,26 @@ public sealed class DeviceSampler
     /// <summary>The choice of plug <paramref name="plug"/>.</summary>
     public int Plug(int plug) => (uint)plug < (uint)_plugs.Length ? Volatile.Read(ref _plugs[plug]) : 0;
 
+    /// <summary>The players <paramref name="layout"/>'s pads take with the plugs as they are now (<see cref="InputLayout.PlayersPlugged"/>:
+    /// two on a console without a multitap, up to eight with two).</summary>
+    public int PlayersPlugged(InputLayout layout)
+    {
+        ArgumentNullException.ThrowIfNull(layout);
+        var f = new InputFrame();
+        for (int i = 0; i < layout.Plugs.Count && i < _plugs.Length; i++) layout.Plugs[i].Write(ref f, _plugsSet ? Volatile.Read(ref _plugs[i]) : 0);
+        return layout.PlayersPlugged(f);
+    }
+
+    /// <summary>The pads of players 3-8 (<paramref name="pads"/>[0] is player 3's) as <see cref="SetPort"/> takes them, each within
+    /// <paramref name="mask"/> (the PlayStation's 16 buttons: the Analog bit is pads 1 and 2's only). Nothing on a core whose
+    /// layout has no more than two ports. Both apps send their multitap players through this.</summary>
+    public void SetMultitapPads(InputLayout layout, ReadOnlySpan<int> pads, uint mask)
+    {
+        ArgumentNullException.ThrowIfNull(layout);
+        if (layout.Ports.Count <= 2) return;
+        for (int i = 0; i < pads.Length && i + 2 < Players; i++) SetPort(i + 2, (uint)pads[i] & mask);
+    }
+
     /// <summary>Every plug back to its default and every device released (a new game).</summary>
     public void Clear()
     {

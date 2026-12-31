@@ -545,10 +545,9 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
     /// <summary>Players 3-8 on a multitap (the core's layout says where: DeviceSampler.Fill), their bits within <paramref name="mask"/>.</summary>
     void MultitapPorts(uint mask)
     {
-        if (_core.Input.Ports.Count <= 2) return;
-        Devices.SetPort(2, (uint)_input.Pad3 & mask);
-        Devices.SetPort(3, (uint)_input.Pad4 & mask);
-        for (int p = 4; p < 8; p++) Devices.SetPort(p, (uint)Volatile.Read(ref _input.MorePads[p - 4]) & mask);
+        Span<int> pads = [_input.Pad3, _input.Pad4, Volatile.Read(ref _input.MorePads[0]), Volatile.Read(ref _input.MorePads[1]),
+            Volatile.Read(ref _input.MorePads[2]), Volatile.Read(ref _input.MorePads[3])];
+        Devices.SetMultitapPads(_core.Input, pads, mask);
     }
 
     PortInput FillSampler()
@@ -562,8 +561,8 @@ public sealed unsafe partial class EmulatorHost : Java.Lang.Object, ISurfaceHold
         if (s.Ps1Pads)
         {
             // the PlayStation's pads (17 bits: InputSettings.ActionBit) and sticks (InputSampler.Ps1Pads; ForCore)
-            s.Pad1 = _input.Combined & 0x1FFFF; s.Pad2 = _input.Pad2 & 0x1FFFF; s.Pad3 = _input.Sticks1; s.Pad4 = _input.Sticks2 & 0xFFFF;
-            MultitapPorts(0xFFFF); // pads 3-8 as buttons (the Analog bit 16 is for pads 1 and 2)
+            s.Pad1 = _input.Combined & 0x1FFFF; s.Pad2 = _input.Pad2 & 0x1FFFF; s.Pad3 = _input.Sticks1; s.Pad4 = _input.Sticks2;
+            MultitapPorts(InputSampler.Ps1MultitapMask); // pads 3-8 as buttons (the Analog bit 16 is for pads 1 and 2)
             return s.Sample();
         }
         if (PceActive)

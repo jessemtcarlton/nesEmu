@@ -191,13 +191,17 @@ database's data was used.
 
 - 2600 paddles: INPT0-3 rise when the capacitor has charged through the knob's resistance after VBLANK's dump is released
   (the Stella Programmer's Guide); the charge takes 1-201 lines here (the length is BeamRacer's choice, inside the guide's
-  "up to about a frame"). The knob's direction is unverified. The buttons are SWCHA bits 7 / 6 (left port), 3 / 2 (right).
+  "up to about a frame"). The knob's direction is unverified: the guide says the pot is "controlled by the knob" and that the port goes high once the
+  capacitor has charged, but not which way the knob raises the resistance (checked 2026-12-31); BeamRacer charges longer
+  anticlockwise, as the Atari 8-bit and C64 paddles read higher there. The buttons are SWCHA bits 7 / 6 (left port), 3 / 2 (right).
 - 2600 driving controller: the two-bit Gray code on the up / down lines (the guide), one step a frame from the app's dial.
 - Trak-Ball (CX-22 / CX-80): in trackball mode the up line gives the X direction, down X motion, left the Y direction,
   right Y motion (the Atari interface pinout as published at Deskthority; the Trak-Ball FAQ: Y high = down). X high = right is
   unverified. The motion lines toggle once per count, spread evenly over the frame by the beam's line; joystick mode reads as a
   joystick pushed the way the ball rolls.
-- Atari 8-bit paddles: POT0-7 count 228 anticlockwise to 1 clockwise (the OS manual's POT range), the triggers on the stick
+- Atari 8-bit paddles: POT0-7 count 228 anticlockwise to 1 clockwise (the OS manual's POT range; the direction is unverified:
+  De Re Atari's readable text and the Stella guide do not state it, and the hardware manual was not found in a readable copy,
+  checked 2026-12-31), the triggers on the stick
   lines' bits 2 and 3 (PTRIG).
 - 5200 Trak-Ball: the pots pushed from the centre in proportion to the roll's speed (12 pot counts per count a frame); the scale
   is unverified.

@@ -47,6 +47,9 @@ public sealed class SnesInputLayout : InputLayout
         new InputPort("Pad 4", Buttons, 6, 2), new InputPort("Pad 5", Buttons, 8, 2)], FlagsByte,
         PortInput.FlagReset, PortInput.FlagPower, slots: [.. MouseSlots, .. GunSlots], plugs: PlugList) { }
 
+    /// <summary>The pads the plugs give (pads 3-5 with the Multiplayer 5 only).</summary>
+    public override bool PortPlugged(in InputFrame plugs, int port) => Snes.PortHasPad(PlugList[0].Read(plugs), PlugList[1].Read(plugs), port);
+
     /// <summary>Pads 1 and 2 unless a mouse or gun takes their port; pads 3-5 on the Multiplayer 5 only.</summary>
     public override bool PortConnected(IConsoleCore core, int port) => core is not Snes s || s.PortHasPad(port);
 
@@ -94,11 +97,14 @@ public sealed partial class Snes : ICartridgeCore
     }
 
     /// <summary>A pad answers as port <paramref name="port"/>'s player (the input display).</summary>
-    internal bool PortHasPad(int port) => port switch
+    internal bool PortHasPad(int port) => PortHasPad(_plug1, _plug2, port);
+
+    /// <summary>Port <paramref name="port"/> has a pad with port 1 holding <paramref name="plug1"/> and port 2 <paramref name="plug2"/>.</summary>
+    internal static bool PortHasPad(int plug1, int plug2, int port) => port switch
     {
-        0 => _plug1 == Port1Pad,
-        1 => _plug2 is Port2Pad or Port2Multitap,
-        _ => _plug2 == Port2Multitap,
+        0 => plug1 == Port1Pad,
+        1 => plug2 is Port2Pad or Port2Multitap,
+        _ => plug2 == Port2Multitap,
     };
 
     internal bool DeviceConnected(string device) => device switch

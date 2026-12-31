@@ -90,7 +90,8 @@ PS-X EXE header's addresses, [SPX]) and starts it there instead, as a loaded EXE
 - The card in slot 2 is inserted only when Settings > PlayStation says so; both cards are the game's battery save (card 1
   alone until card 2 holds anything). Muting a voice in the audio viewer leaves it running and only takes it out of the mix.
 - The DualShock's analog mode, rumble and the config commands answer as [SPX] describes. The apps send each stick as a
-  signed byte per axis (the frame has no room for pad 2's right stick); a key or button bound to a stick direction pushes it
+  signed byte per axis (pad 1's in frame bytes 5-8, pad 2's left stick in 9-10 and its right stick in 51-52, which frames of
+  earlier builds leave zero, the centre); a key or button bound to a stick direction pushes it
   all the way.
 
 ## Picture enhancements (precise geometry, perspective correction, subpixel)

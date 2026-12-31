@@ -152,7 +152,7 @@ public sealed class Input
                     break;
                 }
             }
-            if (p >= 4 && !(system is ConsoleSystem.SuperNes or ConsoleSystem.MegaDrive || Platforms.IsPlugin(system)))
+            if (p >= 4 && !(system is ConsoleSystem.SuperNes or ConsoleSystem.MegaDrive or ConsoleSystem.PlayStation || Platforms.IsPlugin(system)))
             {
                 // players 5-8: the multitaps in the core's layout (DeviceSampler.Fill puts them where it says; netplay and scripts too)
                 dev?.SetPort(p, (uint)InputResolver.Clean(v, system));
@@ -169,12 +169,13 @@ public sealed class Input
             {
                 // the PlayStation's pads and sticks (InputSampler.Ps1Pads; EmulatorHost.ForCore): pads 1-2 with their sticks, pads
                 // 3-8 (on multitaps) as buttons only, through the device sampler (DeviceSampler.Fill: the layout's ports)
-                // (a controller element bound to a stick row moves the stick only: the d-pad rows share the left stick by default)
+                // (a controller element bound to a stick row moves the stick only: the d-pad rows share the left stick by default;
+                // the same for pads 3-8, as on Android)
                 int c = InputResolver.Clean(r.Resolve(p, keys, m & ~r.Ps1StickElems(p), powerPad, system), system);
-                if (p > 1) { dev?.SetPort(p, (uint)(c & 0xFFFF)); continue; }
+                if (p > 1) { dev?.SetPort(p, (uint)c & InputSampler.Ps1MultitapMask); continue; }
                 int sticks = Ps1Sticks(r, p, keys, m, devs);
                 if (p == 0) { s.Pad1 = c & 0x1FFFF; s.Pad3 = sticks; }
-                else { s.Pad2 = c & 0x1FFFF; s.Pad4 = sticks & 0xFFFF; }
+                else { s.Pad2 = c & 0x1FFFF; s.Pad4 = sticks; }
                 continue;
             }
             if (system is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance or ConsoleSystem.MegaDrive or ConsoleSystem.VirtualBoy || Platforms.IsPlugin(system))

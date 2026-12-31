@@ -137,16 +137,22 @@ public static class SaveSync
     static readonly Regex SidecarRx = new(@"^(.*\.ss\d)\.(mv|png)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly string[] SidecarSuffixes = { ".mv", ".png" };
 
-    /// <summary>Battery save (.sav; .srm for Super NES games), FDS disk save, save state or a state's sidecar (movie marker /
-    /// thumbnail).</summary>
-    public static bool IsSyncFile(string name) => name.EndsWith(".sav", StringComparison.OrdinalIgnoreCase) || name.EndsWith(".srm", StringComparison.OrdinalIgnoreCase)
-        || StateRx.IsMatch(name) || SidecarRx.IsMatch(name);
+    /// <summary>Battery save (.sav; .srm for Super NES games; .mcr, a PlayStation game's memory cards, and the shared cards'
+    /// file), FDS disk save, save state or a state's sidecar (movie marker / thumbnail).</summary>
+    public static bool IsSyncFile(string name) => IsBattery(name) || StateRx.IsMatch(name) || SidecarRx.IsMatch(name);
+
+    static bool IsBattery(string name) => name.EndsWith(".sav", StringComparison.OrdinalIgnoreCase) || name.EndsWith(".srm", StringComparison.OrdinalIgnoreCase)
+        || name.EndsWith(".mcr", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The PlayStation's shared memory cards (<see cref="MemoryCards.Ps1CardChoice.SharedFile"/>): any PlayStation game
+    /// may use them, so a sync of one game takes them too.</summary>
+    public static bool IsSharedCards(string name) => string.Equals(name, MemoryCards.Ps1CardChoice.SharedFile, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>The game identity (save base name) a sync file belongs to, or null.</summary>
     public static string? GameOf(string name)
     {
         if (name.EndsWith(".fds.sav", StringComparison.OrdinalIgnoreCase)) return name[..^8];
-        if (name.EndsWith(".sav", StringComparison.OrdinalIgnoreCase) || name.EndsWith(".srm", StringComparison.OrdinalIgnoreCase)) return name[..^4];
+        if (IsBattery(name)) return name[..^4];
         var sc = SidecarRx.Match(name);
         if (sc.Success) name = sc.Groups[1].Value;
         return StateRx.IsMatch(name) ? name[..^4] : null;
@@ -160,7 +166,7 @@ public static class SaveSync
                                  Action<string, byte[]>? keepLoser = null, CancellationToken ct = default)
     {
         var rep = new SyncReport();
-        bool Want(string n) => IsSyncFile(n) && (game == null || string.Equals(GameOf(n), game, StringComparison.OrdinalIgnoreCase));
+        bool Want(string n) => IsSyncFile(n) && (game == null || string.Equals(GameOf(n), game, StringComparison.OrdinalIgnoreCase) || IsSharedCards(n));
         var L = Index(local.List(), Want);
         var R = Index(remote.List(), Want);
         var mains = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);

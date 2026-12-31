@@ -69,7 +69,7 @@ rows it needs. The Buttons tab's **Console** list shows the rows under each syst
 | SG-1000 / Master System | button 1, button 2, Pause | B = button 1, A = button 2, Start = Pause (Select also works as Pause) |
 | Game Gear | button 1, button 2, Start | B = button 1, A = button 2, Start = Start |
 | Mega Drive / Genesis, 32X, Sega CD | A, B, C, X, Y, Z, Mode, Start | A / B / C on the Super NES Y / B / A rows; X / Y / Z on L / X / R; Mode on Select |
-| PlayStation | Cross, Circle, Square, Triangle, L1, R1, L2, R2, L3, R3, Select, Start, Analog, both sticks | Cross, Circle, Square and Triangle on the Super NES B / A / Y / X rows (the same places on the pad); L1 to R3, Analog and the eight stick directions on rows of their own (on a pad: the shoulders, triggers, stick clicks and sticks; on the desktop keyboard Q W E R D F for L1 to R3, C for Analog, the numeric keypad 8 5 4 6 (up, down, left, right) for the left stick and I K J L for the right; on Android Q E R T F G and B, I K J L for the right stick). A stick bound to a stick follows it; a key or button pushes it all the way. Pad 2 has no right stick |
+| PlayStation | Cross, Circle, Square, Triangle, L1, R1, L2, R2, L3, R3, Select, Start, Analog, both sticks | Cross, Circle, Square and Triangle on the Super NES B / A / Y / X rows (the same places on the pad); L1 to R3, Analog and the eight stick directions on rows of their own (on a pad: the shoulders, triggers, stick clicks and sticks; on the desktop keyboard Q W E R D F for L1 to R3, C for Analog, the numeric keypad 8 5 4 6 (up, down, left, right) for the left stick and I K J L for the right; on Android Q E R T F G and B, I K J L for the right stick). A stick bound to a stick follows it; a key or button pushes it all the way. Pads 1 and 2 have both sticks; pads 3-8 (on multitaps) are digital |
 | Jissen Mahjong controller (Famicom) | 14 tile buttons A-N, Select, Start, Kan, Pon, Chii, Riichi, Ron | player 1's rows while the controller is plugged in: the 19 Mahjong rows (Mahjong A ... Mahjong Ron) plus Select and Start; pad 1 then reads nothing |
 | Atari 2600 | joystick: Fire, Trigger (booster grip), console Select, Reset | Fire = A, Trigger = B, Select = Select, Reset = Start |
 | Atari 5200 | controller: Bottom button, Top button, Start, Pause, Reset, keypad 1-9, *, 0, # (four controllers; 3 and 4 have keypad 1-7) | Bottom = A, Top = B, Start = Start, Pause = Select, Reset = the Super NES X row, keypad 1 / 2 / 3 = the Y, L and R rows; the other keys can be bound in the controller setup |
@@ -243,7 +243,8 @@ How you play them:
 - **Mice**: the mouse over the picture moves the console's mouse (left, right and middle buttons). A pad's d-pad moves it
   too, B and A are its buttons. On Android a drag on the picture moves it and a tap clicks.
 - **Multitaps**: players 3-8 are the pads of the extra players (Input > Controllers binds all eight players on one machine,
-  as do netplay and scripts). The Super NES Multiplayer 5 takes players 2-5 in port 2. On the Mega Drive and the PlayStation a
+  as do netplay and scripts). On Android the player list follows what is plugged in: two players without a multitap, five
+  with one, eight with two (Super NES: five with the Multiplayer 5; Mega Drive: four with the 4-Way Play). The Super NES Multiplayer 5 takes players 2-5 in port 2. On the Mega Drive and the PlayStation a
   multitap in port 1 takes players 1-4 and port 2 the next ones; in port 2 alone it takes players 2-5.
 - The pointer drives player 1's device; when player 1 has none of that kind (a mouse in port 2 only), the first one there is.
 - **Paddles, wheels and axes** (the Atari paddles, the C64's, the Paddle Control, the neGcon's twist, a pedal): the mouse's
@@ -276,12 +277,12 @@ What the consoles read (from the public documents; the details are in each core'
 | Justifier (PlayStation) | ID 5A31h, buttons; IRQ10 on the lines its sensor sees, the game reads the timers | psx-spx "Konami Justifier/Hyperblaster" |
 | PlayStation multitap | ID 5A80h; method 1 (all four sockets after a request) and method 2 (address 0nh) | psx-spx "Multitap" |
 | Commodore 1351 | proportional mode: POT X / POT Y = position mod 64 times 2, left button fire, right button up | its commonly published description (unverified) |
-| Commodore paddles | POT X / POT Y of the port the CIA selects: 255 anticlockwise to 0 (direction unverified); the X paddle's button on the left line, the Y paddle's on the right | Commodore 64 Programmer's Reference Guide (POT registers, the game ports) |
+| Commodore paddles | POT X / POT Y of the port the CIA selects: 255 anticlockwise to 0 clockwise (the guide: 0 at the pot's least resistance, 255 at its most; that clockwise is the least resistance is from a measured paddle, not a primary document: unverified); the X paddle's button on the left line, the Y paddle's on the right | Commodore 64 Programmer's Reference Guide (Appendix O, POTX / POTY; the game ports) |
 | Koala Pad | POT X / POT Y = the pen's position; left button on the left line, right on the right; off the pad reads 255 | its commonly published description (unverified) |
 | Paddle Control (HPD-200) | the knob's 8 bits as two nibbles on bits 0-3, the button on bit 4, TR (bit 5) says which nibble: Japanese mode toggles TR itself (period unverified), export mode follows TH from port 3Fh | SMS Power "Paddle" |
-| Atari 8-bit paddles | POT0-7 (228 anticlockwise to 1 clockwise), the triggers on the stick lines (bits 2 and 3) | the Atari OS manual (POT, PTRIG) |
+| Atari 8-bit paddles | POT0-7 (228 anticlockwise to 1 clockwise; the direction is unverified: no public document read states it), the triggers on the stick lines (bits 2 and 3) | the Atari OS manual (POT, PTRIG) |
 | Trak-Ball (CX-22 / CX-80) | trackball mode: up = X direction, down = X motion, left = Y direction, right = Y motion, the motion lines toggling with the beam through the frame; joystick mode: the way it rolls | the Atari interface pinout and the Trak-Ball FAQ (X high = right unverified) |
-| 2600 paddles | INPT0-3's capacitor charges in 1-201 lines by the knob, the buttons on SWCHA bits 7 / 6 (3 / 2) | the Stella Programmer's Guide |
+| 2600 paddles | INPT0-3's capacitor charges in 1-201 lines by the knob (longer anticlockwise; the guide gives no direction: unverified), the buttons on SWCHA bits 7 / 6 (3 / 2) | the Stella Programmer's Guide |
 | 2600 driving controller | the wheel's two-bit Gray code on SWCHA up / down, one step a frame | the Stella Programmer's Guide |
 | 5200 Trak-Ball | the pots pushed from the centre by the speed of the roll (scale unverified) | the 5200 controller description (unverified) |
 | NeGcon | ID 5A23h, the digital buttons, then twist, I, II, L (0-255) | psx-spx "neGcon" |

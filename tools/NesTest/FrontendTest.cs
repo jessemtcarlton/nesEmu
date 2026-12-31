@@ -93,6 +93,7 @@ static partial class FrontendTest
             Consoles();
             AnaglyphTests(); // FrontendTest.Anaglyph.cs
             GwHostNarrowHd(tmp); // FrontendTest.GwHost.cs
+            DesktopPs1Multitap(); // FrontendTest.Multitap.cs
         }
         finally { try { Directory.Delete(tmp, true); } catch { } }
         Console.WriteLine($"frontendtest: {_pass} passed, {_fail} failed");
@@ -594,6 +595,25 @@ static partial class FrontendTest
         bool threw = false;
         try { SaveSync.Run(new DirectorySyncStore(a.Dir), new ThrowingStore(), new SyncManifest()); } catch (IOException) { threw = true; }
         Check("unreachable folder throws", threw);
+
+        // PlayStation memory cards: a game's own .mcr and the shared cards' file sync; a sync of one game takes the shared file too
+        string shared = NesCore.MemoryCards.Ps1CardChoice.SharedFile;
+        Check("synced: PlayStation cards", SaveSync.IsSyncFile("Crash (USA).mcr") && SaveSync.IsSyncFile(shared) && SaveSync.IsSyncFile("CRASH.MCR"));
+        Eq("game of mcr", SaveSync.GameOf("Crash (USA).mcr"), "Crash (USA)");
+        string premote = Path.Combine(root, "ps1shared");
+        Directory.CreateDirectory(premote);
+        var pa = new Device(root, "ps1a");
+        var pb = new Device(root, "ps1b");
+        pa.Put("Crash (USA).mcr", "card", t0);
+        pa.Put(shared, "shared cards", t0);
+        pa.Put("Other.sav", "other", t0);
+        r = pa.Sync(premote);
+        Check("PlayStation cards pushed", r.Pushed.Count == 3 && File.Exists(Path.Combine(premote, shared)) && File.Exists(Path.Combine(premote, "Crash (USA).mcr")), $"pushed {r.Pushed.Count}");
+        r = pb.Sync(premote, "Spyro (USA)");
+        Check("one game's sync takes the shared cards, not other games' saves", pb.Get(shared) == "shared cards" && pb.Get("Crash (USA).mcr") == null && pb.Get("Other.sav") == null,
+            string.Join(", ", r.Pulled));
+        r = pb.Sync(premote, "Crash (USA)");
+        Check("a game's own cards come with its sync", pb.Get("Crash (USA).mcr") == "card");
     }
 
     sealed class ThrowingStore : ISyncStore
