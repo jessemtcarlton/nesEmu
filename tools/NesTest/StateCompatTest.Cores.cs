@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Text;
 
 // statecompat, the PC Engine (HuCard, SuperGrafx, CD), PlayStation and Commodore 64 states of earlier builds.
 //
@@ -188,9 +189,11 @@ static partial class StateCompatTest
         // the C64 on its built-in firmware: a BASIC program in memory, one on a disk, one on a tape (saved while it loads) and a cartridge
         byte[] prg = CbmStatePrg(0x0801);
         list.Add(new("c64-prg", b => C64With(b, "statecompat.prg", prg), 300, 120));
-        var d64 = CommodoreCore.CbmDisk.Blank("STATECOMPAT", "BR");
-        new CommodoreCore.CbmDisk(new NesCore.Media.MediaImage("disk", "statecompat.d64", d64)).WriteFile("STATECOMPAT"u8, CommodoreCore.CbmFileType.Prg, prg);
+        var d64 = DiskWith("STATECOMPAT", prg);
         list.Add(new("c64-disk", b => C64With(b, "statecompat.d64", d64), 300, 120));
+        // a program that saves itself to its disk, then loops: the media bay's record holds the written sectors
+        var saver = DiskWith("STATESAVE", SaverPrg());
+        list.Add(new("c64-save", b => C64With(b, "statesave.d64", saver), 300, 120));
         var tap = TapWriter.Make(0x0801, prg[2..], "STATECOMPAT");
         list.Add(new("c64-tape", b => C64With(b, "statecompat.tap", tap), 400, 120));
         list.Add(new("c64-cart", b => C64With(b, "statecompat.crt", CbmTest.Crt(0, StateCart(), "STATECOMPAT")), 120, 120));
@@ -235,6 +238,25 @@ static partial class StateCompatTest
         return ps;
     }
 
+    /// <summary>A D64 named STATECOMPAT with one program file.</summary>
+    static byte[] DiskWith(string file, byte[] prg)
+    {
+        var img = new NesCore.Media.MediaImage("disk", "statecompat.d64", CommodoreCore.CbmDisk.Blank("STATECOMPAT", "BR"));
+        new CommodoreCore.CbmDisk(img).WriteFile(Encoding.ASCII.GetBytes(file), CommodoreCore.CbmFileType.Prg, prg);
+        return img.Data;
+    }
+
+    /// <summary>10 SAVE"COPY",8 / 20 POKE 830,PEEK(162):PRINT"X";:GOTO 20 at the C64's start of BASIC.</summary>
+    static byte[] SaverPrg() => CbmTest.BasicPrg(0x0801,
+        (10, [0x94, .. "\"COPY\",8"u8]),
+        (20, [0x97, 0x20, .. "830"u8, 0x2C, 0xC2, 0x28, .. "162"u8, 0x29, 0x3A, 0x99, 0x20, 0x22, 0x58, 0x22, 0x3B, 0x3A, 0x89, 0x20, .. "20"u8]));
+
+    /// <summary>10 OPEN 2,8,2,"OUT,S,W" / 20 PRINT#2,"X...X";:POKE 830,PEEK(162):GOTO 20: a file that is written for ever, so the
+    /// drive channel's buffer keeps growing.</summary>
+    static byte[] WriterPrg() => CbmTest.BasicPrg(0x0801,
+        (10, [0x9F, .. " 2,8,2,\"OUT,S,W\""u8]),
+        (20, [0x98, .. "2,\"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX\";:"u8, 0x97, 0x20, .. "830"u8, 0x2C, 0xC2, 0x28, .. "162"u8, 0x29, 0x3A, 0x89, 0x20, .. "20"u8]));
+
     /// <summary>An 8 KB cartridge at 8000h that starts itself (CBM80) and keeps changing the border and a byte of RAM.</summary>
     static byte[] StateCart()
     {
@@ -269,7 +291,7 @@ static partial class StateCompatTest
 
     // ------------------------------------------------------------------------------------------------ the checks
 
-    /// <summary>statecompat --earlier &lt;dir&gt; [--build &lt;name&gt;] [--write &lt;fixtures dir&gt;] [--ps1disc &lt;cue&gt;] [--only &lt;scenario&gt;]:
+    /// <summary>statecompat --earlier &lt;dir&gt; [--build &lt;name&gt;] [--write &lt;fixtures dir&gt;] [--ps1disc &lt;cue&gt;] [--only &lt;scenario,...&gt;]:
     /// each scenario's state made by the earlier build in &lt;dir&gt; loads here and runs on as that build ran on from it. With
     /// --write, the shareable ones are kept as fixtures (&lt;build&gt;-&lt;scenario&gt;.ss and .txt).</summary>
     static int CheckEarlier(string[] a)
@@ -293,7 +315,7 @@ static partial class StateCompatTest
             var here = ThisBuild();
             foreach (var s in CoreScenarios(work, ps1Disc))
             {
-                if (only != null && s.Name != only) continue;
+                if (only != null && !only.Split(',').Contains(s.Name)) continue;
                 var sw = System.Diagnostics.Stopwatch.StartNew();
                 byte[] st;
                 Outcome then;
@@ -476,11 +498,39 @@ static partial class StateCompatTest
                     rerr == null && left == 0 && SameRam(c.Object, whole.Object), $"({rerr ?? "loaded"}: {field} {left})");
                 a.Dispose(); b.Dispose(); c.Dispose(); whole.Dispose();
             }
+            CbmGrownBuffer();
         }
         finally
         {
             try { Directory.Delete(work, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
         }
+    }
+
+    /// <summary>A buffer whose length is part of the state ([StateSized]) keeps the state's length when the layout differs: a C64
+    /// program writes a file for ever, so the file's buffer in the built-in firmware grows; a state saved late, of another layout
+    /// (a field renamed), loads into a machine saved early, whose buffer is shorter, with the long buffer, and both run on alike.</summary>
+    static void CbmGrownBuffer()
+    {
+        var d64 = DiskWith("STATEWRITE", WriterPrg());
+        CommodoreCore.C64 Make() => (CommodoreCore.C64)C64With(ThisBuild(), "statewrite.d64", d64);
+        var firmware = typeof(CommodoreCore.CbmMachine).GetField("BuiltIn", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var data = typeof(CommodoreCore.CbmFirmware).GetField("_writeData", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        int Buffer(CommodoreCore.C64 m) => ((byte[])data.GetValue(firmware.GetValue(m))!).Length;
+        var a = Make();
+        for (int f = 0; f < 900; f++) a.RunFrame();
+        var st = CoreEdit(a.SaveState(), body => SnesRename(body, "_todDivider", "_todDivideZ"));
+        var c = Make();
+        for (int f = 0; f < 330; f++) c.RunFrame();
+        int early = Buffer(c);
+        string? err = null;
+        try { c.LoadState(st); } catch (InvalidDataException e) { err = e.Message; }
+        int loaded = Buffer(c);
+        string? run = null;
+        try { for (int f = 0; f < 300; f++) { a.RunFrame(); c.RunFrame(); } }
+        catch (Exception e) when (e is IndexOutOfRangeException or ArgumentException) { run = e.GetType().Name; }
+        Check("C64: a file buffer keeps the state's length from a state of another layout, and runs on alike",
+            err == null && run == null && loaded > early && a.Ram.AsSpan().SequenceEqual(c.Ram) && Buffer(a) == Buffer(c) && Buffer(a) > loaded,
+            $"({err ?? run ?? "loaded"}: buffer {early} before the load, {loaded} after, then {Buffer(a)} / {Buffer(c)})");
     }
 
     /// <summary>The work RAM of two consoles of the same system is the same.</summary>

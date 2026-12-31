@@ -1148,7 +1148,7 @@ static partial class CbmTest
     }
 
     // a BASIC program file from tokenized lines (line number, bytes), linked from the start of BASIC
-    static byte[] BasicPrg(int start, params (int Line, byte[] Code)[] lines)
+    internal static byte[] BasicPrg(int start, params (int Line, byte[] Code)[] lines)
     {
         var p = new List<byte> { (byte)start, (byte)(start >> 8) };
         int at = start;
