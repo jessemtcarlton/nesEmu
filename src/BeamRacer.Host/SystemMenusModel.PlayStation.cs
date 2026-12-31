@@ -12,11 +12,26 @@ public sealed partial class SystemMenusModel
     {
         Ps1BiosFile.Chosen = s.Ps1Bios.Length > 0 ? s.Ps1Bios : null;
         h.Ps1FastBootSetting = s.Ps1FastBoot;
-        h.SetPs1Enhancements(s.Ps1PreciseGeometry, s.Ps1PerspectiveCorrect, s.Ps1SubpixelRaster);
+        h.SetPs1Picture(Ps1Picture(s));
         h.Ps1Card2Setting = s.Ps1Card2;
         h.Ps1AnalogSetting = s.Ps1Analog;
         h.ApplyPs1Pads();
     }
+
+    /// <summary>The picture enhancements of <paramref name="s"/> (Settings &gt; PlayStation).</summary>
+    public static PictureOptions Ps1Picture(Settings s)
+    {
+        ArgumentNullException.ThrowIfNull(s);
+        return new PictureOptions
+        {
+            PreciseGeometry = s.Ps1PreciseGeometry, PerspectiveCorrect = s.Ps1PerspectiveCorrect, SubpixelRaster = s.Ps1SubpixelRaster,
+            Scale = Math.Clamp(s.Ps1Scale, 1, PictureOptions.MaxScale), TrueColour = s.Ps1TrueColour, Widescreen = s.Ps1Widescreen,
+            TextureFilter = s.Ps1TextureFilter, Sharp2D = s.Ps1Sharp2D,
+        };
+    }
+
+    /// <summary>The internal resolution's label (one name in every app).</summary>
+    public const string Ps1ScaleText = "&Internal resolution";
 
     /// <summary>Settings &gt; PlayStation: the BIOS (the library's for the disc's region, or one file the user chose) and fast
     /// boot. A change re-inserts a running PlayStation game.</summary>
@@ -35,6 +50,13 @@ public sealed partial class SystemMenusModel
             new SettingsMenuItem("&Use the library's BIOS (forget the file)", false, _settings.Ps1Bios.Length > 0,
                 () => { _settings.Ps1Bios = ""; ChangedPs1(true); }, Row: "ps1-bios-forget"),
         };
+        var scales = new List<SettingsMenuItem>();
+        for (int k = 1; k <= PictureOptions.MaxScale; k++)
+        {
+            int scale = k;
+            scales.Add(new SettingsMenuItem(scale == 1 ? "&1x (the console's resolution)" : $"&{scale}x", Math.Clamp(_settings.Ps1Scale, 1, PictureOptions.MaxScale) == scale, true,
+                () => { _settings.Ps1Scale = scale; ChangedPs1(false); }, Row: "ps1-scale"));
+        }
         return Menu(PlayStationText,
         [
             Menu("&BIOS", bios, "Sony's BIOS from your files: BeamRacer has none of its own. It is read where it is."),
@@ -49,6 +71,20 @@ public sealed partial class SystemMenusModel
             new SettingsMenuItem("&Subpixel rasterising", _settings.Ps1SubpixelRaster, _settings.Ps1PreciseGeometry,
                 () => { _settings.Ps1SubpixelRaster = !_settings.Ps1SubpixelRaster; ChangedPs1(false); },
                 Tip: "3D edges fall between pixels instead of snapping to them (needs precise geometry).", Row: "ps1-subpixel"),
+            Menu(Ps1ScaleText + (_settings.Ps1Scale > 1 ? $": {Math.Min(_settings.Ps1Scale, PictureOptions.MaxScale)}x" : ""), scales,
+                "Draws the picture at 2-8 times the console's resolution. Only the picture changes."),
+            new SettingsMenuItem("True &colour (no dithering)", _settings.Ps1TrueColour, true,
+                () => { _settings.Ps1TrueColour = !_settings.Ps1TrueColour; ChangedPs1(false); },
+                Tip: "Keeps 24-bit colour and leaves out the dither; off keeps the console's 15-bit look.", Row: "ps1-truecolour"),
+            new SettingsMenuItem("&Widescreen (16:9)", _settings.Ps1Widescreen, _settings.Ps1PreciseGeometry,
+                () => { _settings.Ps1Widescreen = !_settings.Ps1Widescreen; ChangedPs1(false); },
+                Tip: "Shows more at the sides of 3D games at 16:9; 2D is stretched (needs precise geometry).", Row: "ps1-widescreen"),
+            new SettingsMenuItem("Texture fi&ltering (bilinear)", _settings.Ps1TextureFilter, true,
+                () => { _settings.Ps1TextureFilter = !_settings.Ps1TextureFilter; ChangedPs1(false); },
+                Tip: "Smooths textures by blending the nearest texels. Only the picture changes.", Row: "ps1-filter"),
+            new SettingsMenuItem("&Keep 2D sharp", _settings.Ps1Sharp2D, _settings.Ps1TextureFilter,
+                () => { _settings.Ps1Sharp2D = !_settings.Ps1Sharp2D; ChangedPs1(false); },
+                Tip: "With texture filtering, sprites and 2D screens keep the console's sharp pixels.", Row: "ps1-sharp2d"),
             new SettingsMenuItem("Memory card in slot &2", _settings.Ps1Card2, true, () => { _settings.Ps1Card2 = !_settings.Ps1Card2; ChangedPs1(false); },
                 Tip: "A second memory card. Its contents are kept with slot 1's in the game's save.", Row: "ps1-card2"),
             new SettingsMenuItem("Pads start in &analog mode (DualShock)", _settings.Ps1Analog, true, () => { _settings.Ps1Analog = !_settings.Ps1Analog; ChangedPs1(false); },

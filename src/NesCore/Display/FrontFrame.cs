@@ -257,6 +257,23 @@ public static class FrontFrame
         for (int y = h; y < rows; y++) picture.Slice((h - 1) * width, width).CopyTo(dest.Slice(y * width, width));
     }
 
+    /// <summary>
+    /// A wide picture's own high-resolution picture (<see cref="Systems.IHiResPictureCore"/>: the PlayStation's, <paramref name="width"/>
+    /// x <paramref name="height"/>, <paramref name="scale"/> times a picture shown through <see cref="CopyWide"/>'s HD picture) into
+    /// <paramref name="dest"/> as that HD picture at the scale: rows of <paramref name="width"/>, <see cref="HdRows"/> of the
+    /// console's height times <paramref name="scale"/> rows, the last row repeated to the end as <see cref="CopyWide"/> does.
+    /// Returns the rows (0, <paramref name="dest"/> untouched, when the sizes do not fit).
+    /// </summary>
+    public static int CopyHiResWide(ReadOnlySpan<uint> picture, int width, int height, int scale, Span<uint> dest)
+    {
+        if (scale < 1 || width <= 0 || height <= 0 || height % scale != 0 || picture.Length < width * height) return 0;
+        int rows = HdRows(height / scale) * scale;
+        if (dest.Length < width * rows || height > rows) return 0;
+        picture[..(width * height)].CopyTo(dest);
+        for (int y = height; y < rows; y++) picture.Slice((height - 1) * width, width).CopyTo(dest.Slice(y * width, width));
+        return rows;
+    }
+
     /// <summary>Rows of the HD picture <see cref="CopyWide"/> makes for a picture <paramref name="height"/> high: 240 or 480.</summary>
     public static int HdRows(int height) => height > Ppu.Height ? Ppu.Height * 2 : Ppu.Height;
 

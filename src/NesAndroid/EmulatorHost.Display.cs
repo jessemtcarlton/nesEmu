@@ -35,7 +35,7 @@ public sealed unsafe partial class EmulatorHost
     {
         UserDisplay = o;
         var (w, h) = FrameSource;
-        Display = o = o.ForSystem(RunningSystem, w, h);
+        Display = o = o.ForSystem(RunningSystem, w, h).Widened(PictureWiden); // a PlayStation game in widescreen: shown 4/3 as wide
         // The NES's composite signal needs palette indices; every other signal leaves the PPU on its zero-cost path.
         Nes.Ppu.CaptureIndices = NesActive && (o.WantsNesIndices || VideoWantsIndices); // a recording of the composite picture wants them too (EmulatorHost.Video.cs)
         Gb.DmgPalette = UserDisplay.GameBoyPalette == GameBoyPalette.ClassicGreen ? GbCore.GbPpu.ClassicGreen : GbCore.GbPpu.Greyscale;

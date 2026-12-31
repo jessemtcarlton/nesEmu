@@ -261,12 +261,20 @@ public sealed unsafe class RetroCore : IDisposable
     {
         var (_, sw, sh) = Shown();
         int w = Math.Max(1, sw), h = Math.Max(1, sh);
-        // a core with a high-resolution picture can grow to 4 times its own (the Super NES's 1024 x 956, the GBA's 960 x 640)
-        int maxH = _core is IHiResPictureCore ? 960 : 512;
+        // a core with a high-resolution picture can grow to 4 times its own (the Super NES's 1024 x 956, the GBA's 960 x 640); the
+        // PlayStation's to its internal resolution times 512 x 480 (8x: 4096 x 3840)
+        int maxW = 1024, maxH = _core is IHiResPictureCore ? 960 : 512;
+        if (_core.System == ConsoleSystem.PlayStation && _core is IHiResPictureCore ps)
+        {
+            maxW = Math.Max(maxW, 512 * ps.HiResScale);
+            maxH = Math.Max(maxH, 480 * ps.HiResScale);
+        }
+        // a widescreen picture (the PlayStation's) is shown 4/3 as wide: 16:9
+        float widen = _core is IWidePictureCore wide ? (float)wide.PictureWiden : 1;
         return new RetroGameGeometry
         {
-            BaseWidth = (uint)w, BaseHeight = (uint)h, MaxWidth = (uint)Math.Max(w, 1024), MaxHeight = (uint)Math.Max(h, maxH),
-            AspectRatio = Handheld(_core.System) ? 0 : 4f / 3,
+            BaseWidth = (uint)w, BaseHeight = (uint)h, MaxWidth = (uint)Math.Max(w, maxW), MaxHeight = (uint)Math.Max(h, maxH),
+            AspectRatio = Handheld(_core.System) ? 0 : 4f / 3 * widen,
         };
     }
 

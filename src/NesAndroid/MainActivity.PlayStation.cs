@@ -11,6 +11,8 @@ public partial class MainActivity
     const int RequestPs1Bios = 181;
     const string PrefPs1FastBoot = "ps1_fast_boot";
     const string PrefPs1Precise = "ps1_precise", PrefPs1Perspective = "ps1_perspective", PrefPs1Subpixel = "ps1_subpixel";
+    const string PrefPs1Scale = "ps1_scale", PrefPs1TrueColour = "ps1_true_colour", PrefPs1Widescreen = "ps1_widescreen", PrefPs1Filter = "ps1_filter",
+        PrefPs1Sharp2D = "ps1_sharp_2d";
     const string PrefPs1Card2 = "ps1_card2", PrefPs1Analog = "ps1_analog";
 
     string Ps1BiosPath => System.IO.Path.Combine(_host.SaveFolder, "ps1-bios.bin");
@@ -19,11 +21,20 @@ public partial class MainActivity
     {
         FirmwareIndex.OpenLocation ??= s => ContentResolver!.OpenInputStream(Android.Net.Uri.Parse(s)!);
         _host.Ps1FastBootSetting = Store.GetBoolean(PrefPs1FastBoot, false);
-        _host.SetPs1Enhancements(Store.GetBoolean(PrefPs1Precise, false), Store.GetBoolean(PrefPs1Perspective, false), Store.GetBoolean(PrefPs1Subpixel, false));
+        _host.SetPs1Picture(Ps1PictureFromPrefs());
         _host.Ps1Card2Setting = Store.GetBoolean(PrefPs1Card2, false);
         _host.Ps1AnalogSetting = Store.GetBoolean(PrefPs1Analog, false);
         Ps1BiosFile.Chosen = File.Exists(Ps1BiosPath) ? Ps1BiosPath : null; // an imported BIOS runs every region
     }
+
+    /// <summary>The picture enhancements as stored (Settings > PlayStation).</summary>
+    PictureOptions Ps1PictureFromPrefs() => new()
+    {
+        PreciseGeometry = Store.GetBoolean(PrefPs1Precise, false), PerspectiveCorrect = Store.GetBoolean(PrefPs1Perspective, false),
+        SubpixelRaster = Store.GetBoolean(PrefPs1Subpixel, false), Scale = Math.Clamp(Store.GetInt(PrefPs1Scale, 1), 1, EmulatorHost.Ps1ScaleLimit),
+        TrueColour = Store.GetBoolean(PrefPs1TrueColour, false), Widescreen = Store.GetBoolean(PrefPs1Widescreen, false),
+        TextureFilter = Store.GetBoolean(PrefPs1Filter, false), Sharp2D = Store.GetBoolean(PrefPs1Sharp2D, true),
+    };
 
     /// <summary>Settings > PlayStation: import a BIOS, forget it, fast boot, the slot 2 card, the analog start.</summary>
     void BindPs1Rows()
@@ -47,14 +58,28 @@ public partial class MainActivity
         void Enhance(string pref, bool v)
         {
             Store.Edit()!.PutBoolean(pref, v)!.Apply();
-            _host.SetPs1Enhancements(Store.GetBoolean(PrefPs1Precise, false), Store.GetBoolean(PrefPs1Perspective, false), Store.GetBoolean(PrefPs1Subpixel, false));
+            _host.SetPs1Picture(Ps1PictureFromPrefs());
         }
-        Bind("ps1-precise", () => Toggle(RL, () => _host.Ps1Precise, v => Enhance(PrefPs1Precise, v),
+        var pic = () => _host.Ps1Picture;
+        Bind("ps1-precise", () => Toggle(RL, () => pic().PreciseGeometry, v => Enhance(PrefPs1Precise, v),
             help: "3D vertices keep the GTE's full precision and depth, so models wobble less."), [PrefPs1Precise]);
-        Bind("ps1-perspective", () => Toggle(RL, () => _host.Ps1Perspective, v => Enhance(PrefPs1Perspective, v), () => _host.Ps1Precise,
+        Bind("ps1-perspective", () => Toggle(RL, () => pic().PerspectiveCorrect, v => Enhance(PrefPs1Perspective, v), () => pic().PreciseGeometry,
             "Textures on 3D polygons follow their depth instead of warping (needs precise geometry)."), [PrefPs1Perspective]);
-        Bind("ps1-subpixel", () => Toggle(RL, () => _host.Ps1Subpixel, v => Enhance(PrefPs1Subpixel, v), () => _host.Ps1Precise,
+        Bind("ps1-subpixel", () => Toggle(RL, () => pic().SubpixelRaster, v => Enhance(PrefPs1Subpixel, v), () => pic().PreciseGeometry,
             "3D edges fall between pixels instead of snapping to them (needs precise geometry)."), [PrefPs1Subpixel]);
+        Bind("ps1-scale", () => Choice(RL, ["1x (the console's)", "2x", "3x", "4x"], () => Math.Clamp(pic().Scale, 1, EmulatorHost.Ps1ScaleLimit) - 1, i =>
+        {
+            Store.Edit()!.PutInt(PrefPs1Scale, i + 1)!.Apply();
+            _host.SetPs1Picture(Ps1PictureFromPrefs());
+        }, help: "Draws the picture at 2-4 times the console's resolution. Only the picture changes."), [PrefPs1Scale]);
+        Bind("ps1-truecolour", () => Toggle(RL, () => pic().TrueColour, v => Enhance(PrefPs1TrueColour, v),
+            help: "Keeps 24-bit colour and leaves out the dither; off keeps the console's 15-bit look."), [PrefPs1TrueColour]);
+        Bind("ps1-widescreen", () => Toggle(RL, () => pic().Widescreen, v => Enhance(PrefPs1Widescreen, v), () => pic().PreciseGeometry,
+            "Shows more at the sides of 3D games at 16:9; 2D is stretched (needs precise geometry)."), [PrefPs1Widescreen]);
+        Bind("ps1-filter", () => Toggle(RL, () => pic().TextureFilter, v => Enhance(PrefPs1Filter, v),
+            help: "Smooths textures by blending the nearest texels. Only the picture changes."), [PrefPs1Filter]);
+        Bind("ps1-sharp2d", () => Toggle(RL, () => pic().Sharp2D, v => Enhance(PrefPs1Sharp2D, v), () => pic().TextureFilter,
+            "With texture filtering, sprites and 2D screens keep the console's sharp pixels."), [PrefPs1Sharp2D]);
         Bind("ps1-card2", () => Toggle(RL, () => _host.Ps1Card2Setting, v =>
         {
             Store.Edit()!.PutBoolean(PrefPs1Card2, v)!.Apply();

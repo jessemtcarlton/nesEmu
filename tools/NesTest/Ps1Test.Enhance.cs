@@ -47,7 +47,7 @@ static partial class Ps1Test
         return [.. c];
     }
 
-    static ushort Ev(Psx m, int x, int y) => m.Gpu.EnhancedVram![y * Gpu.VramWidth + x];
+    static ushort Ev(Psx m, int x, int y) => m.Gpu.EnhancedWord(x, y);
 
     static int CountE(Psx m, int x0, int y0, int w, int h)
     {
@@ -92,7 +92,7 @@ static partial class Ps1Test
         m.Gpu.WriteGp0(0xE3000000); m.Gpu.WriteGp0(0xE4000000 | 511u << 10 | 1023); m.Gpu.WriteGp0(0xE5000000);
         m.SetEnhancements(true, true, true);
         RunTo(m, 0xBFC00000 + (uint)(changed.Length - 1) * 4, 5000);
-        Check(Px(m, 11, 10) != 0 && Px(m, 10, 10) == 0 && m.Gpu.Vram.AsSpan().SequenceEqual(m.Gpu.EnhancedVram),
+        Check(Px(m, 11, 10) != 0 && Px(m, 10, 10) == 0 && EnhancedIsReal(m),
             "Enhance: a vertex changed by arithmetic falls back to the integer vertex (enhanced VRAM = console VRAM)");
 
         // with the enhancements off nothing is kept: no enhanced VRAM, no tables
@@ -202,22 +202,39 @@ static partial class Ps1Test
 
         // a mark in the enhanced VRAM only: kept beside a state saved here, so a load of it brings the mark back
         var ev = on.Machine.Gpu.EnhancedVram!;
-        ev[1000] = 0x1234;
+        ev[1000] = 0x123456;
         var raw = new MemoryStream();
         on.SaveStateRaw(raw);
         ev[1000] = 0;
         on.RunFrame();
         on.LoadStateRaw(raw.ToArray());
-        bool back = ev[1000] == 0x1234;
+        bool back = ev[1000] == 0x123456;
         // a state from elsewhere (another machine, 45 frames in): the enhanced VRAM starts as the real one
         var other = new Playstation { BiosFor = _ => bios };
         other.LoadBiosOnly();
         for (int i = 0; i < 45; i++) other.RunFrame();
         var fromOther = other.SaveState();
-        ev[1000] = 0x4321;
+        ev[1000] = 0x654321;
         on.LoadState(fromOther);
-        Check(back && ev[1000] == on.Machine.Gpu.Vram[1000] && on.StateHash() == other.StateHash(),
-            $"Enhance: a state just saved brings its enhanced VRAM back ({back}); a state from elsewhere starts it from the real VRAM ({ev[1000]:X4})");
+        Check(back && on.Machine.Gpu.EnhancedWord(1000, 0) == on.Machine.Gpu.Vram[1000] && on.StateHash() == other.StateHash(),
+            $"Enhance: a state just saved brings its enhanced VRAM back ({back}); a state from elsewhere starts it from the real VRAM ({ev[1000]:X6})");
+
+        // at 4x the kept copy is the 4x VRAM (a quarter of the copies: 128 MB in all), and a state from elsewhere makes the real VRAM
+        // larger: each pixel a 4 x 4 block
+        on.RenderScale = 4;
+        var big = on.Machine.Gpu.EnhancedVram!;
+        big[5000] = 0xABCDEF;
+        raw = new MemoryStream();
+        on.SaveStateRaw(raw);
+        big[5000] = 0;
+        on.RunFrame();
+        on.LoadStateRaw(raw.ToArray());
+        bool bigBack = big[5000] == 0xABCDEF && big.Length == 4096 * 2048;
+        on.LoadState(fromOther);
+        var gpu = on.Machine.Gpu;
+        bool blocks = true;
+        for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++) blocks &= gpu.EnhancedWord(x, y) == gpu.Vram[(y / 4) * Gpu.VramWidth + x / 4];
+        Check(gpu.Scale == 4 && bigBack && blocks, $"Enhance: 4x: a state just saved brings its 4x VRAM back ({bigBack}); one from elsewhere is the real VRAM in 4 x 4 blocks ({blocks})");
     }
 
     /// <summary>A raw-textured triangle A (0,0) depth 1000 u 0, B (100,0) depth 4000 u 200, C (0,100) depth 1000 u 0, from
@@ -273,6 +290,14 @@ static partial class Ps1Test
     }
 
     static bool _enhance, _determinism;
+    static int _scale = 4;
+
+    /// <summary>Every enhancement on (--enhance, --determinism), at the internal resolution of --scale (4 unless given).</summary>
+    static PictureOptions Everything => new()
+    {
+        PreciseGeometry = true, PerspectiveCorrect = true, SubpixelRaster = true, Scale = _scale, TrueColour = true, Widescreen = true,
+        TextureFilter = true, Sharp2D = false,
+    };
 
     /// <summary>The CPU-visible state hash (RAM, the real VRAM, the CPU's registers, the clock) every 60 frames of a disc and the
     /// speed, with the enhancements off or on; the same inputs as the boot run.</summary>
@@ -280,7 +305,7 @@ static partial class Ps1Test
     {
         var (discs, names, first) = NesEmu.EmulatorHost.OpenDiscSet(path);
         var ps = new Playstation { BiosFor = r => Ps1BiosFile.Find(r, path), FastBoot = fast };
-        ps.PreciseGeometry = ps.PerspectiveCorrect = ps.SubpixelRaster = enhance;
+        if (enhance) ps.Picture = Everything;
         ps.LoadDiscs(discs, names, first);
         var hashes = new List<uint>();
         var sw = Stopwatch.StartNew();

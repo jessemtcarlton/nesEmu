@@ -15,11 +15,13 @@ using Ps1Core;
 /// determinism. With the user's BIOS (--bios file or PS1_BIOS) and discs (--disc path, any number): a bounded boot of each
 /// disc that records how far it gets and the speed (--fastboot: started where the BIOS would show its intro). Exit code 1 on any failure.
 ///   NesTest ps1test [--bios file] [--disc path]... [--frames N] [--shots dir] [--json file] [--fastboot] [--notes file]
-///                   [--hashes file] [--against file] [--enhance] [--determinism]
+///                   [--hashes file] [--against file] [--enhance] [--determinism] [--scale N]
 /// (--hashes: the picture and CPU-visible state hashes of every disc every 30 frames, one "title frame picture state" line each;
 /// --against: those of an earlier build, which this run must match: a change that leaves the picture alone proves it so;
-/// --enhance: the discs run with the three picture enhancements on; --determinism: each disc also runs twice more, enhancements
-/// off and on, whose CPU-visible state hashes must match frame for frame, with the speed of each)
+/// --enhance: the discs run with every picture enhancement on (precise geometry, perspective, subpixel, --scale N times the
+/// resolution (4 unless given), true colour, widescreen, filtering of 2D too), --shots then also saving the larger picture;
+/// --determinism: each disc also runs twice more, enhancements off and on, whose CPU-visible state hashes must match frame for
+/// frame, with the speed of each)
 /// (--press N: Start and Cross pressed in turn from frame N on, to get past title screens; --notes: what a person saw in the --shots pictures, "title&lt;TAB&gt;what was seen" per line, added to each title's reason)
 /// </summary>
 static partial class Ps1Test
@@ -30,7 +32,7 @@ static partial class Ps1Test
     public static int Run(string[] a)
     {
         string? bios = Environment.GetEnvironmentVariable("PS1_BIOS"), shots = null, json = null, notes = null;
-        _hashOut = null; _hashAgainst = null; _enhance = false; _determinism = false;
+        _hashOut = null; _hashAgainst = null; _enhance = false; _determinism = false; _scale = 4;
         var discs = new List<string>();
         int frames = 3600;
         bool fast = false;
@@ -50,6 +52,7 @@ static partial class Ps1Test
                 case "--hashes" when i + 1 < a.Length: _hashOut = a[++i]; break;
                 case "--against" when i + 1 < a.Length: _hashAgainst = a[++i]; break;
                 case "--enhance": _enhance = true; break;
+                case "--scale" when i + 1 < a.Length: _scale = Math.Clamp(int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture), 1, PictureOptions.MaxScale); break;
                 case "--determinism": _determinism = true; break;
             }
         }
@@ -57,6 +60,7 @@ static partial class Ps1Test
         GteChecks();
         GpuChecks();
         EnhanceChecks();
+        PictureChecks();
         DmaTimers();
         CdChecks();
         SioChecks();
@@ -866,7 +870,7 @@ static partial class Ps1Test
             return new BootResult(title, "fail", "the image does not open: " + e.Message, 0);
         }
         var ps = new Playstation { BiosFor = r => Ps1BiosFile.Find(r, path), FastBoot = fast };
-        if (_enhance) ps.PreciseGeometry = ps.PerspectiveCorrect = ps.SubpixelRaster = true;
+        if (_enhance) ps.Picture = Everything;
         try { ps.LoadDiscs(discs, names, first); }
         catch (InvalidDataException e)
         {
@@ -898,7 +902,11 @@ static partial class Ps1Test
             if (inGame) gameFrames++;
             if (!m.Gpu.DisplayOff && m.Gpu.PixelsDrawn > 0) drawnFrames++;
             if (f > frames - 600 && f % 60 == 0) late.Add(PictureHash(m.Gpu.FrameBuffer, m.Gpu.FrameWidth * m.Gpu.FrameHeight));
-            if (shotDir != null && f % 300 == 0) PngWriter.Save(Path.Combine(shotDir, $"f{f:D5}.png"), m.Gpu.FrameBuffer, m.Gpu.FrameWidth, m.Gpu.FrameHeight);
+            if (shotDir != null && f % 300 == 0)
+            {
+                PngWriter.Save(Path.Combine(shotDir, $"f{f:D5}.png"), m.Gpu.FrameBuffer, m.Gpu.FrameWidth, m.Gpu.FrameHeight);
+                if (m.Gpu.HdFrame is { } hd) SaveHd(Path.Combine(shotDir, $"f{f:D5}-{m.Gpu.Scale}x.png"), hd, m.Gpu.FrameWidth * m.Gpu.Scale, m.Gpu.FrameHeight * m.Gpu.Scale, m.Gpu.WidescreenOn);
+            }
             if ((_hashOut != null || _hashAgainst != null) && f % 30 == 0)
             {
                 string key = title + "\t" + f.ToString(System.Globalization.CultureInfo.InvariantCulture);
@@ -920,6 +928,17 @@ static partial class Ps1Test
         string detail = $"{frames} frames: the game's code ran in {gameFrames}, pictures drawn in {drawnFrames}, {late.Count} different pictures in the last 10 s; {fps:F0} fps headless";
         Console.WriteLine($"BOOT  {title}: {stage}: {detail} (PC {lastPc:X8})");
         return new BootResult(title, stage, detail, fps);
+    }
+
+    /// <summary>The picture at the internal resolution (--enhance): as drawn, or widened to 16:9 (nearest columns) in widescreen,
+    /// as the apps show it.</summary>
+    static void SaveHd(string path, uint[] hd, int w, int h, bool wide)
+    {
+        if (!wide) { PngWriter.Save(path, hd, w, h); return; }
+        int ww = w * 4 / 3;
+        var px = new uint[ww * h];
+        for (int y = 0; y < h; y++) for (int x = 0; x < ww; x++) px[y * ww + x] = hd[y * w + x * 3 / 4];
+        PngWriter.Save(path, px, ww, h);
     }
 
     static string? _hashOut, _hashAgainst;

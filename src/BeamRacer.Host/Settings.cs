@@ -246,6 +246,13 @@ public sealed class Settings
     public bool Ps1PreciseGeometry { get; set; }
     public bool Ps1PerspectiveCorrect { get; set; }
     public bool Ps1SubpixelRaster { get; set; }
+    /// <summary>More PlayStation picture enhancements: the internal resolution (1-8 times the console's; Android at most 4), true
+    /// colour (no dithering), widescreen (16:9, needs precise geometry), texture filtering and, with it, 2D kept sharp.</summary>
+    public int Ps1Scale { get; set; } = 1;
+    public bool Ps1TrueColour { get; set; }
+    public bool Ps1Widescreen { get; set; }
+    public bool Ps1TextureFilter { get; set; }
+    public bool Ps1Sharp2D { get; set; } = true;
     /// <summary>PlayStation: a memory card in slot 2 too (its contents follow slot 1's in the game's battery save), and the pads
     /// start in analog mode (DualShock) instead of digital.</summary>
     public bool Ps1Card2 { get; set; }

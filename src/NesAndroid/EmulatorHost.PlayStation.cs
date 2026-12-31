@@ -20,26 +20,25 @@ public sealed partial class EmulatorHost
             if (Ps1 is { } ps) { ps.Card2Inserted = Ps1Card2Setting; ps.PadsStartAnalog = Ps1AnalogSetting; }
     }
 
-    /// <summary>The picture enhancements (Settings &gt; PlayStation): precise geometry, perspective-correct textures, subpixel
-    /// rasterising. They change only the picture, so they apply at once, in netplay, movies and hardcore mode too.</summary>
-    public void SetPs1Enhancements(bool precise, bool perspective, bool subpixel)
+    /// <summary>The picture enhancements (Settings &gt; PlayStation: precise geometry, perspective-correct textures, subpixel
+    /// rasterising, internal resolution, true colour, widescreen, texture filtering). They change only the picture, so they apply
+    /// at once, in netplay, movies and hardcore mode too.</summary>
+    public void SetPs1Picture(PictureOptions picture)
     {
-        Ps1Precise = precise;
-        Ps1Perspective = perspective;
-        Ps1Subpixel = subpixel;
+        Ps1Picture = picture ?? new PictureOptions();
         lock (EmuLock) if (_core is Playstation ps) ApplyPs1Enhancements(ps);
     }
 
-    /// <summary>The enhancement switches as last set (<see cref="SetPs1Enhancements"/>).</summary>
-    public bool Ps1Precise { get; private set; }
-    public bool Ps1Perspective { get; private set; }
-    public bool Ps1Subpixel { get; private set; }
+    /// <summary>The enhancements as last set (<see cref="SetPs1Picture"/>).</summary>
+    public PictureOptions Ps1Picture { get; private set; } = new();
+
+    /// <summary>Android draws at most 4 times the console's resolution (the enhanced VRAM is 32 MB there; 8x would be 128 MB).</summary>
+    public const int Ps1ScaleLimit = 4;
 
     void ApplyPs1Enhancements(Playstation ps)
     {
-        ps.PreciseGeometry = Ps1Precise;
-        ps.PerspectiveCorrect = Ps1Perspective;
-        ps.SubpixelRaster = Ps1Subpixel;
+        ps.ScaleLimit = Ps1ScaleLimit;
+        ps.Picture = Ps1Picture;
     }
 
     /// <summary>The running PlayStation, or null.</summary>
