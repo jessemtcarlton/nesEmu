@@ -38,6 +38,7 @@ Diagram source: [`diagrams/core-32x.txt`](../diagrams/core-32x.txt). The Sega CD
 | Output | interleaved stereo floats at the host rate (default 48,000 Hz) | the same mix |
 | Media | `.md`, `.gen`, `.bin`, `.smd` (de-interleaved), byte-swapped images, zips; ROM at most 10 MB (`MdCartridge.MaxRom`) | `.32x`, or a header with "32X" at 100h / "MARS" at 3C0h (`Mars.IsMarsRom`) |
 | Save | battery RAM (odd, even or word wide), serial EEPROM (X24C01, 24C02-24C16, 24C64) | the same cartridge saves |
+| Ports | port 1: pad, Mega Mouse, Team Player, EA 4-Way Play; port 2: pad, Mega Mouse, Team Player, Menacer, one or two Justifiers (`Md.Ports.cs`); the guns pull TH low on the line they see, which with HL raises the level-2 interrupt and latches the HV counter (`MdVdp`); eight pads in the frame | the same |
 
 ## Timing and scheduling
 

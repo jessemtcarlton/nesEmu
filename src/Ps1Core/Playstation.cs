@@ -50,7 +50,7 @@ public sealed partial class Playstation : ICartridgeCore, IBiosCore, IMediaCore
     public long Frames;
     public bool Lag;
     /// <summary>The pads' buttons as the frame gave them (the layout's order).</summary>
-    public readonly ushort[] PadFrame = new ushort[2];
+    public readonly ushort[] PadFrame = new ushort[8];
     long _padReadsAtFrame;
 
     public Playstation() => _media.Changed += OnMediaChanged;
@@ -202,20 +202,8 @@ public sealed partial class Playstation : ICartridgeCore, IBiosCore, IMediaCore
 
     public const int FlagsByte = 11, AnalogByte = 4, StickByte = 5;
 
-    /// <summary>Pads at bytes 0-3, the Analog buttons in byte 4 (bit 0 pad 1, bit 1 pad 2), the sticks in 5-10 (signed, 0 the
-    /// centre: pad 1's left X, Y, right X, Y, then pad 2's left X, Y; the frame has no room for pad 2's right stick), the flags in 11.</summary>
-    public static readonly InputLayout Layout = new(
-        [new InputPort("Pad 1", PadButtons, 0, 2), new InputPort("Pad 2", PadButtons, 2, 2)], FlagsByte, PortInput.FlagReset, PortInput.FlagPower,
-        [
-            new InputControl("Pad 1", "Analog", InputControlKind.Button, AnalogByte, 0x01),
-            new InputControl("Pad 2", "Analog", InputControlKind.Button, AnalogByte, 0x02),
-            new InputControl("Pad 1", "Left stick X", InputControlKind.Axis, StickByte + 0, Signed: true, Min: -128, Max: 127),
-            new InputControl("Pad 1", "Left stick Y", InputControlKind.Axis, StickByte + 1, Signed: true, Min: -128, Max: 127),
-            new InputControl("Pad 1", "Right stick X", InputControlKind.Axis, StickByte + 2, Signed: true, Min: -128, Max: 127),
-            new InputControl("Pad 1", "Right stick Y", InputControlKind.Axis, StickByte + 3, Signed: true, Min: -128, Max: 127),
-            new InputControl("Pad 2", "Left stick X", InputControlKind.Axis, StickByte + 4, Signed: true, Min: -128, Max: 127),
-            new InputControl("Pad 2", "Left stick Y", InputControlKind.Axis, StickByte + 5, Signed: true, Min: -128, Max: 127),
-        ]);
+    /// <summary>The frame's layout (Ps1InputLayout.cs): pads, sticks, flags, multitap pads, the ports' devices.</summary>
+    public static readonly InputLayout Layout = Ps1InputLayout.Instance;
 
     /// <summary>The previous frame's Analog buttons (a press toggles the pad's analog mode).</summary>
     byte _analogHeld;
@@ -226,8 +214,7 @@ public sealed partial class Playstation : ICartridgeCore, IBiosCore, IMediaCore
         if ((flags & PortInput.FlagPower) != 0) PowerOn();
         else if ((flags & PortInput.FlagReset) != 0) Reset();
         _media.Apply(frame);
-        PadFrame[0] = (ushort)(frame[0] | frame[1] << 8);
-        PadFrame[1] = (ushort)(frame[2] | frame[3] << 8);
+        for (int k = 0; k < 8; k++) PadFrame[k] = (ushort)Layout.GetButtons(frame, k);
         var sio = Machine.Sio;
         for (int p = 0; p < 2; p++)
         {
@@ -246,42 +233,75 @@ public sealed partial class Playstation : ICartridgeCore, IBiosCore, IMediaCore
             if (down && !was && !sio.AnalogLocked[p]) sio.Analog[p] = !sio.Analog[p];
         }
         _analogHeld = analog;
+        Span<ushort> players = stackalloc ushort[8];
+        for (int k = 0; k < 8; k++) players[k] = WireBits(PadFrame[k]);
+        sio.ApplyDevices(frame, players); // Sio.Devices.cs: the ports' plugs, mice, guns, multitaps
         DerivePads();
+    }
+
+    /// <summary>Player <paramref name="player"/> has a pad: a port's own pad, or a multitap's socket.</summary>
+    internal bool PlayerHasPad(int player)
+    {
+        var sio = Machine.Sio;
+        for (int port = 0; port < 2; port++)
+        {
+            int plug = sio.Plug[port];
+            if (plug == Sio.PlugMultitap) { for (int s = 0; s < 4; s++) if (sio.PlayerOf(port, s) == player) return true; }
+            else if (plug == Sio.PlugPad && sio.PlayerOf(port, 0) == player) return true;
+        }
+        return false;
+    }
+
+    internal bool DeviceConnected(string device)
+    {
+        var plug = Machine.Sio.Plug;
+        return device switch
+        {
+            "Mouse (port 1)" => plug[0] == Sio.PlugMouse,
+            "Mouse (port 2)" => plug[1] == Sio.PlugMouse,
+            "Light gun (port 1)" => plug[0] is Sio.PlugGunCon or Sio.PlugJustifier,
+            "Light gun (port 2)" => plug[1] is Sio.PlugGunCon or Sio.PlugJustifier,
+            _ => false,
+        };
     }
 
     void DerivePads()
     {
-        for (int p = 0; p < 2; p++)
-        {
-            uint f = PadFrame[p];
-            // the frame's order to the wire's bits (Select 0, L3 1, R3 2, Start 3, Up 4, Right 5, Down 6, Left 7, L2 8, R2 9, L1 10,
-            // R1 11, Triangle 12, Circle 13, Cross 14, Square 15)
-            uint w = 0;
-            if ((f & 0x0001) != 0) w |= 1 << 4;   // Up
-            if ((f & 0x0002) != 0) w |= 1 << 6;   // Down
-            if ((f & 0x0004) != 0) w |= 1 << 7;   // Left
-            if ((f & 0x0008) != 0) w |= 1 << 5;   // Right
-            if ((f & 0x0010) != 0) w |= 1 << 14;  // Cross
-            if ((f & 0x0020) != 0) w |= 1 << 13;  // Circle
-            if ((f & 0x0040) != 0) w |= 1 << 15;  // Square
-            if ((f & 0x0080) != 0) w |= 1 << 12;  // Triangle
-            if ((f & 0x0100) != 0) w |= 1 << 3;   // Start
-            if ((f & 0x0200) != 0) w |= 1 << 0;   // Select
-            if ((f & 0x0400) != 0) w |= 1 << 10;  // L1
-            if ((f & 0x0800) != 0) w |= 1 << 11;  // R1
-            if ((f & 0x1000) != 0) w |= 1 << 8;   // L2
-            if ((f & 0x2000) != 0) w |= 1 << 9;   // R2
-            if ((f & 0x4000) != 0) w |= 1 << 1;   // L3
-            if ((f & 0x8000) != 0) w |= 1 << 2;   // R3
-            Machine.Sio.Buttons[p] = (ushort)w;
-        }
+        var sio = Machine.Sio;
+        for (int k = 0; k < 8; k++) sio.PlayerButtons[k] = WireBits(PadFrame[k]);
+        // each port's own pad is its first player's (port 2's is player 5 behind a multitap in port 1)
+        for (int p = 0; p < 2; p++) sio.Buttons[p] = sio.PlayerButtons[sio.PlayerOf(p, 0)];
     }
 
-    public uint GetPortButtons(int port) => port is 0 or 1 ? PadFrame[port] : 0u;
+    /// <summary>The frame's order to the wire's bits (Select 0, L3 1, R3 2, Start 3, Up 4, Right 5, Down 6, Left 7, L2 8, R2 9,
+    /// L1 10, R1 11, Triangle 12, Circle 13, Cross 14, Square 15).</summary>
+    static ushort WireBits(uint f)
+    {
+        uint w = 0;
+        if ((f & 0x0001) != 0) w |= 1 << 4;   // Up
+        if ((f & 0x0002) != 0) w |= 1 << 6;   // Down
+        if ((f & 0x0004) != 0) w |= 1 << 7;   // Left
+        if ((f & 0x0008) != 0) w |= 1 << 5;   // Right
+        if ((f & 0x0010) != 0) w |= 1 << 14;  // Cross
+        if ((f & 0x0020) != 0) w |= 1 << 13;  // Circle
+        if ((f & 0x0040) != 0) w |= 1 << 15;  // Square
+        if ((f & 0x0080) != 0) w |= 1 << 12;  // Triangle
+        if ((f & 0x0100) != 0) w |= 1 << 3;   // Start
+        if ((f & 0x0200) != 0) w |= 1 << 0;   // Select
+        if ((f & 0x0400) != 0) w |= 1 << 10;  // L1
+        if ((f & 0x0800) != 0) w |= 1 << 11;  // R1
+        if ((f & 0x1000) != 0) w |= 1 << 8;   // L2
+        if ((f & 0x2000) != 0) w |= 1 << 9;   // R2
+        if ((f & 0x4000) != 0) w |= 1 << 1;   // L3
+        if ((f & 0x8000) != 0) w |= 1 << 2;   // R3
+        return (ushort)w;
+    }
+
+    public uint GetPortButtons(int port) => (uint)port < 8 ? PadFrame[port] : 0u;
 
     public void SetPortButtons(int port, uint buttons)
     {
-        if (port is not (0 or 1)) return;
+        if ((uint)port >= 8) return;
         PadFrame[port] = (ushort)buttons;
         DerivePads();
     }
@@ -454,8 +474,12 @@ public sealed partial class Playstation : ICartridgeCore, IBiosCore, IMediaCore
     Array[] Excluded => _excluded ??= [Machine.Ram, Machine.Gpu.Vram, Machine.Spu.Ram, Machine.Sio.Cards, Machine.Mdec.Input, Machine.Mdec.Output];
     const int PageBytes = 4096;
     const uint StateMagic = 0x58535350; // "PSSX"
-    const int StateVersion = 1;
+    /// <summary>2: the named format (NesCore's StateFormat.cs), which later builds load by field name, then the pages. 1: the raw
+    /// format, which carried only a hash of its layout; it loads through the layouts of the builds that wrote it
+    /// (Resources/state-layouts.txt.gz, recovered from the git history by scripts/state-layouts.sh). The pages are the same in both.</summary>
+    const int StateVersion = 2;
     const int StateLimit = 24 << 20;
+    const string EarlierLayouts = "Ps1Core.state-layouts.txt.gz";
 
     static Span<byte> Bytes(Array a) => a switch
     {
@@ -494,14 +518,20 @@ public sealed partial class Playstation : ICartridgeCore, IBiosCore, IMediaCore
         body.Write(word);
     }
 
-    ReadOnlyMemory<byte> LoadPages(ReadOnlyMemory<byte> data)
+    /// <summary>Where the pages start in a body: what comes before them is the snapshot.</summary>
+    static int PagesAt(ReadOnlySpan<byte> all)
     {
-        var all = data.Span;
         if (all.Length < 4) throw new InvalidDataException("Bad save state");
         int len = BinaryPrimitives.ReadInt32LittleEndian(all[^4..]);
         if (len < 0 || len > all.Length - 4) throw new InvalidDataException("Bad save state");
-        int at = all.Length - 4 - len;
-        var sec = all.Slice(at, len);
+        return all.Length - 4 - len;
+    }
+
+    ReadOnlyMemory<byte> LoadPages(ReadOnlyMemory<byte> data)
+    {
+        var all = data.Span;
+        int at = PagesAt(all);
+        var sec = all[at..^4];
         int pos = 0;
         foreach (var arr in Excluded)
         {
@@ -554,18 +584,21 @@ public sealed partial class Playstation : ICartridgeCore, IBiosCore, IMediaCore
         Machine.UpdateWatch();
     }
 
+    /// <summary>A save-state file: header (magic, version, content CRC, this build's layout signature, BIOS) then the
+    /// Brotli-compressed named state and the pages.</summary>
     public byte[] SaveState()
     {
         if (!_loaded) throw new InvalidOperationException("Nothing loaded");
         _stateBody ??= new MemoryStream();
         _stateBody.SetLength(0);
-        SaveStateRaw(_stateBody);
+        _stateBody.Write(StateSnapshot.SaveNamed(this, Excluded, out uint signature));
+        SavePages(_stateBody);
         using var ms = new MemoryStream();
         Span<byte> head = stackalloc byte[20];
         BinaryPrimitives.WriteUInt32LittleEndian(head, StateMagic);
         BinaryPrimitives.WriteInt32LittleEndian(head[4..], StateVersion);
         BinaryPrimitives.WriteUInt32LittleEndian(head[8..], _contentCrc);
-        BinaryPrimitives.WriteUInt32LittleEndian(head[12..], StateSnapshot.LayoutSignature(this, Excluded));
+        BinaryPrimitives.WriteUInt32LittleEndian(head[12..], signature);
         BinaryPrimitives.WriteUInt32LittleEndian(head[16..], BiosId ?? 0);
         ms.Write(head);
         using (var br = new global::System.IO.Compression.BrotliStream(ms, global::System.IO.Compression.CompressionLevel.Fastest, true))
@@ -573,25 +606,41 @@ public sealed partial class Playstation : ICartridgeCore, IBiosCore, IMediaCore
         return ms.ToArray();
     }
 
+    /// <summary>Loads a file from <see cref="SaveState"/> of this or an earlier build: values are matched by field name, a field
+    /// this build no longer has is skipped and one the state lacks gets its power-on value. A state of a later build loads the
+    /// same way; one with a later format version is refused. Throws <see cref="InvalidDataException"/> for another game, a BIOS
+    /// that is not here, a later format or a damaged file (the console is then unchanged).</summary>
     public void LoadState(byte[] data)
     {
         ArgumentNullException.ThrowIfNull(data);
         if (!_loaded) throw new InvalidOperationException("Nothing loaded");
         if (data.Length < 20 || BinaryPrimitives.ReadUInt32LittleEndian(data) != StateMagic) throw new InvalidDataException("Not a PlayStation save state");
-        if (BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(4)) != StateVersion) throw new InvalidDataException("Unsupported save state version");
+        int version = BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(4));
+        if (version > StateVersion) throw new InvalidDataException("This save state was made by a newer version of the emulator");
+        if (version < 1) throw new InvalidDataException("Unsupported save state version");
         if (BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(8)) != _contentCrc) throw new InvalidDataException("Save state is for another game");
-        if (BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(12)) != StateSnapshot.LayoutSignature(this, Excluded)) throw new InvalidDataException("Save state is from another build");
+        uint signature = BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(12));
         uint bios = BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(16));
-        if (bios != (BiosId ?? 0) && !UseBios(bios)) throw new InvalidDataException(BiosIds.Missing(System, bios, "save state"));
         byte[] raw = StateSnapshot.InflateBody(data, 20, StateLimit);
+        // the whole snapshot is parsed before the console changes
+        var state = StateSnapshot.ReadFile(version, raw[..PagesAt(raw)], signature, this, EarlierLayouts);
+        if (bios != (BiosId ?? 0) && !UseBios(bios)) throw new InvalidDataException(BiosIds.Missing(System, bios, "save state"));
         var undo = new MemoryStream();
         SaveStateRaw(undo);
-        try { LoadStateRaw(raw); }
-        catch (Exception e)
+        try
+        {
+            state.Apply(this, PowerOn);
+            LoadPages(raw);
+            Machine.AfterStateLoad();
+            RestoreDisc();
+            ArmShellAfterLoad();
+        }
+        catch (Exception e) // any failure (also OOM, NullReference) restores the undo copy first
         {
             LoadStateRaw(undo.ToArray());
             throw e as InvalidDataException ?? new InvalidDataException("Bad save state", e);
         }
+        StateSnapshot.NamedLoadSucceeded();
         ClearAudio();
     }
 

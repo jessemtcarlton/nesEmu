@@ -211,6 +211,11 @@ public sealed class InputSampler
     /// <summary>The Family BASIC keyboard is plugged in: <see cref="Sample"/> fills the key bytes (<see cref="FamilyKeyboard.SetKeys"/>)
     /// from <see cref="SetFamilyKeys"/> instead of players 3/4, light gun, paddle and mat.</summary>
     public volatile bool FamilyKeyboard;
+    /// <summary>The arcade panel's switches (coins, Service, Test, Tilt); with <see cref="PanelPlugged"/> <see cref="Sample"/> puts
+    /// them in frame byte 12 (<see cref="NesInputLayout.PanelByte"/>).</summary>
+    public readonly Arcade.ArcadePanel.Switches Panel = new();
+    /// <summary>The running game has a coin door (a Vs. System game).</summary>
+    public volatile bool PanelPlugged;
     long _familyKeys; // the 7 key bytes, packed (Interlocked: written by the UI / input thread, read by the emulation thread)
     int _fire;
 
@@ -225,7 +230,7 @@ public sealed class InputSampler
 
     /// <summary>Pull the Zapper trigger for the given number of frames.</summary>
     public void Fire(int frames = 4) => Interlocked.Exchange(ref _fire, Math.Max(1, frames));
-    public void ReleaseAll() { Pad1 = Pad2 = Pad3 = Pad4 = 0; Turbo = 0; PowerPad = 0; Mahjong = 0; PaddleButton = Mic = false; Interlocked.Exchange(ref _familyKeys, 0); }
+    public void ReleaseAll() { Pad1 = Pad2 = Pad3 = Pad4 = 0; Turbo = 0; PowerPad = 0; Mahjong = 0; PaddleButton = Mic = false; Interlocked.Exchange(ref _familyKeys, 0); Panel.Clear(); }
 
     public PortInput Sample()
     {
@@ -258,6 +263,8 @@ public sealed class InputSampler
         int f = _fire;
         if (f > 0) { p.Flags |= PortInput.FlagTrigger; Interlocked.CompareExchange(ref _fire, f - 1, f); }
         if (MahjongPlugged) JissenMahjong.ToInput(ref p, Mahjong);
+        byte panel = Panel.Sample();
+        if (PanelPlugged) p.Tail[NesInputLayout.PanelByte - PortInput.Size] = panel;
         if (FamilyKeyboard)
         {
             long k = Interlocked.Read(ref _familyKeys);

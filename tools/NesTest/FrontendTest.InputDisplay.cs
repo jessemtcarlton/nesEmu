@@ -155,7 +155,7 @@ static partial class FrontendTest
     static void IdDevices()
     {
         var nes = NesInputLayout.Instance;
-        Eq("id devices: NES devices", string.Join(",", nes.Devices), "Zapper,Paddle,Power Pad,Microphone,Jissen Mahjong");
+        Eq("id devices: NES devices", string.Join(",", nes.Devices), "Zapper,Paddle,Power Pad,Microphone,Jissen Mahjong,Arcade panel");
         var p = new PortInput();
         p.SetZapper(128, 96); p.Flags |= PortInput.FlagTrigger;
         var f = p.ToFrame();
@@ -186,7 +186,7 @@ static partial class FrontendTest
         var boxes = InputDisplay.Arrange(tilt, ConsoleSystem.Test, st, InputDisplayOptions.Default, 0, 0, 160, 144, out _);
         Check("id devices: tilt drawn next to the pad", boxes.Count == 2 && boxes[1].Device == "Tilt", string.Join(";", boxes));
         bool threw = false;
-        try { _ = new InputLayout([], 11, 1, 2, [new InputControl("Bad", "X", InputControlKind.Axis, 11, Width: 2)]); }
+        try { _ = new InputLayout([], 11, 1, 2, [new InputControl("Bad", "X", InputControlKind.Axis, InputFrame.Size - 1, Width: 2)]); }
         catch (ArgumentException) { threw = true; }
         Check("id devices: a control outside the frame is refused", threw);
     }

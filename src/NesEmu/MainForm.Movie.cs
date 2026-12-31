@@ -205,7 +205,7 @@ public sealed partial class MainForm
         var playersLbl = new Label { Left = 12, Top = y + 3, Width = 110, Text = "Players", Visible = host };
         var players = new ComboBox { Left = 130, Top = y, Width = 200, DropDownStyle = ComboBoxStyle.DropDownList, Visible = host };
         players.Items.AddRange(NetplayDialog.PlayerChoices);
-        players.SelectedIndex = Math.Clamp(_lastNetplayPlayers, 0, 3);
+        players.SelectedIndex = Math.Clamp(_lastNetplayPlayers, 0, NetplayDialog.PlayerChoices.Length - 1);
         y += 30;
         var modeLbl = new Label { Left = 12, Top = y + 3, Width = 110, Text = "Netcode", Visible = host };
         var mode = new ComboBox { Left = 130, Top = y, Width = 290, DropDownStyle = ComboBoxStyle.DropDownList, Visible = host };

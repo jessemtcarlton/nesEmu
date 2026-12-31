@@ -27,7 +27,7 @@ static partial class CoreTest
             string sys = ConsoleSystems.Name(probe.System) + " " + region;
             for (int i = 0; i < 120; i++) probe.RunFrame();
             Check(probe.System == ConsoleSystem.MegaDrive && Math.Abs(probe.FrameRate - rate) < 1e-9 && probe.FrameWidth is 256 or 320
-                && probe.FrameHeight is 224 or 240 && probe.AudioChannels == 2 && probe.Input.Ports.Count == 2 && probe.Input.FlagsOffset == 11
+                && probe.FrameHeight is 224 or 240 && probe.AudioChannels == 2 && probe.Input.Ports.Count == 8 && probe.Input.FlagsOffset == 11
                 && probe.Input.Ports[0].Buttons.Count == 12,
                 $"{sys}: system, {probe.FrameRate:F4} fps, {probe.FrameWidth}x{probe.FrameHeight}, {probe.AudioChannels} channels, {probe.Input.Ports.Count} ports of {probe.Input.Ports[0].Buttons.Count} buttons, flags at byte 11");
             GbDeterminism(make, sys);

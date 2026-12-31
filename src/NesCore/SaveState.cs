@@ -17,6 +17,12 @@ public sealed class NonStateAttribute : Attribute { }
 [AttributeUsage(AttributeTargets.Field)]
 public sealed class StateNullableAttribute : Attribute { }
 
+/// <summary>Marks an array field whose length is part of the state (a buffer that grows, a snapshot of the media, a drive
+/// channel's data): a state of another build brings its own length, where the named format otherwise keeps this build's length
+/// (StateFormat.cs). On an array of arrays it holds for the items too. Code that indexes such an array checks its length.</summary>
+[AttributeUsage(AttributeTargets.Field)]
+public sealed class StateSizedAttribute : Attribute { }
+
 /// <summary>Marks another emulation core's assembly (GbCore) whose classes and structs the save-state walker may serialize
 /// like NesCore's own (see <see cref="StateSnapshot"/>).</summary>
 [AttributeUsage(AttributeTargets.Assembly)]

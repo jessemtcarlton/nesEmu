@@ -554,7 +554,7 @@ public sealed partial class CbmFirmware
     readonly byte[] _fileMode = new byte[MaxFiles]; // 0 none, 1 read, 2 write, 3 command channel
     readonly byte[] _fileName = new byte[MaxFiles * 20];
     readonly int[] _filePos = new int[MaxFiles];
-    byte[] _writeData = [];
+    [StateSized] byte[] _writeData = [];
     int _writeSlot = -1;
     [NonState] readonly byte[]?[] _readCache = new byte[]?[MaxFiles];
 

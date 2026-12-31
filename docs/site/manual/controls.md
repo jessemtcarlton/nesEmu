@@ -199,6 +199,85 @@ PlayStation or Nintendo), setup uses that family's button names; with a mix, gen
 With **Choose devices by the game** (Settings > **Input**) on (the default), NES games that need a Zapper, paddle, Power Pad, Hyper Shot, Jissen
 Mahjong controller or Four Score get it when they load (from the NES 2.0 header's expansion device byte, or the game database).
 
+## Light guns, mice and multitaps on the other consoles
+
+Each of these consoles has **Controller ports** in its Emulation menu (desktop) and its Settings page: one list of choices
+per port. A change takes effect on the next frame. With **Choose devices by the game** on, a game that a public list ties
+to a device gets it when it loads. A choice made in the menu is saved: it is used by games that have no device of their
+own, and wins over the game's until the game is loaded again.
+On Android the ports follow the game (with Choose devices by the game on); the port lists are on the desktop only for now.
+
+| System | Port | Choices | How the game is matched |
+|---|---|---|---|
+| Super NES | Port 1 | Pad, Mouse | Mario Paint: the mouse |
+| Super NES | Port 2 | Pad, Mouse, Multiplayer 5, Super Scope, Justifier, Two Justifiers | fullsnes's Super Scope titles (Super Scope 6, Battle Clash, T2 Arcade, Yoshi's Safari, ...); Lethal Enforcers: two Justifiers; a game with "START OF MULTI5 BIOS": the Multiplayer 5 |
+| Mega Drive / Sega CD / 32X | Port 1 | Pad, Mega Mouse, Team Player, EA 4-Way Play | the header's I/O field: "4" a Team Player, "M" alone a mouse |
+| Mega Drive / Sega CD / 32X | Port 2 | Pad, Mega Mouse, Team Player, Menacer, Justifier, Two Justifiers | Menacer 6-in-1, T2: The Arcade Game, Body Count: the Menacer; Lethal Enforcers: two Justifiers |
+| PC Engine | Port | Pad, Mouse | (none; the multitap stays Emulation > PC Engine > Multitap) |
+| PlayStation | Port 1 / Port 2 | Pad, Mouse, GunCon, Justifier, Multitap | (none yet) |
+| Commodore 64 | Port 1 / Port 2 | Joystick, 1351 Mouse | (none) |
+
+How you play them:
+
+- **Light guns** (Super Scope, Justifier, Menacer, GunCon): aim with the mouse over the picture; the left button pulls the
+  trigger, the right button shoots off the screen (a reload). A pad aims too: its d-pad moves the aim from the centre, B
+  fires, Select shoots off the screen, A / Y / X are the gun's other buttons, Start its Start or Pause. On Android a tap on
+  the picture aims there and fires, a tap beside the picture shoots off the screen.
+- **Mice**: the mouse over the picture moves the console's mouse (left, right and middle buttons). A pad's d-pad moves it
+  too, B and A are its buttons. On Android a drag on the picture moves it and a tap clicks.
+- **Multitaps**: players 3-8 are the pads of the extra players (Input > Controllers: players 1-4 on one machine; 5-8 by
+  netplay or scripts). The Super NES Multiplayer 5 takes players 2-5 in port 2. On the Mega Drive and the PlayStation a
+  multitap in port 1 takes players 1-4 and port 2 the next ones; in port 2 alone it takes players 2-5.
+- The pointer drives player 1's device; when player 1 has none of that kind (a mouse in port 2 only), the first one there is.
+
+What the consoles read (from the public documents; the details are in each core's page):
+
+| Device | Read as | Source |
+|---|---|---|
+| Super NES Mouse | the 32-bit stream: buttons, sensitivity (a clock with the latch high steps slow, normal, fast), ID 0001, Y then X motion | fullsnes "Mouse Bits" |
+| Super Scope | Fire, Cursor, Turbo, Pause, Offscreen; latches the PPU counters at X+40, Y+1 through IOBit when it sees a bright spot | fullsnes "Super Scope" |
+| Justifier (Super NES) | ID 1110 and 55h, both guns' trigger and Start; the gun on IOBit changes each strobe | fullsnes "Justifier" |
+| Multiplayer 5 | pads 2-5 on data lines 1 / 2, chosen by IOBit | fullsnes "Multiplayer 5" |
+| Mega Mouse | the TH / TR handshake's nine nibbles (ID 1011, sign and overflow, buttons, X, Y) | Plutiedev "Mouse" |
+| Team Player | the handshake's header (each socket's kind) and the pads' nibbles (three- or six-button) | Plutiedev "Sega multitap" |
+| EA 4-Way Play | port 2's bits 6-4 pick the pad port 1 reads; 7 reads the adapter's ID | Plutiedev "EA multitap" |
+| Menacer | Start, C, A (trigger), B on bits 3-0; TH falls on the line it sees, with HL the level-2 interrupt and the HV counter latch | Eke-Eke's Genesis light gun notes (gen_lightgun.pdf) |
+| Justifier (Mega Drive) | TR picks the gun, TL enables it; Start and trigger on bits 1-0 | Eke-Eke's Genesis light gun notes |
+| PC Engine Mouse | four scans: Delta X and Delta Y nibbles with SEL high, the buttons with SEL low | pce-devel PCE_Controller_Info |
+| PlayStation mouse | ID 5A12h, buttons, X and Y motion | psx-spx "Controllers - Mouse" |
+| GunCon | ID 5A63h, buttons, X in 8 MHz clocks since HSYNC and Y in lines from the display range | psx-spx "Namco (GunCon)" |
+| Justifier (PlayStation) | ID 5A31h, buttons; IRQ10 on the lines its sensor sees, the game reads the timers | psx-spx "Konami Justifier/Hyperblaster" |
+| PlayStation multitap | ID 5A80h; method 1 (all four sockets after a request) and method 2 (address 0nh) | psx-spx "Multitap" |
+| Commodore 1351 | proportional mode: POT X / POT Y = position mod 64 times 2, left button fire, right button up | its commonly published description (unverified) |
+
+Not verified on real hardware or a real game: the Super NES mouse's normal and fast sensitivity curves, the Justifier's latch
+offsets on both consoles, the guns' brightness thresholds, the PC Engine mouse's sign, the PlayStation multitap's long reply
+for DualShock pads (each socket answers as a digital pad).
+
+## Arcade panel (JAMMA)
+
+The arcade layout for arcade cores, used now by the NES Vs. System and ready for arcade cores: up to four players, each
+with an 8-way stick (a 4-way restrictor, for games built for a 4-way stick, that a core applies to the stick's bits: a
+direction joining a held one takes over), six buttons (the CPS kick harness) and Start; Coin 1-4, Service, Test and Tilt;
+DIP switches as the game's settings (the Vs. System's are in Emulation > NES > Vs. System DIP switches). The Vs. System
+uses Coin 1, Coin 2 and Service; its sticks are not restricted.
+
+| Switch | Desktop default | Note |
+|---|---|---|
+| Coin 1 | F2 | held while the key is down |
+| Coin 2 | F3 | |
+| Coin 3 | Shift+F2 | |
+| Coin 4 | Shift+F3 | |
+| Service | F4 | |
+| Test | Shift+F4 | |
+| Tilt | (none) | |
+| Start, player 1-4 | the player's Start | |
+
+MAME's defaults (5 / 6 for coins, 1 / 2 for Start, 9 for Service, F2 for Test) clash with BeamRacer's hotkeys (the digits
+pick save-state slots, F1 is Help), so the coins keep the Vs. System's keys. The coins and the Service switch travel in the
+input frame, so movies, netplay and rewind replay them. The PlayChoice-10 has no coin input here: its Z80 menu side is not
+emulated.
+
 ## Jissen Mahjong controller
 
 The Famicom mahjong controller of the two *Ide Yousuke Meijin no Jissen Mahjong* games: 14 tile buttons (A-N, one per tile in

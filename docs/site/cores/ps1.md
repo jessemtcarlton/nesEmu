@@ -41,9 +41,13 @@ gets. Long play and sound quality have not been checked yet.
   reads at single and double speed, seek and spin-up times (an invented curve: psx-spx gives none), XA-ADPCM with its filter
   and channel selection, CD-DA play with the volume matrix, lid opening and disc changes. Discs come through the shared CD
   layer (`src/NesCore/Media/Cd`).
-- **SIO** (`Sio.cs`): the pads (digital and DualShock, with the analog mode and config commands) and the memory card protocol,
-  for both slots. Settings > PlayStation puts a card in slot 2 (saved with card 1 in the game's save once used: 256 KB) and starts
-  the pads in analog mode; the Analog row toggles it as the button does.
+- **SIO** (`Sio.cs`, `Sio.Devices.cs`): the pads (digital and DualShock, with the analog mode and config commands), the memory
+  card protocol, and what each port holds (Settings > PlayStation > Controller ports): the mouse (5A12h), the GunCon (5A63h: X
+  in 8 MHz clocks and Y in lines of the aimed point, from the display range), the Konami Justifier (5A31h: IRQ10 at the aimed
+  dot on the lines it sees, for the game to read the timers; the number of lines is unverified), the multitap (5A80h, method 1
+  and method 2; up to eight pads with two, each socket a digital pad). The frame carries eight pads (`Ps1InputLayout`).
+  Settings > PlayStation puts a card in slot 2 (saved with card 1 in the game's save once used: 256 KB) and starts the pads
+  in analog mode; the Analog row toggles it as the button does.
 - **SPU** (`Spu.cs`): see the table above; the SPU IRQ on its address (voice reads, transfers, capture). The main mix may
   read between samples another way, an output-only choice (below).
 - **MDEC** (`Mdec.cs`): the run-length / DCT decoding of the movies into 15- or 24-bit pixels, fed and drained by DMA 0 / 1.
@@ -62,6 +66,26 @@ gets. Long play and sound quality have not been checked yet.
   logpoints and the trace; step over and step out know the delay slot (a call returns 8 bytes on, a SYSCALL 4); the registers are
   the general ones, PC, HI, LO, the COP0 registers and the GTE's 32 data and 32 control registers, and the debugger writes the
   general, HI / LO and GTE ones. Frame and scanline steps follow the GPU's line.
+
+## Save states
+
+`Playstation.SaveState` (`Playstation.cs`) writes a header (magic "PSSX", format version 2, content CRC, layout signature,
+BIOS CRC), then, Brotli-compressed, the state in the named format the NES and Super NES cores use (`src/NesCore/StateFormat.cs`:
+the field layout of every saved class, then the values, applied by field name) followed by the large memories as 4 KB pages
+(main RAM, VRAM, sound RAM, the memory cards, the MDEC's buffers; a zero page is a bit). A field the state lacks gets its
+power-on value and a field this build lacks is skipped, so states of later builds load too; a later format version is
+refused ("made by a newer version of the emulator").
+
+Version 1 states (the raw body with only a hash of its layout: every build up to v1.0.1294 and main 20b519de) load through
+the layouts of the builds that wrote them: the 5 commits on main since the core began (8813b287) hold 2 distinct layouts
+(`src/Ps1Core/Resources/state-layouts.txt.gz`, `scripts/state-layouts.sh`; `state-layouts.md` lists the commits). The pages
+have not changed. A version 1 state of a build not among them is refused ("an incompatible emulator build"). Rewind, run-ahead
+and netplay keep the running build's raw snapshot (`SaveStateRaw`).
+
+The states hold BIOS and disc data, so none is kept in the repository: `NesTest statecompat --earlier <dir> --ps1disc <cue>`
+(with `PS1_BIOS`) has an earlier build's cores boot the disc, save a state at frame 900 and run on 60 frames from it, and checks
+that this build loads that state and runs the same 60 frames, picture and sound. v1.0.1294's state of Crash Bandicoot (USA) on
+SCPH-1001 passes (1.15 MB, save 8.9 ms and load 11.6 ms here, 8.5 ms and 10.7 ms in that build).
 
 ## BIOS
 
@@ -130,7 +154,8 @@ with other work); with all three on, Crash Bandicoot ran at 134-147 fps (about 3
 ## Not done yet
 
 - `.pbp` eboots: no public description of the format was used, so they are not supported.
-- The multitap, the mouse, light guns; pad 2's right stick (the input frame has no room for it).
+- Pad 2's right stick (the input frame has no room for it).
+- DualShock pads on a multitap's sockets (each answers as a digital pad).
 - The card in slot 2 in libretro (its save memory is card 1 only).
 - RetroAchievements: the disc hash is written (`Ps1Disc.AchievementsHash`, from RetroAchievements' "Game Identification"), the
   memory map is not verified, so achievements stay off.

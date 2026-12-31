@@ -61,6 +61,9 @@ public enum Hotkey
     /// <summary>The next or previous choice of View > Filter, Video signal, Palette (NES) and TV frame, named on screen
     /// (NesCore.Display.DisplayChoices).</summary>
     NextFilter, PreviousFilter, NextVideoSignal, PreviousVideoSignal, NextPalette, PreviousPalette, NextTvFrame, PreviousTvFrame,
+    /// <summary>The arcade panel's other switches (NesCore.Arcade.ArcadePanel; coin 1 and 2 and Service are <see cref="VsCoin1"/>,
+    /// <see cref="VsCoin2"/> and <see cref="VsService"/>): held.</summary>
+    ArcadeCoin3, ArcadeCoin4, ArcadeTest, ArcadeTilt,
 }
 
 /// <summary>
@@ -309,7 +312,7 @@ public sealed class InputMap
     public ShoulderRole LowerShoulders = ShoulderRole.RewindFastForward;
 
     public static bool IsHeld(Hotkey h) => h is Hotkey.FastForward or Hotkey.Rewind or Hotkey.VsCoin1 or Hotkey.VsCoin2 or Hotkey.VsService or Hotkey.Microphone
-        or Hotkey.PokemonMiniShake;
+        or Hotkey.PokemonMiniShake or Hotkey.ArcadeCoin3 or Hotkey.ArcadeCoin4 or Hotkey.ArcadeTest or Hotkey.ArcadeTilt;
 
     public static string ButtonName(NesButton b) => b switch
     {
@@ -484,8 +487,9 @@ public sealed class InputMap
         Hotkey.NextSlot => "Next state slot", Hotkey.PreviousSlot => "Previous state slot",
         >= Hotkey.Slot0 and <= Hotkey.Slot9 => "Select state slot " + (h - Hotkey.Slot0),
         Hotkey.Screenshot => "Screenshot", Hotkey.ScreenshotFiltered => "Screenshot (as displayed)", Hotkey.Fullscreen => "Fullscreen",
-        Hotkey.SwitchDiskSide => "Switch disk side (FDS) / next disk", Hotkey.VsCoin1 => "Vs. System: coin 1 (hold)", Hotkey.VsCoin2 => "Vs. System: coin 2 (hold)",
-        Hotkey.VsService => "Vs. System: service (hold)", Hotkey.Microphone => "Famicom microphone (hold)", Hotkey.CycleTurboRate => "Cycle turbo rate",
+        Hotkey.SwitchDiskSide => "Switch disk side (FDS) / next disk", Hotkey.VsCoin1 => "Arcade: coin 1 (hold)", Hotkey.VsCoin2 => "Arcade: coin 2 (hold)",
+        Hotkey.VsService => "Arcade: service (hold)", Hotkey.ArcadeCoin3 => "Arcade: coin 3 (hold)", Hotkey.ArcadeCoin4 => "Arcade: coin 4 (hold)",
+        Hotkey.ArcadeTest => "Arcade: test (hold)", Hotkey.ArcadeTilt => "Arcade: tilt (hold)", Hotkey.Microphone => "Famicom microphone (hold)", Hotkey.CycleTurboRate => "Cycle turbo rate",
         Hotkey.FrameRewind => "Frame rewind (step back one frame)", Hotkey.ToggleReadOnly => "Movie: read-only playback on / off", Hotkey.PlayMovieFromStart => "Movie: play from start",
         Hotkey.TasEditor => "TAS Editor", Hotkey.ToggleFrameCounter => "OSD: frame counter", Hotkey.ToggleLagCounter => "OSD: lag counter",
         Hotkey.ToggleInputDisplay => "OSD: input display", Hotkey.ToggleRerecordCount => "OSD: rerecord count", Hotkey.ToggleMovieMode => "OSD: movie mode",
@@ -588,7 +592,10 @@ public sealed class InputMap
         for (int i = 0; i < 10; i++) H(Hotkey.Slot0 + i, K(Vk.D0 + i));
         H(Hotkey.Screenshot, K(0x7B)); H(Hotkey.ScreenshotFiltered, K(0x7B, Bind.ModShift));
         H(Hotkey.Fullscreen, K(0x7A), K(Vk.Return, Bind.ModAlt)); H(Hotkey.SwitchDiskSide, K(0x78));
+        // the arcade panel: coins on F2 / F3 (Shift for coins 3 / 4), Service F4, Test Shift+F4. MAME's 5 / 6 (coins), 1 / 2 (Start)
+        // and 9 (Service) are the state slots here; Start is each player's Start row. Tilt has no default (nothing free nearby).
         H(Hotkey.VsCoin1, K(0x71)); H(Hotkey.VsCoin2, K(0x72)); H(Hotkey.VsService, K(0x73)); H(Hotkey.Microphone, K('M'));
+        H(Hotkey.ArcadeCoin3, K(0x71, Bind.ModShift)); H(Hotkey.ArcadeCoin4, K(0x72, Bind.ModShift)); H(Hotkey.ArcadeTest, K(0x73, Bind.ModShift));
         H(Hotkey.FrameRewind, K(0x75, Bind.ModShift)); H(Hotkey.ToggleReadOnly, K('R', Bind.ModCtrl | Bind.ModShift));
         H(Hotkey.PlayMovieFromStart, K('P', Bind.ModCtrl | Bind.ModShift)); H(Hotkey.TasEditor, K('T', Bind.ModCtrl | Bind.ModShift));
         H(Hotkey.ToggleFrameCounter, K(0xBE)); H(Hotkey.ToggleInputDisplay, K(0xBC)); H(Hotkey.ToggleLagCounter, K(0xBE, Bind.ModShift));

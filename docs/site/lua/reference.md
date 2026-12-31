@@ -386,6 +386,11 @@ the NES (4 ports; devices Zapper and four more, the last the Jissen Mahjong cont
 (1 port) layouts. The `input` table also holds the [mouse stubs](reference-compat.md#stubs) `input.get`, `input.read`,
 `input.getmouse` and `input.update`.
 
+The Super NES, Mega Drive, PC Engine, PlayStation and Commodore 64 layouts list their light guns and mice too (for example
+`"Light gun"`, `"Justifier 2"`, `"Mouse (port 2)"`), `connected` only while the port holds that device (the Controller ports
+choice). Scripts read them but cannot set them (only `joypad.set` and the NES `zapper.*`
+drive the game).
+
 ### Keyboards
 
 On a system with a keyboard (`input.layout().keyboard` is not nil):

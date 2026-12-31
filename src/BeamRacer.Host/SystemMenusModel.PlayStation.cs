@@ -61,6 +61,7 @@ public sealed partial class SystemMenusModel
                 () => { _settings.Ps1SubpixelRaster = !_settings.Ps1SubpixelRaster; ChangedPs1(false); },
                 Tip: "3D edges fall between pixels instead of snapping to them (needs precise geometry).", Row: "ps1-subpixel"),
             InterpolationMenu(() => _settings.Ps1Interpolation, v => _settings.Ps1Interpolation = v, "ps1-interp"),
+            PortsMenu(ConsoleSystem.PlayStation),
         ]);
     }
 

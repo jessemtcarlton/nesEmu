@@ -4,9 +4,58 @@ namespace PceCore;
 
 // The joypad port (1000h): pads read four bits at a time through a multiplexer on SEL, the multitap (TurboTap / MultiTap: five
 // pads, stepped on each rising SEL and restarted by CLR), six-button pads (every other scan shows III-VI with impossible
-// directions) and the pads' turbo switches (counted on CLR pulses). Sources: pcetech.txt, the pce-devel PCE_Controller_Info notes.
+// directions) and the pads' turbo switches (counted on CLR pulses); the PC Engine Mouse in place of pad 1 (four scans a read: Delta X
+// bits 7-4, 3-0, Delta Y bits 7-4, 3-0 with SEL high, the buttons with SEL low). Sources: pcetech.txt, the pce-devel
+// PCE_Controller_Info notes ("Mouse Protocol").
 public sealed partial class Pce
 {
+    /// <summary>The port's choices (the frame's plug).</summary>
+    public const int PortPad = 0, PortMouse = 1;
+
+    /// <summary>The port holds the mouse (from the frame; the multitap, a console setting, takes precedence).</summary>
+    [NonState] int _plug;
+    // the mouse: movement not yet reported, the scan of the current read, the deltas it latched, the buttons
+    int _mouseX, _mouseY, _mouseScan;
+    byte _mouseDx, _mouseDy;
+    [NonState] byte _mouseButtons;
+
+    /// <summary>The mouse answers in place of pad 1.</summary>
+    bool MouseOn => _plug == PortMouse && !Multitap;
+
+    /// <summary>The frame's plug and the mouse's motion and buttons (PceInputLayout).</summary>
+    void ApplyDevices(in NesCore.Systems.InputFrame frame)
+    {
+        _plug = PceInputLayout.PortPlug.Read(frame);
+        if (_plug != PortMouse) { _mouseButtons = 0; return; }
+        var (dx, dy) = PceInputLayout.Mouse.Motion(frame);
+        _mouseX = Math.Clamp(_mouseX + dx, -1024, 1024);
+        _mouseY = Math.Clamp(_mouseY + dy, -1024, 1024);
+        _mouseButtons = PceInputLayout.Mouse.Buttons(frame);
+    }
+
+    /// <summary>A scan of the mouse begins (CLR rose): the first of a read latches the movement since the last one, as a signed
+    /// byte (the pce-devel notes: "In-between scans, any X/Y movement is accumulated and presented as a net 'Delta X/Y' value at
+    /// scan time"). Left and up are positive here (BlueRetro's PCE notes: "the left direction is positive"; unverified).</summary>
+    void MouseScan()
+    {
+        _mouseScan = _mouseScan % 4 + 1;
+        if (_mouseScan != 1) return;
+        int dx = Math.Clamp(-_mouseX, -128, 127), dy = Math.Clamp(-_mouseY, -128, 127);
+        _mouseX += dx; _mouseY += dy;
+        _mouseDx = (byte)(sbyte)dx; _mouseDy = (byte)(sbyte)dy;
+    }
+
+    /// <summary>The mouse's lines: SEL high, the scan's nibble of the deltas; SEL low, Run, Select, II, I (0 = pressed).</summary>
+    int MouseNibble()
+    {
+        if (_sel)
+            return _mouseScan switch { 1 => _mouseDx >> 4, 2 => _mouseDx & 0xF, 3 => _mouseDy >> 4, _ => _mouseDy & 0xF };
+        byte b = _mouseButtons;
+        int pressed = ((b & NesCore.Systems.InputDeviceSlot.MouseLeft) != 0 ? 1 : 0) | ((b & NesCore.Systems.InputDeviceSlot.MouseRight) != 0 ? 2 : 0)
+            | ((b & NesCore.Systems.InputDeviceSlot.MouseMiddle) != 0 ? 4 : 0) | ((b & NesCore.Systems.InputDeviceSlot.MouseStart) != 0 ? 8 : 0);
+        return ~pressed & 0xF;
+    }
+
     /// <summary>Pad button bits (the input frame's and <see cref="SetButtons"/>' layout).</summary>
     public const ushort ButtonUp = 0x001, ButtonDown = 0x002, ButtonLeft = 0x004, ButtonRight = 0x008, ButtonI = 0x010, ButtonII = 0x020,
         ButtonSelect = 0x040, ButtonRun = 0x080, ButtonIII = 0x100, ButtonIV = 0x200, ButtonV = 0x400, ButtonVI = 0x800,
@@ -37,12 +86,14 @@ public sealed partial class Pce
         _tapIndex = 0;
         _sixPhase = false;
         _clrPulses = 0;
+        _mouseScan = 0;
     }
 
     void BeginFrameInput()
     {
         _lagFrame = !_polled;
         _polled = false;
+        _mouseScan = 0; // a new frame's read starts with Delta X (the mouse's timeout between reads)
     }
 
     /// <summary>The live buttons of pad <paramref name="pad"/> (0-4).</summary>
@@ -65,6 +116,7 @@ public sealed partial class Pce
             if (sel) _tapIndex = 0;
             _sixPhase = !_sixPhase;
             _clrPulses++;
+            if (MouseOn) MouseScan();
         }
         if (sel && !_sel && !clr && _tapIndex < MaxPads) _tapIndex++;
         _sel = sel;
@@ -79,7 +131,7 @@ public sealed partial class Pce
         else
         {
             int pad = Multitap ? _tapIndex : 0;
-            nibble = pad >= MaxPads ? 0 : PadNibble(pad); // the tap returns 0 once all five were read
+            nibble = MouseOn ? MouseNibble() : pad >= MaxPads ? 0 : PadNibble(pad); // the tap returns 0 once all five were read
         }
         int v = nibble | 0x30;
         if (!TurboGrafx) v |= 0x40;

@@ -261,6 +261,9 @@ public sealed class Settings
     /// its own; the games' choices by name ("own" or "shared"; a game not listed follows this setting).</summary>
     public bool Ps1SharedCards { get; set; }
     public Dictionary<string, string> Ps1CardChoices { get; set; } = new();
+    /// <summary>What the controller ports hold (Emulation &gt; the system &gt; Controller ports): "snes:Port 2" = "Super Scope";
+    /// a port that is not here holds a pad (EmulatorHost.PlugKey).</summary>
+    public Dictionary<string, string> PortDevices { get; set; } = new();
     /// <summary>Six-button pads on the Mega Drive (else three-button pads, for the few games that misread a six-button pad).</summary>
     public bool MdSixButton { get; set; } = true;
     /// <summary>The Mega Drive Model 1's output low-pass filter (a softer, console-like sound).</summary>

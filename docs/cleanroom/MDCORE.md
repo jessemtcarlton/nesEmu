@@ -152,3 +152,10 @@ algorithm order without the real chip's one-sample modulator delays; the busy fl
 
 Where games showed a public document wrong or incomplete, the finding, its evidence and the proposed correction are in
 `docs/site/errata.md` ("Mega Drive: details the documents leave open"). Nothing was sent to the documents' maintainers.
+
+## Controller-port devices (`Md.Ports.cs`)
+
+Written from Plutiedev ("Mouse", "Sega multitap", "EA multitap", "Peripheral ID in ROM header"), raphnet's and Hugues Johnson's
+public notes on the Genesis multitaps, and Eke-Eke's public notes on the Genesis light guns (gen_lightgun.pdf). The TH-falling packet start, TR toggles and TL following TR are Plutiedev's. Choices not given
+there (unverified): the brightness the guns see (any channel at A0h), the dot the HV counter latches (the gun's dot through
+the line's active start), the Justifier's TL / TR gun select timing, and taking the mouse's motion once the Y nibbles are read.

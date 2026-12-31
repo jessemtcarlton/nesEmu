@@ -93,7 +93,7 @@ static partial class Ps1Test
     const uint Loop = 0x1000FFFF; // beq r0, r0, -1: a branch to itself
 
     /// <summary>A machine whose ROM holds <paramref name="code"/> at the reset vector and a loop at the exception vector.</summary>
-    static Psx Machine(params uint[] code)
+    internal static Psx Machine(params uint[] code)
     {
         var rom = new byte[Ps1Bios.Size];
         for (int i = 0; i < code.Length; i++) BitConverter.TryWriteBytes(rom.AsSpan(i * 4), code[i]);
@@ -406,7 +406,7 @@ static partial class Ps1Test
         Check((m.Read32(0x1F8010F4) & 0x40000000) == 0, $"DMA: a byte store of 1 to a flag bit acknowledges it (DICR {m.Read32(0x1F8010F4):X8})");
     }
 
-    static void Advance(Psx m, long cycles)
+    internal static void Advance(Psx m, long cycles)
     {
         long until = m.Cycles + cycles;
         while (m.Cycles < until)
@@ -651,7 +651,7 @@ static partial class Ps1Test
 
     // ------------------------------------------------------------------ pad and memory card
 
-    static byte SioByte(Psx m, byte b)
+    internal static byte SioByte(Psx m, byte b)
     {
         m.Write8(0x1F801040, b);
         Advance(m, 2000);

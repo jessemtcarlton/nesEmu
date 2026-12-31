@@ -86,7 +86,7 @@ public sealed partial class EmulatorHost : IDisposable
         ArgumentNullException.ThrowIfNull(platform);
         _platform = platform;
         _saves = new NesCore.Sync.StagedSaves(m => Notice?.Invoke(m));
-        _input = new Input(platform);
+        _input = new Input(platform) { DeviceSink = Devices };
         Webcam = platform.CreateCamera(PocketCameraSize.Width, PocketCameraSize.Height);
         _core = Nes; _speedAudio = new SpeedAudio(Nes.Apu.SampleRate); Lua = new NesCore.Scripting.LuaHost(Nes, new LuaEnv(this));
     }
@@ -336,6 +336,7 @@ public sealed partial class EmulatorHost : IDisposable
             {
                 // netplay: predicts / rolls back as needed (takes the emulation lock itself); stalls when too far ahead of the others
                 _input.Apply(Sampler, Nes.InputConfig, MouseButton, ConsoleSystems.InputFamily(_core.System));
+                _input.ApplyPanel(Sampler, NesActive && Nes.Vs != null);
                 var st = np.BeginFrame(ForCore(Sampler.Sample()), out netInput);
                 if (st == NetStep.Closed) { DisconnectNetplay(); continue; }
                 if (st == NetStep.Stall) { _audio?.Pump(); next = sw.ElapsedTicks; continue; }
@@ -343,7 +344,7 @@ public sealed partial class EmulatorHost : IDisposable
             try
             {
                 _input.Apply(Sampler, Nes.InputConfig, MouseButton, ConsoleSystems.InputFamily(_core.System));
-                _input.ApplyVs(Nes.Vs);
+                _input.ApplyPanel(Sampler, NesActive && Nes.Vs != null);
                 lock (EmuLock)
                 {
                     // Rewind is suspended while the debugger is attached (its re-render would hit breakpoints) and during movies / netplay.

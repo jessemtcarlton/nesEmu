@@ -366,6 +366,10 @@ public partial class MainActivity
         // controllers claim players 3 and 4 with the NES's Four Score, or on the PC Engine with its multitap
         GamepadInput.PlayerCount = sys == NesCore.Systems.ConsoleSystem.PcEngine ? (_host.PceMultitapSetting ? 4 : 2) : _host.Nes.InputConfig.PlayerCount;
         if (!_host.NesActive) { _controls.ZapperMode = _controls.PaddleMode = _controls.PowerPadMode = false; _controls.Invalidate(); }
+        // another console's light gun or mouse (EmulatorHost.Devices.cs): a tap aims and fires, a drag moves the mouse
+        _controls.Devices = _host.Devices;
+        _controls.DeviceGunMode = _host.TouchDrives(NesCore.Systems.InputDeviceKind.LightGun);
+        _controls.DeviceMouseMode = !_controls.DeviceGunMode && _host.TouchDrives(NesCore.Systems.InputDeviceKind.Mouse);
     }
 
     /// <summary>The message for a game the cores cannot run (null: not one of those).</summary>

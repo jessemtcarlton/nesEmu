@@ -5,19 +5,53 @@ using NesCore.Systems;
 namespace SnesCore;
 
 /// <summary>
-/// The Super NES input frame: two pads of 12 buttons, two bytes each (port 1 at bytes 0-1, port 2 at bytes 2-3), bit 0..11 =
-/// B, Y, Select, Start, Up, Down, Left, Right, A, X, L, R (the order the pad shifts them out), and the reset / power flags at
-/// byte 11 with the NES's bit values. Multitap ports are a later stage.
+/// The Super NES input frame: five pads of 12 buttons, two bytes each (port 1 at bytes 0-1, port 2 at bytes 2-3, the
+/// Multiplayer 5's pads 3-5 at bytes 4-9), bit 0..11 = B, Y, Select, Start, Up, Down, Left, Right, A, X, L, R (the order the pad
+/// shifts them out); what the ports hold in byte 10 (port 1 in the low four bits: pad or mouse; port 2 in the high four: pad,
+/// mouse, Multiplayer 5, Super Scope, Justifier, two Justifiers); the reset / power flags at byte 11 with the NES's bit values; the
+/// mice of ports 1 and 2 at bytes 12 and 15, the light guns (the Super Scope or the blue Justifier, then the pink Justifier) at
+/// bytes 18 and 23 (<see cref="InputDeviceSlot"/>).
 /// </summary>
 public sealed class SnesInputLayout : InputLayout
 {
     static readonly string[] Buttons = ["B", "Y", "Select", "Start", "Up", "Down", "Left", "Right", "A", "X", "L", "R"];
 
+    /// <summary>The frame byte of the plugs and of the flags.</summary>
+    public const int PlugByte = 10, FlagsByte = 11;
+
+    /// <summary>Port 1's and port 2's choices (<see cref="Snes.Port1Pad"/> ..., <see cref="Snes.Port2Pad"/> ...).</summary>
+    public static readonly InputPlug[] PlugList =
+    [
+        new("Port 1", ["Pad", "Mouse"], PlugByte, 0),
+        new("Port 2", ["Pad", "Mouse", "Multiplayer 5", "Super Scope", "Justifier", "Two Justifiers"], PlugByte, 4),
+    ];
+
+    /// <summary>The mice of ports 1 and 2.</summary>
+    public static readonly InputDeviceSlot[] MouseSlots =
+    [
+        new("Mouse (port 1)", InputDeviceKind.Mouse, 0, 12, 0, 1 << Snes.Port1Mouse),
+        new("Mouse (port 2)", InputDeviceKind.Mouse, 1, 15, 1, 1 << Snes.Port2Mouse),
+    ];
+
+    /// <summary>The light guns: the Super Scope or the blue Justifier (player 1), the pink Justifier (player 2).</summary>
+    public static readonly InputDeviceSlot[] GunSlots =
+    [
+        new("Light gun", InputDeviceKind.LightGun, 0, 18, 1, 1 << Snes.Port2SuperScope | 1 << Snes.Port2Justifier | 1 << Snes.Port2TwoJustifiers),
+        new("Justifier 2", InputDeviceKind.LightGun, 1, 23, 1, 1 << Snes.Port2TwoJustifiers),
+    ];
+
     /// <summary>The one instance.</summary>
     public static readonly SnesInputLayout Instance = new();
 
-    SnesInputLayout() : base([new InputPort("Pad 1", Buttons, 0, 2), new InputPort("Pad 2", Buttons, 2, 2)], 11,
-        PortInput.FlagReset, PortInput.FlagPower) { }
+    SnesInputLayout() : base([new InputPort("Pad 1", Buttons, 0, 2), new InputPort("Pad 2", Buttons, 2, 2), new InputPort("Pad 3", Buttons, 4, 2),
+        new InputPort("Pad 4", Buttons, 6, 2), new InputPort("Pad 5", Buttons, 8, 2)], FlagsByte,
+        PortInput.FlagReset, PortInput.FlagPower, slots: [.. MouseSlots, .. GunSlots], plugs: PlugList) { }
+
+    /// <summary>Pads 1 and 2 unless a mouse or gun takes their port; pads 3-5 on the Multiplayer 5 only.</summary>
+    public override bool PortConnected(IConsoleCore core, int port) => core is not Snes s || s.PortHasPad(port);
+
+    /// <summary>The mice and guns plugged in now.</summary>
+    public override bool DeviceConnected(IConsoleCore core, string device) => core is Snes s && s.DeviceConnected(device);
 }
 
 /// <summary>The Super NES as an <see cref="IConsoleCore"/>: rewind, run-ahead, netplay, movies, RAM search and achievements.
@@ -56,10 +90,32 @@ public sealed partial class Snes : ICartridgeCore
         else if ((flags & PortInput.FlagReset) != 0) Reset();
         SetButtons(0, (ushort)(frame[0] | frame[1] << 8));
         SetButtons(1, (ushort)(frame[2] | frame[3] << 8));
+        ApplyDevices(frame); // Snes.Ports.cs
     }
 
-    public uint GetPortButtons(int port) => GetButtons(port);
-    public void SetPortButtons(int port, uint buttons) => SetButtons(port, (ushort)buttons);
+    /// <summary>A pad answers as port <paramref name="port"/>'s player (the input display).</summary>
+    internal bool PortHasPad(int port) => port switch
+    {
+        0 => _plug1 == Port1Pad,
+        1 => _plug2 is Port2Pad or Port2Multitap,
+        _ => _plug2 == Port2Multitap,
+    };
+
+    internal bool DeviceConnected(string device) => device switch
+    {
+        "Mouse (port 1)" => _plug1 == Port1Mouse,
+        "Mouse (port 2)" => _plug2 == Port2Mouse,
+        "Light gun" => _plug2 is Port2SuperScope or Port2Justifier or Port2TwoJustifiers,
+        "Justifier 2" => _plug2 == Port2TwoJustifiers,
+        _ => false,
+    };
+
+    public uint GetPortButtons(int port) => (uint)port < 2 ? GetButtons(port) : (uint)port < 5 ? _tapPad[port - 2] : 0u;
+    public void SetPortButtons(int port, uint buttons)
+    {
+        if ((uint)port < 2) SetButtons(port, (ushort)buttons);
+        else if ((uint)port < 5) _tapPad[port - 2] = (ushort)(buttons & 0x0FFF);
+    }
 
     bool IConsoleCore.RunFrame()
     {

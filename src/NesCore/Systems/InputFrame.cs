@@ -9,21 +9,26 @@ namespace NesCore.Systems;
 /// For the NES the bytes are exactly <see cref="PortInput"/>'s serialisation (<see cref="PortInput.ToFrame"/>), so NES movies
 /// and netplay datagrams are unchanged. The first <see cref="PadBytes"/> (12) bytes hold every console's pads and devices (Super
 /// NES 5 ports x 2 bytes + flags, GBA 2 + flags); the <see cref="TailBytes"/> after them carry what the home computers add: a
-/// keyboard (<see cref="InputKeyboard"/>, a bit per key) and extra axes. Movies store the tail only when a frame uses it, so files
-/// of the consoles are unchanged; netplay sends whole frames (protocol 21).
+/// keyboard (<see cref="InputKeyboard"/>, a bit per key), the pads of a multitap, light guns, mice and other devices
+/// (<see cref="InputDeviceSlot"/>, <see cref="InputPlug"/>). Movies store the tail only when a frame uses it, so files of the
+/// consoles are unchanged; netplay sends whole frames (protocol 21; 64 bytes since protocol 31, which made room for multitaps and
+/// pointing devices: a movie's 20-byte tail of before is read into the same bytes, its media command into the new place).
 /// </summary>
 public struct InputFrame : IEquatable<InputFrame>
 {
     /// <summary>Bytes in a frame.</summary>
-    public const int Size = 32;
+    public const int Size = 64;
     /// <summary>The first bytes, where every console's pads, devices and reset / power flags live (the frame before keyboards; the
     /// plugin SDK's frame).</summary>
     public const int PadBytes = 12;
-    /// <summary>The bytes after <see cref="PadBytes"/> (keyboards, extra axes).</summary>
+    /// <summary>The bytes after <see cref="PadBytes"/> (keyboards, multitap pads, devices).</summary>
     public const int TailBytes = Size - PadBytes;
     /// <summary>The last two bytes carry a removable-media command (<see cref="Media.MediaCommand"/>: insert, eject, swap a disk or
     /// tape) for cores with media slots, so media changes replay in movies and netplay like key presses. Keyboards end before them.</summary>
     public const int MediaOffset = Size - 2;
+    /// <summary>The frame's size before protocol 31 (movies of earlier builds store the 20 bytes after <see cref="PadBytes"/>, the
+    /// last two of them the media command).</summary>
+    public const int EarlierSize = 32;
 
     [InlineArray(Size)]
     struct Bytes { byte _first; }

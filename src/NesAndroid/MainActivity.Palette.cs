@@ -93,7 +93,7 @@ public partial class MainActivity
         catch (Exception ex) { Toast.MakeText(this, "Cannot open file picker: " + ex.Message, ToastLength.Long)!.Show(); }
     }
 
-    void InsertVsCoin() => _host.Nes.Vs?.InsertCoin(0);
+    void InsertVsCoin() { if (_host.Nes.Vs != null) _host.Sampler.Panel.InsertCoin(0); } // through the input: movies and netplay see it
 
     bool HandlePaletteResult(int requestCode, Result resultCode, Intent? data)
     {

@@ -100,6 +100,8 @@ public sealed partial class SystemMenusModel
             new("&Ladder effect (Model 1 FM)", _settings.MdLadder, true, () => { _settings.MdLadder = !_settings.MdLadder; ChangedMd(false); },
                 Tip: "The first model's FM distortion near silence, which some soundtracks' quiet notes rely on.", Row: "md-ladder"),
         };
+        items.Add(SettingsMenuItem.Separator);
+        items.Add(PortsMenu(ConsoleSystem.MegaDrive));
         items.AddRange(EnhancementItems(EnhancementFamily.MegaDrive));
         return Menu(MegaDriveText, items);
     }
@@ -137,6 +139,7 @@ public sealed partial class SystemMenusModel
                 Tip: "TurboTap / MultiTap with five pads; players 2-5 need it. Changing it restarts the game.", Row: "pce-multitap"),
             new("&Six-button pads", _settings.PceSixButton, true, () => { _settings.PceSixButton = !_settings.PceSixButton; ChangedPce(); },
                 Tip: "Avenue Pad 6 pads (buttons III-VI) for the games that use them. Off: two-button pads.", Row: "pce-six"),
+            PortsMenu(ConsoleSystem.PcEngine),
         };
         items.AddRange(EnhancementItems(EnhancementFamily.PcEngine));
         return Menu(PcEngineText, items);

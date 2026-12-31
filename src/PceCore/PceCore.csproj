@@ -13,6 +13,8 @@
     <RootNamespace>PceCore</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <!-- the save-state layouts of the earlier builds that wrote raw (version 1) states: scripts/state-layouts.sh, Resources/state-layouts.md -->
+    <EmbeddedResource Include="Resources\state-layouts.txt.gz" LogicalName="PceCore.state-layouts.txt.gz" />
     <!-- BeamRacer's System Card (MIT, clean room: docs/cleanroom/PCECD.md), assembled from SystemCard\*.s by `NesTest pcecdtest build` -->
     <EmbeddedResource Include="Resources\syscard.bin" LogicalName="PceCore.syscard.bin" />
     <!-- its kanji font for EX_GETFNT, from the public-domain Shinonome fonts (THIRD-PARTY-NOTICES.txt), by `NesTest pcecdtest font` -->

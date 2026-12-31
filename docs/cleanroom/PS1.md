@@ -147,3 +147,10 @@ and the controller drivers; the shell and the intro are optional. That is a larg
 - Undelete: a deleted entry keeps its state's low nibble (A1-A3) and its links, as psx-spx describes; BeamRacer brings it
   back only while every block of its chain is still deleted and in no other save (its own rule, not from a document).
 - No card tool's or emulator's code was read.
+
+## Controller-port devices (`Sio.Devices.cs`)
+
+Written from psx-spx ("Controllers - Mouse", "Controllers - Lightguns - Namco (GunCon)", "Controllers - Lightguns - Konami
+Justifier/Hyperblaster", "Controllers - Multitap"). Choices not given there (unverified): the brightness the guns see (any
+channel at 70h in the 15-bit VRAM pixel; a 24-bit display is taken as lit), the number of lines IRQ10 repeats on (8), the
+long multitap reply for a DualShock (each socket answers as a digital pad).
