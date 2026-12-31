@@ -25,7 +25,8 @@ public sealed partial class Gpu
     /// <summary>The precise-geometry tag of each word in <see cref="Fifo"/>.</summary>
     [NonState] readonly int[] _fifoTag = new int[16];
 
-    /// <summary>A polygon at most this many pixels wide and high keeps its integer vertices (particles).</summary>
+    /// <summary>A polygon at most this many pixels wide and high on the console's grid is particle-sized
+    /// (<see cref="PreciseOrWhole"/>).</summary>
     const int TinyPolygon = 2;
 
     // the enhanced VRAM of the last states saved: the machine's clock and a hash of the real VRAM tell which one a load is
@@ -124,7 +125,7 @@ public sealed partial class Gpu
     {
         bool gouraud = (c & 0x10) != 0, quad = (c & 0x08) != 0;
         int n = quad ? 4 : 3, per = _textured ? 2 : 1;
-        Span<PreciseVertex> p = stackalloc PreciseVertex[4];
+        Span<PreciseVertex> p = stackalloc PreciseVertex[4], whole = stackalloc PreciseVertex[4];
         bool any = false;
         var pg = _pg!;
         for (int i = 0; i < n; i++)
@@ -133,6 +134,7 @@ public sealed partial class Gpu
             ref var q = ref p[i];
             q.X = v[i].X; q.Y = v[i].Y; q.W = 0;
             q.R = v[i].R; q.G = v[i].G; q.B = v[i].B; q.U = v[i].U; q.V = v[i].V;
+            whole[i] = q;
             int tag = _fifoTag[at];
             if (!pg.Matches(tag, Fifo[at])) continue;
             double x = pg.X[tag] + OffsetX, y = pg.Y[tag] + OffsetY;
@@ -140,14 +142,13 @@ public sealed partial class Gpu
             q.X = x; q.Y = y; q.W = pg.W[tag];
             any = true;
         }
-        // a particle-sized polygon (a snowflake, a spark) keeps its integer vertices: at its real size it would shrink or vanish
         int minX = v[0].X, maxX = v[0].X, minY = v[0].Y, maxY = v[0].Y;
         for (int i = 1; i < n; i++)
         {
             minX = Math.Min(minX, v[i].X); maxX = Math.Max(maxX, v[i].X);
             minY = Math.Min(minY, v[i].Y); maxY = Math.Max(maxY, v[i].Y);
         }
-        if (maxX - minX <= TinyPolygon && maxY - minY <= TinyPolygon) any = false;
+        bool tiny = maxX - minX <= TinyPolygon && maxY - minY <= TinyPolygon;
         long kept = PixelsDrawn;
         _draw = _shadow!;
         if (!any)
@@ -157,32 +158,40 @@ public sealed partial class Gpu
         }
         else
         {
-            // a thin triangle whose precise edges pass between the pixels' points is drawn from its integer vertices
             PrecisePolygons++;
-            if (TriangleF(p[0], p[1], p[2], gouraud) == 0) Triangle(v[0], v[1], v[2], gouraud);
-            if (quad && TriangleF(p[1], p[2], p[3], gouraud) == 0) Triangle(v[1], v[2], v[3], gouraud);
+            PreciseOrWhole(p[0], p[1], p[2], whole[0], whole[1], whole[2], v[0], v[1], v[2], gouraud, tiny);
+            if (quad) PreciseOrWhole(p[1], p[2], p[3], whole[1], whole[2], whole[3], v[1], v[2], v[3], gouraud, tiny);
         }
         _draw = Vram;
         PixelsDrawn = kept;
+    }
+
+    /// <summary>A triangle from its precise vertices, except a particle-sized one (a snowflake, a spark) that would cover fewer
+    /// pixels than on the console: it is drawn from the integer vertices, so it does not shrink or vanish. A tiny triangle in
+    /// a model covers about as many either way and stays precise.</summary>
+    void PreciseOrWhole(PreciseVertex a, PreciseVertex b, PreciseVertex c, PreciseVertex wa, PreciseVertex wb, PreciseVertex wc,
+        Vertex va, Vertex vb, Vertex vc, bool gouraud, bool tiny)
+    {
+        if (tiny && TriangleF(a, b, c, gouraud, true) < TriangleF(wa, wb, wc, gouraud, true)) Triangle(va, vb, vc, gouraud);
+        else TriangleF(a, b, c, gouraud, false);
     }
 
     /// <summary>A triangle from fractional vertices with the console's rules: pixel (x, y) is drawn when the point (x, y) is
     /// inside, or on a top or left edge (so whole-number vertices cover exactly the pixels <see cref="Triangle"/> covers); the
     /// attributes come from the point's barycentric weights, rounded as the console rounds them. With perspective correction
     /// and a depth on all three vertices, texture coordinates and colours are interpolated as value / depth and 1 / depth.
-    /// Returns the pixels covered (0 when none: the caller then draws the integer triangle), -1 outside the drawing area or
-    /// over the size limit.</summary>
-    int TriangleF(PreciseVertex a, PreciseVertex b, PreciseVertex c, bool gouraud)
+    /// Returns the pixels covered; <paramref name="countOnly"/> counts them without drawing.</summary>
+    int TriangleF(PreciseVertex a, PreciseVertex b, PreciseVertex c, bool gouraud, bool countOnly)
     {
         double minX = Math.Min(a.X, Math.Min(b.X, c.X)), maxX = Math.Max(a.X, Math.Max(b.X, c.X));
         double minY = Math.Min(a.Y, Math.Min(b.Y, c.Y)), maxY = Math.Max(a.Y, Math.Max(b.Y, c.Y));
-        if (maxX - minX > 1023 || maxY - minY > 511) return -1;
+        if (maxX - minX > 1023 || maxY - minY > 511) return 0;
         double area = (b.X - a.X) * (c.Y - a.Y) - (b.Y - a.Y) * (c.X - a.X);
         if (area == 0) return 0;
         if (area < 0) { (b, c) = (c, b); area = -area; }
         int x0 = Math.Max((int)Math.Ceiling(minX), DrawX1), x1 = Math.Min((int)Math.Floor(maxX), DrawX2);
         int y0 = Math.Max((int)Math.Ceiling(minY), DrawY1), y1 = Math.Min((int)Math.Floor(maxY), DrawY2);
-        if (x0 > x1 || y0 > y1) return -1;
+        if (x0 > x1 || y0 > y1) return 0;
         int covered = 0;
 
         // edge functions as in Triangle, unbiased; the top-left rule decides the points exactly on an edge
@@ -202,6 +211,7 @@ public sealed partial class Gpu
                 if (eab < 0 || ebc < 0 || eca < 0) continue;
                 if ((eab == 0 && !abTl) || (ebc == 0 && !bcTl) || (eca == 0 && !caTl)) continue;
                 covered++;
+                if (countOnly) continue;
                 // weights of a, b, c: the edge opposite each vertex over the area
                 double wa = ebc * inv * qa, wb = eca * inv * qb, wc = eab * inv * qc;
                 double norm = 1 / (wa + wb + wc);

@@ -102,11 +102,33 @@ static partial class Ps1Test
 
         PerspectiveChecks();
         TinyChecks();
+        LmChecks();
         EnhancedStates();
     }
 
-    /// <summary>A particle-sized triangle keeps its integer vertices: precise (10.5, 10.5) (12.5, 10.5) (10.5, 12.5) would cover
-    /// only the point (11, 11); the console's (10, 10) (12, 10) (10, 12) covers (10, 10), (11, 10), (10, 11).</summary>
+    /// <summary>RTPS with lm set clamps a negative IR1 to 0, so SX is the screen centre and not the vertex's place: the precise
+    /// copy must not be made (it would put the vertex left of the centre). Without lm the same vertex gets one.</summary>
+    static void LmChecks()
+    {
+        var m = Machine(Loop, Nop);
+        m.SetEnhancements(true, true, true);
+        var gte = m.Cpu.Gte;
+        gte.WriteControl(0, 0x1000); gte.WriteControl(1, 0); gte.WriteControl(2, 0x1000); gte.WriteControl(3, 0); gte.WriteControl(4, 0x1000);
+        for (int r = 5; r <= 7; r++) gte.WriteControl(r, 0);
+        gte.WriteControl(24, 160 << 16); gte.WriteControl(25, 120 << 16); gte.WriteControl(26, 1000);
+        gte.WriteData(0, unchecked((uint)(ushort)-50) | 20u << 16); gte.WriteData(1, 2000);
+        gte.Command(0x4A080401); // RTPS, sf = 1, lm = 1
+        int withLm = m.Pgxp!.SxyTag[2];
+        uint sxyLm = gte.ReadData(14);
+        gte.Command(0x4A080001); // RTPS, sf = 1, lm = 0
+        int without = m.Pgxp.SxyTag[2];
+        Check(withLm == 0 && (short)sxyLm == 160 && without != 0 && Math.Abs(m.Pgxp.X[without] - 135) < 1e-9,
+            $"Enhance: RTPS with lm (IR1 clamped to 0) makes no precise vertex (tag {withLm}, SX {(short)sxyLm}, 160 by hand); without lm X = {(without != 0 ? m.Pgxp.X[without] : double.NaN)}, 135 by hand");
+    }
+
+    /// <summary>A particle-sized triangle that would cover fewer pixels precise keeps its integer vertices: precise (10.5, 10.5)
+    /// (12.5, 10.5) (10.5, 12.5) would cover only the point (11, 11); the console's (10, 10) (12, 10) (10, 12) covers (10, 10),
+    /// (11, 10), (10, 11).</summary>
     static void TinyChecks()
     {
         var m = Machine(Loop, Nop);
@@ -127,7 +149,7 @@ static partial class Ps1Test
             g.WriteGp0(gte.ReadData(14));
         }
         m.Pgxp!.Incoming = 0;
-        Check(Count(m, 0, 0, 32, 32) == 3 && CountE(m, 0, 0, 32, 32) == 3 && Ev(m, 10, 10) != 0 && m.Gpu.PrecisePolygons == 0,
+        Check(Count(m, 0, 0, 32, 32) == 3 && CountE(m, 0, 0, 32, 32) == 3 && Ev(m, 10, 10) != 0,
             $"Enhance: a particle-sized triangle keeps its integer vertices ({CountE(m, 0, 0, 32, 32)} pixels, 3 by hand)");
     }
 
