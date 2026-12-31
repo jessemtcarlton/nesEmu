@@ -42,7 +42,7 @@ In hardcore:
 | frame advance | pause |
 | cheats | screenshots and video recording |
 | movie playback, the TAS editor | display settings, filters, frames |
-| Lua: the Lua window cannot be opened; a running script's memory writes and state loads are refused | |
+| Lua: the Lua window cannot be opened; a running script's memory writes and state loads are refused | the PlayStation's picture enhancements (they change only the picture) |
 | the debugger, code/data logger, memory viewer, RAM search | |
 | the IDE debug server and the GDB server (stopped when hardcore starts), strict hardware mode, the profiler | |
 | Overclock CPU (reduce slowdown) on the NES (turned off) | |

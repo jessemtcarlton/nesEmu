@@ -319,8 +319,14 @@ Every item restarts a running MSX game.
   **Use the library's BIOS (forget the file)** goes back to the BIOS found in the library folders for the disc's region.
   BeamRacer has no PlayStation BIOS of its own. See [Firmware](firmware.md).
 - **Fast boot (skip the BIOS intro)**: the game starts where the BIOS would show its intro.
+- **Precise geometry (PGXP, less wobble)**: 3D vertices keep the GTE's full precision and depth, so models wobble and jitter
+  less. On its own the vertices are still rounded to whole pixels.
+- **Perspective-correct textures**: textures on 3D polygons follow their depth instead of warping. Needs precise geometry.
+- **Subpixel rasterising**: 3D edges fall between pixels instead of snapping to them. Needs precise geometry.
 
-A change restarts a running PlayStation game.
+A change to the BIOS or fast boot restarts a running PlayStation game; the three picture switches apply at once. They change
+only the picture (the game runs exactly as on the console), so they work in netplay, movies and hardcore mode. See
+[Enhancements](enhancements.md#playstation-picture-enhancements).
 
 ### Emulation > Atari computers (400 / 800 / XL / XE)
 

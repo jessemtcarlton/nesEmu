@@ -4,7 +4,7 @@
 
 Optional changes to how the Master System family, Mega Drive (with the 32X and the Sega CD), PC Engine, Game Boy, Super
 NES, Game Boy Advance, MSX and the Atari 400 / 800 / XL / XE computers run: fewer vanishing sprites, less slowdown, the
-colours of a handheld's own screen. All of them are off by default: off is the real console. The NES has its own options for the same things (**Remove sprite limit**
+colours of a handheld's own screen. The PlayStation has its own picture enhancements ([below](#playstation-picture-enhancements)). All of them are off by default: off is the real console. The NES has its own options for the same things (**Remove sprite limit**
 in [Display](display.md#nes-picture-options), View > Layers and **Overclock CPU (reduce slowdown)** in [Speed](speed.md#overclock-cpu-on-the-nes-reduce-slowdown)).
 
 ## Where
@@ -133,6 +133,22 @@ for screens with paler, mixed colours and a darker middle range. With this optio
 those screens (the Game Boy Color mapping uses the formula in the Pan Docs; the Game Boy Advance mapping is BeamRacer's own
 model of its unlit screen (unverified against measurements)). Original Game Boy games keep their palette choice (**Game Boy
 colours** in [Display](display.md)).
+
+## PlayStation picture enhancements
+
+The PlayStation draws 3D with integer screen positions and maps textures without perspective, so models wobble and jitter
+as they move and textures on large polygons warp and swim. **Settings > PlayStation** (Windows: **Emulation > PlayStation**;
+libretro: core options) has three switches against this, all off by default:
+
+- **Precise geometry (PGXP, less wobble)**: the geometry chip's vertices keep their full precision and depth on their way to
+  the drawing chip. On its own the positions are still rounded to whole pixels; it is what the other two need.
+- **Perspective-correct textures**: textures (and shading) on 3D polygons follow the polygon's depth: no warping.
+- **Subpixel rasterising**: 3D edges fall between pixels instead of snapping to them, so slow movement is smooth.
+
+Only polygons whose vertices came straight from the geometry chip change; 2D pictures, text and the interface are drawn as on
+the console. The game itself runs exactly as on the console (the enhanced picture is drawn into a VRAM of its own), so the
+switches apply at once, are each player's own in netplay, are not recorded in movies and are allowed in RetroAchievements
+hardcore mode. A game that changes its vertices on the main CPU before drawing them keeps the console's positions there.
 
 ## Netplay, movies and states
 

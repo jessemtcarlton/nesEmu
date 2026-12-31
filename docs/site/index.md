@@ -28,7 +28,7 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 6 partial, 3 in progress, 1 queued |
 | Core and CPU projects | 20 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 375,020 in 2,126 files |
+| Source lines (non-blank C# and assembly) | 375,916 in 2,133 files |
 | Test commands | 179 `NesTest` commands (`tools/NesTest/Program.cs`) |
 | Games checked by sweeps | 11,688 titles in 37 sets, 11,050 ok (94.5%) |
 
@@ -55,7 +55,7 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 | [FM Towns](#fm-towns) | partial | FM Towns: 7 of 9 ok, 2 flagged, 2026-12-27 | - | Original only (for now) | 7,853 | 6 | [core](cores/fmtowns.md), [compat](compat/fmtowns.md) |
 | [Atari Jaguar](#atari-jaguar) | in progress | Atari Jaguar: 46 of 46 ok, 2026-12-27 | - | Built-in boot; the original boot ROM optional | 4,836 | 3 | [core](cores/jaguar.md), [compat](compat/jaguar.md) |
 | [Atari ST](#atari-st) | queued | - | - | - | - | 0 | - |
-| [PlayStation](#playstation) | in progress | PlayStation: 8 of 11 ok, 2026-12-30 | - | Original only | 5,373 | 6 | [core](cores/ps1.md), [compat](compat/ps1.md) |
+| [PlayStation](#playstation) | in progress | PlayStation: 8 of 11 ok, 2026-12-30 | - | Original only | 5,855 | 6 | [core](cores/ps1.md), [compat](compat/ps1.md) |
 
 ## Platforms and variants
 
@@ -381,7 +381,7 @@ Sony. Status: **in progress** (branch `worktree-agent-a4caaef617d63438d`). Being
 
 Firmware: None: BeamRacer has no PlayStation BIOS. A disc opened without one says so (the desktop apps ask for the file). The user's 512 KB BIOS, found by its CRC32 among the known images (docs/cleanroom/PS1.md: names, sizes and hashes only), the disc's region first: the file chosen in Settings > PlayStation (read where it is, never copied), the library's firmware store (catalog platform "ps1"), the settings folder, the disc's folder; Android: one imported into the app's files; libretro: the system directory. Its CRC is the IBiosCore identity in states and netplay. Fast boot starts the disc's boot file where the BIOS would start its shell, with no BIOS code changed.
 
-[how the core is built](cores/ps1.md) · [compatibility](compat/ps1.md) · [PS1 clean-room notes](../cleanroom/PS1.md) · [known issues](known-issues.md#playstation)
+[how the core is built](cores/ps1.md) · [compatibility](compat/ps1.md) · [PS1 clean-room notes](../cleanroom/PS1.md) · [known issues](known-issues.md#playstation) · [improvements](improvements.md#playstation)
 
 ## Test results
 
@@ -543,6 +543,8 @@ As stated in the repository (the source column says where); `docsite` does not r
 | Atari Jaguar | Speed (one thread, scripted input, 1200 frames) | `NesTest consolebench <game>... --frames 1200` | Fight for Life 242 fps (25% of real time; was 55, 108%), Tempest 2000 204 (29%; was 141), Doom 198 (30%; was 168), Alien vs Predator 193 (31%; was 203), Cybermorph 147 (41%; was 191); all 46 games at least twice real time (the slowest, Bubsy, 125 fps, 48%); no allocation a frame | branch jaguar |
 | PlayStation | PlayStation unit checks: CPU delay slots and exceptions, GTE results, GPU rasteriser pixels against hand-worked cases, DMA / timers / vertical blank period, CD command sequences on a synthetic disc, pad and memory card protocol, save-state round trip and determinism; each group proven by breaking the code on purpose | `NesTest ps1test` | all passed | tools/NesTest/Ps1Test.cs |
 | PlayStation | Boot of the user's discs on SCPH-1001 (5400 frames each, headless, Start and Cross pressed in turn from frame 2000; what the pictures showed noted by a person) | `NesTest ps1test --bios <file> --disc <path>... --frames 5400 --press 2000 --notes <file> --json docs/site/data/compat/ps1.json` | see the compatibility list | tools/NesTest/Ps1Test.cs |
+| PlayStation | Picture enhancements: a GTE vertex carried through SWC2, a RAM copy and SW lands at subpixel edges, an arithmetic change falls back, hand-worked perspective-correct texels differ from affine, a sprite's integer corners move with its precise point, particle-sized polygons keep their integer vertices, RTPS with lm makes no precise copy of a clamped vertex, states with and without them load either way; each proven by breaking the code on purpose | `NesTest ps1test` | all passed | tools/NesTest/Ps1Test.Enhance.cs |
+| PlayStation | With the enhancements off, every boot disc's picture and state hashes every 30 frames are the same as the build before them; with them on, the CPU-visible state hashes are the same as off | `NesTest ps1test --bios <file> --disc <path>... --frames 5400 --press 2000 --against <hashes> / --enhance --determinism` | all passed (10 discs, 180 picture and state hashes each; 90 state hashes each with them on) | tools/NesTest/Ps1Test.Enhance.cs |
 | PlayStation | Core contract: determinism, rewind, run-ahead, netplay, movies (with PS1_BIOS, the BIOS shell) | `NesTest coretest` | all passed | tools/NesTest/CoreTest.Ps1.cs |
 | all | System-neutral services on a test core and the real cores (rewind, run-ahead, rollback, movies, RAM search, achievements, pacing) | `NesTest coretest` | pass (per the commits that added each core) | commit messages |
 | all | Platform plugin loader and contract with the sample plugin | `NesTest plugintest` | pass | commit message of the plugin SDK |
@@ -556,8 +558,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 |---|---|---|
 | `src/AtariCore` | 100 | 13,579 |
 | `src/BeamRacer.Avalonia` | 104 | 17,195 |
-| `src/BeamRacer.Host` | 127 | 18,292 |
-| `src/BeamRacer.Libretro` | 23 | 1,523 |
+| `src/BeamRacer.Host` | 127 | 18,330 |
+| `src/BeamRacer.Libretro` | 23 | 1,530 |
 | `src/BeamRacer.Sdk` | 42 | 788 |
 | `src/CommodoreCore` | 64 | 10,405 |
 | `src/FmTownsCore` | 23 | 3,888 |
@@ -569,12 +571,12 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/Mos6502Core` | 8 | 839 |
 | `src/MsxCore` | 48 | 9,648 |
 | `src/MusicCore` | 51 | 6,380 |
-| `src/NesAndroid` | 148 | 27,114 |
+| `src/NesAndroid` | 148 | 27,151 |
 | `src/NesCore` | 464 | 73,875 |
 | `src/NesEmu` | 154 | 27,589 |
 | `src/PceCore` | 43 | 10,385 |
 | `src/PmCore` | 26 | 2,825 |
-| `src/Ps1Core` | 19 | 5,373 |
+| `src/Ps1Core` | 25 | 5,855 |
 | `src/Sh2Core` | 6 | 1,322 |
 | `src/SmsCore` | 31 | 3,078 |
 | `src/SnesCore` | 64 | 10,355 |
@@ -585,8 +587,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `tools/Feasibility` | 3 | 470 |
 | `tools/FeasibilityAndroid` | 1 | 61 |
 | `tools/FeasibilityKernels` | 30 | 5,005 |
-| `tools/NesTest` | 337 | 93,344 |
-| total | 2,126 | 375,020 |
+| `tools/NesTest` | 338 | 93,676 |
+| total | 2,133 | 375,916 |
 
 ## Compatibility statuses
 

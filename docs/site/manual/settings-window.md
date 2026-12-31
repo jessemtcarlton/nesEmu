@@ -227,7 +227,9 @@ The firmware, Set the ROMs, Forget the ROMs and the mouse in pad port 2.
 
 ### PlayStation
 
-Set the BIOS file, Use the library's BIOS (forget the file), and fast boot.
+Set the BIOS file, Use the library's BIOS (forget the file), fast boot, and the three picture enhancements: Precise geometry
+(PGXP, less wobble), Perspective-correct textures and Subpixel rasterising (the last two need the first; they apply at once).
+See [Enhancements](enhancements.md#playstation-picture-enhancements).
 
 ### Atari computers
 
