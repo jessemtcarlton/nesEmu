@@ -203,8 +203,8 @@ public partial class MainActivity
         {
             Choice(RL, ["Text", "Diagram"], () => (int)_host.InputDisplay.Options.Mode, i => SetInputDisplay(_host.InputDisplay.Options with { Mode = (InputDisplayMode)i }),
                 help: "Shown while On-screen display > Input display is on.");
-            int[] players = [1, 3, 0x1F];
-            Choice("Input display players", ["Player 1", "Players 1-2", "All"], () => Array.IndexOf(players, _host.InputDisplay.Options.Players & 0x1F),
+            int[] players = [1, 3, 0xFF];
+            Choice("Input display players", ["Player 1", "Players 1-2", "All"], () => Array.IndexOf(players, _host.InputDisplay.Options.Players & 0xFF),
                 i => SetInputDisplay(_host.InputDisplay.Options with { Players = players[i] }));
         }, [PrefInputDisplay]);
         Bind("idcorner", () => Choice(RL, ["Top left", "Top right", "Bottom left", "Bottom right"], () => (int)_host.InputDisplay.Options.Corner,

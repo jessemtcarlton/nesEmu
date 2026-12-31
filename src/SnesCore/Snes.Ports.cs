@@ -273,7 +273,7 @@ public sealed partial class Snes : IDevicePlugCore
         string t = Cart.Title.Trim().ToUpperInvariant();
         if (Array.IndexOf(ScopeTitles, t) >= 0) return [-1, Port2SuperScope];
         if (t.StartsWith("LETHAL ENFORCERS", StringComparison.Ordinal)) return [-1, Port2TwoJustifiers];
-        if (t.StartsWith("MARIO PAINT", StringComparison.Ordinal)) return [Port1Mouse, -1];
+        if (t.Replace(" ", "", StringComparison.Ordinal).StartsWith("MARIOPAINT", StringComparison.Ordinal)) return [Port1Mouse, -1]; // "MARIOPAINT" in the header
         if (Contains(Cart.Rom, "START OF MULTI5 BIOS"u8)) return [-1, Port2Multitap];
         return null;
     }

@@ -121,7 +121,7 @@ public static partial class SettingsPages
             new("nes-port2", "NES port 2", "zapper arkanoid power pad", "The device in the NES's second controller port.", false),
             new("nes-expansion", "Expansion port (Famicom)", "keyboard hyper shot mahjong", "The device in the Famicom's expansion port.", false),
             new("four-score", "Four Score (4 players)", "multitap players", "Four controllers on the NES.", false),
-            new("auto-devices", "Choose devices by the game", "", "Games known to use a Zapper, a paddle or a keyboard get it plugged in.", false),
+            new("auto-devices", "Choose devices by the game", "", "Games known to use a light gun, a mouse, a paddle, a keyboard or a multitap get it.", false),
             new("turbo", "Turbo rate", "autofire rapid", "Presses per second of a turbo button.", false),
             new("touch-dpad", "Touch d-pad", "", "8-way takes diagonals; 4-way only up, down, left and right.", false),
             new("turbo-buttons", "Show turbo buttons", "", "Turbo A and B on the touch controls.", false),

@@ -69,6 +69,15 @@ public sealed class TouchControlsView : View
     public InputSampler? Sampler { get; set; }
     /// <summary>Zapper mode: a tap on the game image (not on a button) aims there and fires.</summary>
     public bool ZapperMode { get; set; }
+
+    /// <summary>The other consoles' devices (light guns, mice: NesCore.DeviceSampler), player 1's share.</summary>
+    public DeviceSampler? Devices { get; set; }
+    /// <summary>A light gun of another console: a tap on the picture aims there and fires; a tap beside it shoots off the screen.</summary>
+    public bool DeviceGunMode { get; set; }
+    /// <summary>A mouse of another console: a drag on the picture moves it, a tap clicks the left button.</summary>
+    public bool DeviceMouseMode { get; set; }
+    float _dragX = -1, _dragY = -1, _dragFromX, _dragFromY;
+    Action? _mouseUp;
     /// <summary>Arkanoid mode: dragging on the game image moves the paddle, a tap presses its button.</summary>
     public bool PaddleMode { get; set; }
     /// <summary>The FM Towns mouse (null: off): a finger dragged on the picture (not on a button) moves it, a short tap clicks
@@ -629,6 +638,53 @@ public sealed class TouchControlsView : View
         return true;
     }
 
+    /// <summary>Another console's gun: aims at the touched point of the picture (off the screen beside it) and pulls the trigger.</summary>
+    void DeviceShoot(float x, float y)
+    {
+        var d = Devices;
+        if (d == null) return;
+        if (GameToNes(x, y, out int nx, out int ny)) d.AimAtPixel(0, nx, ny, Ppu.Width, Ppu.Height);
+        else d.Aim(0, -1, -1);
+        d.SetPointerButtons(0, DeviceSampler.PointerLeft); // a press pulls the trigger for a few frames
+        d.SetPointerButtons(0, 0);
+        PerformHapticFeedback(FeedbackConstants.VirtualKey);
+    }
+
+    /// <summary>Another console's mouse: the first finger on the picture drags it (in picture pixels); a tap that hardly moved
+    /// clicks the left button for a tenth of a second.</summary>
+    void DeviceMouseTouch(MotionEvent e, MotionEventActions action)
+    {
+        var d = Devices;
+        if (d == null || e.PointerCount == 0) return;
+        float x = e.GetX(0), y = e.GetY(0);
+        bool inside = GameToNes(x, y, out int nx, out int ny);
+        switch (action)
+        {
+            case MotionEventActions.Down:
+                if (!inside || HitTest(x, y) != 0) { _dragX = -1; return; }
+                _dragX = _dragFromX = nx; _dragY = _dragFromY = ny;
+                break;
+            case MotionEventActions.Move:
+                if (_dragX < 0 || !inside) return;
+                d.MoveMouse(0, (int)(nx - _dragX), (int)(ny - _dragY));
+                _dragX = nx; _dragY = ny;
+                break;
+            case MotionEventActions.Up:
+                if (_dragX >= 0 && Math.Abs(nx - _dragFromX) + Math.Abs(ny - _dragFromY) < 3)
+                {
+                    d.SetPointerButtons(0, DeviceSampler.PointerLeft);
+                    _mouseUp ??= () => Devices?.SetPointerButtons(0, 0);
+                    RemoveCallbacks(_mouseUp);
+                    PostDelayed(_mouseUp, 100);
+                }
+                _dragX = -1;
+                break;
+            case MotionEventActions.Cancel:
+                _dragX = -1;
+                break;
+        }
+    }
+
     void Shoot(int nx, int ny)
     {
         var g = Sampler;
@@ -885,12 +941,18 @@ public sealed class TouchControlsView : View
                 int hm = HitTest(px, py);
                 if (ZapperMode && hm == 0 && i == e.ActionIndex && (action == MotionEventActions.Down || action == MotionEventActions.PointerDown)
                     && GameToNes(px, py, out int nx, out int ny)) { Shoot(nx, ny); continue; }
+                if (DeviceGunMode && hm == 0 && i == e.ActionIndex && (action == MotionEventActions.Down || action == MotionEventActions.PointerDown))
+                {
+                    DeviceShoot(px, py);
+                    continue;
+                }
                 mask |= hm;
             }
         }
         if (_ffLatch.Owner >= 0) mask |= FastForwardBit; // the pressing finger holds it on its way up to the lock, off the circle
         if (_rwLatch.Owner >= 0) mask |= RewindBit;
         if (PaddleMode && action != MotionEventActions.Cancel) PaddleTouch(e, action, skip);
+        if (DeviceMouseMode) DeviceMouseTouch(e, action);
         if (lockChanged) Invalidate();
         if (mask != _mask)
         {
