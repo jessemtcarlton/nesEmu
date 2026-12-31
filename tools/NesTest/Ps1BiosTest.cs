@@ -8,6 +8,7 @@ using Ps1Core;
 // ps1bios build        assembles the sources into Ps1BuiltInBios.Data.cs
 // ps1bios probe        --bios file|builtin [--disc path]: the state a boot executable starts in (Ps1BiosTest.Probe.cs)
 // ps1bios trace        --bios file|builtin --disc path [--frames n]: the BIOS functions a game calls (Ps1BiosTest.Trace.cs)
+// ps1bios discs        [--bios file] [--frames n] [--press n] path|dir...: how far each disc gets on each BIOS (Ps1BiosTest.Discs.cs)
 // ps1bios coverage     the A0h / B0h / C0h functions by kind (MIPS, trap, stub, missing), as Markdown for cores/ps1.md
 // (the boot of real discs on the built-in BIOS: NesTest ps1test --bios builtin --disc path...)
 static partial class Ps1BiosTest
@@ -63,6 +64,7 @@ static partial class Ps1BiosTest
             "probe" => Probe(a),
             "trace" => Trace(a),
             "coverage" => Coverage(),
+            "discs" => Discs(a),
             _ => Checks(a),
         };
     }
@@ -79,7 +81,7 @@ static partial class Ps1BiosTest
     static bool ImageMatches()
     {
         var parts = Assemble(true);
-        bool same = File.Exists(DataFile) && File.ReadAllText(DataFile) == DataText(parts)
+        bool same = File.Exists(DataFile) && File.ReadAllText(DataFile).ReplaceLineEndings("\n") == DataText(parts) // the checkout may have CRLF
             && Ps1BuiltInBios.Rom.SequenceEqual(parts.Rom) && Ps1BuiltInBios.Kernel.SequenceEqual(parts.Kernel)
             && Ps1BuiltInBios.Shell.SequenceEqual(parts.Shell);
         Console.WriteLine($"ps1bios: {(same ? "the committed image is what the sources assemble to" : "FAIL: Ps1BuiltInBios.Data.cs is out of date (run ps1bios build)")}");

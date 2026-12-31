@@ -525,7 +525,8 @@ static partial class Ps1BiosTest
         int kanji = Ps1Kanji.Offset(0x889F, out _); // the first level 1 kanji, set 3
         Check(Ink(img.AsSpan(Ps1BuiltInBios.Charset2 + a, 30)) > 10, "font: Krom2RawAdd's full-width A has a glyph in set 2");
         Check(Ink(img.AsSpan(Ps1BuiltInBios.Charset3 + kanji, 30)) > 20, "font: the first kanji has a glyph in set 3");
-        Check(Ink(img.AsSpan(Ps1BuiltInBios.Charset4 + ('A' - 0x21) * 15, 15)) > 5 && Ink(img.AsSpan(Ps1BuiltInBios.Charset4, 15)) > 0, "font: set 4 has the 8x15 ASCII glyphs");
+        Check(Ink(img.AsSpan(Ps1BuiltInBios.Charset4 + ('A' - 0x20) * 15, 15)) > 5 && Ink(img.AsSpan(Ps1BuiltInBios.Charset4, 15)) == 0
+            && Ink(img.AsSpan(Ps1BuiltInBios.Charset4 + 15, 15)) > 0, "font: set 4 has the 8x15 ASCII glyphs from the space on");
         Check(Encoding.ASCII.GetString(img, Ps1BuiltInBios.VersionOffset, 9) == "BeamRacer", "the version text at BFC7FF32h");
     }
 

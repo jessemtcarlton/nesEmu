@@ -52,7 +52,8 @@ public static class Ps1BuiltInBios
         var kanji = Ps1Kanji.Font;
         for (int g = 0; g < Ps1Kanji.Charset2Count; g++) Ps1Kanji.Wide(kanji, Ps1Kanji.Charset2Glyph(g), rom.AsSpan(Charset2 + g * WideGlyph, WideGlyph));
         for (int g = 0; g < Ps1Kanji.Charset3Count; g++) Ps1Kanji.Wide(kanji, Ps1Kanji.Charset3Glyph(g), rom.AsSpan(Charset3 + g * WideGlyph, WideGlyph));
-        for (int c = 0x21; c <= 0x7E; c++) Ps1Kanji.Narrow((char)c, rom.AsSpan(Charset4 + (c - 0x21) * NarrowGlyph, NarrowGlyph));
+        // set 4: ASCII 20h..7Eh, the 95 cells up to set 5 at 7FE6Fh
+        for (int c = 0x20; c <= 0x7E; c++) Ps1Kanji.Narrow((char)c, rom.AsSpan(Charset4 + (c - 0x20) * NarrowGlyph, NarrowGlyph));
         char letter = region switch { 'E' => 'E', 'J' => 'J', _ => 'A' };
         Encoding.ASCII.GetBytes($"BeamRacer System ROM Version 1.0 12/31/26 {letter}\0BeamRacer, MIT licence\0").CopyTo(rom.AsSpan(VersionOffset));
         return rom;
