@@ -6,7 +6,7 @@
   "status": "in progress",
   "branch": "n64-speed-wiring",
   "summary": "Being built: the VR4300 with its FPU and TLB, the RSP running the games' own microcode, the RDP on a worker thread, the PIF and joybus, the cartridge saves; booted through the cartridge's own IPL3 without Nintendo's PIF ROM. Commercial games boot and run headless (Super Mario 64, Mario Kart 64, Ocarina of Time, GoldenEye 007, Star Fox 64, Wave Race 64 and Banjo-Kazooie get past their titles or into their attract scenes); all seven run faster than full speed headless (65-162 fps); no app opens Nintendo 64 cartridges yet.",
-  "planned": "This sitting: src/N64Core with NesTest n64test. Next: the app wiring in the Windows, Avalonia and Android apps and libretro (registration and ROM detection, Settings > Nintendo 64 with the save type, the Controller Pak or Rumble Pak per port and the Expansion Pak, the pads with the stick and C buttons, save states, rewind and run-ahead, the viewers for the framebuffer, TMEM and DMEM, the debugger with the VR4300 and RSP disassemblers), Mario Kart 64's black edges, Super Mario 64's sparkles, the VI filters, four controllers.",
+  "planned": "This sitting: src/N64Core with NesTest n64test. Next: the app wiring in the Windows, Avalonia and Android apps and libretro (registration and ROM detection, Settings > Nintendo 64 with the save type, the Controller Pak or Rumble Pak per port and the Expansion Pak, the pads with the stick and C buttons, save states, rewind and run-ahead, the viewers for the framebuffer, TMEM and DMEM, the debugger with the VR4300 and RSP disassemblers), Super Mario 64's sparkles, the VI filters, four controllers.",
   "core": "cores/n64.md",
   "cleanroom": [
     "../cleanroom/N64.md"
@@ -88,17 +88,17 @@
       "title": "Full speed in every game measured",
       "detail": "The RDP's fast pixel path (the combiner's and blender's inputs worked out per mode, a texel fetch per format, attributes stepped along spans, fill spans, big triangles split between the worker and a helper thread) and the worker waking the emulation thread only where it waits: GoldenEye 007 47 to 80 fps, Ocarina of Time 30 to 71, Banjo-Kazooie 37 to 65 headless, with the same pictures and states as the plain path.",
       "source": "docs/site/cores/n64.md"
+    },
+    {
+      "title": "Mario Kart 64's screen edges",
+      "detail": "The RSP's reciprocal ROM had entry 0 as 0000h instead of FFFFh, so the reciprocal of every power of two came out halved and the microcode's clipped road triangles near the camera were lost (black areas along the left and bottom edges in races); the inverse square root also read the wrong half of its table for an even leading-one position. Both tables are now checked against the public RSP document entry by entry.",
+      "source": "docs/site/cores/n64.md"
     }
   ],
   "knownIssues": [
     {
       "title": "No app opens Nintendo 64 cartridges yet",
       "detail": "The core is not registered in the apps or libretro yet.",
-      "source": "docs/site/cores/n64.md"
-    },
-    {
-      "title": "Mario Kart 64's black screen edges",
-      "detail": "In races, areas along the left and bottom edges stay black: their triangles never reach the RDP (the cause is in the RSP's clipping or the game's culling, not found yet).",
       "source": "docs/site/cores/n64.md"
     },
     {

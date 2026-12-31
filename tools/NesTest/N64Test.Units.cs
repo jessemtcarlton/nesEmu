@@ -311,6 +311,23 @@ static partial class N64Test
         return (res, rsp.R[T0], rsp.R[T1]);
     }
 
+    /// <summary>VRCP or VRSQ (<paramref name="fn"/>) of <paramref name="input"/>, then VRCPH to read DIV_OUT: the 32-bit result.</summary>
+    static uint Reciprocal(int fn, short input)
+    {
+        var m = new N64();
+        m.PowerOn();
+        var rsp = m.Rsp;
+        BinaryPrimitives.WriteInt16BigEndian(rsp.Mem.AsSpan(16), input);
+        // v3[1] = low half, then VRCPH puts DIV_OUT in v4[1]
+        uint[] code = [Lqv(2, 1, 0), Vop(fn, 3, 1, 2, 8), Vop(0x32, 4, 1, 2, 8), Sqv(3, 2, 0), Sqv(4, 3, 0), Break];
+        for (int i = 0; i < code.Length; i++) BinaryPrimitives.WriteUInt32BigEndian(rsp.Mem.AsSpan(0x1000 + i * 4), code[i]);
+        rsp.Pc = 0; rsp.NextPc = 4;
+        rsp.Status &= ~1u;
+        rsp.RunUntilHalt(100);
+        uint lo = BinaryPrimitives.ReadUInt16BigEndian(rsp.Mem.AsSpan(32 + 2)), hi = BinaryPrimitives.ReadUInt16BigEndian(rsp.Mem.AsSpan(48 + 2));
+        return hi << 16 | lo;
+    }
+
     static string Lanes(short[] v) => string.Join(",", v.Select(x => ((ushort)x).ToString("X4", Inv)));
 
     static void RspChecks()
@@ -368,6 +385,15 @@ static partial class N64Test
         // VRCP of 0: 7FFFFFFFh (the low half in the result lane)
         r = Vector(0x30, z, z);
         Check((ushort)r.Res[1] == 0xFFFF && r.Res[0] == 0, $"RSP: VRCP of 0 gives 7FFFFFFFh, its low half FFFFh in vd's lane de = 1 ({Lanes(r.Res)})");
+        // the reciprocal and inverse square root ROMs as the n64-resources "rsp.md" document lists them: a power of two reads
+        // entry 0 (FFFFh, not 0000h), and the square root's table half follows the parity of the leading one's position
+        // (Mario Kart 64's clipped road triangles were lost with entry 0 as 0000h)
+        (int In, int Fn, uint Want)[] divs = [(1, 0x30, 0x7FFFC000), (4, 0x30, 0x1FFFF000), (3, 0x30, 0x2AAAA000), (0x4000, 0x30, 0x0001FFFF),
+            (4, 0x34, 0x3FFFE000), (2, 0x34, 0x5A824000), (3, 0x34, 0x49E68000), (16, 0x34, 0x1FFFF000), (-4, 0x30, ~0x1FFFF000u)];
+        var badDiv = divs.Select(d => (d, Got: Reciprocal(d.Fn, (short)d.In))).Where(x => x.Got != x.d.Want)
+            .Select(x => $"{(x.d.Fn == 0x30 ? "VRCP" : "VRSQ")}({x.d.In}) {x.Got:X8} want {x.d.Want:X8}").ToList();
+        Check(badDiv.Count == 0, $"RSP: VRCP and VRSQ of powers of two and their neighbours give the ROM's values, DIV_OUT and the low half "
+            + $"({divs.Length} inputs{(badDiv.Count == 0 ? "" : ": " + string.Join("; ", badDiv))})");
 
         // scalar: the decode cache is invalidated when IMEM is written by the CPU
         var m = new N64();

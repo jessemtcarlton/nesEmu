@@ -28,7 +28,7 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 6 partial, 5 in progress, 1 queued |
 | Core and CPU projects | 22 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 397,914 in 2,221 files |
+| Source lines (non-blank C# and assembly) | 397,947 in 2,221 files |
 | Test commands | 185 `NesTest` commands (`tools/NesTest/Program.cs`) |
 | Games checked by sweeps | 11,695 titles in 38 sets, 11,057 ok (94.5%) |
 
@@ -57,7 +57,7 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 | [Atari ST](#atari-st) | queued | - | - | - | - | 0 | - |
 | [PlayStation](#playstation) | in progress | PlayStation: 8 of 11 ok, 2026-12-30 | - | Original only | 6,319 | 4 | [core](cores/ps1.md), [compat](compat/ps1.md) |
 | [Saturn](#saturn) | in progress | - | - | Original only | 5,841 | 2 | [core](cores/saturn.md) |
-| [Nintendo 64](#nintendo-64) | in progress | Nintendo 64: 7 of 7 ok, 2026-12-31 | - | None needed | 7,366 | 4 | [core](cores/n64.md), [compat](compat/n64.md) |
+| [Nintendo 64](#nintendo-64) | in progress | Nintendo 64: 7 of 7 ok, 2026-12-31 | - | None needed | 7,374 | 3 | [core](cores/n64.md), [compat](compat/n64.md) |
 
 ## Platforms and variants
 
@@ -624,7 +624,7 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/Mos6502Core` | 8 | 839 |
 | `src/MsxCore` | 48 | 9,648 |
 | `src/MusicCore` | 51 | 6,380 |
-| `src/N64Core` | 27 | 7,366 |
+| `src/N64Core` | 27 | 7,374 |
 | `src/NesAndroid` | 150 | 27,846 |
 | `src/NesCore` | 476 | 75,798 |
 | `src/NesEmu` | 155 | 27,909 |
@@ -642,8 +642,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `tools/Feasibility` | 3 | 470 |
 | `tools/FeasibilityAndroid` | 1 | 61 |
 | `tools/FeasibilityKernels` | 30 | 5,007 |
-| `tools/NesTest` | 356 | 98,678 |
-| total | 2,221 | 397,914 |
+| `tools/NesTest` | 356 | 98,703 |
+| total | 2,221 | 397,947 |
 
 ## Compatibility statuses
 
