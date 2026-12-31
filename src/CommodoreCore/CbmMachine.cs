@@ -544,13 +544,14 @@ public abstract partial class CbmMachine : ICartridgeCore, IBiosCore, IMediaCore
         if (BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(8)) != _contentCrc) throw new InvalidDataException("Save state is for another game");
         uint signature = BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(12));
         if (BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(16)) != (int)System) throw new InvalidDataException("Save state is for another machine");
-        // the firmware it was made with is checked here and switched to after the load has gone through: a refused state leaves it alone
-        uint bios = BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(20));
-        if (bios != (BiosId ?? 0) && !CanUseBios(bios)) throw new InvalidDataException($"This state was made with {BiosIds.Describe(System, bios)}, which is not available here");
         byte[] raw = StateSnapshot.InflateBody(data, 24, StateLimit);
         // the whole file is parsed before the console changes
         var state = StateSnapshot.ReadFile(version, raw, signature, this, EarlierLayouts);
+        // the drive first: where the firmware choice is the cause, the message names the 1541 and the setting
         if (state.Holds(DriveType) != HasTrueDrive) throw DriveMismatch();
+        // the firmware it was made with is checked here and switched to after the load has gone through: a refused state leaves it alone
+        uint bios = BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(20));
+        if (bios != (BiosId ?? 0) && !CanUseBios(bios)) throw new InvalidDataException($"This state was made with {BiosIds.Describe(System, bios)}, which is not available here");
         var undo = new MemoryStream();
         SaveStateRaw(undo);
         try
