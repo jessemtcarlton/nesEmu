@@ -107,7 +107,8 @@ static partial class Ps1Test
     }
 
     /// <summary>RTPS with lm set clamps a negative IR1 to 0, so SX is the screen centre and not the vertex's place: the precise
-    /// copy must not be made (it would put the vertex left of the centre). Without lm the same vertex gets one.</summary>
+    /// copy must not be made (it would put the vertex 5 pixels left of the centre, inside the 8-pixel guard). Without lm the
+    /// same vertex gets one.</summary>
     static void LmChecks()
     {
         var m = Machine(Loop, Nop);
@@ -116,14 +117,14 @@ static partial class Ps1Test
         gte.WriteControl(0, 0x1000); gte.WriteControl(1, 0); gte.WriteControl(2, 0x1000); gte.WriteControl(3, 0); gte.WriteControl(4, 0x1000);
         for (int r = 5; r <= 7; r++) gte.WriteControl(r, 0);
         gte.WriteControl(24, 160 << 16); gte.WriteControl(25, 120 << 16); gte.WriteControl(26, 1000);
-        gte.WriteData(0, unchecked((uint)(ushort)-50) | 20u << 16); gte.WriteData(1, 2000);
+        gte.WriteData(0, unchecked((uint)(ushort)-10) | 20u << 16); gte.WriteData(1, 2000);
         gte.Command(0x4A080401); // RTPS, sf = 1, lm = 1
         int withLm = m.Pgxp!.SxyTag[2];
         uint sxyLm = gte.ReadData(14);
         gte.Command(0x4A080001); // RTPS, sf = 1, lm = 0
         int without = m.Pgxp.SxyTag[2];
-        Check(withLm == 0 && (short)sxyLm == 160 && without != 0 && Math.Abs(m.Pgxp.X[without] - 135) < 1e-9,
-            $"Enhance: RTPS with lm (IR1 clamped to 0) makes no precise vertex (tag {withLm}, SX {(short)sxyLm}, 160 by hand); without lm X = {(without != 0 ? m.Pgxp.X[without] : double.NaN)}, 135 by hand");
+        Check(withLm == 0 && (short)sxyLm == 160 && without != 0 && Math.Abs(m.Pgxp.X[without] - 155) < 1e-9,
+            $"Enhance: RTPS with lm (IR1 clamped to 0) makes no precise vertex (tag {withLm}, SX {(short)sxyLm}, 160 by hand); without lm X = {(without != 0 ? m.Pgxp.X[without] : double.NaN)}, 155 by hand");
     }
 
     /// <summary>A particle-sized triangle that would cover fewer pixels precise keeps its integer vertices: precise (10.5, 10.5)
