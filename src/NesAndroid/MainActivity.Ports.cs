@@ -13,7 +13,7 @@ public partial class MainActivity
     {
         var p = Store;
         var choices = new Dictionary<string, string>();
-        foreach (var kv in p.All ?? new Dictionary<string, object?>())
+        foreach (var kv in p.All ?? new Dictionary<string, object>())
             if (kv.Key.StartsWith(PrefPortPrefix, StringComparison.Ordinal) && kv.Value is string v) choices[kv.Key[PrefPortPrefix.Length..]] = v;
         _host.PortDeviceChoices = choices;
         _host.PaddleTiltSetting = p.GetBoolean(PrefPaddleTilt, false);

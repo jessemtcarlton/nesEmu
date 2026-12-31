@@ -153,12 +153,13 @@ public sealed partial class EmulatorHost
             hd.AfterFrame(c.FrameBuffer, w);
             if (!hd.HasGraphics) return false;
             // a picture wider than 256 (the Mega Drive's 320, the PC Engine's 342 and 512) keeps its width: the renderers spread
-            // the HD picture's width over the front's 256 columns, as they do the console's own wide picture
-            int s = hd.Scale, stride = Math.Max(NesCore.Ppu.Width, w) * s, rows = NesCore.Ppu.Height * s;
+            // the HD picture's width over the front's 256 columns, as they do the console's own wide picture; a double-resolution
+            // one (448 lines) its 480 rows, as FrontFrame.CopyWide lays it out
+            int s = hd.Scale, stride = Math.Max(NesCore.Ppu.Width, w) * s, rows = NesCore.Display.FrontFrame.HdRows(h) * s;
             int n = stride * rows;
             if (_tileHdBack.Length != n) _tileHdBack = new uint[n];
             if (!hd.Render(c.FrameBuffer, w, h, _tileHdBack, stride)) return false;
-            if (w > NesCore.Ppu.Width && h * s < rows) _tileHdBack.AsSpan(h * s * stride).Fill(0xFF000000u); // below a 224-line picture
+            if (w > NesCore.Ppu.Width && h * s < rows) _tileHdBack.AsSpan(h * s * stride).Fill(0xFF000000u); // below a 224 / 448-line picture
             _tileHdScale = s; _tileHdW = w; _tileHdH = h;
         }
         _tileHdReady = true;
@@ -173,7 +174,7 @@ public sealed partial class EmulatorHost
         _tileHdReady = false;
         (HdFront, _tileHdBack) = (_tileHdBack, HdFront);
         int s = _tileHdScale;
-        HdW = Math.Max(NesCore.Ppu.Width, _tileHdW) * s; HdH = NesCore.Ppu.Height * s; HdScale = s;
+        HdW = Math.Max(NesCore.Ppu.Width, _tileHdW) * s; HdH = NesCore.Display.FrontFrame.HdRows(_tileHdH) * s; HdScale = HdH / NesCore.Ppu.Height;
         HdValid = true; HdIsConsolePicture = false;
         HdShownNarrow = _tileHdW < NesCore.Ppu.Width || _tileHdH < NesCore.Ppu.Height ? (_tileHdW * s, _tileHdH * s) : (0, 0);
         return true;

@@ -277,6 +277,8 @@ HuC6280 extra time after the last display line (`Pce.Enhance.cs`).
   background character or sprite quarter (a 16 x 16 cell is four 8 x 8 tiles) it drew (`Vdc.Hd.cs`), and per line the winner
   is recorded, on the SuperGrafx from the VDC the HuC6202 shows (`Pce.Hd.cs`; compositor and recorder shared,
   `NesCore/HdPacks`). All three dot clocks (the HD picture keeps the 342 and 512 widths); frames whose lines change dot clock,
-  the two-plane CG modes and lines with layer switches on are not captured. CD-ROM² games the same. With nothing attached the
-  picture is the same (`NesTest hdtiletest`).
+  the two-plane CG modes and lines with layer switches on are not captured. CD-ROM² games the same. Sprite priority (in front
+  of or behind the background) and the HuC6202's priority modes decide which tile a pixel records, as they decide the
+  picture. With nothing attached the picture is the same, and a pack changes neither the picture the console makes nor its
+  save state (`NesTest hdtiletest`, `hdpacktest`).
 - **Layer switches.** `Vdc.cs` (`ViewHideBg`, `ViewHideSprites`, `ViewOnTop`) and `Pce.View.cs`: BG and sprites per VDC, one in front, and the SuperGrafx's VDC 2 in front of VDC 1 (`ViewMixVpc` instead of the VPC's mix). Hidden sprites are still fetched and still collide, so the collision and overflow flags are the console's.

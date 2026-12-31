@@ -7,7 +7,15 @@ namespace MdCore;
 public sealed partial class Md : IHdTileCore
 {
     /// <inheritdoc/>
-    public HdTileCapture? HdTiles { get => Vdp.HdTiles; set => Vdp.HdTiles = value; }
+    public HdTileCapture? HdTiles
+    {
+        get => Vdp.HdTiles;
+        set
+        {
+            if (value != null) MdVdp.HdShadeLevels(value); // shadow / highlight drawn on the replacements
+            Vdp.HdTiles = value;
+        }
+    }
 
     /// <inheritdoc/>
     public string HdPackSystem => "md";

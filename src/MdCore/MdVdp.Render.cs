@@ -126,7 +126,11 @@ public sealed partial class MdVdp
             bool spriteWins = so && ((s & 0x40) != 0 || !planeHigh);
             if (track) _mdWin[x] = (byte)(spriteWins ? 0 : ao && ((a & 0x40) != 0 || !(bo && (b & 0x40) != 0)) ? 1 : bo ? 2 : 3);
             if (mask != null) mask[x] = !spriteWins && !ao && !bo;
-            if (hd) HdWinner(x, spriteWins ? 0 : ao && ((a & 0x40) != 0 || !(bo && (b & 0x40) != 0)) ? 1 : bo ? 2 : 3, sh, s, a, b);
+            if (hd)
+            {
+                int planeFrom = ao && ((a & 0x40) != 0 || !(bo && (b & 0x40) != 0)) ? 1 : bo ? 2 : 3;
+                HdWinner(x, spriteWins ? 0 : planeFrom, planeFrom, sh, s, a, b); // MdVdp.Hd.cs
+            }
             if (!sh)
             {
                 dst[x] = _rgb[(spriteWins ? s : plane) & 0x3F];
@@ -204,7 +208,7 @@ public sealed partial class MdVdp
         int addr = ((entry & 0x7FF) * (tileH * 4) + rowIn * 4) & 0xFFFF;
         uint bits = (uint)(Vram[addr] << 24 | Vram[addr + 1] << 16 | Vram[addr + 2] << 8 | Vram[addr + 3]);
         bool hd = HdTiles != null;
-        int src = hd ? HdSource((entry & 0x7FF) * (tileH * 4), pal) : 0;
+        int src = hd ? HdSource((entry & 0x7FF) * (tileH * 4), rowIn, pal) : 0;
         int ofsFlags = hd ? (rowIn & 7) << 3 | (hf ? 0x40 : 0) | (vf ? 0x80 : 0) : 0;
         for (int i = 0; i < 8; i++)
         {
@@ -295,7 +299,7 @@ public sealed partial class MdVdp
                 int addr = (tile * tileH * 4 + (r % tileH) * 4) & 0xFFFF;
                 uint bits = (uint)(Vram[addr] << 24 | Vram[(addr + 1) & 0xFFFF] << 16 | Vram[(addr + 2) & 0xFFFF] << 8 | Vram[(addr + 3) & 0xFFFF]);
                 int sx = x - 128 + cx * 8;
-                int hdSrc = hd ? HdSource(tile * tileH * 4, pal) : 0;
+                int hdSrc = hd ? HdSource(tile * tileH * 4, r % tileH, pal) : 0;
                 int hdFlags = hd ? (r % tileH & 7) << 3 | (hf ? 0x40 : 0) | (vf ? 0x80 : 0) : 0;
                 for (int i = 0; i < 8; i++)
                 {
