@@ -23,7 +23,7 @@ public sealed partial class Ps1Kernel
         HTestDevice = 0x34, HLoadStart = 0x38, HLoadStep = 0x39, HCdInit = 0x40, HCdGetLbn = 0x41, HCdReadStart = 0x42,
         HCdReadStep = 0x43, HCdStatus = 0x44, HCardTick = 0x50, HCardInit2 = 0x51, HCardInit = 0x52, HCardInfo = 0x53,
         HCardLoad = 0x54, HCardAuto = 0x55, HCardClear = 0x56, HCardWrite = 0x57, HCardRead = 0x58, HCardNew = 0x59,
-        HCardChan = 0x5A, HCardStatus = 0x5B;
+        HCardChan = 0x5A, HCardStatus = 0x5B, HCardInfoSub = 0x5C;
 
     /// <summary>The step traps' "not finished yet" (defs.s BUSY).</summary>
     const uint Busy = 0x80000000;

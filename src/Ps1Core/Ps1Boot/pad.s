@@ -434,7 +434,7 @@ sio_ack:
         .assert * <= change_clear_pad + 0x1980, "the card code runs into _card_info"
 
         .org change_clear_pad + 0x1980
-; A(ABh) _card_info(port), B(4Dh)
+; A(ABh) _card_info(port) (B(4Dh) is card_info_sub, card.s)
 card_info:
         hle H_CARD_INFO
         nop

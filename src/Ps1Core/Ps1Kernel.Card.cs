@@ -10,17 +10,19 @@ public sealed partial class Ps1Kernel
     const int Frame = 128, BlockBytes = 0x2000;
 
     // the low-level card operation of each slot: status (1 ready, 2 reading, 4 writing, 8 info, 11h no card, 21h error),
-    // the operation, its sector and address, when it is through; whether the card is new (the "card changed" flag)
+    // the operation, its sector and address, when it is through; whether _new_card said to ignore the card's "fresh" flag
+    // (the card's own FLAG bit 3, Sio.CardFlag) on the next operation
     readonly int[] _cardStatus = new int[2], _cardOp = new int[2], _cardSector = new int[2];
     readonly uint[] _cardAddr = new uint[2];
     readonly long[] _cardReady = new long[2];
-    readonly bool[] _cardNew = new bool[2];
+    readonly bool[] _cardIgnoreFresh = new bool[2];
     int _cardChan, _cardAuto;
     // the events to deliver on the next vertical blanks (class, spec)
     readonly uint[] _evClass = new uint[16], _evSpec = new uint[16];
     int _evCount;
 
-    const int CardIdle = 0, CardReading = 2, CardWriting = 4, CardInfo = 8, CardWriteTest = 9, CardLoad = 10;
+    const uint SwCard = 0xF4000001, HwCard = 0xF0000011;
+    const int CardIdle = 0, CardReading = 2, CardWriting = 4, CardInfo = 8, CardWriteTest = 9, CardLoad = 10, CardInfoSub = 11;
 
     void ResetCards()
     {
@@ -31,7 +33,7 @@ public sealed partial class Ps1Kernel
             _cardSector[s] = 0;
             _cardAddr[s] = 0;
             _cardReady[s] = 0;
-            _cardNew[s] = true;
+            _cardIgnoreFresh[s] = false;
         }
         _cardChan = _cardAuto = 0;
         _evCount = 0;
@@ -55,18 +57,25 @@ public sealed partial class Ps1Kernel
             case HCardTick: CardTick(); break;
             case HCardInit2: break;
             case HCardInit:
-                _cardNew[0] = _cardNew[1] = true;
+                // SCPH-1001 (black box, ps1bios "card: _bu_init"): a formatted card's fresh flag is cleared at once (its write
+                // test); an unformatted card keeps it, so its reads and _card_info give 2000h until something is written
+                for (int s = 0; s < 2; s++)
+                {
+                    _cardIgnoreFresh[s] = false;
+                    if (_m.Sio.CardInserted[s] && Formatted(s)) _m.Sio.CardFlag[s] &= unchecked((byte)~0x08);
+                }
                 _cardAuto = 0;
                 _m.Cycles += 2 * 26 * CardSectorCycles / 8; // the directories (psx-spx: 26 sectors each), read at once
                 Ret(1);
                 break;
             case HCardInfo: Ret(StartCard(slot, CardInfo, 0, 0)); break;
+            case HCardInfoSub: Ret(StartCard(slot, CardInfoSub, 0, 0)); break;
             case HCardLoad: Ret(StartCard(slot, CardLoad, 0, 0)); break;
             case HCardAuto: _cardAuto = (int)R(4); Ret(1); break;
             case HCardClear: Ret(StartCard(slot, CardWriteTest, 0x3F, 0)); break;
             case HCardRead: Ret(R(5) > 0x400 ? 0 : StartCard(slot, CardReading, (int)R(5), R(6))); break;
             case HCardWrite: Ret(R(5) > 0x400 ? 0 : StartCard(slot, CardWriting, (int)R(5), R(6))); break;
-            case HCardNew: _cardNew[0] = _cardNew[1] = false; Ret(1); break;
+            case HCardNew: _cardIgnoreFresh[0] = _cardIgnoreFresh[1] = true; Ret(1); break;
             case HCardChan: Ret(_cardChan); break;
             case HCardStatus: Ret(_cardStatus[(int)(R(4) & 1)]); break;
             default: Unknown?.Invoke($"trap {code:X2}h"); Ret(0); break;
@@ -78,13 +87,17 @@ public sealed partial class Ps1Kernel
         _cardOp[slot] = op;
         _cardSector[slot] = sector;
         _cardAddr[slot] = addr;
-        _cardReady[slot] = _m.Cycles + (op == CardLoad ? 26 : 1) * CardSectorCycles;
-        _cardStatus[slot] = op switch { CardReading => 2, CardWriting or CardWriteTest => 4, _ => 8 };
+        // a directory read (26 sectors) only on a formatted card: SCPH-1001 answers at once for a missing or unformatted one
+        bool dir = op == CardLoad && _m.Sio.CardInserted[slot] && Formatted(slot);
+        _cardReady[slot] = _m.Cycles + (dir ? 26 : 1) * CardSectorCycles;
+        _cardStatus[slot] = op switch { CardReading or CardLoad => 2, CardWriting or CardWriteTest => 4, _ => 8 };
         return 1;
     }
 
     /// <summary>On each vertical blank (the PadCard element): the card operations that are through finish; one queued event
-    /// is handed back (v0 class, v1 spec), or v0 = 0.</summary>
+    /// is handed back (v0 class, v1 spec), or v0 = 0. The events are those SCPH-1001 delivers (black box, ps1bios "card
+    /// events"): _card_info, _card_load and card_write_test give the same spec as SwCARD (F4000001h) and HwCARD (F0000011h), a
+    /// sector read or write and B(4Dh) HwCARD only; a card whose fresh flag is set (and not ignored by _new_card) answers 2000h, and is not written.</summary>
     void CardTick()
     {
         for (int s = 0; s < 2; s++)
@@ -93,40 +106,42 @@ public sealed partial class Ps1Kernel
             int op = _cardOp[s];
             _cardOp[s] = CardIdle;
             _cardChan = s << 4;
+            bool both = op is CardInfo or CardWriteTest or CardLoad; // SwCARD as well as HwCARD
             if (!_m.Sio.CardInserted[s])
             {
                 _cardStatus[s] = 0x11;
-                QueueEvent(op == CardLoad ? 0xF4000001 : 0xF0000011, 0x100);
+                if (both) QueueEvent(SwCard, 0x100);
+                QueueEvent(HwCard, 0x100);
                 continue;
             }
             _cardStatus[s] = 1;
+            bool fresh = (_m.Sio.CardFlag[s] & 0x08) != 0 && !_cardIgnoreFresh[s];
+            _cardIgnoreFresh[s] = false;
             int at = s * Sio.CardSize + _cardSector[s] * Frame;
+            uint spec = fresh ? 0x2000u : 4u;
             switch (op)
             {
                 case CardReading:
-                    if (_cardSector[s] < 0x400) WrBlock(_cardAddr[s], _m.Sio.Cards.AsSpan(at, Frame));
-                    QueueEvent(0xF0000011, 4);
+                    if (!fresh && _cardSector[s] < 0x400) WrBlock(_cardAddr[s], _m.Sio.Cards.AsSpan(at, Frame));
                     break;
                 case CardWriting:
-                    if (_cardSector[s] < 0x400)
+                    if (!fresh && _cardSector[s] < 0x400)
                     {
                         RdBlock(_cardAddr[s], _m.Sio.Cards.AsSpan(at, Frame));
                         _m.Sio.CardDirty = true;
+                        _m.Sio.CardFlag[s] &= unchecked((byte)~0x08); // a write clears the card's fresh flag
                     }
-                    _cardNew[s] = false;
-                    QueueEvent(0xF0000011, 4);
                     break;
                 case CardWriteTest:
-                    _cardNew[s] = false;
-                    QueueEvent(0xF0000011, 4);
-                    break;
-                case CardInfo:
-                    QueueEvent(0xF0000011, _cardNew[s] ? 0x2000u : 4u);
+                    _m.Sio.CardFlag[s] &= unchecked((byte)~0x08);
+                    spec = 4;
                     break;
                 case CardLoad:
-                    QueueEvent(0xF4000001, Formatted(s) ? 4u : 0x2000u);
+                    spec = fresh || !Formatted(s) ? 0x2000u : 4u;
                     break;
             }
+            if (both) QueueEvent(SwCard, spec);
+            QueueEvent(HwCard, spec);
         }
         if (_evCount == 0) { Ret(0); return; }
         Ret(_evClass[0]);
@@ -239,6 +254,7 @@ public sealed partial class Ps1Kernel
         if (!_m.Sio.CardInserted[slot]) return 0;
         FormatCard(Card(slot));
         _m.Sio.CardDirty = true;
+        _m.Sio.CardFlag[slot] &= unchecked((byte)~0x08); // written: no longer a fresh card
         _m.Cycles += 64 * CardSectorCycles;
         return 1;
     }
