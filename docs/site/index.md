@@ -28,9 +28,9 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 7 partial, 4 in progress, 1 queued |
 | Core and CPU projects | 22 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 415,817 in 2,308 files |
+| Source lines (non-blank C# and assembly) | 416,052 in 2,309 files |
 | Test commands | 187 `NesTest` commands (`tools/NesTest/Program.cs`) |
-| Games checked by sweeps | 11,695 titles in 38 sets, 11,059 ok (94.6%) |
+| Games checked by sweeps | 11,695 titles in 38 sets, 11,066 ok (94.6%) |
 
 ## Platforms
 
@@ -43,7 +43,7 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 | [Super NES / Super Famicom](#super-nes--super-famicom) | done | Super NES / Super Famicom (No-Intro): 1570 of 1746 ok, 158 flagged, 2026-12-28<br>Satellaview (BS-X) (built-in BIOS): 178 of 212 ok, 5 flagged, 2026-12-27<br>Sufami Turbo (built-in BIOS): 12 of 13 ok, 2026-12-27<br>Super NES / Super Famicom, Super FX games: 8 of 9 ok, 1 flagged, 2026-12-28<br>Super NES / Super Famicom, SA-1 games: 33 of 34 ok, 1 flagged, 2026-12-27 | 7 match, 10 close of 20 | Built-in; none needed | 11,053 | 34 | [core](cores/snes.md), [compat](compat/snes.md) |
 | [Game Boy Advance](#game-boy-advance) | done | Game Boy Advance: 1542 of 1543 ok, 2026-12-31 | 10 match, 8 close of 20 | Built-in; original optional | 6,165 | 13 | [core](cores/gba.md), [compat](compat/gba.md) |
 | [SG-1000 / Master System / Game Gear](#sg-1000--master-system--game-gear) | done | SG-1000: 73 of 73 ok, 2026-12-27<br>Master System / Mark III: 347 of 348 ok, 2026-12-28<br>Game Gear: 353 of 354 ok, 2026-12-28 | sg1000: 3 match, 17 close of 20; sms: 18 match, 2 close of 20; gg: 20 match, 0 close of 20 | None needed | 4,040 | 10 | [core](cores/sega8.md), [compat](compat/sega8.md) |
-| [Mega Drive / Genesis / 32X / Sega CD](#mega-drive--genesis--32x--sega-cd) | done | Mega Drive / Genesis: 925 of 932 ok, 4 flagged, 2026-12-28<br>32X: 34 of 34 ok, 2026-12-27<br>Sega CD / Mega-CD (built-in BIOS): 44 of 62 ok, 18 flagged, 2026-12-28<br>Sega CD / Mega-CD (the user's BIOS files: bios_CD_U/E/J.bin): 50 of 62 ok, 12 flagged, 2026-12-28 | md: 14 match, 6 close of 20; 32x: 0 match, 9 close of 20; segacd: 0 match, 0 close of 6 | None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional | 14,851 | 16 | [core](cores/md.md), [compat](compat/md.md) |
+| [Mega Drive / Genesis / 32X / Sega CD](#mega-drive--genesis--32x--sega-cd) | done | Mega Drive / Genesis: 925 of 932 ok, 4 flagged, 2026-12-28<br>32X: 34 of 34 ok, 2026-12-27<br>Sega CD / Mega-CD (built-in BIOS): 50 of 62 ok, 12 flagged, 2026-12-31<br>Sega CD / Mega-CD (the user's BIOS files: bios_CD_U/E/J.bin): 51 of 62 ok, 11 flagged, 2026-12-31 | md: 14 match, 6 close of 20; 32x: 0 match, 9 close of 20; segacd: 0 match, 0 close of 6 | None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional | 14,875 | 16 | [core](cores/md.md), [compat](compat/md.md) |
 | [Virtual Boy](#virtual-boy) | done | Virtual Boy (No-Intro): 22 of 22 ok, 2026-12-27 | 4 match, 16 close of 20 | - | - | 0 | [core](cores/vb.md), [compat](compat/vb.md) |
 | [Pokémon Mini](#pokémon-mini) | done | Pokémon Mini (No-Intro): 16 of 16 ok, 2026-12-27 | 0 match, 9 close of 16 | - | - | 0 | [core](cores/pokemini.md), [compat](compat/pokemini.md) |
 | [Game & Watch](#game--watch) | partial | Game & Watch (No-Intro program ROM dumps): 12 of 12 ok, 2026-12-27 | - | - | 2,476 | 6 | [core](cores/gameandwatch.md), [compat](compat/gameandwatch.md) |
@@ -55,7 +55,7 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 | [FM Towns](#fm-towns) | partial | FM Towns: 7 of 9 ok, 2 flagged, 2026-12-27 | - | Original only (for now) | 7,853 | 6 | [core](cores/fmtowns.md), [compat](compat/fmtowns.md) |
 | [Atari Jaguar](#atari-jaguar) | in progress | Atari Jaguar: 46 of 46 ok, 2026-12-27 | - | Built-in boot; the original boot ROM optional | 4,935 | 3 | [core](cores/jaguar.md), [compat](compat/jaguar.md) |
 | [Atari ST](#atari-st) | queued | - | - | - | - | 0 | - |
-| [PlayStation](#playstation) | in progress | PlayStation: 8 of 11 ok, 2026-12-30 | - | Original recommended; built-in optional | 14,332 | 4 | [core](cores/ps1.md), [compat](compat/ps1.md) |
+| [PlayStation](#playstation) | in progress | PlayStation: 8 of 11 ok, 2026-12-30 | - | Original recommended; built-in optional | 14,354 | 4 | [core](cores/ps1.md), [compat](compat/ps1.md) |
 | [Saturn](#saturn) | in progress | - | - | Original only | 5,841 | 2 | [core](cores/saturn.md) |
 | [Nintendo 64](#nintendo-64) | partial | Nintendo 64: 7 of 7 ok, 2026-12-31 | - | None needed | 7,733 | 4 | [core](cores/n64.md), [compat](compat/n64.md) |
 
@@ -193,7 +193,7 @@ Sega. Status: **done**. 68000 stepped an instruction at a time against master-cl
 | Codemasters J-Cart, other mappers | not supported |  |
 | Mega Mouse, Team Player, EA 4-Way Play, Menacer, one or two Justifiers | done | Emulation > Mega Drive > Controller ports, or by the game (the header's I/O field, the gun games' titles); the guns' latch timing is unverified |
 | Master System mode (VDP mode 4) | not supported |  |
-| Sega CD / Mega-CD (mode 2: discs as .cue / .iso / .chd) | in progress | BeamRacer's test disc passes. Sweep of the user's 62 discs (60 s each, 2026-12-28, branch md-fixes-2): with the built-in BIOS 44 pass the automatic check (35 before this branch, 14 on 2026-12-23), 5 end frozen and 13 blank; with Sega's BIOS (the user's own files) 50 pass and 12 end blank (Eternal Champions, accepted on 2026-12-23, ends blank since d63f0cae). See the known issues and the segacd / segacd-bios compat sets |
+| Sega CD / Mega-CD (mode 2: discs as .cue / .iso / .chd) | in progress | BeamRacer's test disc passes. Sweep of the user's 62 discs (60 s each, 2026-12-31): with the built-in BIOS 50 pass the automatic check (44 on 2026-12-28, 14 on 2026-12-23), 5 end frozen and 7 blank; with Sega's BIOS (the user's own files) 51 pass and 11 end blank (Eternal Champions among them: a window of about three frames for the Start press, not a regression, docs/cleanroom/SEGACD.md). See the known issues and the segacd / segacd-bios compat sets |
 | Sega CD RAM cartridge (8-512 KB) | done |  |
 | Sega CD mode 1 (cartridge using the CD hardware) | not supported |  |
 | Sega CD + 32X (CD 32X games) | not supported |  |
@@ -387,7 +387,7 @@ Sony. Status: **in progress** (branch `worktree-agent-a4b658e541f1432a0`). Being
 | SPU | in progress | 24 voices, ADPCM, Gaussian interpolation, ADSR, noise, reverb (without its resampling filter), CD input, capture buffers, SPU IRQ; sound quality not yet compared by ear against hardware recordings |
 | MDEC | in progress | the movies of the discs at hand play; decoding takes no time (unverified) |
 | Viewers, processor debugger, GTE registers | in progress | the whole 1024 x 512 VRAM as a layer, the drawing mode's texture page as 4-bit, 8-bit and 15-bit sheets through the CLUTs the last textured primitives used (the palettes), the 24 SPU voices with mute and waveforms; the R3000A debugger with breakpoints on execution, reads and writes, steps that know the delay slot, and the general, COP0 and GTE registers; no sprites (the GPU keeps no sprite table) and no code/data logger |
-| BeamRacer BIOS | in progress | a real 512 KB ROM assembled from committed MIPS sources (the kernel's RAM layout, exception handler, A/B/C tables, events, threads, timers, heap, C library, pads) with the CD file system, memory card files, executable loading and TTY answered by reserved traps in C#; 124 of the 576 table entries in MIPS, 55 by trap; the 13 discs at hand reach their own code on it (NesTest ps1bios discs); Settings > PlayStation > BIOS; docs/cleanroom/PS1.md |
+| BeamRacer BIOS | in progress | a real 512 KB ROM assembled from committed MIPS sources (the kernel's RAM layout, exception handler, A/B/C tables, events, threads, timers, heap, C library, pads) with the CD file system, memory card files, executable loading and TTY answered by reserved traps in C#; 124 of the 576 table entries in MIPS, 55 by trap; the memory card functions deliver the events SCPH-1001 does (found black box, errata.md); the 13 discs at hand reach their own code on it and end on the screen SCPH-1001 gives at frame 3600 (NesTest ps1bios discs); Settings > PlayStation > BIOS; docs/cleanroom/PS1.md |
 | Mouse, GunCon, Justifier (IRQ10), multitaps (up to 8 pads) | done | Settings > PlayStation > Controller ports; the multitap's sockets answer as digital pads; Android lists as many players as the plugged multitaps take (two without one) |
 | neGcon, analog joystick (flight stick) | done | Controller ports; the neGcon's twist from the mouse X or a pad's stick, I / II / L from Cross / Square / L1 or a script (netplay carries a joiner's twist and depths to port 2's neGcon); the analog joystick's sticks from the pad's |
 
@@ -531,7 +531,7 @@ As stated in the repository (the source column says where); `docsite` does not r
 | Mega Drive / Genesis / 32X / Sega CD | SingleStepTests 68000 | `NesTest m68ktest` | 1,000,057 / 1,000,060 (3 allowed exceptions) | commit b4af4b7, docs/cleanroom/MDCORE.md |
 | Mega Drive / Genesis / 32X / Sega CD | SH-2: SH-4 single-step data and hand-written cases | `NesTest sh2test` | no totals recorded | tools/NesTest/Sh2Test.cs |
 | Mega Drive / Genesis / 32X / Sega CD | YM2612 alone: pitch, scale, DAC, timers, busy, release, state | `NesTest ym2612test` | no totals recorded | tools/NesTest/Ym2612Test.cs |
-| Mega Drive / Genesis / 32X / Sega CD | Sega CD test disc and units: boot, CDC reads and DMA, graphics ASIC, PCM, backup RAM (both layouts: a save's BRMFORMAT refused, the .bak copy on a layout change), CD-DA, Word RAM and 1M DMNA, the drive protocol Sega's BIOS uses (RES0, D/M, status 9 after a stop, pause after a stop, seek time), the decoder's PT / WA, states, disc swap; the built-in BIOS's boot ROM routines (298h, 2A0h, 2A8h, 2ACh, 2B0h, 2B8h, 2BCh, 2C4h, 2CCh, 2D0h, 2D4h, 2D8h, 2DCh, 2E4h, 2E8h, 308h, 340h, 344h, 350h, 358h, 35Ch, 360h, 368h, 378h) and FFFDAEh, its backup RAM answers (BRMINIT, BRMSTAT, BRMSERCH, the directory growing and shrinking, the first layout converted), CDBSTAT's lead-out and time, CDBTOCREAD past the last track, CDCREAD without CDCACK, level 5 on for a read, DRVINIT and CDBCHK, the 2M hand-over, the security-block region | `NesTest segacdtest` | 194 / 194 checks | tools/NesTest/SegaCdTest.cs, tools/NesTest/SegaCdTestDisc.cs, run on branch md-fixes-2, 2026-12-28 |
+| Mega Drive / Genesis / 32X / Sega CD | Sega CD test disc and units: boot, CDC reads and DMA, graphics ASIC, PCM, backup RAM (both layouts: a save's BRMFORMAT refused, the .bak copy on a layout change), CD-DA, Word RAM and 1M DMNA, the drive protocol Sega's BIOS uses (RES0, D/M, status 9 after a stop, pause after a stop, seek time), the decoder's PT / WA, states, disc swap; the built-in BIOS's boot ROM routines (298h, 2A0h, 2A8h, 2ACh, 2B0h, 2B8h, 2BCh, 2C4h, 2CCh, 2D0h, 2D4h, 2D8h, 2DCh, 2E4h, 2E8h, 308h, 340h, 344h, 350h, 358h, 35Ch, 360h, 368h, 378h) and FFFDAEh, its backup RAM answers (BRMINIT, BRMSTAT, BRMSERCH, the directory growing and shrinking, the first layout converted), CDBSTAT's lead-out and time, CDBTOCREAD past the last track, CDCREAD without CDCACK and its d1, CDCSTAT past the sector not acknowledged, level 5 on for a read and off at CDCSTOP, ROMPAUSEON from a stopped drive, MSCSEEK1's pause, levels 2 and 4 on before the game's init, the RTE at 634h, the sub CPU's flag written at FF800Eh, DRVINIT and CDBCHK, the 2M hand-over, the security-block region | `NesTest segacdtest` | 204 / 204 checks | tools/NesTest/SegaCdTest.cs, tools/NesTest/SegaCdTestDisc.cs, 2026-12-31 |
 | Mega Drive / Genesis / 32X / Sega CD | CD images: cue / bin / iso / chd, gaps, subchannel Q, identity | `NesTest mediatest` | all passed (the CD layer's checks in MediaTest.Cd.cs, the CHD reader's in MediaTest.Chd.cs) | tools/NesTest/MediaTest.Cd.cs, tools/NesTest/MediaTest.Chd.cs |
 | Mega Drive / Genesis / 32X / Sega CD | CHD files: every hunk's CRC-16, the data and overall SHA-1 | `NesTest chdverify <dir>` | 18 / 18 discs of the user's collection (14 Sega CD, 4 FM Towns), 35 MB/s | docs/cleanroom/CHD.md |
 | Mega Drive / Genesis / 32X / Sega CD | Regression baselines | `NesTest baseline check tools/NesTest/baselines/md-set.json (32x-set.json, segacd-set.json)` | 933 + 34 + 11 entries | tools/NesTest/baselines |
@@ -610,8 +610,8 @@ As stated in the repository (the source column says where); `docsite` does not r
 | PlayStation | The SPU's output-only sample interpolation (in ps1test): Gaussian output, ports and sound RAM bit for bit against hashes recorded before the choice existed (eight voices with pitch modulation, noise, reverb and the captures; with the BIOS, its intro's sound and state hash after 900 frames, re-recorded after GPUSTAT bit 31's 480-line change moved the intro's timing); the same ports, sound RAM and state hash under cubic, sinc and linear; samples worked by hand on an impulse (also across both ends of a block); sinc keeps an 11.8 kHz tone 6.6 dB louder than Gaussian (cubic 4.9 dB); each check proven by breaking the code on purpose | `NesTest ps1test --bios <file>` | ps1test: all passed | tools/NesTest/SoundInterpTest.Checks.cs, run on branch worktree-agent-ab591bce7fcea29be, 2026-12-30 |
 | PlayStation | PlayStation states of earlier builds: with PS1_BIOS and a disc, an earlier build's cores boot the disc, save at frame 900, and this build loads the state and runs the same 60 frames, picture and sound (statecompat --earlier <dir> --ps1disc <cue>; no state is kept in the repository, as it holds BIOS and disc data; proven by a mutation) | `NesTest statecompat --earlier <build of c5a4f2e> --only ps1 --ps1disc <cue> (PS1_BIOS set)` | statecompat --earlier: 1 passed, 0 failed (Crash Bandicoot (USA) on SCPH-1001, states of c5a4f2e and 20b519d) | tools/NesTest/StateCompatTest.Cores.cs, run on branch state-compat-pce-ps1-c64, 2026-12-31 |
 | PlayStation | PlayStation unit checks: CPU delay slots and exceptions, GTE results, GPU rasteriser pixels against hand-worked cases, DMA / timers / vertical blank period, CD command sequences on a synthetic disc, pad and memory card protocol (both slots, the analog start), save-state round trip and determinism, the RetroAchievements hash and an .m3u disc swap on synthetic discs; each group proven by breaking the code on purpose | `NesTest ps1test` | all passed | tools/NesTest/Ps1Test.cs |
-| PlayStation | The built-in BIOS: the committed image against its sources, each A/B/C function group against hand-worked results, events, threads, the exception and interrupt chains, SYSTEM.CNF and EXE loading on a synthetic disc, ISO file reads, memory card files (a card written by each BIOS read by the other), the character sets, save states and determinism; with --bios the same calls on the user's BIOS as a black box; each group proven by breaking the code on purpose | `NesTest ps1bios [--bios <file>]` | all passed | tools/NesTest/Ps1BiosTest*.cs |
-| PlayStation | The discs at hand on the built-in BIOS and on SCPH-1001 (3600 frames each, Start and Cross from frame 2000) | `NesTest ps1bios discs --bios <file> --frames 3600 --press 2000 <dirs>` | 13 of 13 reach their boot program and run their own code on both; none calls a missing function; whether each plays as on Sony's BIOS is not checked in the pictures yet (docs/site/cores/ps1.md) | tools/NesTest/Ps1BiosTest.Discs.cs |
+| PlayStation | The built-in BIOS: the committed image against its sources, each A/B/C function group against hand-worked results, events, threads, the exception and interrupt chains, SYSTEM.CNF and EXE loading on a synthetic disc, ISO file reads, memory card files (a card written by each BIOS read by the other), the memory card events (16 cases: SwCARD / HwCARD per function, no card, unformatted, formatted, the fresh flag, _new_card), the character sets, save states and determinism; with --bios the same calls on the user's BIOS as a black box; each group proven by breaking the code on purpose | `NesTest ps1bios [--bios <file>]` | all passed | tools/NesTest/Ps1BiosTest*.cs |
+| PlayStation | The discs at hand on the built-in BIOS and on SCPH-1001 (3600 frames each, Start and Cross from frame 2000) | `NesTest ps1bios discs --bios <file> --frames 3600 --press 2000 <dirs>` | 13 of 13 reach their boot program and run their own code on both; none calls a missing function; the last pictures looked at: each ends on the screen SCPH-1001 gives (before the memory card event fix six stopped at their card check); Chrono Cross disc 2 and Chrono Trigger stay on one screen on both BIOSes (docs/site/cores/ps1.md), 2026-12-31 | tools/NesTest/Ps1BiosTest.Discs.cs |
 | PlayStation | Boot of the user's discs on SCPH-1001 (5400 frames each, headless, Start and Cross pressed in turn from frame 2000; what the pictures showed noted by a person) | `NesTest ps1test --bios <file> --disc <path>... --frames 5400 --press 2000 --notes <file> --json docs/site/data/compat/ps1.json` | see the compatibility list | tools/NesTest/Ps1Test.cs |
 | PlayStation | Picture enhancements: a GTE vertex carried through SWC2, a RAM copy and SW lands at subpixel edges, an arithmetic change falls back, hand-worked perspective-correct texels differ from affine, a sprite's integer corners move with its precise point, particle-sized polygons keep their integer vertices, RTPS with lm makes no precise copy of a clamped vertex, states with and without them load either way; each proven by breaking the code on purpose | `NesTest ps1test` | all passed | tools/NesTest/Ps1Test.Enhance.cs |
 | PlayStation | Picture enhancements at a higher internal resolution: hand-worked coverage at 2x and 4x, an edge at a half pixel, 1:1 texels as N x N blocks, render to texture at 2x (a sprite reads a drawn texture's sub-texels), true colour on a dithered gradient, the widescreen narrowing about the projection's centre with RAM, VRAM and CPU and GTE registers the same as without it, bilinear filtering of a known texel pair, filtering within the primitive's texels and without transparent ones, keep 2D sharp, large primitives drawn alike with their rows shared among threads and on one, 4x enhanced VRAM kept with states; each proven by breaking the code on purpose | `NesTest ps1test` | all passed | tools/NesTest/Ps1Test.Picture.cs |
@@ -649,17 +649,17 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/GbaCore` | 38 | 6,165 |
 | `src/GwCore` | 15 | 1,539 |
 | `src/M68kCore` | 10 | 1,835 |
-| `src/MdCore` | 53 | 9,426 |
+| `src/MdCore` | 53 | 9,450 |
 | `src/Mos6502Core` | 8 | 839 |
 | `src/MsxCore` | 49 | 9,863 |
 | `src/MusicCore` | 51 | 6,380 |
 | `src/N64Core` | 31 | 7,733 |
 | `src/NesAndroid` | 154 | 28,396 |
-| `src/NesCore` | 488 | 77,236 |
+| `src/NesCore` | 488 | 77,235 |
 | `src/NesEmu` | 156 | 27,959 |
 | `src/PceCore` | 43 | 10,439 |
 | `src/PmCore` | 26 | 2,825 |
-| `src/Ps1Core` | 61 | 14,332 |
+| `src/Ps1Core` | 61 | 14,354 |
 | `src/SaturnCore` | 12 | 4,338 |
 | `src/Sh2Core` | 7 | 1,503 |
 | `src/SmsCore` | 32 | 3,162 |
@@ -671,8 +671,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `tools/Feasibility` | 3 | 470 |
 | `tools/FeasibilityAndroid` | 1 | 61 |
 | `tools/FeasibilityKernels` | 30 | 5,007 |
-| `tools/NesTest` | 372 | 103,549 |
-| total | 2,308 | 415,817 |
+| `tools/NesTest` | 373 | 103,739 |
+| total | 2,309 | 416,052 |
 
 ## Compatibility statuses
 

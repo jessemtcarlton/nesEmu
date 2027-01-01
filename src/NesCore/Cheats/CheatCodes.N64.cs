@@ -1,5 +1,3 @@
-using NesCore.Systems;
-
 namespace NesCore;
 
 // Nintendo 64 GameShark / Action Replay codes.
