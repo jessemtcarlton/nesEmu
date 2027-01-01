@@ -202,6 +202,7 @@ public sealed partial class Rsp
         if ((Status & StHalt) != 0) return;
         long t0 = global::System.Diagnostics.Stopwatch.GetTimestamp();
         Owed += SliceCpuCycles * 2 / 3;
+        if (Debug == null && DecodeCache) RunSlice();
         while (Owed > 0 && (Status & StHalt) == 0)
         {
             Step();
@@ -210,6 +211,33 @@ public sealed partial class Rsp
         if ((Status & StHalt) == 0) _m.Schedule(N64.EvRsp, _m.EventTime + SliceCpuCycles);
         else Owed = 0;
         Ticks += global::System.Diagnostics.Stopwatch.GetTimestamp() - t0;
+    }
+
+    /// <summary>The slice's instructions without the debugger: <see cref="Step"/> with the counters kept in locals (nothing
+    /// an instruction runs reads or changes <see cref="Owed"/> or <see cref="Instructions"/>).</summary>
+    void RunSlice()
+    {
+        long owed = Owed, n = 0;
+        var ops = _op;
+        var mem = Mem;
+        while (owed > 0 && (Status & StHalt) == 0)
+        {
+            uint pc = Pc & 0xFFC;
+            CurrentPc = pc;
+            int i = (int)(pc >> 2);
+            uint instr = BinaryPrimitives.ReadUInt32BigEndian(mem.AsSpan(0x1000 + (int)pc));
+            int k = ops[i];
+            if (k == 0) ops[i] = (byte)(k = Decode(instr));
+            Pc = NextPc & 0xFFC;
+            NextPc = (Pc + 4) & 0xFFC;
+            Execute(k, instr);
+            R[0] = 0;
+            if ((Status & StSstep) != 0 && (Status & StHalt) == 0) Status |= StHalt; // single step: one instruction, then halt
+            owed--;
+            n++;
+        }
+        Owed = owed;
+        Instructions += n;
     }
 
     /// <summary>The time spent running RSP code, in Stopwatch ticks (the speed report).</summary>

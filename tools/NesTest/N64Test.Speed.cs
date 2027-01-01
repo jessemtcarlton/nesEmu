@@ -143,6 +143,31 @@ static partial class N64Test
         Check(other == 0x12345678 && waitsElsewhere == 0 && filled == 0xF801F801,
             $"RDP fence: other pages need no wait, the framebuffer's does ({waitsElsewhere} waits elsewhere, framebuffer {filled:X8})");
 
+        // a draw marks only the bytes of its own rows: rows 0-1 of the framebuffer are in flight, row 16 on the same page is not
+        m = LateRdpMachine();
+        m.Rdram.AsSpan((int)Image + 16 * 128, 4).Fill(0x5A);
+        Send(m, [ColorImage16(64), Scissor(0, 0, 64, 64), OtherModes(3), 0x37UL << 56 | 0xF801_F801UL, 0x36UL << 56 | (63UL * 4) << 44 | (1UL * 4) << 32, FullSync]);
+        before = m.Rdp.FenceWaits;
+        uint row16 = m.Read32(Image + 16 * 128);
+        long waitsRow16 = m.Rdp.FenceWaits - before;
+        filled = m.Read32(Image + 128);
+        Check(row16 == 0x5A5A5A5A && waitsRow16 == 0 && filled == 0xF801F801,
+            $"RDP fence: a read of the framebuffer's page outside the rows in flight needs no wait, one inside them does ({waitsRow16} waits for row 16, "
+            + $"row 1 {filled:X8})");
+
+        // a rectangle with the primitive depth (no Z of its own) that updates Z marks its Z rows: the CPU's read of the Z buffer waits
+        m = LateRdpMachine();
+        const uint zbuf = 0x140000;
+        m.Rdram.AsSpan((int)zbuf, 64).Fill(0xFF);
+        ulong zModes = 1UL << 2 /* z source prim */ | 1UL << 5 /* z update */;
+        Send(m, [ColorImage16(64), 0x3EUL << 56 | zbuf, Scissor(0, 0, 64, 64), OtherModes(0, zModes), CombinePrim, 0x3AUL << 56 | 0xFF0000FFUL,
+            0x2EUL << 56 | 0x1000UL << 16, 0x36UL << 56 | (16UL * 4) << 44 | (1UL * 4) << 32, FullSync]);
+        uint zSeen = m.Read32(zbuf);
+        m.Rdp.WaitIdle();
+        uint zFinal = BinaryPrimitives.ReadUInt32BigEndian(m.Rdram.AsSpan((int)zbuf));
+        Check(zSeen == zFinal && zFinal != 0xFFFFFFFF,
+            $"RDP fence: a Z-updating rectangle with the primitive depth marks its Z rows, the bus read of the Z buffer waits (read {zSeen:X8}, final {zFinal:X8})");
+
         // the VI shows a buffer the worker is drawing only when it is done; the DP interrupt does not wait for the worker
         m = LateRdpMachine();
         Send(m, [ColorImage16(64), Scissor(0, 0, 64, 64), OtherModes(3), 0x37UL << 56 | 0x07C1_07C1UL, 0x36UL << 56 | (63UL * 4) << 44 | (63UL * 4) << 32, FullSync]);

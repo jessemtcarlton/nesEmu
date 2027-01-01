@@ -1,7 +1,7 @@
 {
   "set": "n64",
   "name": "Nintendo 64",
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "tool": "NesTest n64test, 1800 frames per cartridge, booted through the cartridge's own IPL3 (CIC 6105 past it), Start and A pressed in turn from frame 600",
   "source": "NesTest n64test --json",
   "games": [
@@ -9,43 +9,43 @@
       "title": "Super Mario",
       "status": "ok",
       "check": "boots",
-      "reason": "1800 frames: in game; 698 distinct pictures, last change at frame 1798, RSP ran in 1770 frames, 784 RDP frames, 1566 pad reads, PC 80246DD8, VI 320x237 at 3B5280; seen: the SUPER MARIO 64 logo, the title with Mario's face, past Start to Peach's letter and Lakitu's flight over the castle (Mario's face shows sparkle sprites with dark squares); 98.9 fps headless"
+      "reason": "1800 frames: in game; 694 distinct pictures, last change at frame 1798, RSP ran in 1770 frames, 784 RDP frames, 3132 pad reads, PC 80246DD8, VI 320x237 at 3B5280; seen: the SUPER MARIO 64 logo, the title with Mario's face, past Start to Peach's letter and Lakitu's flight over the castle (Mario's face shows sparkle sprites with dark squares); 128.2 fps headless"
     },
     {
       "title": "Mario Kart",
       "status": "ok",
       "check": "boots",
-      "reason": "1800 frames: in game; 668 distinct pictures, last change at frame 1798, RSP ran in 1753 frames, 689 RDP frames, 1378 pad reads, PC 800005B8, VI 320x237 at 36AA00; seen: the intro, then past the menus into a Grand Prix race at the start line with Lakitu (the race timer still at 0 after 300 frames; the road reaches the screen edges since the RSP reciprocal fix); 104.3 fps headless"
+      "reason": "1800 frames: in game; 668 distinct pictures, last change at frame 1798, RSP ran in 1753 frames, 689 RDP frames, 2756 pad reads, PC 800005B8, VI 320x237 at 36AA00; seen: the intro, then past the menus into a Grand Prix race at the start line with Lakitu (the race timer still at 0 after 300 frames; the road reaches the screen edges since the RSP reciprocal fix); 134.6 fps headless"
     },
     {
       "title": "Legend of Zelda, The - Ocarina of Time",
       "status": "ok",
       "check": "boots",
-      "reason": "1800 frames: title and menus; 1394 distinct pictures, last change at frame 1799, RSP ran in 1768 frames, 1401 RDP frames, 3548 pad reads, PC 80000810, VI 320x237 at 3DAA80; seen: the title scene (Hyrule Field at night), past Start to the file name entry (booted past its CIC 6105 IPL3); 32.5 fps headless"
+      "reason": "1800 frames: title and menus; 1394 distinct pictures, last change at frame 1799, RSP ran in 1768 frames, 1401 RDP frames, 7096 pad reads, PC 80000810, VI 320x237 at 3DAA80; seen: the title scene (Hyrule Field at night), past Start to the file name entry (booted past its CIC 6105 IPL3); 118.5 fps headless"
     },
     {
       "title": "Golden Eye 007",
       "status": "ok",
       "check": "boots",
-      "reason": "1800 frames: in game; 614 distinct pictures, last change at frame 1797, RSP ran in 1510 frames, 1113 RDP frames, 3244 pad reads, PC 70000720, VI 320x237 at 3B5280; seen: the rating screen, the gun barrel intro, past the menus into a mission (the watch menu open); 54.5 fps headless"
+      "reason": "1800 frames: in game; 615 distinct pictures, last change at frame 1797, RSP ran in 1510 frames, 1113 RDP frames, 6488 pad reads, PC 70000720, VI 320x237 at 3B5280; seen: the rating screen, the gun barrel intro, past the menus into a mission (the watch menu open); 82.9 fps headless"
     },
     {
       "title": "Star Fox",
       "status": "ok",
       "check": "boots",
-      "reason": "1800 frames: in game; 789 distinct pictures, last change at frame 1798, RSP ran in 1724 frames, 880 RDP frames, 1614 pad reads, PC 80004D90, VI 320x237 at 3DAA80; seen: a star field, the Lylat map, the Corneria briefing; 160.1 fps headless"
+      "reason": "1800 frames: in game; 789 distinct pictures, last change at frame 1798, RSP ran in 1724 frames, 880 RDP frames, 3228 pad reads, PC 80004D90, VI 320x237 at 3DAA80; seen: a star field, the Lylat map, the Corneria briefing; 163.4 fps headless"
     },
     {
       "title": "Banjo-Kazooie",
       "status": "ok",
       "check": "boots",
-      "reason": "1800 frames: title and menus; 679 distinct pictures, last change at frame 1736, RSP ran in 1304 frames, 743 RDP frames, 1691 pad reads, PC 80240C58, VI 293x213 at 3C4C08; seen: the Rareware logo, then the title picture (Banjo, Kazooie, the 1998 Nintendo / Rare line) assembling from jigsaw pieces over black; 31.3 fps headless"
+      "reason": "1800 frames: title and menus; 672 distinct pictures, last change at frame 1736, RSP ran in 1304 frames, 743 RDP frames, 1691 pad reads, PC 80240C58, VI 293x213 at 3C4C08; seen: the Rareware logo, then the title picture (Banjo, Kazooie, the 1998 Nintendo / Rare line) assembling from jigsaw pieces over black; 84.4 fps headless"
     },
     {
       "title": "Wave Race",
       "status": "ok",
       "check": "boots",
-      "reason": "1800 frames: in game; 488 distinct pictures, last change at frame 1798, RSP ran in 1749 frames, 509 RDP frames, 1018 pad reads, PC 80047A88, VI 320x237 at 3B5280; seen: the attract scene, the Championship menu, the race's opening with the crowd; 76.0 fps headless"
+      "reason": "1800 frames: in game; 489 distinct pictures, last change at frame 1798, RSP ran in 1749 frames, 509 RDP frames, 2036 pad reads, PC 80047A88, VI 320x237 at 3B5280; seen: the attract scene, the Championship menu, the race's opening with the crowd; 87.9 fps headless"
     }
   ]
 }
