@@ -10,7 +10,7 @@ using NesCore;
 //   copied), types RUN and saves PNGs of the screen along the way.
 static class FamilyBasicTest
 {
-    const string DefaultCart = @"X:\Emulators\Console\Nintendo - Nintendo Entertainment System\Family BASIC (Japan) (v3.0).zip";
+    const string DefaultCart = @"X:\Emulators\Roms\Nintendo - Nintendo Entertainment System (Headered)\Family BASIC (Japan) (v3.0).zip";
     const string DefaultTape = @"X:\Emulators\Roms\Nintendo - Family BASIC (Tapes)\Shounen Media 2 - Lode Runner World - Cassette Media (Japan) (Tape 1, Green) (Side A).zip";
 
     static int _fail;

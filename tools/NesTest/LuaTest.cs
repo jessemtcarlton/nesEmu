@@ -9,7 +9,7 @@ using NesCore.Scripting;
 /// </summary>
 static partial class LuaTest
 {
-    const string DefaultRom = @"X:\Emulators\Console\NES\Roms\Super Mario Bros. 1.zip";
+    const string DefaultRom = @"X:\Emulators\Roms\Nintendo - Nintendo Entertainment System (Headered)\Super Mario Bros. 1.zip";
     static int _fail, _pass;
     static void Check(bool ok, string what)
     {

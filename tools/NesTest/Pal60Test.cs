@@ -18,8 +18,8 @@ using NesCore.Pacing;
 /// </summary>
 static class Pal60Test
 {
-    const string DefaultPal = @"X:\Emulators\Console\NES\Roms\Definitive\Mr. Gimmick (E).nes";
-    const string DefaultNtsc = @"X:\Emulators\Console\NES\Roms\Definitive\Super Mario Bros. (W).nes";
+    const string DefaultPal = @"X:\Emulators\Roms\Nintendo - Nintendo Entertainment System (Headered)\Definitive\Mr. Gimmick (E).nes";
+    const string DefaultNtsc = @"X:\Emulators\Roms\Nintendo - Nintendo Entertainment System (Headered)\Definitive\Super Mario Bros. (W).nes";
     static int _fail, _pass;
 
     static void Check(bool ok, string what)

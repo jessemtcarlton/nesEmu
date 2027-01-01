@@ -39,7 +39,7 @@ static partial class InspectTest
     {
         CoreTest.AtariEntry(AtariCore.Atari2600Platform.Id); // the Atari consoles are a built-in plugin: registered as the apps do
         string fx = Path.Combine(_root, "tools", "NesTest", "fixtures", "atari");
-        string roms = RomSets, console = @"X:\Emulators\Console";
+        string roms = RomSets;
 
         // BeamRacer's own test programs (always here)
         AddPlugin(games, "2600 bars", Path.Combine(fx, "bars2600.a26"), 60, 0xBC39386Du, new Draws(0, FrameMatch.Exact, 0.99, 0.99, 1, Palette: true));
@@ -68,7 +68,7 @@ static partial class InspectTest
         AddAny(games, "a8 Centipede", SetFile(roms, "Atari - 8-bit Family", "Centipede (Europe).zip"), 600, 0x2EE1F8C8u, new Draws(0, FrameMatch.Exact, 0.98, Palette: true));
         AddAny(games, "lynx California Games", Path.Combine(roms, "Atari - Lynx (LYX)", "California Games (World).zip"), 1800, 0x313FE328u, new Draws(0, FrameMatch.Exact, 0.9, 0.85, 1, true, Painter: true)); // one buffer: the game draws into the shown one as it is scanned
         AddAny(games, "jaguar Tempest 2000", Path.Combine(roms, "Atari - Jaguar (J64)", "Tempest 2000 (World).zip"), 600, 0xFDF1F9F2u, new Draws(SpriteShare: 0.95, Painter: true));
-        AddAny(games, "5200 game", FirstFile(Path.Combine(console, "Atari - 5200")), 600, 0x700C6D65u, new Draws(0, FrameMatch.Exact, 0.95, Palette: true));
+        AddAny(games, "5200 game", FirstFile(Path.Combine(roms, "Atari - 5200")), 600, 0x700C6D65u, new Draws(0, FrameMatch.Exact, 0.95, Palette: true));
         AddAny(games, "32x Space Harrier", Path.Combine(roms, "Sega - 32X", "Space Harrier (Japan, USA) (En).zip"), 900, 0x301BB936u, new Draws(3, FrameMatch.Exact, 0.9));
     }
 

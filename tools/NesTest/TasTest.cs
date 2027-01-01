@@ -33,7 +33,7 @@ static class TasTest
     {
         _fail = 0;
         // prefer a real game for lag frames (Super Mario Bros. lags while it initialises and between areas)
-        const string Smb = "X:/Emulators/Console/NES/Roms/Definitive/Super Mario Bros. (W).nes";
+        const string Smb = "X:/Emulators/Roms/Nintendo - Nintendo Entertainment System (Headered)/Definitive/Super Mario Bros. (W).nes";
         string game = File.Exists(Smb) ? Smb : rom;
         Console.WriteLine("tas: using " + Path.GetFileName(game));
 

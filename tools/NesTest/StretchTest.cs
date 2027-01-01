@@ -146,7 +146,7 @@ static class StretchTest
     {
         string? rom = a.Length > 1 ? a[1] : null;
         if (rom == null)
-            foreach (var c in new[] { @"X:\Emulators\Console\NES\Roms\Super Mario Bros. 1.zip", "testroms/other/nestest.nes" })
+            foreach (var c in new[] { @"X:\Emulators\Roms\Nintendo - Nintendo Entertainment System (Headered)\Super Mario Bros. 1.zip", "testroms/other/nestest.nes" })
                 if (File.Exists(c)) { rom = c; break; }
         string dir = a.Length > 2 ? a[2] : Path.GetTempPath();
         if (rom == null) { Console.WriteLine("SKIP rom render: no ROM found"); return; }

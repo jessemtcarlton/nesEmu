@@ -354,7 +354,7 @@ static partial class TvFrameTest
     static uint[] SampleFrame(string? rom, int frames)
     {
         string[] candidates = rom != null ? [rom] :
-            [@"X:\Emulators\Console\NES\Roms\Definitive\Super Mario Bros. (W).nes", "testroms/other/BladeBuster.nes", "testroms/other/BLOCKS.NES"];
+            [@"X:\Emulators\Roms\Nintendo - Nintendo Entertainment System (Headered)\Definitive\Super Mario Bros. (W).nes", "testroms/other/BladeBuster.nes", "testroms/other/BLOCKS.NES"];
         foreach (var r in candidates)
         {
             if (!File.Exists(r)) continue;

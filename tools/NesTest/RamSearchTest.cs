@@ -9,7 +9,7 @@ static class RamSearchTest
         if (!ok) { _fail++; Console.WriteLine("FAIL: " + what); }
     }
 
-    const string DefaultSmb = @"X:\Emulators\Console\NES\Roms\Super Mario Bros. 1.zip";
+    const string DefaultSmb = @"X:\Emulators\Roms\Nintendo - Nintendo Entertainment System (Headered)\Super Mario Bros. 1.zip";
 
     public static int Run(string[] a)
     {

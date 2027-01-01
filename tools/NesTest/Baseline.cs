@@ -28,7 +28,7 @@ using NesCore.Systems;
 /// </summary>
 static class Baseline
 {
-    const string DefaultLib = @"X:\Emulators\Console\NES\Roms";
+    const string DefaultLib = @"X:\Emulators\Roms\Nintendo - Nintendo Entertainment System (Headered)";
     const string DefaultSets = @"X:\Emulators\Roms";
 
     sealed class Roots

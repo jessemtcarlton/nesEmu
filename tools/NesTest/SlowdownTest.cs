@@ -12,7 +12,7 @@ using NesCore;
 /// </summary>
 static class SlowdownTest
 {
-    const string DefaultDir = @"X:\Emulators\Console\NES\Roms\Definitive";
+    const string DefaultDir = @"X:\Emulators\Roms\Nintendo - Nintendo Entertainment System (Headered)\Definitive";
     static int _fail, _pass;
     static void Check(bool ok, string what)
     {

@@ -61,7 +61,7 @@ static class CheatDbTool
             if (a[i] == "--list" && i + 1 < a.Length) listOut = a[++i];
             else inputs.Add(a[i]);
         }
-        if (inputs.Count == 0) inputs.AddRange(new[] { @"X:\Emulators\Console\NES\Roms", @"X:\Emulators\Console\NES\Roms\Definitive" });
+        if (inputs.Count == 0) inputs.AddRange(new[] { @"X:\Emulators\Roms\Nintendo - Nintendo Entertainment System (Headered)", @"X:\Emulators\Roms\Nintendo - Nintendo Entertainment System (Headered)\Definitive" });
         Console.WriteLine($"cheat database: {CheatDatabase.Games.Count} games");
         var report = new StringBuilder("file\tscore\thow\tmatch\n");
         foreach (var input in inputs)

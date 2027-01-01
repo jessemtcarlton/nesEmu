@@ -96,7 +96,7 @@ The per-ROM hashes are the stored baselines, which the pre-clean-room build repr
 rows above), so no separate copy is kept here:
 
 - `tools/NesTest/baselines/testroms.json` (290 test ROMs under `C:\repos\nes\testroms`, list in `testroms.txt`),
-- `tools/NesTest/baselines/library.json` (300 games from the read-only library `X:\Emulators\Console\NES\Roms`, list in
+- `tools/NesTest/baselines/library.json` (300 games from the read-only library `X:\Emulators\Roms\Nintendo - Nintendo Entertainment System (Headered)`, list in
   `library.txt`; includes the RAMBO-1 games Klax, Skull & Crossbones, Shinobi and Alien Syndrome).
 
 Each entry is the FNV-1a hash of CPU RAM and of the screen colour indices at scanline 240 dot 0 of frames 600, 1800 and 3000

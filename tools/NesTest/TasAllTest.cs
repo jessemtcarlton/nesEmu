@@ -24,7 +24,7 @@ static class TasAllTest
     /// <summary>A game per system (the ROM sets; a missing one is skipped with a note).</summary>
     static readonly (string Id, string Path)[] Games =
     [
-        ("nes", @"X:\Emulators\Console\NES\Roms\Definitive\Super Mario Bros. (W).nes"),
+        ("nes", @"X:\Emulators\Roms\Nintendo - Nintendo Entertainment System (Headered)\Definitive\Super Mario Bros. (W).nes"),
         ("snes", @"Nintendo - Super Nintendo Entertainment System\Gradius III (USA).zip"),
         ("md", @"Sega - Mega Drive - Genesis\Sonic The Hedgehog 2 (World) (Rev B).zip"),
         ("32x", @"Sega - 32X\Space Harrier (Japan, USA) (En).zip"),

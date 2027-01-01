@@ -251,7 +251,8 @@ static class CbmDiskTest
 
     static void RealImages(string sets)
     {
-        string c64 = Path.Combine(sets, "Commodore - 64"), pp = Path.Combine(sets, "Commodore - 64 (PP)");
+        string games = sets == DefaultSets ? @"X:\Emulators\Roms" : sets; // the game sets moved to Roms; the [BIOS] zips stayed in Console
+        string c64 = Path.Combine(games, games == sets ? "Commodore - 64" : "Commodore - Commodore 64"), pp = Path.Combine(games, games == sets ? "Commodore - 64 (PP)" : "Commodore - Commodore 64 (PP)");
         if (!Directory.Exists(c64) || !Directory.Exists(pp)) { Console.WriteLine($"SKIP  real images: {sets} not found"); return; }
         var d64 = ZipEntry(Path.Combine(c64, "COMAL 80 (USA, Europe) (Program).zip"), ".d64", out string name);
         if (d64 != null)

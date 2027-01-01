@@ -6,7 +6,7 @@ namespace NesEmu;
 /// <summary>Persisted library settings (part of settings.json).</summary>
 public sealed class LibrarySettings
 {
-    public const string DefaultFolder = @"X:\Emulators\Console\NES\Roms\Definitive";
+    public const string DefaultFolder = @"X:\Emulators\Roms\Nintendo - Nintendo Entertainment System (Headered)\Definitive";
     /// <summary>Library folder; null = not chosen yet (the default folder is used if it exists).</summary>
     public string? Folder { get; set; }
     /// <summary>Open the library window when BeamRacer starts without a ROM (and a folder is configured).</summary>

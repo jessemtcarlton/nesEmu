@@ -13,7 +13,7 @@ using NesCore.Scripting;
 /// </summary>
 static class RunAheadTest
 {
-    const string DefaultDir = @"X:\Emulators\Console\NES\Roms";
+    const string DefaultDir = @"X:\Emulators\Roms\Nintendo - Nintendo Entertainment System (Headered)";
     static int _fail, _pass;
     static void Check(bool ok, string what)
     {

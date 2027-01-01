@@ -33,7 +33,7 @@ static class LrTest
         ["vb"] = ["Nintendo - Virtual Boy"],
         ["pm"] = ["Nintendo - Pokemon Mini"],
         ["gw"] = ["Nintendo - Game & Watch"],
-        ["cbm"] = [@"X:\Emulators\Console\Commodore - 64", @"X:\Emulators\Console\Commodore - VIC-20"],
+        ["cbm"] = [@"X:\Emulators\Roms\Commodore - Commodore 64", @"X:\Emulators\Roms\Commodore - VIC-20"],
         ["msx"] = [@"F:\beamracer_tmp\lrsets\Microsoft - MSX", @"F:\beamracer_tmp\lrsets\Microsoft - MSX2"],
         ["atari"] = [],
     };

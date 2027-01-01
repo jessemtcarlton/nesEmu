@@ -65,8 +65,8 @@ static class LrCompare
             [(SegaCdBios + @"\bios_CD_U.bin", "bios_CD_U.bin"), (SegaCdBios + @"\bios_CD_E.bin", "bios_CD_E.bin"), (SegaCdBios + @"\bios_CD_J.bin", "bios_CD_J.bin")], "*.cue"),
         new("msx", "MSX", "bluemsx", [@"F:\beamracer_tmp\lrsets\Microsoft - MSX"], ["bluemsx_msxtype=MSX", "bluemsx_rtc_source=fixed epoch", "bluemsx_vdp_synctype=60Hz"], [], Tree: @"F:\beamracer_tmp\lrcores\bluemsx-system", Window: 300),
         new("msx2", "MSX2", "bluemsx", [@"F:\beamracer_tmp\lrsets\Microsoft - MSX2"], ["beamracer_msx_model=msx2", "bluemsx_msxtype=MSX2", "bluemsx_rtc_source=fixed epoch", "bluemsx_vdp_synctype=60Hz"], [], Tree: @"F:\beamracer_tmp\lrcores\bluemsx-system", Window: 300),
-        new("c64", "Commodore 64", "vice_x64", [Console_ + @"\Commodore - 64"], ["beamracer_cbm_video=ntsc", "vice_c64_model=C64 NTSC", "vice_drive_sound_emulation=disabled"], []),
-        new("vic20", "VIC-20", "vice_xvic", [Console_ + @"\Commodore - VIC-20"], ["beamracer_cbm_video=ntsc", "vice_vic20_model=VIC20 NTSC", "vice_drive_sound_emulation=disabled"], []),
+        new("c64", "Commodore 64", "vice_x64", [@"X:\Emulators\Roms\Commodore - Commodore 64"], ["beamracer_cbm_video=ntsc", "vice_c64_model=C64 NTSC", "vice_drive_sound_emulation=disabled"], []),
+        new("vic20", "VIC-20", "vice_xvic", [@"X:\Emulators\Roms\Commodore - VIC-20"], ["beamracer_cbm_video=ntsc", "vice_vic20_model=VIC20 NTSC", "vice_drive_sound_emulation=disabled"], []),
     ];
 
     public static int Run(string[] a)

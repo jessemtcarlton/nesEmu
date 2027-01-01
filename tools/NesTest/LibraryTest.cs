@@ -6,7 +6,7 @@ using NesCore.Systems;
 /// <summary>
 /// "libtest [folder]": NesCore.Library.RomIndex - CSV parsing (quoting), titles / sort keys / regions, search, filters, sort,
 /// favourites keyed by CRC, and the fallback folder scan (temp folder with dummy files). With the real Definitive set present
-/// (default X:\Emulators\Console\NES\Roms\Definitive) also checks its per-category counts and a few lookups. Zipped games of
+/// (default X:\Emulators\Roms\Nintendo - Nintendo Entertainment System (Headered)\Definitive) also checks its per-category counts and a few lookups. Zipped games of
 /// every system are probed from synthetic zips (stored, deflated, with a data descriptor, read as a stream that cannot seek, a zip
 /// of zips). "libtest [folder] --sets &lt;root&gt;" also scans the No-Intro folders under root (default X:\Emulators\Roms, when
 /// present): Game Boy, Game Boy Color and the headered NES set, checking each file's system, regions, duplicates, time and memory.
@@ -29,7 +29,7 @@ static partial class LibraryTest
         if (wi > 0 && wi + 1 < args.Length) return Whole(args[wi + 1]);
         int si = Array.IndexOf(args, "--sets");
         string sets = si > 0 && si + 1 < args.Length ? args[si + 1] : @"X:\Emulators\Roms";
-        string real = args.Length > 1 && si != 1 ? args[1] : @"X:\Emulators\Console\NES\Roms\Definitive";
+        string real = args.Length > 1 && si != 1 ? args[1] : @"X:\Emulators\Roms\Nintendo - Nintendo Entertainment System (Headered)\Definitive";
         Unit();
         Synthetic();
         FallbackScan();
@@ -502,7 +502,7 @@ static partial class LibraryTest
             var idx = RomIndex.Scan(dir);
             double ms = sw.Elapsed.TotalMilliseconds;
             long alloc = GC.GetTotalAllocatedBytes(true) - alloc0;
-            int files = Directory.EnumerateFiles(dir).Count(RomIndex.IsRom);
+            int files = Directory.EnumerateFiles(dir).Count(f => RomIndex.IsRom(f) && RomProbe.OfFile(f).System != null); // the games in the folder itself (the No-Intro set; a zip of another system's .bin is no game); subfolders may hold other sets
             sw.Restart();
             var names = RomIndex.Scan(dir, readHeaders: false);
             double namesMs = sw.Elapsed.TotalMilliseconds;
@@ -514,7 +514,9 @@ static partial class LibraryTest
                               string.Join(", ", bySys.Select(kv => $"{ConsoleSystems.Name(kv.Key)} {kv.Value}")) +
                               $"; regions USA {idx.Entries.Count(e => (e.Regions & RegionGroup.Usa) != 0)}, Europe {idx.Entries.Count(e => (e.Regions & RegionGroup.Europe) != 0)}, " +
                               $"Japan {idx.Entries.Count(e => (e.Regions & RegionGroup.Japan) != 0)}, World {idx.Entries.Count(e => (e.Regions & RegionGroup.World) != 0)}, Other {idx.Entries.Count(e => e.Regions == RegionGroup.Other)}");
-            Eq(folder + ": every file listed", idx.Entries.Count, files);
+            string full = Path.GetFullPath(dir).TrimEnd(Path.DirectorySeparatorChar);
+            bool InFolder(RomEntry e) => e.FullPath != null && string.Equals(Path.GetDirectoryName(Path.GetFullPath(e.FullPath)), full, StringComparison.OrdinalIgnoreCase);
+            Eq(folder + ": every file in the folder itself listed", idx.Entries.Count(InFolder), files);
             var wrong = idx.Entries.Where(e => sys == ConsoleSystem.Nes ? e.System != ConsoleSystem.Nes : !RomFiles.IsGameBoy(e.System)).Select(e => e.FileName).ToList();
             Check(folder + ": system", wrong.Count == 0, string.Join(" | ", wrong.Take(10)));
             if (sys != ConsoleSystem.Nes)
@@ -526,8 +528,10 @@ static partial class LibraryTest
             else Check(folder + ": mapper read from the zip", idx.Entries.Count(e => e.Mapper >= 0) >= idx.Entries.Count * 99 / 100, $"{idx.Entries.Count(e => e.Mapper < 0)} without a mapper");
             Eq(folder + ": no duplicate files", idx.Entries.Select(e => e.File).Distinct(StringComparer.OrdinalIgnoreCase).Count(), idx.Entries.Count);
             Eq(folder + ": no duplicate keys", idx.Entries.Select(e => e.Key).Distinct().Count(), idx.Entries.Count);
-            var noRegion = idx.Entries.Where(e => e.Region.Length == 0).Select(e => e.FileName).ToList();
-            Check(folder + ": region parsed", noRegion.Count <= idx.Entries.Count / 100, $"{noRegion.Count} without: {string.Join(" | ", noRegion.Take(8))}");
+            // the region is judged on the No-Intro style names in the folder itself (a bracketed tag): plain names and subfolders' GoodTools sets have none
+            var top = idx.Entries.Where(e => InFolder(e) && e.FileName.Contains('(')).ToList();
+            var noRegion = top.Where(e => e.Region.Length == 0).Select(e => e.FileName).ToList();
+            Check(folder + ": region parsed", noRegion.Count <= top.Count / 100, $"{noRegion.Count} without: {string.Join(" | ", noRegion.Take(8))}");
             Check(folder + ": titles", idx.Entries.All(e => e.Title.Length > 0 && !e.Title.EndsWith(')')), "");
         }
     }

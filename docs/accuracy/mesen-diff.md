@@ -433,7 +433,7 @@ All ten MMC3 games that still diverged within 3000 frames are hardware-justified
 
 A baseline is a JSON file with, per ROM, `ramhash:screenhash` at fixed frames (default 600, 1800, 3000) under `DiffTest.DefaultInput`
 and our native power-on alignment (same hash functions as `diff`). ROMs are named `test:<path under the test ROM root>` or
-`lib:<path under the library root>`; roots default to `./testroms` and `X:\Emulators\Console\NES\Roms` and are overridden with
+`lib:<path under the library root>`; roots default to `./testroms` and `X:\Emulators\Roms\Nintendo - Nintendo Entertainment System (Headered)` and are overridden with
 `--testroms` / `--lib` or the environment variables `NES_TESTROMS` / `NES_LIB`. Missing files are reported as skipped.
 
     NesTest baseline check  tools/NesTest/baselines/testroms.json [--testroms dir]   # 290 test ROMs (nes-test-roms), ~2 min on 24 cores
@@ -474,7 +474,7 @@ The library baseline and the Mesen diff are local-only (they need the ROM librar
 
     # Mesen: unpack Mesen_2.1.1_Windows.zip to e.g. %TEMP%\mesen (any folder outside the repo)
     cd C:\repos\nes
-    dotnet <worktree>\tools\NesTest\bin\Release\net11.0\NesTest.dll diff "X:\Emulators\Console\NES\Roms" --mesen %TEMP%\mesen\Mesen.exe --frames 3000 --out diffout --trace
+    dotnet <worktree>\tools\NesTest\bin\Release\net11.0\NesTest.dll diff "X:\Emulators\Roms\Nintendo - Nintendo Entertainment System (Headered)" --mesen %TEMP%\mesen\Mesen.exe --frames 3000 --out diffout --trace
     # first RAM divergence with a longer trace, for the games that diverged in RAM:
     NesTest diff @ramdiv.txt --mesen ... --ram-only --trace-frames 2 --out diffout-ram
 
