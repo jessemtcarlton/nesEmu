@@ -155,6 +155,8 @@ public static class FirmwareCatalog
         new("saturn", "bios", "", "mpr-18100.bin", 524288, 0x3408DBF4, "8a22710e09ce75f39625894366cafe503ed1942d"),
         new("saturn", "bios", "", "hisaturn.bin", 524288, 0x721E1B60, "49d8493008fa715ca0c94d99817a5439d6f2c796"),
         new("saturn", "bios", "", "vsaturn.bin", 524288, 0xE4D61811, "4154e11959f3d5639b11d7902b3a393a99fb5776"),
+        // not in System.dat: the Hi-Saturn GameNavi 1.03 image, hashed from a user's own file (docs/cleanroom/SATURN.md)
+        new("saturn", "bios", "", "hisaturn_gamenavi.bin", 524288, 0x6ABFEFEA, "8c031bf9908fd0142fdd10a9cdd79389f8a3f2fc"),
     ];
 
     static readonly object _gate = new();

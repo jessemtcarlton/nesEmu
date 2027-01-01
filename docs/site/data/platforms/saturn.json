@@ -4,9 +4,9 @@
   "name": "Saturn",
   "maker": "Sega",
   "status": "in progress",
-  "branch": "worktree-agent-ac7d660f0629c32e1",
-  "summary": "Being built: two SH-2s (Sh2Core, now with a flat decode table and mapped instruction fetch), the SMPC, the SCU with its DMA and DSP, VDP2's scroll and rotation screens, VDP1's command list and rasteriser, the CD block and the SCSP with its 68EC000, written from Sega's own hardware manuals. Checked piece by piece on hand-worked cases; no Saturn BIOS or disc has been run yet, and no app opens Saturn discs yet.",
-  "planned": "Phase 1 (this sitting): the hardware in src/SaturnCore with NesTest saturntest, the BIOS through the firmware store (known images from libretro's System.dat). Next: boot the user's BIOS and discs (saturntest --bios / --disc is ready), the app wiring in the Windows, Avalonia and Android apps and libretro (registration, disc detection, Settings > Saturn with the BIOS and region, the pads, save states, rewind and run-ahead, the backup RAM beside the game, viewers, and Debug > Debugger on the two SH-2s, whose debugger is in the core already), the SCSP's DSP, the VDP2 and VDP1 parts not drawn yet, the CD block's file system commands, cartridges, timing checked against games.",
+  "branch": "saturn2",
+  "summary": "Being built: two SH-2s (Sh2Core), the SMPC, the SCU with its DMA and DSP, VDP2, VDP1, the CD block with its file system and the SCSP with its 68EC000, written from Sega's own hardware manuals. Every one of the user's eleven BIOS files boots to its own screens, and the BIOS takes 50 of the user's 53 discs through its disc check into the game's own code, 27 of them still moving after a minute (NesTest saturntest --part boot); how far each game gets is in the compatibility list. No app opens Saturn discs yet.",
+  "planned": "Next: the app wiring in the Windows, Avalonia and Android apps and libretro (registration, disc detection, Settings > Saturn with the BIOS and region, the pads, save states, rewind and run-ahead, the backup RAM beside the game, viewers, and Debug > Debugger on the two SH-2s, whose debugger is in the core already); the games that stop (compatibility list); the SCSP's DSP, the VDP2 and VDP1 parts not drawn yet, the CD block's MPEG card and put sector, cartridges, timing checked against games.",
   "core": "cores/saturn.md",
   "cleanroom": [
     "../cleanroom/SATURN.md"
@@ -19,7 +19,7 @@
     {
       "name": "Two SH-2s, the bus, the SMPC",
       "status": "in progress",
-      "notes": "Sh2Core's on-chip modules with NMI, the SCU's external vector and the master / slave FRT input capture; fixed wait states per region, slices of 32 master states; the SMPC's commands, INTBACK status and pads, the clock, the reset button (command times estimated: unverified)"
+      "notes": "Sh2Core's on-chip modules with NMI, the SCU's external vector and the master / slave FRT input capture (the slave gets no other interrupt: ST-202); BCR1's MASTER bit reads 1 on the slave and ICR's NMIL 1, as the BIOS needs; fixed wait states per region, slices of 32 master states; the SMPC's commands, INTBACK status and pads, the clock, the reset button, CKCHG352 / CKCHG320 resetting VDP1, VDP2, the SCU and the SCSP (command times estimated: unverified)"
     },
     {
       "name": "SCU: interrupts, DMA, timers, DSP",
@@ -29,7 +29,7 @@
     {
       "name": "VDP2",
       "status": "in progress",
-      "notes": "NBG0-3 and RBG0, cell and bitmap, colour RAM modes, line and vertical cell scroll, reduction, rotation parameters with the coefficient table, sprite data types, priority, colour calculation, windows, colour offset; not yet mosaic, sprite window, shadow, line colour, gradation, RBG1; VRAM cycle patterns ignored"
+      "notes": "NBG0-3 and RBG0, cell and bitmap, colour RAM modes, line and vertical cell scroll, reduction, rotation parameters with the coefficient table, sprite data types, priority, colour calculation, windows, colour offset; not yet mosaic, sprite window, shadow, line colour, gradation, RBG1; VRAM cycle patterns decide only whether a normal screen is drawn (no slot: not drawn), their timing is not modelled; TVSTAT ODD reads 1 outside interlace"
     },
     {
       "name": "VDP1",
@@ -39,7 +39,7 @@
     {
       "name": "CD block",
       "status": "in progress",
-      "notes": "the host commands, HIRQ, buffer partitions, filters, sector transfer at four sector sizes, CD-DA, the Saturn disc check; from public community descriptions (unverified); no file system commands or MPEG yet"
+      "notes": "the host commands, HIRQ, buffer partitions, filters, sector transfer at four sector sizes, CD-DA, the Saturn disc check, and the file system (change / read directory, file scope from file 2, file information, read file with the drive waiting on a full buffer and EFLS at its end, abort) on the disc's ISO 9660 directories; the register layout from public community descriptions (unverified), the commands' meaning from Sega's ST-162 and the BIOS's behaviour; no MPEG or put sector yet"
     },
     {
       "name": "SCSP and the 68EC000",
@@ -64,14 +64,14 @@
   "firmware": {
     "summary": "Original only",
     "builtIn": "None: BeamRacer has no Saturn BIOS. Without one the core says what is needed.",
-    "original": "The user's 512 KB BIOS, found by its CRC32 among the known images (docs/cleanroom/SATURN.md: names, sizes and hashes from libretro's System.dat): the file chosen in the settings, the library's firmware store (catalog platform \"saturn\"), or the disc's folder. Its CRC is the IBiosCore identity in save states."
+    "original": "The user's 512 KB BIOS, found by its CRC32 among the known images (docs/cleanroom/SATURN.md: names, sizes and hashes from libretro's System.dat, and the Hi-Saturn GameNavi 1.03 image hashed from the user's file): the file chosen in the settings, the library's firmware store (catalog platform \"saturn\"), or the disc's folder. Its CRC is the IBiosCore identity in save states. An empty backup RAM starts with the format header (games refuse an all-zero one)."
   },
   "tests": [
     {
-      "suite": "Saturn unit checks: SH-2 mapped fetch against the bus fetch, SCU DSP programs, SCU DMA and the SCU interrupt into the master, timer 0, SMPC commands, VDP2 pictures and VDP1 dots against hand-worked cases, CD block command sequences on a synthetic disc, SCSP and 68EC000, save-state round trip, determinism and power cycle; each check proven by breaking the code on purpose",
+      "suite": "Saturn unit checks: SH-2 mapped fetch against the bus fetch, SCU DSP programs, SCU DMA and the SCU interrupt into the master, timer 0, SMPC commands, VDP2 pictures and VDP1 dots against hand-worked cases, CD block command sequences on a synthetic disc, what the BIOS showed (BCR1 on the slave, ICR NMIL, TVSTAT ODD, the backup format, the file system on an ISO 9660 disc the test builds), SCSP and 68EC000, save-state round trip, determinism and power cycle; each check proven by breaking the code on purpose",
       "command": "NesTest saturntest",
-      "result": "all passed",
-      "source": "tools/NesTest/SaturnTest.cs"
+      "result": "saturntest: all passed (65 checks)",
+      "source": "tools/NesTest/SaturnTest.cs, SaturnTest.Hardware.cs, run on branch saturn2, 2027-01-01"
     },
     {
       "suite": "cpudebugtest --more saturn: the processor debugger on both SH-2s (a program of its own in high work RAM, no BIOS, run by the master and by the slave after SSHON): an execute range, a condition, a hit count and a logpoint, the trace filter, Frame and Scanline steps, step over / into / out of a BSR with its delay slot, the register view, read and write breakpoints, run to cursor, and a twin run with breakpoints that never stop ending in the same save state as one without the debugger, attached and after; the peek, the line, the read watch, run to cursor and the idle twin each proven by breaking them on purpose",
@@ -80,23 +80,30 @@
       "source": "tools/NesTest/CpuDebugTest.Saturn.cs, CpuDebugTest.Access.cs, run on branch worktree-agent-a1a869dadf194c16b, 2026-12-31"
     },
     {
-      "suite": "Boot of the user's BIOS and disc (headless, bounded, prints how far it got); not run yet: no BIOS or disc at hand",
-      "command": "NesTest saturntest --bios <file> --disc <path> --frames 1800",
-      "result": "not run",
-      "source": "tools/NesTest/SaturnTest.cs"
+      "suite": "Boot of the user's BIOS files and discs (headless, bounded): each of the eleven BIOS files alone with the clock unset and set (its screen up: the display on, more than 8 colours), then 53 discs for 3600 frames each on the BIOS of their area with Start pressed from frame 2400; how far each got is the compatibility list",
+      "command": "NesTest saturntest --part boot --bios <folder> --discs <folder> --frames 3600 --press 2400 --json docs/site/data/compat/saturn.json",
+      "result": "saturntest: all passed (22 BIOS checks: the eleven files' screens with the clock unset and set); discs: 27 boot (the picture moving at the end), 23 partial (the game's code ran, the picture still at the end), 3 fail (the two Video CD system discs have no game, the Electronic Book Operator stays on the licence screen)",
+      "source": "tools/NesTest/SaturnTest.Boot.cs, run on branch saturn2, 2027-01-01"
     }
   ],
-  "compat": [],
+  "compat": [
+    "saturn"
+  ],
   "improvements": [],
   "knownIssues": [
     {
-      "title": "Not run on a real BIOS or disc",
-      "detail": "No Saturn BIOS or disc was at hand; the hardware is checked only on hand-worked cases.",
-      "source": "docs/site/cores/saturn.md"
+      "title": "Many games stop before their title or draw parts wrongly",
+      "detail": "Of the 53 discs tried, the BIOS boots 50 into their own code; some then show nothing (Alone in the Dark, Astal, The House of the Dead, Lunar 2, SimCity 2000, Sonic Jam, Wipeout 2097), stop after their logos, or draw parts wrongly (Doom's 3D view black, stripes over the Mega Man 8 and X4 movies, garbled parts in Street Fighter Alpha 1 and 2). Each is in the compatibility list; the causes are not found yet.",
+      "source": "docs/site/compat/saturn.md"
+    },
+    {
+      "title": "No MPEG card, floppy drive, modem or navigation unit",
+      "detail": "Lunar - Silver Star Story Complete asks for the movie card or a Hi-Saturn, and the FDD Operator, Internet and VirtuaNavi discs wait for hardware the core does not have.",
+      "source": "docs/site/compat/saturn.md"
     },
     {
       "title": "No app opens Saturn discs yet",
-      "detail": "The core is not registered in the apps or libretro yet.",
+      "detail": "The core is not registered in the apps or libretro yet; it runs only under NesTest.",
       "source": "docs/site/cores/saturn.md"
     }
   ]

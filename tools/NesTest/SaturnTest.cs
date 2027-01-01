@@ -16,27 +16,40 @@ using Sh2Core;
 /// sector information and length, authentication, a reject); the SCSP and its 68EC000 (a program, the timer A interrupt, a
 /// PCM slot); save-state round trip and determinism. With the user's BIOS (--bios file or SATURN_BIOS) and a disc (--disc):
 /// a bounded boot that records how far it gets. Exit code 1 on any failure.
-///   NesTest saturntest [--bios file] [--disc path] [--frames N]
+///   NesTest saturntest [--part boot] [--bios file|folder] [--disc path]... [--discs folder] [--frames N] [--png dir] [--json file] [--press N]
 /// </summary>
-static class SaturnTest
+static partial class SaturnTest
 {
     static int _fail;
     static void Check(bool ok, string what) { Console.WriteLine((ok ? "PASS  " : "FAIL  ") + what); if (!ok) _fail++; }
 
     public static int Run(string[] a)
     {
-        string? bios = Environment.GetEnvironmentVariable("SATURN_BIOS"), disc = null;
-        int frames = 1800;
+        string? bios = Environment.GetEnvironmentVariable("SATURN_BIOS"), png = null, json = null, part = null;
+        var discs = new List<string>();
+        int frames = 1800, press = 0;
         for (int i = 1; i < a.Length; i++)
         {
             switch (a[i])
             {
                 case "--bios" when i + 1 < a.Length: bios = a[++i]; break;
-                case "--disc" when i + 1 < a.Length: disc = a[++i]; break;
+                case "--disc" when i + 1 < a.Length: discs.Add(a[++i]); break;
+                case "--discs" when i + 1 < a.Length: discs.AddRange(DiscsIn(a[++i])); break;
                 case "--frames" when i + 1 < a.Length: frames = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture); break;
+                case "--png" when i + 1 < a.Length: png = a[++i]; break;
+                case "--json" when i + 1 < a.Length: json = a[++i]; break;
+                case "--press" when i + 1 < a.Length: press = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture); break;
+                case "--part" when i + 1 < a.Length: part = a[++i]; break;
             }
         }
         _fail = 0;
+        if (part == "boot")
+        {
+            if (bios == null || !(File.Exists(bios) || Directory.Exists(bios))) { Console.WriteLine("saturntest --part boot: give --bios <file or folder>"); return 2; }
+            BootAll(bios, discs, frames, png, json, press);
+            Console.WriteLine(_fail == 0 ? "saturntest: all passed" : $"saturntest: {_fail} FAILED");
+            return _fail == 0 ? 0 : 1;
+        }
         FetchEquivalence();
         DspChecks();
         ScuChecks();
@@ -44,10 +57,11 @@ static class SaturnTest
         Vdp2Checks();
         Vdp1Checks();
         CdChecks();
+        BiosShownChecks();
         SoundChecks();
         StateChecks();
-        if (bios != null && File.Exists(bios)) Boot(bios, disc, frames);
-        else Console.WriteLine("SKIP  boot check: no BIOS (--bios file or SATURN_BIOS)");
+        if (bios != null && (File.Exists(bios) || Directory.Exists(bios))) BootAll(bios, discs, frames, png, json, press);
+        else Console.WriteLine("SKIP  boot check: no BIOS (--bios file or folder, or SATURN_BIOS)");
         Console.WriteLine(_fail == 0 ? "saturntest: all passed" : $"saturntest: {_fail} FAILED");
         return _fail == 0 ? 0 : 1;
     }
@@ -510,6 +524,19 @@ static class SaturnTest
             Reg2(m, 0xF8, 0x0306);
             Draw(m);
             Check(nbg1Top && Pixel(m, 0, 0) == 0xFF0000, "VDP2 priority: the higher priority number is on top (NBG1 5 over NBG0 3, then NBG0 6 over NBG1 3)");
+            // the VRAM cycle patterns: NBG1 (priority 6, white at (0, 0)) given no access is not drawn; given its character
+            // reads (code 5) it is
+            v.WriteCram16(18, 0x7FFF);
+            Reg2(m, 0xF8, 0x0603);
+            for (int r = 0x10; r <= 0x1E; r += 2) Reg2(m, r, 0x04FF); // NBG0's pattern name and character reads only
+            Draw(m);
+            bool hidden = Pixel(m, 0, 0) == 0xFF0000;
+            Reg2(m, 0x18, 0x045F);
+            Draw(m);
+            Check(hidden && Pixel(m, 0, 0) == 0xFFFFFF, $"VDP2 cycle patterns: a screen with no VRAM access is not drawn, one with its character reads is ({Pixel(m, 0, 0):X6})");
+            for (int r = 0x10; r <= 0x1E; r += 2) Reg2(m, r, 0);
+            Reg2(m, 0xF8, 0x0306);
+            v.WriteCram16(18, 0x001F);
             // colour calculation: NBG0 (red, top, ratio 15) over NBG1 (blue)
             v.WriteCram16(18, 0x7C00);
             Reg2(m, 0xEC, 0x0001); Reg2(m, 0x108, 15);
@@ -845,43 +872,5 @@ static class SaturnTest
         bool reset = b.Frames == 0;
         for (int f = 0; f < 30; f++) b.RunFrame();
         Check(reset && b.StateHash() == h1, "Saturn power cycle: power on goes back to the boot state and replays the same 30 frames");
-    }
-
-    // ------------------------------------------------------------------ with the user's BIOS
-
-    static void Boot(string biosPath, string? discPath, int frames)
-    {
-        SaturnBios bios;
-        try { bios = SaturnBios.FromFile(biosPath); }
-        catch (Exception e) when (e is IOException or InvalidDataException) { Check(false, "Saturn boot: the BIOS cannot be read: " + e.Message); return; }
-        Console.WriteLine($"INFO  BIOS {Path.GetFileName(biosPath)}: CRC {bios.Crc:X8} ({bios.KnownName ?? "not in the catalogue"})");
-        var core = new Saturn { BiosProvider = () => bios };
-        CdImage? disc = null;
-        try
-        {
-            if (discPath != null)
-            {
-                disc = CdImage.Open(discPath);
-                core.LoadDiscs([disc], [(Path.GetFileNameWithoutExtension(discPath), discPath)], 0);
-            }
-            else core.LoadBiosOnly();
-        }
-        catch (InvalidDataException e) { Check(false, "Saturn boot: " + e.Message); disc?.Dispose(); return; }
-        var m = core.Machine;
-        var sw = System.Diagnostics.Stopwatch.StartNew();
-        int firstPicture = -1, firstCd = -1, slaveOn = -1;
-        for (int f = 0; f < frames; f++)
-        {
-            core.RunFrame();
-            if (firstPicture < 0 && (m.Vdp2.Regs[0] & 0x8000) != 0) firstPicture = f;
-            if (slaveOn < 0 && m.SlaveRunning) slaveOn = f;
-            if (firstCd < 0 && m.Cd.Status is CdBlock.StatusPlay or CdBlock.StatusSeek) firstCd = f;
-        }
-        double secs = sw.Elapsed.TotalSeconds;
-        Console.WriteLine($"INFO  Saturn boot {(discPath != null ? Path.GetFileName(discPath) : "(no disc)")}: {frames} frames in {secs:F1} s ({frames / 60.0 / Math.Max(secs, 1e-9):F2}x),"
-            + $" master PC {m.Master.PC:X8}, display on at frame {firstPicture}, slave started at frame {slaveOn}, the drive read at frame {firstCd},"
-            + $" VDP2 {m.Vdp2.Width}x{m.Vdp2.Height}, CD status {m.Cd.Status}");
-        Check(firstPicture >= 0, "Saturn boot: the BIOS turns the display on");
-        core.CloseDiscs();
     }
 }

@@ -20,10 +20,10 @@ namespace SaturnCore;
 /// buffer (BFUL when full, CSCT per sector, PEND at the end of the range), CD-DA sectors to the SCSP's external input.</item>
 /// <item>The periodic report (SCDQ) about every 1/60 s while idle and every sector while playing.</item>
 /// </list>
-/// <para>Not yet: the CD block's own file system commands (70h-75h answer with a reject), putting sectors (64h), the MPEG
-/// card, scan, and the drive's seek times beyond a fixed delay.</para>
+/// <para>The file system commands (70h-75h) are in CdBlock.Files.cs. Not yet: putting sectors (64h), the MPEG card, scan,
+/// and the drive's seek times beyond a fixed delay.</para>
 /// </summary>
-public sealed class CdBlock
+public sealed partial class CdBlock
 {
     [NonState] readonly SaturnBus _m;
     /// <summary>The disc in the drive (null: none; the tray reads as closed and empty).</summary>
@@ -73,6 +73,9 @@ public sealed class CdBlock
     [NonState] public readonly short[] CdDa = new short[1176 * 16];
     [NonState] public int CdDaWrite, CdDaRead;
 
+    /// <summary>Called after each command with its CR1-CR4 and the answer (tests and the boot probe; null in the apps).</summary>
+    [NonState] public Action<ushort[], ushort[]>? CommandDone;
+
     internal CdBlock(SaturnBus m) => _m = m;
 
     public void Reset()
@@ -91,6 +94,7 @@ public sealed class CdBlock
         _commandAt = -1;
         _commandWaiting = _responseUnread = false;
         _authenticated = false;
+        ResetFiles();
         Array.Clear(SectorUsed);
         Array.Clear(PartCount);
         for (int f = 0; f < Filters; f++) ResetFilter(f, true);
@@ -194,6 +198,7 @@ public sealed class CdBlock
         {
             _commandWaiting = false;
             Execute();
+            CommandDone?.Invoke(Cr, Rr);
             _responseUnread = true;
             Flag(Cmok);
         }
@@ -226,13 +231,22 @@ public sealed class CdBlock
             {
                 Playing = false;
                 Status = StatusPause;
+                if (FileReading) { FileReading = false; Flag(Efls); }
                 Flag(Pend);
                 return;
             }
         }
-        Status = StatusPlay;
         int lba = Fad - 150;
         var t = Disc.TrackAt(lba);
+        // a full buffer pauses the drive on this sector until the host frees one (ST-162 6.2.2: "Pause occurs if the CD
+        // buffer becomes full while reading files. If a space can be created, pause is canceled")
+        if (t is { IsData: true } && CdConnection != 0xFF && FreeSlot() < 0)
+        {
+            Status = StatusPause;
+            Flag(Bful);
+            return;
+        }
+        Status = StatusPlay;
         Span<byte> raw = stackalloc byte[2352];
         bool ok = Disc.ReadRaw(lba, raw);
         Fad++;
@@ -337,8 +351,10 @@ public sealed class CdBlock
             case 0x03:
                 {
                     int lead = (Disc?.LeadOut ?? 0) + 150;
+                    // a session's start is answered as 0: answered as FAD 150 the BIOS read its IP at FAD 300 (it adds the
+                    // 2-second lead-in itself; docs/cleanroom/SATURN.md, unverified what the block answers)
                     if (c1 == 0) Respond(Status << 8, 0, 0x0100 | (lead >> 16 & 0xFF), lead & 0xFFFF);
-                    else Respond(Status << 8, 0, (c1 == 1 ? 0x0100 : 0xFF00), c1 == 1 ? 150 : 0xFFFF);
+                    else Respond(Status << 8, 0, (c1 == 1 ? 0x0100 : 0xFF00), c1 == 1 ? 0 : 0xFFFF);
                     break;
                 }
             case 0x04: // initialise: bit 0 resets the software, bits 4-5 the speed (unverified)
@@ -403,7 +419,12 @@ public sealed class CdBlock
             case 0x63: GetSectors(true); break;
             case 0x65: case 0x66: CopySectors(cmd == 0x66); break;
             case 0x67: Respond(Status << 8, 0, 0, 0); break;
-            case 0x75: StandardReport(); Flag(Efls); break;
+            case 0x70: ChangeDirectory(false); break;
+            case 0x71: ChangeDirectory(true); break;
+            case 0x72: FileScope(); break;
+            case 0x73: FileInfo(); break;
+            case 0x74: ReadFile(); break;
+            case 0x75: FileReading = false; StandardReport(); Flag(Efls); break;
             case 0xE0:
                 // authentication of the disc (CR2 0) or the MPEG card (1): the answer comes with the flags
                 _authenticated = Cr[1] == 0 && IsSaturnDisc();

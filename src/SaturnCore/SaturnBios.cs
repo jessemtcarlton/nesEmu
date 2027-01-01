@@ -13,17 +13,40 @@ public sealed class SaturnBios
     public uint Crc { get; }
     /// <summary>The file name the catalogue knows the image by, or null for an unknown image.</summary>
     public string? KnownName { get; }
+    /// <summary>The console and version of a known image ("Saturn 1.01a (U)"), or null.</summary>
+    public string? Model { get; }
+    /// <summary>The region of a known image: 'J' Japan, 'U' North America (also sold in Europe), or '?'.</summary>
+    public char Region { get; }
 
     SaturnBios(byte[] image, uint crc, string? name)
     {
         Image = image;
         Crc = crc;
         KnownName = name;
+        foreach (var (c, model, region) in Models)
+            if (c == crc) { Model = model; Region = region; }
+        if (Model == null) Region = '?';
     }
+
+    /// <summary>The known images by CRC32, with the console and version the user's set names them by (docs/cleanroom/SATURN.md;
+    /// the regions are those names', unverified against the consoles). The European console's image is the same as the
+    /// American 1.01a.</summary>
+    static readonly (uint Crc, string Model, char Region)[] Models =
+    [
+        (0x2ABA43C2, "Saturn 1.00 (J)", 'J'),
+        (0x224B752C, "Saturn 1.01 (J)", 'J'),
+        (0xB3C63C25, "Saturn 1.003 (J)", 'J'),
+        (0xF90F0089, "Saturn 1.00a (U)", 'U'),
+        (0x4AFCF0FA, "Saturn 1.01a (U, Europe)", 'U'),
+        (0x721E1B60, "Hi-Saturn 1.01 (J)", 'J'),
+        (0x3408DBF4, "Hi-Saturn 1.02 (J)", 'J'),
+        (0x6ABFEFEA, "Hi-Saturn GameNavi 1.03 (J)", 'J'),
+        (0xE4D61811, "V-Saturn 1.01 (J)", 'J'),
+    ];
 
     /// <summary>The usual file names (System.dat), looked for in the libretro frontend's system directory.</summary>
     public static readonly IReadOnlyList<string> KnownFileNames =
-        ["sega_101.bin", "mpr-17933.bin", "saturn_bios.bin", "sega_100.bin", "sega_100a.bin", "sega1003.bin", "mpr-18100.bin", "hisaturn.bin", "vsaturn.bin"];
+        ["sega_101.bin", "mpr-17933.bin", "saturn_bios.bin", "sega_100.bin", "sega_100a.bin", "sega1003.bin", "mpr-18100.bin", "hisaturn.bin", "vsaturn.bin", "hisaturn_gamenavi.bin"];
 
     /// <summary>The catalogue's name of a CRC, or null.</summary>
     public static string? Lookup(uint crc)
