@@ -168,12 +168,25 @@ public sealed class Vi
         _m.Fence.BeforeRange(Origin, (long)h * stride * (rgba32 ? 4 : 2) + w * 4L, write: false);
         // the picture is sampled at the framebuffer's own resolution: the VI scale maps output pixels 1:1 to it here, and the
         // filter, when on, blends the neighbours by the scale's fraction of the window
+        int bpp = rgba32 ? 4 : 2;
         for (int y = 0; y < h; y++)
         {
             int row = y * w;
+            uint start = Origin + (uint)(y * stride * bpp);
+            if (start + (uint)(w * bpp) <= size)
+            {
+                // the whole line inside RDRAM: no pixel to check
+                var src = ram.AsSpan((int)start, w * bpp);
+                var dst = FrameBuffer.AsSpan(row, w);
+                if (rgba32)
+                    for (int x = 0; x < dst.Length; x++) dst[x] = 0xFF000000 | (BinaryPrimitives.ReadUInt32BigEndian(src[(x * 4)..]) >> 8);
+                else
+                    for (int x = 0; x < dst.Length; x++) dst[x] = Rgba5551((uint)(src[x * 2] << 8 | src[x * 2 + 1]));
+                continue;
+            }
             for (int x = 0; x < w; x++)
             {
-                uint a = Origin + (uint)((y * stride + x) * (rgba32 ? 4 : 2));
+                uint a = Origin + (uint)((y * stride + x) * bpp);
                 FrameBuffer[row + x] = Pixel(ram, size, a, rgba32);
             }
         }
@@ -189,7 +202,13 @@ public sealed class Vi
             return 0xFF000000 | (c >> 8);
         }
         if (a + 2 > size) return 0xFF000000;
-        uint p = BinaryPrimitives.ReadUInt16BigEndian(ram.AsSpan((int)a));
+        return Rgba5551(BinaryPrimitives.ReadUInt16BigEndian(ram.AsSpan((int)a)));
+    }
+
+    /// <summary>A 16-bit framebuffer pixel (5-5-5 and the coverage bit) as the host's 8-bit channels.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    static uint Rgba5551(uint p)
+    {
         uint r = (p >> 11) & 31, g = (p >> 6) & 31, b = (p >> 1) & 31;
         return 0xFF000000 | ((r << 3 | r >> 2) << 16) | ((g << 3 | g >> 2) << 8) | (b << 3 | b >> 2);
     }

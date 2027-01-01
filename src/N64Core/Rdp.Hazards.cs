@@ -46,7 +46,14 @@ public sealed partial class Rdp
             case 0x3E: _hZAddr = (uint)w & 0xFFFFFF; break;
             case 0x3F: _hColorSize = (int)(w >> 51) & 3; _hColorWidth = (int)((w >> 32) & 0x3FF) + 1; _hColorAddr = (uint)w & 0xFFFFFF; break;
             case 0x30: case 0x33: case 0x34: MarkLoad(op, w, pos); break;
-            case >= 0x08 and <= 0x0F: case 0x24: case 0x25: case 0x36: MarkDraw(pos); break;
+            case >= 0x08 and <= 0x0F:
+                // a triangle's rows run from its top (YH) to the line above its bottom (YL), inside the scissor (Rdp.Raster.cs)
+                MarkDraw(pos, Math.Max(Sx((long)w, 14), _hScissorYh) >> 2, ((Math.Min(Sx((long)(w >> 32), 14), _hScissorYl) - 1) >> 2) + 1, (op & 1) != 0);
+                break;
+            case 0x24: case 0x25: case 0x36:
+                // a rectangle's from YH to YL (the last row itself in copy and fill mode)
+                MarkDraw(pos, Math.Max((int)w & 0xFFF, _hScissorYh) >> 2, Math.Min((((int)(w >> 32) & 0xFFF) >> 2) + 1, (_hScissorYl + 3) >> 2), false);
+                break;
         }
     }
 
@@ -82,16 +89,18 @@ public sealed partial class Rdp
         _fence.Mark(lo, hi - lo + 8, pos, write: false);
     }
 
-    /// <summary>A triangle or rectangle: the colour image rows inside the scissor, and the Z image's when Z is compared or
-    /// updated (the pixel pipeline reads and writes both there).</summary>
-    void MarkDraw(long pos)
+    /// <summary>A triangle or rectangle: the colour image rows <paramref name="y0"/> to <paramref name="y1"/> (exclusive, the
+    /// primitive's own rows inside the scissor), and the Z image's when the pixels compare or update Z (a triangle with Z,
+    /// <paramref name="hasZ"/>, or the primitive depth, in one or two cycles: the pixel pipeline reads and writes both there).
+    /// The scissor's rows and every Z mode marked pages a primitive never reaches: Banjo-Kazooie's command lists share a page
+    /// with them, and each list the CPU started waited for the worker.</summary>
+    void MarkDraw(long pos, int y0, int y1, bool hasZ)
     {
-        int y0 = _hScissorYh >> 2, y1 = (_hScissorYl + 3) >> 2;
         if (y1 <= y0) return;
         int bytes = _hColorSize == 3 ? 4 : _hColorSize == 2 ? 2 : 1;
         long row = (long)_hColorWidth * bytes;
         _fence.Mark(_hColorAddr + y0 * row, (y1 - y0) * row, pos, write: true);
-        if (((_hOtherModes >> 4) & 3) != 0)
+        if (((_hOtherModes >> 4) & 3) != 0 && (hasZ || ((_hOtherModes >> 2) & 1) != 0) && ((_hOtherModes >> 52) & 3) < 2)
         {
             long zrow = (long)_hColorWidth * 2;
             _fence.Mark(_hZAddr + y0 * zrow, (y1 - y0) * zrow, pos, write: true);

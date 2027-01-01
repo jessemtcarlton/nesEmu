@@ -243,10 +243,12 @@ public sealed partial class Rdp
     }
 
     /// <summary>The texel at integer coordinates of a decoded tile, as RGBA 8888 (<see cref="Texel"/>'s result).</summary>
-    uint TexelFast(ref TileFetch f, int s, int t)
+    uint TexelFast(ref TileFetch f, int s, int t) =>
+        TexelWrapped(ref f, WrapFast(s, f.MaxS, f.LowS, f.MaskS, f.MirrorS), WrapFast(t, f.MaxT, f.LowT, f.MaskT, f.MirrorT));
+
+    /// <summary>The texel at coordinates already clamped, mirrored and masked (<see cref="WrapFast"/>).</summary>
+    uint TexelWrapped(ref TileFetch f, int s, int t)
     {
-        s = WrapFast(s, f.MaxS, f.LowS, f.MaskS, f.MirrorS);
-        t = WrapFast(t, f.MaxT, f.LowT, f.MaskT, f.MirrorT);
         int baseAddr = f.Base + t * f.Line;
         int swap = (t & 1) << 2;
         var tm = Tmem;
@@ -331,14 +333,30 @@ public sealed partial class Rdp
         if (!_mBilinear) return TexelFast(ref f, si, ti);
         int sf = s & 31, tf = t & 31;
         if (_mMid) sf = tf = 16;
-        uint t10 = TexelFast(ref f, si + 1, ti), t01 = TexelFast(ref f, si, ti + 1);
-        if (sf + tf < 32) return Tri(TexelFast(ref f, si, ti), t10, t01, sf, tf);
-        return Tri(TexelFast(ref f, si + 1, ti + 1), t01, t10, 32 - sf, 32 - tf);
+        // each coordinate and its neighbour wrapped once for the three texels
+        int s0 = WrapFast(si, f.MaxS, f.LowS, f.MaskS, f.MirrorS), s1 = WrapFast(si + 1, f.MaxS, f.LowS, f.MaskS, f.MirrorS);
+        int t0 = WrapFast(ti, f.MaxT, f.LowT, f.MaskT, f.MirrorT), t1 = WrapFast(ti + 1, f.MaxT, f.LowT, f.MaskT, f.MirrorT);
+        uint t10 = TexelWrapped(ref f, s1, t0), t01 = TexelWrapped(ref f, s0, t1);
+        if (sf + tf < 32) return TriFast(TexelWrapped(ref f, s0, t0), t10, t01, sf, tf);
+        return TriFast(TexelWrapped(ref f, s1, t1), t01, t10, 32 - sf, 32 - tf);
+    }
+
+    /// <summary><see cref="Tri"/> channel by channel without the loop.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    static uint TriFast(uint c0, uint cs, uint ct, int fs, int ft) =>
+        TriChannel(c0, cs, ct, fs, ft, 24) | TriChannel(c0, cs, ct, fs, ft, 16) | TriChannel(c0, cs, ct, fs, ft, 8) | TriChannel(c0, cs, ct, fs, ft, 0);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    static uint TriChannel(uint c0, uint cs, uint ct, int fs, int ft, int sh)
+    {
+        int a = (int)(c0 >> sh) & 255, b = (int)(cs >> sh) & 255, c = (int)(ct >> sh) & 255;
+        int v = a + (((b - a) * fs + (c - a) * ft + 16) >> 5);
+        return (uint)Math.Clamp(v, 0, 255) << sh;
     }
 
     // ------------------------------------------------------------------ triangles
 
-    /// <summary>A triangle as its command gives it, with what its pixels need computed (read by both threads of a split).</summary>
+    /// <summary>A triangle as its command gives it, with what its pixels need computed (read by every thread of a split).</summary>
     sealed class TriSetup
     {
         public bool Lft, Shade, Tex, Zbuf, DoShade, DoTex0, DoTex1, DoLod, TwoCycle, Persp;
@@ -348,18 +366,27 @@ public sealed partial class Rdp
         public readonly long[] A0 = new long[8], Dx = new long[8], De = new long[8];
     }
 
-    /// <summary>One thread's rows of a triangle: its own input slots (the plain path's per-pixel inputs), the pixels it ran and
-    /// whether it covered any.</summary>
+    /// <summary>One thread's rows of a triangle: its own input slots (the plain path's per-pixel inputs), the pixels it ran,
+    /// whether it covered any, and its last covered pixel's row and attributes (a thread takes its rows in order, so its last
+    /// covered pixel is its lowest).</summary>
     sealed class TriBand
     {
         public int[] Cv = new int[40];
-        public int First, Last;
         public long Pixels;
         public bool Any;
+        public int LastRow;
+        public long LastS, LastT, LastW, LastR, LastG, LastB, LastA;
+
+        public void Begin()
+        {
+            Pixels = 0;
+            Any = false;
+            LastRow = int.MinValue;
+        }
     }
 
     [NonState] readonly TriSetup _tri = new();
-    [NonState] readonly TriBand _mainBand = new(), _helperBand = new();
+    [NonState] readonly TriBand _mainBand = new();
 
     void TriangleFast(ReadOnlySpan<ulong> c, bool shade, bool tex, bool zbuf)
     {
@@ -421,36 +448,24 @@ public sealed partial class Rdp
         if (last - first > 1024) last = first + 1024;
         if (last < first) return;
 
-        var main = _mainBand;
-        main.Cv = _cv;
         if (CanSplit(t, first, last))
         {
-            // the top rows on the helper, the rest here; the rows are independent (each pixel is written once, no noise)
-            int mid = first + (last - first + 1) / 2;
-            var help = _helperBand;
-            Array.Copy(_cv, help.Cv, _cv.Length);
-            help.First = first; help.Last = mid - 1;
-            main.First = mid; main.Last = last;
-            StartHelper();
-            TriangleRows(t, main);
-            WaitHelper();
-            PixelCount += main.Pixels + help.Pixels;
-            Splits++;
-            // what the plain path leaves for the next primitive comes from the last row covered
-            if (!main.Any && help.Any)
-            {
-                Array.Copy(help.Cv, SShade, _cv, SShade, 4);
-                Array.Copy(help.Cv, STex0, _cv, STex0, 8);
-                _cv[SLodFrac] = help.Cv[SLodFrac];
-            }
+            // the rows are shared out a few at a time between this thread and the helpers; they are independent (each pixel
+            // is written once, no noise)
+            SplitRows(t, first, last);
             return;
         }
-        main.First = first; main.Last = last;
-        TriangleRows(t, main);
+        var main = _mainBand;
+        main.Cv = _cv;
+        main.Begin();
+        TriangleRows(t, main, first, last);
+        TriangleEnd(t, main);
         PixelCount += main.Pixels;
     }
 
-    void TriangleRows(TriSetup t, TriBand band)
+    /// <summary>Rows <paramref name="first"/> to <paramref name="last"/> of a triangle, with <paramref name="band"/>'s input
+    /// slots; the pixel count, coverage and last covered pixel add to the band's.</summary>
+    void TriangleRows(TriSetup t, TriBand band, int first, int last)
     {
         var v = band.Cv;
         long[] a0 = t.A0, de = t.De;
@@ -460,12 +475,13 @@ public sealed partial class Rdp
         int yh = t.Yh, ym = t.Ym, yl = t.Yl, scYh = t.ScYh, scYl = t.ScYl, clipL = t.ClipL, clipR = t.ClipR, width = t.Width;
         int tile = t.Tile, level = t.Level;
         long xh = t.Xh, dxh = t.Dxh, xm = t.Xm, dxm = t.Dxm, xl = t.Xl, dxl = t.Dxl;
-        bool any = false;
+        bool any = band.Any;
         long pixels = 0;
-        long lastS = 0, lastT = 0, lastW = 0, lastR = 0, lastG = 0, lastB = 0, lastA = 0;
+        long lastS = band.LastS, lastT = band.LastT, lastW = band.LastW, lastR = band.LastR, lastG = band.LastG, lastB = band.LastB, lastA = band.LastA;
+        int lastRow = band.LastRow;
         bool field = ScissorField;
         int odd = ScissorOdd ? 1 : 0;
-        for (int y = band.First; y <= band.Last; y++)
+        for (int y = first; y <= last; y++)
         {
             if (field && (y & 1) != odd) continue;
             long minX = long.MaxValue, maxX = long.MinValue;
@@ -506,6 +522,7 @@ public sealed partial class Rdp
                     if (xb >= l3 && xb < r3) cvg++;
                 }
                 if (cvg == 0) continue;
+                lastRow = y;
                 if (!any)
                 {
                     any = true;
@@ -529,16 +546,26 @@ public sealed partial class Rdp
             }
         }
         band.Any = any;
-        band.Pixels = pixels;
-        if (!any) return;
-        // what the plain path leaves behind from its last covered pixel
-        if (shade && !doShade)
+        band.Pixels += pixels;
+        band.LastRow = lastRow;
+        band.LastS = lastS; band.LastT = lastT; band.LastW = lastW;
+        band.LastR = lastR; band.LastG = lastG; band.LastB = lastB; band.LastA = lastA;
+    }
+
+    /// <summary>What the plain path leaves behind from a band's last covered pixel: the shade and texels that were not
+    /// computed per pixel.</summary>
+    void TriangleEnd(TriSetup t, TriBand band)
+    {
+        if (!band.Any) return;
+        var v = band.Cv;
+        if (t.Shade && !t.DoShade)
         {
-            v[SShade] = Clamp9((int)(lastR >> 16)); v[SShade + 1] = Clamp9((int)(lastG >> 16));
-            v[SShade + 2] = Clamp9((int)(lastB >> 16)); v[SShade + 3] = Clamp9((int)(lastA >> 16));
+            v[SShade] = Clamp9((int)(band.LastR >> 16)); v[SShade + 1] = Clamp9((int)(band.LastG >> 16));
+            v[SShade + 2] = Clamp9((int)(band.LastB >> 16)); v[SShade + 3] = Clamp9((int)(band.LastA >> 16));
         }
-        if (tex && !(doTex0 && (doTex1 || !twoCycle)))
-            TexelsAt(v, lastS, lastT, lastW, ds, dt, dw, de[4], de[5], de[6], tile, level, persp, _mLod, true, twoCycle, twoCycle);
+        if (t.Tex && !(t.DoTex0 && (t.DoTex1 || !t.TwoCycle)))
+            TexelsAt(v, band.LastS, band.LastT, band.LastW, t.Dx[4], t.Dx[5], t.Dx[6], t.De[4], t.De[5], t.De[6], t.Tile, t.Level, t.Persp,
+                _mLod, true, t.TwoCycle, t.TwoCycle);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -598,22 +625,30 @@ public sealed partial class Rdp
         return (tile + lod) & 7;
     }
 
-    // ------------------------------------------------------------------ splitting a big triangle between two threads
+    // ------------------------------------------------------------------ splitting a big triangle between threads
 
-    /// <summary>Split triangles of about this many pixels and more across the worker and a helper thread (0: never).</summary>
-    [NonState] public int SplitPixels = 1500;
-    /// <summary>Triangles split between two threads (the speed report).</summary>
-    [NonState] public long Splits;
-    [NonState] Thread? _helper;
-    [NonState] int _helperJob, _helperSleeping;
+    /// <summary>Split triangles of about this many pixels and more across the worker and its helper threads (0: never).</summary>
+    [NonState] public int SplitPixels = 600;
+    /// <summary>The threads that draw a split triangle, the worker among them: half the host's processors, 2 to 4.</summary>
+    [NonState] public int SplitThreads = Math.Clamp(Environment.ProcessorCount / 2, 2, 4);
+    /// <summary>Triangles, and rectangles, split between threads (the speed report and the tests).</summary>
+    [NonState] public long Splits, RectSplits;
+
+    // rows a thread takes at a time (an odd count would give the scissor's field mode's rows unevenly)
+    const int SplitRowsAtOnce = 2;
+    [NonState] Thread?[] _helpers = [];
+    [NonState] TriBand[] _helperBands = [];
     [NonState] readonly object _helperLock = new();
+    // the job: its number (helpers run each number once), open while rows are left to take, the next row, the last row,
+    // the helpers that joined it and have not finished, and the helpers asleep
+    [NonState] int _jobNumber, _jobOpen, _jobJoined, _helpersSleeping;
+    [NonState] int _jobNext, _jobLast;
 
     /// <summary>A triangle is split only when its rows cannot meet: big enough to pay for it, no noise in its modes (the
     /// generator is one sequence in pixel order), and its Z rows apart from its colour rows.</summary>
     bool CanSplit(TriSetup t, int first, int last)
     {
         if (SplitPixels <= 0 || !Threaded || last - first < 8) return false;
-        if ((_mCycle == 1 && _cNoise[0]) || _cNoise[1] || (_mAlphaCompare && _mDitherAlpha) || (ColorSize == 2 && _mDither == 2)) return false;
         // the triangle's box from its edges' ends, inside the scissor
         long yBot = t.Yl - (t.Yh & ~3), yMid = t.Ym - (t.Yh & ~3);
         long xa = t.Xh, xb = t.Xh + t.Dxh * yBot / 4, xc = t.Xm, xd = t.Xm + t.Dxm * yMid / 4, xe = t.Xl, xf = t.Xl + t.Dxl * Math.Max(0, t.Yl - t.Ym) / 4;
@@ -622,50 +657,151 @@ public sealed partial class Rdp
         lo = Math.Max(lo, t.ClipL);
         hi = Math.Min(hi, Math.Min(t.ClipR, t.Width));
         if ((hi - lo) * (last - first + 1) / 2 < SplitPixels) return false;
+        return RowsApart(first, last, t.Zbuf);
+    }
+
+    /// <summary>The rows <paramref name="first"/> to <paramref name="last"/> of a primitive can be drawn in any order: no noise
+    /// in the modes (the generator is one sequence in pixel order), and the Z rows apart from the colour rows.</summary>
+    bool RowsApart(int first, int last, bool hasZ)
+    {
+        if ((_mCycle == 1 && _cNoise[0]) || _cNoise[1] || (_mAlphaCompare && _mDitherAlpha) || (ColorSize == 2 && _mDither == 2)) return false;
         int bytes = ColorSize == 3 ? 4 : ColorSize == 2 ? 2 : 1;
         long row = (long)ColorWidth * bytes;
         long c0 = ColorAddr + first * row, c1 = ColorAddr + (last + 1) * row;
         long z0 = ZAddr + first * (long)ColorWidth * 2, z1 = ZAddr + (last + 1) * (long)ColorWidth * 2;
         if (c1 > N64.RdramMax || z1 > N64.RdramMax) return false; // rows that wrap round RDRAM could meet
-        bool zUsed = (t.Zbuf || _mZPrim) && (_mZCompare || _mZUpdate);
+        bool zUsed = (hasZ || _mZPrim) && (_mZCompare || _mZUpdate);
         return !zUsed || z1 <= c0 || c1 <= z0;
     }
 
-    void StartHelper()
+    /// <summary>A rectangle of <paramref name="width"/> pixels by the rows <paramref name="first"/> to <paramref name="last"/>
+    /// is split between the threads.</summary>
+    bool CanSplitRect(int first, int last, int width) =>
+        SplitPixels > 0 && Threaded && last - first >= 8 && (long)width * (last - first + 1) >= SplitPixels && RowsApart(first, last, false);
+
+    /// <summary>Draws rows <paramref name="first"/> to <paramref name="last"/> of <see cref="_tri"/> with the helpers: each
+    /// thread takes the next few rows until none are left. What the plain path leaves for the next primitive comes from the
+    /// lowest row covered.</summary>
+    void SplitRows(TriSetup t, int first, int last)
     {
-        if (_helper == null)
+        _jobKind = JobTriangle;
+        var main = RunJob(first, last);
+        var lowest = main;
+        for (int i = 0; i < _jobHelpers; i++)
         {
-            _helper = new Thread(HelperLoop) { IsBackground = true, Name = "N64 RDP helper", Priority = ThreadPriority.BelowNormal };
-            _helper.Start();
+            var b = _helperBands[i];
+            if (b.Any && (!lowest.Any || b.LastRow > lowest.LastRow)) lowest = b;
         }
-        Interlocked.Exchange(ref _helperJob, 1);
-        if (Volatile.Read(ref _helperSleeping) != 0) lock (_helperLock) Monitor.PulseAll(_helperLock);
+        TriangleEnd(t, lowest);
+        if (lowest != main)
+        {
+            Array.Copy(lowest.Cv, SShade, _cv, SShade, 4);
+            Array.Copy(lowest.Cv, STex0, _cv, STex0, 8);
+            _cv[SLodFrac] = lowest.Cv[SLodFrac];
+        }
     }
 
-    void WaitHelper()
+    // what a job draws: a triangle's rows (_tri), a fill rectangle's in one or two cycles, a texture rectangle's
+    const int JobTriangle = 0, JobFill = 1, JobTexRect = 2;
+    [NonState] int _jobKind, _jobHelpers;
+    // a rectangle job: its columns (x0 to the last written, xEnd), its origin, texture start and steps, the tile
+    [NonState] int _rX0, _rXEnd, _rOx, _rOy, _rS0, _rT0, _rDsdx, _rDtdy, _rTile;
+    [NonState] bool _rFlip, _rTwoCycle, _rDoTex0, _rDoTex1;
+
+    /// <summary>Runs the job's rows <paramref name="first"/> to <paramref name="last"/> on this thread and the helpers, the
+    /// input slots of each helper copied from this thread's; returns this thread's band once every helper is done.</summary>
+    TriBand RunJob(int first, int last)
     {
+        int helpers = Math.Max(1, SplitThreads - 1);
+        _jobHelpers = helpers;
+        StartHelpers(helpers);
+        for (int i = 0; i < helpers; i++)
+        {
+            Array.Copy(_cv, _helperBands[i].Cv, _cv.Length);
+            _helperBands[i].Begin();
+        }
+        _jobNext = first;
+        _jobLast = last;
+        Interlocked.Exchange(ref _jobOpen, 1);
+        Interlocked.Increment(ref _jobNumber);
+        if (Volatile.Read(ref _helpersSleeping) != 0) lock (_helperLock) Monitor.PulseAll(_helperLock);
+        var main = _mainBand;
+        main.Cv = _cv;
+        main.Begin();
+        TakeRows(main);
+        // no helper joins once the job is closed; those that joined finish their rows
+        Interlocked.Exchange(ref _jobOpen, 0);
         var spin = new SpinWait();
-        while (Volatile.Read(ref _helperJob) != 0) spin.SpinOnce(-1);
+        while (Volatile.Read(ref _jobJoined) != 0) spin.SpinOnce(-1);
+        long pixels = main.Pixels;
+        for (int i = 0; i < helpers; i++) pixels += _helperBands[i].Pixels;
+        PixelCount += pixels;
+        if (_jobKind == JobTriangle) Splits++;
+        else RectSplits++;
+        return main;
     }
 
-    void HelperLoop()
+    /// <summary>Takes rows of the open job until none are left.</summary>
+    void TakeRows(TriBand band)
     {
+        int last = _jobLast;
+        while (true)
+        {
+            int y = Interlocked.Add(ref _jobNext, SplitRowsAtOnce) - SplitRowsAtOnce;
+            if (y > last) return;
+            int end = Math.Min(last, y + SplitRowsAtOnce - 1);
+            switch (_jobKind)
+            {
+                case JobTriangle: TriangleRows(_tri, band, y, end); break;
+                case JobFill: FillRows(band, y, end); break;
+                default: TexRectRows(band, y, end); break;
+            }
+        }
+    }
+
+    void StartHelpers(int n)
+    {
+        if (_helpers.Length >= n) return;
+        int had = _helpers.Length;
+        var bands = new TriBand[n];
+        Array.Copy(_helperBands, bands, had);
+        for (int i = had; i < n; i++) bands[i] = new TriBand();
+        _helperBands = bands;
+        var threads = new Thread?[n];
+        Array.Copy(_helpers, threads, had);
+        _helpers = threads;
+        for (int i = had; i < n; i++)
+        {
+            int index = i;
+            var th = new Thread(() => HelperLoop(index)) { IsBackground = true, Name = "N64 RDP helper", Priority = ThreadPriority.BelowNormal };
+            threads[i] = th;
+            th.Start();
+        }
+    }
+
+    void HelperLoop(int index)
+    {
+        int seen = Volatile.Read(ref _jobNumber);
         while (true)
         {
             // spin a little for the next triangle of the frame, then sleep (between frames)
-            for (int i = 0; Volatile.Read(ref _helperJob) == 0; i++)
+            for (int i = 0; Volatile.Read(ref _jobNumber) == seen; i++)
             {
                 if (i < 4000) { Thread.SpinWait(30); continue; }
                 lock (_helperLock)
                 {
-                    Interlocked.Exchange(ref _helperSleeping, 1);
-                    while (Volatile.Read(ref _helperJob) == 0 && !_stopping) Monitor.Wait(_helperLock);
-                    _helperSleeping = 0;
+                    Interlocked.Increment(ref _helpersSleeping);
+                    while (Volatile.Read(ref _jobNumber) == seen && !_stopping) Monitor.Wait(_helperLock);
+                    Interlocked.Decrement(ref _helpersSleeping);
                 }
                 if (_stopping) return;
             }
-            TriangleRows(_tri, _helperBand);
-            Volatile.Write(ref _helperJob, 0);
+            seen = Volatile.Read(ref _jobNumber);
+            // joining a job that is already closed would draw with the next triangle's setup: back out (the pair of
+            // Interlocked operations on each side means either the worker sees this helper or it sees the job closed)
+            Interlocked.Increment(ref _jobJoined);
+            if (Volatile.Read(ref _jobOpen) != 0 && Volatile.Read(ref _jobNumber) == seen) TakeRows(_helperBands[index]);
+            Interlocked.Decrement(ref _jobJoined);
         }
     }
 
@@ -694,20 +830,51 @@ public sealed partial class Rdp
             }
             return;
         }
-        bool zeroed = false;
+        if (!AnyRow(y0, y1)) return;
+        // the plain path's inputs for a fill rectangle in one or two cycles: no shade, texels or LOD
+        Array.Clear(_cv, SShade, 4);
+        Array.Clear(_cv, STex0, 8);
+        _cv[SLodFrac] = 0;
+        _rX0 = x0; _rXEnd = xEnd;
+        if (CanSplitRect(y0, y1 - 1, xEnd - x0))
+        {
+            _jobKind = JobFill;
+            RunJob(y0, y1 - 1);
+            return;
+        }
+        var main = _mainBand;
+        main.Cv = _cv;
+        main.Begin();
+        FillRows(main, y0, y1 - 1);
+        PixelCount += main.Pixels;
+    }
+
+    /// <summary>A row in [<paramref name="y0"/>, <paramref name="y1"/>) is drawn (the scissor's field mode skips every other).</summary>
+    bool AnyRow(int y0, int y1)
+    {
         for (int y = y0; y < y1; y++)
+            if (!ScissorField || (y & 1) == (ScissorOdd ? 1 : 0)) return true;
+        return false;
+    }
+
+    /// <summary>The last row in [<paramref name="y0"/>, <paramref name="y1"/>) that is drawn (there is one).</summary>
+    int LastRow(int y0, int y1)
+    {
+        for (int y = y1 - 1; y > y0; y--)
+            if (!ScissorField || (y & 1) == (ScissorOdd ? 1 : 0)) return y;
+        return y0;
+    }
+
+    /// <summary>Rows <paramref name="first"/> to <paramref name="last"/> of a fill rectangle in one or two cycles.</summary>
+    void FillRows(TriBand band, int first, int last)
+    {
+        int x0 = _rX0, xEnd = _rXEnd;
+        var v = band.Cv;
+        for (int y = first; y <= last; y++)
         {
             if (ScissorField && (y & 1) != (ScissorOdd ? 1 : 0)) continue;
-            if (!zeroed)
-            {
-                // the plain path's inputs for a fill rectangle in one or two cycles: no shade, texels or LOD
-                zeroed = true;
-                Array.Clear(_cv, SShade, 4);
-                Array.Clear(_cv, STex0, 8);
-                _cv[SLodFrac] = 0;
-            }
-            PixelCount += Math.Max(0, xEnd - x0);
-            for (int x = x0; x < xEnd; x++) PixelFast(_cv, x, y, false, 8, 0);
+            band.Pixels += Math.Max(0, xEnd - x0);
+            for (int x = x0; x < xEnd; x++) PixelFast(v, x, y, false, 8, 0);
         }
     }
 
@@ -789,25 +956,48 @@ public sealed partial class Rdp
         }
         bool twoCycle = cycle == 1;
         bool doTex0 = _uTex0 || (_uTex1 && !twoCycle), doTex1 = _uTex1 && twoCycle;
+        if (!AnyRow(y0, y1)) return;
         var v = _cv;
-        int lastS = 0, lastT = 0;
-        bool any = false;
-        for (int y = y0; y < y1; y++)
+        Array.Clear(v, SShade, 4);
+        v[SLodFrac] = 0;
+        _rX0 = x0; _rXEnd = Math.Min(x1, width); _rOx = ox; _rOy = oy; _rS0 = s0; _rT0 = t0; _rDsdx = dsdx; _rDtdy = dtdy;
+        _rTile = tile; _rFlip = flip; _rTwoCycle = twoCycle; _rDoTex0 = doTex0; _rDoTex1 = doTex1;
+        if (CanSplitRect(y0, y1 - 1, _rXEnd - x0))
+        {
+            _jobKind = JobTexRect;
+            RunJob(y0, y1 - 1);
+        }
+        else
+        {
+            var main = _mainBand;
+            main.Cv = _cv;
+            main.Begin();
+            TexRectRows(main, y0, y1 - 1);
+            PixelCount += main.Pixels;
+        }
+        // the plain path samples every pixel, past the image's width too: its last pixel's texels stay for the next primitive
+        int lastDx = x1 - 1 - ox, lastDy = LastRow(y0, y1) - oy;
+        int lastS = s0 + ((flip ? dsdx * lastDy : dsdx * lastDx) >> 5);
+        int lastT = t0 + ((flip ? dtdy * lastDx : dtdy * lastDy) >> 5);
+        uint last0 = SampleFast(tile, lastS, lastT);
+        PutTexel(v, STex0, last0);
+        PutTexel(v, STex1, twoCycle ? SampleFast((tile + 1) & 7, lastS, lastT) : last0);
+    }
+
+    /// <summary>Rows <paramref name="first"/> to <paramref name="last"/> of a texture rectangle in one or two cycles.</summary>
+    void TexRectRows(TriBand band, int first, int last)
+    {
+        int x0 = _rX0, xEnd = _rXEnd, ox = _rOx, oy = _rOy, s0 = _rS0, t0 = _rT0, dsdx = _rDsdx, dtdy = _rDtdy, tile = _rTile;
+        bool flip = _rFlip, twoCycle = _rTwoCycle, doTex0 = _rDoTex0, doTex1 = _rDoTex1;
+        var v = band.Cv;
+        for (int y = first; y <= last; y++)
         {
             if (ScissorField && (y & 1) != (ScissorOdd ? 1 : 0)) continue;
-            if (!any)
-            {
-                any = true;
-                Array.Clear(v, SShade, 4);
-                v[SLodFrac] = 0;
-            }
-            for (int x = x0; x < x1; x++)
+            for (int x = x0; x < xEnd; x++)
             {
                 int dxp = x - ox, dyp = y - oy;
                 int s = s0 + ((flip ? dsdx * dyp : dsdx * dxp) >> 5);
                 int t = t0 + ((flip ? dtdy * dxp : dtdy * dyp) >> 5);
-                lastS = s; lastT = t;
-                if (x >= width) continue;
                 if (doTex0)
                 {
                     uint c0 = SampleFast(tile, s, t);
@@ -815,15 +1005,10 @@ public sealed partial class Rdp
                     if (!twoCycle) PutTexel(v, STex1, c0);
                 }
                 if (doTex1) PutTexel(v, STex1, SampleFast((tile + 1) & 7, s, t));
-                PixelCount++;
+                band.Pixels++;
                 PixelFast(v, x, y, false, 8, 0);
             }
         }
-        if (!any) return;
-        // the plain path samples every pixel, past the image's width too: its last pixel's texels stay for the next primitive
-        uint last0 = SampleFast(tile, lastS, lastT);
-        PutTexel(v, STex0, last0);
-        PutTexel(v, STex1, twoCycle ? SampleFast((tile + 1) & 7, lastS, lastT) : last0);
     }
 
     // ------------------------------------------------------------------ the pixel pipeline

@@ -168,6 +168,7 @@ static partial class N64Test
         int pictures = 0, lastChange = 0;
         var sw = Stopwatch.StartNew();
         long rspStarts = 0;
+        uint digest = 2166136261;
         int f;
         for (f = 0; f < frames; f++)
         {
@@ -189,6 +190,12 @@ static partial class N64Test
             bool blank = true;
             for (int i = 0; i < n; i += 7) { h = (h ^ fb[i]) * 16777619; if ((fb[i] & 0xFFFFFF) != 0) blank = false; }
             if (!blank && hashes.Add(h)) { pictures++; lastChange = f; }
+            // every pixel of every picture folded into one digest (the proof that a speed change leaves the pictures alone);
+            // not timed
+            sw.Stop();
+            for (int i = 0; i < n; i++) digest = (digest ^ fb[i]) * 16777619;
+            digest = (digest ^ (uint)n) * 16777619;
+            sw.Start();
             if (shotDir != null && f % 300 == 299) PngWriter.Save(Path.Combine(shotDir, $"f{f + 1:D5}.png"), fb, m.Vi.FrameWidth, m.Vi.FrameHeight);
         }
         sw.Stop();
@@ -206,9 +213,10 @@ static partial class N64Test
         string rdpPart = sync ? string.Create(Inv, $" (the RDP's {100 * rdpS / total:0}% inside it or the CPU's)")
             : string.Create(Inv, $", RDP worker busy {100 * rdpS / total:0}% of the time on its own thread");
         string waitPart = sync ? "" : string.Create(Inv, $", waiting for the RDP {100 * waitS / total:0}%");
-        string profile = string.Create(Inv, $"time: VR4300 and the rest {100 * cpuS / total:0}%, RSP {100 * (sync ? rspS : rspOwn) / total:0}%{waitPart}{rdpPart}; per frame: ")
+        string profile = string.Create(Inv, $"pictures digest {digest:X8}, state {core.StateHash():X8}, {m.Cycles} cycles; ")
+            + string.Create(Inv, $"time: VR4300 and the rest {100 * cpuS / total:0}%, RSP {100 * (sync ? rspS : rspOwn) / total:0}%{waitPart}{rdpPart}; per frame: ")
             + string.Create(Inv, $"{m.Cycles / Math.Max(1, f)} CPU cycles ({100.0 * m.Cpu.IdleCycles / Math.Max(1, m.Cycles):0}% in waiting loops, skipped), "
-                + $"{m.Rsp.Instructions / Math.Max(1, f)} RSP instructions, {m.Rdp.PixelCount / Math.Max(1, f)} RDP pixels ({m.Rdp.Splits / Math.Max(1, f)} triangles split), "
+                + $"{m.Rsp.Instructions / Math.Max(1, f)} RSP instructions, {m.Rdp.PixelCount / Math.Max(1, f)} RDP pixels ({m.Rdp.Splits / Math.Max(1, f)} triangles and {m.Rdp.RectSplits / Math.Max(1, f)} rectangles split), "
                 + $"{m.Rdp.Waits / Math.Max(1, f)} waits for the RDP worker a frame ({m.Rdp.FenceWaits / Math.Max(1, f)} at a page in use)");
         return new BootResult(title, m.Cart.GameCode, m.Cart.Cic.ToString(), m.Cart.SaveType.ToString(), f, pictures, lastChange, fps, stage, reason, profile);
     }

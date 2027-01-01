@@ -1,8 +1,8 @@
 using N64Core;
 
 // n64test's checks on the RDP's fast pixel path (Rdp.Fast.cs): random command lists (random modes, combiners, tiles, texture
-// loads, triangles of every kind and rectangles) run through the fast path (on the worker thread, big triangles split with its
-// helper) and the plain one (inline) must leave the same RDRAM, hidden bits, noise generator and pixel count.
+// loads, triangles of every kind and rectangles) run through the fast path (on the worker thread, big triangles and rectangles
+// split with its helpers) and the plain one (inline) must leave the same RDRAM, hidden bits, noise generator and pixel count.
 static partial class N64Test
 {
     const uint ZImage = 0x160000;
@@ -10,9 +10,10 @@ static partial class N64Test
     static N64 PathMachine(bool fast)
     {
         var m = new N64();
-        // the fast path on the worker thread, splitting triangles of 64 pixels and more with its helper
+        // the fast path on the worker thread, splitting triangles and rectangles of 64 pixels and more with three helpers
         m.Rdp.Threaded = fast;
         m.Rdp.SplitPixels = 64;
+        m.Rdp.SplitThreads = 4;
         m.Rdp.Fast = fast;
         m.PowerOn();
         return m;
@@ -54,9 +55,10 @@ static partial class N64Test
             if (bad != null) bad = $"round {round}: {bad}; commands {string.Join(" ", list.Select(c => c.ToString("X16", Inv)))}";
         }
         int triKinds = Enumerable.Range(0x08, 8).Count(k => kinds[k] > 50);
-        Check(fast.Rdp.Splits > 100, $"RDP fast path: big triangles are split between the worker and its helper ({fast.Rdp.Splits})");
+        Check(fast.Rdp.Splits > 100 && fast.Rdp.RectSplits > 20, $"RDP fast path: big triangles and rectangles are split between the worker and its helpers "
+            + $"({fast.Rdp.Splits} triangles, {fast.Rdp.RectSplits} rectangles)");
         Check(bad == null, $"RDP fast path: {Rounds} random command lists ({Enumerable.Range(0x08, 8).Sum(k => kinds[k])} triangles of {triKinds} kinds, "
-            + $"{kinds[0x24] + kinds[0x25]} texture and {kinds[0x36]} fill rectangles, {fast.Rdp.PixelCount} pixels, {fast.Rdp.Splits} triangles split between two threads) leave RDRAM, the hidden bits, "
+            + $"{kinds[0x24] + kinds[0x25]} texture and {kinds[0x36]} fill rectangles, {fast.Rdp.PixelCount} pixels, {fast.Rdp.Splits} triangles and {fast.Rdp.RectSplits} rectangles split between four threads) leave RDRAM, the hidden bits, "
             + $"the noise and the pixel count as the plain path does{(bad == null ? "" : ": " + bad)}");
     }
 
