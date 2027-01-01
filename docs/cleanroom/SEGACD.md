@@ -360,16 +360,58 @@ The discs of the user's collection (read-only, never copied) were looked at as d
   _CDBIOS call costing 200 sub-CPU clocks, about 434 times a frame, so its count ran out in about 9 frames, before the
   seek's end, and it read again for ever. CDBSTAT now takes 1050 clocks (about 157 a frame with the game's loop); the
   game's reads then complete. It stops later, its main CPU in its own code with the boot screen still shown (open).
-- **Eternal Champions under Sega's BIOS** (2026-12-28): with this branch the game, Start pressed at frame 2400, shows its
-  intro film to frame 3600 and beyond (`scdprobe --bios <dir> --frames 3600 --press 2400:80`, PNGs at 2800, 3200, 3600), with
-  the 68000-to-VRAM DMA at half rate and at full rate alike; after Start it does no 68000-to-VDP DMA at all
-  (`scdprobe --dmastat 2380-2470`: 772 VRAM words a frame before Start, all in the blank, none after). The drive still
-  pauses and seeks back twice between frames 2424 and 2459 (`--cdd`) before the read runs on. Which change made it run on is
-  not bisected. With the compat sweep's input instead (`scdprobe --script`: Start at 2400, A at 2550, C at 2700, a tap every
-  600 frames) it still fails as before: from frame 2427 Sega's BIOS seeks back to the same place every 11 frames for as long
-  as the run lasts and the screen stays one colour; the game's CDCREAD calls get carry set (no sector ready) between the
-  seeks. So it depends on the input's timing; whether the second press (A, 150 frames after Start) lands while the read is
-  being set up is not checked. Open.
+- **Eternal Champions under Sega's BIOS** (2026-12-28, traced 2026-12-31): the bisect (good at 4f2a7558, bad from d63f0cae,
+  "MD VDP: a VRAM word takes two access slots") is right, but d63f0cae does not break the game: it moves the sweep's Start
+  press into a window that is there on both builds. With the sweep's other presses kept (`scdprobe --press`: Start at 600,
+  1200, 1800, A at 750, 1350, 1950, C at 900, 1500, 2100) and one Start at frame s, a run is counted failed if the display
+  is off at frame 3000. Current build, s = 2340-2422 in steps of 2: fails at 2364, 2366, 2398 and 2400 only; 4f2a7558, s =
+  2341-2437 in steps of 2: fails at 2365 and 2367 only. So the window is about three frames wide, at a place in the
+  attract film, and the DMA change only shifted where it falls. In a failing run the game's Start handling calls
+  ROMPAUSEON while the drive has decoded sectors the game has not read; it then calls CDCSTOP and ROMREADN of its next
+  file, and Sega's BIOS still gives a sector from before the pause to the next CDCREAD (CDCSTAT ready, the header of the
+  old place). The game takes the wrong header as a failed read and starts the ROMREADN again, about every 11 frames, for
+  ever. In a passing run the game had read every sector decoded before ROMPAUSEON. Whether a console shows the same window
+  is unverified (it needs the press on the same frame of the film); no change is made. Under the built-in BIOS the game
+  stops at frame 626, a different place (open).
+- **Dragon's Lair: the sub CPU's flag written at FF800Eh** (fixed 2026-12-31): under Sega's BIOS the picture stayed black.
+  Its sub CPU writes its flag with a byte write to FF800Eh, the even address of the flag word; the main CPU's half is read
+  only there. The core took such a write for nothing and the main CPU waited on A1200Fh for ever. A 68000 byte write drives
+  the byte on both halves of the data bus (MC68000 User's Manual, "Data Strobe Control of Data Bus": on a byte write to an
+  even address D0-D7 carry the same data as D8-D15), so the flag register, which latches the low half, takes the byte. The
+  core now sets the sub CPU's flag from either byte address. The game plays under both BIOSes. What the register does with
+  the high half on hardware is not known (unverified); it is not a fault in the documents, which leave it out.
+- **The Adventures of Batman & Robin under Sega's BIOS** (2026-12-31, open): the sub CPU reads 00:02:20-21 into program RAM
+  by DMA, sends six bytes to the main CPU a nibble at a time through the two flags (the sub writes 8n and 9n, the main
+  answers 10h and clears it), calls ROMPAUSEON and goes back to the BIOS's idle loop. The main CPU then waits in its own
+  loader in work RAM from frame 1107, its VINT testing bit 7 of the sub CPU's flag and raising the sub's level 2 every frame;
+  neither side moves on. The cause is not found. Under the built-in BIOS it stops earlier (the sub CPU in the BIOS's main
+  loop, the drive ready with its table of contents read).
+- **The built-in BIOS, 2026-12-31** (each fitted to what Sega's BIOS was seen to do, as a black box, with `scdprobe --calls`
+  and `--writes`; none measured on hardware):
+  - ROMPAUSEON with the drive stopped (after DRVINIT, the table of contents read) pauses it where the head is; it did
+    nothing, and Lunar: Eternal Blue polled CDBSTAT for the pause for ever. Lunar now gets further but still stops (below).
+  - MSCSEEK1 seeks to the track's start and pauses there; MSCPAUSEOFF then plays it once. It played at once, and Robo
+    Aleste and Wing Commander polled CDBSTAT for the pause for ever. Both now start (Robo Aleste's title screen; Wing Commander's
+    starfield, as under Sega's BIOS).
+  - CDCREAD returns d1's low word 0, as Sega's BIOS did on every call seen (Lunar's); what it reports there is not in the
+    BIOS manual (unverified).
+  - Levels 2 and 4 are on before the BIOS calls the game's init routine: Sega's BIOS had the mask at 14h before the call
+    (FF8032h written by the BIOS, seen with `--writes`). Dungeon Explorer's init waits in _WAITVSYNC with its CPU mask
+    lowered, and waited for ever. Dungeon Explorer and Final Fight CD now start.
+  - CDCSTAT is ready only when a sector waits beyond the one CDCREAD gave and no CDCACK took (the one the next CDCREAD,
+    passing that one over, gives). Flashback reads its files with CDCREAD, CDCTRN and CDCSTAT without CDCACK, and stopped
+    when CDCSTAT said ready and CDCREAD then found nothing.
+  - CDCSTOP turns the sub CPU's level 5 off until the next read starts: under Sega's BIOS the mask went from 34h to 14h at
+    the call.
+  - 634h holds an RTE. Flashback's level 5 handler ends with a jump to 634h, a place in Sega's US BIOS (no BIOS address is
+    in the manual); the built-in BIOS services the decoder on its own, so only the return from the interrupt is left. With
+    nothing there the CPU ran on into the BIOS's entry and restarted. With all three Flashback plays (its first level at
+    frame 2600 of the sweep's input). What Sega's BIOS does at 634h is not known (unverified).
+  - Still open under the built-in BIOS: Lunar: Eternal Blue (and its Unworked hack) reads one sector, then CDCSTOP,
+    ROMPAUSEON and ROMREAD of the next sector for ever, where under Sega's BIOS the game keeps calling CDCREAD / CDCACK on
+    the sectors that follow; Wonder Dog's main CPU runs off into work RAM after a ROMREADN of E7h sectors; The Terminator,
+    Third World War, Road Rash, Final Fight CD (Enhanced Colors), Batman & Robin (frozen), Demolition Man, Dune, Eternal
+    Champions and Snatcher (blank) are not traced.
 
 ## BeamRacer's own designs
 
