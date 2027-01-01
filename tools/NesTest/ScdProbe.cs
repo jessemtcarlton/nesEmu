@@ -413,7 +413,7 @@ static class ScdProbe
             }
             if (frame % every == every - 1 || frame == frames - 1)
             {
-                Console.WriteLine($"f{frame + 1}: main PC {md.Cpu.PC:X6} SR {md.Cpu.SR:X4}{(md.Cpu.Stopped ? " stopped" : "")}  sub PC {mcd.Sub.PC:X6} SR {mcd.Sub.SR:X4}{(mcd.Sub.Stopped ? " stopped" : "")}  drive {mcd.DriveState} lba {mcd.DriveLba}  display {(md.Vdp.DisplayOn ? "on" : "off")}  z80 PC {md.Z80.PC:X4} c {md.Z80.Cycles}");
+                Console.WriteLine($"f{frame + 1}: main PC {md.Cpu.PC:X6} SR {md.Cpu.SR:X4}{(md.Cpu.Stopped ? " stopped" : "")}  sub PC {mcd.Sub.PC:X6} SR {mcd.Sub.SR:X4}{(mcd.Sub.Stopped ? " stopped" : "")}  drive {mcd.DriveState} lba {mcd.DriveLba}  irq {mcd.Sub.IrqLevel} mask {mcd.Read16(0xFF8032):X2}  display {(md.Vdp.DisplayOn ? "on" : "off")}  z80 PC {md.Z80.PC:X4} c {md.Z80.Cycles}");
                 Console.WriteLine("   " + string.Join("  ", counts.Select(kv => $"{kv.Key}:{kv.Value}")));
                 if (sums)
                 {

@@ -642,6 +642,12 @@ static class SegaCdTest
         Bios(0x8B, 0x1234FFFF);
         Check(ready && (cpu2.SR & 1) == 0 && cpu2.D[1] == 0x12340000, $"CDCREAD clears d1's low word (d1 {cpu2.D[1]:X8}, carry {cpu2.SR & 1})");
         Bios(0x89);
+        // the BIOS's start turns levels 2 and 4 on before it calls the game's init routine, as Sega's BIOS does (Dungeon Explorer's
+        // init waits in _WAITVSYNC): the first instruction at the sub CPU's entry, stepped by hand
+        cd.Write16(0xFF8032, 0);
+        cpu2.SetSR(0x2700); cpu2.PC = 0x1000; cpu2.Refill(); cpu2.Stopped = false;
+        cpu2.Step();
+        Check((cd.Read16(0xFF8032) & 0x14) == 0x14, $"levels 2 and 4 are on before the game's init routine (mask {cd.Read16(0xFF8032):X2})");
         md.CloseDiscs();
         return failed;
     }

@@ -705,6 +705,10 @@ public sealed partial class MegaCd
             case 0xA100: // init
                 InstallUserCalls();
                 InitStatusTable();
+                // levels 2 and 4 are on before the game's init routine runs, as under Sega's BIOS (mask 14h before the call, seen as a
+                // black box): Dungeon Explorer's init waits in _WAITVSYNC with the CPU's mask lowered
+                _mask |= 0x14;
+                UpdateIrq();
                 cpu.SetSR(0x2700);
                 break;
             case 0xA101: // interrupts on
