@@ -60,6 +60,7 @@ static partial class SaturnTest
         BiosShownChecks();
         SoundChecks();
         StateChecks();
+        AppChecks(); // SaturnTest.Apps.cs
         if (bios != null && (File.Exists(bios) || Directory.Exists(bios))) BootAll(bios, discs, frames, png, json, press);
         else Console.WriteLine("SKIP  boot check: no BIOS (--bios file or folder, or SATURN_BIOS)");
         Console.WriteLine(_fail == 0 ? "saturntest: all passed" : $"saturntest: {_fail} FAILED");
@@ -413,6 +414,38 @@ static partial class SaturnTest
         {
             var core = Idle();
             var m = core.Machine;
+            Smpc(m, SaturnCore.Smpc.Intback, 0x01, 0x08, 0xF0);
+            Run(m, 20000);
+            bool waiting = m.Smpc.Read(0x20100063) == 1;
+            m.RunFrame();
+            Check(waiting && m.Smpc.Read(0x20100063) == 0,
+                "SMPC: an INTBACK whose pads are never asked for (no continue) ends at V-blank-in, time over, and SF reads 0 again");
+        }
+        {
+            var core = Idle();
+            var m = core.Machine;
+            Smpc(m, SaturnCore.Smpc.Intback, 0x00, 0x08, 0xF0);
+            Run(m, 20000);
+            int sr = m.Smpc.Read(0x20100061);
+            Check(sr == 0xC0 && Oreg(m, 0) == 0xF1 && Oreg(m, 1) == 0x02,
+                $"SMPC: INTBACK of the pads only: SR has bit 7 and PDL (the first peripheral data) set, nothing left, 15-byte modes ({sr:X2})");
+        }
+        {
+            var core = Idle();
+            var m = core.Machine;
+            m.Smpc.Pads[0] = 1 << 3 | 1 << 4;      // Right and A
+            m.Smpc.Write(0x2010007D, 1);            // IOSEL: port 1 in SH-2 direct mode
+            m.Smpc.Write(0x20100079, 0x60);         // DDR1: TH and TR are outputs
+            m.Smpc.Write(0x20100075, 0x20);         // TH 0, TR 1: up, down, left, right
+            int dirs = m.Smpc.Read(0x20100075) & 0x7F;
+            m.Smpc.Write(0x20100075, 0x40);         // TH 1, TR 0: B, C, A, Start
+            int face = m.Smpc.Read(0x20100075) & 0x7F;
+            Check(dirs == 0x37 && face == 0x5B,
+                $"SMPC: SH-2 direct mode: PDR1 reads the TH / TR outputs and the selected pad lines active low (Right {dirs:X2}, A {face:X2})");
+        }
+        {
+            var core = Idle();
+            var m = core.Machine;
             Smpc(m, SaturnCore.Smpc.Setsmem, 0xDE, 0xAD, 0xBE, 0xEF);
             Run(m, 20000);
             Smpc(m, SaturnCore.Smpc.Intback, 0x01, 0x00, 0xF0);
@@ -684,6 +717,32 @@ static partial class SaturnTest
             m.Vdp1.VBlankIn(); // 1-cycle mode: the buffers change and the new drawing buffer is erased
             Check(ReferenceEquals(m.Vdp1.DisplayBuffer, drawn) && m.Vdp1.DisplayBuffer[50 * 512 + 50] == 0x801F && m.Vdp1.DrawBuffer[50 * 512 + 50] == 0,
                 "VDP1 frame change: in the 1-cycle mode the drawn buffer is shown at V-blank and the other one erased for drawing");
+        }
+        foreach (bool vbe in new[] { true, false })
+        {
+            const uint table = 0x06000000;
+            uint handler = 0;
+            var core = Idle(asm =>
+            {
+                asm.Lit(1, table).W(LdcVbr(1))
+                   .Lit(2, 0xFFFFFEE0).W(MovI(3, 1), MovWStore(3, 2)) // ICR: VECMD
+                   .W(MovI(0, 0), LdcSr(0))
+                   .W(Self, Nop);
+                handler = asm.Here;
+                asm.W(Rte, Nop);
+            });
+            var m = core.Machine;
+            Poke32(m, table + 0x41 * 4, handler);
+            m.Scu.Write32(0xA0, ~(1u << Scu.IrqVBlankOut) & 0xBFFF);
+            m.RunFrame();
+            int before = m.Vdp1.DrawIndex, atVBlankOut = -1;
+            m.Vdp1.WriteReg16(0x25D00000, (ushort)(vbe ? 8 : 0)); // VBE: erase and change, else change
+            m.Vdp1.WriteReg16(0x25D00002, 3); // written in V-blank after V-blank-in
+            m.Master.InterruptTaken = v => { if (v == 0x41 && atVBlankOut < 0) atVBlankOut = m.Vdp1.DrawIndex; };
+            m.RunFrame();
+            m.Master.InterruptTaken = null;
+            Check(atVBlankOut >= 0 && atVBlankOut != before,
+                $"VDP1 manual {(vbe ? "erase and change" : "change")}: set during V-blank, the buffers change as it ends, by the V-blank-out interrupt ({before} then {atVBlankOut})");
         }
     }
 

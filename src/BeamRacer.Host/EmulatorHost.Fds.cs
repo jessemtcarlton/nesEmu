@@ -24,6 +24,7 @@ public sealed partial class EmulatorHost
         if (!MdCore.MarsBiosFile.SearchDirs.Contains(DataDir)) MdCore.MarsBiosFile.SearchDirs.Add(DataDir); // the 32X's three files
         if (!MdCore.McdBiosFile.SearchDirs.Contains(DataDir)) MdCore.McdBiosFile.SearchDirs.Add(DataDir); // the Sega CD's, by region
         if (!Ps1Core.Ps1BiosFile.SearchDirs.Contains(DataDir)) Ps1Core.Ps1BiosFile.SearchDirs.Add(DataDir); // a PlayStation BIOS put there, by region
+        if (!SaturnCore.SaturnBiosFile.SearchDirs.Contains(DataDir)) SaturnCore.SaturnBiosFile.SearchDirs.Add(DataDir); // a Saturn BIOS put there
         NesCore.Firmware.FirmwareIndex.Current = NesCore.Firmware.FirmwareIndex.Load(FirmwarePath); // the library's BIOS files (LibraryForm.Firmware.cs)
     }
 

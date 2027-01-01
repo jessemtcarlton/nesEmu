@@ -46,7 +46,7 @@ public partial class MainActivity
         _host.PceTurboGrafxSetting = Store.GetString(PrefPceRegion, "auto") switch { "pce" => false, "tg16" => true, _ => null };
         _host.PceMultitapSetting = Store.GetBoolean(PrefPceTap, true);
         _host.PceSixButtonSetting = Store.GetBoolean(PrefPceSix, false);
-        if (_controls != null) _controls.SixButtons = SixButtonsFor(_host.RunningSystem); // null while the activity starts
+        if (_controls != null) _controls.SixButtons = _host.RunningSystem == NesCore.Systems.ConsoleSystem.Saturn || SixButtonsFor(_host.RunningSystem); // null while the activity starts
         _host.SetVbDisplayMode((NesCore.Display.StereoView)Math.Max(0, Array.IndexOf(VbDisplayKeys, Store.GetString(PrefVbDisplay, "anaglyph"))));
         LoadStereoPrefs(); // MainActivity.Cardboard.cs
         PmCore.PmBios.Mode = (PmCore.PmBiosMode)Math.Clamp(Store.GetInt(PrefPmBios, 0), 0, 3);
@@ -358,12 +358,15 @@ public partial class MainActivity
     void ApplyConsoleControls()
     {
         var sys = NesCore.Systems.ConsoleSystems.InputFamily(_host.RunningSystem); // the 32X is played on the Mega Drive's pads
-        _controls.SixButtons = SixButtonsFor(sys);
+        // the Saturn on the Mega Drive layout with six buttons (TouchControlsView.Saturn)
+        _controls.Saturn = sys == NesCore.Systems.ConsoleSystem.Saturn;
+        _controls.SixButtons = _controls.Saturn || SixButtonsFor(sys);
         // the PlayStation on the Super NES layout: its diamond and L / R are Cross / Circle / Square / Triangle and L1 / R1 (TouchControlsView.Ps1Bits)
         _controls.Ps1 = sys == NesCore.Systems.ConsoleSystem.PlayStation;
         // the Nintendo 64 on the Virtual Boy layout: the left d-pad is the stick, the right one the C buttons, L the Z trigger
         _controls.N64 = sys == NesCore.Systems.ConsoleSystem.Nintendo64;
-        _controls.ConsoleLayout = _controls.Ps1 ? NesCore.Systems.ConsoleSystem.SuperNes : _controls.N64 ? NesCore.Systems.ConsoleSystem.VirtualBoy : sys;
+        _controls.ConsoleLayout = _controls.Ps1 ? NesCore.Systems.ConsoleSystem.SuperNes : _controls.N64 ? NesCore.Systems.ConsoleSystem.VirtualBoy
+            : _controls.Saturn ? NesCore.Systems.ConsoleSystem.MegaDrive : sys;
         if (GamepadInput.Ready) GamepadInput.Router.System = sys;
         // controllers claim players 3 and 4 with the NES's Four Score, or on the PC Engine with its multitap
         // and on the other consoles with as many players as the plugged devices take (two without a multitap; up to 8 with two)

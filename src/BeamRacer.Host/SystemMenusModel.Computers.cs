@@ -368,6 +368,7 @@ public sealed partial class SystemMenusModel
         ApplyTowns(s, h);
         ApplyPs1(s, h); // SystemMenusModel.PlayStation.cs
         ApplyN64(s, h); // SystemMenusModel.Nintendo64.cs
+        ApplySaturn(s, h); // SystemMenusModel.Saturn.cs
         ApplyPorts(s, h); // SystemMenusModel.Ports.cs
         ApplyAtari8(s, h);
         h.PlatformSettings = s.PlatformSettings;

@@ -195,9 +195,9 @@ public sealed class Input
                 }
                 continue;
             }
-            if (system is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance or ConsoleSystem.MegaDrive or ConsoleSystem.VirtualBoy || Platforms.IsPlugin(system))
+            if (system is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance or ConsoleSystem.MegaDrive or ConsoleSystem.VirtualBoy or ConsoleSystem.Saturn || Platforms.IsPlugin(system))
             {
-                // the core's own frame bytes (EmulatorHost.ForCore): Super NES and Mega Drive pads 1-2 in bytes 0-1 / 2-3 (a plugin
+                // the core's own frame bytes (EmulatorHost.ForCore): Super NES, Mega Drive and Saturn pads 1-2 in bytes 0-1 / 2-3 (a plugin
                 // platform's players 1-2 as standard-controller masks, EmulatorHost.PluginFrame), the
                 // GBA's and the Virtual Boy's pad in bytes 0-1
                 int c = InputResolver.Clean(v, system);

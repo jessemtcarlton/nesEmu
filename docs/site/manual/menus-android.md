@@ -379,6 +379,14 @@ MB)**, **Controllers plugged in** (1-4), **Pak in controller 1** to **4** (Contr
 running Nintendo 64 game. The touch controls use the Virtual Boy's layout: the left d-pad is the stick, the right one the C
 buttons, L is Z and Select is L. A Rumble Pak in controller 1 runs the phone's vibrator.
 
+### Saturn
+
+**Import a Saturn BIOS…** (kept in the app's files; used for every region) and **Forget the imported BIOS**, **Region**
+(Automatic (the disc's), Japan, North America, Europe (50 Hz)) and **Set the clock at power on** (the phone's time; off, the
+BIOS asks for the date and time). Each restarts a running Saturn game. Without an imported BIOS one in a library folder is
+used, the disc's region first. Discs (`.cue`, `.ccd`, `.iso`, `.chd`, or a zip of one) open from the library folder that holds
+their track files. The touch controls use the Mega Drive's six-button layout, with the Mode button as L.
+
 ### Atari computers
 
 **Model** (400 / 800, 800XL, 130XE), **Video standard** (Auto, NTSC (60 Hz), PAL (50 Hz)), **Operating system** (Auto, Built-in,

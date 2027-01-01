@@ -59,6 +59,9 @@ public static class RomFiles
     /// a PS-X EXE started in place of the BIOS shell).</summary>
     public static readonly string[] PlayStationExtensions = { ".cue", ".ccd", ".iso", ".chd", ".m3u", ".psx" };
 
+    /// <summary>Saturn discs (.cue / .ccd sheets and their tracks, .iso, .chd, an .m3u of a game's discs).</summary>
+    public static readonly string[] SaturnExtensions = { ".cue", ".ccd", ".iso", ".chd", ".m3u" };
+
     /// <summary>Nintendo 64 cartridges in any of the three byte orders (.z64 big-endian, .v64 byte-swapped, .n64 little-endian:
     /// the core finds the order by the header's first word, so a name that does not match its order still opens).</summary>
     public static readonly string[] Nintendo64Extensions = { ".z64", ".n64", ".v64" };
@@ -141,6 +144,7 @@ public static class RomFiles
         ConsoleSystem.Atari8Bit => Atari8BitFileExtensions,
         ConsoleSystem.FmTowns => FmTownsExtensions,
         ConsoleSystem.PlayStation => PlayStationExtensions,
+        ConsoleSystem.Saturn => SaturnExtensions,
         ConsoleSystem.Nintendo64 => Nintendo64Extensions,
         ConsoleSystem.Msx or ConsoleSystem.Msx2 => MsxExtensions,
         _ when Platforms.Find(system) is { IsBuiltIn: false } p => p.Extensions,
@@ -212,7 +216,7 @@ public static class RomFiles
     /// through the HD path (FrontFrame.CopyNarrow / CopyWide): the Mega Drive family's 320, the PC Engine family's 342 and 512,
     /// the VIC-20's and the C64's with their borders, the MSX2's 512, the FM Towns' 640 x 400 / 480, the Atari computers' 320.</summary>
     public static bool HasWidePicture(ConsoleSystem s) => IsMegaDriveFamily(s) || s == ConsoleSystem.SegaCd || IsPcEngineFamily(s) || IsCommodore(s) || IsMsx(s) || s == ConsoleSystem.FmTowns || s == ConsoleSystem.Atari8Bit
-        || s == ConsoleSystem.PlayStation || s == ConsoleSystem.Nintendo64;
+        || s == ConsoleSystem.PlayStation || s == ConsoleSystem.Nintendo64 || s == ConsoleSystem.Saturn;
 
     /// <summary>A CD image's name (.cue, .ccd, .iso, .chd).</summary>
     public static bool IsCdName(string fileName) => CdImage.IsCdName(fileName);
@@ -221,7 +225,9 @@ public static class RomFiles
     /// software manual's disc header), "PC Engine CD-ROM SYSTEM" at 20h of the data track's second sector a PC Engine CD one (as
     /// RetroAchievements' public hashing description finds it), "IPL4" at the start of the data track's first sector an FM Towns
     /// one (the boot sector the FM Towns boot ROM loads; FMTOWNS知識WIKI, IPL), "PLAYSTATION" as the system identifier of the
-    /// ISO 9660 volume descriptor in sector 16 a PlayStation one (psx-spx, CDROM file formats). Null for a music CD or anything else.</summary>
+    /// ISO 9660 volume descriptor in sector 16 a PlayStation one (psx-spx, CDROM file formats), "SEGA SEGASATURN " at the start
+    /// of the data track's first sector a Saturn one (the IP's hardware identifier, Sega's disc format standards). Null for a music
+    /// CD or anything else.</summary>
     public static ConsoleSystem? DetectCd(CdImage disc)
     {
         ArgumentNullException.ThrowIfNull(disc);
@@ -230,6 +236,7 @@ public static class RomFiles
         Span<byte> s = stackalloc byte[CdImage.UserDataSize];
         bool first = disc.ReadUser(t.Start, s);
         if (first && s[..14].SequenceEqual("SEGADISCSYSTEM"u8)) return ConsoleSystem.SegaCd;
+        if (first && s[..16].SequenceEqual("SEGA SEGASATURN "u8)) return ConsoleSystem.Saturn;
         if (first && s[..4].SequenceEqual("IPL4"u8)) return ConsoleSystem.FmTowns;
         if (t.Length > 1 && disc.ReadUser(t.Start + 1, s) && s.Slice(0x20, 23).SequenceEqual("PC Engine CD-ROM SYSTEM"u8)) return ConsoleSystem.PcEngineCd;
         if (t.Length > 16 && disc.ReadUser(t.Start + 16, s) && s.Slice(1, 5).SequenceEqual("CD001"u8) && s.Slice(8, 11).SequenceEqual("PLAYSTATION"u8))
@@ -251,7 +258,7 @@ public static class RomFiles
         for (int i = parts.Length - 2; i >= 0; i--)
         {
             string p = parts[i];
-            if (Library.RomIndex.FolderHint(p).System is { } s && s is ConsoleSystem.SegaCd or ConsoleSystem.PcEngineCd or ConsoleSystem.FmTowns or ConsoleSystem.PlayStation) return s;
+            if (Library.RomIndex.FolderHint(p).System is { } s && s is ConsoleSystem.SegaCd or ConsoleSystem.PcEngineCd or ConsoleSystem.FmTowns or ConsoleSystem.PlayStation or ConsoleSystem.Saturn) return s;
             if (p.Contains("FM Towns", StringComparison.OrdinalIgnoreCase) || p.Contains("FMTowns", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.FmTowns;
             if ((p.Contains("PC Engine", StringComparison.OrdinalIgnoreCase) || p.Contains("PC_Engine", StringComparison.OrdinalIgnoreCase)
                 || p.Contains("TurboGrafx", StringComparison.OrdinalIgnoreCase)) && p.Contains("CD", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.PcEngineCd;

@@ -185,7 +185,7 @@ public sealed partial class SaturnBus
 
     // ------------------------------------------------------------------ running
 
-    /// <summary>Runs one frame: VDP2 line by line, the frame-change of VDP1 and the V-blank interrupts at their lines.</summary>
+    /// <summary>Runs one frame: VDP2 line by line, VDP1's frame changes and the V-blank interrupts at their lines.</summary>
     public void RunFrame()
     {
         int lines = LinesPerFrame;
@@ -197,6 +197,7 @@ public sealed partial class SaturnBus
             if (Line == 0)
             {
                 Vdp2.VBlank = false;
+                Vdp1.VBlankOut();
                 Scu.VBlankOut();
             }
             RunTo(lineStart + hblank);
@@ -230,6 +231,7 @@ public sealed partial class SaturnBus
         Vdp2.VBlank = true;
         Vdp2.FrameDone();
         Vdp1.VBlankIn();
+        Smpc.VBlankIn();
         Scu.Raise(Scu.IrqVBlankIn);
     }
 

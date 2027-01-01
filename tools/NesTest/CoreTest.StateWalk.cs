@@ -25,6 +25,7 @@ static partial class CoreTest
         if (Want("pce")) PceWalk();
         if (Want("md")) MdWalk();
         if (Want("sms")) SmsWalk();
+        if (Want("saturn")) SaturnWalk();
         Console.WriteLine(_fail == 0 ? "statewalk: all passed" : $"statewalk: {_fail} FAILED");
         return _fail == 0 ? 0 : 1;
     }
@@ -203,6 +204,14 @@ static partial class CoreTest
         Func<IConsoleCore?> make = () => { var m = new Md { SampleRate = 48000, RegionOverride = MdRegion.Usa }; m.Load(data, "240pSuite.bin"); return m; };
         RawLoadAllocation(make()!, "Mega Drive 240p suite", 312);
         StateFileMutations(make, "Mega Drive 240p suite", 40);
+    }
+
+    /// <summary>The Saturn on BeamRacer's own test BIOS and disc (CoreTest.Saturn.cs): damaged state files are refused, the
+    /// console unchanged.</summary>
+    static void SaturnWalk()
+    {
+        Func<IConsoleCore?> make = () => SaturnTestConsole(0);
+        StateFileMutations(make, "Saturn test BIOS", 40);
     }
 
     static void SmsWalk()

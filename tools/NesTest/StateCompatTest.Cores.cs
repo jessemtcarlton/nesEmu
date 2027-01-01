@@ -208,6 +208,11 @@ static partial class StateCompatTest
             return n;
         }, 60, 60));
 
+        // the Saturn on BeamRacer's own test BIOS and disc (SaturnTestImages: a program counting in high work RAM, no Sega code)
+        var satBios = SaturnCore.SaturnTestImages.Bios();
+        var satIso = SaturnCore.SaturnTestImages.DiscIso();
+        list.Add(new("saturn", b => SaturnWith(b, satBios, satIso), 60, 60));
+
         string? bios = Environment.GetEnvironmentVariable("PS1_BIOS");
         if (bios != null && ps1Disc != null)
             list.Add(new("ps1", b => Ps1With(b, bios, ps1Disc), 900, 60, Shareable: false));
@@ -246,6 +251,22 @@ static partial class StateCompatTest
         discs.SetValue(CallStatic(cdType, "Open", cue), 0);
         Call(ps, "LoadDiscs", discs, new List<(string, string)> { ("disc", Path.GetFileName(cue)) }, 0);
         return ps;
+    }
+
+    /// <summary>The Saturn on a BIOS image with a disc image (.iso), in North America with the clock unset.</summary>
+    static object SaturnWith(Build b, byte[] biosImage, byte[] iso)
+    {
+        var sat = b.New("SaturnCore", "SaturnCore.Saturn");
+        var biosType = b.T("SaturnCore", "SaturnCore.SaturnBios");
+        var bios = CallStatic(biosType, "FromImage", biosImage);
+        var funcType = typeof(Func<>).MakeGenericType(biosType);
+        Set(sat, "BiosProvider", System.Linq.Expressions.Expression.Lambda(funcType, System.Linq.Expressions.Expression.Constant(bios, biosType)).Compile());
+        Set(sat, "SampleRate", 48000);
+        var cdType = b.T("NesCore", "NesCore.Media.CdImage");
+        var discs = Array.CreateInstance(cdType, 1);
+        discs.SetValue(CallStatic(cdType, "FromIso", "statecompat.iso", new MemoryStream(iso, false)), 0);
+        Call(sat, "LoadDiscs", discs, new List<(string, string)> { ("statecompat", "statecompat.iso") }, 0);
+        return sat;
     }
 
     /// <summary>A D64 named STATECOMPAT with one program file.</summary>
@@ -290,6 +311,7 @@ static partial class StateCompatTest
         "Ps1Core" => typeof(Ps1Core.Playstation).Assembly,
         "CommodoreCore" => typeof(CommodoreCore.C64).Assembly,
         "N64Core" => typeof(N64Core.Nintendo64).Assembly,
+        "SaturnCore" => typeof(SaturnCore.Saturn).Assembly,
         _ => throw new ArgumentException(name),
     });
 
@@ -465,7 +487,7 @@ static partial class StateCompatTest
             var here = ThisBuild();
             foreach (var s in CoreScenarios(work, null))
             {
-                if (s.Name is not ("pce" or "sgx" or "pcecd" or "c64-disk" or "n64")) continue;
+                if (s.Name is not ("pce" or "sgx" or "pcecd" or "c64-disk" or "n64" or "saturn")) continue;
                 var a = new Core(s.Make(here));
                 var buf = new float[16384];
                 uint p = 0, q = 0;
@@ -493,12 +515,13 @@ static partial class StateCompatTest
                 Refused("a version 1 state of a build whose layout is not kept", v1, "incompatible");
 
                 // a later build that renamed a field: the field is unknown here (skipped) and this build's field gets its power-on value
-                bool c64 = s.Name.StartsWith("c64", StringComparison.Ordinal), n64 = s.Name == "n64";
-                string field = c64 ? "_todDivider" : n64 ? "_branch" : "_timerReload";
+                bool c64 = s.Name.StartsWith("c64", StringComparison.Ordinal), n64 = s.Name == "n64", sat = s.Name == "saturn";
+                string field = c64 ? "_todDivider" : n64 ? "_branch" : sat ? "_doneAt" : "_timerReload";
                 string? rerr = null;
                 var renamed = CoreEdit(st, body => SnesRename(body, field, field[..^1] + "Z"));
                 var c = new Core(s.Make(here));
-                object owner = c64 ? ((CommodoreCore.C64)c.Object).Cia1 : n64 ? ((N64Core.Nintendo64)c.Object).Machine.Cpu : c.Object;
+                object owner = c64 ? ((CommodoreCore.C64)c.Object).Cia1 : n64 ? ((N64Core.Nintendo64)c.Object).Machine.Cpu
+                    : sat ? ((SaturnCore.Saturn)c.Object).Machine.Smpc : c.Object;
                 var fi = owner.GetType().GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!;
                 fi.SetValue(owner, Convert.ChangeType(77, fi.FieldType, System.Globalization.CultureInfo.InvariantCulture)); // to be set back to its power-on value by the load
                 try { c.LoadState(renamed); } catch (TargetInvocationException e) when (e.InnerException is InvalidDataException d) { rerr = d.Message; }
@@ -552,6 +575,7 @@ static partial class StateCompatTest
             PceCore.Pce p => Enumerable.Range(0, p.SuperGrafx ? 0x8000 : 0x2000).Select(i => p.Peek(0x1F0000 + i)).ToArray(),
             CommodoreCore.CbmMachine m => m.Ram,
             N64Core.Nintendo64 n => n.Machine.Rdram,
+            SaturnCore.Saturn sat => sat.Machine.HighWram,
             _ => throw new ArgumentException(o.GetType().Name),
         };
         return Ram(x).AsSpan().SequenceEqual(Ram(y));
@@ -561,7 +585,7 @@ static partial class StateCompatTest
     static byte[] CoreEdit(byte[] state, Func<byte[], byte[]> change)
     {
         uint magic = BitConverter.ToUInt32(state, 0);
-        int head = magic == 0x58535350 ? 20 : magic == 0x34364E42 ? 16 : 24; // the PlayStation's, the Nintendo 64's ("BN64"), the others'
+        int head = magic is 0x58535350 or 0x54415353 ? 20 : magic == 0x34364E42 ? 16 : 24; // the PlayStation's and the Saturn's ("SSAT"), the Nintendo 64's ("BN64"), the others'
         var z = new MemoryStream();
         using (var br = new System.IO.Compression.BrotliStream(new MemoryStream(state, head, state.Length - head), System.IO.Compression.CompressionMode.Decompress)) br.CopyTo(z);
         var body = change(z.ToArray());

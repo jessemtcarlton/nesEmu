@@ -264,6 +264,11 @@ public sealed class InputSettings
         GameAction.PsLStickUp, GameAction.PsLStickDown, GameAction.PsLStickLeft, GameAction.PsLStickRight,
         GameAction.PsRStickUp, GameAction.PsRStickDown, GameAction.PsRStickLeft, GameAction.PsRStickRight];
 
+    // the Saturn pad (on the PlayStation's rows, as on the desktop): the d-pad, A B C on Cross / Circle / R1, X Y Z on Square /
+    // Triangle / L1, L R on L2 / R2, Start
+    static readonly GameAction[] SaturnRows = [GameAction.Up, GameAction.Down, GameAction.Left, GameAction.Right,
+        GameAction.SnesB, GameAction.SnesA, GameAction.PsR1, GameAction.SnesY, GameAction.SnesX, GameAction.PsL1, GameAction.PsL2, GameAction.PsR2, GameAction.Start];
+
     // the Nintendo 64 pad (on the PlayStation's rows, as on the desktop): the d-pad, A, B, Z, L, R, Start, the stick and the C buttons
     static readonly GameAction[] N64Rows = [GameAction.Up, GameAction.Down, GameAction.Left, GameAction.Right,
         GameAction.SnesB, GameAction.SnesY, GameAction.PsL2, GameAction.PsL1, GameAction.PsR1, GameAction.Start,
@@ -286,6 +291,7 @@ public sealed class InputSettings
         ConsoleSystem.PcEngine => PceRows,
         ConsoleSystem.PlayStation => Ps1Rows,
         ConsoleSystem.Nintendo64 => N64Rows,
+        ConsoleSystem.Saturn => SaturnRows,
         JissenMahjong.SetupId => MahjongRows,
         _ => NesRows,
     };
@@ -367,6 +373,18 @@ public sealed class InputSettings
                 case (int)GameAction.SnesY: return "Square";
                 case (int)GameAction.SnesX: return "Triangle";
                 case >= (int)GameAction.PsL1 and <= (int)GameAction.PsAnalog: return ActionNames[a]["PlayStation ".Length..];
+            }
+        if (system == ConsoleSystem.Saturn) // SaturnCore.Saturn.PadButtons
+            switch (a)
+            {
+                case (int)GameAction.SnesB: return "A";
+                case (int)GameAction.SnesA: return "B";
+                case (int)GameAction.PsR1: return "C";
+                case (int)GameAction.SnesY: return "X";
+                case (int)GameAction.SnesX: return "Y";
+                case (int)GameAction.PsL1: return "Z";
+                case (int)GameAction.PsL2: return "L";
+                case (int)GameAction.PsR2: return "R";
             }
         if (system == ConsoleSystem.Nintendo64) // N64Core.Nintendo64.PadButtons
             switch (a)
@@ -752,6 +770,8 @@ public sealed class InputSettings
             >= (int)GameAction.PsRStickUp and <= (int)GameAction.PsRStickRight => 1 << (10 + a - (int)GameAction.PsRStickUp),
             _ => 0,
         },
+        // SaturnCore.Saturn.PadButtons (Up Down Left Right A B C X Y Z L R Start), by SaturnRows
+        ConsoleSystem.Saturn => Array.IndexOf(SaturnRows, (GameAction)a) is var i and >= 0 ? 1 << i : 0,
         ConsoleSystem.PokemonMini when a == (int)GameAction.PmShake => InputRouter.ShakeBit,
         _ => ActionBit(a),
     };
@@ -1481,7 +1501,7 @@ public sealed class InputRouter
                     m[p] |= Bits(b, sys);
                 }
         }
-        if (sys is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance or ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X or ConsoleSystem.SegaCd or ConsoleSystem.VirtualBoy or ConsoleSystem.PcEngine or ConsoleSystem.PlayStation or ConsoleSystem.Nintendo64)
+        if (sys is ConsoleSystem.SuperNes or ConsoleSystem.GameBoyAdvance or ConsoleSystem.MegaDrive or ConsoleSystem.Sega32X or ConsoleSystem.SegaCd or ConsoleSystem.VirtualBoy or ConsoleSystem.PcEngine or ConsoleSystem.PlayStation or ConsoleSystem.Nintendo64 or ConsoleSystem.Saturn)
         {
             // the console's own pad bits (12 / 10 / 14 / 17 of them); no turbo buttons
             o.P1 = m[0]; o.P2 = m[1]; o.P3 = m[2]; o.P4 = m[3]; o.P5 = m[4]; o.P6 = m[5]; o.P7 = m[6]; o.P8 = m[7];

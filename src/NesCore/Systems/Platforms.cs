@@ -76,6 +76,7 @@ public static class Platforms
             B(ConsoleSystem.Msx2, "msx2", "Microsoft - MSX2"),
             B(ConsoleSystem.FmTowns, "fmtowns", "Fujitsu - FM Towns"),
             B(ConsoleSystem.PlayStation, "ps1", "Sony - PlayStation"),
+            B(ConsoleSystem.Saturn, "saturn", "Sega - Saturn"),
             B(ConsoleSystem.Nintendo64, "n64", "Nintendo - Nintendo 64 (BigEndian)", "Nintendo - Nintendo 64 (ByteSwapped)", "Nintendo - Nintendo 64"),
         ];
     }

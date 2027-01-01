@@ -85,12 +85,12 @@ public sealed unsafe partial class RetroCore : IDisposable
         Frontend.Env(RetroEnvironment.SetSupportAchievements, &yes);
         ulong quirks = 0; // states are complete, fixed in size and need no frame run first
         Frontend.Env(RetroEnvironment.SetSerializationQuirks, &quirks);
-        if (Built.Any(f => f.Systems.Contains(ConsoleSystem.SegaCd) || f.Systems.Contains(ConsoleSystem.PlayStation)))
+        if (Built.Any(f => f.Systems.Contains(ConsoleSystem.SegaCd) || f.Systems.Contains(ConsoleSystem.PlayStation) || f.Systems.Contains(ConsoleSystem.Saturn)))
         {
             // retro_system_content_info_override[]: discs need their path (a cue sheet names its track files; a CHD is read in place); { NULL } ends it.
             // Kept for the life of the process, as the frontend may keep the pointer.
             var o = (byte*)NativeMemory.AllocZeroed(32);
-            *(IntPtr*)o = Utf8(Built.Any(f => f.Id == "ps1") ? "cue|ccd|iso|chd|m3u" : "cue|ccd|iso|chd"); // a PlayStation .m3u names its discs
+            *(IntPtr*)o = Utf8(Built.Any(f => f.Id is "ps1" or "saturn") ? "cue|ccd|iso|chd|m3u" : "cue|ccd|iso|chd"); // a PlayStation or Saturn .m3u names its discs
             o[8] = 1; // need_fullpath
             Frontend.Env(RetroEnvironment.SetContentInfoOverride, o);
         }
@@ -442,6 +442,8 @@ public sealed unsafe partial class RetroCore : IDisposable
         long need = StateHeader + Math.Max(portable, raw);
         // room for growth inside a session (a cartridge or medium that adds data later); 4 KB steps
         need += need / 4 + 65536;
+        // the Saturn's memories are saved as their non-zero pages, nearly none at power on: room for all of them (4.6 MB)
+        if (_core.System == ConsoleSystem.Saturn) need = Math.Max(need, StateHeader + portable + (5L << 20));
         return (int)((need + 4095) & ~4095L);
     }
 

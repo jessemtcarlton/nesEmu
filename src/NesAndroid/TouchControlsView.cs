@@ -109,6 +109,9 @@ public sealed class TouchControlsView : View
     /// <summary>A Nintendo 64 game on the Virtual Boy layout: the left d-pad is the stick (pushed all the way), the right d-pad the
     /// C buttons, A / B, L the Z trigger, R, Select the L button, Start.</summary>
     public bool N64 { get; set; }
+    /// <summary>A Saturn game on the Mega Drive layout with six buttons: A B C and X Y Z where the Mega Drive has them, Start, and
+    /// the Mode pill as the L button (R is on a controller only).</summary>
+    public bool Saturn { get; set; }
     bool Snes => _console == ConsoleSystem.SuperNes;
     /// <summary>The Virtual Boy: a second d-pad on the right with A / B under it, Select / Start under the left one, L / R.</summary>
     bool Vb => _console == ConsoleSystem.VirtualBoy;
@@ -146,7 +149,7 @@ public sealed class TouchControlsView : View
     string LabelA => Sega ? "2" : Pce ? "I" : "A";
     string LabelB => Sega ? "1" : Pce ? "II" : "B";
     string LabelStart => Pm ? "POWER" : Gw ? "GAME A" : Sega ? _console == ConsoleSystem.GameGear ? "START" : "PAUSE" : Pce ? "RUN" : "START";
-    string LabelSelect => Sega ? LabelStart : Mega ? "MODE" : Gw ? "GAME B" : N64 ? "L" : "SELECT";
+    string LabelSelect => Sega ? LabelStart : Saturn ? "L" : Mega ? "MODE" : Gw ? "GAME B" : N64 ? "L" : "SELECT";
     Action? _clearAim, _releasePaddleButton;
     int _pdId = -1; float _pdX; long _pdT; bool _pdMoved;
     public delegate bool NesMapper(double x, double y, out int nx, out int ny);
@@ -785,6 +788,11 @@ public sealed class TouchControlsView : View
                 | Bit(Controller.Select, 1 << 8) | Bit(RBit, 1 << 9) | ((mask >> RightShift) & 0xF0) << 6
                 | Bit(Controller.Up, EmulatorHost.StickUp) | Bit(Controller.Down, EmulatorHost.StickDown)
                 | Bit(Controller.Left, EmulatorHost.StickLeft) | Bit(Controller.Right, EmulatorHost.StickRight);
+        // the Saturn on the Mega Drive layout (SaturnCore.Saturn.PadButtons: Up Down Left Right A B C X Y Z L R Start)
+        if (Saturn)
+            return Bit(Controller.Up, 1 << 0) | Bit(Controller.Down, 1 << 1) | Bit(Controller.Left, 1 << 2) | Bit(Controller.Right, 1 << 3)
+                | Bit(YBit, 1 << 4) | Bit(Controller.B, 1 << 5) | Bit(Controller.A, 1 << 6) | Bit(LBit, 1 << 7) | Bit(XBit, 1 << 8) | Bit(RBit, 1 << 9)
+                | Bit(Controller.Select, 1 << 10) | Bit(Controller.Start, 1 << 12);
         if (Ps1)
             return Bit(Controller.Up, 1 << 0) | Bit(Controller.Down, 1 << 1) | Bit(Controller.Left, 1 << 2) | Bit(Controller.Right, 1 << 3)
                 | Bit(Controller.B, 1 << 4) | Bit(Controller.A, 1 << 5) | Bit(YBit, 1 << 6) | Bit(XBit, 1 << 7)

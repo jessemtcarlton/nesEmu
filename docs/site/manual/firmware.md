@@ -82,6 +82,13 @@ routines need the original OS.
   Without a chosen file the BIOS is looked for in the library folders (by its hash), the settings folder and the disc's
   folder, the disc's region first. A disc opened with no BIOS found says so and, on the desktop, asks for the file.
   **Fast boot (skip the BIOS intro)** starts the game where the BIOS would show its intro (no BIOS code is changed).
+- Saturn: desktop **Emulation > Saturn** (**Set the BIOS file…**: used for every region and read where it is, never copied;
+  **Use the library's BIOS (forget the file)**); Android ☰ > **Settings…** > **Saturn** > **Import a Saturn BIOS…** (kept in
+  the app's files) and **Forget the imported BIOS**; libretro: a known BIOS name (`sega_101.bin`, `mpr-17933.bin` and the
+  others of `SaturnBios.KnownFileNames`) in the system directory. BeamRacer has no Saturn BIOS of its own, so every disc needs
+  yours. Without a chosen file the BIOS is looked for in the library folders (by its hash), the settings folder and the
+  disc's folder: the disc's region's usual one first (1.01 for Japan, 1.01a for North America and Europe), then another of
+  the region, then any known one. A disc opened with no BIOS found says so and, on the desktop, asks for the file.
 
 BeamRacer's own Commodore firmware loads and runs cartridges, programs (`.prg`), tapes and disks and has a small BASIC
 (LOAD, RUN, LIST, PRINT, variables, FOR, GOSUB, DIM, POKE / PEEK and the common functions). Disk programs that bring their own

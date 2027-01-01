@@ -9,319 +9,319 @@
       "title": "Alone in the Dark - One-Eyed Jack's Revenge (USA)",
       "status": "fails",
       "check": "partial",
-      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 720; pictures drawn in 457, 1 different pictures in the last 10 s; 238 fps headless; seen in the pictures: nothing: a black screen throughout"
+      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 720; pictures drawn in 2845, 2 different pictures in the last 10 s; 193 fps headless; seen in the pictures: the title with Press Start Button; with Start a black screen"
     },
     {
       "title": "Area 51 (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 720; pictures drawn in 3056, 10 different pictures in the last 10 s; 147 fps headless; seen in the pictures: the intro movie and the title, inside the game's fence frame"
+      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 720; pictures drawn in 3193, 10 different pictures in the last 10 s; 138 fps headless; seen in the pictures: the intro movie and the title, inside the game's fence frame"
     },
     {
       "title": "Astal (USA) (3S)",
       "status": "fails",
       "check": "partial",
-      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 720; pictures drawn in 566, 1 different pictures in the last 10 s; 277 fps headless; seen in the pictures: nothing: a black screen throughout"
+      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 720; pictures drawn in 566, 1 different pictures in the last 10 s; 273 fps headless; seen in the pictures: nothing: a black screen throughout"
     },
     {
       "title": "Battle Arena Toshinden Remix (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 727; pictures drawn in 1638, 9 different pictures in the last 10 s; 168 fps headless; seen in the pictures: the title menu; with Start the player select and a fight"
+      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 727; pictures drawn in 1638, 9 different pictures in the last 10 s; 164 fps headless; seen in the pictures: the title menu; with Start the player select and a fight"
     },
     {
       "title": "Battle Arena Toshinden URA - Ultimate Revenge Attack (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 726; pictures drawn in 2420, 10 different pictures in the last 10 s; 145 fps headless; seen in the pictures: the Sega logo, then its demo fights"
+      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 726; pictures drawn in 2418, 10 different pictures in the last 10 s; 142 fps headless; seen in the pictures: black at most sampled frames before Start; with Start the player select at high resolution, drawn in the top half only and partly garbled"
     },
     {
       "title": "Crow, The - City of Angels (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 720; pictures drawn in 2986, 9 different pictures in the last 10 s; 137 fps headless; seen in the pictures: the credits, the Content, Acclaim and Gray Matter logos, the title"
+      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 720; pictures drawn in 2986, 9 different pictures in the last 10 s; 135 fps headless; seen in the pictures: the credits, the Content, Acclaim and Gray Matter logos, the title"
     },
     {
       "title": "Custom Web Browser (Version 3.0) (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 726; pictures drawn in 3330, 10 different pictures in the last 10 s; 113 fps headless; seen in the pictures: the PlanetWeb screen with a modem error box, then the registration page"
+      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 726; pictures drawn in 3291, 10 different pictures in the last 10 s; 115 fps headless; seen in the pictures: the PlanetWeb screen with a modem error box, then the registration page"
     },
     {
       "title": "Doom (USA)",
       "status": "fails",
       "check": "partial",
-      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 729; pictures drawn in 2647, 1 different pictures in the last 10 s; 128 fps headless; seen in the pictures: the title's fire only at the right and bottom edges, the title picture; with Start the status bar with the 3D view black"
+      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 729; pictures drawn in 2646, 1 different pictures in the last 10 s; 124 fps headless; seen in the pictures: the title's fire only at the right and bottom edges, the title picture; with Start the status bar with the 3D view black"
     },
     {
       "title": "Duke Nukem 3D (USA)",
       "status": "fails",
       "check": "partial",
-      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 720; pictures drawn in 2630, 2 different pictures in the last 10 s; 285 fps headless; seen in the pictures: the Sega licence screen, dark logos, the title"
+      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 720; pictures drawn in 1752, 1 different pictures in the last 10 s; 340 fps headless; seen in the pictures: the Sega licence screen, dark logos, the title"
     },
     {
       "title": "Gals Panic SS (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "3600 frames on Saturn 1.01 (J): the BIOS read the first file at frame 460, the game's code ran from frame 714; pictures drawn in 3044, 10 different pictures in the last 10 s; 118 fps headless; seen in the pictures: the title, then the girls' profile screens"
+      "reason": "3600 frames on Saturn 1.01 (J): the BIOS read the first file at frame 460, the game's code ran from frame 714; pictures drawn in 2893, 9 different pictures in the last 10 s; 117 fps headless; seen in the pictures: the title, then the girls' profile screens"
     },
     {
       "title": "Gex (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 720; pictures drawn in 2706, 7 different pictures in the last 10 s; 182 fps headless; seen in the pictures: the Crystal Dynamics screen, the intro movie, the Gex logo, a level's 3D view"
+      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 720; pictures drawn in 2706, 7 different pictures in the last 10 s; 176 fps headless; seen in the pictures: the Crystal Dynamics screen, the intro movie, the Gex logo, a level's 3D view"
     },
     {
       "title": "House of the Dead, The (USA)",
-      "status": "fails",
-      "check": "partial",
-      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 729; pictures drawn in 496, 1 different pictures in the last 10 s; 228 fps headless; seen in the pictures: nothing: a black screen throughout"
+      "status": "ok",
+      "check": "boots",
+      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 729; pictures drawn in 3007, 10 different pictures in the last 10 s; 132 fps headless; seen in the pictures: the title with Press Start Button, then its attract play with the gun sight (Hold your fire)"
     },
     {
       "title": "Iron Man & X-O Manowar in Heavy Metal (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 720; pictures drawn in 1640, 6 different pictures in the last 10 s; 154 fps headless; seen in the pictures: the Acclaim and Realtime logos and an intro scene, then black"
+      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 720; pictures drawn in 1652, 5 different pictures in the last 10 s; 149 fps headless; seen in the pictures: the Acclaim and Realtime logos and an intro scene, then black"
     },
     {
       "title": "Lunar - Silver Star Story Complete (Japan)",
-      "status": "ok",
-      "check": "boots",
-      "reason": "3600 frames on Saturn 1.01 (J): the BIOS read the first file at frame 460, the game's code ran from frame 718; pictures drawn in 3120, 3 different pictures in the last 10 s; 202 fps headless; seen in the pictures: its screen saying the game needs the Twin Operator movie card or a Hi-Saturn (no MPEG card is emulated)"
+      "status": "fails",
+      "check": "partial",
+      "reason": "3600 frames on Saturn 1.01 (J): the BIOS read the first file at frame 460, the game's code ran from frame 718; pictures drawn in 3121, 1 different pictures in the last 10 s; 211 fps headless; seen in the pictures: its screen saying the game needs the Twin Operator movie card or a Hi-Saturn (no MPEG card is emulated)"
     },
     {
       "title": "Lunar 2 - Eternal Blue (Japan) (Disc 1)",
       "status": "fails",
       "check": "partial",
-      "reason": "3600 frames on Saturn 1.01 (J): the BIOS read the first file at frame 460, the game's code ran from frame 715; pictures drawn in 452, 1 different pictures in the last 10 s; 310 fps headless; seen in the pictures: nothing: a black screen throughout"
+      "reason": "3600 frames on Saturn 1.01 (J): the BIOS read the first file at frame 460, the game's code ran from frame 715; pictures drawn in 453, 1 different pictures in the last 10 s; 310 fps headless; seen in the pictures: nothing: a black screen throughout"
     },
     {
       "title": "Lunar 2 - Eternal Blue (Japan) (Disc 2)",
       "status": "fails",
       "check": "partial",
-      "reason": "3600 frames on Saturn 1.01 (J): the BIOS read the first file at frame 460, the game's code ran from frame 715; pictures drawn in 452, 1 different pictures in the last 10 s; 308 fps headless; seen in the pictures: nothing: a black screen throughout"
+      "reason": "3600 frames on Saturn 1.01 (J): the BIOS read the first file at frame 460, the game's code ran from frame 715; pictures drawn in 453, 1 different pictures in the last 10 s; 300 fps headless; seen in the pictures: nothing: a black screen throughout"
     },
     {
       "title": "Magic Knight Rayearth (USA)",
-      "status": "fails",
-      "check": "partial",
-      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 729; pictures drawn in 1426, 2 different pictures in the last 10 s; 168 fps headless; seen in the pictures: the first intro picture, then black"
+      "status": "ok",
+      "check": "boots",
+      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 729; pictures drawn in 1290, 3 different pictures in the last 10 s; 182 fps headless; seen in the pictures: the intro's pictures (black again at the last one)"
     },
     {
       "title": "Magical Drop (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "3600 frames on Saturn 1.01 (J): the BIOS read the first file at frame 460, the game's code ran from frame 715; pictures drawn in 2472, 3 different pictures in the last 10 s; 142 fps headless; seen in the pictures: the Data East logo, the intro, the title; with Start a game screen"
+      "reason": "3600 frames on Saturn 1.01 (J): the BIOS read the first file at frame 460, the game's code ran from frame 715; pictures drawn in 2473, 3 different pictures in the last 10 s; 141 fps headless; seen in the pictures: the Data East logo, the intro, the title; with Start a game screen"
     },
     {
       "title": "Magical Drop 2 (Japan)",
       "status": "ok",
       "check": "boots",
-      "reason": "3600 frames on Saturn 1.01 (J): the BIOS read the first file at frame 460, the game's code ran from frame 715; pictures drawn in 2641, 8 different pictures in the last 10 s; 138 fps headless; seen in the pictures: the intro, the title; with Start the controls screen and a game (paused by the next Start)"
+      "reason": "3600 frames on Saturn 1.01 (J): the BIOS read the first file at frame 460, the game's code ran from frame 715; pictures drawn in 2642, 8 different pictures in the last 10 s; 133 fps headless; seen in the pictures: the intro, the title; with Start the controls screen and a game (paused by the next Start)"
     },
     {
       "title": "Magical Drop III - Toretate Zoukan-gou! (Japan) (2M)",
       "status": "ok",
       "check": "boots",
-      "reason": "3600 frames on Saturn 1.01 (J): the BIOS read the first file at frame 460, the game's code ran from frame 715; pictures drawn in 2321, 8 different pictures in the last 10 s; 133 fps headless; seen in the pictures: the Data East logo; with Start the mode select"
+      "reason": "3600 frames on Saturn 1.01 (J): the BIOS read the first file at frame 460, the game's code ran from frame 715; pictures drawn in 2322, 8 different pictures in the last 10 s; 131 fps headless; seen in the pictures: the Data East logo; with Start the mode select"
     },
     {
       "title": "Mega Man 8 (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 729; pictures drawn in 2958, 10 different pictures in the last 10 s; 156 fps headless; seen in the pictures: the intro movie, with fine stripes over it"
+      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 729; pictures drawn in 2713, 10 different pictures in the last 10 s; 145 fps headless; seen in the pictures: the intro movie, with fine stripes over it"
     },
     {
       "title": "Mega Man X3 (Europe)",
       "status": "ok",
       "check": "boots",
-      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 333, the game's code ran from frame 539; pictures drawn in 1748, 5 different pictures in the last 10 s; 147 fps headless; seen in the pictures: the Virgin logo and the intro's first picture, then black"
+      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 333, the game's code ran from frame 539; pictures drawn in 1780, 5 different pictures in the last 10 s; 143 fps headless; seen in the pictures: the intro movie, with fine stripes over it"
     },
     {
       "title": "Mega Man X4 (USA)",
-      "status": "ok",
-      "check": "boots",
-      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 475; pictures drawn in 2298, 10 different pictures in the last 10 s; 153 fps headless; seen in the pictures: the title movie, with fine stripes over it"
+      "status": "fails",
+      "check": "partial",
+      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 475; pictures drawn in 1440, 1 different pictures in the last 10 s; 133 fps headless; seen in the pictures: the title movie with fine stripes over it, then the title with Press Start Button; with Start a black screen"
     },
     {
       "title": "Mortal Kombat II (Europe)",
       "status": "ok",
       "check": "boots",
-      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 333, the game's code ran from frame 539; pictures drawn in 2576, 7 different pictures in the last 10 s; 181 fps headless; seen in the pictures: the credits, the Probe logo, the story; with Start the fighter select and a fight"
+      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 333, the game's code ran from frame 539; pictures drawn in 2577, 7 different pictures in the last 10 s; 185 fps headless; seen in the pictures: the credits, the Probe logo, the story; with Start the fighter select and a fight"
     },
     {
       "title": "Mortal Kombat II (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 720; pictures drawn in 2380, 7 different pictures in the last 10 s; 218 fps headless; seen in the pictures: the credits, the Probe logo; with Start the fighter select and a fight"
+      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 720; pictures drawn in 2370, 7 different pictures in the last 10 s; 216 fps headless; seen in the pictures: the credits, the Probe logo; with Start the fighter select and a fight"
     },
     {
       "title": "Mortal Kombat II Kanzenban (Japan) (4S)",
       "status": "ok",
       "check": "boots",
-      "reason": "3600 frames on Saturn 1.01 (J): the BIOS read the first file at frame 460, the game's code ran from frame 706; pictures drawn in 2373, 7 different pictures in the last 10 s; 220 fps headless; seen in the pictures: the credits, the Probe logo; with Start the fighter select and a fight"
+      "reason": "3600 frames on Saturn 1.01 (J): the BIOS read the first file at frame 460, the game's code ran from frame 706; pictures drawn in 2380, 7 different pictures in the last 10 s; 219 fps headless; seen in the pictures: the credits, the Probe logo; with Start the fighter select and a fight"
     },
     {
       "title": "Mortal Kombat Trilogy (USA)",
       "status": "fails",
       "check": "partial",
-      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 720; pictures drawn in 3113, 1 different pictures in the last 10 s; 154 fps headless; seen in the pictures: the Midway logo, the credits and story, the main menu"
+      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 720; pictures drawn in 3113, 1 different pictures in the last 10 s; 114 fps headless; seen in the pictures: the Midway logo, the credits and story, the main menu"
     },
     {
       "title": "Panzer Dragoon (USA) (5S)",
       "status": "ok",
       "check": "boots",
-      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 727; pictures drawn in 2074, 7 different pictures in the last 10 s; 158 fps headless; seen in the pictures: dark title text, then with Start the first stage's 3D view"
+      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 727; pictures drawn in 2078, 7 different pictures in the last 10 s; 129 fps headless; seen in the pictures: dark title text, then with Start the first stage's 3D view"
     },
     {
       "title": "Private Idol Disc Vol. 1 - Yuu Kinoshita (Japan)",
       "status": "fails",
       "check": "partial",
-      "reason": "3600 frames on Saturn 1.01 (J): the BIOS read the first file at frame 460, the game's code ran from frame 706; pictures drawn in 3331, 1 different pictures in the last 10 s; 294 fps headless; seen in the pictures: the Sega licence screen only"
+      "reason": "3600 frames on Saturn 1.01 (J): the BIOS read the first file at frame 460, the game's code ran from frame 706; pictures drawn in 1676, 1 different pictures in the last 10 s; 194 fps headless; seen in the pictures: the Sega licence screen, then a few stray dots on black"
     },
     {
       "title": "Quake (USA)",
-      "status": "fails",
-      "check": "partial",
-      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 720; pictures drawn in 3287, 1 different pictures in the last 10 s; 251 fps headless; seen in the pictures: its backup memory question box (Yes / No), where it waits (Start does not answer it)"
+      "status": "ok",
+      "check": "boots",
+      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 720; pictures drawn in 3109, 8 different pictures in the last 10 s; 120 fps headless; seen in the pictures: its backup memory question; with Start the title and legal screen, then a screen of coloured noise bands (the next part not drawn right)"
     },
     {
       "title": "Rayman (USA) (R2)",
       "status": "ok",
       "check": "boots",
-      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 729; pictures drawn in 2594, 8 different pictures in the last 10 s; 139 fps headless; seen in the pictures: the title with Press Start"
+      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 729; pictures drawn in 2595, 8 different pictures in the last 10 s; 127 fps headless; seen in the pictures: the title with Press Start"
     },
     {
       "title": "Road Rash (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 720; pictures drawn in 1251, 5 different pictures in the last 10 s; 263 fps headless; seen in the pictures: the EA logo, then black"
+      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 720; pictures drawn in 1530, 4 different pictures in the last 10 s; 235 fps headless; seen in the pictures: the EA logo, black; with Start its Game Loading screen"
     },
     {
       "title": "SegaSaturn Electronic Book Operator (Japan)",
       "status": "fails",
       "check": "fail",
-      "reason": "3600 frames on Saturn 1.01 (J): the BIOS read the first file at frame 460 but the game's code never ran; pictures drawn in 3331, 1 different pictures in the last 10 s; 227 fps headless; seen in the pictures: the Sega licence screen only"
+      "reason": "3600 frames on Saturn 1.01 (J): the BIOS read the first file at frame 460 but the game's code never ran; pictures drawn in 3332, 1 different pictures in the last 10 s; 229 fps headless; seen in the pictures: the Sega licence screen only"
     },
     {
       "title": "SegaSaturn FDD Operator (Japan)",
-      "status": "fails",
-      "check": "partial",
-      "reason": "3600 frames on Saturn 1.01 (J): the BIOS read the first file at frame 460, the game's code ran from frame 706; pictures drawn in 3322, 1 different pictures in the last 10 s; 223 fps headless; seen in the pictures: its \"getting data\" screen, where it waits (no floppy drive is emulated)"
+      "status": "ok",
+      "check": "boots",
+      "reason": "3600 frames on Saturn 1.01 (J): the BIOS read the first file at frame 460, the game's code ran from frame 706; pictures drawn in 3323, 8 different pictures in the last 10 s; 199 fps headless; seen in the pictures: its \"getting data\" screen; with Start its backup data manager for the console's memory (no floppy drive is emulated)"
     },
     {
       "title": "SegaSaturn Internet 2 (Japan)",
       "status": "fails",
       "check": "partial",
-      "reason": "3600 frames on Saturn 1.01 (J): the BIOS read the first file at frame 460, the game's code ran from frame 706; pictures drawn in 3174, 1 different pictures in the last 10 s; 169 fps headless; seen in the pictures: the title, then its browser saying no modem is ready"
+      "reason": "3600 frames on Saturn 1.01 (J): the BIOS read the first file at frame 460, the game's code ran from frame 706; pictures drawn in 3175, 2 different pictures in the last 10 s; 141 fps headless; seen in the pictures: the title, then its browser saying no modem is ready"
     },
     {
       "title": "SimCity 2000 (USA)",
       "status": "fails",
       "check": "partial",
-      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 729; pictures drawn in 466, 1 different pictures in the last 10 s; 435 fps headless; seen in the pictures: nothing: a black screen throughout"
+      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 729; pictures drawn in 3185, 1 different pictures in the last 10 s; 253 fps headless; seen in the pictures: the title and its main menu (Load City, Start New City...)"
     },
     {
       "title": "Sonic 3D Blast (USA)",
-      "status": "fails",
-      "check": "partial",
-      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 729; pictures drawn in 2563, 2 different pictures in the last 10 s; 144 fps headless; seen in the pictures: the Sega logo, the TrueMotion screen, the intro movie, the title"
+      "status": "ok",
+      "check": "boots",
+      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 729; pictures drawn in 2141, 5 different pictures in the last 10 s; 144 fps headless; seen in the pictures: the Sega logo, the TrueMotion screen, the intro movie, the title; with Start the intro's island scene"
     },
     {
       "title": "Sonic Jam (USA)",
-      "status": "fails",
-      "check": "partial",
-      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 729; pictures drawn in 497, 1 different pictures in the last 10 s; 402 fps headless; seen in the pictures: nothing: a black screen throughout"
+      "status": "ok",
+      "check": "boots",
+      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 729; pictures drawn in 2868, 6 different pictures in the last 10 s; 144 fps headless; seen in the pictures: the intro movie (the sky); with Start the Sonic the Hedgehog menu (Game Start, Normal / Easy) at high resolution"
     },
     {
       "title": "Sonic R (USA, Brazil)",
       "status": "ok",
       "check": "boots",
-      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 735; pictures drawn in 3044, 6 different pictures in the last 10 s; 147 fps headless; seen in the pictures: the Sega logo, the title with Press Start"
+      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 735; pictures drawn in 2749, 9 different pictures in the last 10 s; 126 fps headless; seen in the pictures: the Sega logo, the title with Press Start"
     },
     {
       "title": "Street Fighter Alpha - Warriors' Dreams (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 475; pictures drawn in 2737, 8 different pictures in the last 10 s; 118 fps headless; seen in the pictures: the Capcom logo, loading; with Start the player select (garbled)"
+      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 475; pictures drawn in 2737, 8 different pictures in the last 10 s; 117 fps headless; seen in the pictures: the Capcom logo, loading; with Start the player select (garbled)"
     },
     {
       "title": "Street Fighter Alpha 2 (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 728; pictures drawn in 3099, 10 different pictures in the last 10 s; 117 fps headless; seen in the pictures: the Capcom logo, loading, the intro with broken and garbled parts"
+      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 728; pictures drawn in 3068, 9 different pictures in the last 10 s; 124 fps headless; seen in the pictures: the Capcom logo, loading, the intro with broken and garbled parts"
     },
     {
       "title": "Street Fighter Collection (USA) (Disc 1)",
       "status": "ok",
       "check": "boots",
-      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 475; pictures drawn in 2742, 8 different pictures in the last 10 s; 151 fps headless; seen in the pictures: the intro, the disc's title menu, the Super Street Fighter II menu"
+      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 475; pictures drawn in 2742, 8 different pictures in the last 10 s; 153 fps headless; seen in the pictures: the intro, the disc's title menu, the Super Street Fighter II menu"
     },
     {
       "title": "Street Fighter Collection (USA) (Disc 2)",
       "status": "ok",
       "check": "boots",
-      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 728; pictures drawn in 3102, 10 different pictures in the last 10 s; 113 fps headless; seen in the pictures: the intro, the Alpha 2 intro with garbled parts"
+      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 728; pictures drawn in 3062, 10 different pictures in the last 10 s; 126 fps headless; seen in the pictures: the intro, the Alpha 2 intro with garbled parts"
     },
     {
       "title": "System-Disc (KD02) Columbia (Japan) (16M)",
       "status": "fails",
       "check": "fail",
-      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS's disc check did not pass (it never read the first file); pictures drawn in 3333, 1 different pictures in the last 10 s; 239 fps headless; seen in the pictures: the Sega licence screen with \"COMPLETED\": not a game disc (it has no game to boot)"
+      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS's disc check did not pass (it never read the first file); pictures drawn in 3333, 1 different pictures in the last 10 s; 251 fps headless; seen in the pictures: the Sega licence screen with \"COMPLETED\": not a game disc (it has no game to boot)"
     },
     {
       "title": "System-Disc (KD02) JVC (Japan)",
       "status": "fails",
       "check": "fail",
-      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS's disc check did not pass (it never read the first file); pictures drawn in 3333, 1 different pictures in the last 10 s; 242 fps headless; seen in the pictures: the Sega licence screen with \"COMPLETED\": not a game disc (it has no game to boot)"
+      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS's disc check did not pass (it never read the first file); pictures drawn in 3333, 1 different pictures in the last 10 s; 250 fps headless; seen in the pictures: the Sega licence screen with \"COMPLETED\": not a game disc (it has no game to boot)"
     },
     {
       "title": "Tetris Plus (USA)",
-      "status": "ok",
-      "check": "boots",
-      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 728; pictures drawn in 2995, 7 different pictures in the last 10 s; 244 fps headless; seen in the pictures: the Jaleco logo, the story; with Start loading"
+      "status": "fails",
+      "check": "partial",
+      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 728; pictures drawn in 2904, 2 different pictures in the last 10 s; 251 fps headless; seen in the pictures: the Jaleco logo, the story; with Start the mode select (it waits there)"
     },
     {
       "title": "Time Gal & Ninja Hayate (Japan) (En,Ja) (Disc 1) (Time Gal)",
-      "status": "fails",
-      "check": "partial",
-      "reason": "3600 frames on Saturn 1.01 (J): the BIOS read the first file at frame 460, the game's code ran from frame 715; pictures drawn in 2531, 2 different pictures in the last 10 s; 139 fps headless; seen in the pictures: the Ecseco logo, the title"
+      "status": "ok",
+      "check": "boots",
+      "reason": "3600 frames on Saturn 1.01 (J): the BIOS read the first file at frame 460, the game's code ran from frame 715; pictures drawn in 2111, 6 different pictures in the last 10 s; 154 fps headless; seen in the pictures: the Ecseco logo, the title"
     },
     {
       "title": "Time Gal & Ninja Hayate (Japan) (En,Ja) (Disc 2) (Ninja Hayate) (3M)",
       "status": "fails",
       "check": "partial",
-      "reason": "3600 frames on Saturn 1.01 (J): the BIOS read the first file at frame 460, the game's code ran from frame 715; pictures drawn in 2525, 2 different pictures in the last 10 s; 138 fps headless; seen in the pictures: the title"
+      "reason": "3600 frames on Saturn 1.01 (J): the BIOS read the first file at frame 460, the game's code ran from frame 715; pictures drawn in 2061, 2 different pictures in the last 10 s; 153 fps headless; seen in the pictures: the title"
     },
     {
       "title": "Tomb Raider (USA)",
       "status": "fails",
       "check": "partial",
-      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 720; pictures drawn in 2150, 1 different pictures in the last 10 s; 160 fps headless; seen in the pictures: the Eidos and Core logos, the title"
+      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 720; pictures drawn in 2216, 1 different pictures in the last 10 s; 168 fps headless; seen in the pictures: the Eidos and Core logos, the title"
     },
     {
       "title": "Ultimate Mortal Kombat 3 (USA)",
-      "status": "fails",
-      "check": "partial",
-      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 728; pictures drawn in 1934, 2 different pictures in the last 10 s; 184 fps headless; seen in the pictures: the logos, the legal text, the title, a story line"
+      "status": "ok",
+      "check": "boots",
+      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 728; pictures drawn in 1923, 8 different pictures in the last 10 s; 196 fps headless; seen in the pictures: the logos, the legal text, the title, a story line; with Start the Kombat screen"
     },
     {
       "title": "VirtuaNavi V2.00 Version Up CD (Japan)",
       "status": "fails",
       "check": "partial",
-      "reason": "3600 frames on Saturn 1.01 (J): the BIOS read the first file at frame 460, the game's code ran from frame 721; pictures drawn in 3266, 1 different pictures in the last 10 s; 200 fps headless; seen in the pictures: its installer saying the set-up has no MMP-1000NV (the navigation unit is not emulated)"
+      "reason": "3600 frames on Saturn 1.01 (J): the BIOS read the first file at frame 460, the game's code ran from frame 721; pictures drawn in 3267, 1 different pictures in the last 10 s; 222 fps headless; seen in the pictures: its installer saying the set-up has no MMP-1000NV (the navigation unit is not emulated)"
     },
     {
       "title": "Wipeout (USA)",
       "status": "fails",
       "check": "partial",
-      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 720; pictures drawn in 2320, 1 different pictures in the last 10 s; 139 fps headless; seen in the pictures: the credits, the Perfect and Psygnosis logos, the title, then black"
+      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 474, the game's code ran from frame 720; pictures drawn in 2331, 1 different pictures in the last 10 s; 149 fps headless; seen in the pictures: the credits, the Perfect and Psygnosis logos, the title, then black"
     },
     {
       "title": "Wipeout 2097 (Europe)",
-      "status": "fails",
-      "check": "partial",
-      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 333, the game's code ran from frame 539; pictures drawn in 379, 1 different pictures in the last 10 s; 188 fps headless; seen in the pictures: nothing: a black screen throughout"
+      "status": "ok",
+      "check": "boots",
+      "reason": "3600 frames on Saturn 1.01a (U, Europe): the BIOS read the first file at frame 333, the game's code ran from frame 539; pictures drawn in 3027, 9 different pictures in the last 10 s; 116 fps headless; seen in the pictures: the Perfect Entertainment logo; with Start a race (paused by the next Start)"
     }
   ]
 }

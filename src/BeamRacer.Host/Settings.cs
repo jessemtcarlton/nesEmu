@@ -283,6 +283,12 @@ public sealed class Settings
     public bool N64ExpansionPak { get; set; } = true;
     public int N64Controllers { get; set; } = 4;
     public string[] N64Paks { get; set; } = ["controller", "none", "none", "none"];
+    /// <summary>Saturn (Settings &gt; Saturn): the BIOS file the user chose for every region ("" = the library's for the disc's
+    /// region), the region ("auto" the disc's, "jp", "us", "eu": SaturnCore.SaturnRegion) and the clock set to the computer's
+    /// time at power on.</summary>
+    public string SaturnBios { get; set; } = "";
+    public string SaturnRegion { get; set; } = "auto";
+    public bool SaturnSetClock { get; set; } = true;
     /// <summary>Six-button pads on the Mega Drive (else three-button pads, for the few games that misread a six-button pad).</summary>
     public bool MdSixButton { get; set; } = true;
     /// <summary>The Mega Drive Model 1's output low-pass filter (a softer, console-like sound).</summary>

@@ -1114,6 +1114,7 @@ static partial class Program
         if (MsxSelfTest(form, host, outDir, Shot) is int msxFail and > 0) return msxFail; // Program.Msx.cs
         if (FmTownsSelfTest(form, host, outDir, Shot) is int townsFail and > 0) return townsFail; // Program.FmTowns.cs
         if (Nintendo64SelfTest(form, host, outDir, Shot) is int n64Fail and > 0) return n64Fail; // Program.Nintendo64.cs
+        if (SaturnSelfTest(form, host, outDir, Shot) is int saturnFail and > 0) return saturnFail; // Program.Saturn.cs
         if (SensorSelfTest(form, host, outDir) is int sensorFail and > 0) return sensorFail; // Program.GameBoySensors.cs
         if (CloseGameSelfTest(form, host, rom, outDir, Shot) is int closeFail and > 0) return closeFail; // Program.CloseGame.cs
         if (UiScreensSelfTest(form, host, Shot) is int uiFail and > 0) return uiFail; // Program.Theme.cs

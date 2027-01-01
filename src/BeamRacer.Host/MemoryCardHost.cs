@@ -34,5 +34,5 @@ public sealed class MemoryCardHost(EmulatorHost host, Settings settings) : ICard
     }
 
     /// <summary>The Saturn core is not in the apps yet.</summary>
-    public bool SaturnInApps => false;
+    public bool SaturnInApps => true;
 }

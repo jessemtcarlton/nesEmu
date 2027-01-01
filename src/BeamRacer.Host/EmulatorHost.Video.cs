@@ -223,6 +223,7 @@ public sealed partial class EmulatorHost
             if (RomFiles.IsMsx(running)) return MakeMsxRenderCore(rom);
             if (running == ConsoleSystem.FmTowns) return MakeTownsRenderCore(rom);
             if (running == ConsoleSystem.PlayStation) return MakePs1RenderCore(rom);
+            if (running == ConsoleSystem.Saturn) return MakeSaturnRenderCore(rom);
             if (running == ConsoleSystem.Nintendo64) return MakeN64RenderCore(image);
             switch (running)
             {

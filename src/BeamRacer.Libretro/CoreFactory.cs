@@ -26,6 +26,7 @@ public static class CoreFactory
         ConsoleSystem s;
         if (family?.Id == "gw") s = ConsoleSystem.GameAndWatch; // a headerless .bin: the family says what it is
         else if (family?.Id == "ps1") s = ConsoleSystem.PlayStation; // a disc or PS-X EXE given to the PlayStation core
+        else if (family?.Id == "saturn") s = ConsoleSystem.Saturn; // a disc given to the Saturn core
         else if (RomFiles.IsCdName(fileName)) s = ConsoleSystem.SegaCd; // a disc given to the Mega Drive core (or to "all")
         else if (family?.Id == "md" && RomFiles.IsBinName(fileName))
             s = RomFiles.Is32XContent(data) ? ConsoleSystem.Sega32X : ConsoleSystem.MegaDrive;
@@ -90,6 +91,9 @@ public static class CoreFactory
 #endif
 #if LR_N64
         "n64" => true,
+#endif
+#if LR_SATURN
+        "saturn" => true,
 #endif
         _ => false,
     };
@@ -422,6 +426,47 @@ public static class CoreFactory
                     };
                 n.LoadRom(RomFiles.IsZip(data) ? RomFiles.ExtractRom(data, fileName, RomFiles.Nintendo64Extensions).Data : data);
                 return n;
+            }
+#endif
+#if LR_SATURN
+            case "saturn":
+            {
+                // the BIOS from the frontend's system directory: the disc's region's first (SaturnBiosFile.Rank), else any known one
+                var known = new List<SaturnCore.SaturnBios>();
+                foreach (var n in SaturnCore.SaturnBios.KnownFileNames)
+                    if (firmware(n) is { Length: SaturnCore.SaturnBios.Size } b) known.Add(SaturnCore.SaturnBios.FromImage(b));
+                if (path == null) throw new NotSupportedException("A Saturn disc is opened from its file: the frontend must give its path");
+#pragma warning disable CA2000 // the discs pass to the core, which closes them (or the catch below does)
+                var discs = new List<NesCore.Media.CdImage>();
+                var names = new List<(string Name, string File)>();
+                try
+                {
+                    var files = new List<string>();
+                    if (fileName.EndsWith(".m3u", StringComparison.OrdinalIgnoreCase))
+                    {
+                        string dir = Path.GetDirectoryName(Path.GetFullPath(path)) ?? ".";
+                        foreach (var raw in File.ReadLines(path).Take(NesCore.Media.MediaSet.MaxImages))
+                            if (raw.Trim() is { Length: > 0 } line && !line.StartsWith('#')) files.Add(NesCore.Media.MediaSet.PlaylistFile(dir, line, RomFiles.CdExtensions));
+                    }
+                    else files.Add(path);
+                    foreach (var p in files)
+                    {
+                        discs.Add(NesCore.Media.CdImage.Open(p));
+                        names.Add((Path.GetFileNameWithoutExtension(p), Path.GetFileName(p)));
+                    }
+                    char region = SaturnCore.SaturnRegion.For(option("beamracer_saturn_region"), discs[0]);
+                    var sat = new SaturnCore.Saturn
+                    {
+                        AreaCode = SaturnCore.SaturnRegion.AreaCode(region),
+                        BiosProvider = () => known.OrderBy(b => SaturnCore.SaturnBiosFile.Rank(b.Crc, region)).FirstOrDefault(),
+                        ClockAtPowerOn = option("beamracer_saturn_clock") == "off" ? null : DateTime.Now,
+                        SampleRate = SampleRate,
+                    };
+                    sat.LoadDiscs(discs, names, 0);
+                    return sat;
+                }
+                catch { foreach (var d in discs) d.Dispose(); throw; }
+#pragma warning restore CA2000
             }
 #endif
             default:

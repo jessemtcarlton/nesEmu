@@ -60,6 +60,7 @@
     <ProjectReference Include="..\FmTownsCore\FmTownsCore.csproj" />
     <ProjectReference Include="..\Ps1Core\Ps1Core.csproj" />
     <ProjectReference Include="..\N64Core\N64Core.csproj" />
+    <ProjectReference Include="..\SaturnCore\SaturnCore.csproj" />
     <ProjectReference Include="..\Sh2Core\Sh2Core.csproj" />
     <ProjectReference Include="..\PceCore\PceCore.csproj" />
     <ProjectReference Include="..\AtariCore\AtariCore.csproj" />
@@ -86,6 +87,7 @@
     <TrimmerRootAssembly Include="X86Core" />
     <TrimmerRootAssembly Include="FmTownsCore" />
     <TrimmerRootAssembly Include="N64Core" />
+    <TrimmerRootAssembly Include="SaturnCore" />
     <!-- MoonSharp (Lua) registers its standard library modules and CLR callbacks through reflection: keep it whole -->
     <TrimmerRootAssembly Include="MoonSharp.Interpreter" />
     <!-- the Atari consoles: a plugin built into the app from source, registered at start-up like the plugins\ DLLs below -->

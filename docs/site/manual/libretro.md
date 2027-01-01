@@ -21,6 +21,7 @@ These cores are experimental. They are not published as downloads yet: build the
 | `beamracer_md_libretro.dll` | Mega Drive / Genesis, 32X, Sega CD / Mega-CD | md, gen, smd, bin, 32x, cue, ccd, iso, chd | `bios_CD_U.bin`, `bios_CD_E.bin`, `bios_CD_J.bin` (Sega CD) |
 | `beamracer_ps1_libretro.dll` | PlayStation | cue, ccd, iso, chd, m3u, exe, psx | recommended: one of `scph1001.bin`, `scph5501.bin`, `scph5502.bin`, `scph5500.bin` (or another known BIOS name, `Ps1Bios.KnownFileNames`); with the BIOS option at built-in, none |
 | `beamracer_n64_libretro.dll` | Nintendo 64 | z64, v64, n64 | - |
+| `beamracer_saturn_libretro.dll` | Saturn | cue, ccd, iso, chd, m3u | required: one of `sega_101.bin` (Japan), `mpr-17933.bin` (North America, Europe) or another known BIOS name (`SaturnBios.KnownFileNames`): the disc's region's first |
 | `beamracer_pce_libretro.dll` | PC Engine / TurboGrafx-16, SuperGrafx (HuCards) | pce, sgx | - |
 | `beamracer_vb_libretro.dll` | Virtual Boy | vb, vboy | - |
 | `beamracer_pm_libretro.dll` | Pokémon Mini | min | `bios.min` |
@@ -40,7 +41,7 @@ You need the .NET 11 SDK and the C++ build tools of Visual Studio (NativeAOT lin
 dotnet publish src/BeamRacer.Libretro -c Release -r win-x64 -p:PublishAot=true -p:LrFamily=nes
 ```
 
-`LrFamily` is one of `nes gb snes gba sms md pce vb pm gw cbm msx atari` (or `all` for one DLL with every core). The DLL is
+`LrFamily` is one of `nes gb snes gba sms md pce vb pm gw cbm msx atari ps1 n64 saturn` (or `all` for one DLL with every core). The DLL is
 written to `src/BeamRacer.Libretro/bin/Release/<family>/net11.0/win-x64/publish/beamracer_<family>_libretro.dll`, with its
 `.info` file in the `info` folder beside it. Only Windows x64 has been built and tested (other runtime identifiers are
 untested).
@@ -84,6 +85,8 @@ The cores were tested through BeamRacer's own libretro test host (`NesTest lrtes
 | Save type (Nintendo 64) | auto, eeprom4k, eeprom16k, sram, flash | next game load |
 | Expansion Pak (Nintendo 64) | on, off | next game load |
 | Pak in controller 1-4 (Nintendo 64) | controller, rumble, none (controller 1: a Controller Pak by default) | next game load |
+| Region (Saturn) | auto (the disc's), jp, us, eu | next game load |
+| Set the clock at power on (Saturn) | on, off (the BIOS asks for the date and time) | next game load |
 | BIOS (Pokémon Mini) | auto, builtin, original | next game load |
 | Machine, Video standard, C64 SID (Commodore) | auto / c64 / vic20; auto / pal / ntsc; 6581 / 8580 | next game load |
 | Machine, BIOS, FM unit, Sprite limit (MSX) | auto / msx1 / msx2; auto / builtin / original; on / off; on / off | next game load |

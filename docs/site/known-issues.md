@@ -253,10 +253,9 @@ Every known gap, per platform, with where it is documented in the code or the cl
 
 ## Saturn
 
-- **Many games stop before their title or draw parts wrongly.** Of the 53 discs tried, the BIOS boots 50 into their own code; some then show nothing (Alone in the Dark, Astal, The House of the Dead, Lunar 2, SimCity 2000, Sonic Jam, Wipeout 2097), stop after their logos, or draw parts wrongly (Doom's 3D view black, stripes over the Mega Man 8 and X4 movies, garbled parts in Street Fighter Alpha 1 and 2). Each is in the compatibility list; the causes are not found yet. (`docs/site/compat/saturn.md`)
+- **Many games stop before their title or draw parts wrongly.** Of the 53 discs tried, the BIOS boots 50 into their own code; some then show nothing (Astal and Doom's 3D view, where the two SH-2s wait on each other; Lunar 2, after a read, with its display off), stop after their logos or menus, or draw parts wrongly (stripes over the Mega Man 8, X3 and X4 movies, garbled parts in Street Fighter Alpha 1 and 2, the top half only of Toshinden URA's high-resolution screens, Quake past its title). Each is in the compatibility list; the causes are not found yet. (`docs/site/compat/saturn.md`)
 - **No MPEG card, floppy drive, modem or navigation unit.** Lunar - Silver Star Story Complete asks for the movie card or a Hi-Saturn, and the FDD Operator, Internet and VirtuaNavi discs wait for hardware the core does not have. (`docs/site/compat/saturn.md`)
-- **No app opens Saturn discs yet.** The core is not registered in the apps or libretro yet; it runs only under NesTest. (`docs/site/cores/saturn.md`)
-- **Sweep, Saturn.** 26 fail, 0 unsupported, 0 flagged of 53 (2027-01-01): [list](compat/saturn.md).
+- **Sweep, Saturn.** 20 fail, 0 unsupported, 0 flagged of 53 (2027-01-01): [list](compat/saturn.md).
 
 ## Nintendo 64
 

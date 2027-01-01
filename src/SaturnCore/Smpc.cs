@@ -9,8 +9,8 @@ namespace SaturnCore;
 /// IOSEL, EXLE). Registers sit on odd byte addresses (20100001h, ...) and repeat every 80h.
 /// <para>A command finishes some time after it is written, as the manual's execution times say (about 30 microseconds, 300 for
 /// the status part of INTBACK, 100 ms and more for SYSRES and the clock changes): <see cref="Run"/> carries it out when that
-/// time has passed. Peripherals are read in the SMPC control mode only (the standard pad, ID 02h, on each port, or nothing);
-/// the SH-2 direct mode's TH / TR protocol reads the port as unconnected (a gap: docs/site/cores/saturn.md).</para>
+/// time has passed. Peripherals are the standard pad on each port (ID 02h in the SMPC control mode), or nothing; in the SH-2
+/// direct mode the pad answers TH / TR on its data lines (<see cref="PadLines"/>).</para>
 /// </summary>
 public sealed class Smpc
 {
@@ -73,8 +73,18 @@ public sealed class Smpc
 
     // ------------------------------------------------------------------ registers
 
-    /// <summary>A byte read at an SMPC address (even addresses read FFh).</summary>
+    /// <summary>A byte read at an SMPC address (even addresses read FFh). A read of a port's data register in the SH-2 direct
+    /// mode counts as the game reading its pad (<see cref="PadReads"/>).</summary>
     public byte Read(uint a)
+    {
+        byte v = Peek(a);
+        int r = (int)(a & 0x7F) >> 1;
+        if ((a & 1) != 0 && (r == 0x3A && (Iosel & 1) != 0 || r == 0x3B && (Iosel & 2) != 0)) PadReads++;
+        return v;
+    }
+
+    /// <summary>A register's value without side effects.</summary>
+    public byte Peek(uint a)
     {
         int r = (int)(a & 0x7F);
         if ((r & 1) == 0) return 0xFF;
@@ -84,14 +94,11 @@ public sealed class Smpc
             >= 0x10 and < 0x30 => Oreg[r - 0x10],
             0x30 => Sr,
             0x31 => (byte)(Sf ? 1 : 0),
-            0x3A => ReadPort(Pdr1, Ddr1),
-            0x3B => ReadPort(Pdr2, Ddr2),
+            0x3A => ReadPort(0, Pdr1, Ddr1),
+            0x3B => ReadPort(1, Pdr2, Ddr2),
             _ => 0xFF,
         };
     }
-
-    /// <summary>Peek without side effects (the same as <see cref="Read"/>: no register here changes when read).</summary>
-    public byte Peek(uint a) => Read(a);
 
     public void Write(uint a, byte v)
     {
@@ -115,8 +122,32 @@ public sealed class Smpc
         }
     }
 
-    /// <summary>A port in the SH-2 direct mode: the output bits as written, the inputs pulled high (nothing answers TH / TR yet).</summary>
-    static byte ReadPort(byte pdr, byte ddr) => (byte)((pdr & ddr) | (0x7F & ~ddr));
+    /// <summary>A port's data register: the bits set as outputs (DDR) read as written, the others are the lines of the pad.</summary>
+    byte ReadPort(int port, byte pdr, byte ddr) => (byte)((pdr & ddr) | (PadLines(port, pdr, ddr) & 0x7F & ~ddr));
+
+    /// <summary>
+    /// The standard pad's lines on a port (bits 0-3 D0-D3, 4 TL, 5 TR, 6 TH; 0 = pressed): TH and TR, where the port drives them
+    /// (else pulled high), choose the buttons on D0-D3: TH 0 TR 1 Up, Down, Left, Right; TH 1 TR 0 B, C, A, Start; TH 0 TR 0 Z,
+    /// Y, X, R; TH 1 TR 1 0, 0, 1, L. These are the two bytes INTBACK reports for the pad (SMPC manual), a nibble per TH / TR
+    /// selection, and TH 1 TR 1 gives the ID the peripheral ID procedure reads (with TH 0: Bh, the digital pad); TL stays high.
+    /// The nibble order is the public description of the pad's parallel interface (unverified against a pad). An empty port reads
+    /// all high.
+    /// </summary>
+    byte PadLines(int port, byte pdr, byte ddr)
+    {
+        if (!PadConnected[port]) return 0x7F;
+        bool th = (ddr & 0x40) == 0 || (pdr & 0x40) != 0, tr = (ddr & 0x20) == 0 || (pdr & 0x20) != 0;
+        int p = Pads[port];
+        int Bit(int button, int line) => (p >> button & 1) != 0 ? 0 : 1 << line;
+        int d = (th, tr) switch
+        {
+            (false, true) => Bit(0, 0) | Bit(1, 1) | Bit(2, 2) | Bit(3, 3),
+            (true, false) => Bit(5, 0) | Bit(6, 1) | Bit(4, 2) | Bit(12, 3),
+            (false, false) => Bit(9, 0) | Bit(8, 1) | Bit(7, 2) | Bit(11, 3),
+            _ => 0b0100 | Bit(10, 3),
+        };
+        return (byte)(0x70 | d);
+    }
 
     void Command(byte v)
     {
@@ -209,6 +240,17 @@ public sealed class Smpc
         _m.Scu.Raise(Scu.IrqSystemManager);
     }
 
+    /// <summary>V-blank-in: an INTBACK still waiting for its continue request ends there (the SMPC manual's termination
+    /// conditions for an INTBACK acquiring peripheral data: collection not completed by V-BLANK-IN, "time over"), so SF reads 0
+    /// again. A game that takes the status and never asks for the pads waits on SF for that.</summary>
+    public void VBlankIn()
+    {
+        if (!_awaitContinue) return;
+        _awaitContinue = false;
+        Sr &= 0x0F;
+        Sf = false;
+    }
+
     /// <summary>IREG0 written while the pads wait: bit 6 is a break, a change of bit 7 a continue.</summary>
     void IregZeroWritten(byte v)
     {
@@ -269,7 +311,9 @@ public sealed class Smpc
             o[n++] = (byte)~PadByte1(b);
             o[n++] = (byte)~PadByte2(b);
         }
-        Sr = (byte)(0x80 | (_intbackPorts >> 4)); // the first data, nothing left
+        // SR (SMPC manual, figure 3.13 "Peripheral Control Status"): bit 7 always 1, PDL (bit 6) 1 for the first peripheral data,
+        // NPE (bit 5) 0 with nothing left, then the port modes. Quake took the data for its menus only with PDL set.
+        Sr = (byte)(0xC0 | (_intbackPorts >> 4));
         PadReads++;
     }
 

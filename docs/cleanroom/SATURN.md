@@ -98,6 +98,32 @@ American 1.01a image matches the European console booting American discs (unveri
   Road Rash, Sonic R, Quake and Gals Panic SS stop at their "system memory is not ready" screens. The core gives an empty
   backup RAM the format header at load (the format is in the backup memory section below, unverified).
 
+## What the games showed (third sitting)
+
+- **INTBACK time over.** The House of the Dead, Sonic Jam and Wipeout 2097 issue INTBACK with the status and the pads
+  (IREG0 01h, IREG1 08h), take the status, never send the continue request, then wait for SF to read 0 before the next
+  command. [SMPC] (section 3, "Termination Conditions for INTBACK Command that Acquires Peripheral Data") ends such a command
+  when the data is not collected "by V-BLANK-IN (time over)". With SF held until a continue or break the three games waited
+  on a black screen; with the command ended at V-blank-in they reach their titles.
+- **VDP1 manual change.** SimCity 2000 and Quake set erase and change (TVMR VBE 1, FBCR FCM and FCT 1) just after the
+  V-blank-in interrupt, clear VBE after V-blank-out, start drawing in the next field and wait for EDSR's CEF; Alone in the
+  Dark does the same with the manual change (VBE 0). With every frame change at V-blank-in the change came a field early and
+  cleared CEF while the game waited. [VDP1] has erase and change erase during the V-blank and "at the end of V-blank,
+  erase/write is interrupted and the frame is changed", the manual change made "in the next specified field", and FBCR's FCM /
+  FCT "updated at the time of a field change". The core makes the manual changes as V-blank ends, before the V-blank-out
+  interrupt, and keeps the 1-cycle mode and manual erase at V-blank-in: with the 1-cycle mode also moved, Battle Arena
+  Toshinden Remix and URA stayed on a black screen. The split is what these games showed (unverified against hardware).
+- **SR's PDL.** Quake reads the pads by INTBACK of the pads only and left its backup question unanswered whatever was
+  pressed while SR read 80h. [SMPC] figure 3.13 has bit 7 always 1 and PDL (bit 6) 1 for the first peripheral data; with
+  SR C0h the game takes the pads and Start answers the question.
+- **SH-2 direct mode pads.** Alone in the Dark reads its pad through PDR1 with IOSEL set (SH-2 direct mode), driving TH and
+  TR; the pad now answers on D0-D3 by the TH / TR selection (the order from public descriptions of the pad, unverified). With
+  this change alone it stayed black; it reaches its title once the manual change above moved.
+- **Open.** Astal: after the SMPC's interrupt both SH-2s poll work RAM (the master a word the slave should write, the slave
+  two words), no interrupt or I/O on either; the cause is not found. Lunar 2 (both discs): after reading its first files it
+  plays 20 sectors at FAD 1014Ah into a range filter, the drive reads them and pauses, and the game then only asks for the
+  status each frame with the display blank; the cause is not found.
+
 ## Simplifications (all unverified against hardware)
 
 - **Instruction fetch and the cache.** Sh2Core keeps memory coherent: the SH-2's cache is modelled for its address and
@@ -132,10 +158,10 @@ function table games call (the system calls documented in Sega's *System Library
 CD block's authentication, the IP.BIN loading, the area code check), and run the backup RAM's file functions. It is a
 possible later item, not started.
 
-## Backup memory (NesCore/MemoryCards/SaturnBackupMemory.cs, tests only)
+## Backup memory (NesCore/MemoryCards/SaturnBackupMemory.cs)
 
 From a public reverse-engineering note of the format (unverified against a Saturn): 64-byte blocks inside, 512-byte blocks on
 a cartridge, "BackUpRam Format" filling the first block; a save's first block tagged 80000000h with its 11-byte name, 10-byte
 comment, language, date (minutes since 1980) and size, then its block list (16-bit numbers ending in 0) and its data, the
-other blocks tagged 0. The two blocks kept back at the start are an assumption (unverified). The manager offers it only once
+other blocks tagged 0. The two blocks kept back at the start are an assumption (unverified). The manager offers it now that
 the Saturn is in the apps.

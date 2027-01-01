@@ -261,6 +261,7 @@ public partial class MainActivity : Activity
         LoadCommodorePrefs(); // MainActivity.Commodore.cs
         LoadAtari8Prefs(); // MainActivity.Atari8.cs
         LoadN64Prefs(); // MainActivity.Nintendo64.cs
+        LoadSaturnPrefs(); // MainActivity.Saturn.cs
         LoadMsxPrefs(); // MainActivity.Msx.cs
         InitSensors(); // camera and tilt (MainActivity.GameBoySensors.cs)
         _host.ApplyDisplay(DisplayPrefs.Load(this));
@@ -767,6 +768,7 @@ public partial class MainActivity : Activity
         if (HandleMarsBiosResult(requestCode, resultCode, data)) return;
         if (HandleMcdBiosResult(requestCode, resultCode, data)) return; // MainActivity.SegaCd.cs
         if (HandlePs1BiosResult(requestCode, resultCode, data)) return; // MainActivity.PlayStation.cs
+        if (HandleSaturnBiosResult(requestCode, resultCode, data)) return; // MainActivity.Saturn.cs
         if (HandleCameraPictureResult(requestCode, resultCode, data)) return;
         if (HandleMovieResult(requestCode, resultCode, data)) return;
         if (HandleLuaResult(requestCode, resultCode, data)) return;

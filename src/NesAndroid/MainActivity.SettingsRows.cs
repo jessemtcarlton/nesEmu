@@ -437,5 +437,6 @@ public partial class MainActivity
         BindTownsRows(); // MainActivity.FmTowns.cs
         BindAtari8Rows(); // MainActivity.Atari8.cs
         BindN64Rows(); // MainActivity.Nintendo64.cs
+        BindSaturnRows(); // MainActivity.Saturn.cs
     }
 }

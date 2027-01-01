@@ -271,6 +271,7 @@ public sealed partial class MainForm : Form
         emu.DropDownItems.Add(ForSystems(ModelMenu(m.FmTowns), NesCore.Systems.ConsoleSystem.FmTowns));
         emu.DropDownItems.Add(ForSystems(ModelMenu(m.PlayStation), NesCore.Systems.ConsoleSystem.PlayStation)); // SystemMenusModel.PlayStation.cs
         emu.DropDownItems.Add(ForSystems(ModelMenu(m.Nintendo64), NesCore.Systems.ConsoleSystem.Nintendo64)); // SystemMenusModel.Nintendo64.cs
+        emu.DropDownItems.Add(ForSystems(ModelMenu(m.Saturn), NesCore.Systems.ConsoleSystem.Saturn)); // SystemMenusModel.Saturn.cs
         emu.DropDownItems.Add(ForSystems(ModelMenu(m.Atari8), NesCore.Systems.SystemScope.Atari8));
         emu.DropDownItems.Add(ForSystemsWhere(BuildPlatformsMenu(), PlatformMenuShows)); // the plugin platform's commands (MainForm.Plugins.cs)
         emu.DropDownOpening += (_, _) => { vsDip.Enabled = Host.Nes.Vs != null; vsDip.Text = "Vs. System &DIP switches…" + (vsDip.Enabled ? "" : " - Vs. System games only"); UpdatePauseText(); };
@@ -645,6 +646,11 @@ public sealed partial class MainForm : Form
             catch (InvalidDataException ex) when (ex.Message == Ps1Core.Ps1BiosFile.MissingMessage)
             {
                 if (!LocatePs1Bios(ex.Message)) return false; // the BIOS chosen: SystemMenusModel.PlayStation.cs
+                Host.LoadRom(path, patchPath);
+            }
+            catch (InvalidDataException ex) when (ex.Message == SaturnCore.SaturnBiosFile.MissingMessage)
+            {
+                if (!LocateSaturnBios(ex.Message)) return false; // the BIOS chosen: SystemMenusModel.Saturn.cs
                 Host.LoadRom(path, patchPath);
             }
             _statusLabel.Text = Host.PatchStatus ?? "";
