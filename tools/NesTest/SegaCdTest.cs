@@ -641,7 +641,25 @@ static class SegaCdTest
         for (int f = 0; f < 200 && !ready; f++) { Bios(0x8A); ready = (cpu2.SR & 1) == 0; }
         Bios(0x8B, 0x1234FFFF);
         Check(ready && (cpu2.SR & 1) == 0 && cpu2.D[1] == 0x12340000, $"CDCREAD clears d1's low word (d1 {cpu2.D[1]:X8}, carry {cpu2.SR & 1})");
+        // CDCSTAT after a CDCREAD not acknowledged: ready only for a sector beyond that one (Flashback reads on with CDCREAD,
+        // CDCTRN and CDCSTAT without CDCACK); the drive paused so no sector comes in between
+        Bios(0x08); Frames(10); Bios(0x8D);
+        int queued = cd.HleQueued;
+        for (int n = 1; n < queued; n++) Bios(0x8B);
+        Bios(0x8A);
+        bool oneLeft = (cpu2.SR & 1) == 0;
+        Bios(0x8B);
+        bool lastRead = (cpu2.SR & 1) == 0;
+        Bios(0x8A);
+        bool noneLeft = (cpu2.SR & 1) != 0;
+        Check(queued >= 2 && oneLeft && lastRead && noneLeft,
+            $"CDCSTAT is ready for a sector beyond the one read and not acknowledged, and only then ({queued} queued: {(oneLeft ? "ready" : "not ready")} with one left, then {(noneLeft ? "not ready" : "ready")})");
+        // CDCSTOP turns the sub CPU's level 5 off until the next read, as under Sega's BIOS (mask 34h to 14h)
+        bool l5On = (cd.Read16(0xFF8032) & 0x20) != 0;
         Bios(0x89);
+        Check(l5On && (cd.Read16(0xFF8032) & 0x20) == 0, $"CDCSTOP turns level 5 off (mask {cd.Read16(0xFF8032):X2}, on before: {l5On})");
+        // 634h holds an RTE (Flashback's level 5 handler ends with a jump there)
+        Check(prg[0x634] == 0x4E && prg[0x635] == 0x73, $"an RTE at 634h ({prg[0x634]:X2}{prg[0x635]:X2})");
         // the BIOS's start turns levels 2 and 4 on before it calls the game's init routine, as Sega's BIOS does (Dungeon Explorer's
         // init waits in _WAITVSYNC): the first instruction at the sub CPU's entry, stepped by hand
         cd.Write16(0xFF8032, 0);
