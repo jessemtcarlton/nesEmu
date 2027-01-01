@@ -277,6 +277,12 @@ public sealed class Settings
     /// start in analog mode (DualShock) instead of digital.</summary>
     public bool Ps1Card2 { get; set; }
     public bool Ps1Analog { get; set; }
+    /// <summary>Nintendo 64 (Settings &gt; Nintendo 64): the save type ("auto", "eeprom4k", "eeprom16k", "sram", "flash"), the
+    /// Expansion Pak, the controllers plugged in (1-4) and the pak in each ("controller", "rumble", "none").</summary>
+    public string N64SaveType { get; set; } = "auto";
+    public bool N64ExpansionPak { get; set; } = true;
+    public int N64Controllers { get; set; } = 4;
+    public string[] N64Paks { get; set; } = ["controller", "none", "none", "none"];
     /// <summary>Six-button pads on the Mega Drive (else three-button pads, for the few games that misread a six-button pad).</summary>
     public bool MdSixButton { get; set; } = true;
     /// <summary>The Mega Drive Model 1's output low-pass filter (a softer, console-like sound).</summary>

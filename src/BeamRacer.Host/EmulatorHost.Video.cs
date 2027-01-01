@@ -157,6 +157,7 @@ public sealed partial class EmulatorHost
         ArgumentNullException.ThrowIfNull(movie);
         IConsoleCore core = MakeRenderCore(movie);
         using var owned = core as PluginConsoleCore; // a plugin platform's copy is the render's own (the built-in cores hold nothing to free)
+        using var n64Owned = core as N64Core.Nintendo64; // the Nintendo 64's copy: its RDP threads end with the render
         using var msuRelease = core is SnesCore.Snes snesRender ? new SnesRenderRelease(snesRender) : null; // the render's MSU-1 files
         var (w, h) = (core.FrameWidth, core.FrameHeight);
         if (core.System == ConsoleSystem.SuperNes || RomFiles.HasWidePicture(core.System) || (core is PluginConsoleCore && (w > Ppu.Width || h > Ppu.Height)))
@@ -222,6 +223,7 @@ public sealed partial class EmulatorHost
             if (RomFiles.IsMsx(running)) return MakeMsxRenderCore(rom);
             if (running == ConsoleSystem.FmTowns) return MakeTownsRenderCore(rom);
             if (running == ConsoleSystem.PlayStation) return MakePs1RenderCore(rom);
+            if (running == ConsoleSystem.Nintendo64) return MakeN64RenderCore(image);
             switch (running)
             {
                 case ConsoleSystem.SuperNes:

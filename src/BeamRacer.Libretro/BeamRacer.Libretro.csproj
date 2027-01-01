@@ -20,7 +20,7 @@
     <AssemblyName Condition="'$(LrFamily)' != 'all'">beamracer_$(LrFamily)_libretro</AssemblyName>
     <IntermediateOutputPath>obj\$(Configuration)\$(LrFamily)\</IntermediateOutputPath>
     <OutputPath>bin\$(Configuration)\$(LrFamily)\</OutputPath>
-    <DefineConstants Condition="'$(LrFamily)' == 'all'">$(DefineConstants);LR_NES;LR_GB;LR_SNES;LR_GBA;LR_SMS;LR_MD;LR_PCE;LR_VB;LR_PM;LR_GW;LR_CBM;LR_MSX;LR_ATARI;LR_PS1</DefineConstants>
+    <DefineConstants Condition="'$(LrFamily)' == 'all'">$(DefineConstants);LR_NES;LR_GB;LR_SNES;LR_GBA;LR_SMS;LR_MD;LR_PCE;LR_VB;LR_PM;LR_GW;LR_CBM;LR_MSX;LR_ATARI;LR_PS1;LR_N64</DefineConstants>
     <DefineConstants Condition="'$(LrFamily)' != 'all'">$(DefineConstants);LR_$(LrFamily.ToUpperInvariant())</DefineConstants>
   </PropertyGroup>
   <!-- dotnet publish -r win-x64 -c Release -p:LrFamily=nes: a native DLL (NativeAOT, shared library) -->
@@ -53,6 +53,7 @@
     <TrimmerRootAssembly Include="MsxCore" Condition="'$(LrFamily)' == 'msx' Or '$(LrFamily)' == 'all'" />
     <TrimmerRootAssembly Include="AtariCore" Condition="'$(LrFamily)' == 'atari' Or '$(LrFamily)' == 'all'" />
     <TrimmerRootAssembly Include="Ps1Core" Condition="'$(LrFamily)' == 'ps1' Or '$(LrFamily)' == 'all'" />
+    <TrimmerRootAssembly Include="N64Core" Condition="'$(LrFamily)' == 'n64' Or '$(LrFamily)' == 'all'" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\NesCore\NesCore.csproj" />
@@ -73,6 +74,7 @@
     <ProjectReference Include="..\MsxCore\MsxCore.csproj" />
     <ProjectReference Include="..\AtariCore\AtariCore.csproj" />
     <ProjectReference Include="..\Ps1Core\Ps1Core.csproj" />
+    <ProjectReference Include="..\N64Core\N64Core.csproj" />
   </ItemGroup>
   <ItemGroup>
     <None Include="info\*.info" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

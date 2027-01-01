@@ -561,6 +561,7 @@ public partial class MainActivity
         LoadPs1Prefs();
         LoadCommodorePrefs();
         LoadAtari8Prefs();
+        LoadN64Prefs();
         LoadMsxPrefs();
         LoadTownsPrefs();
         LoadRewindPrefs();

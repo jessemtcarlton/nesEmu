@@ -26,9 +26,9 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 
 | | |
 |---|---|
-| Platforms | 8 done, 6 partial, 5 in progress, 1 queued |
+| Platforms | 8 done, 7 partial, 4 in progress, 1 queued |
 | Core and CPU projects | 22 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 414,400 in 2,295 files |
+| Source lines (non-blank C# and assembly) | 415,565 in 2,307 files |
 | Test commands | 187 `NesTest` commands (`tools/NesTest/Program.cs`) |
 | Games checked by sweeps | 11,695 titles in 38 sets, 11,059 ok (94.6%) |
 
@@ -40,7 +40,7 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 |---|---|---|---|---|---|---|---|
 | [NES / Famicom](#nes--famicom) | done | NES / Famicom (No-Intro, headered): 1392 of 1392 ok, 2026-12-28<br>Famicom Disk System: 198 of 200 ok, 2 flagged, 2026-12-28 | 20 match, 0 close of 20 | None for cartridges; FDS built-in, original optional | 14,399 | 15 | [core](cores/nes.md), [compat](compat/nes.md) |
 | [Game Boy / Game Boy Color](#game-boy--game-boy-color) | done | Game Boy: 1048 of 1051 ok, 1 flagged, 2026-12-28<br>Game Boy Color: 918 of 928 ok, 4 flagged, 2026-12-28 | gb: 14 match, 5 close of 20; gbc: 0 match, 6 close of 20 | Built-in; original optional | 5,523 | 10 | [core](cores/gb.md), [compat](compat/gb.md) |
-| [Super NES / Super Famicom](#super-nes--super-famicom) | done | Super NES / Super Famicom (No-Intro): 1570 of 1746 ok, 158 flagged, 2026-12-28<br>Satellaview (BS-X) (built-in BIOS): 178 of 212 ok, 5 flagged, 2026-12-27<br>Sufami Turbo (built-in BIOS): 12 of 13 ok, 2026-12-27<br>Super NES / Super Famicom, Super FX games: 8 of 9 ok, 1 flagged, 2026-12-28<br>Super NES / Super Famicom, SA-1 games: 33 of 34 ok, 1 flagged, 2026-12-27 | 7 match, 10 close of 20 | Built-in; none needed | 11,039 | 34 | [core](cores/snes.md), [compat](compat/snes.md) |
+| [Super NES / Super Famicom](#super-nes--super-famicom) | done | Super NES / Super Famicom (No-Intro): 1570 of 1746 ok, 158 flagged, 2026-12-28<br>Satellaview (BS-X) (built-in BIOS): 178 of 212 ok, 5 flagged, 2026-12-27<br>Sufami Turbo (built-in BIOS): 12 of 13 ok, 2026-12-27<br>Super NES / Super Famicom, Super FX games: 8 of 9 ok, 1 flagged, 2026-12-28<br>Super NES / Super Famicom, SA-1 games: 33 of 34 ok, 1 flagged, 2026-12-27 | 7 match, 10 close of 20 | Built-in; none needed | 11,053 | 34 | [core](cores/snes.md), [compat](compat/snes.md) |
 | [Game Boy Advance](#game-boy-advance) | done | Game Boy Advance: 1542 of 1543 ok, 2026-12-31 | 10 match, 8 close of 20 | Built-in; original optional | 6,165 | 13 | [core](cores/gba.md), [compat](compat/gba.md) |
 | [SG-1000 / Master System / Game Gear](#sg-1000--master-system--game-gear) | done | SG-1000: 73 of 73 ok, 2026-12-27<br>Master System / Mark III: 347 of 348 ok, 2026-12-28<br>Game Gear: 353 of 354 ok, 2026-12-28 | sg1000: 3 match, 17 close of 20; sms: 18 match, 2 close of 20; gg: 20 match, 0 close of 20 | None needed | 4,040 | 10 | [core](cores/sega8.md), [compat](compat/sega8.md) |
 | [Mega Drive / Genesis / 32X / Sega CD](#mega-drive--genesis--32x--sega-cd) | done | Mega Drive / Genesis: 925 of 932 ok, 4 flagged, 2026-12-28<br>32X: 34 of 34 ok, 2026-12-27<br>Sega CD / Mega-CD (built-in BIOS): 44 of 62 ok, 18 flagged, 2026-12-28<br>Sega CD / Mega-CD (the user's BIOS files: bios_CD_U/E/J.bin): 50 of 62 ok, 12 flagged, 2026-12-28 | md: 14 match, 6 close of 20; 32x: 0 match, 9 close of 20; segacd: 0 match, 0 close of 6 | None for the Mega Drive; built-in for the 32X and the Sega CD, originals optional | 14,851 | 16 | [core](cores/md.md), [compat](compat/md.md) |
@@ -57,7 +57,7 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 | [Atari ST](#atari-st) | queued | - | - | - | - | 0 | - |
 | [PlayStation](#playstation) | in progress | PlayStation: 8 of 11 ok, 2026-12-30 | - | Original recommended; built-in optional | 14,332 | 4 | [core](cores/ps1.md), [compat](compat/ps1.md) |
 | [Saturn](#saturn) | in progress | - | - | Original only | 5,841 | 2 | [core](cores/saturn.md) |
-| [Nintendo 64](#nintendo-64) | in progress | Nintendo 64: 7 of 7 ok, 2026-12-31 | - | None needed | 7,374 | 3 | [core](cores/n64.md), [compat](compat/n64.md) |
+| [Nintendo 64](#nintendo-64) | partial | Nintendo 64: 7 of 7 ok, 2026-12-31 | - | None needed | 7,733 | 4 | [core](cores/n64.md), [compat](compat/n64.md) |
 
 ## Platforms and variants
 
@@ -417,7 +417,7 @@ Firmware: None: BeamRacer has no Saturn BIOS. Without one the core says what is 
 
 ### Nintendo 64
 
-Nintendo. Status: **in progress** (branch `n64-speed-wiring`). Being built: the VR4300 with its FPU and TLB, the RSP running the games' own microcode, the RDP on a worker thread, the PIF and joybus, the cartridge saves; booted through the cartridge's own IPL3 without Nintendo's PIF ROM. Commercial games boot and run headless (Super Mario 64, Mario Kart 64, Ocarina of Time, GoldenEye 007, Star Fox 64, Wave Race 64 and Banjo-Kazooie get past their titles or into their attract scenes); all seven run faster than full speed headless (65-162 fps); no app opens Nintendo 64 cartridges yet.
+Nintendo. Status: **partial**. The VR4300 with its FPU and TLB, the RSP running the games' own microcode, the RDP on a worker thread, the PIF and joybus with four controllers, the cartridge saves and the Controller Pak and Rumble Pak; booted through the cartridge's own IPL3 without Nintendo's PIF ROM. Opened by the Windows, Avalonia and Android apps and libretro (.z64, .v64, .n64 and zipped), with Settings > Nintendo 64, the pads with the stick and C buttons, battery saves, save states in the versioned format, rewind and run-ahead, the processor debugger (VR4300 and RSP), the framebuffer and TMEM viewers and GameShark codes. Seven commercial games run faster than full speed headless. Not yet: netplay, RetroAchievements, the VI's filters, the 6105 challenge; compatibility beyond the games measured is unknown.
 
 | Variant | Status | Notes |
 |---|---|---|
@@ -426,7 +426,7 @@ Nintendo. Status: **in progress** (branch `n64-speed-wiring`). Being built: the 
 | RDP | in progress | the full command set, 1- and 2-cycle, fill and copy, combiner and blender, TMEM loads and tile descriptors, all texture formats, perspective, bilinear, Z, coverage and antialiased edges; on a bounded worker thread with RDRAM page fences; a fast pixel path (inputs worked out per mode, a fetch per texture format, spans, big triangles split with a helper thread) checked bit for bit against the plain one; LOD details approximate |
 | MI, PI, SI, AI, VI, PIF / joybus | in progress | DMA and interrupt timing, controllers, Controller Pak and Rumble Pak with their CRCs, EEPROM, the RTC commands; the VI's 16- and 32-bit scan-out (its antialiasing and dedither filters not yet) |
 | Boot without the PIF ROM | in progress | the PIF's state set up, then the cartridge's IPL3 run (the CIC by the IPL3's CRC: 6101, 6102 and 6103 checked on games, 6106 and 7102 unverified); CIC 6105 and unknown IPL3s boot past their IPL3 |
-| App wiring (Windows, Avalonia, Android, libretro) | queued |  |
+| App wiring (Windows, Avalonia, Android, libretro) | partial | Windows, Avalonia: registration and detection in all three byte orders and zipped, the library (No-Intro names), Emulation > Nintendo 64 / Settings > Nintendo 64, four pads (A / B, Z on the left trigger, L / R on the shoulders, the stick on the left stick, the C buttons on the right stick), the Rumble Pak on each player's controller, battery saves, versioned save states, rewind, run-ahead, the debugger and viewers, GameShark codes. Android: the same core and settings, the pads, the touch controls on the Virtual Boy layout (left d-pad the stick, right d-pad the C buttons, L is Z), player 1's Rumble Pak on the phone's vibrator. libretro: beamracer_n64 with the save type, Expansion Pak and pak options, the RetroPad's left stick as the stick and the right stick as the C buttons (no rumble). Netplay and RetroAchievements are not offered. |
 
 Firmware: BeamRacer's own boot: it sets up what the PIF boot ROM leaves and runs the cartridge's IPL3. No Nintendo code is shipped. Not used. (A user's PIF ROM could be offered as an option later.)
 
@@ -491,6 +491,7 @@ As stated in the repository (the source column says where); `docsite` does not r
 | Super NES / Super Famicom | MSU-1 (synthetic files written by the test) | `NesTest msutest` | 91 of 91 checks pass (the raw chip section's damage checks moved to statecompat, on the version 1 state of main e96937b) | branch snes-aero-hang |
 | Super NES / Super Famicom | Save states across builds (version 1 fixture, chip games' states of main e96937b, states saved with a port write queued or an NMI waiting, layout changes) | `NesTest statecompat` | 98 / 98 for all cores: Super NES caff61c loads with that build's values; the nine chip games' states of e96937b (SA-1, Super FX, DSP-1, DSP-2, Cx4, ST010, Sufami Turbo, Satellaview, MSU-1) load with every value and this build's run on identically; a later build's unknown field is skipped; a changed class and a later version are refused; the MSU-1 game's version 1 chip section damaged five ways is refused; this build's version 2 fixture 4ca41bb runs on to its stored hash; a state made by each of the 11 builds whose layouts version 1 states are read with loads with that build's hash | branch snes-aero-hang |
 | Super NES / Super Famicom | Hostile Super NES states | `NesTest statewalk snes` | all pass: lengths, an emptied PPU, 40 mutants of the named body, a port queue count of 65 or -1 or a write to port 4, and a body with another game's CRC under this game's header, refused with the console unchanged | branch snes-aero-hang |
+| Super NES / Super Famicom | Power cycle and movies from power on (coretest, on krom's Twinkle or gilyon's spctest without it) | `NesTest coretest` | all pass on both ROMs: cores after 40, 17 and 0 frames save the same state right after a power cycle, and a movie from power on (a power cycle at frame 150) replays every frame on a core that ran other frames first; before the fix the 65C816's A, X, Y and flags and the frame count outlived the power cycle and the movie on spctest differed at frame 0 (each half proven by breaking the code) | branch worktree-agent-a5b503c938863f013 |
 | Super NES / Super Famicom | Library sweep (No-Intro Super NES set, all 1746 games, 30 s each, scripted Start / A) | `NesTest snessweep <set folder> --count 1746 --jobs 2 --json docs/site/data/compat/snes.json` | 1570 boot, 149 blank at the end, 9 flagged by the hidden-layer check (8 layer-missing, 1 hidden-layer; the same 9 on the build without this branch's core change: they come from the check, new in this sweep), 17 unsupported (12 need a chip the core lacks, 5 other hardware), 1 not a game (the Sufami Turbo BIOS), none black or frozen; of the 149, 5 still do not boot at 40 s and 60 s (9 before branch snes-fixes-2): Bill Walsh College Football, FIFA Soccer 97, HardBall III, Famicom Tantei Club Part II and Touge Densetsu, looked at (attract modes and a dim text adventure). Against main a046dd5's sweep no game got worse: Kishin Douji Zenki - Tenchi Meidou (black) and Rendering Ranger R2 boot with the port clear at the end of its cycle; Dunzarv and Madara 2 are false alarms looked at; The Death and Return of Superman, Marvel Super Heroes in War of the Gems, Soukou Kihei Votoms and Super Bomberman 4 are in a black interlude at the 30 s mark with the change (their sound driver's course moved) and show pictures at 40 and 60 s; Gionbana, Iron Commando, The Lost Vikings, Magical Pop'n and SOS went from blank to boots | snessweep run on branch snes-fixes-2, 2026-12-28, 70 min with 2 workers |
 | Super NES / Super Famicom | Regression baselines: Satellaview and Sufami Turbo sets | `NesTest baseline check tools/NesTest/baselines/bs-set.json (st-set.json)` | re-recorded again on branch gsu-timing (2026-12-28): 189 of 212 Satellaview and all 13 Sufami Turbo entries had changed, from the boot ROM upload at 25 cycles a byte and from the pads reaching the game a frame earlier (with the old latch forced on all 13 Sufami Turbo entries still changed); addontest gives every game the same status with the build before the branch and after (Sufami Turbo 12 ok, 1 blank; Satellaview 178 ok, 29 blank, 5 static). Before that, re-recorded on 2026-12-28 after the SPC700 timing changes (147 of 212 Satellaview and 12 of 13 Sufami Turbo entries had changed, mostly in work RAM only); sample pictures at frame 1800 compared with the 781f306d build show the same screens a few frames apart, with no regression seen; the hidden-layer flags were recorded too | tools/NesTest/baselines |
 | Super NES / Super Famicom | tasall: the TAS editor round trip (record from power on with two controllers, lag frames, greenzone seeks and play-on, re-record of P1 only, an edit in the past with auto-restore, branch, native movie reopened, BizHawk .bk2 export / import / replay) on Gradius III | `NesTest tasall` | 20 checks passed; the .bk2 LogKey as in BizHawk's BSNESv115+ movies; 259 KB states | tools/NesTest/TasAllTest.cs, run on branch tas-all, 2026-12-28 |
@@ -622,6 +623,8 @@ As stated in the repository (the source column says where); `docsite` does not r
 | Saturn | cpudebugtest --more saturn: the processor debugger on both SH-2s (a program of its own in high work RAM, no BIOS, run by the master and by the slave after SSHON): an execute range, a condition, a hit count and a logpoint, the trace filter, Frame and Scanline steps, step over / into / out of a BSR with its delay slot, the register view, read and write breakpoints, run to cursor, and a twin run with breakpoints that never stop ending in the same save state as one without the debugger, attached and after; the peek, the line, the read watch, run to cursor and the idle twin each proven by breaking them on purpose | `NesTest cpudebugtest --more saturn` | cpudebugtest: all passed (41 checks) | tools/NesTest/CpuDebugTest.Saturn.cs, CpuDebugTest.Access.cs, run on branch worktree-agent-a1a869dadf194c16b, 2026-12-31 |
 | Saturn | Boot of the user's BIOS and disc (headless, bounded, prints how far it got); not run yet: no BIOS or disc at hand | `NesTest saturntest --bios <file> --disc <path> --frames 1800` | not run | tools/NesTest/SaturnTest.cs |
 | Nintendo 64 | Nintendo 64 unit checks on programs and command lists the test writes itself: VR4300 64-bit operations, delay slots, exceptions, Count / Compare, the TLB, the FPU's rounding, FR mode and exceptions; RSP vector operations against hand-worked cases and the decode cache; RDP pixels (fill, scissor, a triangle, a copy-mode texture rectangle, Z, the blender, coverage times alpha); the RSP's SIMD vector unit against the scalar code on 144,000 random operations; the RDP page fences (a late worker, the CPU's and the bus's loads and stores, the VI's scan-out); the RDP freeze (Banjo-Kazooie's start); the RDP's fast pixel path against the plain one on 2500 random command lists (every triangle kind, rectangles, random modes, combiners, tiles and loads, big triangles split between two threads) and the Z encoder on every depth; the waiting-loop skip against stepping; PI / SI / VI / AI DMA and interrupt timing; joybus commands, pak CRCs, EEPROM; save-type detection; byte orders; save-state round trip and determinism; the disassemblers; each check proven by breaking the code on purpose | `NesTest n64test` | all passed | tools/NesTest/N64Test.cs, tools/NesTest/N64Test.Units.cs |
+| Nintendo 64 | Save-state size and save / load time on cartridges (the file and the raw snapshot of rewind, run-ahead and rollback), against the frame time | `NesTest n64test --part state --rom <file>... --frames 900 --press 400` | file 1.25-1.75 MB, save 12-15 ms, load 15-17 ms; raw snapshot 3.8-4.1 MB, save 0.9-1.4 ms, load 0.5-0.7 ms; frames 8.4-13.0 ms (Super Mario 64, GoldenEye 007, Ocarina of Time) | tools/NesTest/N64Test.cs |
+| Nintendo 64 | The apps' shared checks on the Nintendo 64 (BeamRacer's test cartridge with its pad and sound loop): four pads in the frame, determinism, rewind, run-ahead, rollback netplay in the test harness, movies; the named state format (states of the main builds load and run on the same frames, a later format, a cut state and an unknown layout refused); GameShark codes | `NesTest coretest; NesTest statecompat; NesTest statecompat --earlier <main build> --only n64; NesTest cheatsystest` | all passed | tools/NesTest/CoreTest.N64.cs, tools/NesTest/StateCompatTest.Cores.cs, tools/NesTest/CheatSystemsTest.cs |
 | Nintendo 64 | Fast paths against slow ones on games: the RDP worker and its fast pixel path, the RSP's SIMD, the waiting-loop skip and the decode caches on, then all off; every picture and the final state compared | `NesTest n64test --part async --rom <file>... --frames 1200 --press 400` | all equal on seven games (Super Mario 64, Mario Kart 64, GoldenEye 007, Star Fox 64, Wave Race 64, Ocarina of Time, Banjo-Kazooie) | tools/NesTest/N64Test.Speed.cs |
 | Nintendo 64 | Boot of commercial cartridges (headless, 1800 frames, Start and A pressed in turn from frame 600; how far each gets is in the compatibility list) | `NesTest n64test --part boot --romdir <dir> --list "Super Mario;Mario Kart;..." --frames 1800 --press 600 --json docs/site/data/compat/n64.json` | see the compatibility list | tools/NesTest/N64Test.cs |
 | all | System-neutral services on a test core and the real cores (rewind, run-ahead, rollback, movies, RAM search, achievements, pacing) | `NesTest coretest` | pass (per the commits that added each core) | commit messages |
@@ -635,9 +638,9 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | Project | Files | Lines |
 |---|---|---|
 | `src/AtariCore` | 102 | 13,880 |
-| `src/BeamRacer.Avalonia` | 105 | 17,562 |
-| `src/BeamRacer.Host` | 132 | 19,062 |
-| `src/BeamRacer.Libretro` | 26 | 1,750 |
+| `src/BeamRacer.Avalonia` | 106 | 17,600 |
+| `src/BeamRacer.Host` | 134 | 19,303 |
+| `src/BeamRacer.Libretro` | 26 | 1,795 |
 | `src/BeamRacer.Sdk` | 45 | 846 |
 | `src/CommodoreCore` | 65 | 10,543 |
 | `src/FmTownsCore` | 23 | 3,888 |
@@ -649,17 +652,17 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/Mos6502Core` | 8 | 839 |
 | `src/MsxCore` | 49 | 9,863 |
 | `src/MusicCore` | 51 | 6,380 |
-| `src/N64Core` | 27 | 7,374 |
-| `src/NesAndroid` | 152 | 28,204 |
-| `src/NesCore` | 487 | 77,153 |
-| `src/NesEmu` | 155 | 27,910 |
+| `src/N64Core` | 31 | 7,733 |
+| `src/NesAndroid` | 154 | 28,396 |
+| `src/NesCore` | 488 | 77,236 |
+| `src/NesEmu` | 156 | 27,959 |
 | `src/PceCore` | 43 | 10,439 |
 | `src/PmCore` | 26 | 2,825 |
 | `src/Ps1Core` | 61 | 14,332 |
 | `src/SaturnCore` | 12 | 4,338 |
 | `src/Sh2Core` | 7 | 1,503 |
 | `src/SmsCore` | 32 | 3,162 |
-| `src/SnesCore` | 67 | 11,039 |
+| `src/SnesCore` | 67 | 11,053 |
 | `src/VbCore` | 23 | 2,745 |
 | `src/X86Core` | 14 | 3,965 |
 | `src/Z80Core` | 6 | 878 |
@@ -667,8 +670,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `tools/Feasibility` | 3 | 470 |
 | `tools/FeasibilityAndroid` | 1 | 61 |
 | `tools/FeasibilityKernels` | 30 | 5,007 |
-| `tools/NesTest` | 370 | 103,310 |
-| total | 2,295 | 414,400 |
+| `tools/NesTest` | 371 | 103,454 |
+| total | 2,307 | 415,565 |
 
 ## Compatibility statuses
 

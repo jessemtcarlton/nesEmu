@@ -59,6 +59,10 @@ public static class RomFiles
     /// a PS-X EXE started in place of the BIOS shell).</summary>
     public static readonly string[] PlayStationExtensions = { ".cue", ".ccd", ".iso", ".chd", ".m3u", ".psx" };
 
+    /// <summary>Nintendo 64 cartridges in any of the three byte orders (.z64 big-endian, .v64 byte-swapped, .n64 little-endian:
+    /// the core finds the order by the header's first word, so a name that does not match its order still opens).</summary>
+    public static readonly string[] Nintendo64Extensions = { ".z64", ".n64", ".v64" };
+
     /// <summary>MSX cartridges (.rom; .mx1 / .mx2 name the machine), tapes (.cas) and disks (.dsk). A .rom or .cas is an MSX1
     /// program unless its folder names the MSX2; a .dsk is an MSX2 one unless its folder names the MSX1 (<see cref="RefineMsx"/>).</summary>
     public static readonly string[] MsxExtensions = { ".rom", ".mx1", ".mx2", ".cas", ".dsk" };
@@ -137,6 +141,7 @@ public static class RomFiles
         ConsoleSystem.Atari8Bit => Atari8BitFileExtensions,
         ConsoleSystem.FmTowns => FmTownsExtensions,
         ConsoleSystem.PlayStation => PlayStationExtensions,
+        ConsoleSystem.Nintendo64 => Nintendo64Extensions,
         ConsoleSystem.Msx or ConsoleSystem.Msx2 => MsxExtensions,
         _ when Platforms.Find(system) is { IsBuiltIn: false } p => p.Extensions,
         _ => NesExtensions,
@@ -168,6 +173,7 @@ public static class RomFiles
         foreach (var e in Vic20Extensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Vic20;
         foreach (var e in FmTownsExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.FmTowns;
         if (ext.Equals(".psx", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.PlayStation;
+        foreach (var e in Nintendo64Extensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Nintendo64;
         foreach (var e in Commodore64Extensions)
             if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return RefineCommodore(fileName, []);
         foreach (var e in Atari8BitExtensions) if (ext.Equals(e, StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Atari8Bit;
@@ -206,7 +212,7 @@ public static class RomFiles
     /// through the HD path (FrontFrame.CopyNarrow / CopyWide): the Mega Drive family's 320, the PC Engine family's 342 and 512,
     /// the VIC-20's and the C64's with their borders, the MSX2's 512, the FM Towns' 640 x 400 / 480, the Atari computers' 320.</summary>
     public static bool HasWidePicture(ConsoleSystem s) => IsMegaDriveFamily(s) || s == ConsoleSystem.SegaCd || IsPcEngineFamily(s) || IsCommodore(s) || IsMsx(s) || s == ConsoleSystem.FmTowns || s == ConsoleSystem.Atari8Bit
-        || s == ConsoleSystem.PlayStation;
+        || s == ConsoleSystem.PlayStation || s == ConsoleSystem.Nintendo64;
 
     /// <summary>A CD image's name (.cue, .ccd, .iso, .chd).</summary>
     public static bool IsCdName(string fileName) => CdImage.IsCdName(fileName);
@@ -329,6 +335,7 @@ public static class RomFiles
         foreach (int h in (ReadOnlySpan<int>)[0x7FF0, 0x3FF0, 0x1FF0])
             if (data.Length >= h + 16 && data.Slice(h, 8).SequenceEqual("TMR SEGA"u8))
                 return (data[h + 15] >> 4) is 5 or 6 or 7 ? ConsoleSystem.GameGear : ConsoleSystem.MasterSystem;
+        if (IsNintendo64Content(data)) return ConsoleSystem.Nintendo64;
         if (IsGameAndWatchProgram(data, fileSize)) return ConsoleSystem.GameAndWatch;
         if (IsMegaDriveContent(data, fileSize)) return Is32XContent(data) ? ConsoleSystem.Sega32X : ConsoleSystem.MegaDrive;
         int skip = (fileSize & 0x3FF) == 0x200 ? 0x200 : 0;
@@ -342,6 +349,12 @@ public static class RomFiles
         }
         return null;
     }
+
+    /// <summary>A Nintendo 64 cartridge image by the header's first word in any byte order: 80371240h big-endian (.z64),
+    /// 37804012h byte-swapped (.v64), 40123780h little-endian (.n64) (n64brew "ROM Header": the PI's domain 1 timing).</summary>
+    public static bool IsNintendo64Content(ReadOnlySpan<byte> data) => data.Length >= 0x40
+        && (data[..4].SequenceEqual((ReadOnlySpan<byte>)[0x80, 0x37, 0x12, 0x40]) || data[..4].SequenceEqual((ReadOnlySpan<byte>)[0x37, 0x80, 0x40, 0x12])
+            || data[..4].SequenceEqual((ReadOnlySpan<byte>)[0x40, 0x12, 0x37, 0x80]));
 
     /// <summary>
     /// A Game &amp; Watch program ROM dump, by its size and layout (GwCore, docs/cleanroom/GWCORE.md): 1,856 bytes (SM-5A) or 4,096

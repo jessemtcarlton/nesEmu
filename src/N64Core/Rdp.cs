@@ -164,6 +164,19 @@ public sealed partial class Rdp
     [NonState] long _waitPos;
     [NonState] readonly object _lock = new();
     [NonState] Thread? _worker;
+    /// <summary>The worker and the helper end (<see cref="StopWorkers"/>).</summary>
+    [NonState] volatile bool _stopping;
+
+    /// <summary>Draws what was sent, then ends the worker and helper threads (a console that is thrown away: a movie render's
+    /// copy). The RDP draws on the calling thread after this.</summary>
+    public void StopWorkers()
+    {
+        WaitIdle();
+        Threaded = false;
+        _stopping = true;
+        lock (_lock) Monitor.PulseAll(_lock);
+        lock (_helperLock) Monitor.PulseAll(_helperLock);
+    }
 
     void Submit(ReadOnlySpan<ulong> cmd)
     {
@@ -240,9 +253,10 @@ public sealed partial class Rdp
                 lock (_lock)
                 {
                     Interlocked.Exchange(ref _workerSleeping, 1);
-                    while (Volatile.Read(ref _published) == head) Monitor.Wait(_lock);
+                    while (Volatile.Read(ref _published) == head && !_stopping) Monitor.Wait(_lock);
                     _workerSleeping = 0;
                 }
+                if (_stopping) return;
                 continue;
             }
             if (WorkerDelayMs > 0) Thread.Sleep(WorkerDelayMs);

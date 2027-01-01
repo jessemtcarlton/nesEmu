@@ -4510,6 +4510,38 @@
    "cleanup": "added with the PlayStation core: Settings > PlayStation"
   },
   {
+   "id": "n64",
+   "name": "Nintendo 64 save type, Expansion Pak, controllers and paks",
+   "kind": "choice among 5",
+   "systems": "Nintendo 64",
+   "category": "Nintendo 64",
+   "windows": {
+    "path": "Emulation > Nintendo 64 > Save type > (choice)",
+    "steps": 4,
+    "live": "restarts the game",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Settings > Nintendo 64 > Save type",
+    "steps": 3,
+    "live": "restarts the game",
+    "closesMenu": false
+   },
+   "android": {
+    "path": "☰ > Settings… > Nintendo 64 > Save type",
+    "steps": 4,
+    "live": "restarts the game",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "",
+   "proposed": "Settings > Nintendo 64",
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "added with the Nintendo 64 wiring: Settings > Nintendo 64"
+  },
+  {
    "id": "atari8",
    "name": "Atari computers: model, video, OS",
    "kind": "choice among 3",

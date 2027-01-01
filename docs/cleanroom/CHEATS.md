@@ -16,6 +16,7 @@ user's own ROM set, read-only). No ROM byte was printed or copied; the scripts p
 | Master System, Game Gear | SMS Power, "Pro Action Replay" | `00AA AADD`: first two digits no effect, RAM written once per frame from the video interrupt |
 | Super NES | nocash fullsnes, "SNES Cart Cheat Devices - Code Formats" | Pro Action Replay `AAAAAADD` and its set-up codes; Game Genie digits `DF4709156BC8A23E` and the address bit order `ijklqrst opabcduv wxefghmn` |
 | Game Boy Advance | nocash GBATEK, "GBA Cheat Codes" (Codebreaker, Gameshark RAW, Gameshark Encryption, Pro Action Replay V3 RAW / Encryption) | the code types, the encryption loop (run backwards to decode) and the two seed sets |
+| Nintendo 64 | EnHacklopedia (Kodewerx), "Nintendo 64 GameShark" code types (secondhand) | `80` / `A0` `XXXXXX 00YY` (a byte), `81` / `A1` `XXXXXX YYYY` (a halfword), `DE` / `EE` (device set-up); the conditional (`D0`-`D3`), button (`88`, `89`), repeat (`50`) and boot (`F0`, `F1`, `2A`) types refused |
 | Mega Drive | community write-ups of the Game Genie format (secondhand: 5-bit symbols `ABCDEFGHJKLMNPRSTVWXYZ0123456789`, the 40 bits read `ijklm nopIJ KLMNO PABCD EFGHd efgha bcQRS TUVWX`) | the alphabet and the bit list; which letters are the address and which the data was checked black-box (below) |
 
 ## Black-box checks
@@ -53,6 +54,9 @@ the games); medium-high for the Mega Drive layout (secondhand description, settl
   published), Pro Action Replay v3 two-line codes.
 
 ## Open questions
+
+- The Nintendo 64 GameShark types are from one secondhand description and were not checked against a device or the
+  libretro-database cheat files (unverified). `A0` / `A1` (the uncached segment) are written to the same RDRAM as `80` / `81`.
 
 - What the Super NES Pro Action Replay does with a work RAM mirror address (`0000-1FFF` of a system bank); BeamRacer writes
   the RAM it shows (unverified).

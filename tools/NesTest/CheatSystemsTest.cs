@@ -32,6 +32,7 @@ static class CheatSystemsTest
         SegaCodes();
         GbaCodes();
         RawCodes();
+        N64Codes();
         Hints();
         Files();
         Apply();
@@ -311,6 +312,36 @@ static class CheatSystemsTest
         Check(multi?.Parts is { Length: 2 } && multi.Code == "01FF23C0+3E5-C0F", "Game Boy: '+' joins codes into one cheat");
         Check(P(ConsoleSystem.Nes, "SXIOPO") is { Address: 0x91D9, Value: 0xAD }, "the NES's decoder is the NES's own");
         Check(!CheatCodes.Supported(ConsoleSystem.Music) && CheatCodes.Supported(ConsoleSystem.Msx), "the music player takes no codes");
+    }
+
+    // ---------------------------------------------------------------- Nintendo 64 (GameShark)
+
+    static void N64Codes()
+    {
+        var n = ConsoleSystem.Nintendo64;
+        Expect(n, "8033B21E 0008", CheatKind.Ram, 0x33B21E, 0x08);
+        Expect(n, "A033B21E 0008", CheatKind.Ram, 0x33B21E, 0x08); // the uncached segment: the same memory
+        Expect(n, "8133B21E 1234", CheatKind.Ram, 0x33B21E, 0x1234, 2);
+        Expect(n, "A133B21E 1234", CheatKind.Ram, 0x33B21E, 0x1234, 2);
+        Check(P(n, "DE000400 0000") is { Size: 0 } && P(n, "EE000000 0000") is { Size: 0 }, "Nintendo 64: the enable codes are accepted and do nothing");
+        Refused(n, "8033B21E 0108"); // a byte code with a halfword value
+        Refused(n, "8133B21F 1234"); // a halfword at an odd address
+        Refused(n, "D033B21E 0001"); // conditional
+        Refused(n, "8833B21E 0001"); // button
+        Refused(n, "F0000318 0040"); // boot-time
+        Refused(n, "1233B21E 0008"); // not a code type
+        Refused(n, "8033B21E 08");   // too short
+        Check(CheatCodes.LooksLikeCode(n, "8033B21E+0008", false) && !CheatCodes.LooksLikeCode(n, "STRENGTH", true), "Nintendo 64: the list importer's shape check");
+        // on the core: a halfword code lands big-endian in RDRAM before the frame, the program's own counter runs on
+        var core = new N64Core.Nintendo64 { SampleRate = 48000 };
+        core.LoadRom(N64Test.TestRom());
+        var set = new CheatSet { System = n };
+        set.Add("81001234 ABCD", "a halfword");
+        set.Add("80001240 0077", "a byte");
+        Frames(core, set, 3);
+        var ram = core.Machine.Rdram;
+        Check(ram[0x1234] == 0xAB && ram[0x1235] == 0xCD && ram[0x1240] == 0x77, $"Nintendo 64: GameShark codes write RDRAM (1234h: {ram[0x1234]:X2}{ram[0x1235]:X2}, 1240h: {ram[0x1240]:X2})");
+        core.Dispose();
     }
 
     static void Hints()

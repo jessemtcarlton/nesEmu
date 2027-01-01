@@ -6,12 +6,12 @@ namespace N64Core;
 
 /// <summary>
 /// The Nintendo 64 as a BeamRacer core: a cartridge (.z64, .v64 or .n64, converted to the console's byte order), booted
-/// through its own IPL3 without Nintendo's PIF ROM; two controllers with the analog stick and C buttons, each with a
+/// through its own IPL3 without Nintendo's PIF ROM; up to four controllers with the analog stick and C buttons, each with a
 /// Controller Pak or a Rumble Pak; the cartridge's EEPROM, SRAM or FlashRAM and the Controller Paks as the battery save;
 /// the Expansion Pak (8 MB of RDRAM) on or off; save states, rewind and run-ahead (the big memories are saved as pages, the
 /// zero ones as a bit); the memory spaces for the debugger and RAM search.
 /// </summary>
-public sealed partial class Nintendo64 : ICartridgeCore
+public sealed partial class Nintendo64 : ICartridgeCore, IDisposable
 {
     /// <summary>The cartridge file types.</summary>
     public static readonly string[] Extensions = [".z64", ".v64", ".n64"];
@@ -27,6 +27,8 @@ public sealed partial class Nintendo64 : ICartridgeCore
     [NonState] public bool SkipIpl3;
     /// <summary>The accessory in each controller's slot (a host setting).</summary>
     [NonState] public readonly N64Pak[] Paks = [N64Pak.ControllerPak, N64Pak.None, N64Pak.None, N64Pak.None];
+    /// <summary>The controllers plugged in, 1-4 (a host setting; the game sees them at power on).</summary>
+    [NonState] public int Controllers = 4;
 
     [NonState] uint _contentCrc;
     [NonState] bool _loaded;
@@ -38,8 +40,9 @@ public sealed partial class Nintendo64 : ICartridgeCore
 
     public long Frames;
     public bool Lag;
-    /// <summary>The pads' buttons as the frame gave them (the layout's order).</summary>
-    public readonly ushort[] PadFrame = new ushort[2];
+    /// <summary>The pads' buttons as the frame gave them (the layout's order). Four entries; a state of a build with two pads
+    /// (before 4 controllers) brings two, and the load gives the array its four back (<see cref="LoadState"/>).</summary>
+    public ushort[] PadFrame = new ushort[4];
 
     // ------------------------------------------------------------------ loading
 
@@ -63,6 +66,10 @@ public sealed partial class Nintendo64 : ICartridgeCore
         SaveStateRaw(boot);
         _bootState = boot.ToArray();
     }
+
+    /// <summary>Ends the RDP's worker threads (a console that is thrown away). The console still runs after it, drawing on the
+    /// emulation thread.</summary>
+    public void Dispose() => Machine.Rdp.StopWorkers();
 
     void Boot(int resetType)
     {
@@ -100,36 +107,28 @@ public sealed partial class Nintendo64 : ICartridgeCore
 
     public InputLayout Input => Layout;
 
-    /// <summary>The pad's buttons in the frame (bytes 0-1 pad 1, 2-3 pad 2).</summary>
+    /// <summary>The pad's buttons in the frame (bytes 0-1 pad 1, 2-3 pad 2, 12-13 pad 3, 14-15 pad 4).</summary>
     public static readonly string[] PadButtons =
         ["A", "B", "Z", "Start", "Up", "Down", "Left", "Right", "L", "R", "C Up", "C Down", "C Left", "C Right"];
 
-    public const int StickByte = 4, FlagsByte = 11;
+    public const int StickByte = N64InputLayout.StickByte, FlagsByte = N64InputLayout.FlagsByte;
 
-    /// <summary>Pads at bytes 0-3, the sticks in 4-7 (signed, 0 the centre, up positive: pad 1's X, Y, then pad 2's), the flags
-    /// in 11. The frame has no room for pads 3 and 4 with their sticks (the next sitting's work).</summary>
-    public static readonly InputLayout Layout = new(
-        [new InputPort("Pad 1", PadButtons, 0, 2), new InputPort("Pad 2", PadButtons, 2, 2)], FlagsByte, PortInput.FlagReset, PortInput.FlagPower,
-        [
-            new InputControl("Pad 1", "Stick X", InputControlKind.Axis, StickByte + 0, Signed: true, Min: -128, Max: 127),
-            new InputControl("Pad 1", "Stick Y", InputControlKind.Axis, StickByte + 1, Signed: true, Min: -128, Max: 127),
-            new InputControl("Pad 2", "Stick X", InputControlKind.Axis, StickByte + 2, Signed: true, Min: -128, Max: 127),
-            new InputControl("Pad 2", "Stick Y", InputControlKind.Axis, StickByte + 3, Signed: true, Min: -128, Max: 127),
-        ]);
+    /// <summary>The frame's layout (N64InputLayout.cs): four pads with their sticks, the flags.</summary>
+    public static readonly InputLayout Layout = N64InputLayout.Instance;
 
     public void ApplyInput(in InputFrame frame)
     {
         byte flags = frame[FlagsByte];
         if ((flags & PortInput.FlagPower) != 0) PowerOn();
         else if ((flags & PortInput.FlagReset) != 0) Reset();
-        PadFrame[0] = (ushort)(frame[0] | frame[1] << 8);
-        PadFrame[1] = (ushort)(frame[2] | frame[3] << 8);
+        for (int p = 0; p < 4; p++) PadFrame[p] = (ushort)Layout.GetButtons(frame, p);
         var pif = Machine.Pif;
-        for (int p = 0; p < 2; p++)
+        for (int p = 0; p < 4; p++)
         {
             // the hardware's stick spans about -80 to +80 (n64brew "Controller"): the frame's full range is scaled to it
-            pif.StickX[p] = (sbyte)((sbyte)frame[StickByte + p * 2] * 85 / 128);
-            pif.StickY[p] = (sbyte)((sbyte)frame[StickByte + p * 2 + 1] * 85 / 128);
+            int at = N64InputLayout.StickOf(p);
+            pif.StickX[p] = (sbyte)((sbyte)frame[at] * 85 / 128);
+            pif.StickY[p] = (sbyte)((sbyte)frame[at + 1] * 85 / 128);
         }
         DerivePads();
     }
@@ -137,7 +136,7 @@ public sealed partial class Nintendo64 : ICartridgeCore
     void DerivePads()
     {
         var pif = Machine.Pif;
-        for (int p = 0; p < 2; p++)
+        for (int p = 0; p < 4; p++)
         {
             uint f = PadFrame[p];
             // the frame's order to the joybus word (A 8000h, B 4000h, Z 2000h, Start 1000h, up / down / left / right 800h-100h,
@@ -161,11 +160,11 @@ public sealed partial class Nintendo64 : ICartridgeCore
         }
     }
 
-    public uint GetPortButtons(int port) => port is 0 or 1 ? PadFrame[port] : 0u;
+    public uint GetPortButtons(int port) => (uint)port < 4 ? PadFrame[port] : 0u;
 
     public void SetPortButtons(int port, uint buttons)
     {
-        if (port is not (0 or 1)) return;
+        if ((uint)port >= 4) return;
         PadFrame[port] = (ushort)buttons;
         DerivePads();
     }
@@ -206,7 +205,7 @@ public sealed partial class Nintendo64 : ICartridgeCore
         m.RdramSize = ExpansionPak ? (uint)N64.RdramMax : 4u << 20;
         m.Cart.Reset();
         for (int i = 0; i < 4; i++) m.Pif.Paks[i] = Paks[i];
-        m.Pif.Connected = 0x3;
+        m.Pif.Connected = (1 << Math.Clamp(Controllers, 1, 4)) - 1;
     }
 
     public void PowerOn()
@@ -375,8 +374,13 @@ public sealed partial class Nintendo64 : ICartridgeCore
     Array[] Excluded => _excluded ??= [Machine.Rdram, Machine.Rdp.Hidden, Machine.Cart.Flash, Machine.Cart.Sram, Machine.Pif.PakData];
     const int PageBytes = 4096;
     const uint StateMagic = 0x34364E42; // "BN64"
-    const int StateVersion = 1;
+    /// <summary>2: the named format (NesCore's StateFormat.cs), which later builds load by field name, then the pages. 1: the raw
+    /// format of the builds before it, which carried only a hash of its layout; it loads through the layouts of the builds that
+    /// wrote it (Resources/state-layouts.txt.gz, recovered from the git history by scripts/state-layouts.sh). The pages are the
+    /// same in both.</summary>
+    const int StateVersion = 2;
     const int StateLimit = 40 << 20;
+    const string EarlierLayouts = "N64Core.state-layouts.txt.gz";
 
     static Span<byte> Bytes(Array a) => a switch
     {
@@ -414,14 +418,20 @@ public sealed partial class Nintendo64 : ICartridgeCore
         body.Write(word);
     }
 
-    ReadOnlyMemory<byte> LoadPages(ReadOnlyMemory<byte> data)
+    /// <summary>Where the pages start in a body: what comes before them is the snapshot.</summary>
+    static int PagesAt(ReadOnlySpan<byte> all)
     {
-        var all = data.Span;
         if (all.Length < 4) throw new InvalidDataException("Bad save state");
         int len = BinaryPrimitives.ReadInt32LittleEndian(all[^4..]);
         if (len < 0 || len > all.Length - 4) throw new InvalidDataException("Bad save state");
-        int at = all.Length - 4 - len;
-        var sec = all.Slice(at, len);
+        return all.Length - 4 - len;
+    }
+
+    ReadOnlyMemory<byte> LoadPages(ReadOnlyMemory<byte> data)
+    {
+        var all = data.Span;
+        int at = PagesAt(all);
+        var sec = all[at..^4];
         int pos = 0;
         foreach (var arr in Excluded)
         {
@@ -473,41 +483,62 @@ public sealed partial class Nintendo64 : ICartridgeCore
             && m.Vi.Line >= 0 && m.Vi.Line < 1024 && m.Rdp.ColorWidth is > 0 and <= 1024 && m.Rdp.TexWidth is > 0 and <= 1024;
     }
 
+    /// <summary>A save-state file: header (magic, version, content CRC, this build's layout signature) then the Brotli-compressed
+    /// named state and the pages.</summary>
     public byte[] SaveState()
     {
         if (!_loaded) throw new InvalidOperationException("Nothing loaded");
+        Machine.Rdp.WaitIdle();
         _stateBody ??= new MemoryStream();
         _stateBody.SetLength(0);
-        SaveStateRaw(_stateBody);
+        _stateBody.Write(StateSnapshot.SaveNamed(this, Excluded, out uint signature));
+        SavePages(_stateBody);
         using var ms = new MemoryStream();
         Span<byte> head = stackalloc byte[16];
         BinaryPrimitives.WriteUInt32LittleEndian(head, StateMagic);
         BinaryPrimitives.WriteInt32LittleEndian(head[4..], StateVersion);
         BinaryPrimitives.WriteUInt32LittleEndian(head[8..], _contentCrc);
-        BinaryPrimitives.WriteUInt32LittleEndian(head[12..], StateSnapshot.LayoutSignature(this, Excluded));
+        BinaryPrimitives.WriteUInt32LittleEndian(head[12..], signature);
         ms.Write(head);
         using (var br = new global::System.IO.Compression.BrotliStream(ms, global::System.IO.Compression.CompressionLevel.Fastest, true))
             br.Write(_stateBody.GetBuffer(), 0, (int)_stateBody.Length);
         return ms.ToArray();
     }
 
+    /// <summary>Loads a file from <see cref="SaveState"/> of this or an earlier build: values are matched by field name, a field
+    /// this build no longer has is skipped and one the state lacks gets its power-on value. A state of a later build loads the
+    /// same way; one with a later format version is refused. Throws <see cref="InvalidDataException"/> for another game, a later
+    /// format or a damaged file (the console is then unchanged).</summary>
     public void LoadState(byte[] data)
     {
         ArgumentNullException.ThrowIfNull(data);
         if (!_loaded) throw new InvalidOperationException("Nothing loaded");
         if (data.Length < 16 || BinaryPrimitives.ReadUInt32LittleEndian(data) != StateMagic) throw new InvalidDataException("Not a Nintendo 64 save state");
-        if (BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(4)) != StateVersion) throw new InvalidDataException("Unsupported save state version");
+        int version = BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(4));
+        if (version > StateVersion) throw new InvalidDataException("This save state was made by a newer version of the emulator");
+        if (version < 1) throw new InvalidDataException("Unsupported save state version");
         if (BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(8)) != _contentCrc) throw new InvalidDataException("Save state is for another game");
-        if (BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(12)) != StateSnapshot.LayoutSignature(this, Excluded)) throw new InvalidDataException("Save state is from another build");
+        uint signature = BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(12));
         byte[] raw = StateSnapshot.InflateBody(data, 16, StateLimit);
+        // the whole snapshot is parsed before the console changes
+        var state = StateSnapshot.ReadFile(version, raw[..PagesAt(raw)], signature, this, EarlierLayouts);
+        Machine.Rdp.WaitIdle();
         var undo = new MemoryStream();
         SaveStateRaw(undo);
-        try { LoadStateRaw(raw); }
-        catch (Exception e)
+        try
+        {
+            state.Apply(this, PowerOn);
+            if (PadFrame.Length != 4) Array.Resize(ref PadFrame, 4); // a state of the two-pad builds
+            LoadPages(raw);
+            if (!StateIsConsistent()) throw new InvalidDataException("Bad save state: a value is out of range");
+            Machine.AfterStateLoad();
+        }
+        catch (Exception e) // any failure (also OOM, NullReference) restores the undo copy first
         {
             LoadStateRaw(undo.ToArray());
             throw e as InvalidDataException ?? new InvalidDataException("Bad save state", e);
         }
+        StateSnapshot.NamedLoadSucceeded();
         ClearAudio();
     }
 

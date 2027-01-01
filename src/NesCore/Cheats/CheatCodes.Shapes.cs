@@ -11,6 +11,7 @@ public static partial class CheatCodes
     static readonly Regex SuperNesShape = new(@"^\$?([0-9A-F]{8}|[0-9A-F]{4}-[0-9A-F]{4})$", RegexOptions.IgnoreCase);
     static readonly Regex GbaShape = new(@"^[0-9A-F]{8}[+ ]?([0-9A-F]{4}|[0-9A-F]{8})$", RegexOptions.IgnoreCase);
     static readonly Regex MegaDriveShape = new(@"^[A-Z0-9]{4}-?[A-Z0-9]{4}$", RegexOptions.IgnoreCase);
+    static readonly Regex N64Shape = new(@"^[0-9A-F]{8}[+ ]?[0-9A-F]{4}$", RegexOptions.IgnoreCase);
     static readonly Regex SmsShape = new(@"^\$?([0-9A-F]{4}-?[0-9A-F]{4}|[0-9A-F]{3}-[0-9A-F]{3}(-[0-9A-F]{3})?)$", RegexOptions.IgnoreCase);
 
     /// <summary>
@@ -22,7 +23,7 @@ public static partial class CheatCodes
     {
         ArgumentNullException.ThrowIfNull(word);
         var family = FamilyOf(system);
-        var parts = family == CheatFamily.GameBoyAdvance ? GbaJoinHalves(word.Split('+', StringSplitOptions.RemoveEmptyEntries)) : word.Split('+', StringSplitOptions.RemoveEmptyEntries);
+        var parts = family is CheatFamily.GameBoyAdvance or CheatFamily.Nintendo64 ? GbaJoinHalves(word.Split('+', StringSplitOptions.RemoveEmptyEntries)) : word.Split('+', StringSplitOptions.RemoveEmptyEntries);
         if (parts.Length == 0) return false;
         foreach (var p in parts)
         {
@@ -34,6 +35,7 @@ public static partial class CheatCodes
                 CheatFamily.GameBoyAdvance => GbaShape.IsMatch(p),
                 CheatFamily.MegaDrive => MegaDriveShape.IsMatch(p) && (alone || p.Contains('-', StringComparison.Ordinal) || p.Any(char.IsDigit)) && !p.Any(char.IsLower),
                 CheatFamily.Sms => SmsShape.IsMatch(p),
+                CheatFamily.Nintendo64 => N64Shape.IsMatch(p),
                 _ => false,
             };
             if (!ok) return false;

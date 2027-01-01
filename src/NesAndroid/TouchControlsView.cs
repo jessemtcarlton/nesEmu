@@ -106,6 +106,9 @@ public sealed class TouchControlsView : View
     ConsoleSystem _console = ConsoleSystem.Nes;
     /// <summary>A PlayStation game on the Super NES layout: the buttons report the PlayStation's pad bits.</summary>
     public bool Ps1 { get; set; }
+    /// <summary>A Nintendo 64 game on the Virtual Boy layout: the left d-pad is the stick (pushed all the way), the right d-pad the
+    /// C buttons, A / B, L the Z trigger, R, Select the L button, Start.</summary>
+    public bool N64 { get; set; }
     bool Snes => _console == ConsoleSystem.SuperNes;
     /// <summary>The Virtual Boy: a second d-pad on the right with A / B under it, Select / Start under the left one, L / R.</summary>
     bool Vb => _console == ConsoleSystem.VirtualBoy;
@@ -143,7 +146,7 @@ public sealed class TouchControlsView : View
     string LabelA => Sega ? "2" : Pce ? "I" : "A";
     string LabelB => Sega ? "1" : Pce ? "II" : "B";
     string LabelStart => Pm ? "POWER" : Gw ? "GAME A" : Sega ? _console == ConsoleSystem.GameGear ? "START" : "PAUSE" : Pce ? "RUN" : "START";
-    string LabelSelect => Sega ? LabelStart : Mega ? "MODE" : Gw ? "GAME B" : "SELECT";
+    string LabelSelect => Sega ? LabelStart : Mega ? "MODE" : Gw ? "GAME B" : N64 ? "L" : "SELECT";
     Action? _clearAim, _releasePaddleButton;
     int _pdId = -1; float _pdX; long _pdT; bool _pdMoved;
     public delegate bool NesMapper(double x, double y, out int nx, out int ny);
@@ -340,7 +343,7 @@ public sealed class TouchControlsView : View
         }
         if (Shoulders)
         {
-            Pill(canvas, _lx, _ly, (_mask & LBit) != 0, "L");
+            Pill(canvas, _lx, _ly, (_mask & LBit) != 0, N64 ? "Z" : "L");
             Pill(canvas, _rsx, _rsy, (_mask & RBit) != 0, "R");
         }
         if (Pm) Round(canvas, _cx, _cy, _cr, (_mask & Controller.Select) != 0, "C");
@@ -775,6 +778,13 @@ public sealed class TouchControlsView : View
         int Bit(int m, int b) => (mask & m) != 0 ? b : 0;
         // the PlayStation on the Super NES layout (Ps1Core.Playstation.PadButtons: Up Down Left Right Cross Circle Square Triangle
         // Start Select L1 R1)
+        // the Nintendo 64 on the Virtual Boy layout (N64Core.Nintendo64.PadButtons: A B Z Start Up Down Left Right L R C-Up C-Down
+        // C-Left C-Right, then the stick's directions: EmulatorHost.StickUp...)
+        if (N64)
+            return Bit(Controller.A, 1 << 0) | Bit(Controller.B, 1 << 1) | Bit(LBit, 1 << 2) | Bit(Controller.Start, 1 << 3)
+                | Bit(Controller.Select, 1 << 8) | Bit(RBit, 1 << 9) | ((mask >> RightShift) & 0xF0) << 6
+                | Bit(Controller.Up, EmulatorHost.StickUp) | Bit(Controller.Down, EmulatorHost.StickDown)
+                | Bit(Controller.Left, EmulatorHost.StickLeft) | Bit(Controller.Right, EmulatorHost.StickRight);
         if (Ps1)
             return Bit(Controller.Up, 1 << 0) | Bit(Controller.Down, 1 << 1) | Bit(Controller.Left, 1 << 2) | Bit(Controller.Right, 1 << 3)
                 | Bit(Controller.B, 1 << 4) | Bit(Controller.A, 1 << 5) | Bit(YBit, 1 << 6) | Bit(XBit, 1 << 7)

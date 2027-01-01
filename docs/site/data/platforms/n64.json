@@ -3,10 +3,9 @@
   "order": 190,
   "name": "Nintendo 64",
   "maker": "Nintendo",
-  "status": "in progress",
-  "branch": "n64-speed-wiring",
-  "summary": "Being built: the VR4300 with its FPU and TLB, the RSP running the games' own microcode, the RDP on a worker thread, the PIF and joybus, the cartridge saves; booted through the cartridge's own IPL3 without Nintendo's PIF ROM. Commercial games boot and run headless (Super Mario 64, Mario Kart 64, Ocarina of Time, GoldenEye 007, Star Fox 64, Wave Race 64 and Banjo-Kazooie get past their titles or into their attract scenes); all seven run faster than full speed headless (65-162 fps); no app opens Nintendo 64 cartridges yet.",
-  "planned": "This sitting: src/N64Core with NesTest n64test. Next: the app wiring in the Windows, Avalonia and Android apps and libretro (registration and ROM detection, Settings > Nintendo 64 with the save type, the Controller Pak or Rumble Pak per port and the Expansion Pak, the pads with the stick and C buttons, save states, rewind and run-ahead, the viewers for the framebuffer, TMEM and DMEM, the debugger with the VR4300 and RSP disassemblers), Super Mario 64's sparkles, the VI filters, four controllers.",
+  "status": "partial",
+  "summary": "The VR4300 with its FPU and TLB, the RSP running the games' own microcode, the RDP on a worker thread, the PIF and joybus with four controllers, the cartridge saves and the Controller Pak and Rumble Pak; booted through the cartridge's own IPL3 without Nintendo's PIF ROM. Opened by the Windows, Avalonia and Android apps and libretro (.z64, .v64, .n64 and zipped), with Settings > Nintendo 64, the pads with the stick and C buttons, battery saves, save states in the versioned format, rewind and run-ahead, the processor debugger (VR4300 and RSP), the framebuffer and TMEM viewers and GameShark codes. Seven commercial games run faster than full speed headless. Not yet: netplay, RetroAchievements, the VI's filters, the 6105 challenge; compatibility beyond the games measured is unknown.",
+  "planned": "Next: netplay once rollback is fast enough, Super Mario 64's sparkles checked after Start, the VI filters, a touch layout of its own on Android.",
   "core": "cores/n64.md",
   "cleanroom": [
     "../cleanroom/N64.md"
@@ -42,7 +41,8 @@
     },
     {
       "name": "App wiring (Windows, Avalonia, Android, libretro)",
-      "status": "queued"
+      "status": "partial",
+      "notes": "Windows, Avalonia: registration and detection in all three byte orders and zipped, the library (No-Intro names), Emulation > Nintendo 64 / Settings > Nintendo 64, four pads (A / B, Z on the left trigger, L / R on the shoulders, the stick on the left stick, the C buttons on the right stick), the Rumble Pak on each player's controller, battery saves, versioned save states, rewind, run-ahead, the debugger and viewers, GameShark codes. Android: the same core and settings, the pads, the touch controls on the Virtual Boy layout (left d-pad the stick, right d-pad the C buttons, L is Z), player 1's Rumble Pak on the phone's vibrator. libretro: beamracer_n64 with the save type, Expansion Pak and pak options, the RetroPad's left stick as the stick and the right stick as the C buttons (no rumble). Netplay and RetroAchievements are not offered."
     }
   ],
   "firmware": {
@@ -56,6 +56,18 @@
       "command": "NesTest n64test",
       "result": "all passed",
       "source": "tools/NesTest/N64Test.cs, tools/NesTest/N64Test.Units.cs"
+    },
+    {
+      "suite": "Save-state size and save / load time on cartridges (the file and the raw snapshot of rewind, run-ahead and rollback), against the frame time",
+      "command": "NesTest n64test --part state --rom <file>... --frames 900 --press 400",
+      "result": "file 1.25-1.75 MB, save 12-15 ms, load 15-17 ms; raw snapshot 3.8-4.1 MB, save 0.9-1.4 ms, load 0.5-0.7 ms; frames 8.4-13.0 ms (Super Mario 64, GoldenEye 007, Ocarina of Time)",
+      "source": "tools/NesTest/N64Test.cs"
+    },
+    {
+      "suite": "The apps' shared checks on the Nintendo 64 (BeamRacer's test cartridge with its pad and sound loop): four pads in the frame, determinism, rewind, run-ahead, rollback netplay in the test harness, movies; the named state format (states of the main builds load and run on the same frames, a later format, a cut state and an unknown layout refused); GameShark codes",
+      "command": "NesTest coretest; NesTest statecompat; NesTest statecompat --earlier <main build> --only n64; NesTest cheatsystest",
+      "result": "all passed",
+      "source": "tools/NesTest/CoreTest.N64.cs, tools/NesTest/StateCompatTest.Cores.cs, tools/NesTest/CheatSystemsTest.cs"
     },
     {
       "suite": "Fast paths against slow ones on games: the RDP worker and its fast pixel path, the RSP's SIMD, the waiting-loop skip and the decode caches on, then all off; every picture and the final state compared",
@@ -97,8 +109,13 @@
   ],
   "knownIssues": [
     {
-      "title": "No app opens Nintendo 64 cartridges yet",
-      "detail": "The core is not registered in the apps or libretro yet.",
+      "title": "No netplay or RetroAchievements",
+      "detail": "Netplay leaves the Nintendo 64 out: rollback runs the corrected frames again within one host frame, and a frame takes 8-13 ms (n64test --part state), so a correction of more than one frame would stutter; the snapshot itself saves in about 1 ms and loads in under 1 ms (about 4 MB). RetroAchievements is not offered: the hash method and the memory map for the Nintendo 64 are not checked against public documentation here (unverified).",
+      "source": "docs/site/cores/n64.md"
+    },
+    {
+      "title": "Android touch controls",
+      "detail": "The Nintendo 64 uses the Virtual Boy's on-screen layout (the left d-pad is the stick, pushed all the way); the d-pad buttons are only on a controller or keyboard.",
       "source": "docs/site/cores/n64.md"
     },
     {

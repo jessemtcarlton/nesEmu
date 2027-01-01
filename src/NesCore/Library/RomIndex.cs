@@ -436,7 +436,7 @@ public sealed class RomIndex
         ["NEC - PC Engine CD-ROM2"] = Systems.ConsoleSystem.PcEngineCd,
         ["Nintendo - Satellaview"] = Systems.ConsoleSystem.SuperNes,
         ["Nintendo - Sufami Turbo"] = Systems.ConsoleSystem.SuperNes,
-        ["Nintendo - Nintendo 64"] = null,
+        ["Nintendo - Nintendo 64"] = Systems.ConsoleSystem.Nintendo64, // also "(BigEndian)" and "(ByteSwapped)", No-Intro's two byte orders
         ["Nintendo - Nintendo 64DD"] = null,
         ["Nintendo - GameCube"] = null,
         ["Nintendo - Wii"] = null,
