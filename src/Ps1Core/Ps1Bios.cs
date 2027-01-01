@@ -1,8 +1,8 @@
 namespace Ps1Core;
 
 /// <summary>
-/// A PlayStation BIOS image the user supplied (512 KB; BeamRacer has none of its own), its CRC32 and the region it boots
-/// discs for. The known images are listed by CRC32 with their model and region (identifiers only: no BIOS is part of
+/// A PlayStation BIOS image: the user's (512 KB) or BeamRacer's built-in one (<see cref="Ps1BuiltInBios"/>, id 0), its CRC32
+/// and the region it boots discs for. The known images are listed by CRC32 with their model and region (identifiers only: no BIOS is part of
 /// BeamRacer); an unknown 512 KB image is accepted with an unknown region.
 /// </summary>
 public sealed class Ps1Bios
@@ -17,14 +17,20 @@ public sealed class Ps1Bios
     public char Region { get; }
     /// <summary>The model and version, or "unknown BIOS".</summary>
     public string Model { get; }
+    /// <summary>BeamRacer's own BIOS (<see cref="Ps1BuiltInBios"/>): its <see cref="Crc"/> is 0, the built-in id.</summary>
+    public bool IsBuiltIn { get; }
 
-    Ps1Bios(byte[] image, uint crc, char region, string model)
+    Ps1Bios(byte[] image, uint crc, char region, string model, bool builtIn = false)
     {
         Image = image;
         Crc = crc;
         Region = region;
         Model = model;
+        IsBuiltIn = builtIn;
     }
+
+    /// <summary>BeamRacer's built-in BIOS for a region (id 0).</summary>
+    internal static Ps1Bios BuiltIn(byte[] image, char region) => new(image, 0, region, "BeamRacer built-in BIOS", true);
 
     /// <summary>The known images: CRC32, model, region. The CRCs are those of the user's files listed in
     /// docs/cleanroom/PS1.md (hashes only); the region of each is the model number's (SCPH-xxx0 Japan, xxx1 America,
@@ -62,6 +68,7 @@ public sealed class Ps1Bios
         if (image.Length != Size)
             throw new InvalidDataException($"A PlayStation BIOS is 512 KB (524288 bytes); this file has {image.Length} bytes.");
         uint crc = RomPatcher.Crc32(image);
+        if (crc == 0) crc = 1; // 0 is the built-in BIOS's id
         var k = Lookup(crc);
         return new Ps1Bios(image, crc, k?.Region ?? '?', k?.Model ?? "unknown BIOS");
     }

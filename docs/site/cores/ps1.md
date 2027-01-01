@@ -1,6 +1,7 @@
 # PlayStation core
 
-The PlayStation core (`src/Ps1Core`) runs Sony's PlayStation on the user's own BIOS. It was written clean-room from psx-spx
+The PlayStation core (`src/Ps1Core`) runs Sony's PlayStation on the user's own BIOS, or on BeamRacer's own built-in BIOS
+(new; fewer games run on it). It was written clean-room from psx-spx
 (the Nocash PSX Specifications); the sources, the BIOS hashes and what was learned by running the BIOS and games black-box are
 in [PS1.md](../../cleanroom/PS1.md).
 
@@ -166,6 +167,54 @@ louder than Gaussian (cubic 4.9 dB). On Crash Bandicoot's intro (`NesTest sndint
 2.5 dB and 12-16 kHz by 4.1 dB, below 2 kHz within 0.6 dB; the SPU alone takes about 130 ns more per sample with eight
 voices playing (0.6% of a core; cubic and linear 60-70 ns), within the noise of the game's speed.
 
+### BeamRacer's built-in BIOS
+
+Settings > PlayStation > BIOS > **BeamRacer's built-in** (libretro: the option BIOS = built-in) runs discs without Sony's
+BIOS. The user's BIOS stays the recommended choice until the built-in one matches it.
+
+It is a real 512 KB ROM (`Ps1BuiltInBios`, BIOS id 0 in states and netplay) assembled from the MIPS sources in
+`src/Ps1Core/Ps1Boot` by `NesTest ps1bios build` (the bytes are committed in `Ps1BuiltInBios.Data.cs`; `NesTest ps1bios`
+checks that they are what the sources assemble to). Games find the kernel where psx-spx puts it: the exception vector and
+the handler at C80h laid out for the known patches, the A0h / B0h / C0h stubs and tables, the table of tables, the control
+blocks in kernel memory, ChangeClearPAD's patch offsets, GetConf's immediates. The light work is MIPS; the CD file system,
+the memory card files, loading executables, the TTY and the font lookup are reserved `hle` instructions that C# answers
+(`Ps1Kernel*.cs`), paced as the drive and the card would be. The memory card layout is the original's, so a card written by
+either BIOS is read by the other. The disc boots at once, with no logo, intro or licence check; without a disc a plain
+BeamRacer screen says so. The character sets games read with Krom2RawAdd come from the Shinonome font. How it was written,
+and what was learned by running SCPH-1001 as a black box: [PS1.md](../../cleanroom/PS1.md).
+
+Function coverage (from `NesTest ps1bios coverage`; "MIPS" includes stubs that loop on a step trap, such as read, Load and
+printf; "returns 0" are the entries psx-spx lists as dummies or that are not written yet; past B(5Dh) and C(1Dh) the tables
+have no documented functions):
+
+**A(00h..BFh)**, 192 entries:
+
+- MIPS (74): 06h f_exit, 0Ah todigit, 0Ch strtoul, 0Dh strtol, 0Eh abs, 0Fh abs, 10h atoi, 11h atoi, 12h atob, 13h setjmp, 14h longjmp, 15h strcat, 16h strncat, 17h strcmp, 18h strncmp, 19h strcpy, 1Ah strncpy, 1Bh strlen, 1Ch index, 1Dh rindex, 1Eh index, 1Fh rindex, 20h strpbrk, 21h strspn, 22h strcspn, 23h strtok, 24h strstr, 25h toupper, 26h tolower, 27h bcopy, 28h bzero, 29h memcmp, 2Ah memcpy, 2Bh memset, 2Ch memmove, 2Dh memcmp, 2Eh memchr, 2Fh rand, 30h srand, 31h qsort, 33h malloc, 34h free, 35h lsearch, 36h bsearch, 37h calloc, 38h realloc, 39h init_heap, 3Ah sys_exit, 3Bh f_getchar, 3Dh f_gets, 3Fh printf, 40h unresolved_exception, 41h load_test, 42h load, 43h exec, 45h init_vectors, 46h gpu_dw, 47h gpu_send_dma, 48h gpu_gp1, 49h gpu_cw, 4Ah gpu_cwp, 4Bh gpu_send_list, 4Ch gpu_abort_dma, 4Dh gpu_status, 4Eh gpu_sync, 51h load_exec, 52h get_sys_sp, 54h cd_init, 71h cd_init, 9Ch set_conf, 9Dh get_conf, 9Fh set_mem, A0h boot_disc, B2h ioabort_raw
+- SystemError (7): 0Bh, 32h, 4Fh, 50h, 53h, 9Ah, 9Bh
+- none (a jump to 0, as in psx-spx) (11): B5h, B6h, B7h, B8h, B9h, BAh, BBh, BCh, BDh, BEh, BFh
+- not written (logged, returns 0) (26): 5Bh, 5Ch, 5Dh, 5Eh, 5Fh, 60h, 61h, 62h, 63h, 64h, 65h, 66h, 67h, 68h, 69h, 6Ah, 6Bh, 6Ch, 6Dh, 6Eh, 6Fh, 78h, 7Ch, 7Eh, 81h, 94h
+- returns 0 (51): 56h, 57h, 58h, 59h, 5Ah, 72h, 73h, 74h, 75h, 76h, 77h, 79h, 7Ah, 7Bh, 7Dh, 7Fh, 80h, 82h, 83h, 84h, 85h, 86h, 87h, 88h, 89h, 8Ah, 8Bh, 8Ch, 8Dh, 8Eh, 8Fh, 90h, 91h, 92h, 93h, 95h, 96h, 97h, 98h, 99h, 9Eh, A2h, A3h, A7h, A8h, A9h, AAh, AEh, B0h, B1h, B3h
+- trap (C#) (23): 00h f_open, 01h f_lseek, 02h f_read, 03h f_write, 04h f_close, 05h f_ioctl, 07h f_isatty, 08h f_getc, 09h f_putc, 3Ch f_putchar, 3Eh f_puts, 44h flush_cache, 55h bu_init, 70h bu_init, A1h system_error, A4h cd_get_lbn, A5h cd_read_sector, A6h cd_get_status, ABh card_info, ACh card_load, ADh card_auto, AFh card_write_test, B4h get_system_info
+
+**B(00h..FFh)**, 256 entries:
+
+- MIPS (35): 00h alloc_kernel_memory, 01h free_kernel_memory, 02h init_timer, 03h get_timer, 04h enable_timer_irq, 05h disable_timer_irq, 06h restart_timer, 07h deliver_event, 08h open_event, 09h close_event, 0Ah wait_event, 0Bh test_event, 0Ch enable_event, 0Dh disable_event, 0Eh open_th, 0Fh close_th, 10h change_th, 12h init_pad2, 13h start_pad2, 14h stop_pad2, 15h pad_init2, 16h pad_dr, 17h return_from_exception, 18h reset_entry_int, 19h hook_entry_int, 20h undeliver_event, 38h f_exit, 3Ch f_getchar, 3Eh f_gets, 4Ah init_card2, 4Bh start_card2, 4Ch stop_card2, 56h get_c0_table, 57h get_b0_table, 5Bh change_clear_pad
+- SystemError (13): 1Ah, 1Bh, 1Ch, 1Dh, 1Eh, 1Fh, 21h, 22h, 23h, 2Ah, 2Bh, 52h, 5Ah
+- not written (logged, returns 0) (175): 11h, 24h, 25h, 26h, 27h, 28h, 29h, 2Ch, 2Dh, 2Eh, 2Fh, 30h, 31h, 5Eh, 5Fh, 60h, 61h, 62h, 63h, 64h, 65h, 66h, 67h, 68h, 69h, 6Ah, 6Bh, 6Ch, 6Dh, 6Eh, 6Fh, 70h, 71h, 72h, 73h, 74h, 75h, 76h, 77h, 78h, 79h, 7Ah, 7Bh, 7Ch, 7Dh, 7Eh, 7Fh, 80h, 81h, 82h, 83h, 84h, 85h, 86h, 87h, 88h, 89h, 8Ah, 8Bh, 8Ch, 8Dh, 8Eh, 8Fh, 90h, 91h, 92h, 93h, 94h, 95h, 96h, 97h, 98h, 99h, 9Ah, 9Bh, 9Ch, 9Dh, 9Eh, 9Fh, A0h, A1h, A2h, A3h, A4h, A5h, A6h, A7h, A8h, A9h, AAh, ABh, ACh, ADh, AEh, AFh, B0h, B1h, B2h, B3h, B4h, B5h, B6h, B7h, B8h, B9h, BAh, BBh, BCh, BDh, BEh, BFh, C0h, C1h, C2h, C3h, C4h, C5h, C6h, C7h, C8h, C9h, CAh, CBh, CCh, CDh, CEh, CFh, D0h, D1h, D2h, D3h, D4h, D5h, D6h, D7h, D8h, D9h, DAh, DBh, DCh, DDh, DEh, DFh, E0h, E1h, E2h, E3h, E4h, E5h, E6h, E7h, E8h, E9h, EAh, EBh, ECh, EDh, EEh, EFh, F0h, F1h, F2h, F3h, F4h, F5h, F6h, F7h, F8h, F9h, FAh, FBh, FCh, FDh, FEh, FFh
+- returns 0 (3): 47h, 48h, 49h
+- trap (C#) (30): 32h f_open, 33h f_lseek, 34h f_read, 35h f_write, 36h f_close, 37h f_ioctl, 39h f_isatty, 3Ah f_getc, 3Bh f_putc, 3Dh f_putchar, 3Fh f_puts, 40h f_cd, 41h f_format, 42h f_firstfile, 43h f_nextfile, 44h f_rename, 45h f_erase, 46h f_undelete, 4Dh card_info, 4Eh card_write, 4Fh card_read, 50h new_card, 51h krom2raw, 53h krom2offset, 54h f_errno, 55h f_get_error, 58h card_chan, 59h f_testdevice, 5Ch card_status, 5Dh card_wait
+
+**C(00h..7Fh)**, 128 entries:
+
+- MIPS (15): 00h enqueue_timer_irqs, 01h enqueue_syscall, 02h sys_enq_int_rp, 03h sys_deq_int_rp, 04h get_free_evcb, 05h get_free_tcb, 06h exc_handler, 07h install_exc_handlers, 08h sys_init_memory, 0Ah change_clear_rcnt, 0Ch init_def_int, 0Dh set_irq_auto_ack, 1Ah set_card_find_mode, 1Ch adjust_a0_table, 1Dh get_card_find_mode
+- SystemError (1): 0Bh
+- not written (logged, returns 0) (102): 15h, 16h, 17h, 18h, 1Eh, 1Fh, 20h, 21h, 22h, 23h, 24h, 25h, 26h, 27h, 28h, 29h, 2Ah, 2Bh, 2Ch, 2Dh, 2Eh, 2Fh, 30h, 31h, 32h, 33h, 34h, 35h, 36h, 37h, 38h, 39h, 3Ah, 3Bh, 3Ch, 3Dh, 3Eh, 3Fh, 40h, 41h, 42h, 43h, 44h, 45h, 46h, 47h, 48h, 49h, 4Ah, 4Bh, 4Ch, 4Dh, 4Eh, 4Fh, 50h, 51h, 52h, 53h, 54h, 55h, 56h, 57h, 58h, 59h, 5Ah, 5Bh, 5Ch, 5Dh, 5Eh, 5Fh, 60h, 61h, 62h, 63h, 64h, 65h, 66h, 67h, 68h, 69h, 6Ah, 6Bh, 6Ch, 6Dh, 6Eh, 6Fh, 70h, 71h, 72h, 73h, 74h, 75h, 76h, 77h, 78h, 79h, 7Ah, 7Bh, 7Ch, 7Dh, 7Eh, 7Fh
+- returns 0 (8): 09h, 0Eh, 0Fh, 10h, 11h, 13h, 14h, 1Bh
+- trap (C#) (2): 12h install_devices, 19h ioabort
+
+How far the discs at hand get on each BIOS (`NesTest ps1bios discs --bios <file> --frames 3600 --press 2000`) is in the
+Tests section below.
+
 ## Speed
 
 Headless on the development PC (`NesTest ps1test`, one thread, Release), the boot checks run at about 200-360 frames a second,
@@ -196,7 +245,8 @@ has not been measured.
   memory map is not verified, so achievements stay off.
 - .m3u disc sets on Android (an .m3u there is a music playlist; the "(Disc n)" files of a folder still make a set).
 - Code/data logging in the debugger.
-- A BeamRacer BIOS.
+- The built-in BIOS: the functions listed as not written above, the shell's memory card manager and CD player, the PIO
+  shell; games that use those, or that check the BIOS's own code, may not run on it.
 
 ## Tests
 
@@ -206,5 +256,37 @@ timers and the vertical blank's period, CD command sequences on a disc image it 
 hash and an .m3u disc swap on discs it builds; with `--bios` and `--disc` it boots each disc for a bounded number of frames and records how far it got
 (`--json docs/site/data/compat/ps1.json`; `--press N` presses Start and Cross in turn from frame N to get past title screens,
 `--notes` adds what a person saw in the `--shots` pictures, `--fastboot` boots with fast boot). `NesTest coretest` checks determinism, rewind, run-ahead, netplay and movies with
-`PS1_BIOS` set. The debugger and the viewers run on a stand-in boot ROM of a few instructions (no BIOS): `disasmtest`,
+`PS1_BIOS` set (and on the built-in BIOS without it). The debugger and the viewers run on a stand-in boot ROM of a few instructions (no BIOS): `disasmtest`,
 `cpudebugtest --more ps1`, `inspecttest --only ps1` and `idedebugtest`; `inputmaptest` and `androidinputtest` cover the pads.
+
+`NesTest ps1bios` checks the built-in BIOS: the committed image against its sources, the C library and the other simple
+functions against hand-worked results, the events, the threads (ChangeTh both ways), the exception and interrupt chains
+(the critical section, the vertical blank and timer events, an element queued with SysEnqIntRP, the registers kept through
+an interrupt, an unknown SYSCALL), SYSTEM.CNF and EXE loading on a synthetic disc (BOOT in a directory, its argument, TCB,
+EVENT, STACK, bss, PSX.EXE without the file), ISO file reads (open, read, lseek, firstfile / nextfile, CdGetLbn,
+CdReadSector), the memory card files (create, write, read, firstfile, rename, erase, undelete, the sector functions), the
+character sets, save states and determinism. With `--bios <file>` the same calls are made on the user's BIOS as a black box
+and a card written by each BIOS is read by the other. Each group was proven by breaking the code on purpose.
+`NesTest ps1bios discs --bios <file> --frames 3600 --press 2000 <dirs>` boots each disc on both BIOSes (Start and Cross in
+turn from frame 2000; "different at the end" counts the different pictures in the last 10 s, one a second; a game on the
+built-in BIOS starts 100 to 900 frames earlier, so the two columns are not at the same point of the game). On 2026-12-31:
+
+| Disc | Built-in BIOS | SCPH-1001 |
+|---|---|---|
+| Crash Bandicoot (USA) | boot program at frame 67; game code 3427, pictures 3101, 6 different at the end | boot program at frame 923; game code 3175, pictures 3390, 4 different at the end |
+| Chrono.Cross.NTSC.US.CD1 | boot program at frame 129; game code 3434, pictures 2169, 4 different at the end | boot program at frame 983; game code 3186, pictures 3016, 4 different at the end |
+| Chrono.Cross.NTSC.US.CD2 | boot program at frame 129; game code 3434, pictures 2185, 1 different at the end | boot program at frame 983; game code 3186, pictures 3032, 1 different at the end |
+| Final Fantasy 5 | boot program at frame 58; game code 3508, pictures 2475, 10 different at the end | boot program at frame 912; game code 3259, pictures 3232, 5 different at the end |
+| Final Fantasy Anthology  (VI) CD2 | boot program at frame 53; game code 3527, pictures 1923, 2 different at the end | boot program at frame 165; game code 3279, pictures 2726, 9 different at the end |
+| FF5 | boot program at frame 58; game code 3529, pictures 2459, 10 different at the end | boot program at frame 912; game code 3269, pictures 3214, 5 different at the end |
+| FF6 | boot program at frame 53; game code 3527, pictures 1923, 2 different at the end | boot program at frame 165; game code 3279, pictures 2726, 9 different at the end |
+| FINALFANTASYTACTICS | boot program at frame 80; game code 2670, pictures 1324, 1 different at the end | boot program at frame 934; game code 3202, pictures 3183, 5 different at the end |
+| psx final fantasy cronicles chrono trigger | boot program at frame 48; game code 3524, pictures 2555, 1 different at the end | boot program at frame 453; game code 3205, pictures 3260, 3 different at the end |
+| Resident Evil 3 | boot program at frame 180; game code 2894, pictures 2417, 2 different at the end | boot program at frame 1037; game code 3065, pictures 3358, 3 different at the end |
+| Silent Hill (USA) | boot program at frame 27; game code 3524, pictures 2595, 1 different at the end | boot program at frame 881; game code 3256, pictures 3390, 6 different at the end |
+| Tail Concerto (USA) | boot program at frame 172; game code 2812, pictures 2460, 1 different at the end | boot program at frame 1027; game code 3114, pictures 3389, 8 different at the end |
+| Resident Evil 1[Director's Cut] | boot program at frame 141; game code 3441, pictures 2580, 8 different at the end | boot program at frame 998; game code 3189, pictures 3375, 8 different at the end |
+
+The two `.pbp` eboots were left out (not supported). No disc called a function the built-in BIOS lacks, and none raised SystemError. Every disc runs its own code on both BIOSes;
+whether each plays as it does on Sony's BIOS has not been looked at in the pictures yet (several end on one picture on the
+built-in BIOS: unverified whether they wait for input or are stuck).

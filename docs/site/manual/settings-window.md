@@ -227,7 +227,7 @@ The firmware, Set the ROMs, Forget the ROMs and the mouse in pad port 2.
 
 ### PlayStation
 
-Set the BIOS file, Use the library's BIOS (forget the file), fast boot, and the three picture enhancements: Precise geometry
+The BIOS (your file, or BeamRacer's built-in one), Set the BIOS file, Use the library's BIOS (forget the file), fast boot, and the three picture enhancements: Precise geometry
 (PGXP, less wobble), Perspective-correct textures and Subpixel rasterising (the last two need the first; they apply at once).
 Then Internal resolution (1x-8x), True colour (no dithering), Widescreen (16:9; needs precise geometry), Texture filtering
 (bilinear) and Keep 2D sharp (with filtering), all applied at once. Then the memory card in slot 2, **Every game uses the shared

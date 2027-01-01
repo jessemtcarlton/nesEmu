@@ -87,6 +87,7 @@ public sealed record CoreFamily(string Id, string Name, IReadOnlyList<string> Ex
         ], ["MSX.ROM", "MSX2.ROM", "MSX2EXT.ROM", "DISK.ROM"]),
         new("ps1", "BeamRacer PlayStation", ["cue", "ccd", "iso", "chd", "m3u", "exe", "psx"], [ConsoleSystem.PlayStation],
         [
+            new("beamracer_ps1_bios", "BIOS (yours = SCPH1001.BIN etc.; built-in = BeamRacer's own, fewer games run)", ["yours", "built-in"]),
             new("beamracer_ps1_fast_boot", "Fast boot (skip the BIOS intro)", ["off", "on"]),
             new("beamracer_ps1_precise", "Precise geometry (PGXP, less wobble)", ["off", "on"]),
             new("beamracer_ps1_perspective", "Perspective-correct textures (needs precise geometry)", ["off", "on"]),

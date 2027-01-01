@@ -1,7 +1,7 @@
 # PlayStation core: clean-room record
 
 This file records how `src/Ps1Core` (the Sony PlayStation) was written: every source used, what was learned by running the
-user's own BIOS and discs as black boxes, what is simplified or unverified, and what a BeamRacer BIOS would have to provide.
+user's own BIOS and discs as black boxes, what is simplified or unverified, and how BeamRacer's own BIOS was written.
 
 **Rule followed.** No emulator's source code was opened (not DuckStation, Mednafen / Beetle PSX, PCSX / PCSX-ReARMed,
 ePSXe, no$psx, PSX-Redux, Avocado, or any other). The user's BIOS images and discs were used only as black boxes: they run on
@@ -21,9 +21,9 @@ sitting (none is in `testroms`); the checks of `NesTest ps1test` are hand-worked
 
 ## The BIOS
 
-BeamRacer has no PlayStation BIOS of its own. The core runs the user's file, found by its CRC32 among the known images below
-(the region of the disc first, then any), from the setting (a file read in place, never copied), the library's firmware
-store, the app's settings folder, or the disc's folder. The table lists only names, sizes and hashes; the files themselves
+The core runs the user's BIOS (recommended), or BeamRacer's own (see "BeamRacer's built-in BIOS" below). It finds the user's
+file by its CRC32 among the known images below (the region of the disc first, then any), from the setting (a file read in
+place, never copied), the library's firmware store, the app's settings folder, or the disc's folder. The table lists only names, sizes and hashes; the files themselves
 were run in place from the user's read-only folder.
 
 | File | Size | CRC32 | SHA-1 | Region used |
@@ -183,11 +183,94 @@ is BeamRacer's own.
   area drawn is drawn on one thread.
 - Unverified: which games draw their 2D with polygons whose texture is not 1:1 (those are filtered with "keep 2D sharp" on).
 
-## What a BeamRacer BIOS would need
+## BeamRacer's built-in BIOS
 
-A replacement would have to provide the kernel's A0h / B0h / C0h function tables, the exception handler and the event /
-thread / file APIs games call ([SPX] Kernel lists them), the CD boot (SYSTEM.CNF, the EXE loader), the memory card file system
-and the controller drivers; the shell and the intro are optional. That is a large job, queued, not started.
+Settings > PlayStation > BIOS: "Your BIOS file" (the default, recommended) or "BeamRacer's built-in". The built-in BIOS is a
+real 512 KB ROM image (`Ps1BuiltInBios`, id 0) built from the MIPS sources in `src/Ps1Core/Ps1Boot` and a C# half
+(`Ps1Kernel*.cs`), the hybrid the Sega CD's boot ROM uses ([MCD.md](MCD.md)).
+
+**Sources.** Only [SPX]: the chapters Kernel (BIOS) ("BIOS Overview", "BIOS Memory Map", "BIOS Function Summary", the
+A/B/C function chapters, "BIOS File Functions", "BIOS File Execute and Flush Cache", "BIOS CDROM Functions", "BIOS Memory
+Card Functions", "BIOS Interrupt/Exception Handling", "BIOS Event Functions", "BIOS Event Summary", "BIOS Thread Functions",
+"BIOS Timer Functions", "BIOS Joypad Functions", "BIOS GPU Functions", "BIOS Memory Allocation", "BIOS Memory Fill/Copy/Compare",
+"BIOS String Functions", "BIOS Number/String/Character Conversion", "BIOS Misc Functions", "BIOS Internal Boot Functions",
+"BIOS More Internal Functions", "BIOS PC File Server", "BIOS TTY Console", "BIOS Character Sets", "BIOS Control Blocks",
+"BIOS Versions", "BIOS Patches"), Memory Map, CDROM File Formats (SYSTEM.CNF, the PS-X EXE) and Controllers and Memory Cards
+("Memory Card Data Format"). No other BIOS replacement's code, no emulator's code, and no byte of Sony's BIOS was looked at.
+Sony's BIOS was only run, as a black box, by `NesTest ps1bios --bios <file>`, which makes the same calls on both BIOSes and
+lists where the results differ; no BIOS byte is printed or recorded.
+
+**What is real memory, with real code.** Games read, patch and hook the kernel, so these are where [SPX] puts them, in RAM:
+- the exception vector at 80000080h (`lui k0,0 / addiu k0,k0,0C80h / jr k0`, and its copy at 0) and the exception handler at
+  C80h (C(06h)), whose first fourteen words are those [SPX] "BIOS Patches" writes for the missing cop0r13 read, with the early
+  card call at +70h (written by InitCARD2) and four free words at +80h for a light gun call;
+- the A0h, B0h and C0h stubs, the A table at 200h, the B and C tables in kernel RAM below 8000h (B(57h) GetB0Table and B(56h)
+  GetC0Table give them), the table of tables at 100h, the kernel memory at A000E000h (ExCB, PCB, TCB, EvCB, allocated by
+  SetConf), the FCBs and DCBs, the TCB register layout the exception handler saves to;
+- ChangeClearPAD (B(5Bh)) at the base of the pad code, with the words at +3D8h, +4E0h, +594h, +62Ch, +7A0h, +884h, +894h,
+  +9C8h and +1988h that [SPX] "BIOS Patches" changes, each laid out as the patches expect (the assembly checks the offsets);
+- GetConf (A(9Dh)) starting with `lui` and a load 8 bytes past the boot values, as set_conf_without_realloc reads them.
+
+**Written in MIPS** (fast, or inspected by games): the exception handler and the four priority chains, the syscall element
+(Enter/ExitCriticalSection, ChangeThread), the timer and vertical blank elements, the default interrupt handler, the events
+(OpenEvent ... UnDeliverEvent), the threads (OpenTh, CloseTh, ChangeTh), the timers, the heap (malloc, free, calloc, realloc,
+InitHeap, the kernel memory), the C library (strings, memory, numbers, setjmp / longjmp, rand, qsort, lsearch, bsearch), the
+GPU functions, the pad handler (InitPAD2, StartPAD2, PAD_init2, PAD_dr) and the reset, the kernel's start and the shell.
+
+**Answered by a reserved trap.** A stub executes `hle n` (SPECIAL function 01h, a reserved instruction on the R3000A; with the
+user's BIOS it stays a reserved instruction exception) and C# does the work (`Ps1Kernel.Call`). The choice of each:
+- SYSTEM.CNF, Load / LoadTest / Exec's loading, the CD file system and the file functions on cdrom: (open, lseek, read, close,
+  getc, firstfile, nextfile, CdGetLbn, CdReadSector): ISO 9660 directory walking and sector reads are long in MIPS and nothing
+  a game inspects. The FCBs and DCBs they fill are in RAM where [SPX] says.
+- The memory card file system on bu00: / bu10: (open with create, read, write, close, firstfile / nextfile, rename, erase,
+  undelete, format) and the low-level card functions (_card_read, _card_write, _card_info, _card_load, _card_status,
+  _card_wait, _new_card, _card_chan, _bu_init): the directory and the blocks are kept exactly as [SPX] "Memory Card Data
+  Format" lays them out (frame 0 "MC", the fifteen directory frames with their states 51h / 52h / 53h / A0h / A1h-A3h, size,
+  next block and name, the XOR checksum at 7Fh, the broken sector list, the write test frame), so a card written by either BIOS
+  is read by the other (checked both ways by `ps1bios --bios`). The card's events (F0000011h, F4000001h with 4, 100h, 2000h,
+  8000h) are delivered from the PadCard element at the vertical blank, as the original does.
+- printf, puts, putchar (the TTY), Krom2RawAdd / Krom2Offset, GetSystemInfo, FlushCache, SystemError's record.
+
+**Pacing.** A trap that takes time returns BUSY; the MIPS stub repeats a step trap until the result comes, so interrupts are
+taken while it waits, and each step lets time pass up to the next scheduled event (the CPU would only wait). A CD read takes
+1/15 s for the seek and the first sector, then 1/150 s a sector (a 2x drive); a memory card sector takes a frame ([SPX] "Poor
+Memcard Performance"). These figures are BeamRacer's choice (unverified against the original's timing).
+
+**Disc boot.** No licence check, no logo, no intro: the shell (80030000h) asks the C# side whether a PlayStation disc is in
+the drive, reads SYSTEM.CNF (BOOT with its argument at 180h, TCB, EVENT, STACK; without the file PSX.EXE, 4, 10h, 801FFF00h),
+calls SetConf, loads the boot file and runs Exec with SYSTEM.CNF's stack, interrupts on. Without a disc (or with another
+console's disc) it shows a plain BeamRacer screen that says so, and boots when a disc is put in. Fast boot does nothing with
+the built-in BIOS (there is no intro to skip).
+
+**Fonts.** The character sets games read through Krom2RawAdd are BeamRacer's: set 2 (BFC66000h, the 524 defined 16x15
+cells of JIS X 0208 rows 1 to 8, 30 bytes each) and set 3 (BFC69D68h, rows 16 to 47, 2965 kanji) from the Shinonome 16-dot font
+the PC Engine core already uses (public domain, THIRD-PARTY-NOTICES.txt), set 4 (BFC7F8DEh, ASCII 20h-7Eh, 8x15, the 95 cells up to set 5 at BFC7FE6Fh) drawn from
+BeamRacer's own 5x7 font at double height. The cell counts and the row ranges are derived from the addresses [SPX] gives
+(each set ends where the next begins); [SPX] does not say which characters each set holds (errata.md). The version text at
+BFC7FF32h reads "BeamRacer System ROM Version 1.0 12/31/26 A" (E, J for those regions).
+
+**Found by running SCPH-1001 as a black box** (`NesTest ps1bios --bios <file>`; the built-in BIOS follows the black box):
+- ChangeClearRCnt's flags are all 1 at the shell (timers 0, 1, 2 and the vertical blank).
+- StartPAD2 / StartCARD2 set the vertical blank's flag to 0 (the PadCard element acknowledges it) and enable IRQ 0 in I_MASK.
+- memmove copies backward (len+1 bytes) only when the regions overlap with dst above src; without an overlap it copies len
+  bytes forward. [SPX] says the backward copy is used "only when dst>=src+len" (errata.md).
+- strtok with a one-character list starts the next call one byte past the first non-separator: ",,TEXT,,,END" with ","
+  gives "", "EXT", "ND", and "A,BC,D" gives "A", "C". [SPX]'s example says "", "TEXT", "END" (errata.md). With two or more
+  separators in the list it matches [SPX] ("", "", "TEXT", "", "", "END").
+- Everything else the checks compare is the same on both: the libc results listed in cores/ps1.md, the events, the
+  interrupt chains, the card files. The file functions on cdrom: were not compared (Sony's BIOS needs its own CD state, which
+  a call from its shell entry does not give: unverified), nor the synthetic disc's boot (Sony's BIOS rejects a disc without
+  its licence data).
+
+**Simplified (unverified).** atof / strtod (A(0Bh), A(32h)) are SystemError (the original's need a COP1, [SPX]); getchar,
+gets and the TTY input return nothing; the device functions (A(5Bh..6Fh)), the CD's internal functions and the debug ones are
+logged and return 0; Exec's result and Load's result values, GetSystemInfo's words past 5 and the rand seed at start (0) are
+guesses; write() to cdrom: returns 0.
+
+## What the built-in BIOS does not have yet
+
+The list is in [cores/ps1.md](../site/cores/ps1.md) (made by `NesTest ps1bios coverage`). The PIO / expansion port shell,
+the CD player and memory card shell screens, the boot logo and the intro are left out on purpose.
 
 ## Memory card manager (NesCore/MemoryCards)
 

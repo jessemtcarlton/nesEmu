@@ -57,7 +57,8 @@ using NesCore;
 //   NesTest fmtownsprobe --roms <folder> --disc <image> [--frames N] [--png N] [--io] [--dma] [--irqs F0-F1] [--inject ...]   (FM Towns: the CD drive investigation tool, FmTownsProbe.cs)
 //   NesTest fmtownssweep <folder> --roms <folder> [--seconds N] [--jobs 1|2] [--json <file>]   (FM Towns: boots every disc image in a folder, no pictures kept; FmTownsProbe.cs)
 //   NesTest fmtownstest [--roms <folder or zip>]   (FM Towns: chips, floppy and CD images, input; with the user's ROMs a self-written boot floppy, states, determinism, FmTownsTest.cs)
-//   NesTest ps1test [--bios file] [--disc path]... [--frames N] [--shots dir] [--json file]   (PlayStation: CPU, GTE, GPU pixels, DMA, timers, CD on a synthetic disc, pad and card, states; with the BIOS boot checks, Ps1Test.cs)
+//   NesTest ps1bios [build|probe|trace] [--bios file] ...   (BeamRacer's built-in PlayStation BIOS: committed bytes = assembled sources, the functions, events, threads, interrupts, boot, files and cards; Ps1BiosTest*.cs)
+//   NesTest ps1test [--bios file|builtin] [--disc path]... [--frames N] [--shots dir] [--json file]   (PlayStation: CPU, GTE, GPU pixels, DMA, timers, CD on a synthetic disc, pad and card, states; with the BIOS boot checks, Ps1Test.cs)
 //   NesTest cardtest [--real dir]   (the memory card manager: PlayStation cards, Sega CD and PC Engine backup RAM, Saturn backup memory, the shared cards, the running game's memory read-only; --real lists a folder's cards, read only, CardTest.cs)
 //   NesTest saturntest [--bios file] [--disc path] [--frames N]   (Saturn: SH-2 fetch, SCU DSP / DMA / interrupts, SMPC, VDP2 and VDP1 pixels, CD block on a synthetic disc, SCSP and 68EC000, states; with a BIOS a boot check, SaturnTest.cs)
 //   NesTest ps1probe <disc|none|file.exe> --bios <file> [--frames N] [--every K] [--shots dir] [--fast] [--tty]   (PlayStation boot investigation, Ps1Probe.cs)
@@ -260,6 +261,7 @@ return args.Length == 0 ? Usage() : args[0] switch
     "sndinterp" => SoundInterpTest.Tool(args), // the S-DSP's and SPU's sample interpolation on a game: WAVs, bands, speed (SoundInterpTest.Tool.cs)
     "n64test" => N64Test.Run(args),
     "ps1probe" => Ps1Probe.Run(args),
+    "ps1bios" => Ps1BiosTest.Run(args),
     "fmtownsprobe" => FmTownsProbe.Run(args),
     "fmtownssweep" => FmTownsSweep.Run(args, (path, list) => CompatJson.Write(path, "fmtowns", "FM Towns", "NesTest fmtownssweep, 60 s per disc, original ROMs",
         "NesTest fmtownssweep --json", null, list.Select(r => new CompatJson.Entry(r.Title, r.Check, r.Reason)))),

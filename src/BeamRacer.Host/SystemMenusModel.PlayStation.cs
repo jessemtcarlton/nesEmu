@@ -12,6 +12,7 @@ public sealed partial class SystemMenusModel
     static void ApplyPs1(Settings s, EmulatorHost h)
     {
         Ps1BiosFile.Chosen = s.Ps1Bios.Length > 0 ? s.Ps1Bios : null;
+        Ps1BiosFile.UseBuiltIn = s.Ps1BuiltInBios;
         h.Ps1FastBootSetting = s.Ps1FastBoot;
         h.SetPs1Picture(Ps1Picture(s));
         h.Ps1Card2Setting = s.Ps1Card2;
@@ -35,7 +36,8 @@ public sealed partial class SystemMenusModel
 
     /// <summary>The internal resolution's label (one name in every app).</summary>
     public const string Ps1ScaleText = "&Internal resolution";
-    /// <summary>Settings &gt; PlayStation: the BIOS (the library's for the disc's region, or one file the user chose), fast boot
+    /// <summary>Settings &gt; PlayStation: the BIOS (yours: the library's for the disc's region, or one file the user chose; or
+    /// BeamRacer's built-in one), fast boot
     /// (a change re-inserts a running PlayStation game), the slot 2 card, the analog start, the picture enhancements and the
     /// sound interpolation (applied at once).</summary>
     public SettingsMenuItem PlayStation()
@@ -46,8 +48,16 @@ public sealed partial class SystemMenusModel
             ApplyPs1(_settings, _host);
             Changed(reload && running);
         }
+        void UseBuiltIn(bool on)
+        {
+            _settings.Ps1BuiltInBios = on;
+            ChangedPs1(true);
+        }
         var bios = new List<SettingsMenuItem>
         {
+            new SettingsMenuItem("&Your BIOS file (recommended)", !_settings.Ps1BuiltInBios, true, () => UseBuiltIn(false), Row: "ps1-bios"),
+            new SettingsMenuItem("&BeamRacer's built-in (no file needed; fewer games run)", _settings.Ps1BuiltInBios, true, () => UseBuiltIn(true), Row: "ps1-bios"),
+            SettingsMenuItem.Separator,
             new SettingsMenuItem("&Set the BIOS file…" + (_settings.Ps1Bios.Length > 0 ? " (" + Path.GetFileName(_settings.Ps1Bios) + ")" : ""),
                 Click: () => Run(() => LocatePs1Bios(null)), Row: "ps1-bios-set"),
             new SettingsMenuItem("&Use the library's BIOS (forget the file)", false, _settings.Ps1Bios.Length > 0,
@@ -62,7 +72,7 @@ public sealed partial class SystemMenusModel
         }
         return Menu(PlayStationText,
         [
-            Menu("&BIOS", bios, "Sony's BIOS from your files: BeamRacer has none of its own. It is read where it is."),
+            Menu("&BIOS", bios, "Sony's BIOS from your files, or BeamRacer's own (no file needed; fewer games run so far)."),
             new SettingsMenuItem("&Fast boot (skip the BIOS intro)", _settings.Ps1FastBoot, true, () => { _settings.Ps1FastBoot = !_settings.Ps1FastBoot; ChangedPs1(true); },
                 Tip: "The disc's program starts where the BIOS would show its intro. No BIOS code is changed.", Row: "ps1-fastboot"),
             new SettingsMenuItem("&Precise geometry (PGXP, less wobble)", _settings.Ps1PreciseGeometry, true,

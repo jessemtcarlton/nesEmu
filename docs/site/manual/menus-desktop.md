@@ -330,9 +330,10 @@ Each of them restarts a running Nintendo 64 game (the game finds them at power o
 
 ### Emulation > PlayStation
 
-- **BIOS**: **Set the BIOS file…** picks a BIOS (512 KB) used for every region, read where it is (its name is shown once set);
-  **Use the library's BIOS (forget the file)** goes back to the BIOS found in the library folders for the disc's region.
-  BeamRacer has no PlayStation BIOS of its own. See [Firmware](firmware.md).
+- **BIOS**: **Your BIOS file (recommended)** or **BeamRacer's built-in (no file needed; fewer games run)**. **Set the BIOS
+  file…** picks a BIOS (512 KB) used for every region, read where it is (its name is shown once set); **Use the library's BIOS
+  (forget the file)** goes back to the BIOS found in the library folders for the disc's region. The built-in BIOS boots the
+  disc at once (no logo or intro) and shows a plain screen without a disc. See [Firmware](firmware.md).
 - **Fast boot (skip the BIOS intro)**: the game starts where the BIOS would show its intro.
 - **Precise geometry (PGXP, less wobble)**: 3D vertices keep the GTE's full precision and depth, so models wobble and jitter
   less. On its own the vertices are still rounded to whole pixels.

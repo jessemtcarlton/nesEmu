@@ -69,7 +69,7 @@ static partial class Ps1Test
         AchievementsHash();
         DiscSwap();
         SoundInterpTest.Ps1Checks(Check, bios != null && File.Exists(bios) ? bios : null); // the SPU's output-only interpolation
-        if (bios != null && File.Exists(bios)) Boot(bios, discs, frames, shots, json, fast, notes, press);
+        if (bios != null && (bios == "builtin" || File.Exists(bios))) Boot(bios, discs, frames, shots, json, fast, notes, press);
         else Console.WriteLine("SKIP  boot checks: no BIOS (--bios file or PS1_BIOS)");
         Console.WriteLine(_fail == 0 ? "ps1test: all passed" : $"ps1test: {_fail} FAILED");
         return _fail == 0 ? 0 : 1;
@@ -817,18 +817,23 @@ static partial class Ps1Test
     // ------------------------------------------------------------------ boot checks on the user's discs
 
     /// <summary>How far a disc got.</summary>
+    /// <summary>The built-in BIOS when the boot checks run on it (--bios builtin), else null.</summary>
+    static Ps1Bios? _bootBios;
+
     public sealed record BootResult(string Title, string Stage, string Detail, double Fps);
 
     static void Boot(string biosPath, List<string> discs, int frames, string? shots, string? json, bool fast, string? notesPath, int press)
     {
-        var bios = Ps1Bios.FromFile(biosPath);
-        Ps1BiosFile.Chosen = biosPath; // the discs boot on this one (the library's are not looked at)
+        // "builtin": BeamRacer's own BIOS (Ps1BuiltInBios)
+        var bios = biosPath == "builtin" ? Ps1BuiltInBios.For('U') : Ps1Bios.FromFile(biosPath);
+        _bootBios = bios.IsBuiltIn ? bios : null;
+        if (!bios.IsBuiltIn) Ps1BiosFile.Chosen = biosPath; // the discs boot on this one (the library's are not looked at)
         Console.WriteLine($"BIOS: {bios.Model}, region {bios.Region}");
         // the BIOS alone: its shell must come up (the display on, drawing)
         var ps = new Playstation { BiosFor = _ => bios };
         ps.LoadBiosOnly();
         for (int i = 0; i < 600; i++) ps.RunFrame();
-        Check(!ps.Machine.Gpu.DisplayOff && ps.Machine.Gpu.PixelsDrawn > 0, $"Boot: the BIOS shell is on screen after 600 frames (pixels this frame {ps.Machine.Gpu.PixelsDrawn})");
+        Check(!ps.Machine.Gpu.DisplayOff && (bios.IsBuiltIn || ps.Machine.Gpu.PixelsDrawn > 0), $"Boot: the BIOS shell is on screen after 600 frames (pixels this frame {ps.Machine.Gpu.PixelsDrawn})");
         // what the pictures were seen to show (a person looked at the --shots pictures): "title<TAB>what was seen" per line
         var notes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         if (notesPath != null)
@@ -877,7 +882,7 @@ static partial class Ps1Test
             Console.WriteLine($"BOOT  {title}: cannot open ({e.Message})");
             return new BootResult(title, "fail", "the image does not open: " + e.Message, 0);
         }
-        var ps = new Playstation { BiosFor = r => Ps1BiosFile.Find(r, path), FastBoot = fast };
+        var ps = new Playstation { BiosFor = r => _bootBios != null ? Ps1BuiltInBios.For(r == '?' ? 'U' : r) : Ps1BiosFile.Find(r, path), FastBoot = fast };
         if (_enhance) ps.Picture = Everything;
         try { ps.LoadDiscs(discs, names, first); }
         catch (InvalidDataException e)

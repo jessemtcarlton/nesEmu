@@ -15,7 +15,7 @@ public partial class MainActivity
     const string PrefPs1Precise = "ps1_precise", PrefPs1Perspective = "ps1_perspective", PrefPs1Subpixel = "ps1_subpixel";
     const string PrefPs1Scale = "ps1_scale", PrefPs1TrueColour = "ps1_true_colour", PrefPs1Widescreen = "ps1_widescreen", PrefPs1Filter = "ps1_filter",
         PrefPs1Sharp2D = "ps1_sharp_2d";
-    const string PrefPs1Card2 = "ps1_card2", PrefPs1Analog = "ps1_analog";
+    const string PrefPs1Card2 = "ps1_card2", PrefPs1Analog = "ps1_analog", PrefPs1BuiltIn = "ps1_builtin_bios";
 
     string Ps1BiosPath => System.IO.Path.Combine(_host.SaveFolder, "ps1-bios.bin");
 
@@ -29,6 +29,7 @@ public partial class MainActivity
         Spu.DefaultInterpolation = SampleInterpolator.FromNumber(Store.GetInt(PrefPs1Interp, 0));
         AndroidCardHost.Apply(_host, Store); // the shared memory cards and each game's choice
         Ps1BiosFile.Chosen = File.Exists(Ps1BiosPath) ? Ps1BiosPath : null; // an imported BIOS runs every region
+        Ps1BiosFile.UseBuiltIn = Store.GetBoolean(PrefPs1BuiltIn, false);
     }
 
     /// <summary>The picture enhancements as stored (Settings > PlayStation).</summary>
@@ -44,13 +45,22 @@ public partial class MainActivity
     /// enhancements, the sound interpolation.</summary>
     void BindPs1Rows()
     {
+        Bind("ps1-bios", () =>
+        {
+            Choice(RL, ["Your BIOS file", "BeamRacer's built-in"], () => Ps1BiosFile.UseBuiltIn ? 1 : 0, i =>
+            {
+                Store.Edit()!.PutBoolean(PrefPs1BuiltIn, i == 1)!.Apply();
+                Ps1Changed();
+            });
+            Caption(() => "Your BIOS is recommended. BeamRacer's built-in BIOS needs no file, but fewer games run on it so far.");
+        }, [PrefPs1BuiltIn]);
         Bind("ps1-bios-set", () =>
         {
             var b = PanelButton("Import a PlayStation BIOS…", Leave(PickPs1Bios));
             OnRefresh(() => b.Text = "Import a PlayStation BIOS" + (File.Exists(Ps1BiosPath) ? " (set)" : "") + "…");
             Row(b);
             Caption(() => "PlayStation discs (.cue with their track files, .ccd, .iso, .chd) open from the library folder and need your BIOS "
-                + "(for example SCPH1001.BIN): BeamRacer has none of its own. "
+                + "(for example SCPH1001.BIN), or BeamRacer's built-in one (BIOS above). "
                 + (File.Exists(Ps1BiosPath) ? "Imported: " + DescribePs1Bios() + "." : "None imported: a BIOS in a library folder is used, the disc's region first."));
         });
         Bind("ps1-bios-forget", () => Row(PanelButton("Forget the imported BIOS", () => { DeleteImported(Ps1BiosPath); Ps1Changed(); }, () => File.Exists(Ps1BiosPath))));

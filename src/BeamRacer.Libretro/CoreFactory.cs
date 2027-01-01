@@ -348,7 +348,7 @@ public static class CoreFactory
 #if LR_PS1
             case "ps1":
             {
-                // the BIOS from the frontend's system directory: the disc's region first, else any known one (BeamRacer has none)
+                // the BIOS from the frontend's system directory (the disc's region first, else any known one), or BeamRacer's built-in one
                 var known = new List<Ps1Core.Ps1Bios>();
                 foreach (var n in Ps1Core.Ps1Bios.KnownFileNames)
                     if (firmware(n) is { Length: Ps1Core.Ps1Bios.Size } b) known.Add(Ps1Core.Ps1Bios.FromImage(b));
@@ -356,7 +356,9 @@ public static class CoreFactory
                 {
                     FastBoot = option("beamracer_ps1_fast_boot") == "on",
                     PadsStartAnalog = option("beamracer_ps1_analog") == "on",
-                    BiosFor = r => known.FirstOrDefault(b => b.Region == r || r == '?') ?? (r == '?' ? null : known.FirstOrDefault()),
+                    BiosFor = option("beamracer_ps1_bios") == "built-in"
+                        ? r => Ps1Core.Ps1BuiltInBios.For(r == '?' ? 'U' : r)
+                        : r => known.FirstOrDefault(b => b.Region == r || r == '?') ?? (r == '?' ? null : known.FirstOrDefault()),
                     SampleRate = SampleRate,
                     // the picture enhancements: only the picture changes (allowed in hardcore, not part of netplay or replays)
                     PreciseGeometry = option("beamracer_ps1_precise") == "on",

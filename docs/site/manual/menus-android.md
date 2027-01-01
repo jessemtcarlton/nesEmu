@@ -360,6 +360,7 @@ its track files.
 
 ### PlayStation
 
+**BIOS** (Your BIOS file, the default and recommended, or BeamRacer's built-in, which needs no file but runs fewer games),
 **Import a PlayStation BIOS…** (a 512 KB BIOS file, kept in the app's files and used for every region), **Forget the imported
 BIOS**, **Fast boot (skip the BIOS intro)** (each restarts a running PlayStation game), **Memory card in slot 2** (at once), **Every game uses the shared memory cards** (at the next start of a game),
 **Pads start in analog mode (DualShock)** (at the next reset) and **Sound interpolation (PlayStation)** (Gaussian (console), the

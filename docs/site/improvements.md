@@ -249,6 +249,7 @@ More in [What the app does](app.md).
 - **True colour (optional).** 8 bits a colour channel through shading, modulation and semi-transparency, without the console's dither; off keeps the 15-bit look and dither pattern at every scale (src/Ps1Core/Gpu.Hd.cs). Off by default.
 - **Widescreen 16:9 (optional, picture only).** 3D from precise vertices is drawn narrowed by 3/4 about the GTE's projection centre and the picture shown 4/3 as wide; the GTE and the game's maths are untouched, so CPU-visible state is unchanged (checked by ps1test). What the game culls at the 4:3 edges stays missing; 2D, the HUD and pre-rendered backgrounds are stretched, and 3D over pre-rendered backgrounds no longer lines up. Needs precise geometry. Off by default.
 - **Texture filtering (optional).** Bilinear filtering of textured polygons and rectangles (transparent texels left out); Keep 2D sharp (on by default) leaves rectangles and 1:1 2D polygons with the console's nearest texel. No xBR-style smoothing (src/Ps1Core/Gpu.Hd.cs). Off by default.
+- **No BIOS needed.** BeamRacer's own BIOS (Settings > PlayStation > BIOS > BeamRacer's built-in) boots discs at once with no Sony logo, intro or licence check; the 13 discs at hand reach their own code on it (unverified how far each plays compared with Sony's BIOS, which stays the recommended choice).
 
 ## Nintendo 64
 

@@ -12,7 +12,7 @@ public sealed partial class R3000A
         OpBeq = 32, OpBne = 33, OpBlez = 34, OpBgtz = 35, OpAddi = 36, OpAddiu = 37, OpSlti = 38, OpSltiu = 39, OpAndi = 40, OpOri = 41,
         OpXori = 42, OpLui = 43, OpCop0 = 44, OpCop2 = 45, OpCopOther = 46, OpLb = 47, OpLh = 48, OpLwl = 49, OpLw = 50, OpLbu = 51,
         OpLhu = 52, OpLwr = 53, OpSb = 54, OpSh = 55, OpSwl = 56, OpSw = 57, OpSwr = 58, OpLwc2 = 59, OpSwc2 = 60, OpLwcOther = 61,
-        OpSwcOther = 62, OpReserved = 63;
+        OpSwcOther = 62, OpReserved = 63, OpHle = 64;
 
     static readonly byte[] SpecialOps = BuildSpecial();
     static readonly byte[] PrimaryOps = BuildPrimary();
@@ -22,6 +22,7 @@ public sealed partial class R3000A
         var t = new byte[64];
         Array.Fill(t, (byte)OpReserved);
         t[0x00] = OpSll; t[0x02] = OpSrl; t[0x03] = OpSra; t[0x04] = OpSllv; t[0x06] = OpSrlv; t[0x07] = OpSrav;
+        t[0x01] = OpHle; // reserved; BeamRacer's built-in BIOS answers it (Psx.Hle)
         t[0x08] = OpJr; t[0x09] = OpJalr; t[0x0C] = OpSyscall; t[0x0D] = OpBreak;
         t[0x10] = OpMfhi; t[0x11] = OpMthi; t[0x12] = OpMflo; t[0x13] = OpMtlo;
         t[0x18] = OpMult; t[0x19] = OpMultu; t[0x1A] = OpDiv; t[0x1B] = OpDivu;
@@ -131,6 +132,7 @@ public sealed partial class R3000A
                     break;
                 }
             case OpSyscall: Exception(ExcSys); break;
+            case OpHle: if (!_m.Hle((instr >> 6) & 0xFFFFF)) Exception(ExcRi); break;
             case OpBreak: Exception(ExcBp); break;
             case OpMfhi: WaitMulDiv(); Set(rd, Hi); break;
             case OpMthi: Hi = r[rs]; break;

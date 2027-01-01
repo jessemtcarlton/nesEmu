@@ -123,6 +123,7 @@ public sealed partial class Playstation : ICartridgeCore, IBiosCore, IMediaCore
     {
         _bios = bios;
         Machine.SetBios(bios.Image);
+        Machine.HleEnabled = bios.IsBuiltIn;
         Machine.Gpu.ConsolePal = bios.Region == 'E';
         Machine.Cd.Insert(_discIndex >= 0 ? _discs[_discIndex] : null);
         _loaded = true;
@@ -330,7 +331,8 @@ public sealed partial class Playstation : ICartridgeCore, IBiosCore, IMediaCore
 
     void ArmShell()
     {
-        Machine.ShellHook = _exe != null || FastBoot ? OnShell : null;
+        // the built-in BIOS boots the disc itself, at once (fast boot has nothing to skip)
+        Machine.ShellHook = _exe != null || (FastBoot && _bios?.IsBuiltIn != true) ? OnShell : null;
         Machine.UpdateWatch();
     }
 
@@ -391,10 +393,11 @@ public sealed partial class Playstation : ICartridgeCore, IBiosCore, IMediaCore
     public bool UseBios(uint id)
     {
         if (_bios?.Crc == id) return true;
-        var b = BiosFor?.Invoke('?');
+        var b = id == BiosIds.BuiltIn ? Ps1BuiltInBios.For(_bios?.Region ?? 'U') : BiosFor?.Invoke('?');
         if (b == null || b.Crc != id) return false;
         _bios = b;
         Machine.SetBios(b.Image);
+        Machine.HleEnabled = b.IsBuiltIn;
         return true;
     }
 
