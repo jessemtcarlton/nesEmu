@@ -763,7 +763,7 @@ public sealed partial class MegaCd
             case 0x05: DriveScan(1); break; // MSCSCANFF
             case 0x06: DriveScan(-1); break; // MSCSCANFR
             case 0x07: if (_cddState == CddState.Scanning) _cddState = CddState.Playing; break; // MSCSCANOFF
-            case 0x08: DrivePause(); break; // ROMPAUSEON
+            case 0x08: CddPauseCommand(); break; // ROMPAUSEON
             case 0x09: DriveResume(); break; // ROMPAUSEOFF
             case 0x0A: DriveOpen(); break; // DRVOPEN
             case 0x10: // DRVINIT
@@ -775,7 +775,9 @@ public sealed partial class MegaCd
             case 0x14: if (disc != null) { _cdcOn = false; DrivePlay(BcdTime(R32(a0)), disc.LeadOut, false); } break; // MSCPLAYT
             case 0x15: if (disc?.Track(Read16(a0)) is { } t15) { _cdcOn = false; DriveSeek(t15.Start); } break; // MSCSEEK
             case 0x16: if (disc != null) { _cdcOn = false; DriveSeek(BcdTime(R32(a0))); } break; // MSCSEEKT
-            case 0x19: if (disc?.Track(Read16(a0)) is { } t19) { _cdcOn = false; DrivePlay(t19.Start, t19.End, false); } break; // MSCSEEK1
+            // MSCSEEK1: seeks to the track's start and pauses there, and MSCPAUSEOFF then plays it once. Robo Aleste and Wing Commander
+            // wait in CDBSTAT for the pause after the call; the drive had started playing at once (unverified on hardware)
+            case 0x19: if (disc?.Track(Read16(a0)) is { } t19 && DriveReady()) { _cdcOn = false; _playStart = t19.Start; _playEnd = t19.End; _playRepeat = false; SeekTo(t19.Start, CddState.Paused); } break;
             case 0x17: if (disc != null) StartRead((int)R32(a0), disc.LeadOut); break; // ROMREAD
             case 0x18: HleClearQueue(); _cdcOn = false; DriveSeek((int)R32(a0)); break; // ROMSEEK
             case 0x20: if (disc != null) { int s = (int)R32(a0); StartRead(s, s + (int)R32(a0 + 4)); } break; // ROMREADN
@@ -906,6 +908,9 @@ public sealed partial class MegaCd
         int pt = _qPt[_qHead];
         _lastHeader = _qHdr[_qHead];
         SetD(0, (uint)_lastHeader);
+        // d1's low word comes back 0 under Sega's BIOS whatever it held (Lunar: Eternal Blue streams on with it and starts the read
+        // again for ever when it is not; docs/cleanroom/SEGACD.md): what the word reports is not in the BIOS manual (unverified)
+        SetD(1, D(1) & 0xFFFF0000);
         // the host transfer of the sector's 2048 bytes to the destination of FF8004h
         _ifctrl |= 0x02;
         _dac = (ushort)((pt + 4) & (CdcBufferSize - 1));

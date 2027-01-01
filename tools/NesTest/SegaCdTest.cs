@@ -612,6 +612,36 @@ static class SegaCdTest
         uint first = (uint)(Msf.ToBcd(fm) << 24 | Msf.ToBcd(fs) << 16 | Msf.ToBcd(ff) << 8);
         Check(cpu2.PC == 0x7FE00 && cpu2.D[0] == first && (cpu2.D[1] & 0xFF) == 0 && (cpu2.SR & 1) == 0,
             $"CDBTOCREAD past the last track: the first track's start, track 0, carry clear (d0 {cpu2.D[0]:X8}, carry {cpu2.SR & 1})");
+        // _CDBIOS answers fitted to games under Sega's BIOS (docs/cleanroom/SEGACD.md, "Learned from commercial discs")
+        bool Bios(int fn, uint d1 = 0, uint a0 = 0x7F000)
+        {
+            cpu2.D[0] = (uint)fn; cpu2.D[1] = d1; cpu2.A[0] = a0; cpu2.A[7] = 0x7FF00;
+            cpu2.SetSR(0x2700); cpu2.PC = 0x5F22; cpu2.Refill(); cpu2.Stopped = false;
+            for (int f = 0; f < 5 && cpu2.PC != 0x7FE00; f++) md.RunFrame();
+            return cpu2.PC == 0x7FE00;
+        }
+        void Frames(int n) { for (int f = 0; f < n; f++) md.RunFrame(); }
+        // ROMPAUSEON with the drive stopped pauses it where the head is (Lunar: Eternal Blue waits for the pause after DRVINIT)
+        Bios(0x02); Frames(3);
+        bool stopped = cd.DriveState is CddState.Stopped or CddState.TocReady;
+        Bios(0x08); Frames(120);
+        Check(stopped && cd.DriveState == CddState.Paused, $"ROMPAUSEON with the drive stopped pauses it ({cd.DriveState})");
+        // MSCSEEK1 seeks to the track and pauses; MSCPAUSEOFF then plays it (Robo Aleste and Wing Commander wait for the pause)
+        var audio = disc.Tracks[^1];
+        prg[0x7F000] = 0; prg[0x7F001] = (byte)audio.Number;
+        Bios(0x19); Frames(150);
+        bool seekPaused = cd.DriveState == CddState.Paused && cd.DriveLba == audio.Start;
+        Bios(0x04); Frames(5);
+        Check(seekPaused && cd.DriveState == CddState.Playing && disc.TrackAt(cd.DriveLba)?.Number == audio.Number,
+            $"MSCSEEK1 pauses at the track's start, MSCPAUSEOFF plays it ({(seekPaused ? "paused" : "not paused")}, then {cd.DriveState})");
+        // CDCREAD comes back with d1's low word 0, its high word kept, as Sega's BIOS answers (Lunar: Eternal Blue tests it)
+        prg[0x7F000] = 0; prg[0x7F001] = 0; prg[0x7F002] = 0; prg[0x7F003] = 16;
+        Bios(0x17); // ROMREAD from sector 16
+        bool ready = false;
+        for (int f = 0; f < 200 && !ready; f++) { Bios(0x8A); ready = (cpu2.SR & 1) == 0; }
+        Bios(0x8B, 0x1234FFFF);
+        Check(ready && (cpu2.SR & 1) == 0 && cpu2.D[1] == 0x12340000, $"CDCREAD clears d1's low word (d1 {cpu2.D[1]:X8}, carry {cpu2.SR & 1})");
+        Bios(0x89);
         md.CloseDiscs();
         return failed;
     }
