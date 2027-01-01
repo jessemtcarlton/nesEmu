@@ -1005,6 +1005,16 @@ static class SegaCdTest
             md.RunFrame();
             Check((md.Read8(0xA12003) & 2) == 0, "1M: DMNA = 1 written by the main CPU asks for nothing");
             cd.Write8(0xFF8003, 0x04);
+            // the communication flags: a sub-CPU byte write at FF800Eh (the main CPU's half, read only) sets the sub CPU's flag,
+            // as Dragon's Lair's sub CPU does (the 68000 drives the byte on both halves of the bus); the main CPU's flag is kept
+            md.Write8(0xA1200E, 0x04);
+            cd.Write8(0xFF800F, 0x11);
+            Check(md.Read8(0xA1200F) == 0x11 && md.Read8(0xA1200E) == 0x04, $"the sub CPU's flag written at FF800Fh ({md.Read16(0xA1200E):X4})");
+            cd.Write8(0xFF800E, 0x0C);
+            Check(md.Read8(0xA1200F) == 0x0C && md.Read8(0xA1200E) == 0x04, $"a sub-CPU byte write at FF800Eh sets the sub CPU's flag, not the main CPU's ({md.Read16(0xA1200E):X4})");
+            cd.Write16(0xFF800E, 0x7733);
+            Check(md.Read16(0xA1200E) == 0x0433, $"a sub-CPU word write sets only the sub CPU's flag ({md.Read16(0xA1200E):X4})");
+            md.Write8(0xA1200E, 0x00); cd.Write8(0xFF800F, 0x00);
             // the font generator
             cd.Write16(0xFF804C, 0x0021);
             cd.Write16(0xFF804E, 0xA000);

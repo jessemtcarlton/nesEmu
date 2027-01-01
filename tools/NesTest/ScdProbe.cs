@@ -117,8 +117,23 @@ static class ScdProbe
         mcd.CartRamTrace = (a, w) => { string k = $"cart {(w ? "W" : "R")} {(a < 0x500000 ? "size" : a >= 0x7FFFFE ? "wp" : "data")}"; counts[k] = counts.GetValueOrDefault(k) + 1; };
         var trace = new Queue<string>();
         int frame = 0;
+        // --writes from [to]: every write to the shared registers from that frame on, printed as it happens (polled reads left out),
+        // with a read when its value differs from the last read of that register
+        int writesFrom = int.MaxValue, writesTo = int.MaxValue;
+        int wi = Array.IndexOf(args, "--writes");
+        if (wi > 0 && wi + 1 < args.Length)
+        {
+            writesFrom = int.Parse(args[wi + 1], System.Globalization.CultureInfo.InvariantCulture);
+            if (wi + 2 < args.Length && int.TryParse(args[wi + 2], out int wt)) writesTo = wt;
+        }
+        var lastRead = new Dictionary<uint, ushort>();
         mcd.IoTrace = (a, v, w) =>
         {
+            if (frame >= writesFrom && frame <= writesTo && a is not (0xFF8004 or 0xFF8006 or 0xFF800A) && a < 0xFF8034 || frame >= writesFrom && frame <= writesTo && a >= 0xA12000 && a < 0xA12030)
+            {
+                if (w) Console.WriteLine($"f{frame} W {a:X6}={v:X4} main {md.Cpu.PC:X6} sub {mcd.Sub.PC:X6} line {md.Vdp.Line} {mcd.WordRamState}");
+                else if (!lastRead.TryGetValue(a, out ushort lv) || lv != v) { lastRead[a] = v; Console.WriteLine($"f{frame} R {a:X6}={v:X4} main {md.Cpu.PC:X6} sub {mcd.Sub.PC:X6} line {md.Vdp.Line}"); }
+            }
             string k = $"{(w ? "W" : "R")} {a:X6}";
             counts[k] = counts.GetValueOrDefault(k) + 1;
             if (frame >= traceFrom && !skip.Contains(a))
@@ -178,8 +193,11 @@ static class ScdProbe
                 if (snapFile != null && pc == 0x5F22 && (s.D[0] & 0xFFFF) == snapFn && frame >= snapFrom && !File.Exists(snapFile))
                     File.WriteAllBytes(snapFile, mcd.ProgramRam.AsSpan(0x5E00, 0x200).ToArray());
                 // _CDBIOS's results too, for the calls that answer in registers (CDBCHK, CDBTOCREAD, CDCSTAT)
-                if (pc == 0x5F22 && (s.D[0] & 0xFFFF) is 0x80 or 0x83 or 0x8A) { buramReturn = (uint)(mcd.Read16(s.A[7]) << 16 | mcd.Read16(s.A[7] + 2)); buramFn = -1; }
-                Console.WriteLine($"f{frame} {(pc == 0x5F16 ? "_BURAM" : pc == 0x5F22 ? "_CDBIOS" : "_CDBOOT")} d0 {s.D[0]:X4} d1 {s.D[1]:X8} a0 {s.A[0]:X6} a1 {s.A[1]:X6}");
+                if (pc == 0x5F22 && (s.D[0] & 0xFFFF) is 0x80 or 0x83 or 0x8A or 0x8B) { buramReturn = (uint)(mcd.Read16(s.A[7]) << 16 | mcd.Read16(s.A[7] + 2)); buramFn = -1; }
+                // ROMREAD / ROMREADN / ROMREADE: the first sector and the count (or the last sector) at a0, numbers only
+                string range = pc == 0x5F22 && (s.D[0] & 0xFFFF) is 0x17 or 0x20 or 0x21
+                    ? $" from {mcd.Read16(s.A[0]) << 16 | mcd.Read16(s.A[0] + 2):X} n {mcd.Read16(s.A[0] + 4) << 16 | mcd.Read16(s.A[0] + 6):X}" : "";
+                Console.WriteLine($"f{frame} {(pc == 0x5F16 ? "_BURAM" : pc == 0x5F22 ? "_CDBIOS" : "_CDBOOT")} d0 {s.D[0]:X4} d1 {s.D[1]:X8} a0 {s.A[0]:X6} a1 {s.A[1]:X6}{range}");
             };
         }
         // --mpcs addr: the main CPU's last PCs before it reaches addr (FFFFFFFF... none; 1 = when it first leaves supervisor mode)
