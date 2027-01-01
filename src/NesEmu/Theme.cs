@@ -638,6 +638,8 @@ static partial class Theme
         _ = DwmSetWindowAttribute(hwnd, 35, ref caption, sizeof(int)); // DWMWA_CAPTION_COLOR
         int text = Ink.R | (Ink.G << 8) | (Ink.B << 16);
         _ = DwmSetWindowAttribute(hwnd, 36, ref text, sizeof(int));    // DWMWA_TEXT_COLOR
+        int border = Edge.R | (Edge.G << 8) | (Edge.B << 16);
+        _ = DwmSetWindowAttribute(hwnd, 34, ref border, sizeof(int)); // DWMWA_BORDER_COLOR: the same edge focused or not (Windows 11)
     }
 
     /// <summary>

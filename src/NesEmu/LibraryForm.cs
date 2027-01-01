@@ -60,7 +60,7 @@ public sealed partial class LibraryForm : Form
         _settings = settings;
         Text = "Library";
         Icon = main.Icon;
-        ShowInTaskbar = false;
+        ShowInTaskbar = true; // a window of its own: not kept above the game window, with its own taskbar button
         KeyPreview = true;
         MinimumSize = new Size(640, 360);
         StartPosition = FormStartPosition.Manual;

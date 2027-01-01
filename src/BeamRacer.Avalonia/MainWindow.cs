@@ -67,7 +67,7 @@ sealed class MainWindow : Window, IAppUi
         session.Host.Notice += Status;
         session.Host.Error += Status;
         MenuBuilder.Hint += MenuHint;
-        Closed += (_, _) => { session.Host.Notice -= Status; session.Host.Error -= Status; MenuBuilder.Hint -= MenuHint; }; // the host outlives this window
+        Closed += (_, _) => { session.Host.Notice -= Status; session.Host.Error -= Status; MenuBuilder.Hint -= MenuHint; _library?.Close(); }; // the library is not owned, so it is closed here // the host outlives this window
         // a game or a patch dropped on the window (MainForm.Patch.cs's rule: AppCommands.OpenDropped)
         DragDrop.SetAllowDrop(this, true);
         AddHandler(DragDrop.DropEvent, (_, e) =>
@@ -520,7 +520,10 @@ sealed class MainWindow : Window, IAppUi
         {
             _library = new LibraryWindow(_session, _commands);
             _library.Closed += (_, _) => _library = null;
-            _library.Show(this);
+            double k = DesktopScaling; // centred on this window (CenterOwner needs an owner)
+            _library.WindowStartupLocation = WindowStartupLocation.Manual;
+            _library.Position = new Avalonia.PixelPoint(Position.X + (int)((Bounds.Width - _library.Width) * k / 2), Math.Max(0, Position.Y + (int)((Bounds.Height - _library.Height) * k / 2)));
+            _library.Show(); // not owned: the game window can come in front of it, and it has its own taskbar button
         }
         if (systemsIfMany) _library.ShowSystemsIfMany();
     }

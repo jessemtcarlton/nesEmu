@@ -11,7 +11,8 @@ public sealed partial class MainForm
         if (_library == null || _library.IsDisposed)
         {
             _library = new LibraryForm(this, _settings);
-            _library.Show(this);
+            _library.Show(); // not owned: the game window can come in front of it
+            FormClosed -= CloseLibrary; FormClosed += CloseLibrary; // an unowned window does not close with the game window by itself
         }
         else
         {
@@ -19,5 +20,10 @@ public sealed partial class MainForm
             _library.Activate();
         }
         return _library;
+    }
+
+    void CloseLibrary(object? sender, FormClosedEventArgs e)
+    {
+        if (_library != null && !_library.IsDisposed) _library.Close();
     }
 }
