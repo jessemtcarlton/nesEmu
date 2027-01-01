@@ -4,12 +4,12 @@
 
 [All sets](index.md) · [hidden-layer check](../layercheck.md)
 
-Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input; the layer report was on for one frame in 4. Frames are sampled frames in which the mode was in effect on at least one line; share is of the game's sampled frames; shown is the share of each layer's opaque pixels that reached the screen while the mode was in effect, holes the share of front sprite pixels that showed a layer from behind. A game is flagged when the sweep's check found something (see the compatibility page).
+Swept 2026-12-31 with NesTest compat, 60 s per game, scripted input; the layer report was on for one frame in 4. Frames are sampled frames in which the mode was in effect on at least one line; share is of the game's sampled frames; shown is the share of each layer's opaque pixels that reached the screen while the mode was in effect, holes the share of front sprite pixels that showed a layer from behind. A game is flagged when the sweep's check found something (see the compatibility page).
 
 | Mode | Games | Flagged |
 |---|---|---|
 | [Color BG tiles in front of objects](#color-bg-tiles-in-front-of-objects) | 98 | 0 |
-| [window from mid-line](#window-from-mid-line) | 134 | 0 |
+| [window from mid-line](#window-from-mid-line) | 122 | 0 |
 | [Color BG priority off (LCDC bit 0)](#color-bg-priority-off-lcdc-bit-0) | 181 | 0 |
 | [window](#window) | 439 | 0 |
 | [8x16 objects](#8x16-objects) | 565 | 0 |
@@ -40,7 +40,7 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input; the layer r
 | Daikaijuu Monogatari - Poyon no Dungeon Room 2 (Japan) | 1 | 0.1% | 371 | BG 100%, window 100%, OBJ 32% | 0% | ok |
 | Data-Navi Pro Yakyuu (Japan) | 71 | 9.1% | 3195 | BG 94.5%, window 98.2%, OBJ 92.4% | 0% | ok |
 | Donald Duck - Goin' Quackers (USA) (En,Fr,De,Es,It) | 236 | 26.3% | 1963 | BG 99.4%, OBJ 77.9% | 0% | ok |
-| Emperor's New Groove, The (USA) | 216 | 24.7% | 2415 | BG 98.8%, window 100%, OBJ 97.6% | 0% | ok |
+| Emperor's New Groove, The (USA) | 216 | 24.7% | 2415 | BG 98.8%, window 100%, OBJ 99.2% | 0% | ok |
 | Extreme Sports with the Berenstain Bears (USA, Europe) (En,Fr,De,Es,It) | 13 | 1.5% | 3303 | BG 100%, window 94.8%, OBJ 78.9% | 0% | ok |
 | Fix & Foxi - Episode 1 - Lupo (Europe) (En,Fr,De) | 10 | 1.1% | 3139 | BG 99.6%, window 100%, OBJ 63.4% | 0% | ok |
 | Flipper & Lopaka (Europe) (En,Fr,De,Es,It,Nl,Pt,Sv,No,Da) | 9 | 1% | 3227 | BG 99.4%, window 100%, OBJ 89.1% | 0% | ok |
@@ -56,8 +56,8 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input; the layer r
 | Hype - The Time Quest (Europe) (En,Fr,De,Es,It,Nl,Sv,Da) | 10 | 1.1% | 3199 | BG 97.7%, window 100%, OBJ 76.8% | 0% | ok |
 | Inspector Gadget - Operation Madkactus (USA) | 6 | 0.7% | 3107 | BG 99.1%, OBJ 97.3% | 0% | ok |
 | Jay und die Spielzeugdiebe (Germany) | 296 | 33% | 1807 | BG 98.1%, window 100%, OBJ 80.1% | 0% | ok |
-| Kaept'n Blaubaer - Die verrueckte Schatzsuche (Germany) | 86 | 9.8% | 1643 | BG 98%, window 100%, OBJ 92.9% | 0% | ok |
-| Kelly Club (USA) | 25 | 2.8% | 2835 | BG 96.9%, OBJ 94.3% | 0% | ok |
+| Kaept'n Blaubaer - Die verrueckte Schatzsuche (Germany) | 86 | 9.8% | 1643 | BG 98%, window 100%, OBJ 93% | 0% | ok |
+| Kelly Club (USA) | 25 | 2.8% | 2835 | BG 96.9%, OBJ 94.2% | 0% | ok |
 | Ken Griffey Jr.'s Slugfest (USA) | 16 | 1.8% | 659 | BG 96.9%, OBJ 52.8% | 0% | ok |
 | Kirby - Tilt 'n' Tumble (USA) | 148 | 16.9% | 2439 | BG 96.6%, OBJ 80.9% | 0% | ok |
 | Kisekae Series 2 - Oshare Nikki (Japan) (Rev 1) | 4 | 0.5% | 1911 | BG 100%, window 100%, OBJ 0% | 0% | ok |
@@ -66,7 +66,7 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input; the layer r
 | LEGO Racers (USA) (En,Fr,Es) | 211 | 23.7% | 2739 | BG 94.7%, OBJ 94.8% | 0% | ok |
 | Little Mermaid II, The - Pinball Frenzy (USA) (En,Fr,De,Es,It) (Rumble Version) | 112 | 12.6% | 2431 | BG 100%, window 100%, OBJ 90.6% | 0% | ok |
 | Looney Tunes Racing (USA) (En,Fr,De,Es,It,Nl) | 88 | 9.9% | 795 | BG 90.8%, window 100%, OBJ 65.3% | 0% | ok |
-| Lucky Luke - Desperado Train (Europe) (En,Fr,De,Es,It,Nl) | 151 | 18.4% | 2643 | BG 95%, window 100%, OBJ 74.5% | 0% | ok |
+| Lucky Luke - Desperado Train (Europe) (En,Fr,De,Es,It,Nl) | 151 | 18.4% | 2643 | BG 95%, window 100%, OBJ 74.6% | 0% | ok |
 | Maus, Die - Verrueckte Olympiade (Germany) | 149 | 17% | 907 | BG 98.8%, window 100%, OBJ 89.5% | 0% | ok |
 | Maya the Bee - Garden Adventures (Europe) (En,Fr,De,Es) | 292 | 32.7% | 2219 | BG 98.5%, window 100%, OBJ 88.4% | 0% | ok |
 | Medarot 3 - Kabuto Version (Japan) | 34 | 3.8% | 2703 | BG 99.9%, window 100%, OBJ 9.8% | 0% | ok |
@@ -77,7 +77,7 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input; the layer r
 | Mickey's Speedway USA (USA, Europe) (En,Fr,De,Es) | 28 | 3.1% | 1603 | BG 93.4%, OBJ 99.4% | 0% | ok |
 | Micro Machines V3 (USA, Europe) | 103 | 11.5% | 1127 | BG 96.2%, OBJ 99.1% | 0% | ok |
 | Momotarou Densetsu 1-2 (Japan) | 1 | 0.1% | 1007 | BG 100%, OBJ 0% | 0% | ok |
-| Monsters, Inc. (USA, Europe) | 245 | 27.3% | 2475 | BG 97.2%, window 100%, OBJ 70.8% | 0% | ok |
+| Monsters, Inc. (USA, Europe) | 245 | 27.3% | 2475 | BG 97.3%, window 100%, OBJ 70.8% | 0% | ok |
 | Nakayoshi Cooking Series 2 - Oishii Panya-san (Japan) | 143 | 16.6% | 1835 | BG 95.8%, window 100%, OBJ 99.9% | 0% | ok |
 | Nakayoshi Pet Series 3 - Kawaii Koinu (Japan) | 22 | 2.5% | 231 | BG 96.8%, OBJ 64.7% | 0% | ok |
 | Nations, The - Land of Legends (Europe) (En,De) | 12 | 1.4% | 1031 | BG 99.7%, OBJ 58.4% | 0% | ok |
@@ -121,7 +121,7 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input; the layer r
 
 ## window from mid-line
 
-134 games.
+122 games.
 
 | Title | Frames | Share | From frame | Shown | Holes | Status |
 |---|---|---|---|---|---|---|
@@ -129,19 +129,16 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input; the layer r
 | Alfred's Adventure (Europe) (En,Fr,De,Es,It) | 132 | 14.8% | 2127 | BG 97.5%, window 100%, OBJ 100% | 0% | ok |
 | Alice in Wonderland (USA, Australia) | 52 | 5.8% | 555 | BG 98.7%, window 100%, OBJ 100% | 0% | ok |
 | Antz (USA) (En,Fr,Es) (GB Compatible) | 72 | 8.1% | 1543 | BG 100%, window 100% |  | ok |
-| Armada - FX Racers (USA) | 288 | 32.3% | 2423 | BG 96.5%, window 100%, OBJ 100% | 0% | ok |
+| Armada - FX Racers (USA) | 287 | 32.2% | 2439 | BG 96.4%, window 100%, OBJ 100% | 0% | ok |
 | Army Men - Sarge's Heroes 2 (USA, Europe) (En,Fr,De) | 143 | 16.1% | 2471 | BG 99.5%, window 100%, OBJ 100% | 0% | ok |
-| Asterix & Obelix Contre Cesar (Europe) (En,Fr,De,Es,Nl) (GB Compatible) | 1 | 0.1% | 607 | BG 100%, window 100% |  | ok |
 | B-Daman Bakugaiden V - Final Mega Tune (Japan) | 86 | 9.6% | 359 | BG 100%, window 100% |  | ok |
 | Bad Badtz-Maru Robo Battle (Japan) | 68 | 7.6% | 1263 | BG 99.2%, window 98.1%, OBJ 100% | 0% | ok |
 | Beatmania GB (Japan) (SGB Enhanced) (GB Compatible) | 18 | 2% | 3395 | BG 99.6%, window 99.8%, OBJ 100% | 0% | ok |
 | Beatmania GB 2 - Gotcha Mix (Japan) (SGB Enhanced) (GB Compatible) | 3 | 0.3% | 3267 | BG 99.5%, window 99.6%, OBJ 100% | 0% | ok |
 | Bionic Commando - Elite Forces (USA, Australia) | 655 | 75.2% | 23 | BG 100%, window 100% |  | ok |
 | Bob et Bobette - Les Dompteurs du Temps (Europe) (Fr,Nl) | 55 | 6.1% | 3367 | BG 100%, window 100% |  | ok |
-| Bugs Bunny in - Crazy Castle 4 (USA) | 1 | 0.1% | 963 | BG 100%, window 100% |  | ok |
 | Cardcaptor Sakura - Itsumo Sakura-chan to Issho (Japan) (Rev 2) (GB Compatible) | 13 | 1.6% | 1063 | BG 100%, window 100% |  | ok |
 | Carl Lewis Athletics 2000 (Europe) (En,Fr,De,Es,It,Nl) | 25 | 2.8% | 671 | BG 97.6%, window 100%, OBJ 100% | 0% | ok |
-| Catwoman (USA) | 1 | 0.1% | 1551 | BG 100% |  | ok |
 | Choro Q - Hyper Customable GB (Japan) (SGB Enhanced) (GB Compatible) | 17 | 1.9% | 403 | BG 100%, window 100% |  | ok |
 | Cubix - Robots for Everyone - Race 'n Robots (USA) (En,Fr,De,Es,It) | 65 | 7.3% | 2487 | BG 100%, window 100%, OBJ 100% | 0% | ok |
 | Dance Dance Revolution GB (Japan) | 267 | 30.8% | 2427 | BG 93.2%, window 88.5%, OBJ 100% | 0% | ok |
@@ -149,14 +146,12 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input; the layer r
 | Dance Dance Revolution GB 2 (Japan) | 299 | 34.4% | 1891 | BG 93.2%, window 93.5%, OBJ 100% | 0% | ok |
 | Dance Dance Revolution GB 3 (Japan) | 274 | 31.4% | 2491 | BG 96.7%, window 92.3%, OBJ 100% | 0% | ok |
 | Dejiko no Mahjong Party (Japan) | 147 | 16.6% | 935 | BG 100%, window 100% |  | ok |
-| Doki x Doki Sasete!! (Japan) | 1 | 0.1% | 975 | BG 96.3%, window 93.2%, OBJ 100% | 0% | ok |
 | Duke Nukem (USA) (En,Fr,De,Es,It) | 182 | 20.3% | 1631 | BG 100%, window 100% |  | ok |
 | Dungeon Savior (Japan) (SGB Enhanced) (GB Compatible) | 28 | 3.2% | 3155 | BG 100%, window 99.2%, OBJ 100% | 0% | ok |
 | Extreme Ghostbusters (Europe) (En,Fr,De,Es,It,Pt) | 75 | 8.4% | 1235 | BG 100%, window 100% |  | ok |
 | F-1 World Grand Prix (Europe) (En,Fr,De,Es) | 9 | 1% | 2123 | BG 99.4%, window 100%, OBJ 100% | 0% | ok |
 | F1 Racing Championship (Europe) (En,Fr,De,Es,It) | 61 | 6.8% | 3343 | BG 97.7%, window 99.2%, OBJ 100% | 0% | ok |
 | F1 World Grand Prix II for Game Boy Color (USA) (En,Fr,De,Es) | 51 | 5.8% | 591 | BG 99.4%, window 97.1%, OBJ 100% | 0% | ok |
-| Galaga - Destination Earth (USA) | 1 | 0.1% | 2711 | BG 100%, window 100% |  | ok |
 | Game Conveni 21 (Japan) (GB Compatible) | 67 | 7.6% | 31 | BG 100%, OBJ 100% | 0% | ok |
 | GB Harobots (Japan) | 368 | 41.6% | 1883 | BG 100%, window 100%, OBJ 75.9% | 0% | ok |
 | Grinch, The (USA) | 358 | 40% | 2155 | BG 98.5%, window 100%, OBJ 91% | 0% | ok |
@@ -170,7 +165,7 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input; the layer r
 | Jimmy White's Cueball (Europe) | 52 | 5.8% | 15 | BG 100%, window 100%, OBJ 100% | 0% | ok |
 | Jisedai Begoma Battle Beyblade (Japan) | 727 | 82.1% | 679 | BG 97%, window 100%, OBJ 100% | 0% | ok |
 | Juukou Senki Bullet Battlers (Japan) (SGB Enhanced) (GB Compatible) | 5 | 0.6% | 1511 | BG 100%, window 100% |  | ok |
-| Kaept'n Blaubaer - Die verrueckte Schatzsuche (Germany) | 146 | 16.6% | 1139 | BG 100%, window 100%, OBJ 22.6% | 0% | ok |
+| Kaept'n Blaubaer - Die verrueckte Schatzsuche (Germany) | 146 | 16.6% | 1139 | BG 100%, window 100%, OBJ 22.7% | 0% | ok |
 | Kanji de Puzzle (Japan) (GB Compatible) | 176 | 20.7% | 2811 | BG 97.4%, window 98.7%, OBJ 100% | 0% | ok |
 | Karamuchou wa Oosawagi! - Okawari! (Japan) (SGB Enhanced, GB Compatible) (NP) | 65 | 7.3% | 47 | BG 100%, OBJ 100% | 0% | ok |
 | Karamuchou wa Oosawagi! - Polinkies to Okashina Nakama-tachi (Japan) (SGB Enhanced) (GB Compatible) | 65 | 7.3% | 47 | BG 100%, OBJ 100% | 0% | ok |
@@ -204,9 +199,7 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input; the layer r
 | Mr. Driller (USA) | 514 | 57.9% | 1531 | BG 99.4%, window 100%, OBJ 100% | 0% | ok |
 | Ms. Pac-Man - Special Color Edition (USA) (SGB Enhanced) (GB Compatible) | 580 | 66.9% | 1267 | BG 99.1%, window 100%, OBJ 100%, OBJ (behind BG) 85.8% | 0% | ok |
 | Muteki Ou Tri-Zenon (Japan) | 77 | 8.7% | 2407 | BG 100%, window 99.6%, OBJ 100% | 0% | ok |
-| Nakayoshi Cooking Series 1 - Oishii Cake-ya-san (Japan) | 762 | 87.7% | 427 | BG 100%, window 100% |  | ok |
-| Nakayoshi Cooking Series 2 - Oishii Panya-san (Japan) | 405 | 47.1% | 403 | BG 100%, window 100% |  | ok |
-| NASCAR Racers (USA) | 162 | 18.3% | 1327 | BG 90.3%, window 100%, OBJ 100% | 0% | ok |
+| NASCAR Racers (USA) | 161 | 18.2% | 1635 | BG 90.3%, window 100%, OBJ 100% | 0% | ok |
 | NBA Jam 2001 (USA, Europe) | 50 | 5.6% | 2499 | BG 100%, window 100% |  | ok |
 | NBA Jam 99 (USA, Europe) (GB Compatible) | 44 | 5.4% | 2499 | BG 100%, window 100% |  | ok |
 | NFL Blitz (USA, Europe) (Rev 1) (GB Compatible) | 352 | 40.5% | 1859 | BG 95.1%, window 99.5%, OBJ 100% | 0% | ok |
@@ -224,9 +217,6 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input; the layer r
 | Pop'n Music GB (Japan) | 391 | 44.6% | 2023 | BG 98.8%, window 100%, OBJ 100% | 0% | ok |
 | Pop'n Music GB - Animation Melody (Japan) | 483 | 55.2% | 1355 | BG 97.7%, window 99.9%, OBJ 99.3% | 0% | ok |
 | Pop'n Music GB - Disney Tunes (Japan) | 334 | 37.5% | 1907 | BG 98.1%, window 100%, OBJ 100% | 0% | ok |
-| Powerpuff Girls, The - Bad Mojo Jojo (USA) (Rev 2) | 76 | 8.5% | 603 | BG 99.7%, window 100%, OBJ 100% | 0% | ok |
-| Powerpuff Girls, The - Battle Him (USA) (Rev 1) | 79 | 8.9% | 603 | BG 99.7%, window 100%, OBJ 100% | 0% | ok |
-| Powerpuff Girls, The - Paint the Townsville Green (USA) (Rev 2) | 78 | 8.8% | 603 | BG 99.7%, window 100%, OBJ 100% | 0% | ok |
 | Project S-11 (USA) | 502 | 56.2% | 1579 | BG 98.6%, window 100%, OBJ 100% | 0% | ok |
 | Pumuckls Abenteuer bei den Piraten (Germany) | 212 | 23.8% | 2435 | BG 99.2%, window 100%, OBJ 96.5% | 0% | ok |
 | Razor Freestyle Scooter (USA) | 288 | 32.2% | 1523 | BG 98.8%, window 100%, OBJ 100% | 0% | ok |
@@ -234,7 +224,6 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input; the layer r
 | Rokumon Tengai Mon-Colle-Knight GB (Japan) | 36 | 4.1% | 579 | BG 100%, window 100%, OBJ 5.7% | 0% | ok |
 | Sakata Gorou Kudan no Renju Kyoushitsu (Japan) (SGB Enhanced) (GB Compatible) | 368 | 41.7% | 2115 | BG 97.5%, window 94.5%, OBJ 100% | 0% | ok |
 | Sakura Taisen GB 2 - Thunderbolt Sakusen (Japan) | 96 | 10.7% | 859 | BG 98.5%, window 100%, OBJ 100% | 0% | ok |
-| Senkai Ibunroku Juntei Taisen - TV Animation Senkaiden Houshin Engi Yori (Japan) (SGB Enhanced) (GB Compatible) | 26 | 2.9% | 1999 | BG 100%, window 100%, OBJ 100% | 0% | ok |
 | Sesame Street - The Adventures of Elmo in Grouchland (USA) (GB Compatible) | 63 | 7.4% | 3335 | BG 98.4%, window 100%, OBJ 100% | 0% | ok |
 | Sesame Street Sports (USA) | 363 | 42.7% | 2135 | BG 97.1%, window 100%, OBJ 100% | 0% | ok |
 | Shamus (USA, Europe) (GB Compatible) | 346 | 39% | 1771 | BG 100%, window 100%, OBJ 100% | 0% | ok |
@@ -249,7 +238,6 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input; the layer r
 | Tarzan (USA, Europe) | 30 | 3.5% | 427 | BG 99.9%, window 100%, OBJ 100% | 0% | ok |
 | Test Drive Cycles (USA) | 18 | 2% | 2403 | BG 97.1%, window 100%, OBJ 100% | 0% | ok |
 | Tiger Woods PGA Tour 2000 (USA, Europe) (GB Compatible) | 243 | 28.3% | 1943 | BG 98.7%, window 99.5%, OBJ 100% | 0% | ok |
-| Toki Tori (USA, Europe) (En,Ja,Fr,De,Es) | 1 | 0.1% | 23 |  |  | ok |
 | Tom and Jerry (USA, Europe) | 602 | 69.7% | 1179 | BG 98.9%, window 100%, OBJ 100% | 0% | ok |
 | Toobin' (USA) | 670 | 75.1% | 907 | BG 99%, window 100%, OBJ 100% | 0% | ok |
 | Wacky Races (USA) (En,Fr,Es) | 40 | 4.6% | 3271 | BG 85%, window 100%, OBJ 54.3% | 0% | ok |
@@ -560,7 +548,7 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input; the layer r
 | Dungeon Savior (Japan) (SGB Enhanced) (GB Compatible) | 29 | 3.3% | 623 | BG 96.9%, window 99.7%, OBJ 100% | 0% | ok |
 | Earthworm Jim - Menace 2 the Galaxy (USA, Europe) (GB Compatible) | 78 | 8.8% | 1903 | BG 98.8%, window 100%, OBJ 100% | 0% | ok |
 | Elie no Atelier GB (Japan) (SGB Enhanced) (GB Compatible) | 208 | 24.6% | 63 | BG 100%, window 100% |  | ok |
-| Emperor's New Groove, The (USA) | 219 | 25% | 2407 | BG 98.8%, window 100%, OBJ 97.6% | 0% | ok |
+| Emperor's New Groove, The (USA) | 219 | 25% | 2407 | BG 98.8%, window 100%, OBJ 99.2% | 0% | ok |
 | ESPN International Track & Field (USA) | 93 | 10.7% | 1607 | BG 90.1%, window 100%, OBJ 100% | 0% | ok |
 | Evel Knievel (USA) (GB Compatible) | 372 | 45.3% | 399 | BG 98.7%, window 100%, OBJ 100% | 0% | ok |
 | Extreme Ghostbusters (Europe) (En,Fr,De,Es,It,Pt) | 284 | 31.8% | 1843 | BG 96.8%, window 100%, OBJ 100% | 0% | ok |
@@ -852,7 +840,7 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input; the layer r
 | Taxi 2 (France) | 482 | 55.1% | 1659 | BG 95.9%, window 99.8%, OBJ 100% | 0% | ok |
 | Tech Deck Skateboarding (USA, Europe) | 375 | 41.9% | 1979 | BG 93.2%, window 100%, OBJ 100%, OBJ (behind BG) 99.6% | 0% | ok |
 | Test Drive 2001 (USA) | 218 | 24.6% | 2715 | BG 95.5%, window 99.6%, OBJ 100% | 0% | ok |
-| Test Drive 6 (USA) (GB Compatible) | 371 | 42.2% | 2103 | BG 97.5%, window 99.3%, OBJ 100%, OBJ (behind BG) 87.2% | 0% | ok |
+| Test Drive 6 (USA) (GB Compatible) | 371 | 42.2% | 2103 | BG 97.5%, window 99.3%, OBJ 100%, OBJ (behind BG) 87.1% | 0% | ok |
 | Test Drive Cycles (USA) | 366 | 41.4% | 2123 | BG 96.4%, window 100%, OBJ 100% | 0% | ok |
 | Test Drive Le Mans (USA) (En,Fr,Es) | 140 | 15.9% | 2143 | BG 91.2%, window 99%, OBJ 100% | 0% | ok |
 | Test Drive Off-Road 3 (USA) (Rumble Version) (SGB Enhanced) (GB Compatible) | 366 | 41.5% | 2103 | BG 95%, window 99.8%, OBJ 100% | 0% | ok |
@@ -1012,7 +1000,7 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input; the layer r
 | Doki x Doki Sasete!! (Japan) | 893 | 100% | 15 | BG 96.7%, window 99.9%, OBJ 100% | 0% | ok |
 | Donkey Kong Country (USA, Europe) (En,Fr,De,Es,It) | 880 | 99.1% | 59 | BG 95%, OBJ 100% | 0% | ok |
 | Donkey Kong GB - Dinky Kong & Dixie Kong (Japan) | 802 | 91.4% | 311 | BG 97.4%, window 100%, OBJ 100% | 0% | ok |
-| Doraemon - Aruke Aruke Labyrinth (Japan) (GB Compatible) | 501 | 57.7% | 323 | BG 95.7%, OBJ 100%, OBJ (behind BG) 83% | 0% | ok |
+| Doraemon - Aruke Aruke Labyrinth (Japan) (GB Compatible) | 501 | 57.7% | 323 | BG 95.7%, OBJ 100%, OBJ (behind BG) 83.2% | 0% | ok |
 | Doraemon no Study Boy - Kanji Yomikaki Master (Japan) | 713 | 79.7% | 27 | BG 99.1%, OBJ 100% | 0% | ok |
 | Doug's Big Game (USA) | 609 | 68% | 1151 | BG 98.9%, window 100%, OBJ 100% | 0% | ok |
 | Dr. Rin ni Kiitemite! - Koi no Rin Fuusui (Japan) | 859 | 96.1% | 147 | BG 99.4%, OBJ 100% | 0% | ok |
@@ -1030,7 +1018,7 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input; the layer r
 | Earthworm Jim - Menace 2 the Galaxy (USA, Europe) (GB Compatible) | 81 | 9.1% | 23 | BG 98.8%, window 100%, OBJ 100% | 0% | ok |
 | ECW Hardcore Revolution (USA, Europe) | 330 | 36.9% | 855 | BG 94.3%, OBJ 100% | 0% | ok |
 | Elie no Atelier GB (Japan) (SGB Enhanced) (GB Compatible) | 367 | 43.4% | 327 | BG 100% |  | ok |
-| Emperor's New Groove, The (USA) | 707 | 80.8% | 735 | BG 99.3%, window 100%, OBJ 98.4% | 0% | ok |
+| Emperor's New Groove, The (USA) | 707 | 80.8% | 735 | BG 99.3%, window 100%, OBJ 99.5% | 0% | ok |
 | ESPN International Track & Field (USA) | 868 | 100% | 19 | BG 98%, window 100%, OBJ 100% | 0% | ok |
 | ESPN National Hockey Night (USA) | 211 | 23.7% | 875 | BG 100% |  | ok |
 | Extreme Ghostbusters (Europe) (En,Fr,De,Es,It,Pt) | 658 | 73.8% | 635 | BG 98.1%, window 100%, OBJ 100% | 0% | ok |
@@ -1118,7 +1106,7 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input; the layer r
 | Joryuu Janshi ni Chousen GB - Watashi-tachi ni Chousen Shitene! (Japan) (SGB Enhanced) (GB Compatible) | 811 | 91.8% | 27 | BG 100%, OBJ 100% | 0% | ok |
 | JumpStart Dino Adventure - Field Trip (USA) | 370 | 41.8% | 19 | BG 99.8%, OBJ 100% | 0% | ok |
 | Juukou Senki Bullet Battlers (Japan) (SGB Enhanced) (GB Compatible) | 787 | 89.3% | 403 | BG 97.5%, window 100%, OBJ 100% | 0% | ok |
-| Kaept'n Blaubaer - Die verrueckte Schatzsuche (Germany) | 260 | 29.5% | 1639 | BG 96.5%, window 97.4%, OBJ 98.3% | 0% | ok |
+| Kaept'n Blaubaer - Die verrueckte Schatzsuche (Germany) | 260 | 29.5% | 1639 | BG 96.5%, window 97.4%, OBJ 98.4% | 0% | ok |
 | Kanji Boy 3 (Japan) | 819 | 91.4% | 19 | BG 97.4%, OBJ 100% | 0% | ok |
 | Kanji de Puzzle (Japan) (GB Compatible) | 8 | 0.9% | 27 | BG 100% |  | ok |
 | Kanzume Monsters Parfait (Japan) (SGB Enhanced) (GB Compatible) | 58 | 6.8% | 2783 | BG 96.8%, OBJ 100% | 0% | ok |
@@ -1371,7 +1359,7 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input; the layer r
 | Survival Kids (USA) (SGB Enhanced) (GB Compatible) | 886 | 98.9% | 43 | BG 99.9%, window 100%, OBJ 100% | 0% | ok |
 | Survival Kids 2 - Dasshutsu!! Futago-Jima! (Japan) (SGB Enhanced) (GB Compatible) | 877 | 97.9% | 79 | BG 99.9%, window 100%, OBJ 100% | 0% | ok |
 | Suzuki Alstare Extreme Racing (Europe) (En,Fr,De,Es,It,Nl) | 741 | 83.5% | 607 | BG 95.9%, window 99.8%, OBJ 100% | 0% | ok |
-| SWiV (Europe) (En,Fr,De,Es,It) | 787 | 87.8% | 63 | BG 97.9%, OBJ 98.1% | 0% | ok |
+| SWiV (Europe) (En,Fr,De,Es,It) | 787 | 87.8% | 63 | BG 98%, OBJ 98.1% | 0% | ok |
 | Sylvanian Families - Otogi no Kuni no Pendant (Japan) (SGB Enhanced) (GB Compatible) | 894 | 100% | 11 | BG 99.8%, OBJ 100% | 0% | ok |
 | Sylvanian Families 2 - Irozuku Mori no Fantasy (Japan) | 893 | 99.9% | 15 | BG 99.8%, OBJ 100% | 0% | ok |
 | Sylvanian Families 3 - Hoshi Furu Yoru no Sunadokei (Japan) | 894 | 100% | 11 | BG 98.4%, OBJ 100% | 0% | ok |
@@ -1383,7 +1371,7 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input; the layer r
 | Taxi 2 (France) | 641 | 73.3% | 411 | BG 96.4%, window 99.8%, OBJ 100% | 0% | ok |
 | Tech Deck Skateboarding (USA, Europe) | 895 | 99.9% | 7 | BG 97.8%, window 100%, OBJ 100%, OBJ (behind BG) 99.6% | 0% | ok |
 | Test Drive 2001 (USA) | 518 | 58.5% | 1507 | BG 96.6%, window 99.6%, OBJ 100% | 0% | ok |
-| Test Drive 6 (USA) (GB Compatible) | 371 | 42.2% | 2103 | BG 97.5%, window 99.3%, OBJ 100%, OBJ (behind BG) 87.2% | 0% | ok |
+| Test Drive 6 (USA) (GB Compatible) | 371 | 42.2% | 2103 | BG 97.5%, window 99.3%, OBJ 100%, OBJ (behind BG) 87.1% | 0% | ok |
 | Test Drive Cycles (USA) | 736 | 83.4% | 611 | BG 98%, window 100%, OBJ 100% | 0% | ok |
 | Test Drive Le Mans (USA) (En,Fr,Es) | 719 | 81.8% | 679 | BG 96.3%, window 99%, OBJ 100% | 0% | ok |
 | Test Drive Off-Road 3 (USA) (Rumble Version) (SGB Enhanced) (GB Compatible) | 371 | 42.1% | 2103 | BG 95%, window 99.8%, OBJ 100% | 0% | ok |

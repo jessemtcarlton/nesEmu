@@ -18,6 +18,21 @@ public sealed partial class GbPpu
     /// <summary>The tile (in BG or window tile-grid units) the last fetched object started in.</summary>
     int _lastObjTile;
 
+    /// <summary>The current object stall is for an object left of the line's first tile (the BG fetcher waits all through it).</summary>
+    bool _stallIdle;
+    /// <summary>Dots of the current object stall in all.</summary>
+    int _stallLen;
+    /// <summary>The object whose low bitplane was read on the last dot of its stall and whose high bitplane is read on the next
+    /// (-1 = none), with the low bitplane and the FIFO position then.</summary>
+    int _pendObj = -1, _pendCx;
+    byte _pendLo;
+    /// <summary>The LCD queue slot of the pixel that left the FIFO this dot (-1 = none or dropped) and its object's OAM index.</summary>
+    int _popLcd = -1;
+    byte _popIdx;
+    /// <summary>The window's pixel counter before the line's first pixel: it counts one per dot up to the value the first pixel
+    /// has (7 minus the fine scroll), so WX 1-6 start the window while the first tile is being fetched.</summary>
+    int _preCount;
+
     /// <summary>Row within the tile being fetched.</summary>
     int _fetchRow;
 
@@ -50,8 +65,9 @@ public sealed partial class GbPpu
         _bgCount = 0; _bgHead = 0;
         Array.Clear(_objFifo); _objHead = 0;
         _fetchStep = 0; _warmup = 6; _fetchTileX = 0;
-        _discard = Past(_hScx, StartDelay) & 7;
-        _cx = 8 - _discard;
+        _discard = 0;
+        _cx = 8;
+        _pendObj = -1; _popLcd = -1;
         _x = 0; _stall = 0; _objDone = 0; _inWindow = false; _lastObjTile = int.MinValue; _lcdHead = _lcdCount = 0;
         _layerWinX = int.MaxValue;
         if (HdTiles != null) HdLineStart(); // GbPpu.Hd.cs
@@ -59,37 +75,78 @@ public sealed partial class GbPpu
 
     void TransferDot()
     {
-        if (_stall > 0)
+        if (_pendObj >= 0) MergeObjectHigh();
+        _popLcd = -1;
+        if (_stall > 0 && !_gb.IsCgbHardware && (Past(_hLcdc, CancelDelay) & 2) == 0)
         {
-            // the background fetcher finishes its tile in the first part of the stall and waits while the object's own fetch
-            // takes the last ObjectFetchDots (Pan Docs "OBJ penalty algorithm")
-            if (--_stall > 0) { if (_stall >= ObjectFetchDots) FetcherStep(); return; }
-            FetchObject(_stallObj);
+            // objects switched off (LCDC bit 1) during an object's stall: the fetch is cancelled and the pixels move again at
+            // once (Pan Docs "Object Fetch Canceling"; Mealybug m3_lcdc_obj_en_change_variant); the Color ignores the bit here
+            _stall = 0;
+        }
+        else if (_stall > 0)
+        {
+            if (--_stall > 0)
+            {
+                if (_stallIdle)
+                {
+                    // an object left of the line's first tile is fetched at the start of its stall, and the background fetcher
+                    // waits all through it (Mealybug m3_lcdc_obj_size_change, m3_lcdc_bg_map_change)
+                    if (_stallLen - _stall == IdleFetchDot) FetchObjectIdle(_stallObj);
+                }
+                // otherwise the background fetcher finishes its tile in the first part of the stall and waits while the
+                // object's own fetch takes the last ObjectFetchDots (Pan Docs "OBJ penalty algorithm")
+                else if (_stall >= ObjectFetchDots) FetcherStep();
+                return;
+            }
+            if (!_stallIdle) FetchObjectLow(_stallObj);
         }
         if (_bgCount > 0)
         {
-            if (!_inWindow && WindowWanted() && _cx >= Past(_hWx, WindowDelay) + 1)
+            if (_inWindow && _fetchTileX > 1 && _fetchStep == 0 && _bgCount == 8 && _cx == Past(_hWx, WindowDelay) + 1 && WindowWanted())
+            {
+                // WX reached again while the window is drawn, on the dot its next tile number is read: a pixel of colour 0
+                // goes out ahead of the tile (Pan Docs "Pixel FIFO", The Window; Mealybug m3_wx_4_change)
+                ZeroPixel();
+                if (_x == Width) { EndTransfer(); return; }
+                FetcherStep();
+                return;
+            }
+            int slot = (Past(_hLcdc, ObjectDelay) & 2) != 0 || _gb.IsCgbHardware ? NextObject() : -1;
+            // an object left of the line's first tile is fetched before a window that starts on the first pixel (Mealybug
+            // m3_lcdc_win_map_change: with X 0-2 the window's first tile number is read after the object)
+            bool leftObject = slot >= 0 && !_inWindow && _objX[slot] - 8 + (Past(_hScx, ObjectDelay) & 7) < 0;
+            if (!leftObject && !_inWindow && WindowWanted() && WindowStartsHere())
             {
                 StartWindow();
                 FetcherStep();
                 return;
             }
-            if ((Past(_hLcdc, ObjectDelay) & 2) != 0 || _gb.IsCgbHardware)
+            if (slot >= 0)
             {
-                int slot = NextObject();
-                if (slot >= 0)
-                {
-                    _stall = ObjectPenalty(_objX[slot]);
-                    _stallObj = slot;
-                    _objDone |= 1 << slot;
-                    if (_stall > ObjectFetchDots) FetcherStep();
-                    return;
-                }
+                _stall = _stallLen = ObjectPenalty(_objX[slot]);
+                _stallObj = slot;
+                _objDone |= 1 << slot;
+                if (!_stallIdle) FetcherStep();
+                return;
             }
             PopPixel();
             if (_x == Width)
             {
                 EndTransfer();
+                return;
+            }
+        }
+        else if (_x == 0 && !_inWindow && _warmup == 0 && _fetchTileX == 0)
+        {
+            // before the first pixel: WX 1-6 start the window as the counter passes them (Mealybug m3_window_timing: their
+            // first visible window pixel leaves when WX = 7's does, and the window is shifted left by 7 - WX)
+            int wx = Past(_hWx, WindowDelay);
+            if (++_preCount == wx && wx > 0 && WindowWanted())
+            {
+                _cx = wx + 1;
+                _discard = 7 - wx;
+                StartWindow();
+                FetcherStep();
                 return;
             }
         }
@@ -105,6 +162,7 @@ public sealed partial class GbPpu
     {
         int pos = _inWindow ? x - 8 - (Past(_hWx, ObjectDelay) - 7) : x - 8 + (Past(_hScx, ObjectDelay) & 7); // the object's leftmost pixel in the tile grid
         int tile = (pos + 256) >> 3;
+        _stallIdle = pos < 0;
         bool first = tile != _lastObjTile;
         _lastObjTile = tile;
         if (!first) return 6;
@@ -117,6 +175,15 @@ public sealed partial class GbPpu
         return (lcdc & 0x20) != 0 && _wyMatched && Past(_hWx, WindowDelay) <= 166 && (_gb.CgbMode || (lcdc & 1) != 0);
     }
 
+    /// <summary>The window's pixel counter has reached WX (Pan Docs "Window": the counter must equal WX, so a WX already passed
+    /// does not start it). On the line's first pixel a smaller WX starts it too: WX 0, which is switched to before the fine
+    /// scroll, and WX 1-6 when the dots before the first pixel did not see them.</summary>
+    bool WindowStartsHere()
+    {
+        int wx = Past(_hWx, WindowDelay);
+        return _cx == wx + 1 || (_x == 0 && _cx > wx + 1);
+    }
+
     void StartWindow()
     {
         _inWindow = true;
@@ -126,9 +193,13 @@ public sealed partial class GbPpu
         _fetchTileX = 0;
         _winRow = _winLine++;
         _lastObjTile = int.MinValue;
-        // WX 0-6: the window starts left of the screen and its first pixels are dropped like the fine scroll
+        // WX 0-6: the window starts left of the screen; its hidden pixels went by while the line's first tile was fetched, so
+        // dropping them costs no time (Mealybug m3_window_timing: the first window pixel leaves when it does for WX = 7).
+        // WX = 0 is switched to before the fine scroll, which then applies to the window instead, one dot late when SCX mod 8
+        // is not 0 (Pan Docs "Window"; Mealybug m3_window_timing_wx_0).
         int wx = Past(_hWx, WindowDelay);
-        if (_cx > wx + 1) _discard += _cx - (wx + 1);
+        if (wx == 0 && _x == 0) { if (_discard > 0) _warmup = 1; }
+        else if (_cx > wx + 1) _discard += _cx - (wx + 1);
     }
 
     /// <summary>The selected object to fetch now: the lowest X at or left of the FIFO head, ties by OAM order (-1 = none).</summary>
@@ -155,14 +226,21 @@ public sealed partial class GbPpu
 
     void FetcherStep()
     {
-        if (_warmup > 0) { _warmup--; return; }
+        if (_warmup > 0)
+        {
+            // SCX's fine scroll is taken as the first real tile fetch starts (Mealybug m3_scx_low_3_bits: "read at the start of
+            // the B of the first B01s")
+            if (--_warmup == 0 && !_inWindow) { _discard = Past(_hScx, 0) & 7; _cx = 8 - _discard; _preCount = -_discard; }
+            return;
+        }
         switch (_fetchStep)
         {
-            case 1: FetchTileNumber(); _fetchStep++; break;
-            case 3: _fetchLo = Vram[TileDataAddress()]; _fetchStep++; break;
+            case 0 when _fetchTileX == 0 && !_inWindow: FetchTileNumber(); _fetchStep++; break;
+            case 2 when _fetchTileX != 0 || _inWindow: FetchTileNumber(); _fetchStep++; break;
+            case 4: _fetchLo = Vram[TileDataAddress(DataDelayLo)]; _fetchStep++; break;
             case 5:
-                _fetchHi = Vram[TileDataAddress() + 1]; _fetchStep++;
-                if (HdTiles != null) _hdFetchAddr = TileDataAddress();
+                _fetchHi = Vram[TileDataAddress(DataDelayHi) + 1]; _fetchStep++;
+                if (HdTiles != null) _hdFetchAddr = TileDataAddress(DataDelayHi);
                 TryPush();
                 break;
             case < 6: _fetchStep++; break;
@@ -174,6 +252,12 @@ public sealed partial class GbPpu
     {
         int map, tx, ty;
         int lcdc = Past(_hLcdc, TileDelay);
+        if (_inWindow && (Past(_hLcdc, WindowOffDelay) & 0x20) == 0)
+        {
+            // the window switched off (LCDC bit 5) while drawn: the tile in the FIFO finishes and the fetcher goes on with the
+            // background, on a tile boundary, the fine scroll not applied again (Mealybug's PPU notes, "WIN_EN")
+            _inWindow = false;
+        }
         if (_inWindow)
         {
             map = (lcdc & 0x40) != 0 ? 0x1C00 : 0x1800;
@@ -192,13 +276,13 @@ public sealed partial class GbPpu
         _fetchRow = ty & 7;
     }
 
-    int TileDataAddress()
+    int TileDataAddress(int delay)
     {
         // the background row is worked out again from SCY for each bitplane, so a write between the two reads mixes rows
         // (Mealybug m3_scy_change; its notes: DMG and CGB up to CPU CGB C read SCY in all three fetch steps)
-        int fetchRow = _inWindow ? _fetchRow : (_line + Past(_hScy, DataDelay)) & 7;
+        int fetchRow = _inWindow ? _fetchRow : (_line + Past(_hScy, delay)) & 7;
         int row = (_fetchAttr & 0x40) != 0 ? 7 - fetchRow : fetchRow;
-        int tile = (Past(_hLcdc, DataDelay) & 0x10) != 0 ? _fetchTile * 16 : 0x1000 + (sbyte)_fetchTile * 16;
+        int tile = (Past(_hLcdc, delay) & 0x10) != 0 ? _fetchTile * 16 : 0x1000 + (sbyte)_fetchTile * 16;
         return ((_fetchAttr & 0x08) != 0 ? 0x2000 : 0) + tile + row * 2;
     }
 
@@ -233,28 +317,66 @@ public sealed partial class GbPpu
         return tile * 16 + row * 2 + (_gb.CgbMode && (attr & 0x08) != 0 ? 0x2000 : 0);
     }
 
-    void FetchObject(int slot)
+    /// <summary>Stall dot (counted from the dot the object was reached) on which an object left of the first tile is fetched.</summary>
+    const int IdleFetchDot = 5;
+
+    /// <summary>An object left of the line's first tile: both bitplanes are read inside its stall.</summary>
+    void FetchObjectIdle(int slot)
     {
+        int i = _objIndex[slot];
+        int tile = Oam[i * 4 + 2], attr = Oam[i * 4 + 3], y = _objY[slot];
+        byte lo = Vram[ObjectRowAddress(tile, attr, y, Past(_hLcdc, IdleLowDelay))];
+        _pendObj = slot; _pendLo = lo; _pendCx = _cx;
+        MergeObjectHigh();
+    }
+
+    /// <summary>The last dot of an object's stall: the low bitplane is read now, the high one on the next dot, as the pixels move
+    /// again (Pan Docs "Pixel FIFO": the upper address is retrieved after exiting the object fetch; Mealybug
+    /// m3_lcdc_obj_size_change shows each read taking the object size of its own dot).</summary>
+    void FetchObjectLow(int slot)
+    {
+        int i = _objIndex[slot];
+        int tile = Oam[i * 4 + 2], attr = Oam[i * 4 + 3], y = _objY[slot];
+        _pendLo = Vram[ObjectRowAddress(tile, attr, y, Past(_hLcdc, ObjectLowDelay))];
+        _pendObj = slot;
+        _pendCx = _cx;
+    }
+
+    /// <summary>Reads the pending object's high bitplane and mixes its row into the object FIFO; a pixel that already left the FIFO
+    /// on the dot before is mixed where it waits for the LCD.</summary>
+    void MergeObjectHigh()
+    {
+        int slot = _pendObj;
+        _pendObj = -1;
         int i = _objIndex[slot];
         int y = _objY[slot], x = _objX[slot];
         int tile = Oam[i * 4 + 2], attr = Oam[i * 4 + 3];
-        // each bitplane read takes the object size (LCDC bit 2) at its own dot (Mealybug m3_lcdc_obj_size_change)
-        byte lo = Vram[ObjectRowAddress(tile, attr, y, Past(_hLcdc, ObjectLowDelay))];
-        byte hi = Vram[ObjectRowAddress(tile, attr, y, Past(_hLcdc, ObjectHighDelay)) + 1];
+        int hiAddr = ObjectRowAddress(tile, attr, y, Past(_hLcdc, ObjectHighDelay));
+        byte lo = _pendLo, hi = Vram[hiAddr + 1];
         bool flip = (attr & 0x20) != 0;
         int pal = _gb.CgbMode ? attr & 7 : attr >> 4 & 1;
         byte entry = (byte)(pal << 2 | (attr & 0x80));
         bool byIndex = _gb.CgbMode && (Opri & 1) == 0;
-        for (int j = _cx - x; j < 8; j++)
+        for (int j = _pendCx - x; j < 8; j++)
         {
             int b = flip ? j : 7 - j;
             int color = (hi >> b & 1) << 1 | (lo >> b & 1);
             if (color == 0) continue;
-            int k = (_objHead + j - (_cx - x)) & 7;
+            int pos = x + j;
+            if (pos < _cx)
+            {
+                // left the FIFO on the dot the low bitplane was read
+                if (pos != _cx - 1 || _popLcd < 0) continue;
+                if ((_lcdOb[_popLcd] & 3) != 0 && !(byIndex && i < _popIdx)) continue;
+                _lcdOb[_popLcd] = (byte)(color | entry);
+                if (HdTiles != null) _hdLcdOb[_popLcd] = HdObjSource(hiAddr, attr, flip ? 7 - j : j);
+                continue;
+            }
+            int k = (_objHead + pos - _cx) & 7;
             if ((_objFifo[k] & 3) != 0 && !(byIndex && i < _objFifoIndex[k])) continue;
             _objFifo[k] = (byte)(color | entry);
             _objFifoIndex[k] = (byte)i;
-            if (HdTiles != null) _hdObjFifo[k] = HdObjSource(ObjectRowAddress(tile, attr, y, Past(_hLcdc, ObjectHighDelay)), attr, flip ? 7 - j : j);
+            if (HdTiles != null) _hdObjFifo[k] = HdObjSource(hiAddr, attr, flip ? 7 - j : j);
         }
     }
 
@@ -329,14 +451,32 @@ public sealed partial class GbPpu
         _bgCount--;
         byte ob = _objFifo[_objHead];
         _objFifo[_objHead] = 0;
+        _popIdx = _objFifoIndex[_objHead];
         _objHead = (_objHead + 1) & 7;
         _cx++;
         if (_discard > 0) { _discard--; return; }
+        _popLcd = (_lcdHead + _lcdCount) & 7;
         // the colour is looked up when the pixel reaches the LCD, a few dots after it leaves the FIFO, so register writes in
         // mode 3 show that much further left (Mealybug m3_bgp_change)
         int k = (_lcdHead + _lcdCount) & 7;
         _lcdBg[k] = bg; _lcdOb[k] = ob; _lcdX[k] = (byte)_x; _lcdDue[k] = (byte)LcdDelay;
         if (HdTiles != null) { _hdLcdBg[k] = hdBg; _hdLcdOb[k] = hdOb; }
+        _lcdCount++;
+        _x++;
+    }
+
+    /// <summary>Sends a background pixel of colour 0 (palette 0, no priority) to the LCD without taking one from the BG FIFO.</summary>
+    void ZeroPixel()
+    {
+        int hdOb = HdTiles != null ? _hdObjFifo[_objHead] : 0;
+        byte ob = _objFifo[_objHead];
+        _objFifo[_objHead] = 0;
+        _objHead = (_objHead + 1) & 7;
+        _cx++;
+        if (_discard > 0) { _discard--; return; }
+        int k = (_lcdHead + _lcdCount) & 7;
+        _lcdBg[k] = 0; _lcdOb[k] = ob; _lcdX[k] = (byte)_x; _lcdDue[k] = (byte)LcdDelay;
+        if (HdTiles != null) { _hdLcdBg[k] = 0; _hdLcdOb[k] = hdOb; }
         _lcdCount++;
         _x++;
     }

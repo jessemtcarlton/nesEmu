@@ -37,5 +37,18 @@ Added on 2026-12-28 (branch gb-fixes), for the mode 3 register-write timing and 
   before mode 0).
 - Errata: [the VRAM the boot ROMs leave, and SCY in the tile data fetch](../site/errata.md).
 
+Added on 2026-12-31 (the pixel fetcher and FIFO rework), for the dot each mode 3 write takes effect:
+
+- **Pan Docs** "Pixel FIFO" (the fetcher's steps, the object penalty, "Object Fetch Canceling", the upper object address
+  read after the object fetch), "Window" ("Window rendering criteria": the counter equal to WX, WX 0 and the fine scroll)
+  and "Rendering" (mode 3 lengths).
+- **Mealybug Tearoom Tests** at `70e88fb` again: the `.asm` sources (which write lands on which dot), the PPU notes'
+  sections on WIN_EN (the window switched off ends after the current tile; set again, the next row) and TILE_SEL, and the
+  expected pictures as black-box results. Each new delay and step (`GbPpu.History.cs`, `GbPpu.Render.cs`) was set from which
+  pixels of a picture change, with the other tests held where they were.
+- **Kevin Horton, "Nitty Gritty Gameboy Cycle Timing"**: the B01 / B01s fetch cycle and the window restarting the fetch.
+- No emulator source and no page quoting one was read.
+- Errata: [the Color's window enable and the WY condition](../site/errata.md).
+
 The optional built-in boot programs (`src/GbCore/Boot`, `GbBootRoms`) have their own provenance note:
 [GBBOOT.md](GBBOOT.md).

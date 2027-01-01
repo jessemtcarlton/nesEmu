@@ -1,7 +1,7 @@
 {
   "set": "gb",
   "name": "Game Boy",
-  "date": "2026-12-28",
+  "date": "2026-12-31",
   "tool": "NesTest compat, 60 s per game, scripted input",
   "games": 1049,
   "sampleEvery": 4,
@@ -20,7 +20,7 @@
             "BG": 99,
             "window": 98,
             "OBJ": 100,
-            "OBJ (behind BG)": 74.4
+            "OBJ (behind BG)": 74.3
           },
           "holes": 0
         },
@@ -4288,8 +4288,7 @@
           "check": "ok",
           "shown": {
             "BG": 99,
-            "OBJ": 100,
-            "OBJ (behind BG)": 100
+            "OBJ": 100
           },
           "holes": 0
         },
@@ -5373,7 +5372,7 @@
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 99.3,
+            "BG": 99.4,
             "OBJ": 100,
             "OBJ (behind BG)": 73
           },
@@ -10818,7 +10817,7 @@
             "BG": 99.5,
             "window": 100,
             "OBJ": 100,
-            "OBJ (behind BG)": 28.6
+            "OBJ (behind BG)": 28.4
           },
           "holes": 0
         },
@@ -13726,7 +13725,7 @@
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 97.9,
+            "BG": 98,
             "window": 100,
             "OBJ": 100
           },
@@ -13833,7 +13832,7 @@
           "check": "ok",
           "shown": {
             "BG": 100,
-            "window": 99.7,
+            "window": 99.8,
             "OBJ": 100
           },
           "holes": 0
@@ -14161,7 +14160,7 @@
           "check": "ok",
           "shown": {
             "BG": 90.1,
-            "window": 95.3,
+            "window": 95.4,
             "OBJ": 100
           },
           "holes": 0
@@ -15156,7 +15155,7 @@
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 98,
+            "BG": 98.1,
             "window": 98.7,
             "OBJ": 100,
             "OBJ (behind BG)": 50.5
@@ -15638,17 +15637,6 @@
           "holes": 0
         },
         {
-          "title": "Bubble Ghost (USA, Europe)",
-          "frames": 1,
-          "share": 0.1,
-          "first": 679,
-          "status": "ok",
-          "check": "ok",
-          "shown": {
-            "window": 100
-          }
-        },
-        {
           "title": "Bugs Bunny Crazy Castle 2, The (USA)",
           "frames": 489,
           "share": 55.6,
@@ -15774,15 +15762,6 @@
           }
         },
         {
-          "title": "Double Dribble - 5 on 5 (USA)",
-          "frames": 1,
-          "share": 0.1,
-          "first": 7,
-          "status": "ok",
-          "check": "ok",
-          "shown": {}
-        },
-        {
           "title": "Dr. Franken II (USA, Europe) (En,Fr,De,Es,It,Nl,Sv)",
           "frames": 75,
           "share": 8.5,
@@ -15852,18 +15831,6 @@
             "OBJ": 100
           },
           "holes": 0
-        },
-        {
-          "title": "From TV Animation Slam Dunk 2 - Zenkoku e no Tip Off (Japan) (SGB Enhanced)",
-          "frames": 7,
-          "share": 0.9,
-          "first": 539,
-          "status": "ok",
-          "check": "ok",
-          "shown": {
-            "BG": 100,
-            "window": 100
-          }
         },
         {
           "title": "G Arms - Operation Gundam (Japan)",
@@ -16199,17 +16166,6 @@
           "holes": 0
         },
         {
-          "title": "Kachiuma Yosou Keiba Kizoku (Japan)",
-          "frames": 1,
-          "share": 0.1,
-          "first": 2115,
-          "status": "ok",
-          "check": "ok",
-          "shown": {
-            "BG": 100
-          }
-        },
-        {
           "title": "Kamen Rider SD - Hashire! Mighty Riders (Japan)",
           "frames": 504,
           "share": 59.2,
@@ -16287,7 +16243,7 @@
             "BG": 99.8,
             "window": 100,
             "OBJ": 100,
-            "OBJ (behind BG)": 72.9
+            "OBJ (behind BG)": 70.5
           },
           "holes": 0
         },
@@ -16604,18 +16560,6 @@
           "frames": 39,
           "share": 4.5,
           "first": 659,
-          "status": "ok",
-          "check": "ok",
-          "shown": {
-            "BG": 100,
-            "window": 100
-          }
-        },
-        {
-          "title": "NBA Live 96 (USA, Europe) (SGB Enhanced)",
-          "frames": 285,
-          "share": 31.8,
-          "first": 1871,
           "status": "ok",
           "check": "ok",
           "shown": {
@@ -16991,27 +16935,15 @@
           "holes": 0
         },
         {
-          "title": "Shin SD Gundam Gaiden - Knight Gundam Monogatari (Japan) (SGB Enhanced)",
-          "frames": 1,
-          "share": 0.1,
-          "first": 3019,
-          "status": "ok",
-          "check": "ok",
-          "shown": {
-            "BG": 100,
-            "window": 100
-          }
-        },
-        {
           "title": "Shippuu! Iron Leaguer (Japan)",
-          "frames": 39,
-          "share": 4.5,
+          "frames": 38,
+          "share": 4.4,
           "first": 259,
           "status": "ok",
           "check": "ok",
           "shown": {
             "BG": 100,
-            "window": 98.6,
+            "window": 100,
             "OBJ": 100
           },
           "holes": 0
@@ -17141,21 +17073,6 @@
           "holes": 0
         },
         {
-          "title": "Star Trek - 25th Anniversary (USA, Europe)",
-          "frames": 742,
-          "share": 83.1,
-          "first": 619,
-          "status": "ok",
-          "check": "ok",
-          "shown": {
-            "BG": 100,
-            "window": 100,
-            "OBJ": 100,
-            "OBJ (behind BG)": 82.6
-          },
-          "holes": 0
-        },
-        {
           "title": "Stop That Roach! (USA)",
           "frames": 517,
           "share": 58.4,
@@ -17171,8 +17088,8 @@
         },
         {
           "title": "Sumo Fighter (USA)",
-          "frames": 37,
-          "share": 4.1,
+          "frames": 36,
+          "share": 4,
           "first": 119,
           "status": "ok",
           "check": "ok",
@@ -17368,18 +17285,6 @@
           "holes": 0
         },
         {
-          "title": "Total Carnage (USA, Europe)",
-          "frames": 1,
-          "share": 0.1,
-          "first": 3039,
-          "status": "ok",
-          "check": "ok",
-          "shown": {
-            "BG": 100,
-            "window": 100
-          }
-        },
-        {
           "title": "Track & Field (USA, Europe)",
           "frames": 134,
           "share": 15,
@@ -17514,14 +17419,14 @@
         },
         {
           "title": "Who Framed Roger Rabbit (USA)",
-          "frames": 66,
-          "share": 7.6,
+          "frames": 10,
+          "share": 1.1,
           "first": 667,
           "status": "ok",
           "check": "ok",
           "shown": {
-            "BG": 99.4,
-            "window": 99.1,
+            "BG": 99.7,
+            "window": 99,
             "OBJ": 100,
             "OBJ (behind BG)": 81.2
           },

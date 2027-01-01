@@ -8,7 +8,7 @@ Titles are the No-Intro names of the files in the set that was swept. No game da
 
 ## Game Boy
 
-Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
+Swept 2026-12-31 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
 
 | Status | Titles | Share |
 |---|---|---|
@@ -1084,7 +1084,7 @@ Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input. Source: Nes
 
 ## Game Boy Color
 
-Swept 2026-12-28 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
+Swept 2026-12-31 with NesTest compat, 60 s per game, scripted input. Source: NesTest compat --json.
 
 | Status | Titles | Share |
 |---|---|---|

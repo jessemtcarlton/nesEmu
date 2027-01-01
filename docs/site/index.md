@@ -28,7 +28,7 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 7 partial, 4 in progress, 1 queued |
 | Core and CPU projects | 22 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 415,565 in 2,307 files |
+| Source lines (non-blank C# and assembly) | 415,817 in 2,308 files |
 | Test commands | 187 `NesTest` commands (`tools/NesTest/Program.cs`) |
 | Games checked by sweeps | 11,695 titles in 38 sets, 11,059 ok (94.6%) |
 
@@ -39,7 +39,7 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 | Platform | Status | Coverage | vs reference cores | Firmware | Code lines | Known issues | Pages |
 |---|---|---|---|---|---|---|---|
 | [NES / Famicom](#nes--famicom) | done | NES / Famicom (No-Intro, headered): 1392 of 1392 ok, 2026-12-28<br>Famicom Disk System: 198 of 200 ok, 2 flagged, 2026-12-28 | 20 match, 0 close of 20 | None for cartridges; FDS built-in, original optional | 14,399 | 15 | [core](cores/nes.md), [compat](compat/nes.md) |
-| [Game Boy / Game Boy Color](#game-boy--game-boy-color) | done | Game Boy: 1048 of 1051 ok, 1 flagged, 2026-12-28<br>Game Boy Color: 918 of 928 ok, 4 flagged, 2026-12-28 | gb: 14 match, 5 close of 20; gbc: 0 match, 6 close of 20 | Built-in; original optional | 5,523 | 10 | [core](cores/gb.md), [compat](compat/gb.md) |
+| [Game Boy / Game Boy Color](#game-boy--game-boy-color) | done | Game Boy: 1048 of 1051 ok, 1 flagged, 2026-12-31<br>Game Boy Color: 918 of 928 ok, 4 flagged, 2026-12-31 | gb: 14 match, 5 close of 20; gbc: 0 match, 6 close of 20 | Built-in; original optional | 5,680 | 10 | [core](cores/gb.md), [compat](compat/gb.md) |
 | [Super NES / Super Famicom](#super-nes--super-famicom) | done | Super NES / Super Famicom (No-Intro): 1570 of 1746 ok, 158 flagged, 2026-12-28<br>Satellaview (BS-X) (built-in BIOS): 178 of 212 ok, 5 flagged, 2026-12-27<br>Sufami Turbo (built-in BIOS): 12 of 13 ok, 2026-12-27<br>Super NES / Super Famicom, Super FX games: 8 of 9 ok, 1 flagged, 2026-12-28<br>Super NES / Super Famicom, SA-1 games: 33 of 34 ok, 1 flagged, 2026-12-27 | 7 match, 10 close of 20 | Built-in; none needed | 11,053 | 34 | [core](cores/snes.md), [compat](compat/snes.md) |
 | [Game Boy Advance](#game-boy-advance) | done | Game Boy Advance: 1542 of 1543 ok, 2026-12-31 | 10 match, 8 close of 20 | Built-in; original optional | 6,165 | 13 | [core](cores/gba.md), [compat](compat/gba.md) |
 | [SG-1000 / Master System / Game Gear](#sg-1000--master-system--game-gear) | done | SG-1000: 73 of 73 ok, 2026-12-27<br>Master System / Mark III: 347 of 348 ok, 2026-12-28<br>Game Gear: 353 of 354 ok, 2026-12-28 | sg1000: 3 match, 17 close of 20; sms: 18 match, 2 close of 20; gg: 20 match, 0 close of 20 | None needed | 4,040 | 10 | [core](cores/sega8.md), [compat](compat/sega8.md) |
@@ -457,7 +457,8 @@ As stated in the repository (the source column says where); `docsite` does not r
 | Game Boy / Game Boy Color | chtdbtest: the built-in cheat database bundles load and their codes read with the system's decoder | `NesTest chtdbtest` | chtdbtest: all passed | tools/NesTest/CheatDbTool.cs, run on branch cheats-all, 2026-12-28 |
 | Game Boy / Game Boy Color | inspecttest: viewer interfaces (reads leave state and picture unchanged, fixed DMG and Color scenes exact, acid2 sprites decode, sound mute and history, host mute rules, zero allocation without viewers) | `NesTest inspecttest` | inspecttest: all checks passed | tools/NesTest/InspectTest.cs, run on branch debug-viewers |
 | Game Boy / Game Boy Color | Desktop selftest: the memory, pattern, nametable and audio viewers open on the Game Boy and on the NES, with screenshots | `BeamRacer.exe --selftest testroms/other/nestest.nes --out <folder>` | selftest: viewers pass ok | src/NesEmu/Program.Viewers.cs, run on branch debug-viewers |
-| Game Boy / Game Boy Color | gbtest: blargg, Mooneye (acceptance, emulator-only, misc), dmg/cgb-acid2, Mealybug DMG and CGB C, post-boot VRAM, states, MBCs, sensors | `NesTest gbtest` | 358 checks, 33 failed: blargg oam_bug 7/8 (7-timing_effect), Mooneye acceptance 66/66, emulator-only 28/28, misc 5/5, acid2 3/3, Mealybug DMG 6/24, Mealybug CGB 13/27 (4 placeholder pictures skipped), boot VRAM 6/6, everything else passes; before: 352 checks, 55 failed (Mooneye acceptance 65/66, Mealybug DMG 2/24, CGB 0/31) | run on branch gb-fixes, 2026-12-28 (failing tests listed in cores/gb.md) |
+| Game Boy / Game Boy Color | gbtest: blargg, Mooneye (acceptance, emulator-only, misc), dmg/cgb-acid2, Mealybug DMG and CGB C, post-boot VRAM, states, MBCs, sensors | `NesTest gbtest` | 358 checks, 10 failed: blargg oam_bug 7/8 (7-timing_effect), Mooneye acceptance 66/66, emulator-only 28/28, misc 5/5, acid2 3/3, Mealybug DMG 20/24, Mealybug CGB 22/27 (4 placeholder pictures skipped), boot VRAM 6/6, everything else passes; before the fetcher and FIFO rework (main 6c36c25): 33 failed, Mealybug DMG 6/24, CGB 13/27 | run on the GB PPU rework branch, 2026-12-31 (failing tests listed in cores/gb.md) |
+| Game Boy / Game Boy Color | Game Boy states of earlier builds: DMG and Color states of a test program (statecompat --makegbrom) made by the last raw-format build (6c36c25) load and run on with the same picture and work RAM; this build's named states run on identically; a later format, a cut state and an unknown version 1 layout are refused with the console unchanged | `NesTest statecompat` | statecompat: 163 passed, 0 failed | tools/NesTest/StateCompatTest.Gb.cs, run on the GB PPU rework branch, 2026-12-31 |
 | Game Boy / Game Boy Color | Built-in boot programs against 8 header cases | `NesTest gbboot` | match apart from documented differences | commit 3ec274f message |
 | Game Boy / Game Boy Color | Regression baselines (RAM + picture hashes at frames 600/1800/3000) | `NesTest baseline check tools/NesTest/baselines/gb-library.json (and gbc-library.json)` | 1051 GB + 928 GBC entries | tools/NesTest/baselines |
 | Game Boy / Game Boy Color | tasall: the TAS editor round trip (record from power on with two controllers, lag frames, greenzone seeks and play-on, re-record of P1 only, an edit in the past with auto-restore, branch, native movie reopened, BizHawk .bk2 export / import / replay) on Tetris (Game Boy) and Pokémon Gold (Color) | `NesTest tasall` | 40 checks passed; .bk2 as in BizHawk's Gambatte movies; 49 KB / 81 KB states | tools/NesTest/TasAllTest.cs, run on branch tas-all, 2026-12-28 |
@@ -644,7 +645,7 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/BeamRacer.Sdk` | 45 | 846 |
 | `src/CommodoreCore` | 65 | 10,543 |
 | `src/FmTownsCore` | 23 | 3,888 |
-| `src/GbCore` | 52 | 5,523 |
+| `src/GbCore` | 52 | 5,680 |
 | `src/GbaCore` | 38 | 6,165 |
 | `src/GwCore` | 15 | 1,539 |
 | `src/M68kCore` | 10 | 1,835 |
@@ -670,8 +671,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `tools/Feasibility` | 3 | 470 |
 | `tools/FeasibilityAndroid` | 1 | 61 |
 | `tools/FeasibilityKernels` | 30 | 5,007 |
-| `tools/NesTest` | 371 | 103,454 |
-| total | 2,307 | 415,565 |
+| `tools/NesTest` | 372 | 103,549 |
+| total | 2,308 | 415,817 |
 
 ## Compatibility statuses
 

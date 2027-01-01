@@ -12,6 +12,8 @@
     <RootNamespace>GbCore</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <!-- the save-state layouts of the earlier builds that wrote raw (version 1) states: scripts/state-layouts.sh, Resources/state-layouts.md -->
+    <EmbeddedResource Include="Resources\state-layouts.txt.gz" LogicalName="GbCore.state-layouts.txt.gz" />
     <ProjectReference Include="..\NesCore\NesCore.csproj" />
   </ItemGroup>
 </Project>

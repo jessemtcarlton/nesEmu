@@ -1,7 +1,7 @@
 {
   "set": "gb",
   "name": "Game Boy",
-  "date": "2026-12-28",
+  "date": "2026-12-31",
   "tool": "NesTest compat, 60 s per game, scripted input",
   "source": "NesTest compat --json",
   "games": [
@@ -35,8 +35,8 @@
           },
           "OBJ (behind BG)": {
             "on": 99.9,
-            "shown": 74.4,
-            "drawn": 94514,
+            "shown": 74.3,
+            "drawn": 94416,
             "big": 256,
             "hidden": 0
           }
@@ -290,7 +290,7 @@
           "OBJ": {
             "on": 87.7,
             "shown": 100,
-            "drawn": 402856,
+            "drawn": 402850,
             "big": 646,
             "hidden": 0
           },
@@ -376,7 +376,7 @@
           "OBJ": {
             "on": 99.8,
             "shown": 100,
-            "drawn": 279423,
+            "drawn": 279411,
             "big": 717,
             "hidden": 0
           },
@@ -424,7 +424,7 @@
           "OBJ": {
             "on": 99.9,
             "shown": 100,
-            "drawn": 373493,
+            "drawn": 373469,
             "big": 676,
             "hidden": 0
           },
@@ -512,7 +512,7 @@
           "OBJ": {
             "on": 99.8,
             "shown": 100,
-            "drawn": 137429,
+            "drawn": 137415,
             "big": 287,
             "hidden": 0
           },
@@ -720,14 +720,14 @@
           "window": {
             "on": 0,
             "shown": 100,
-            "drawn": 302460,
+            "drawn": 301571,
             "big": 426,
             "hidden": 0
           },
           "OBJ": {
             "on": 99.3,
             "shown": 100,
-            "drawn": 307632,
+            "drawn": 307548,
             "big": 462,
             "hidden": 0
           },
@@ -867,7 +867,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 556300,
+            "drawn": 556288,
             "big": 462,
             "hidden": 0
           },
@@ -1140,7 +1140,7 @@
           "OBJ": {
             "on": 85.9,
             "shown": 100,
-            "drawn": 282218,
+            "drawn": 282214,
             "big": 541,
             "hidden": 0
           },
@@ -1339,7 +1339,7 @@
           "OBJ": {
             "on": 48.5,
             "shown": 100,
-            "drawn": 105979,
+            "drawn": 105941,
             "big": 69,
             "hidden": 0
           },
@@ -1383,8 +1383,8 @@
           "OBJ": {
             "on": 83.3,
             "shown": 100,
-            "drawn": 74128,
-            "big": 79,
+            "drawn": 74081,
+            "big": 78,
             "hidden": 0
           },
           "OBJ (behind BG)": {
@@ -1395,7 +1395,7 @@
             "hidden": 0
           }
         },
-        "pictured": 727,
+        "pictured": 726,
         "bare": 896,
         "frontFrames": 154,
         "holedFrames": 0,
@@ -1431,7 +1431,7 @@
           "OBJ": {
             "on": 88.1,
             "shown": 100,
-            "drawn": 199178,
+            "drawn": 199108,
             "big": 259,
             "hidden": 0
           },
@@ -1595,7 +1595,7 @@
           "OBJ": {
             "on": 82.3,
             "shown": 100,
-            "drawn": 263585,
+            "drawn": 263545,
             "big": 497,
             "hidden": 0
           },
@@ -1641,14 +1641,14 @@
           "OBJ": {
             "on": 90.6,
             "shown": 100,
-            "drawn": 64198,
+            "drawn": 64193,
             "big": 68,
             "hidden": 0
           },
           "OBJ (behind BG)": {
             "on": 90.6,
             "shown": 99,
-            "drawn": 5666,
+            "drawn": 5663,
             "big": 0,
             "hidden": 0
           }
@@ -1681,7 +1681,7 @@
           "OBJ": {
             "on": 99.7,
             "shown": 100,
-            "drawn": 143657,
+            "drawn": 143639,
             "big": 343,
             "hidden": 0
           },
@@ -1764,7 +1764,7 @@
           "OBJ (behind BG)": {
             "on": 81.4,
             "shown": 97.7,
-            "drawn": 228945,
+            "drawn": 228781,
             "big": 722,
             "hidden": 0
           }
@@ -2025,7 +2025,7 @@
           "OBJ": {
             "on": 99.9,
             "shown": 100,
-            "drawn": 439352,
+            "drawn": 439177,
             "big": 683,
             "hidden": 0
           },
@@ -2209,7 +2209,7 @@
           "OBJ (behind BG)": {
             "on": 100,
             "shown": 73.2,
-            "drawn": 22180,
+            "drawn": 22170,
             "big": 0,
             "hidden": 0
           }
@@ -2440,7 +2440,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 415626,
+            "drawn": 415613,
             "big": 689,
             "hidden": 0
           },
@@ -2480,7 +2480,7 @@
           "OBJ": {
             "on": 91.8,
             "shown": 100,
-            "drawn": 221843,
+            "drawn": 221813,
             "big": 501,
             "hidden": 0
           },
@@ -2565,7 +2565,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 210579,
+            "drawn": 210571,
             "big": 408,
             "hidden": 0
           },
@@ -2643,7 +2643,7 @@
           "window": {
             "on": 0,
             "shown": 99.8,
-            "drawn": 883449,
+            "drawn": 882200,
             "big": 238,
             "hidden": 0
           },
@@ -2825,7 +2825,7 @@
           "OBJ": {
             "on": 99.9,
             "shown": 100,
-            "drawn": 58549,
+            "drawn": 58541,
             "big": 63,
             "hidden": 0
           },
@@ -2969,7 +2969,7 @@
           "OBJ": {
             "on": 99.8,
             "shown": 100,
-            "drawn": 334915,
+            "drawn": 334893,
             "big": 583,
             "hidden": 0
           },
@@ -3257,7 +3257,7 @@
           "OBJ": {
             "on": 84,
             "shown": 100,
-            "drawn": 454574,
+            "drawn": 454408,
             "big": 571,
             "hidden": 0
           },
@@ -3304,7 +3304,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 111904,
+            "drawn": 111892,
             "big": 32,
             "hidden": 0
           },
@@ -3484,7 +3484,7 @@
           "OBJ": {
             "on": 82.4,
             "shown": 100,
-            "drawn": 232448,
+            "drawn": 232432,
             "big": 345,
             "hidden": 0
           },
@@ -3613,7 +3613,7 @@
           "OBJ": {
             "on": 99.3,
             "shown": 100,
-            "drawn": 418310,
+            "drawn": 418296,
             "big": 630,
             "hidden": 0
           },
@@ -3812,7 +3812,7 @@
           "window": {
             "on": 0,
             "shown": 99.6,
-            "drawn": 1959150,
+            "drawn": 1958897,
             "big": 253,
             "hidden": 0
           },
@@ -4071,7 +4071,7 @@
           "OBJ": {
             "on": 99.9,
             "shown": 100,
-            "drawn": 173076,
+            "drawn": 172972,
             "big": 355,
             "hidden": 0
           },
@@ -4104,7 +4104,7 @@
           "BG": {
             "on": 96.6,
             "shown": 99,
-            "drawn": 7095317,
+            "drawn": 7095318,
             "big": 859,
             "hidden": 0
           },
@@ -4242,7 +4242,7 @@
           "OBJ": {
             "on": 83.6,
             "shown": 100,
-            "drawn": 162978,
+            "drawn": 162973,
             "big": 498,
             "hidden": 0
           },
@@ -4477,14 +4477,14 @@
           "window": {
             "on": 0,
             "shown": 100,
-            "drawn": 2109201,
+            "drawn": 2109152,
             "big": 592,
             "hidden": 0
           },
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 287694,
+            "drawn": 287574,
             "big": 879,
             "hidden": 0
           },
@@ -4530,7 +4530,7 @@
           "OBJ": {
             "on": 66,
             "shown": 100,
-            "drawn": 436606,
+            "drawn": 436585,
             "big": 559,
             "hidden": 0
           },
@@ -4718,7 +4718,7 @@
           "OBJ": {
             "on": 83.6,
             "shown": 100,
-            "drawn": 182846,
+            "drawn": 182831,
             "big": 428,
             "hidden": 0
           },
@@ -4764,7 +4764,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 125349,
+            "drawn": 125292,
             "big": 260,
             "hidden": 0
           },
@@ -5001,7 +5001,7 @@
           "BG": {
             "on": 88.4,
             "shown": 99.2,
-            "drawn": 6641428,
+            "drawn": 6641429,
             "big": 772,
             "hidden": 0
           },
@@ -5015,7 +5015,7 @@
           "OBJ": {
             "on": 72.3,
             "shown": 100,
-            "drawn": 213306,
+            "drawn": 213303,
             "big": 392,
             "hidden": 0
           },
@@ -5081,8 +5081,7 @@
         "holedFrames": 0,
         "holes": 0,
         "modes": [
-          "window",
-          "window from mid-line"
+          "window"
         ]
       }
     },
@@ -5135,14 +5134,14 @@
           "BG": {
             "on": 100,
             "shown": 98.5,
-            "drawn": 18191770,
+            "drawn": 18191783,
             "big": 878,
             "hidden": 0
           },
           "window": {
             "on": 0,
             "shown": 100,
-            "drawn": 284652,
+            "drawn": 284639,
             "big": 489,
             "hidden": 0
           },
@@ -5231,7 +5230,7 @@
           "OBJ": {
             "on": 87.2,
             "shown": 100,
-            "drawn": 135228,
+            "drawn": 134820,
             "big": 319,
             "hidden": 0
           },
@@ -5436,7 +5435,7 @@
           "OBJ": {
             "on": 82,
             "shown": 100,
-            "drawn": 164826,
+            "drawn": 164789,
             "big": 473,
             "hidden": 0
           },
@@ -5558,7 +5557,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 415343,
+            "drawn": 415316,
             "big": 466,
             "hidden": 0
           },
@@ -5681,7 +5680,7 @@
           "window": {
             "on": 0,
             "shown": 100,
-            "drawn": 13415,
+            "drawn": 13422,
             "big": 16,
             "hidden": 0
           },
@@ -6199,7 +6198,7 @@
           "OBJ": {
             "on": 41.7,
             "shown": 100,
-            "drawn": 60291,
+            "drawn": 60269,
             "big": 104,
             "hidden": 0
           },
@@ -6586,7 +6585,7 @@
           "window": {
             "on": 0,
             "shown": 100,
-            "drawn": 766,
+            "drawn": 900,
             "big": 2,
             "hidden": 0
           },
@@ -6661,14 +6660,14 @@
           "BG": {
             "on": 100,
             "shown": 97.9,
-            "drawn": 2406237,
+            "drawn": 2406281,
             "big": 836,
             "hidden": 0
           },
           "OBJ": {
             "on": 77.8,
             "shown": 100,
-            "drawn": 325112,
+            "drawn": 325100,
             "big": 364,
             "hidden": 0
           },
@@ -6897,7 +6896,7 @@
           "window": {
             "on": 0,
             "shown": 100,
-            "drawn": 654209,
+            "drawn": 654335,
             "big": 343,
             "hidden": 0
           },
@@ -6948,7 +6947,7 @@
           "OBJ": {
             "on": 78.4,
             "shown": 100,
-            "drawn": 242256,
+            "drawn": 242184,
             "big": 509,
             "hidden": 0
           },
@@ -7041,7 +7040,7 @@
           "OBJ": {
             "on": 86.1,
             "shown": 100,
-            "drawn": 582491,
+            "drawn": 582379,
             "big": 447,
             "hidden": 0
           },
@@ -7117,7 +7116,7 @@
           "OBJ": {
             "on": 88.2,
             "shown": 100,
-            "drawn": 996788,
+            "drawn": 996688,
             "big": 660,
             "hidden": 0
           },
@@ -7235,7 +7234,7 @@
           "OBJ": {
             "on": 38.5,
             "shown": 100,
-            "drawn": 291098,
+            "drawn": 291095,
             "big": 343,
             "hidden": 0
           },
@@ -7281,14 +7280,14 @@
           "OBJ": {
             "on": 84.6,
             "shown": 100,
-            "drawn": 406417,
+            "drawn": 406385,
             "big": 619,
             "hidden": 0
           },
           "OBJ (behind BG)": {
             "on": 84.6,
             "shown": 78.9,
-            "drawn": 12173,
+            "drawn": 12167,
             "big": 18,
             "hidden": 0
           }
@@ -7320,7 +7319,7 @@
           "OBJ": {
             "on": 98.7,
             "shown": 100,
-            "drawn": 372247,
+            "drawn": 372211,
             "big": 330,
             "hidden": 0
           },
@@ -7359,7 +7358,7 @@
           "OBJ": {
             "on": 99.7,
             "shown": 100,
-            "drawn": 219643,
+            "drawn": 219627,
             "big": 428,
             "hidden": 0
           },
@@ -7402,7 +7401,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 157607,
+            "drawn": 157592,
             "big": 363,
             "hidden": 0
           },
@@ -7487,7 +7486,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 136786,
+            "drawn": 136679,
             "big": 152,
             "hidden": 0
           },
@@ -7530,7 +7529,7 @@
           "OBJ": {
             "on": 99.3,
             "shown": 100,
-            "drawn": 458760,
+            "drawn": 456063,
             "big": 863,
             "hidden": 0
           },
@@ -7569,7 +7568,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 69207,
+            "drawn": 69201,
             "big": 195,
             "hidden": 0
           },
@@ -7679,7 +7678,7 @@
           "OBJ": {
             "on": 68.2,
             "shown": 100,
-            "drawn": 373579,
+            "drawn": 373570,
             "big": 406,
             "hidden": 0
           },
@@ -7791,7 +7790,7 @@
           "window": {
             "on": 0,
             "shown": 100,
-            "drawn": 773321,
+            "drawn": 771705,
             "big": 750,
             "hidden": 0
           },
@@ -7921,7 +7920,7 @@
           "OBJ": {
             "on": 95.8,
             "shown": 100,
-            "drawn": 448294,
+            "drawn": 448182,
             "big": 482,
             "hidden": 0
           },
@@ -8007,7 +8006,7 @@
           "window": {
             "on": 0,
             "shown": 100,
-            "drawn": 327056,
+            "drawn": 327062,
             "big": 77,
             "hidden": 0
           },
@@ -8056,7 +8055,7 @@
           "OBJ": {
             "on": 93.5,
             "shown": 100,
-            "drawn": 815707,
+            "drawn": 815688,
             "big": 550,
             "hidden": 0
           },
@@ -8253,8 +8252,8 @@
           "OBJ": {
             "on": 12,
             "shown": 100,
-            "drawn": 75632,
-            "big": 91,
+            "drawn": 75524,
+            "big": 90,
             "hidden": 0
           },
           "OBJ (behind BG)": {
@@ -8328,7 +8327,7 @@
           "OBJ": {
             "on": 99.9,
             "shown": 100,
-            "drawn": 541599,
+            "drawn": 541561,
             "big": 649,
             "hidden": 0
           },
@@ -8375,7 +8374,7 @@
           "OBJ": {
             "on": 99.9,
             "shown": 100,
-            "drawn": 356992,
+            "drawn": 356966,
             "big": 730,
             "hidden": 0
           },
@@ -8389,7 +8388,7 @@
         },
         "pictured": 887,
         "bare": 876,
-        "frontFrames": 766,
+        "frontFrames": 765,
         "holedFrames": 0,
         "holes": 0,
         "modes": [
@@ -8574,7 +8573,7 @@
           "OBJ": {
             "on": 99.6,
             "shown": 100,
-            "drawn": 501043,
+            "drawn": 501027,
             "big": 553,
             "hidden": 0
           },
@@ -8669,7 +8668,7 @@
           "OBJ": {
             "on": 93.4,
             "shown": 100,
-            "drawn": 459720,
+            "drawn": 459702,
             "big": 578,
             "hidden": 0
           },
@@ -8716,7 +8715,7 @@
           "OBJ": {
             "on": 94,
             "shown": 100,
-            "drawn": 412950,
+            "drawn": 411766,
             "big": 581,
             "hidden": 0
           },
@@ -8756,7 +8755,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 272876,
+            "drawn": 272859,
             "big": 592,
             "hidden": 0
           },
@@ -9191,7 +9190,7 @@
           "OBJ": {
             "on": 99.4,
             "shown": 100,
-            "drawn": 547517,
+            "drawn": 547512,
             "big": 569,
             "hidden": 0
           },
@@ -9274,7 +9273,7 @@
           "OBJ": {
             "on": 99.7,
             "shown": 100,
-            "drawn": 505610,
+            "drawn": 505246,
             "big": 593,
             "hidden": 0
           },
@@ -9340,8 +9339,7 @@
         "holes": 0,
         "modes": [
           "8x16 objects",
-          "window",
-          "window from mid-line"
+          "window"
         ]
       }
     },
@@ -9477,7 +9475,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 366265,
+            "drawn": 366242,
             "big": 337,
             "hidden": 0
           },
@@ -9867,7 +9865,7 @@
           "window": {
             "on": 0,
             "shown": 100,
-            "drawn": 5424819,
+            "drawn": 5165196,
             "big": 305,
             "hidden": 0
           },
@@ -9887,7 +9885,7 @@
           }
         },
         "pictured": 881,
-        "bare": 686,
+        "bare": 889,
         "frontFrames": 608,
         "holedFrames": 0,
         "holes": 0,
@@ -9958,7 +9956,7 @@
           "OBJ": {
             "on": 99.9,
             "shown": 100,
-            "drawn": 105051,
+            "drawn": 105038,
             "big": 137,
             "hidden": 0
           },
@@ -9997,7 +9995,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 340085,
+            "drawn": 340071,
             "big": 800,
             "hidden": 0
           },
@@ -10033,7 +10031,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 481561,
+            "drawn": 481490,
             "big": 810,
             "hidden": 0
           },
@@ -10324,7 +10322,7 @@
           "BG": {
             "on": 99.9,
             "shown": 98.9,
-            "drawn": 6371616,
+            "drawn": 6370617,
             "big": 876,
             "hidden": 0
           },
@@ -10690,7 +10688,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 279459,
+            "drawn": 279322,
             "big": 668,
             "hidden": 0
           },
@@ -10984,7 +10982,7 @@
           "OBJ": {
             "on": 99.6,
             "shown": 100,
-            "drawn": 185606,
+            "drawn": 185590,
             "big": 116,
             "hidden": 0
           },
@@ -11258,7 +11256,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 260746,
+            "drawn": 260725,
             "big": 580,
             "hidden": 0
           },
@@ -11291,7 +11289,7 @@
           "BG": {
             "on": 100,
             "shown": 98.3,
-            "drawn": 7125489,
+            "drawn": 7125299,
             "big": 889,
             "hidden": 0
           },
@@ -11387,7 +11385,7 @@
           "OBJ": {
             "on": 66.9,
             "shown": 100,
-            "drawn": 375146,
+            "drawn": 375068,
             "big": 588,
             "hidden": 0
           },
@@ -11520,7 +11518,7 @@
           "OBJ": {
             "on": 92.1,
             "shown": 100,
-            "drawn": 280916,
+            "drawn": 280902,
             "big": 638,
             "hidden": 0
           },
@@ -11597,7 +11595,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 223005,
+            "drawn": 222900,
             "big": 212,
             "hidden": 0
           },
@@ -11935,7 +11933,7 @@
           "window": {
             "on": 0,
             "shown": 100,
-            "drawn": 1255306,
+            "drawn": 1254965,
             "big": 206,
             "hidden": 0
           },
@@ -11961,8 +11959,7 @@
         "holes": 0,
         "modes": [
           "8x16 objects",
-          "window",
-          "window from mid-line"
+          "window"
         ]
       }
     },
@@ -11983,7 +11980,7 @@
           "OBJ": {
             "on": 8.5,
             "shown": 100,
-            "drawn": 29901,
+            "drawn": 29891,
             "big": 65,
             "hidden": 0
           },
@@ -12076,7 +12073,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 523999,
+            "drawn": 523889,
             "big": 675,
             "hidden": 0
           },
@@ -12122,7 +12119,7 @@
           "OBJ (behind BG)": {
             "on": 99.7,
             "shown": 98.8,
-            "drawn": 83240,
+            "drawn": 83214,
             "big": 0,
             "hidden": 0
           }
@@ -12306,14 +12303,14 @@
           "window": {
             "on": 0,
             "shown": 97.9,
-            "drawn": 1880533,
+            "drawn": 1881629,
             "big": 373,
             "hidden": 0
           },
           "OBJ": {
             "on": 99.2,
             "shown": 100,
-            "drawn": 412581,
+            "drawn": 412523,
             "big": 688,
             "hidden": 0
           },
@@ -12499,7 +12496,7 @@
           "window": {
             "on": 0,
             "shown": 100,
-            "drawn": 584506,
+            "drawn": 585438,
             "big": 505,
             "hidden": 0
           },
@@ -12837,7 +12834,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 90548,
+            "drawn": 90536,
             "big": 0,
             "hidden": 0
           },
@@ -12851,7 +12848,7 @@
         },
         "pictured": 887,
         "bare": 890,
-        "frontFrames": 755,
+        "frontFrames": 754,
         "holedFrames": 0,
         "holes": 0,
         "modes": [
@@ -12884,7 +12881,7 @@
           "OBJ": {
             "on": 98.7,
             "shown": 100,
-            "drawn": 451111,
+            "drawn": 451082,
             "big": 832,
             "hidden": 0
           },
@@ -12932,7 +12929,7 @@
           "OBJ": {
             "on": 89.1,
             "shown": 100,
-            "drawn": 412036,
+            "drawn": 412033,
             "big": 620,
             "hidden": 0
           },
@@ -13122,7 +13119,7 @@
           "OBJ": {
             "on": 96.9,
             "shown": 100,
-            "drawn": 647485,
+            "drawn": 647332,
             "big": 763,
             "hidden": 0
           },
@@ -13342,8 +13339,8 @@
           },
           "OBJ (behind BG)": {
             "on": 100,
-            "shown": 49.5,
-            "drawn": 8597,
+            "shown": 49.4,
+            "drawn": 8578,
             "big": 0,
             "hidden": 0
           }
@@ -13510,7 +13507,7 @@
           "BG": {
             "on": 100,
             "shown": 99.5,
-            "drawn": 7444099,
+            "drawn": 7444098,
             "big": 890,
             "hidden": 0
           },
@@ -13524,7 +13521,7 @@
           "OBJ": {
             "on": 75.3,
             "shown": 100,
-            "drawn": 296073,
+            "drawn": 295979,
             "big": 583,
             "hidden": 0
           },
@@ -14347,7 +14344,7 @@
           "window": {
             "on": 0,
             "shown": 100,
-            "drawn": 1608283,
+            "drawn": 1608395,
             "big": 443,
             "hidden": 0
           },
@@ -14800,7 +14797,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 127425,
+            "drawn": 127413,
             "big": 106,
             "hidden": 0
           },
@@ -14814,7 +14811,7 @@
         },
         "pictured": 859,
         "bare": 119,
-        "frontFrames": 212,
+        "frontFrames": 211,
         "holedFrames": 0,
         "holes": 0
       }
@@ -15372,7 +15369,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 415659,
+            "drawn": 415643,
             "big": 592,
             "hidden": 0
           },
@@ -15528,7 +15525,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 256685,
+            "drawn": 256664,
             "big": 452,
             "hidden": 0
           },
@@ -15658,7 +15655,7 @@
           "OBJ": {
             "on": 99.9,
             "shown": 100,
-            "drawn": 269778,
+            "drawn": 269761,
             "big": 653,
             "hidden": 0
           },
@@ -15773,7 +15770,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 248031,
+            "drawn": 248019,
             "big": 494,
             "hidden": 0
           },
@@ -16285,7 +16282,7 @@
           "OBJ": {
             "on": 76.2,
             "shown": 100,
-            "drawn": 802654,
+            "drawn": 802601,
             "big": 583,
             "hidden": 0
           },
@@ -16379,7 +16376,7 @@
           "OBJ": {
             "on": 83.8,
             "shown": 100,
-            "drawn": 359747,
+            "drawn": 359745,
             "big": 711,
             "hidden": 0
           },
@@ -16540,7 +16537,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 310740,
+            "drawn": 310662,
             "big": 337,
             "hidden": 0
           },
@@ -16579,7 +16576,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 78952,
+            "drawn": 78597,
             "big": 41,
             "hidden": 0
           },
@@ -16711,7 +16708,7 @@
           "window": {
             "on": 0,
             "shown": 98.8,
-            "drawn": 1953912,
+            "drawn": 1953916,
             "big": 162,
             "hidden": 0
           },
@@ -16766,7 +16763,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 209096,
+            "drawn": 209081,
             "big": 359,
             "hidden": 0
           },
@@ -16959,7 +16956,7 @@
           "OBJ": {
             "on": 99.8,
             "shown": 100,
-            "drawn": 393481,
+            "drawn": 393472,
             "big": 633,
             "hidden": 0
           },
@@ -17346,7 +17343,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 297602,
+            "drawn": 297567,
             "big": 599,
             "hidden": 0
           },
@@ -17432,7 +17429,7 @@
           "OBJ": {
             "on": 75.3,
             "shown": 100,
-            "drawn": 272597,
+            "drawn": 272565,
             "big": 535,
             "hidden": 0
           },
@@ -17560,14 +17557,14 @@
           "OBJ": {
             "on": 82.5,
             "shown": 100,
-            "drawn": 320271,
+            "drawn": 320244,
             "big": 573,
             "hidden": 0
           },
           "OBJ (behind BG)": {
             "on": 82.5,
             "shown": 94.5,
-            "drawn": 23217,
+            "drawn": 23156,
             "big": 50,
             "hidden": 0
           }
@@ -17721,14 +17718,14 @@
           "window": {
             "on": 0,
             "shown": 100,
-            "drawn": 477012,
+            "drawn": 477030,
             "big": 76,
             "hidden": 0
           },
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 694925,
+            "drawn": 694912,
             "big": 733,
             "hidden": 0
           },
@@ -17858,7 +17855,7 @@
           "OBJ": {
             "on": 99.7,
             "shown": 100,
-            "drawn": 233816,
+            "drawn": 233801,
             "big": 398,
             "hidden": 0
           },
@@ -17971,8 +17968,7 @@
         "holes": 0,
         "modes": [
           "8x16 objects",
-          "window",
-          "window from mid-line"
+          "window"
         ]
       }
     },
@@ -18064,7 +18060,7 @@
           "BG": {
             "on": 100,
             "shown": 99,
-            "drawn": 4494288,
+            "drawn": 4494292,
             "big": 886,
             "hidden": 0
           },
@@ -18255,7 +18251,7 @@
           "OBJ": {
             "on": 83.6,
             "shown": 100,
-            "drawn": 206294,
+            "drawn": 206235,
             "big": 294,
             "hidden": 0
           },
@@ -18303,7 +18299,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 105480,
+            "drawn": 105469,
             "big": 328,
             "hidden": 0
           },
@@ -18349,7 +18345,7 @@
           "OBJ": {
             "on": 98,
             "shown": 100,
-            "drawn": 301478,
+            "drawn": 301462,
             "big": 716,
             "hidden": 0
           },
@@ -18601,7 +18597,7 @@
           "OBJ": {
             "on": 79.4,
             "shown": 100,
-            "drawn": 123559,
+            "drawn": 123460,
             "big": 217,
             "hidden": 0
           },
@@ -18897,7 +18893,7 @@
         "layers": {
           "BG": {
             "on": 99.2,
-            "shown": 98,
+            "shown": 98.1,
             "drawn": 9567116,
             "big": 866,
             "hidden": 0
@@ -18912,7 +18908,7 @@
           "OBJ": {
             "on": 65.4,
             "shown": 100,
-            "drawn": 198026,
+            "drawn": 192761,
             "big": 434,
             "hidden": 0
           },
@@ -18995,7 +18991,7 @@
           "OBJ": {
             "on": 92.5,
             "shown": 100,
-            "drawn": 254350,
+            "drawn": 254312,
             "big": 308,
             "hidden": 0
           },
@@ -19210,7 +19206,7 @@
           "OBJ": {
             "on": 99.9,
             "shown": 100,
-            "drawn": 204447,
+            "drawn": 204433,
             "big": 233,
             "hidden": 0
           },
@@ -19290,7 +19286,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 566682,
+            "drawn": 566681,
             "big": 761,
             "hidden": 0
           },
@@ -19415,7 +19411,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 1272354,
+            "drawn": 1272140,
             "big": 765,
             "hidden": 0
           },
@@ -19609,7 +19605,7 @@
           "window": {
             "on": 0,
             "shown": 100,
-            "drawn": 74632,
+            "drawn": 74604,
             "big": 5,
             "hidden": 0
           },
@@ -19702,7 +19698,7 @@
           "OBJ": {
             "on": 92.1,
             "shown": 100,
-            "drawn": 271969,
+            "drawn": 271933,
             "big": 179,
             "hidden": 0
           },
@@ -19979,14 +19975,14 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 583076,
+            "drawn": 583054,
             "big": 571,
             "hidden": 0
           },
           "OBJ (behind BG)": {
             "on": 100,
-            "shown": 72.9,
-            "drawn": 48,
+            "shown": 70.5,
+            "drawn": 44,
             "big": 0,
             "hidden": 0
           }
@@ -20032,8 +20028,8 @@
           },
           "OBJ (behind BG)": {
             "on": 100,
-            "shown": 52,
-            "drawn": 11440,
+            "shown": 53,
+            "drawn": 11240,
             "big": 0,
             "hidden": 0
           }
@@ -20213,7 +20209,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 173736,
+            "drawn": 173703,
             "big": 314,
             "hidden": 0
           },
@@ -20363,14 +20359,14 @@
           "BG": {
             "on": 100,
             "shown": 99.5,
-            "drawn": 15501300,
+            "drawn": 15501302,
             "big": 874,
             "hidden": 0
           },
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 100827,
+            "drawn": 100779,
             "big": 90,
             "hidden": 0
           },
@@ -20580,7 +20576,7 @@
           "OBJ": {
             "on": 99.9,
             "shown": 100,
-            "drawn": 473604,
+            "drawn": 473533,
             "big": 498,
             "hidden": 0
           },
@@ -20813,7 +20809,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 375921,
+            "drawn": 375908,
             "big": 788,
             "hidden": 0
           },
@@ -20977,14 +20973,14 @@
           "OBJ": {
             "on": 93.6,
             "shown": 100,
-            "drawn": 446703,
+            "drawn": 446621,
             "big": 784,
             "hidden": 0
           },
           "OBJ (behind BG)": {
             "on": 93.6,
             "shown": 85.3,
-            "drawn": 38823,
+            "drawn": 38789,
             "big": 73,
             "hidden": 0
           }
@@ -21642,7 +21638,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 225796,
+            "drawn": 225635,
             "big": 438,
             "hidden": 0
           },
@@ -21933,7 +21929,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 270525,
+            "drawn": 270514,
             "big": 365,
             "hidden": 0
           },
@@ -22722,7 +22718,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 552723,
+            "drawn": 552715,
             "big": 455,
             "hidden": 0
           },
@@ -23140,7 +23136,7 @@
           "OBJ": {
             "on": 99.6,
             "shown": 100,
-            "drawn": 323870,
+            "drawn": 323838,
             "big": 309,
             "hidden": 0
           },
@@ -23233,7 +23229,7 @@
           "OBJ": {
             "on": 94.5,
             "shown": 100,
-            "drawn": 150255,
+            "drawn": 150241,
             "big": 135,
             "hidden": 0
           },
@@ -23576,7 +23572,7 @@
           "OBJ": {
             "on": 86.8,
             "shown": 100,
-            "drawn": 747979,
+            "drawn": 747955,
             "big": 575,
             "hidden": 0
           },
@@ -23653,8 +23649,8 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 507744,
-            "big": 843,
+            "drawn": 507636,
+            "big": 842,
             "hidden": 0
           },
           "OBJ (behind BG)": {
@@ -23820,7 +23816,7 @@
           "OBJ": {
             "on": 98.4,
             "shown": 100,
-            "drawn": 544436,
+            "drawn": 544431,
             "big": 700,
             "hidden": 0
           },
@@ -23917,7 +23913,7 @@
           "OBJ": {
             "on": 98.4,
             "shown": 100,
-            "drawn": 544436,
+            "drawn": 544431,
             "big": 700,
             "hidden": 0
           },
@@ -24231,7 +24227,7 @@
           "BG": {
             "on": 94.2,
             "shown": 100,
-            "drawn": 11802141,
+            "drawn": 11802112,
             "big": 842,
             "hidden": 0
           }
@@ -24363,7 +24359,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 548704,
+            "drawn": 548600,
             "big": 880,
             "hidden": 0
           },
@@ -24496,7 +24492,7 @@
           "window": {
             "on": 0,
             "shown": 99.7,
-            "drawn": 5120096,
+            "drawn": 5119766,
             "big": 283,
             "hidden": 0
           },
@@ -24695,15 +24691,15 @@
           "BG": {
             "on": 100,
             "shown": 99.2,
-            "drawn": 6575952,
+            "drawn": 6575951,
             "big": 887,
             "hidden": 0
           },
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 398292,
-            "big": 748,
+            "drawn": 398197,
+            "big": 747,
             "hidden": 0
           },
           "OBJ (behind BG)": {
@@ -24734,7 +24730,7 @@
           "BG": {
             "on": 100,
             "shown": 98.5,
-            "drawn": 8162374,
+            "drawn": 8162388,
             "big": 886,
             "hidden": 0
           },
@@ -25135,7 +25131,7 @@
           "OBJ": {
             "on": 49.5,
             "shown": 100,
-            "drawn": 85733,
+            "drawn": 85683,
             "big": 241,
             "hidden": 0
           },
@@ -25174,7 +25170,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 74334,
+            "drawn": 74295,
             "big": 147,
             "hidden": 0
           },
@@ -25188,7 +25184,7 @@
         },
         "pictured": 833,
         "bare": 895,
-        "frontFrames": 151,
+        "frontFrames": 150,
         "holedFrames": 0,
         "holes": 0
       }
@@ -25253,7 +25249,7 @@
           "OBJ": {
             "on": 99.7,
             "shown": 100,
-            "drawn": 139546,
+            "drawn": 139540,
             "big": 202,
             "hidden": 0
           },
@@ -25293,7 +25289,7 @@
           "OBJ": {
             "on": 99.7,
             "shown": 100,
-            "drawn": 160403,
+            "drawn": 160392,
             "big": 133,
             "hidden": 0
           },
@@ -25696,21 +25692,21 @@
           "BG": {
             "on": 99.2,
             "shown": 99.9,
-            "drawn": 13428737,
+            "drawn": 13471772,
             "big": 853,
             "hidden": 0
           },
           "window": {
             "on": 0,
             "shown": 100,
-            "drawn": 4651195,
+            "drawn": 4608160,
             "big": 530,
             "hidden": 0
           },
           "OBJ": {
             "on": 95.2,
             "shown": 100,
-            "drawn": 239776,
+            "drawn": 239687,
             "big": 140,
             "hidden": 0
           },
@@ -25728,8 +25724,7 @@
         "holedFrames": 0,
         "holes": 0,
         "modes": [
-          "window",
-          "window from mid-line"
+          "window"
         ]
       }
     },
@@ -25791,7 +25786,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 845990,
+            "drawn": 845581,
             "big": 581,
             "hidden": 0
           },
@@ -25837,7 +25832,7 @@
           "OBJ": {
             "on": 87.9,
             "shown": 100,
-            "drawn": 500726,
+            "drawn": 500632,
             "big": 469,
             "hidden": 0
           },
@@ -25918,7 +25913,7 @@
           "OBJ": {
             "on": 99.9,
             "shown": 100,
-            "drawn": 269072,
+            "drawn": 268896,
             "big": 418,
             "hidden": 0
           },
@@ -25951,7 +25946,7 @@
           "BG": {
             "on": 98.2,
             "shown": 96.9,
-            "drawn": 7671544,
+            "drawn": 7671536,
             "big": 802,
             "hidden": 0
           },
@@ -26565,7 +26560,7 @@
           "OBJ": {
             "on": 94.4,
             "shown": 100,
-            "drawn": 446225,
+            "drawn": 446187,
             "big": 624,
             "hidden": 0
           },
@@ -26649,7 +26644,7 @@
           "OBJ": {
             "on": 99.6,
             "shown": 100,
-            "drawn": 282706,
+            "drawn": 282659,
             "big": 534,
             "hidden": 0
           },
@@ -26782,7 +26777,7 @@
           "OBJ": {
             "on": 99.8,
             "shown": 100,
-            "drawn": 145964,
+            "drawn": 145903,
             "big": 427,
             "hidden": 0
           },
@@ -27027,7 +27022,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 606329,
+            "drawn": 606276,
             "big": 611,
             "hidden": 0
           },
@@ -27066,7 +27061,7 @@
           "OBJ": {
             "on": 99.4,
             "shown": 100,
-            "drawn": 43610,
+            "drawn": 43568,
             "big": 16,
             "hidden": 0
           },
@@ -27363,7 +27358,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 349491,
+            "drawn": 349442,
             "big": 473,
             "hidden": 0
           },
@@ -27561,7 +27556,7 @@
           "OBJ (behind BG)": {
             "on": 99.9,
             "shown": 92.8,
-            "drawn": 54725,
+            "drawn": 54665,
             "big": 109,
             "hidden": 0
           }
@@ -27601,7 +27596,7 @@
           "OBJ": {
             "on": 95.4,
             "shown": 100,
-            "drawn": 641187,
+            "drawn": 641123,
             "big": 705,
             "hidden": 0
           },
@@ -27717,7 +27712,7 @@
           "window": {
             "on": 0,
             "shown": 100,
-            "drawn": 5075677,
+            "drawn": 5075703,
             "big": 743,
             "hidden": 0
           },
@@ -28621,7 +28616,7 @@
           "OBJ": {
             "on": 99.9,
             "shown": 100,
-            "drawn": 282890,
+            "drawn": 282836,
             "big": 634,
             "hidden": 0
           },
@@ -28701,7 +28696,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 490107,
+            "drawn": 490062,
             "big": 668,
             "hidden": 0
           },
@@ -28868,7 +28863,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 276577,
+            "drawn": 276569,
             "big": 634,
             "hidden": 0
           },
@@ -29142,7 +29137,7 @@
           "OBJ": {
             "on": 99.9,
             "shown": 100,
-            "drawn": 67524,
+            "drawn": 67394,
             "big": 92,
             "hidden": 0
           },
@@ -29569,7 +29564,7 @@
           "OBJ": {
             "on": 35.1,
             "shown": 100,
-            "drawn": 87799,
+            "drawn": 87795,
             "big": 270,
             "hidden": 0
           },
@@ -30122,7 +30117,7 @@
           "OBJ": {
             "on": 98.6,
             "shown": 100,
-            "drawn": 384589,
+            "drawn": 384581,
             "big": 496,
             "hidden": 0
           },
@@ -30432,14 +30427,14 @@
           "window": {
             "on": 0,
             "shown": 100,
-            "drawn": 1768301,
+            "drawn": 1769685,
             "big": 693,
             "hidden": 0
           },
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 435037,
+            "drawn": 435029,
             "big": 821,
             "hidden": 0
           },
@@ -31005,7 +31000,7 @@
           "OBJ": {
             "on": 74.3,
             "shown": 100,
-            "drawn": 523259,
+            "drawn": 523174,
             "big": 577,
             "hidden": 0
           },
@@ -31389,8 +31384,8 @@
           },
           "OBJ (behind BG)": {
             "on": 99.9,
-            "shown": 100,
-            "drawn": 6,
+            "shown": 0,
+            "drawn": 0,
             "big": 0,
             "hidden": 0
           }
@@ -31618,7 +31613,7 @@
           "BG": {
             "on": 99.9,
             "shown": 99.1,
-            "drawn": 3800014,
+            "drawn": 3800701,
             "big": 867,
             "hidden": 0
           },
@@ -31665,7 +31660,7 @@
           "OBJ": {
             "on": 82.9,
             "shown": 100,
-            "drawn": 49352,
+            "drawn": 49344,
             "big": 123,
             "hidden": 0
           },
@@ -31916,7 +31911,7 @@
           "OBJ": {
             "on": 99.8,
             "shown": 100,
-            "drawn": 157827,
+            "drawn": 157819,
             "big": 68,
             "hidden": 0
           },
@@ -32151,7 +32146,7 @@
           "OBJ": {
             "on": 99.9,
             "shown": 100,
-            "drawn": 401208,
+            "drawn": 401166,
             "big": 666,
             "hidden": 0
           },
@@ -32197,7 +32192,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 441972,
+            "drawn": 441945,
             "big": 660,
             "hidden": 0
           },
@@ -32326,7 +32321,7 @@
           "OBJ": {
             "on": 69.1,
             "shown": 100,
-            "drawn": 645995,
+            "drawn": 645888,
             "big": 497,
             "hidden": 0
           },
@@ -32372,7 +32367,7 @@
           "OBJ": {
             "on": 88.8,
             "shown": 100,
-            "drawn": 1033240,
+            "drawn": 1033171,
             "big": 655,
             "hidden": 0
           },
@@ -32419,7 +32414,7 @@
           "OBJ": {
             "on": 95.6,
             "shown": 100,
-            "drawn": 527981,
+            "drawn": 527975,
             "big": 657,
             "hidden": 0
           },
@@ -32452,7 +32447,7 @@
           "BG": {
             "on": 97.8,
             "shown": 99.7,
-            "drawn": 9595671,
+            "drawn": 9595575,
             "big": 857,
             "hidden": 0
           },
@@ -32588,7 +32583,7 @@
           "OBJ": {
             "on": 58.8,
             "shown": 100,
-            "drawn": 329246,
+            "drawn": 329210,
             "big": 511,
             "hidden": 0
           },
@@ -32620,7 +32615,7 @@
           "BG": {
             "on": 96.5,
             "shown": 96.1,
-            "drawn": 9551441,
+            "drawn": 9551437,
             "big": 819,
             "hidden": 0
           },
@@ -32634,7 +32629,7 @@
           "OBJ": {
             "on": 75.9,
             "shown": 100,
-            "drawn": 500847,
+            "drawn": 500743,
             "big": 410,
             "hidden": 0
           },
@@ -32681,7 +32676,7 @@
           "OBJ": {
             "on": 66.7,
             "shown": 100,
-            "drawn": 302643,
+            "drawn": 302637,
             "big": 542,
             "hidden": 0
           },
@@ -32766,7 +32761,7 @@
           "OBJ (behind BG)": {
             "on": 83.4,
             "shown": 75.8,
-            "drawn": 88459,
+            "drawn": 88423,
             "big": 86,
             "hidden": 0
           }
@@ -32799,7 +32794,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 311734,
+            "drawn": 311674,
             "big": 768,
             "hidden": 0
           },
@@ -32973,7 +32968,7 @@
           "OBJ": {
             "on": 97.1,
             "shown": 100,
-            "drawn": 362392,
+            "drawn": 362340,
             "big": 378,
             "hidden": 0
           },
@@ -33020,7 +33015,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 308969,
+            "drawn": 308950,
             "big": 597,
             "hidden": 0
           },
@@ -33583,7 +33578,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 617970,
+            "drawn": 617821,
             "big": 663,
             "hidden": 0
           },
@@ -33615,7 +33610,7 @@
           "BG": {
             "on": 100,
             "shown": 99.4,
-            "drawn": 13507949,
+            "drawn": 13507957,
             "big": 877,
             "hidden": 0
           },
@@ -33798,7 +33793,7 @@
           "OBJ": {
             "on": 25.8,
             "shown": 100,
-            "drawn": 91614,
+            "drawn": 91571,
             "big": 189,
             "hidden": 0
           },
@@ -33922,7 +33917,7 @@
           "OBJ": {
             "on": 99.8,
             "shown": 100,
-            "drawn": 163996,
+            "drawn": 163983,
             "big": 274,
             "hidden": 0
           },
@@ -33997,7 +33992,7 @@
           "OBJ": {
             "on": 97.9,
             "shown": 100,
-            "drawn": 705241,
+            "drawn": 702458,
             "big": 700,
             "hidden": 0
           },
@@ -34083,7 +34078,7 @@
           "window": {
             "on": 0,
             "shown": 90.7,
-            "drawn": 97453,
+            "drawn": 97693,
             "big": 84,
             "hidden": 0
           },
@@ -34207,14 +34202,14 @@
           "BG": {
             "on": 83.5,
             "shown": 99.2,
-            "drawn": 9451690,
+            "drawn": 9451703,
             "big": 672,
             "hidden": 0
           },
           "window": {
             "on": 0,
             "shown": 99.9,
-            "drawn": 5494449,
+            "drawn": 5494385,
             "big": 737,
             "hidden": 0
           },
@@ -34240,8 +34235,7 @@
         "holes": 0,
         "modes": [
           "8x16 objects",
-          "window",
-          "window from mid-line"
+          "window"
         ]
       }
     },
@@ -34384,14 +34378,14 @@
           "window": {
             "on": 0,
             "shown": 99.8,
-            "drawn": 133299,
+            "drawn": 133144,
             "big": 66,
             "hidden": 0
           },
           "OBJ": {
             "on": 94,
             "shown": 100,
-            "drawn": 571623,
+            "drawn": 571660,
             "big": 700,
             "hidden": 0
           },
@@ -34725,7 +34719,7 @@
           "OBJ": {
             "on": 99.9,
             "shown": 100,
-            "drawn": 409407,
+            "drawn": 409327,
             "big": 484,
             "hidden": 0
           },
@@ -34847,7 +34841,7 @@
           "BG": {
             "on": 100,
             "shown": 98.4,
-            "drawn": 16005810,
+            "drawn": 16005804,
             "big": 885,
             "hidden": 0
           },
@@ -34960,7 +34954,7 @@
           "OBJ (behind BG)": {
             "on": 82.9,
             "shown": 30.4,
-            "drawn": 657813,
+            "drawn": 657708,
             "big": 729,
             "hidden": 0
           }
@@ -35048,7 +35042,7 @@
           "OBJ": {
             "on": 99.2,
             "shown": 100,
-            "drawn": 279904,
+            "drawn": 279898,
             "big": 491,
             "hidden": 0
           },
@@ -35253,7 +35247,7 @@
           "OBJ": {
             "on": 99.8,
             "shown": 100,
-            "drawn": 784995,
+            "drawn": 784963,
             "big": 791,
             "hidden": 0
           },
@@ -35513,7 +35507,7 @@
           "window": {
             "on": 0,
             "shown": 100,
-            "drawn": 2712,
+            "drawn": 2640,
             "big": 3,
             "hidden": 0
           },
@@ -35661,7 +35655,7 @@
           "OBJ": {
             "on": 74.9,
             "shown": 100,
-            "drawn": 149525,
+            "drawn": 149509,
             "big": 141,
             "hidden": 0
           },
@@ -35707,7 +35701,7 @@
           "OBJ": {
             "on": 72.8,
             "shown": 100,
-            "drawn": 186794,
+            "drawn": 186772,
             "big": 539,
             "hidden": 0
           },
@@ -35846,7 +35840,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 525056,
+            "drawn": 525009,
             "big": 430,
             "hidden": 0
           },
@@ -36060,7 +36054,7 @@
           "OBJ": {
             "on": 78.6,
             "shown": 100,
-            "drawn": 395109,
+            "drawn": 395011,
             "big": 416,
             "hidden": 0
           },
@@ -36108,7 +36102,7 @@
           "OBJ": {
             "on": 75.1,
             "shown": 100,
-            "drawn": 185981,
+            "drawn": 185969,
             "big": 602,
             "hidden": 0
           },
@@ -36146,8 +36140,8 @@
           },
           "window": {
             "on": 0,
-            "shown": 95.6,
-            "drawn": 1835297,
+            "shown": 95.7,
+            "drawn": 1834745,
             "big": 308,
             "hidden": 0
           },
@@ -36356,14 +36350,14 @@
           "BG": {
             "on": 100,
             "shown": 100,
-            "drawn": 4790704,
+            "drawn": 4813528,
             "big": 892,
             "hidden": 0
           },
           "window": {
             "on": 0,
             "shown": 100,
-            "drawn": 5122898,
+            "drawn": 5137274,
             "big": 742,
             "hidden": 0
           },
@@ -36386,8 +36380,7 @@
         "bare": 890,
         "holes": 0,
         "modes": [
-          "window",
-          "window from mid-line"
+          "window"
         ]
       }
     },
@@ -36619,7 +36612,7 @@
           "OBJ": {
             "on": 75,
             "shown": 100,
-            "drawn": 394407,
+            "drawn": 394305,
             "big": 424,
             "hidden": 0
           },
@@ -36792,7 +36785,7 @@
           "OBJ": {
             "on": 86.7,
             "shown": 100,
-            "drawn": 347235,
+            "drawn": 347164,
             "big": 484,
             "hidden": 0
           },
@@ -37283,21 +37276,21 @@
           "BG": {
             "on": 100,
             "shown": 97.7,
-            "drawn": 9810160,
+            "drawn": 9810152,
             "big": 868,
             "hidden": 0
           },
           "window": {
             "on": 0,
             "shown": 100,
-            "drawn": 589301,
+            "drawn": 589210,
             "big": 744,
             "hidden": 0
           },
           "OBJ": {
             "on": 98.3,
             "shown": 100,
-            "drawn": 416477,
+            "drawn": 416297,
             "big": 776,
             "hidden": 0
           },
@@ -37337,7 +37330,7 @@
           "OBJ": {
             "on": 65.4,
             "shown": 100,
-            "drawn": 126817,
+            "drawn": 126808,
             "big": 274,
             "hidden": 0
           },
@@ -37652,7 +37645,7 @@
           "OBJ": {
             "on": 98.3,
             "shown": 100,
-            "drawn": 470556,
+            "drawn": 470548,
             "big": 495,
             "hidden": 0
           },
@@ -37699,7 +37692,7 @@
           "OBJ": {
             "on": 97.7,
             "shown": 100,
-            "drawn": 292088,
+            "drawn": 292072,
             "big": 779,
             "hidden": 0
           },
@@ -37929,7 +37922,7 @@
           "OBJ": {
             "on": 64.8,
             "shown": 100,
-            "drawn": 329570,
+            "drawn": 329532,
             "big": 562,
             "hidden": 0
           },
@@ -38009,7 +38002,7 @@
           "window": {
             "on": 0,
             "shown": 100,
-            "drawn": 1098174,
+            "drawn": 1098120,
             "big": 313,
             "hidden": 0
           },
@@ -38156,7 +38149,7 @@
           "OBJ": {
             "on": 48.3,
             "shown": 100,
-            "drawn": 393756,
+            "drawn": 393726,
             "big": 391,
             "hidden": 0
           },
@@ -38377,7 +38370,7 @@
           "OBJ": {
             "on": 83,
             "shown": 100,
-            "drawn": 471152,
+            "drawn": 471108,
             "big": 648,
             "hidden": 0
           },
@@ -38586,7 +38579,7 @@
         "layers": {
           "BG": {
             "on": 100,
-            "shown": 98.7,
+            "shown": 98.8,
             "drawn": 18242161,
             "big": 887,
             "hidden": 0
@@ -38601,7 +38594,7 @@
           "OBJ": {
             "on": 83.2,
             "shown": 100,
-            "drawn": 238007,
+            "drawn": 237328,
             "big": 280,
             "hidden": 0
           },
@@ -38809,7 +38802,7 @@
           "OBJ": {
             "on": 83.3,
             "shown": 100,
-            "drawn": 593202,
+            "drawn": 592794,
             "big": 595,
             "hidden": 0
           },
@@ -38940,7 +38933,7 @@
           "OBJ (behind BG)": {
             "on": 100,
             "shown": 64,
-            "drawn": 3182,
+            "drawn": 3181,
             "big": 0,
             "hidden": 0
           }
@@ -39308,7 +39301,7 @@
           "OBJ (behind BG)": {
             "on": 85.6,
             "shown": 19.9,
-            "drawn": 113721,
+            "drawn": 113705,
             "big": 204,
             "hidden": 145
           }
@@ -39422,7 +39415,7 @@
         "layers": {
           "BG": {
             "on": 100,
-            "shown": 99.3,
+            "shown": 99.4,
             "drawn": 14055504,
             "big": 889,
             "hidden": 0
@@ -39430,7 +39423,7 @@
           "OBJ": {
             "on": 99.7,
             "shown": 100,
-            "drawn": 104017,
+            "drawn": 95041,
             "big": 41,
             "hidden": 0
           },
@@ -39444,7 +39437,7 @@
         },
         "pictured": 889,
         "bare": 896,
-        "frontFrames": 708,
+        "frontFrames": 684,
         "holedFrames": 0,
         "holes": 0,
         "modes": [
@@ -39476,7 +39469,7 @@
           "OBJ": {
             "on": 82.6,
             "shown": 100,
-            "drawn": 314094,
+            "drawn": 314071,
             "big": 634,
             "hidden": 0
           },
@@ -39678,7 +39671,7 @@
           "BG": {
             "on": 100,
             "shown": 99.3,
-            "drawn": 7773758,
+            "drawn": 7773755,
             "big": 878,
             "hidden": 0
           },
@@ -39738,7 +39731,7 @@
           "OBJ": {
             "on": 99.9,
             "shown": 100,
-            "drawn": 225326,
+            "drawn": 225324,
             "big": 499,
             "hidden": 0
           },
@@ -39905,14 +39898,14 @@
           "BG": {
             "on": 100,
             "shown": 100,
-            "drawn": 4713281,
+            "drawn": 4713394,
             "big": 862,
             "hidden": 0
           },
           "window": {
             "on": 0,
             "shown": 100,
-            "drawn": 154506,
+            "drawn": 154530,
             "big": 137,
             "hidden": 0
           },
@@ -39938,8 +39931,7 @@
         "holes": 0,
         "modes": [
           "8x16 objects",
-          "window",
-          "window from mid-line"
+          "window"
         ]
       }
     },
@@ -40006,7 +39998,7 @@
           "OBJ": {
             "on": 99.9,
             "shown": 100,
-            "drawn": 248799,
+            "drawn": 248793,
             "big": 535,
             "hidden": 0
           },
@@ -40053,7 +40045,7 @@
           "OBJ": {
             "on": 96,
             "shown": 100,
-            "drawn": 151772,
+            "drawn": 151749,
             "big": 218,
             "hidden": 0
           },
@@ -40099,7 +40091,7 @@
           "OBJ": {
             "on": 90.1,
             "shown": 100,
-            "drawn": 280421,
+            "drawn": 280420,
             "big": 430,
             "hidden": 0
           },
@@ -40241,7 +40233,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 905829,
+            "drawn": 905617,
             "big": 611,
             "hidden": 0
           },
@@ -40288,7 +40280,7 @@
           "OBJ": {
             "on": 83,
             "shown": 100,
-            "drawn": 147894,
+            "drawn": 147892,
             "big": 387,
             "hidden": 0
           },
@@ -40650,7 +40642,7 @@
           "OBJ": {
             "on": 75.3,
             "shown": 100,
-            "drawn": 224978,
+            "drawn": 224961,
             "big": 637,
             "hidden": 0
           },
@@ -40737,7 +40729,7 @@
           "OBJ": {
             "on": 99.9,
             "shown": 100,
-            "drawn": 228178,
+            "drawn": 227921,
             "big": 411,
             "hidden": 0
           },
@@ -40904,7 +40896,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 270879,
+            "drawn": 270852,
             "big": 306,
             "hidden": 0
           },
@@ -40988,7 +40980,7 @@
           "window": {
             "on": 0,
             "shown": 100,
-            "drawn": 103136,
+            "drawn": 103133,
             "big": 129,
             "hidden": 0
           },
@@ -41252,7 +41244,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 105776,
+            "drawn": 105727,
             "big": 141,
             "hidden": 0
           },
@@ -41377,7 +41369,7 @@
           "OBJ": {
             "on": 99.9,
             "shown": 100,
-            "drawn": 139963,
+            "drawn": 139955,
             "big": 198,
             "hidden": 0
           },
@@ -41579,7 +41571,7 @@
           "OBJ": {
             "on": 83.5,
             "shown": 100,
-            "drawn": 565319,
+            "drawn": 565300,
             "big": 638,
             "hidden": 0
           },
@@ -41626,7 +41618,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 297687,
+            "drawn": 297621,
             "big": 424,
             "hidden": 0
           },
@@ -41711,7 +41703,7 @@
           "OBJ": {
             "on": 99.9,
             "shown": 100,
-            "drawn": 606152,
+            "drawn": 606115,
             "big": 442,
             "hidden": 0
           },
@@ -41891,7 +41883,7 @@
           "OBJ": {
             "on": 97.2,
             "shown": 100,
-            "drawn": 311742,
+            "drawn": 311719,
             "big": 529,
             "hidden": 0
           },
@@ -41938,7 +41930,7 @@
           "OBJ": {
             "on": 92.3,
             "shown": 100,
-            "drawn": 424426,
+            "drawn": 423971,
             "big": 508,
             "hidden": 0
           },
@@ -42116,7 +42108,7 @@
           "OBJ": {
             "on": 99.9,
             "shown": 100,
-            "drawn": 93778,
+            "drawn": 93770,
             "big": 279,
             "hidden": 0
           },
@@ -42162,7 +42154,7 @@
           "OBJ": {
             "on": 99.4,
             "shown": 100,
-            "drawn": 1250195,
+            "drawn": 1250192,
             "big": 598,
             "hidden": 0
           },
@@ -42277,14 +42269,14 @@
           "BG": {
             "on": 100,
             "shown": 97.9,
-            "drawn": 6885645,
+            "drawn": 6887533,
             "big": 872,
             "hidden": 0
           },
           "window": {
             "on": 0,
             "shown": 98.7,
-            "drawn": 1445747,
+            "drawn": 1439685,
             "big": 151,
             "hidden": 0
           },
@@ -42304,7 +42296,7 @@
           }
         },
         "pictured": 872,
-        "bare": 777,
+        "bare": 778,
         "frontFrames": 414,
         "holedFrames": 0,
         "holes": 0,
@@ -42558,7 +42550,7 @@
           "OBJ": {
             "on": 77.3,
             "shown": 100,
-            "drawn": 186127,
+            "drawn": 186112,
             "big": 316,
             "hidden": 0
           },
@@ -42896,7 +42888,7 @@
           "window": {
             "on": 0,
             "shown": 100,
-            "drawn": 257868,
+            "drawn": 257874,
             "big": 72,
             "hidden": 0
           },
@@ -43057,7 +43049,7 @@
           "BG": {
             "on": 89.4,
             "shown": 100,
-            "drawn": 3989814,
+            "drawn": 3989844,
             "big": 768,
             "hidden": 0
           },
@@ -43077,8 +43069,8 @@
           },
           "OBJ (behind BG)": {
             "on": 99.8,
-            "shown": 81.3,
-            "drawn": 207064,
+            "shown": 81.4,
+            "drawn": 207243,
             "big": 352,
             "hidden": 0
           }
@@ -43316,7 +43308,7 @@
           "OBJ": {
             "on": 100,
             "shown": 100,
-            "drawn": 206275,
+            "drawn": 206249,
             "big": 603,
             "hidden": 0
           },
@@ -43561,7 +43553,7 @@
           "window": {
             "on": 0,
             "shown": 100,
-            "drawn": 317343,
+            "drawn": 317672,
             "big": 39,
             "hidden": 0
           },

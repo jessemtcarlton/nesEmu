@@ -47,48 +47,62 @@ public sealed partial class GameBoy
         && Cart!.StateIsConsistent() && _wramBank is >= 1 and <= 7 && Ppu.Vbk <= 1;
 
     const uint StateMagic = 0x53534247; // "GBSS"
-    const int StateVersion = 1;
+    /// <summary>2: the named format (NesCore's StateFormat.cs), which later builds load by field name. 1: the raw format, which
+    /// carried only a hash of its layout; it loads through the layouts of the builds that wrote it (Resources/state-layouts.txt.gz,
+    /// recovered from the git history by scripts/state-layouts.sh).</summary>
+    const int StateVersion = 2;
+    const string EarlierLayouts = "GbCore.state-layouts.txt.gz";
 
-    /// <summary>A save-state file: header (magic, version, ROM CRC, layout signature) then the Brotli-compressed raw state.</summary>
+    /// <summary>A save-state file: header (magic, version, ROM CRC, this build's layout signature) then the Brotli-compressed
+    /// named state.</summary>
     public byte[] SaveState()
     {
-        byte[] raw = SaveStateRaw();
+        if (Cart == null) throw new InvalidOperationException("No cartridge loaded");
+        byte[] body = StateSnapshot.SaveNamed(this, Excluded, out uint signature);
         using var ms = new MemoryStream();
         Span<byte> head = stackalloc byte[16];
         BinaryPrimitives.WriteUInt32LittleEndian(head, StateMagic);
         BinaryPrimitives.WriteInt32LittleEndian(head[4..], StateVersion);
         BinaryPrimitives.WriteUInt32LittleEndian(head[8..], _romCrc);
-        BinaryPrimitives.WriteUInt32LittleEndian(head[12..], StateSnapshot.LayoutSignature(this, Excluded));
+        BinaryPrimitives.WriteUInt32LittleEndian(head[12..], signature);
         ms.Write(head);
-        using (var br = new System.IO.Compression.BrotliStream(ms, System.IO.Compression.CompressionLevel.Fastest, true)) br.Write(raw);
+        using (var br = new System.IO.Compression.BrotliStream(ms, System.IO.Compression.CompressionLevel.Fastest, true)) br.Write(body);
         return ms.ToArray();
     }
 
-    /// <summary>Loads a file from <see cref="SaveState"/>; throws <see cref="InvalidDataException"/> for another game, another
-    /// build's layout or a damaged file (the console is left unchanged).</summary>
+    /// <summary>Loads a file from <see cref="SaveState"/> of this or an earlier build: values are matched by field name, a field
+    /// this build no longer has is skipped and one the state lacks gets its power-on value. A state of a later build loads the
+    /// same way; one with a later format version is refused. Throws <see cref="InvalidDataException"/> for another game, a later
+    /// format or a damaged file (the console is then unchanged).</summary>
     public void LoadState(byte[] file)
     {
         ArgumentNullException.ThrowIfNull(file);
+        if (Cart == null) throw new InvalidOperationException("No cartridge loaded");
         if (file.Length < 16 || BinaryPrimitives.ReadUInt32LittleEndian(file) != StateMagic) throw new InvalidDataException("Not a Game Boy save state");
-        if (BinaryPrimitives.ReadInt32LittleEndian(file.AsSpan(4)) != StateVersion) throw new InvalidDataException("Unsupported save state version");
+        int version = BinaryPrimitives.ReadInt32LittleEndian(file.AsSpan(4));
+        if (version > StateVersion) throw new InvalidDataException("This save state was made by a newer version of the emulator");
+        if (version < 1) throw new InvalidDataException("Unsupported save state version");
         if (BinaryPrimitives.ReadUInt32LittleEndian(file.AsSpan(8)) != _romCrc) throw new InvalidDataException("Save state is for another game");
-        if (BinaryPrimitives.ReadUInt32LittleEndian(file.AsSpan(12)) != StateSnapshot.LayoutSignature(this, Excluded))
-            throw new InvalidDataException("Save state is from another build");
-        using var outMs = new MemoryStream();
+        uint signature = BinaryPrimitives.ReadUInt32LittleEndian(file.AsSpan(12));
+        byte[] raw = StateSnapshot.InflateBody(file, 16, ZipLimitsMaxState);
+        // the whole file is parsed before the console changes
+        var state = StateSnapshot.ReadFile(version, raw, signature, this, EarlierLayouts);
+        byte[] undo = SaveStateRaw();
         try
         {
-            using var br = new System.IO.Compression.BrotliStream(new MemoryStream(file, 16, file.Length - 16), System.IO.Compression.CompressionMode.Decompress);
-            var buf = new byte[81920];
-            int n;
-            while ((n = br.Read(buf)) > 0)
-            {
-                outMs.Write(buf, 0, n);
-                if (outMs.Length > ZipLimitsMaxState) throw new InvalidDataException("Save state too large");
-            }
+            state.Apply(this, PowerOn);
+            if (!StateIsConsistent()) throw new InvalidDataException("Save state values out of range");
         }
-        // Brotli reports damaged data as InvalidOperationException, a cut-off stream as IOException: both are a damaged file
-        catch (Exception e) when (e is IOException or InvalidOperationException) { throw new InvalidDataException("Damaged save state", e); }
-        LoadStateRaw(outMs.ToArray());
+        catch (Exception e) // any failure (also OOM, NullReference) restores the undo copy first
+        {
+            StateSnapshot.Load(this, undo, Excluded);
+            Ppu.FrameReady = false;
+            Ppu.FillHistory();
+            throw e as InvalidDataException ?? new InvalidDataException("Bad save state", e);
+        }
+        StateSnapshot.NamedLoadSucceeded();
+        Ppu.FrameReady = false;
+        Ppu.FillHistory();
     }
 
     const int ZipLimitsMaxState = 4 << 20;
