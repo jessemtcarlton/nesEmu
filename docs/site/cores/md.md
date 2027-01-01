@@ -521,7 +521,8 @@ clocks, and the main CPU's write of DMNA 0 reads 1 until the sub CPU writes RET 
 assumed). In 2M mode the main CPU's DMNA hands Word RAM over after 20 sub clocks, RET 1 DMNA 0 until then (fitted to Silpheed
 and Lunar: The Silver Star under the built-in BIOS and Lunar: Eternal Blue under Sega's; assumed). The sub CPU's interrupts 1-6 (ASIC, main
 CPU's level 2 request, timer, drive, decoder, subcode) have their mask bits in FF8032h and are autovectored. Communication
-flags, the eight command and eight status words, program RAM banking and write protection, the stopwatch, the font
+flags (a sub-CPU byte write to either byte of FF800Eh sets the sub CPU's flag: the 68000 drives a byte on both halves of the
+bus; Dragon's Lair writes it at FF800Eh), the eight command and eight status words, program RAM banking and write protection, the stopwatch, the font
 generator and the fader are there.
 
 **The built-in BIOS** (`MegaCd.Hle.cs`). The main CPU's boot ROM is a few instructions around one line-A opcode that the core
@@ -531,13 +532,17 @@ after the security block, which is never run or included, with the Z80 started o
 the Z80 running; games wait for its bus). The sub CPU's BIOS image has the documented jump table
 (5F0Ah-5FFFh: _CDBIOS, _BURAM, _CDBOOT, the user calls, the level 2-6 and trap entries) whose entries are line-A stubs; the
 calls are implemented natively: the drive and CD-DA functions (MSC*, DRV*, ROM*), the decoder (CDCSTART, CDCREAD, CDCTRN,
-CDCACK, CDCSTAT, with a five-frame queue), subcode (SCD*), fader, LEDs, the 32-byte status table, and the backup RAM
+CDCACK, CDCSTAT, with a five-frame queue; CDCSTAT counts only sectors past the one read and not acknowledged, CDCREAD clears
+d1's low word, CDCSTOP turns level 5 off until the next read), subcode (SCD*), fader, LEDs, the 32-byte status table, and the backup RAM
 functions (BRMINIT ... BRMVERIFY, in BeamRacer's own layout, `MegaCd.Backup.cs`: block 127 holds the signature and the
 directory's size, a directory of 16-byte entries that grows down from block 126 into the data when its slots run out and gives
 the block back when a file goes, the data from block 0 up, 125 blocks free on an empty RAM; BRMINIT answers 2 (8 KB), 12 and
 "SEGA_CD_ROM" and BRMSERCH of a missing file 0 / 0 with carry, as Sega's BIOS did on Eye of the Beholder's calls; a RAM in the
 first layout, BRAM01, is converted at the first call with its files kept). CDBSTAT takes about 1050 sub-CPU clocks and puts the
-lead-out's time at the table's byte 20; CDBTOCREAD of the track after the last answers the first track's start, track 0, carry
+lead-out's time at the table's byte 20; ROMPAUSEON pauses a stopped drive; MSCSEEK1 seeks and pauses; levels 2 and 4 are on
+before the game's init routine is called; 634h holds an RTE (Flashback's level 5 handler jumps there, a place in Sega's US
+BIOS). These answers are fitted to what Sega's BIOS did as a black box (docs/cleanroom/SEGACD.md; unverified on hardware).
+CDBTOCREAD of the track after the last answers the first track's start, track 0, carry
 clear (Ecco the Dolphin). A read (ROMREAD*, CDCSTART) turns the decoder's interrupt and
 level 5 on, as Sega's BIOS does; CDCREAD passes over a sector read and not acknowledged; DRVINIT reads the table of contents
 again with the disc in (CDBSTAT shows 2xxxh meanwhile, CDBCHK the request taken). The boot ROM's routines that games' IPs call
@@ -567,12 +572,13 @@ and the first 128 KB of Word RAM (rcheevos' regions; the byte order of the last 
 
 **Not emulated.** Mode 1 (a cartridge using the CD hardware), the CD 32X combination, CD+G subcode, the CD player and backup
 RAM manager screens of the original BIOS, zipped images and parent CHDs. **Commercial discs** (the 62 in the user's
-collection, 60 s each, 2026-12-28): with Sega's BIOS the automatic check accepts 50 and 12 end blank
-(`docs/site/data/compat/segacd-bios.json`); with the built-in BIOS it accepts 44 (35 before branch md-fixes-2, 14 on 2026-12-23), 5 end frozen and 13 end
+collection, 60 s each, 2026-12-31): with Sega's BIOS the automatic check accepts 51 and 11 end blank
+(`docs/site/data/compat/segacd-bios.json`); with the built-in BIOS it accepts 50 (44 on 2026-12-28, 14 on 2026-12-23), 5 end frozen and 7 end
 blank (`docs/site/data/compat/segacd.json`); see the known issues. `NesTest scdprobe` shows where a disc stops (both CPUs, the
 drive, the registers each side touches, `--calls` for the BIOS calls and the register answers of _BURAM, CDBCHK, CDBTOCREAD and CDCSTAT, `--watch` for program RAM,
 `--romdiff` for what a boot ROM routine changes on a game's own call, `--dmastat` for each frame's DMA from the 68000's bus,
-`--every` for a status line every n frames, `--script` for the compat sweep's input, `--snap` to save the BIOS's status area to a file for comparing two runs); `NesTest scdref --cdd`
+`--every` for a status line every n frames (with the sub CPU's interrupt level and mask), `--writes` for every write to the
+shared registers from a frame on, `--script` for the compat sweep's input, `--snap` to save the BIOS's status area to a file for comparing two runs); `NesTest scdref --cdd`
 puts the drive's command and status nibbles next to the reference core's.
 
 ## Improvements on the original hardware

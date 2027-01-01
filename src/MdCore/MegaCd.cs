@@ -659,7 +659,11 @@ public sealed partial class MegaCd : IM68kBus, IM68kCodePages
             case 0x0A: _dmaAddr = v; break;
             case 0x0C: _stopwatchBase = Sub.Cycles; break;
             case 0x0E:
-                if (lo) _flagsSub = (byte)v;
+                // the sub CPU's flag is FF800Fh, and a byte written to FF800Eh (the main CPU's flag, read only) lands there too: the
+                // 68000 puts a byte it writes on both halves of the data bus (MC68000 User's Manual, "Data Strobe Control of Data
+                // Bus"), and the flag latches the low half. Dragon's Lair's sub CPU writes its flag at FF800Eh and its main CPU waits
+                // for that value under Sega's BIOS (docs/cleanroom/SEGACD.md; unverified on hardware)
+                _flagsSub = (byte)v;
                 break;
             case >= 0x20 and < 0x30:
                 {

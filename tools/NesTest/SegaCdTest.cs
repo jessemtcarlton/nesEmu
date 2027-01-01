@@ -612,6 +612,60 @@ static class SegaCdTest
         uint first = (uint)(Msf.ToBcd(fm) << 24 | Msf.ToBcd(fs) << 16 | Msf.ToBcd(ff) << 8);
         Check(cpu2.PC == 0x7FE00 && cpu2.D[0] == first && (cpu2.D[1] & 0xFF) == 0 && (cpu2.SR & 1) == 0,
             $"CDBTOCREAD past the last track: the first track's start, track 0, carry clear (d0 {cpu2.D[0]:X8}, carry {cpu2.SR & 1})");
+        // _CDBIOS answers fitted to games under Sega's BIOS (docs/cleanroom/SEGACD.md, "Learned from commercial discs")
+        bool Bios(int fn, uint d1 = 0, uint a0 = 0x7F000)
+        {
+            cpu2.D[0] = (uint)fn; cpu2.D[1] = d1; cpu2.A[0] = a0; cpu2.A[7] = 0x7FF00;
+            cpu2.SetSR(0x2700); cpu2.PC = 0x5F22; cpu2.Refill(); cpu2.Stopped = false;
+            for (int f = 0; f < 5 && cpu2.PC != 0x7FE00; f++) md.RunFrame();
+            return cpu2.PC == 0x7FE00;
+        }
+        void Frames(int n) { for (int f = 0; f < n; f++) md.RunFrame(); }
+        // ROMPAUSEON with the drive stopped pauses it where the head is (Lunar: Eternal Blue waits for the pause after DRVINIT)
+        Bios(0x02); Frames(3);
+        bool stopped = cd.DriveState is CddState.Stopped or CddState.TocReady;
+        Bios(0x08); Frames(120);
+        Check(stopped && cd.DriveState == CddState.Paused, $"ROMPAUSEON with the drive stopped pauses it ({cd.DriveState})");
+        // MSCSEEK1 seeks to the track and pauses; MSCPAUSEOFF then plays it (Robo Aleste and Wing Commander wait for the pause)
+        var audio = disc.Tracks[^1];
+        prg[0x7F000] = 0; prg[0x7F001] = (byte)audio.Number;
+        Bios(0x19); Frames(150);
+        bool seekPaused = cd.DriveState == CddState.Paused && cd.DriveLba == audio.Start;
+        Bios(0x04); Frames(5);
+        Check(seekPaused && cd.DriveState == CddState.Playing && disc.TrackAt(cd.DriveLba)?.Number == audio.Number,
+            $"MSCSEEK1 pauses at the track's start, MSCPAUSEOFF plays it ({(seekPaused ? "paused" : "not paused")}, then {cd.DriveState})");
+        // CDCREAD comes back with d1's low word 0, its high word kept, as Sega's BIOS answers (Lunar: Eternal Blue tests it)
+        prg[0x7F000] = 0; prg[0x7F001] = 0; prg[0x7F002] = 0; prg[0x7F003] = 16;
+        Bios(0x17); // ROMREAD from sector 16
+        bool ready = false;
+        for (int f = 0; f < 200 && !ready; f++) { Bios(0x8A); ready = (cpu2.SR & 1) == 0; }
+        Bios(0x8B, 0x1234FFFF);
+        Check(ready && (cpu2.SR & 1) == 0 && cpu2.D[1] == 0x12340000, $"CDCREAD clears d1's low word (d1 {cpu2.D[1]:X8}, carry {cpu2.SR & 1})");
+        // CDCSTAT after a CDCREAD not acknowledged: ready only for a sector beyond that one (Flashback reads on with CDCREAD,
+        // CDCTRN and CDCSTAT without CDCACK); the drive paused so no sector comes in between
+        Bios(0x08); Frames(10); Bios(0x8D);
+        int queued = cd.HleQueued;
+        for (int n = 1; n < queued; n++) Bios(0x8B);
+        Bios(0x8A);
+        bool oneLeft = (cpu2.SR & 1) == 0;
+        Bios(0x8B);
+        bool lastRead = (cpu2.SR & 1) == 0;
+        Bios(0x8A);
+        bool noneLeft = (cpu2.SR & 1) != 0;
+        Check(queued >= 2 && oneLeft && lastRead && noneLeft,
+            $"CDCSTAT is ready for a sector beyond the one read and not acknowledged, and only then ({queued} queued: {(oneLeft ? "ready" : "not ready")} with one left, then {(noneLeft ? "not ready" : "ready")})");
+        // CDCSTOP turns the sub CPU's level 5 off until the next read, as under Sega's BIOS (mask 34h to 14h)
+        bool l5On = (cd.Read16(0xFF8032) & 0x20) != 0;
+        Bios(0x89);
+        Check(l5On && (cd.Read16(0xFF8032) & 0x20) == 0, $"CDCSTOP turns level 5 off (mask {cd.Read16(0xFF8032):X2}, on before: {l5On})");
+        // 634h holds an RTE (Flashback's level 5 handler ends with a jump there)
+        Check(prg[0x634] == 0x4E && prg[0x635] == 0x73, $"an RTE at 634h ({prg[0x634]:X2}{prg[0x635]:X2})");
+        // the BIOS's start turns levels 2 and 4 on before it calls the game's init routine, as Sega's BIOS does (Dungeon Explorer's
+        // init waits in _WAITVSYNC): the first instruction at the sub CPU's entry, stepped by hand
+        cd.Write16(0xFF8032, 0);
+        cpu2.SetSR(0x2700); cpu2.PC = 0x1000; cpu2.Refill(); cpu2.Stopped = false;
+        cpu2.Step();
+        Check((cd.Read16(0xFF8032) & 0x14) == 0x14, $"levels 2 and 4 are on before the game's init routine (mask {cd.Read16(0xFF8032):X2})");
         md.CloseDiscs();
         return failed;
     }
@@ -1005,6 +1059,16 @@ static class SegaCdTest
             md.RunFrame();
             Check((md.Read8(0xA12003) & 2) == 0, "1M: DMNA = 1 written by the main CPU asks for nothing");
             cd.Write8(0xFF8003, 0x04);
+            // the communication flags: a sub-CPU byte write at FF800Eh (the main CPU's half, read only) sets the sub CPU's flag,
+            // as Dragon's Lair's sub CPU does (the 68000 drives the byte on both halves of the bus); the main CPU's flag is kept
+            md.Write8(0xA1200E, 0x04);
+            cd.Write8(0xFF800F, 0x11);
+            Check(md.Read8(0xA1200F) == 0x11 && md.Read8(0xA1200E) == 0x04, $"the sub CPU's flag written at FF800Fh ({md.Read16(0xA1200E):X4})");
+            cd.Write8(0xFF800E, 0x0C);
+            Check(md.Read8(0xA1200F) == 0x0C && md.Read8(0xA1200E) == 0x04, $"a sub-CPU byte write at FF800Eh sets the sub CPU's flag, not the main CPU's ({md.Read16(0xA1200E):X4})");
+            cd.Write16(0xFF800E, 0x7733);
+            Check(md.Read16(0xA1200E) == 0x0433, $"a sub-CPU word write sets only the sub CPU's flag ({md.Read16(0xA1200E):X4})");
+            md.Write8(0xA1200E, 0x00); cd.Write8(0xFF800F, 0x00);
             // the font generator
             cd.Write16(0xFF804C, 0x0021);
             cd.Write16(0xFF804E, 0xA000);

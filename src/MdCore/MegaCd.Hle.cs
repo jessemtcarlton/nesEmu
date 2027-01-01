@@ -19,7 +19,8 @@ public sealed partial class MegaCd
 {
     // the sub CPU's BIOS layout
     const int SubEntry = 0x1000, SubLevel2 = 0x1020, SubCdbios = 0x1040, SubBuram = 0x1044, SubCdboot = 0x1048, SubWaitV = 0x104C,
-        SubSetJmp = 0x1050, SubRts = 0x1054, SubRte = 0x1056;
+        SubSetJmp = 0x1050, SubRts = 0x1054, SubRte = 0x1056,
+        SubBack = 0x634;
     const int StatusTable = 0x5E80, UserMode = 0x5EA6;
     /// <summary>Sub-CPU clocks a CDBSTAT call takes (measured from a game's polling rate under Sega's BIOS; other _CDBIOS calls take
     /// 200).</summary>
@@ -360,6 +361,9 @@ public sealed partial class MegaCd
 
     internal void HleDriveTick() { }
 
+    /// <summary>The sectors the built-in BIOS holds for CDCREAD, the one read and not acknowledged included.</summary>
+    public int HleQueued => _qCount;
+
     /// <summary>A data sector reached the decoder: queued for CDCSTAT / CDCREAD while the BIOS reads; when the queue is full the
     /// drive pauses on this sector (it is read again when CDCACK makes room).</summary>
     internal void HleSectorDecoded(int lba)
@@ -657,6 +661,10 @@ public sealed partial class MegaCd
         PW(SubSetJmp, 0xA114); PW(SubSetJmp + 2, 0x4E75);
         PW(SubRts, 0x4E75);
         PW(SubRte, 0x4E73);
+        // 634h: an RTE. Flashback's level 5 handler ends with a jump to 634h, the end of the level 5 service in Sega's BIOS
+        // (the US one) as the game expects it; the built-in BIOS services the decoder on its own, so only the return is left.
+        // What Sega's BIOS does at 634h is not known beyond the game going on from it (unverified)
+        PW(SubBack, 0x4E73);
         // the jump table
         PJmp(0x5F0A, SubSetJmp);
         PJmp(0x5F10, SubWaitV);
@@ -705,6 +713,10 @@ public sealed partial class MegaCd
             case 0xA100: // init
                 InstallUserCalls();
                 InitStatusTable();
+                // levels 2 and 4 are on before the game's init routine runs, as under Sega's BIOS (mask 14h before the call, seen as a
+                // black box): Dungeon Explorer's init waits in _WAITVSYNC with the CPU's mask lowered
+                _mask |= 0x14;
+                UpdateIrq();
                 cpu.SetSR(0x2700);
                 break;
             case 0xA101: // interrupts on
@@ -763,7 +775,7 @@ public sealed partial class MegaCd
             case 0x05: DriveScan(1); break; // MSCSCANFF
             case 0x06: DriveScan(-1); break; // MSCSCANFR
             case 0x07: if (_cddState == CddState.Scanning) _cddState = CddState.Playing; break; // MSCSCANOFF
-            case 0x08: DrivePause(); break; // ROMPAUSEON
+            case 0x08: CddPauseCommand(); break; // ROMPAUSEON
             case 0x09: DriveResume(); break; // ROMPAUSEOFF
             case 0x0A: DriveOpen(); break; // DRVOPEN
             case 0x10: // DRVINIT
@@ -775,7 +787,9 @@ public sealed partial class MegaCd
             case 0x14: if (disc != null) { _cdcOn = false; DrivePlay(BcdTime(R32(a0)), disc.LeadOut, false); } break; // MSCPLAYT
             case 0x15: if (disc?.Track(Read16(a0)) is { } t15) { _cdcOn = false; DriveSeek(t15.Start); } break; // MSCSEEK
             case 0x16: if (disc != null) { _cdcOn = false; DriveSeek(BcdTime(R32(a0))); } break; // MSCSEEKT
-            case 0x19: if (disc?.Track(Read16(a0)) is { } t19) { _cdcOn = false; DrivePlay(t19.Start, t19.End, false); } break; // MSCSEEK1
+            // MSCSEEK1: seeks to the track's start and pauses there, and MSCPAUSEOFF then plays it once. Robo Aleste and Wing Commander
+            // wait in CDBSTAT for the pause after the call; the drive had started playing at once (unverified on hardware)
+            case 0x19: if (disc?.Track(Read16(a0)) is { } t19 && DriveReady()) { _cdcOn = false; _playStart = t19.Start; _playEnd = t19.End; _playRepeat = false; SeekTo(t19.Start, CddState.Paused); } break;
             case 0x17: if (disc != null) StartRead((int)R32(a0), disc.LeadOut); break; // ROMREAD
             case 0x18: HleClearQueue(); _cdcOn = false; DriveSeek((int)R32(a0)); break; // ROMSEEK
             case 0x20: if (disc != null) { int s = (int)R32(a0); StartRead(s, s + (int)R32(a0 + 4)); } break; // ROMREADN
@@ -805,8 +819,12 @@ public sealed partial class MegaCd
                 }
             case 0x87: DecoderInterruptOn(); DriveResume(); break; // CDCSTART
             case 0x88: DecoderInterruptOn(); DriveResume(); break; // CDCSTARTP
-            case 0x89: _cdcOn = false; HleClearQueue(); if (_stalled) { _stalled = false; } break; // CDCSTOP
-            case 0x8A: Carry(_qCount == 0); break; // CDCSTAT
+            // CDCSTOP: the sub CPU's level 5 goes off until the next read, as Sega's BIOS does (the mask from 34h to 14h at the call,
+            // seen as a black box): Flashback reloads its program with a read stopped and no level 5 handler in place
+            case 0x89: _cdcOn = false; HleClearQueue(); _stalled = false; _mask &= ~0x20; _pending &= ~0x20; UpdateIrq(); break;
+            // CDCSTAT: ready when a sector waits beyond the one read and not acknowledged, the one the next CDCREAD gives (Flashback
+            // reads three sectors with CDCREAD, CDCTRN and CDCSTAT, no CDCACK, and stops when CDCREAD then finds nothing)
+            case 0x8A: Carry(_qCount - (_readPrepared ? 1 : 0) <= 0); break;
             case 0x8B: CdcRead(); break;
             case 0x8C: CdcTransfer(); break;
             case 0x8D: CdcAck(); break;
@@ -906,6 +924,9 @@ public sealed partial class MegaCd
         int pt = _qPt[_qHead];
         _lastHeader = _qHdr[_qHead];
         SetD(0, (uint)_lastHeader);
+        // d1's low word comes back 0 under Sega's BIOS whatever it held (Lunar: Eternal Blue streams on with it and starts the read
+        // again for ever when it is not; docs/cleanroom/SEGACD.md): what the word reports is not in the BIOS manual (unverified)
+        SetD(1, D(1) & 0xFFFF0000);
         // the host transfer of the sector's 2048 bytes to the destination of FF8004h
         _ifctrl |= 0x02;
         _dac = (ushort)((pt + 4) & (CdcBufferSize - 1));
