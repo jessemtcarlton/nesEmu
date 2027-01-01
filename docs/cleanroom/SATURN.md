@@ -5,9 +5,12 @@ what is simplified or unverified, and what a BeamRacer BIOS would have to provid
 
 **Rule followed.** No emulator's source code was opened (not Mednafen / Beetle Saturn, Yabause / Kronos / YabaSanshiro,
 SSF, MAME, ares, or any other). The core was written from Sega's own hardware manuals and the public sources below. No Saturn
-BIOS and no Saturn disc was on the development PC in the first sitting, so nothing was learned from them yet; every check of
-`NesTest saturntest` is a hand-worked case on a program or a disc image the test builds itself. No public test program was
-used, and nothing from a BIOS or a disc is in the repository.
+BIOS and no Saturn disc was on the development PC in the first sitting; every unit check of `NesTest saturntest` is a
+hand-worked case on a program or a disc image the test builds itself. In the second sitting the user's own BIOS images and
+discs were run black-box (`saturntest --part boot`): what the BIOS did was watched only from outside (which CD block
+commands it sent and what it read back, which device registers and memory ranges it touched, where the SH-2s' program
+counters were, the pictures); no BIOS or game code was disassembled, printed or kept. No public test program was used, and
+nothing from a BIOS or a disc is in the repository.
 
 ## Sources
 
@@ -20,6 +23,7 @@ used, and nothing from a BIOS or a disc is in the repository.
 | [SCSP] | Sega, *Saturn SCSP User's Manual*, ST-077-R2-052594 | the slot registers, the envelope, the loop modes, pitch (OCT / FNS), the LFOs, FM through the sound stack, the common registers, the timers and the interrupt registers of the 68EC000 and the main CPU, DMA |
 | [SH2] | Hitachi, *SH7604 Hardware Manual*, as already used for Sh2Core (the 32X) | the on-chip modules: the interrupt controller's external vector mode, the FRT's input capture, NMI |
 | [DAT] | libretro's public *System.dat* (database, version 1.20.0) | the Saturn BIOS file names, sizes, CRC32 and SHA-1 values in `FirmwareCatalog` (no file was downloaded) |
+| [CDC] | Sega, *System Library User's Manual*, ST-162-062094, its part "CD Communication Interface" (chapters 6-8) | the CD block's file system: the file information table (self, parent, up to 254 files, the file identifiers), change directory, hold file information, the file scope, get file information (the 12 bytes: FAD, size, unit and gap sizes, file number, attribute bits), read file (the filter set up by the block, the partition emptied first, EFLS at the end), abort; the pause when the buffer is full |
 | [CD] | public community descriptions of the CD block's host interface (command codes and their CR1-CR4 layout, HIRQ bits); no Sega manual of the CD block was found | `CdBlock.cs`; every detail of it is marked unverified |
 
 The Sega manuals carry Sega's "confidential" notice of the time; they have been published openly for years at
@@ -41,7 +45,58 @@ catalogue knows, all 524288 bytes, from [DAT] (names, sizes and hashes only):
 | hisaturn.bin | 721E1B60 | 49d8493008fa715ca0c94d99817a5439d6f2c796 |
 | vsaturn.bin | E4D61811 | 4154e11959f3d5639b11d7902b3a393a99fb5776 |
 
-[DAT] gives no region for them. Which BIOS is Japanese and which is American or European is not recorded here (unverified).
+[DAT] gives no region for them. The user's set (eleven files) names them; hashed in the second sitting (CRC32 and SHA-1 of
+each file, nothing else read):
+
+| The user's file | CRC32 | Same as |
+|---|---|---|
+| Bios Saturn 1.00 (J) | 2ABA43C2 | sega_100.bin |
+| Bios Saturn 1.01 (J) | 224B752C | sega_101.bin |
+| Sega Saturn BIOS (1.003) (J), and "Sega Saturn BIOS (Oct 12, 1994)" (the same bytes) | B3C63C25 | sega1003.bin |
+| Bios Saturn 1.00a (U) | F90F0089 | sega_100a.bin |
+| Bios Saturn 1.01a (U), and "Sega Saturn BIOS (EUR)" (the same bytes) | 4AFCF0FA | mpr-17933.bin |
+| Bios HI-Saturn 1.01 (J) | 721E1B60 | hisaturn.bin |
+| Bios Hi-Saturn 1.02 (J) | 3408DBF4 | mpr-18100.bin |
+| Bios V-Saturn 1.01 (J) | E4D61811 | vsaturn.bin |
+| Bios GameNavi HiSaturn 1.03 | 6ABFEFEA (SHA-1 8c031bf9908fd0142fdd10a9cdd79389f8a3f2fc) | not in [DAT]: added to the catalogue as hisaturn_gamenavi.bin |
+
+The regions in `SaturnBios.Models` are these file names' (unverified against the consoles). The European file being the
+American 1.01a image matches the European console booting American discs (unverified).
+
+## What the BIOS showed (black-box, second sitting)
+
+- **Session information (CD block 03h).** With the single session's start reported as FAD 150, the BIOS read its IP at FAD
+  300; reported as 0 it reads at 150. The core answers 0 (the BIOS adds the 2-second lead-in itself; unverified what the
+  block really answers: [CDC] describes the library's view only).
+- **The boot.** After the disc check (E0h / E1h) the BIOS moves to the root (70h), takes the file scope (72h), reads the IP
+  (16 sectors from FAD 150), then starts read file (74h) on file 2 in the background while the Saturn logo shows, gets its
+  file information (73h), takes the sectors and runs the game. With file 2 counted from the directory's start and the scope
+  answered as 0-based (first 0, all records), the BIOS never started the read; answered as [CDC] says (the first file held
+  is 2, self and parent not counted) it does.
+- **Buffer full.** The first file of some games is bigger than the 200-sector buffer: the drive has to wait on the sector
+  until the host frees one ([CDC] 6.2.2), not drop it.
+- **Clock change.** After CKCHG352 the BIOS waits for the NMI pin to read high in the SH-2's ICR (NMIL); the SMPC's NMI is
+  a pulse, so NMIL reads 1.
+- **The slave.** The BIOS's reset code tells the slave from the master by BCR1's MASTER bit (the MD5 pin): with it reading
+  0 on both, the slave ran the master's boot (the Saturn logo again) after SSHON.
+- **The clock.** With the SMPC's clock unset (OREG0 STE clear) every BIOS opens its settings (the language, then the
+  clock); with it set it goes to the Saturn logo and the CD player.
+- **End of a file.** EFLS is raised when the read file ends (the end of the file, or abort 75h). Raised also at file
+  information (73h) or the file scope (72h), Area 51 took the read as ended after the first 200 sectors.
+- **The slave's interrupts.** With the V-blank-in and H-blank-in also on the slave's interrupt lines (an assumption of the
+  first sitting), the slave of Area 51, Astal and Battle Arena Toshinden Remix stayed in the BIOS with its interrupt mask
+  raised and the game waited for it; without them the slave runs the game's code. ST-202 (4.4) says the boot ROM enables only
+  the FRT input capture interrupt on the slave, so the core gives the slave no blank interrupts.
+- **TVSTAT ODD.** [VDP2] says the field flag is "always 1" in the non-interlace mode; the core read 0 there, and
+  Battle Arena Toshinden Remix polled it without end early in its start. It reads 1 now.
+- **VRAM cycle patterns.** Mega Man X4 shows its 16M-colour movie on NBG0 with NBG1-3 also turned on (BGON) at a higher
+  priority but given no slot in the cycle pattern registers; drawn anyway they covered the movie with stripes. [VDP2] has a
+  screen read its VRAM only in the cycles the patterns give it, so the core draws a normal screen only when some slot names
+  its pattern name or character data (timing within the patterns not modelled; all-zero patterns, as at power on, give
+  every screen access: unverified).
+- **Backup RAM.** An all-zero backup RAM is not formatted by the BIOS on the way to a disc: Mega Man 8, Mega Man X3 / X4,
+  Road Rash, Sonic R, Quake and Gals Panic SS stop at their "system memory is not ready" screens. The core gives an empty
+  backup RAM the format header at load (the format is in the backup memory section below, unverified).
 
 ## Simplifications (all unverified against hardware)
 
@@ -63,7 +118,9 @@ catalogue knows, all 524288 bytes, from [DAT] (names, sizes and hashes only):
 - **VDP1** draws a command list at once when drawing starts, and reports the end of drawing after an estimated time (200
   states, plus 40 a command, plus 2 a dot). High-speed shrink, pre-clipping and the rotated frame buffer are not modelled.
   Half-transparency averages each component with its low bit dropped.
-- **CD block** ([CD]): the commands listed in the core page, at 1500 master states each; the drive reads 75 or 150 sectors a
+- **CD block** ([CD], [CDC]): the file system reads the directory straight from the disc (no work selector or buffer sector
+  used, no time taken) and keeps only the directory's place in a save state; file numbers are the directory's records from 0
+  ("." 0, ".." 1). The commands listed in the core page, at 1500 master states each; the drive reads 75 or 150 sectors a
   second with no seek time; the file system commands, MPEG, put sector and copy / move between partitions beyond the basic
   ones answer as described or are refused. The CD block's interrupt goes to A-bus bit 16 of the SCU (assumed).
 - **SCSP**: the DSP (effects) is not run; MIDI is not connected; the EG rates follow [SCSP]'s table only approximately.

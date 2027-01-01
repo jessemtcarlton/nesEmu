@@ -265,6 +265,8 @@ public sealed partial class Sh2
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     internal uint Rd32(uint a) { uint v = Rd32Bus(a); Watch(a, (int)v, false, 4); return Script is { Access: true } s ? (uint)s.Read(a, (int)v, 4) : v; }
 
+    /// <summary>The chip is wired as a slave (MD5 high): BCR1's MASTER bit reads 1. Set by the console.</summary>
+    [NonState] public bool SlaveMode;
     byte Rd8Bus(uint a)
     {
         if (a < 0x40000000 || FlatAddressSpace) return _bus.Read8(a);

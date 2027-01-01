@@ -77,7 +77,8 @@ public sealed partial class Vdp2
         switch (r)
         {
             case 0x04: // TVSTAT
-                return (ushort)((VBlank ? 8 : 0) | (HBlank ? 4 : 0) | (OddField ? 2 : 0) | (_m.Pal ? 1 : 0));
+                // ODD is the field in the interlace modes and "always 1" in the non-interlace mode (VDP2 manual, TVSTAT)
+                return (ushort)((VBlank ? 8 : 0) | (HBlank ? 4 : 0) | (OddField || ((R(0) >> 6) & 3) < 2 ? 2 : 0) | (_m.Pal ? 1 : 0));
             case 0x06: return (ushort)(Regs[3] & 0x8000); // VRSIZE: version 0
             case 0x08: return (ushort)(Math.Clamp((_m.Now - _m.FrameStart) % _m.LineStates / 4, 0, 1023) << (HiRes ? 0 : 1));
             case 0x0A: return (ushort)_m.Line;
@@ -174,10 +175,9 @@ public sealed partial class Vdp2
         for (int l = 0; l < 6; l++) _pri[l].AsSpan(0, w).Clear();
         ushort bgon = R(0x20);
         if ((bgon & 0x10) != 0) DrawRotation(vline, w);
-        if ((bgon & 0x01) != 0) DrawNormal(0, vline, w);
-        if ((bgon & 0x02) != 0) DrawNormal(1, vline, w);
-        if ((bgon & 0x04) != 0) DrawNormal(2, vline, w);
-        if ((bgon & 0x08) != 0) DrawNormal(3, vline, w);
+        int access = CycleAccess();
+        for (int n = 0; n < 4; n++)
+            if ((bgon >> n & 1) != 0 && (access >> n & 0x11) != 0) DrawNormal(n, vline, w);
         DrawSprites(vline, w);
         Compose(dst, line, w, back);
     }
@@ -200,6 +200,28 @@ public sealed partial class Vdp2
     }
 
     // ------------------------------------------------------------------ normal scroll screens
+
+    /// <summary>Which normal screens the VRAM cycle patterns (CYCA0-CYCB1) give an access: bit n for NBGn's pattern name
+    /// data (codes 0-3), bit 4 + n for its character pattern data (codes 4-7). A screen with neither is not drawn: the VDP2
+    /// manual has a screen read its data only in the cycles the patterns give it (Mega Man X4 turns on NBG1-3 with no access
+    /// at all while NBG0 shows a 16M-colour movie). Timing within the patterns is not modelled, and patterns left all zero
+    /// (as at power on) give every screen access (unverified).</summary>
+    int CycleAccess()
+    {
+        int set = 0;
+        bool any = false;
+        for (int r = 0x10; r <= 0x1E; r += 2)
+        {
+            int v = R(r);
+            any |= v != 0;
+            for (int k = 0; k < 4; k++)
+            {
+                int code = v >> (12 - 4 * k) & 0xF;
+                if (code < 8) set |= code < 4 ? 1 << code : 0x10 << (code - 4);
+            }
+        }
+        return any ? set : 0xFF;
+    }
 
     /// <summary>The colour count code of a screen: 0 16, 1 256, 2 2048, 3 32K RGB, 4 16M RGB.</summary>
     int ColourCount(int n) => n switch

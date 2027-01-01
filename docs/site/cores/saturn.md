@@ -4,8 +4,12 @@ The Saturn core (`src/SaturnCore`) is being written to run Sega's Saturn on the 
 Sega's own hardware manuals; the sources, the BIOS hashes and the simplifications are in
 [SATURN.md](../../cleanroom/SATURN.md).
 
-**Status: in progress.** The hardware is written and checked piece by piece against hand-worked cases (`NesTest saturntest`),
-but no Saturn BIOS or disc has been run yet: none was at hand in the first sitting. No app opens Saturn discs yet.
+**Status: in progress.** The hardware is written and checked piece by piece against hand-worked cases (`NesTest saturntest`).
+In the second sitting every one of the user's eleven BIOS files boots to its own screens with no disc (the language and
+clock settings with the clock unset; the Saturn logo and the CD player with it set), and the BIOS takes 50 of the user's 53
+discs through its disc check into the game's own code (the other three: two Video CD system discs with no game, and the
+Electronic Book Operator, which stays on the licence screen). 27 are still moving after a minute; how far each gets is in
+the [compatibility list](../compat/saturn.md). No app opens Saturn discs yet.
 
 ## At a glance
 
@@ -28,7 +32,9 @@ but no Saturn BIOS or disc has been run yet: none was at hand in the first sitti
   Instructions are decoded once through a 64K table and fetched straight from the BIOS and work RAM
   ([feasibility.md](../feasibility.md) has the speed before and after).
 - **Bus** (`SaturnBus.cs`): the memory map, wait states, the B-bus devices, and the line loop: V-blank-out, H-blank, timer 0
-  and 1, V-blank-in with the frame change. The CPUs and devices run in slices of 32 master states.
+  and 1, V-blank-in with the frame change. The CPUs and devices run in slices of 32 master states. The slave SH-2 gets only
+  its FRT input capture interrupt (Sega's *Dual CPU User's Guide*, ST-202), no blank interrupts. CKCHG352 / CKCHG320 reset
+  VDP1, VDP2, the SCU and the SCSP, stop the slave and return the master through NMI (Sega's *SMPC User's Manual*).
 - **SMPC** (`Smpc.cs`): the commands (MSHON is ignored, SSHON / SSHOFF, SNDON / SNDOFF, CDON / CDOFF, SYSRES, CKCHG352 /
   CKCHG320, INTBACK, SETTIME, SETSMEM, NMIREQ, RESENAB / RESDISA), INTBACK's status and pads with continue and break, the
   clock (counted from SETTIME), the reset button, the SH-2 direct mode ports.
@@ -40,15 +46,19 @@ but no Saturn BIOS or disc has been run yet: none was at hand in the first sitti
   2-word pattern names, scroll with fractions and reduction, line scroll and vertical cell scroll, rotation parameter A / B
   with the coefficient table and the over-area modes, the sprite screen (data types 0-F, mixed RGB), priority, colour
   calculation (ratio and addition, by the top two screens), windows W0 / W1 with line windows, colour offset A / B, the back
-  screen, the TV modes and interlace.
+  screen, the TV modes and interlace. The VRAM cycle patterns only decide whether a normal screen is drawn at all (a
+  screen given no slot is not); their timing is not modelled.
 - **VDP1** (`Vdp1.cs`): the command list (jump, call, return, skip, end), normal, scaled and distorted sprites, polygons,
   polylines and lines, user and system clipping, local coordinates, colour modes 0-5 with end codes and transparency,
   shadow, half-luminance, half-transparency, Gouraud, mesh, MSB on, 8- and 16-bit frame buffers, the frame change modes, and
   an estimated drawing time so a game that waits for the end of drawing waits.
 - **CD block** (`CdBlock.cs`): the HIRQ and command registers, status and reports, the TOC, play by FAD or track with repeat,
   seek, pause, the 200-sector buffer in 24 partitions, 24 filters (range, mode, subheader, true / false outputs), getting and
-  deleting sectors through the data port at the four sector sizes, CD-DA into the SCSP, and the Saturn disc check. Written
-  from public community descriptions (unverified).
+  deleting sectors through the data port at the four sector sizes, CD-DA into the SCSP, the Saturn disc check, and the file
+  system (`CdBlock.Files.cs`: change and read directory, the file scope from file 2, file information, read file with the
+  drive waiting while the buffer is full, EFLS at the end, abort) on the disc's ISO 9660 directories. The register layout is
+  from public community descriptions (unverified); what the commands do is from Sega's *CD Communication Interface* manual
+  (ST-162) and from what the BIOS showed (below).
 - **SCSP** (`Scsp.cs`): the 32 slots (8- and 16-bit PCM, noise, loops, the four-stage envelope, the LFOs, pitch, FM through
   the sound stack, direct and effect sends with pan), the timers, the interrupts of the 68EC000 and of the main CPU, DMA,
   and the 68EC000 running from sound RAM after SNDON. The effect DSP is not run yet.
@@ -64,13 +74,21 @@ The core needs the user's BIOS (512 KB; the known images are in [SATURN.md](../.
 file chosen in the Saturn settings, the library's firmware store (catalogue platform "saturn"), or the disc's folder; with
 none, the core says what is needed. A BeamRacer BIOS (a clean replacement) is a possible later item.
 
+## What the BIOS and the discs showed
+
+Found black-box with the user's BIOS files and discs (details in [SATURN.md](../../cleanroom/SATURN.md)): the CD block's
+session information answers the session's start as 0 (the BIOS adds 150 itself); the file scope starts at file 2 and counts
+neither "." nor ".."; a full buffer holds the drive on its sector; EFLS comes only at the end of a read file; after the clock
+change the BIOS waits for ICR's NMIL to read 1; it tells the slave by BCR1's MASTER bit; the slave takes no blank interrupts;
+TVSTAT's ODD reads 1 outside interlace; a normal screen with no slot in the VRAM cycle patterns is not drawn; games refuse an all-zero backup RAM, so an empty one starts formatted.
+
 ## Not done yet
 
 - The apps: registration, disc detection, Settings > Saturn (BIOS, region), the pads, viewers, Debug > Debugger (the core's
   debugger is ready), libretro.
-- A boot on a real BIOS and disc (`NesTest saturntest --bios <file> --disc <path>` is ready for it).
+- Most games stop before their title: see the [compatibility list](../compat/saturn.md) and the known issues.
 - The SCSP's DSP, MIDI; VDP2 mosaic, sprite window, shadow, line colour, gradation, RBG1 and the rotation window; VDP1
-  high-speed shrink and pre-clipping; the CD block's file system commands and MPEG; the cartridge port (RAM and ROM carts).
+  high-speed shrink and pre-clipping; the CD block's MPEG card and put sector; the cartridge port (RAM and ROM carts).
 - Timing against hardware: the SMPC's and CD block's command times and VDP1's drawing time are estimates.
 - A BeamRacer BIOS (possible later item).
 
@@ -83,5 +101,15 @@ master through the SCU's vector; timer 0; SMPC commands (SETTIME and the clock, 
 SSHOFF, NMIREQ); VDP2 pictures (cell and bitmap screens, scroll, reduction, priority, colour calculation, windows, colour
 offset, RBG0, the sprite screen); VDP1 dots (polygon, sprite, line, half-transparency, Gouraud, local coordinates, user
 clipping, drawing time, frame change); CD block command sequences on a disc image the test builds; the SCSP and 68EC000 (a
-program, timer A's interrupt, a PCM slot's output); save-state round trip, determinism and power cycle. With `--bios` (or
-`SATURN_BIOS`) and `--disc`, it boots for `--frames` frames headless and prints how far the boot got.
+program, timer A's interrupt, a PCM slot's output); what the BIOS showed (BCR1's MASTER bit on the slave, ICR's NMIL,
+TVSTAT's ODD outside interlace, an empty backup RAM starting formatted, and the file system on an ISO 9660 disc the test
+builds: the scope, file information, a read file bigger than the buffer with no sector lost and EFLS only at the end);
+save-state round trip, determinism and power cycle.
+
+`NesTest saturntest --part boot --bios <file or folder> [--disc <zip or cue>]... [--discs <folder>] [--frames N] [--png <dir>]
+[--json <file>] [--press N]` is the boot test: each BIOS alone (the clock unset and set, 900 frames; it passes when the display
+is on with more than 8 colours), then each disc on the BIOS of its area (the IP's area symbols: 1.01 (J) for Japan, 1.01a
+for the others; area code 1, 4 or 0Ch) with the clock set. A disc "boots" when the BIOS read the disc's first file, that
+file's code ran, and the picture changed in the last 10 s; "partial" when the game's code ran but the picture stayed still;
+"fail" when it never ran. `--json` writes the compatibility list (`SATURN_NOTES` names a file of "title<TAB>what the pictures
+show" lines for its notes).

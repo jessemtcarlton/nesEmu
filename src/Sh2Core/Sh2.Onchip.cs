@@ -236,7 +236,9 @@ public sealed partial class Sh2
             case 0x64: return _vcrb;
             case 0x66: return _vcrc;
             case 0x68: return _vcrd;
-            case 0xE0: return _icr;
+            // NMIL (bit 15) shows the NMI pin's level: high, as an NMI here is a pulse already over (SH7604 manual, ICR);
+            // the Saturn BIOS's clock change waits for it after the SMPC's NMI
+            case 0xE0: return (ushort)(_icr | 0x8000);
             case 0xE2: return _ipra;
             case 0xE4: return _vcrwdt;
             // OnchipRead8 sends 0x60-0x6F and 0xE0-0xE5 here as words, so the unlisted ones (0x6A-0x6F) read the plain
@@ -281,6 +283,9 @@ public sealed partial class Sh2
             case 0x1A0: return _vcrdma[0];
             case 0x1A8: return _vcrdma[1];
             case 0x1B0: return _dmaor;
+            // BCR1's MASTER bit (15) reads the MD5 pin: 1 on a chip wired as the slave (SH7604 manual, BCR1); the Saturn
+            // BIOS's reset code tells the two SH-2s apart by it
+            case 0x1E0: return (uint)(_io[o] << 24 | _io[o + 1] << 16 | _io[o + 2] << 8 | _io[o + 3]) & 0x7FFF | (SlaveMode ? 0x8000u : 0);
             default: return (uint)(_io[o] << 24 | _io[o + 1] << 16 | _io[o + 2] << 8 | _io[o + 3]);
         }
     }

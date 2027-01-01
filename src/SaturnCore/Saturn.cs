@@ -22,6 +22,10 @@ public sealed partial class Saturn : ICartridgeCore, IBiosCore, IMediaCore
     [NonState] public Func<SaturnBios?>? BiosProvider;
     /// <summary>The console's area code for INTBACK (1 Japan, 4 North America, 0Ch Europe, ...; the Saturn settings' region).</summary>
     [NonState] public byte AreaCode = 4;
+    /// <summary>The battery-kept clock's time at power on, as the console's own clock would have it (null: the clock is
+    /// unset, and the BIOS asks for the language and the time first). The apps give the computer's local time; the tests a
+    /// fixed one.</summary>
+    [NonState] public DateTime? ClockAtPowerOn;
     [NonState] SaturnBios? _bios;
     [NonState] readonly MediaBay _media = new([new MediaSlot("cd", "CD drive", MediaKind.CdRom, RomFiles.CdExtensions)]);
     [NonState] CdImage[] _discs = [];
@@ -115,6 +119,9 @@ public sealed partial class Saturn : ICartridgeCore, IBiosCore, IMediaCore
         _bios = bios;
         Machine.SetBios(bios.Image);
         Machine.Cd.Insert(_discIndex >= 0 ? _discs[_discIndex] : null);
+        // an empty backup RAM (no battery file yet) starts formatted: games refuse one that is not ("the system memory is not
+        // ready for use", Mega Man 8, Road Rash, Gals Panic SS)
+        if (!Machine.Backup.AsSpan().ContainsAnyExcept((byte)0)) FormattedBackup().CopyTo(Machine.Backup, 0);
         _loaded = true;
         _bootState = null;
         PowerOn();
@@ -233,7 +240,14 @@ public sealed partial class Saturn : ICartridgeCore, IBiosCore, IMediaCore
     {
         if (_bootState != null) { LoadStateRaw(_bootState); return; }
         Machine.Smpc.AreaCode = AreaCode;
+        // the PAL areas (Asia PAL Ah, Europe Ch, South America PAL Dh: SMPC manual, area codes) run at 50 Hz
+        Machine.Pal = AreaCode is 0x0A or 0x0C or 0x0D;
         Machine.PowerOn();
+        if (ClockAtPowerOn is { } c)
+        {
+            Machine.Smpc.TimeSet = true;
+            Machine.Smpc.RtcSeconds = Smpc.SecondsOf(Math.Clamp(c.Year, 1980, 2099), c.Month, c.Day, c.Hour, c.Minute, c.Second);
+        }
         if (_program is { } p)
         {
             for (int i = 0; i < p.Image.Length; i++) Machine.Poke8(p.Address + (uint)i, p.Image[i]);
@@ -269,8 +283,9 @@ public sealed partial class Saturn : ICartridgeCore, IBiosCore, IMediaCore
         }
     }
 
-    /// <summary>An empty backup RAM as the BIOS formats it (unverified: "BackUpRam Format" repeated over the first 64 bytes; the
-    /// BIOS formats the memory itself when it finds no header, so this only spares the user its "format" step).</summary>
+    /// <summary>An empty backup RAM as the BIOS formats it (unverified: "BackUpRam Format" repeated over the first 64 bytes). The
+    /// BIOS did not format an all-zero one when booting a disc, and Mega Man 8, Road Rash, Sonic R and Gals Panic SS then stop
+    /// at "the system memory is not ready for use"; with this header they go on. An empty backup RAM is given it at load.</summary>
     public static byte[] FormattedBackup()
     {
         var b = new byte[SaturnBus.BackupSize];

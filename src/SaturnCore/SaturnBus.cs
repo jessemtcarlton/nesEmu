@@ -74,6 +74,7 @@ public sealed partial class SaturnBus
     {
         Master.Attach(_masterBus);
         Slave.Attach(_slaveBus);
+        Slave.SlaveMode = true;
         Master.IrlAcknowledge = Scu.Acknowledge;
         Slave.IrlAcknowledge = null;
         MapFetch(Master);
@@ -145,12 +146,20 @@ public sealed partial class SaturnBus
         Slave.Cycles = Master.Cycles;
     }
 
-    /// <summary>CKCHG352 / CKCHG320: the system clock changes and the system is reset as by SYSRES (the slave stops; SMPC
-    /// manual, Clock Change); VDP2 then shows the other width.</summary>
+    /// <summary>CKCHG352 / CKCHG320: the system clock changes; VDP1, VDP2, the SCU and the SCSP go back to their power-on
+    /// values, the slave stops, the CD block and the work RAMs keep theirs, and the master gets an NMI that returns it to the
+    /// BIOS's clock change routine (SMPC manual ST-169, CKCHG352 remarks). The manual says VRAM is not retained; it is kept
+    /// here as it stands (unverified what it holds).</summary>
     internal void ChangeClock(bool to352)
     {
         Clock352 = to352;
         SlaveRunning = false;
+        Scu.Reset();
+        Vdp1.Reset();
+        Vdp2.Reset();
+        bool sound = Scsp.CpuRunning; // the 68EC000 is not among the LSIs the manual lists (unverified)
+        Scsp.Reset();
+        Scsp.CpuRunning = sound;
         Master.Nmi();
     }
 
@@ -194,7 +203,6 @@ public sealed partial class SaturnBus
             if (Line < visible) Vdp2.DrawLine(Line);
             Vdp2.HBlank = true;
             Scu.HBlankIn();
-            SlaveIrl(2, 0x41);
             int t1 = Scu.Timer1Due();
             if (t1 >= 0 && t1 * 4 < LineStates - hblank)
             {
@@ -223,19 +231,11 @@ public sealed partial class SaturnBus
         Vdp2.FrameDone();
         Vdp1.VBlankIn();
         Scu.Raise(Scu.IrqVBlankIn);
-        SlaveIrl(6, 0x43);
     }
 
-    /// <summary>The slave SH-2's interrupts: V-blank-in at level 6 (vector 43h) and H-blank-in at level 2 (41h) through its IRL
-    /// lines, as the BIOS sets the slave's vectors (unverified: from the Saturn boot ROM manual's slave vector table).</summary>
-    void SlaveIrl(int level, int vector)
-    {
-        if (!SlaveRunning || Slave.Irl > level) return;
-        _slaveVector = vector;
-        Slave.SetIrl(level);
-        Slave.IrlAcknowledge = l => { Slave.SetIrl(0); return _slaveVector; };
-    }
-    int _slaveVector;
+    // The slave SH-2 gets no blank interrupts: the BIOS enables only its FRT input capture (Sega's Dual CPU User's Guide
+    // ST-202, 4.4), and with the V-blank-in and H-blank-in on its IRL lines the slave of Area 51 and Astal hung in the BIOS
+    // instead of running the game's slave code.
 
     /// <summary>Runs every chip to <paramref name="until"/> (the master clock).</summary>
     public void RunTo(long until)
@@ -541,7 +541,6 @@ public sealed partial class SaturnBus
         Wire();
         Master.AfterStateLoad();
         Slave.AfterStateLoad();
-        if (_slaveVector != 0 && SlaveRunning) Slave.IrlAcknowledge = l => { Slave.SetIrl(0); return _slaveVector; };
         Scu.UpdateIrl();
         Vdp2.AfterStateLoad();
         Scsp.AfterStateLoad();
