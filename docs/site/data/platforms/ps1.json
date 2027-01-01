@@ -63,7 +63,7 @@
     {
       "name": "BeamRacer BIOS",
       "status": "in progress",
-      "notes": "a real 512 KB ROM assembled from committed MIPS sources (the kernel's RAM layout, exception handler, A/B/C tables, events, threads, timers, heap, C library, pads) with the CD file system, memory card files, executable loading and TTY answered by reserved traps in C#; 124 of the 576 table entries in MIPS, 55 by trap; the 13 discs at hand reach their own code on it (NesTest ps1bios discs); Settings > PlayStation > BIOS; docs/cleanroom/PS1.md"
+      "notes": "a real 512 KB ROM assembled from committed MIPS sources (the kernel's RAM layout, exception handler, A/B/C tables, events, threads, timers, heap, C library, pads) with the CD file system, memory card files, executable loading and TTY answered by reserved traps in C#; 124 of the 576 table entries in MIPS, 55 by trap; the memory card functions deliver the events SCPH-1001 does (found black box, errata.md); the 13 discs at hand reach their own code on it and end on the screen SCPH-1001 gives at frame 3600 (NesTest ps1bios discs); Settings > PlayStation > BIOS; docs/cleanroom/PS1.md"
     }
 ,
     { "name": "Mouse, GunCon, Justifier (IRQ10), multitaps (up to 8 pads)", "status": "done", "notes": "Settings > PlayStation > Controller ports; the multitap's sockets answer as digital pads; Android lists as many players as the plugged multitaps take (two without one)" },
@@ -95,7 +95,7 @@
       "source": "tools/NesTest/Ps1Test.cs"
     },
     {
-      "suite": "The built-in BIOS: the committed image against its sources, each A/B/C function group against hand-worked results, events, threads, the exception and interrupt chains, SYSTEM.CNF and EXE loading on a synthetic disc, ISO file reads, memory card files (a card written by each BIOS read by the other), the character sets, save states and determinism; with --bios the same calls on the user's BIOS as a black box; each group proven by breaking the code on purpose",
+      "suite": "The built-in BIOS: the committed image against its sources, each A/B/C function group against hand-worked results, events, threads, the exception and interrupt chains, SYSTEM.CNF and EXE loading on a synthetic disc, ISO file reads, memory card files (a card written by each BIOS read by the other), the memory card events (16 cases: SwCARD / HwCARD per function, no card, unformatted, formatted, the fresh flag, _new_card), the character sets, save states and determinism; with --bios the same calls on the user's BIOS as a black box; each group proven by breaking the code on purpose",
       "command": "NesTest ps1bios [--bios <file>]",
       "result": "all passed",
       "source": "tools/NesTest/Ps1BiosTest*.cs"
@@ -103,7 +103,7 @@
     {
       "suite": "The discs at hand on the built-in BIOS and on SCPH-1001 (3600 frames each, Start and Cross from frame 2000)",
       "command": "NesTest ps1bios discs --bios <file> --frames 3600 --press 2000 <dirs>",
-      "result": "13 of 13 reach their boot program and run their own code on both; none calls a missing function; whether each plays as on Sony's BIOS is not checked in the pictures yet (docs/site/cores/ps1.md)",
+      "result": "13 of 13 reach their boot program and run their own code on both; none calls a missing function; the last pictures looked at: each ends on the screen SCPH-1001 gives (before the memory card event fix six stopped at their card check); Chrono Cross disc 2 and Chrono Trigger stay on one screen on both BIOSes (docs/site/cores/ps1.md), 2026-12-31",
       "source": "tools/NesTest/Ps1BiosTest.Discs.cs"
     },
     {
@@ -171,7 +171,7 @@
     { "title": "Texture filtering (optional)", "detail": "Bilinear filtering of textured polygons and rectangles (transparent texels left out); Keep 2D sharp (on by default) leaves rectangles and 1:1 2D polygons with the console's nearest texel. No xBR-style smoothing (src/Ps1Core/Gpu.Hd.cs). Off by default." },
     {
       "title": "No BIOS needed",
-      "detail": "BeamRacer's own BIOS (Settings > PlayStation > BIOS > BeamRacer's built-in) boots discs at once with no Sony logo, intro or licence check; the 13 discs at hand reach their own code on it (unverified how far each plays compared with Sony's BIOS, which stays the recommended choice)."
+      "detail": "BeamRacer's own BIOS (Settings > PlayStation > BIOS > BeamRacer's built-in) boots discs at once with no Sony logo, intro or licence check; the 13 discs at hand reach their own code on it and, at frame 3600 with Start and Cross pressed, show the screen they show on SCPH-1001 (unverified further into the games; Sony's BIOS stays the recommended choice)."
     }
   ],
   "knownIssues": [

@@ -1239,6 +1239,36 @@ sources in `docs/cleanroom/FMTOWNS.md`).
   BeamRacer stops at the end).
 - **Status**: drafted (2026-12-31).
 
+## PlayStation: which events the BIOS's memory card functions deliver
+
+- **Document**: psx-spx, "Kernel (BIOS)", "BIOS Memory Card Functions" (A(ABh) _card_info, B(4Dh) _card_info_subfunc,
+  A(55h) _bu_init, A(AFh) card_write_test, B(50h) _new_card) and "BIOS Event Summary" (F0000011h, F4000001h).
+- **Says**: the event summary lists F4000001h (SwCARD) among the "higher level file/device events" and F0000011h (HwCARD)
+  among the "lower level hardware I/O events", each with 4 (done), 100h, 2000h and 8000h; _card_info_subfunc "can be used to
+  check if the most recent call to _card_write has completed okay"; card_write_test "resets the card changed flag"; _new_card
+  makes the BIOS "ignore the card change flag on the next read/write operation". It leaves open which class each low-level
+  function delivers to, and what the card changed flag does to a read or a write.
+- **Shown**: with SCPH-1001 run as a black box (eight events opened, SwCARD and HwCARD with each spec, watched every frame
+  after each call): _card_info, _card_load and card_write_test deliver their result to both SwCARD and HwCARD with the same
+  spec; _card_info_subfunc, _card_read and _card_write only to HwCARD. Without a card the spec is 100h. While the card's FLAG
+  bit 3 is set (every card at power on), a read, a write and _card_info answer 2000h and the write is not made; after
+  _new_card the next one answers 4. _bu_init clears the flag on a formatted card (its write test writes sector 3Fh) and
+  leaves it on an unformatted one. Games depend on the SwCARD event of _card_info: Tail Concerto, Resident Evil 3, Final
+  Fantasy VI (Anthology), Chrono Trigger (Final Fantasy Chronicles), Final Fantasy Tactics and Silent Hill wait for it at
+  their memory card check.
+- **Evidence**: `NesTest ps1bios --bios <SCPH1001.BIN>`, the "card events" checks (16 cases; with the BIOS file the test
+  lists any difference from the built-in BIOS, and there is none); `NesTest ps1bios discs --bios <SCPH1001.BIN> <discs>`
+  with the built-in BIOS before and after the change.
+- **Proposed correction**: add under "BIOS Memory Card Functions": "_card_info, _card_load and card_write_test deliver
+  their result to both F4000001h (SwCARD) and F0000011h (HwCARD), with spec 4 (okay), 100h (no card) or 2000h (card
+  changed, or for _card_load not formatted); _card_info_subfunc, _card_read and _card_write deliver to F0000011h only.
+  While the card changed flag (the card's FLAG bit 3) is set, _card_read, _card_write and _card_info end with 2000h and
+  the write is not done, unless _new_card was called before; _bu_init resets the flag on a formatted card."
+- **In BeamRacer**: `src/Ps1Core/Ps1Kernel.Card.cs` (`CardTick`, `_bu_init`), `src/Ps1Core/Ps1Boot/card.s`
+  (`card_info_sub`); clean-room note in `docs/cleanroom/PS1.md`.
+- **Confidence**: likely (one BIOS version, SCPH-1001, on BeamRacer's emulated card; six games agree; not on a console).
+- **Status**: drafted, not offered (2026-12-31).
+
 ## PlayStation: which characters the BIOS's character sets hold
 
 - **Document**: psx-spx, "Kernel (BIOS)", "BIOS Character Sets" and "B(51h) - Krom2RawAdd(shiftjis_code)".
