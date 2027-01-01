@@ -16,7 +16,7 @@ b_table:
         .word unk_b, unk_b, f_open, f_lseek, f_read, f_write, f_close, f_ioctl                                               ; 30
         .word f_exit, f_isatty, f_getc, f_putc, f_getchar, f_putchar, f_gets, f_puts                                 ; 38
         .word f_cd, f_format, f_firstfile, f_nextfile, f_rename, f_erase, f_undelete, ret0                           ; 40
-        .word ret0, ret0, init_card2, start_card2, stop_card2, card_info, card_write, card_read                      ; 48
+        .word ret0, ret0, init_card2, start_card2, stop_card2, card_info_sub, card_write, card_read                      ; 48
         .word new_card, krom2raw, syserr, krom2offset, f_errno, f_get_error, get_c0_table, get_b0_table              ; 50
         .word card_chan, f_testdevice, syserr, change_clear_pad, card_status, card_wait, unk_b, unk_b                        ; 58
         .fill 0xA0, unk_b                                                                                                ; 60..FF

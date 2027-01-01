@@ -179,7 +179,8 @@ the handler at C80h laid out for the known patches, the A0h / B0h / C0h stubs an
 blocks in kernel memory, ChangeClearPAD's patch offsets, GetConf's immediates. The light work is MIPS; the CD file system,
 the memory card files, loading executables, the TTY and the font lookup are reserved `hle` instructions that C# answers
 (`Ps1Kernel*.cs`), paced as the drive and the card would be. The memory card layout is the original's, so a card written by
-either BIOS is read by the other. The disc boots at once, with no logo, intro or licence check; without a disc a plain
+either BIOS is read by the other, and the card functions deliver the events SCPH-1001 delivers (found by running it as a
+black box: [errata](../errata.md)). The disc boots at once, with no logo, intro or licence check; without a disc a plain
 BeamRacer screen says so. The character sets games read with Krom2RawAdd come from the Shinonome font. How it was written,
 and what was learned by running SCPH-1001 as a black box: [PS1.md](../../cleanroom/PS1.md).
 
@@ -202,7 +203,7 @@ have no documented functions):
 - SystemError (13): 1Ah, 1Bh, 1Ch, 1Dh, 1Eh, 1Fh, 21h, 22h, 23h, 2Ah, 2Bh, 52h, 5Ah
 - not written (logged, returns 0) (175): 11h, 24h, 25h, 26h, 27h, 28h, 29h, 2Ch, 2Dh, 2Eh, 2Fh, 30h, 31h, 5Eh, 5Fh, 60h, 61h, 62h, 63h, 64h, 65h, 66h, 67h, 68h, 69h, 6Ah, 6Bh, 6Ch, 6Dh, 6Eh, 6Fh, 70h, 71h, 72h, 73h, 74h, 75h, 76h, 77h, 78h, 79h, 7Ah, 7Bh, 7Ch, 7Dh, 7Eh, 7Fh, 80h, 81h, 82h, 83h, 84h, 85h, 86h, 87h, 88h, 89h, 8Ah, 8Bh, 8Ch, 8Dh, 8Eh, 8Fh, 90h, 91h, 92h, 93h, 94h, 95h, 96h, 97h, 98h, 99h, 9Ah, 9Bh, 9Ch, 9Dh, 9Eh, 9Fh, A0h, A1h, A2h, A3h, A4h, A5h, A6h, A7h, A8h, A9h, AAh, ABh, ACh, ADh, AEh, AFh, B0h, B1h, B2h, B3h, B4h, B5h, B6h, B7h, B8h, B9h, BAh, BBh, BCh, BDh, BEh, BFh, C0h, C1h, C2h, C3h, C4h, C5h, C6h, C7h, C8h, C9h, CAh, CBh, CCh, CDh, CEh, CFh, D0h, D1h, D2h, D3h, D4h, D5h, D6h, D7h, D8h, D9h, DAh, DBh, DCh, DDh, DEh, DFh, E0h, E1h, E2h, E3h, E4h, E5h, E6h, E7h, E8h, E9h, EAh, EBh, ECh, EDh, EEh, EFh, F0h, F1h, F2h, F3h, F4h, F5h, F6h, F7h, F8h, F9h, FAh, FBh, FCh, FDh, FEh, FFh
 - returns 0 (3): 47h, 48h, 49h
-- trap (C#) (30): 32h f_open, 33h f_lseek, 34h f_read, 35h f_write, 36h f_close, 37h f_ioctl, 39h f_isatty, 3Ah f_getc, 3Bh f_putc, 3Dh f_putchar, 3Fh f_puts, 40h f_cd, 41h f_format, 42h f_firstfile, 43h f_nextfile, 44h f_rename, 45h f_erase, 46h f_undelete, 4Dh card_info, 4Eh card_write, 4Fh card_read, 50h new_card, 51h krom2raw, 53h krom2offset, 54h f_errno, 55h f_get_error, 58h card_chan, 59h f_testdevice, 5Ch card_status, 5Dh card_wait
+- trap (C#) (30): 32h f_open, 33h f_lseek, 34h f_read, 35h f_write, 36h f_close, 37h f_ioctl, 39h f_isatty, 3Ah f_getc, 3Bh f_putc, 3Dh f_putchar, 3Fh f_puts, 40h f_cd, 41h f_format, 42h f_firstfile, 43h f_nextfile, 44h f_rename, 45h f_erase, 46h f_undelete, 4Dh card_info_sub, 4Eh card_write, 4Fh card_read, 50h new_card, 51h krom2raw, 53h krom2offset, 54h f_errno, 55h f_get_error, 58h card_chan, 59h f_testdevice, 5Ch card_status, 5Dh card_wait
 
 **C(00h..7Fh)**, 128 entries:
 
@@ -265,7 +266,9 @@ functions against hand-worked results, the events, the threads (ChangeTh both wa
 an interrupt, an unknown SYSCALL), SYSTEM.CNF and EXE loading on a synthetic disc (BOOT in a directory, its argument, TCB,
 EVENT, STACK, bss, PSX.EXE without the file), ISO file reads (open, read, lseek, firstfile / nextfile, CdGetLbn,
 CdReadSector), the memory card files (create, write, read, firstfile, rename, erase, undelete, the sector functions), the
-character sets, save states and determinism. With `--bios <file>` the same calls are made on the user's BIOS as a black box
+memory card events (which of SwCARD and HwCARD each low-level card function gives, with no card, an unformatted and a
+formatted card, the card's fresh flag, _new_card; 16 cases, the same on SCPH-1001), the character sets, save states and
+determinism. With `--bios <file>` the same calls are made on the user's BIOS as a black box
 and a card written by each BIOS is read by the other. Each group was proven by breaking the code on purpose.
 `NesTest ps1bios discs --bios <file> --frames 3600 --press 2000 <dirs>` boots each disc on both BIOSes (Start and Cross in
 turn from frame 2000; "different at the end" counts the different pictures in the last 10 s, one a second; a game on the
@@ -273,20 +276,27 @@ built-in BIOS starts 100 to 900 frames earlier, so the two columns are not at th
 
 | Disc | Built-in BIOS | SCPH-1001 |
 |---|---|---|
-| Crash Bandicoot (USA) | boot program at frame 67; game code 3427, pictures 3101, 6 different at the end | boot program at frame 923; game code 3175, pictures 3390, 4 different at the end |
-| Chrono.Cross.NTSC.US.CD1 | boot program at frame 129; game code 3434, pictures 2169, 4 different at the end | boot program at frame 983; game code 3186, pictures 3016, 4 different at the end |
+| Crash Bandicoot (USA) | boot program at frame 67; game code 3424, pictures 3101, 6 different at the end | boot program at frame 923; game code 3175, pictures 3390, 4 different at the end |
+| Chrono.Cross.NTSC.US.CD1 | boot program at frame 129; game code 3431, pictures 2169, 4 different at the end | boot program at frame 983; game code 3186, pictures 3016, 4 different at the end |
 | Chrono.Cross.NTSC.US.CD2 | boot program at frame 129; game code 3434, pictures 2185, 1 different at the end | boot program at frame 983; game code 3186, pictures 3032, 1 different at the end |
-| Final Fantasy 5 | boot program at frame 58; game code 3508, pictures 2475, 10 different at the end | boot program at frame 912; game code 3259, pictures 3232, 5 different at the end |
-| Final Fantasy Anthology  (VI) CD2 | boot program at frame 53; game code 3527, pictures 1923, 2 different at the end | boot program at frame 165; game code 3279, pictures 2726, 9 different at the end |
-| FF5 | boot program at frame 58; game code 3529, pictures 2459, 10 different at the end | boot program at frame 912; game code 3269, pictures 3214, 5 different at the end |
-| FF6 | boot program at frame 53; game code 3527, pictures 1923, 2 different at the end | boot program at frame 165; game code 3279, pictures 2726, 9 different at the end |
-| FINALFANTASYTACTICS | boot program at frame 80; game code 2670, pictures 1324, 1 different at the end | boot program at frame 934; game code 3202, pictures 3183, 5 different at the end |
-| psx final fantasy cronicles chrono trigger | boot program at frame 48; game code 3524, pictures 2555, 1 different at the end | boot program at frame 453; game code 3205, pictures 3260, 3 different at the end |
-| Resident Evil 3 | boot program at frame 180; game code 2894, pictures 2417, 2 different at the end | boot program at frame 1037; game code 3065, pictures 3358, 3 different at the end |
-| Silent Hill (USA) | boot program at frame 27; game code 3524, pictures 2595, 1 different at the end | boot program at frame 881; game code 3256, pictures 3390, 6 different at the end |
-| Tail Concerto (USA) | boot program at frame 172; game code 2812, pictures 2460, 1 different at the end | boot program at frame 1027; game code 3114, pictures 3389, 8 different at the end |
-| Resident Evil 1[Director's Cut] | boot program at frame 141; game code 3441, pictures 2580, 8 different at the end | boot program at frame 998; game code 3189, pictures 3375, 8 different at the end |
+| Final Fantasy 5 | boot program at frame 58; game code 3511, pictures 2476, 5 different at the end | boot program at frame 912; game code 3259, pictures 3232, 5 different at the end |
+| Final Fantasy Anthology  (VI) CD2 | boot program at frame 53; game code 3524, pictures 1923, 9 different at the end | boot program at frame 165; game code 3279, pictures 2726, 9 different at the end |
+| FF5 | boot program at frame 58; game code 3530, pictures 2458, 5 different at the end | boot program at frame 912; game code 3269, pictures 3214, 5 different at the end |
+| FF6 | boot program at frame 53; game code 3524, pictures 1923, 9 different at the end | boot program at frame 165; game code 3279, pictures 2726, 9 different at the end |
+| FINALFANTASYTACTICS | boot program at frame 80; game code 3459, pictures 2547, 5 different at the end | boot program at frame 934; game code 3202, pictures 3183, 5 different at the end |
+| psx final fantasy cronicles chrono trigger | boot program at frame 48; game code 3523, pictures 2555, 3 different at the end | boot program at frame 453; game code 3205, pictures 3260, 3 different at the end |
+| Resident Evil 3 | boot program at frame 180; game code 3309, pictures 2417, 4 different at the end | boot program at frame 1037; game code 3065, pictures 3358, 3 different at the end |
+| Silent Hill (USA) | boot program at frame 27; game code 3525, pictures 2595, 8 different at the end | boot program at frame 881; game code 3256, pictures 3390, 6 different at the end |
+| Tail Concerto (USA) | boot program at frame 172; game code 3373, pictures 2460, 8 different at the end | boot program at frame 1027; game code 3114, pictures 3389, 8 different at the end |
+| Resident Evil 1[Director's Cut] | boot program at frame 141; game code 3440, pictures 2580, 8 different at the end | boot program at frame 998; game code 3189, pictures 3375, 8 different at the end |
 
-The two `.pbp` eboots were left out (not supported). No disc called a function the built-in BIOS lacks, and none raised SystemError. Every disc runs its own code on both BIOSes;
-whether each plays as it does on Sony's BIOS has not been looked at in the pictures yet (several end on one picture on the
-built-in BIOS: unverified whether they wait for input or are stuck).
+The two `.pbp` eboots were left out (not supported). No disc called a function the built-in BIOS lacks, and none raised
+SystemError. Every disc runs its own code on both BIOSes, and the last pictures (`--shots <dir>` saves the frame before the
+first press and the last one) were looked at: on 2026-12-31, before the memory card events were fixed, Final Fantasy
+Tactics, Chrono Trigger, Silent Hill, Tail Concerto, Final Fantasy VI (both copies) and Resident Evil 3 ended on one or two
+pictures on the built-in BIOS: they were stuck, waiting at their memory card check for an event the built-in BIOS did not
+deliver (SwCARD after _card_info; [errata](../errata.md)). Now each ends on the picture SCPH-1001 gives at frame 3600
+(Tactics' name entry, Silent Hill in the street, Tail Concerto's and Resident Evil 3's card messages, Final Fantasy VI's
+opening text). Two stay on one screen on both BIOSes, which is what the disc does there, not the BIOS: Chrono Cross disc 2
+asks for disc 1, and Chrono Trigger stays on "Checking MEMORY CARD!" with the blank card the test inserts (also at frame
+6000 on both, calling _card_info every four frames; whether it does so on a console with a blank card is unverified).

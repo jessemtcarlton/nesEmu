@@ -150,3 +150,4 @@ H_CARD_READ     = 0x58
 H_CARD_NEW      = 0x59
 H_CARD_CHAN     = 0x5A
 H_CARD_STATUS   = 0x5B
+H_CARD_INFO_SUB = 0x5C                  ; B(4Dh): _card_info without the SwCARD event

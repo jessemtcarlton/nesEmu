@@ -447,8 +447,8 @@ static partial class Ps1BiosTest
     static void Cards(Ps1Bios bios, Ps1Bios? user)
     {
         var m = AtShell(bios);
+        Ps1Kernel.FormatCard(m.Sio.Cards.AsSpan(0, Sio.CardSize)); // before _bu_init, which then clears the card's fresh flag
         CardsOn(m);
-        Ps1Kernel.FormatCard(m.Sio.Cards.AsSpan(0, Sio.CardSize));
         var save = new byte[0x2000];
         for (int i = 0; i < save.Length; i++) save[i] = (byte)(i * 31 + 7);
         "SC"u8.CopyTo(save);

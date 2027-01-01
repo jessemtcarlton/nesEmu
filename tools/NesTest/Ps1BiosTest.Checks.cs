@@ -115,7 +115,8 @@ static partial class Ps1BiosTest
         {
             ("layout", () => Layout(builtIn)), ("functions", () => Functions(builtIn, user)), ("events", () => Events(builtIn, user)),
             ("threads", () => Threads(builtIn)), ("interrupts", () => Interrupts(builtIn, user)), ("disc boot", () => DiscBoot(builtIn, user)),
-            ("files", () => Files(builtIn, user)), ("cards", () => Cards(builtIn, user)), ("fonts", () => Fonts(builtIn)), ("states", () => States(builtIn)),
+            ("files", () => Files(builtIn, user)), ("cards", () => Cards(builtIn, user)),
+            ("card events", () => CardEvents(builtIn, user)), ("fonts", () => Fonts(builtIn)), ("states", () => States(builtIn)),
         })
         {
             try { part(); }

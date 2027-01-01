@@ -74,6 +74,11 @@ bu_init:
 ; A(ACh) _card_load(port), A(ADh) _card_auto(flag),
 ; A(AFh) card_write_test(port), B(4Eh) _card_write(port, sector, src), B(4Fh) _card_read(port, sector, dst),
 ; B(50h) _new_card(), B(58h) _card_chan(), B(5Ch) _card_status(slot)
+; B(4Dh) _card_info_subfunc(port): as _card_info, but SCPH-1001 (black box) delivers only the HwCARD event
+card_info_sub:
+        hle H_CARD_INFO_SUB
+        jr ra
+        nop
 card_load:
         hle H_CARD_LOAD
         jr ra

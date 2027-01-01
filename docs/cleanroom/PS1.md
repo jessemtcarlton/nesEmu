@@ -228,7 +228,9 @@ user's BIOS it stays a reserved instruction exception) and C# does the work (`Ps
   Format" lays them out (frame 0 "MC", the fifteen directory frames with their states 51h / 52h / 53h / A0h / A1h-A3h, size,
   next block and name, the XOR checksum at 7Fh, the broken sector list, the write test frame), so a card written by either BIOS
   is read by the other (checked both ways by `ps1bios --bios`). The card's events (F0000011h, F4000001h with 4, 100h, 2000h,
-  8000h) are delivered from the PadCard element at the vertical blank, as the original does.
+  8000h) are delivered from the PadCard element at the vertical blank, as the original does, and which of them each function
+  gives is the black box's (below). The card's "fresh" state is the card's own FLAG bit 3 (`Sio.CardFlag`), so the BIOS and
+  a game talking to the card directly see the same flag.
 - printf, puts, putchar (the TTY), Krom2RawAdd / Krom2Offset, GetSystemInfo, FlushCache, SystemError's record.
 
 **Pacing.** A trap that takes time returns BUSY; the MIPS stub repeats a step trap until the result comes, so interrupts are
@@ -257,6 +259,21 @@ BFC7FF32h reads "BeamRacer System ROM Version 1.0 12/31/26 A" (E, J for those re
 - strtok with a one-character list starts the next call one byte past the first non-separator: ",,TEXT,,,END" with ","
   gives "", "EXT", "ND", and "A,BC,D" gives "A", "C". [SPX]'s example says "", "TEXT", "END" (errata.md). With two or more
   separators in the list it matches [SPX] ("", "", "TEXT", "", "", "END").
+- The memory card events (`ps1bios` "card events", 16 cases on no card, an unformatted and a formatted card; sitting 2):
+  _card_info (A(ABh)), _card_load (A(ACh)) and card_write_test (A(AFh)) deliver their result to SwCARD (F4000001h) and to
+  HwCARD (F0000011h) with the same spec; _card_info_subfunc (B(4Dh)), _card_read and _card_write only to HwCARD. No card:
+  100h. A card whose FLAG bit 3 is set ("fresh", as every card is at power on) answers 2000h to a read, a write and
+  _card_info, and the write is not made; _new_card makes the next operation ignore the flag (4), card_write_test and a real
+  write clear it. _bu_init clears it at once on a formatted card (its write test; the test frame is written) and leaves it on
+  an unformatted one, so a blank card keeps answering 2000h. _card_load on a missing or unformatted card answers at once
+  (100h, 2000h), on a formatted card after the directory (status 2 meanwhile). Before this the built-in BIOS gave _card_info's
+  result to HwCARD only, and six of the discs at hand stopped there (Tail Concerto, Resident Evil 3, Final Fantasy
+  Anthology VI and Chrono Trigger in Final Fantasy Chronicles on their "checking memory card" screen, Final Fantasy Tactics
+  on a black screen after its intro movie, Silent Hill on the KCET logo); with the fix each ends on the picture SCPH-1001
+  gives (`ps1bios discs`).
+  Not reproduced: SCPH-1001's HwCARD event for each directory sector during _card_load (the built-in BIOS gives one at the
+  end), and its timing (one frame later for a missing card). Whether a read of a fresh card moves any data is not known
+  (the built-in BIOS moves none: unverified).
 - Everything else the checks compare is the same on both: the libc results listed in cores/ps1.md, the events, the
   interrupt chains, the card files. The file functions on cdrom: were not compared (Sony's BIOS needs its own CD state, which
   a call from its shell entry does not give: unverified), nor the synthetic disc's boot (Sony's BIOS rejects a disc without

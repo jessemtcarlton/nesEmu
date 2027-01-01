@@ -8,14 +8,16 @@ using Ps1Core;
 /// ps1bios discs: how far each disc gets on the built-in BIOS and, with --bios, on the user's BIOS (run as a black box), for
 /// the same number of frames with Start and Cross pressed in turn from --press on. Per disc and BIOS: the frame the boot
 /// program started (its entry reached), the frames the game's own code ran in, the frames with a picture, the different
-/// pictures in the last 10 s, and for the built-in BIOS the functions called that it does not have and any SystemError.
-///   NesTest ps1bios discs [--bios file] [--frames N] [--press N] path|dir...
+/// pictures in the last 10 s, and for the built-in BIOS the functions called that it does not have and any SystemError. With
+/// --shots, the picture of the frame before the first press and of the last frame are saved there as PNG (outside the repository).
+///   NesTest ps1bios discs [--bios file] [--frames N] [--press N] [--shots dir] path|dir...
 /// </summary>
 static partial class Ps1BiosTest
 {
     static int Discs(string[] a)
     {
         string? userPath = null;
+        string? shots = null;
         int frames = 3600, press = 2000;
         var paths = new List<string>();
         for (int i = 2; i < a.Length; i++)
@@ -23,6 +25,7 @@ static partial class Ps1BiosTest
             if (a[i] == "--bios" && i + 1 < a.Length) userPath = a[++i];
             else if (a[i] == "--frames" && i + 1 < a.Length) frames = int.Parse(a[++i], CultureInfo.InvariantCulture);
             else if (a[i] == "--press" && i + 1 < a.Length) press = int.Parse(a[++i], CultureInfo.InvariantCulture);
+            else if (a[i] == "--shots" && i + 1 < a.Length) shots = a[++i];
             else paths.Add(a[i]);
         }
         var discs = new List<string>();
@@ -35,17 +38,19 @@ static partial class Ps1BiosTest
         }
         var builtIn = Ps1BuiltInBios.For('U');
         var user = userPath != null ? Ps1Bios.FromFile(userPath) : null;
+        if (shots != null) Directory.CreateDirectory(shots);
         Console.WriteLine($"ps1bios discs: {discs.Count} discs, {frames} frames each" + (press > 0 ? $", Start and Cross from frame {press}" : "") + (user != null ? $", also on {user.Model}" : ""));
         foreach (var path in discs.Distinct(StringComparer.OrdinalIgnoreCase))
         {
             string title = Path.GetFileNameWithoutExtension(path);
             foreach (var bios in user != null ? new[] { builtIn, user } : [builtIn])
-                Console.WriteLine($"DISC  {title} [{(bios.IsBuiltIn ? "built-in" : bios.Model)}]: {BootOne(path, bios, frames, press)}");
+                Console.WriteLine($"DISC  {title} [{(bios.IsBuiltIn ? "built-in" : bios.Model)}]: {BootOne(path, bios, frames, press,
+                    shots == null ? null : Path.Combine(shots, title + (bios.IsBuiltIn ? ".builtin" : ".user")))}");
         }
         return 0;
     }
 
-    static string BootOne(string path, Ps1Bios bios, int frames, int press)
+    static string BootOne(string path, Ps1Bios bios, int frames, int press, string? shot)
     {
         CdImage disc;
         try { disc = CdImage.Open(path); }
@@ -83,6 +88,7 @@ static partial class Ps1BiosTest
                 for (int i = 0; i < n; i++) h = (h ^ fb[i]) * 16777619;
                 late.Add(h);
             }
+            if (shot != null && (f == frames || f == press - 1)) Shot(m.Gpu, $"{shot}.{f}.png");
         }
         m.Cpu.BeforeInstruction = null;
         ps.CloseDiscs();
@@ -92,5 +98,11 @@ static partial class Ps1BiosTest
         if (m.Kernel.SystemError != (0, 0)) sb.Append($"; SystemError({m.Kernel.SystemError.Type:X}, {m.Kernel.SystemError.Code:X})");
         if (unknown.Count > 0) sb.Append("; functions it lacks: " + string.Join(", ", unknown.Select(kv => $"{kv.Key} x{kv.Value}")));
         return sb.ToString();
+    }
+
+    static void Shot(Gpu gpu, string file)
+    {
+        int w = gpu.FrameWidth, h = gpu.FrameHeight;
+        PaletteTest.WritePng(gpu.FrameBuffer[..(w * h)], w, h, file);
     }
 }
