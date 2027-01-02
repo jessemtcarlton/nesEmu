@@ -85,7 +85,7 @@ public sealed record CoreFamily(string Id, string Name, IReadOnlyList<string> Ex
             new("beamracer_msx_fm", "FM unit (MSX-MUSIC)", ["on", "off"]),
             new("beamracer_msx_sprite_limit", "Sprite limit (4 per line; MSX2 modes: 8)", ["on", "off"]),
         ], ["MSX.ROM", "MSX2.ROM", "MSX2EXT.ROM", "DISK.ROM"]),
-        new("ps1", "BeamRacer PlayStation", ["cue", "ccd", "iso", "chd", "m3u", "exe", "psx"], [ConsoleSystem.PlayStation],
+        new("ps1", "BeamRacer PlayStation", ["cue", "ccd", "iso", "chd", "pbp", "m3u", "exe", "psx"], [ConsoleSystem.PlayStation],
         [
             new("beamracer_ps1_bios", "BIOS (yours = SCPH1001.BIN etc.; built-in = BeamRacer's own, fewer games run)", ["yours", "built-in"]),
             new("beamracer_ps1_fast_boot", "Fast boot (skip the BIOS intro)", ["off", "on"]),

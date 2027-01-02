@@ -15,7 +15,7 @@ using Ps1Core;
 /// interpolation (SoundInterpTest.Checks.cs: Gaussian as before, the CPU-visible state the same under every choice); save-state round trip and
 /// determinism. With the user's BIOS (--bios file or PS1_BIOS) and discs (--disc path, any number): a bounded boot of each
 /// disc that records how far it gets and the speed (--fastboot: started where the BIOS would show its intro). Exit code 1 on any failure.
-///   NesTest ps1test [--bios file] [--disc path]... [--frames N] [--shots dir] [--json file] [--fastboot] [--notes file]
+///   NesTest ps1test [--bios file] [--disc path]... [--discs listfile] [--frames N] [--shots dir] [--json file] [--fastboot] [--notes file]
 ///                   [--hashes file] [--against file] [--enhance] [--determinism] [--scale N]
 /// (--hashes: the picture and CPU-visible state hashes of every disc every 30 frames, one "title frame picture state" line each;
 /// --against: those of an earlier build, which this run must match: a change that leaves the picture alone proves it so;
@@ -44,6 +44,7 @@ static partial class Ps1Test
             {
                 case "--bios" when i + 1 < a.Length: bios = a[++i]; break;
                 case "--disc" when i + 1 < a.Length: discs.Add(a[++i]); break;
+                case "--discs" when i + 1 < a.Length: discs.AddRange(File.ReadAllLines(a[++i]).Where(l => l.Trim().Length > 0)); break;
                 case "--frames" when i + 1 < a.Length: frames = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture); break;
                 case "--shots" when i + 1 < a.Length: shots = a[++i]; break;
                 case "--json" when i + 1 < a.Length: json = a[++i]; break;
@@ -68,6 +69,7 @@ static partial class Ps1Test
         States();
         AchievementsHash();
         DiscSwap();
+        PbpChecks();
         SoundInterpTest.Ps1Checks(Check, bios != null && File.Exists(bios) ? bios : null); // the SPU's output-only interpolation
         if (bios != null && (bios == "builtin" || File.Exists(bios))) Boot(bios, discs, frames, shots, json, fast, notes, press);
         else Console.WriteLine("SKIP  boot checks: no BIOS (--bios file or PS1_BIOS)");
@@ -855,7 +857,7 @@ static partial class Ps1Test
         if (_hashOut != null) File.WriteAllLines(_hashOut, _hashLines);
         if (json != null)
         {
-            CompatJson.Write(json, "ps1", "PlayStation", $"NesTest ps1test, {frames} frames per disc, BIOS {bios.Model}{(fast ? ", fast boot" : "")}{(press > 0 ? $", Start and Cross pressed in turn from frame {press}" : "")}", "NesTest ps1test --json", null,
+            CompatJson.Write(json, bios.IsBuiltIn ? "ps1-builtin" : "ps1", bios.IsBuiltIn ? "PlayStation (BeamRacer's built-in BIOS)" : "PlayStation", $"NesTest ps1test, {frames} frames per disc, BIOS {bios.Model}{(fast ? ", fast boot" : "")}{(press > 0 ? $", Start and Cross pressed in turn from frame {press}" : "")}", "NesTest ps1test --json", null,
                 results.Select(r => new CompatJson.Entry(r.Title, r.Stage, r.Detail)));
         }
     }
@@ -863,12 +865,10 @@ static partial class Ps1Test
     static BootResult BootDisc(string path, int frames, string? shots, bool fast, int press)
     {
         string title = Path.GetFileNameWithoutExtension(path);
-        if (Path.GetExtension(path).Equals(".pbp", StringComparison.OrdinalIgnoreCase))
-        {
-            title = Path.GetFileName(Path.GetDirectoryName(Path.GetFullPath(path))) + " (" + Path.GetFileName(path) + ")";
-            Console.WriteLine($"BOOT  {title}: not supported (.pbp eboots are not read)");
-            return new BootResult(title, "fail", ".pbp (PSP eboot) images are not supported", 0);
-        }
+        // a game kept both loose and in an archive is listed once per form
+        if (RomFiles.IsArchiveName(path)) title += " (" + Path.GetExtension(path).ToLowerInvariant() + ")";
+        if (CdImage.IsPbpName(path))
+            title = (CdImage.PbpTitle(path) ?? Path.GetFileName(Path.GetDirectoryName(Path.GetFullPath(path)))) + " (" + Path.GetFileName(Path.GetDirectoryName(Path.GetFullPath(path))) + ", eboot)";
         List<CdImage> discs;
         List<(string, string)> names;
         int first;

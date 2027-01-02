@@ -31,7 +31,7 @@ public sealed class RomImage
         ArgumentNullException.ThrowIfNull(data);
         string origName = fileName;
         bool auto = patch == null;
-        if (RomFiles.IsZip(data))
+        if (RomFiles.IsArchive(data))
         {
             byte[]? zp; string? zpn;
             (data, fileName, zp, zpn) = RomFiles.ExtractRom(data, fileName, extensions);

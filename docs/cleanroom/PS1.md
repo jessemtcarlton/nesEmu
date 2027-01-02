@@ -17,6 +17,7 @@ sitting (none is in `testroms`); the checks of `NesTest ps1test` are hand-worked
 | [ECMA] | ECMA-119 (ISO 9660) | the disc's volume descriptor and directory records (`Ps1Disc.cs`: SYSTEM.CNF, the boot file, the licence string) |
 | [CDXA] | the CD-ROM XA sector layout as [SPX] describes it (subheader file / channel / submode / coding) | XA-ADPCM sectors |
 | [CUE] | the shared CD layer (`src/NesCore/Media/Cd`: CueSheet, CloneCdSheet, CHD), already documented in [CHD.md](CHD.md) | opening the discs |
+| [PBP] | the PSP / PS3 developer wiki pages "PBP" and "PSISOIMG0000" (psdevwiki.com), as remembered: the wiki refused automated reads during this sitting (HTTP 403), so every field was checked on eboots made from discs (black box, below) | `CdImage.Pbp.cs`: the PBP header, DATA.PSAR, PSISOIMG0000 / PSTITLEIMG000000, the block index, the TOC |
 | [RA] | docs.retroachievements.org, "Game Identification" (PlayStation: SYSTEM.CNF's BOOT= line names the primary executable; its name and path, then its contents, are hashed) | `Ps1Disc.AchievementsHash`; which form of the name (with the "cdrom:" device or the ";1" version) is not said: the core uses the BOOT= value without "cdrom:" and its leading backslash, with the version (unverified) |
 
 ## The BIOS
@@ -311,3 +312,27 @@ The neGcon (ID 5A23h: the digital buttons, then twist, I, II, L, each 0-255) and
 of the digital buttons, then right X, right Y, left X, left Y) are from psx-spx ("Controllers - NeGcon", "Controllers -
 Analog Joystick"). The apps' choices (unverified only as a mapping, not a hardware fact): the twist from the mouse X or a pad's
 stick, I / II / L from Cross / Square / L1 when no depth is given; the joystick's buttons rearranged from the pad's.
+
+## PSP eboots (`src/NesCore/Media/Cd/CdImage.Pbp.cs`)
+
+No eboot tool's or emulator's source was read (not popstation, PSX2PSP, PSXPackager, DuckStation's or any other). The layout
+came from [PBP] as remembered and was confirmed field by field on the user's eboots made from discs (three single-disc eboots:
+SCUS-00583, SLUS-00660, SLUS-00879), printing only the structure (magic strings, offsets, sizes, the TOC's points and times),
+never a sector's content:
+
+- The PBP header: "\0PBP", a version word, then eight 32-bit offsets; DATA.PSAR is the eighth. The first (PARAM.SFO) holds the
+  title ("\0PSF", key table, data table, 16-byte index entries), which BeamRacer shows.
+- DATA.PSAR starts "PSISOIMG0000" (one disc) or "PSTITLEIMG000000" (several: their offsets from DATA.PSAR's start at 200h, up
+  to five, zero ending the list; no multi-disc eboot was at hand, so this part is from [PBP] only and tested on eboots the
+  test writes: unverified on a real one).
+- In a disc: the disc ID at 400h ("_SCUS_00583"); the TOC at 800h in 10-byte entries (control / ADR, 0, point, three bytes, 0,
+  the point's minute, second and frame in BCD): the eboots' first three entries were A0h (first track 01, disc type 20h), A1h
+  (last track), A2h (the lead-out), then track 01 at 00:02:00. The block index at 4000h, 32 bytes per block (the offset from
+  the disc's data at 100000h, a 16-bit length, then bytes that were zero in these eboots); blocks lie one after another.
+- A block is 16 raw sectors (9300h bytes): the eboots' blocks of length 9300h held the sectors as they are (sync pattern,
+  header, mode 2, the ISO 9660 volume descriptor at sector 16), and shorter ones inflated (raw deflate, RFC 1951) to 9300h.
+  One eboot's index had more blocks than the TOC's lead-out: the TOC decides the disc's length.
+- The encrypted eboots (PlayStation Store downloads, 46 of the user's): "PSISOIMG0000" in the clear, but the TOC and the index
+  are noise. BeamRacer refuses an eboot whose TOC does not start A0h / A1h / A2h with ADR 1, saying it is encrypted.
+- Audio tracks: their sectors are in the image like a .bin's, at the TOC's times (none of the eboots had one; the test's own
+  eboot does: unverified on a real one). Pregaps are not marked (index 0 is not reported).

@@ -55,9 +55,16 @@ public static class RomFiles
     static readonly string[] Vic20FileExtensions = [.. Vic20Extensions, .. Commodore64Extensions];
     /// <summary>FM Towns CD images (.cue / .ccd sheets and their tracks, .iso, .chd) and floppy images (.d88, .d77, .hdm, .xdf).</summary>
     public static readonly string[] FmTownsExtensions = { ".cue", ".ccd", ".iso", ".chd", ".d88", ".d77", ".hdm", ".xdf" };
-    /// <summary>PlayStation discs (.cue / .ccd sheets and their tracks, .iso, .chd, an .m3u of a game's discs) and programs (.psx:
-    /// a PS-X EXE started in place of the BIOS shell).</summary>
-    public static readonly string[] PlayStationExtensions = { ".cue", ".ccd", ".iso", ".chd", ".m3u", ".psx" };
+    /// <summary>PlayStation discs (.cue / .ccd sheets and their tracks, .iso, .chd, a PSP eboot (.pbp), an .m3u of a game's discs)
+    /// and programs (.psx: a PS-X EXE started in place of the BIOS shell).</summary>
+    public static readonly string[] PlayStationExtensions = { ".cue", ".ccd", ".iso", ".chd", ".pbp", ".m3u", ".psx" };
+
+    /// <summary>Archives a game may be kept in, for every system: a zip, or a 7z (<see cref="SevenZipArchive"/>).</summary>
+    public static readonly string[] ArchiveExtensions = { ".zip", ".7z" };
+
+    /// <summary>True for a ".zip" or ".7z" name.</summary>
+    public static bool IsArchiveName(string fileName) =>
+        fileName != null && (Path.GetExtension(fileName).Equals(".zip", StringComparison.OrdinalIgnoreCase) || SevenZipArchive.IsSevenZipName(fileName));
 
     /// <summary>Nintendo 64 cartridges in any of the three byte orders (.z64 big-endian, .v64 byte-swapped, .n64 little-endian:
     /// the core finds the order by the header's first word, so a name that does not match its order still opens).</summary>
@@ -290,6 +297,28 @@ public static class RomFiles
         catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException) { return ConsoleSystem.SegaCd; }
     }
 
+    /// <summary>The console of a game in a 7z: a disc (a .cue, .ccd, .iso or .chd inside) by its first data sectors
+    /// (<see cref="CdImage.SevenZipDiscHead"/>), else by its folder; anything else as the same files in a zip would be. NES for a
+    /// damaged or refused archive (its loader then says what is wrong).</summary>
+    static ConsoleSystem DetectSevenZip(string path)
+    {
+        try
+        {
+            bool disc;
+            using (var arc = SevenZipArchive.Open(path)) disc = CdImage.SevenZipDiscEntry(arc) != null;
+            if (disc)
+            {
+                using var head = CdImage.SevenZipDiscHead(path);
+                return (head != null ? DetectCd(head) : null) ?? CdFolderSystem(path) ?? ConsoleSystem.SegaCd;
+            }
+            if (new FileInfo(path).Length > ZipLimits.MaxZipBytes) return ConsoleSystem.Nes;
+            var z = DetectZip(new MemoryStream(SevenZipArchive.ToZip(File.ReadAllBytes(path), ZipLimits.MaxZipBytes), false));
+            if (IsMsx(z)) return CommodoreFolder(path) ?? MsxFolder(path) ?? z;
+            return z is ConsoleSystem.Nes or ConsoleSystem.MegaDrive && CommodoreFolder(path) is { } f ? f : z;
+        }
+        catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException) { return ConsoleSystem.Nes; }
+    }
+
     /// <summary>True for the PC Engine, the SuperGrafx and the PC Engine CD (one core runs all three).</summary>
     public static bool IsPcEngineFamily(ConsoleSystem s) => s is ConsoleSystem.PcEngine or ConsoleSystem.SuperGrafx or ConsoleSystem.PcEngineCd;
 
@@ -388,7 +417,9 @@ public static class RomFiles
     public static ConsoleSystem Detect(string path)
     {
         if (IsMusicPlayerFile(path)) return ConsoleSystem.Music;
+        if (CdImage.IsPbpName(path)) return ConsoleSystem.PlayStation; // a PSP eboot: only PlayStation games are packed this way
         if (IsCdName(path)) return DetectCdFile(path);
+        if (SevenZipArchive.IsSevenZipName(path)) return DetectSevenZip(path);
         if (DiscListFirst(path) is { } disc) return DetectCdFile(disc); // an .m3u of a game's discs: by its first disc
         var s = SystemOfName(path);
         if (s is { } msx && IsMsx(msx) && CommodoreFolder(path) is { } cbm) return cbm; // a Commodore cartridge named .rom
@@ -476,7 +507,7 @@ public static class RomFiles
         ArgumentNullException.ThrowIfNull(data);
         if (Music.MusicFormats.IsPlayerName(fileName)) return ConsoleSystem.Music;
         if (IsMusicPlaylist(data, fileName)) return ConsoleSystem.Music;
-        if (IsZip(data))
+        if (IsArchive(data))
         {
             try { return DetectZip(new MemoryStream(data, false)); }
             catch (InvalidDataException) { return ConsoleSystem.Nes; }
@@ -498,6 +529,9 @@ public static class RomFiles
     /// nothing fits).</summary>
     public static ConsoleSystem DetectZip(Stream zip)
     {
+        ArgumentNullException.ThrowIfNull(zip);
+        if (SevenZipDisc(zip) is { } discIn7z) return discIn7z;
+        zip = AsZipStream(zip);
         using var za = new ZipArchive(zip, ZipArchiveMode.Read, leaveOpen: true);
         ZipArchiveEntry? largest = null;
         foreach (var e in za.Entries)
@@ -553,6 +587,45 @@ public static class RomFiles
 
     public static bool IsZip(ReadOnlySpan<byte> data) => data.Length >= 4 && data[0] == 'P' && data[1] == 'K' && data[2] == 3 && data[3] == 4;
 
+    /// <summary>A zip or a 7z archive (by its first bytes): what <see cref="ExtractRom"/> and <see cref="DetectZip"/> look into.</summary>
+    public static bool IsArchive(ReadOnlySpan<byte> data) => IsZip(data) || SevenZipArchive.IsSevenZip(data);
+
+    /// <summary>The bytes of a zip as they are, or a 7z's files as a zip of stored entries (<see cref="SevenZipArchive.ToZip"/>,
+    /// at most <see cref="ZipLimits.MaxZipBytes"/> together), for the loaders that open zips.</summary>
+    public static byte[] AsZip(byte[] data) =>
+        data != null && SevenZipArchive.IsSevenZip(data) ? SevenZipArchive.ToZip(data, ZipLimits.MaxZipBytes) : data!;
+
+    /// <summary>A seekable stream of a zip, or of a 7z turned into one (<see cref="AsZip"/>).</summary>
+    static Stream AsZipStream(Stream s)
+    {
+        if (!Peek7z(s)) return s;
+        return new MemoryStream(SevenZipArchive.ToZip(ZipLimits.ReadAll(s, 0, ZipLimits.MaxZipBytes, "The 7z archive"), ZipLimits.MaxZipBytes), false);
+    }
+
+    static bool Peek7z(Stream s)
+    {
+        if (!s.CanSeek) return false;
+        long at = s.Position;
+        Span<byte> sig = stackalloc byte[6];
+        int n = s.ReadAtLeast(sig, 6, throwOnEndOfStream: false);
+        s.Position = at;
+        return n == 6 && SevenZipArchive.IsSevenZip(sig);
+    }
+
+    /// <summary>The Sega CD (the disc path's stand-in, as for a zip holding a .cue) when the stream is a 7z with a disc image
+    /// inside; null otherwise (a 7z of a disc is not unpacked into memory).</summary>
+    static ConsoleSystem? SevenZipDisc(Stream s)
+    {
+        if (!Peek7z(s)) return null;
+        long at = s.Position;
+        try
+        {
+            using var arc = SevenZipArchive.Open(s, leaveOpen: true);
+            return CdImage.SevenZipDiscEntry(arc) != null ? ConsoleSystem.SegaCd : null;
+        }
+        finally { s.Position = at; }
+    }
+
     /// <summary>
     /// The ROM inside a zip: the first entry with one of <paramref name="extensions"/>, an earlier extension of the list before a
     /// later one (Sonic &amp; Knuckles' zip holds the game's .md and its lock-on part's .bin), else the largest non-patch entry; read with
@@ -562,7 +635,7 @@ public static class RomFiles
     public static (byte[] Data, string Name, byte[]? Patch, string? PatchName) ExtractRom(byte[] zip, string zipName, IReadOnlyList<string> extensions)
     {
         ArgumentNullException.ThrowIfNull(extensions);
-        using var za = new ZipArchive(new MemoryStream(zip, false), ZipArchiveMode.Read);
+        using var za = new ZipArchive(new MemoryStream(AsZip(zip), false), ZipArchiveMode.Read); // a 7z is read as the same files in a zip
         ZipArchiveEntry? best = null, patch = null;
         int bestRank = int.MaxValue;
         foreach (var e in za.Entries)

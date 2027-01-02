@@ -4,7 +4,7 @@ namespace BeamRacer.CrossPlatform;
 
 /// <summary>
 /// The Open game dialog's file types, from the registered platforms (built-in and plugins): one "Games" entry with every
-/// extension (and .zip), then one per system, then all files. The app finds the system from the file itself, so the
+/// extension (and .zip, .7z), then one per system, then all files. The app finds the system from the file itself, so the
 /// choice only filters the list (a raw Atari computer cartridge, .rom / .bin, has its own command).
 /// </summary>
 static class GameFileTypes
@@ -12,7 +12,7 @@ static class GameFileTypes
     public static List<(string Name, string[] Patterns)> All()
     {
         var list = new List<(string, string[])>();
-        var every = new SortedSet<string>(StringComparer.OrdinalIgnoreCase) { "*.zip" };
+        var every = new SortedSet<string>(StringComparer.OrdinalIgnoreCase) { "*.zip", "*.7z" };
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var p in Platforms.All)
         {

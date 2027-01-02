@@ -53,14 +53,14 @@ public sealed partial class CdImage : IDisposable
     public IReadOnlyList<string> Files => _fileNames;
 
     /// <summary>The extensions of CD images this reader opens.</summary>
-    public static readonly string[] Extensions = [".cue", ".ccd", ".iso", ".chd"];
+    public static readonly string[] Extensions = [".cue", ".ccd", ".iso", ".chd", ".pbp"];
 
     /// <summary>True when <paramref name="fileName"/> names an image this reader opens.</summary>
     public static bool IsCdName(string fileName) =>
         fileName != null && Extensions.Contains(Path.GetExtension(fileName).ToLowerInvariant());
 
     /// <summary>
-    /// Opens a .cue, .ccd, .iso or .chd file, or a .zip holding one with its track files. <paramref name="resolve"/> opens a file the cue sheet names (by its name as written; seekable, read
+    /// Opens a .cue, .ccd, .iso or .chd file, a PSP eboot (.pbp) of a PlayStation game, or a .zip or .7z holding an image with its track files. <paramref name="resolve"/> opens a file the cue sheet names (by its name as written; seekable, read
     /// only); without it the files are opened next to the cue sheet. Throws <see cref="InvalidDataException"/> with a message for the
     /// user when the image cannot be used (a missing track file, an unknown track type, a file too short for its tracks).
     /// </summary>
@@ -68,6 +68,16 @@ public sealed partial class CdImage : IDisposable
     {
         ArgumentNullException.ThrowIfNull(path);
         if (IsZipName(path)) return OpenZip(path, resolve); // a disc kept in a zip, read in place (CdImage.Zip.cs)
+        if (IsSevenZipName(path)) return OpenSevenZip(path, resolve); // a disc kept in a 7z, unpacked as it opens (CdImage.SevenZip.cs)
+        if (IsPbpName(path))
+        {
+            // a PSP eboot of a PlayStation game: its first disc (OpenPbp opens them all; CdImage.Pbp.cs)
+            string pbpName = Path.GetFileName(path);
+#pragma warning disable CA2000 // FromPbp owns the stream: the image closes it, or FromPbp does when it refuses the disc
+            return FromPbp(pbpName, resolve != null ? resolve(pbpName)
+                : new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, FileOptions.RandomAccess));
+#pragma warning restore CA2000
+        }
         string dir = Path.GetDirectoryName(Path.GetFullPath(path)) ?? ".";
         resolve ??= name => OpenBeside(dir, name);
         if (Path.GetExtension(path).Equals(".chd", StringComparison.OrdinalIgnoreCase))

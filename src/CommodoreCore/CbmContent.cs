@@ -28,7 +28,7 @@ public sealed record CbmContent(string FileName, byte[] Data, List<(string Name,
     {
         ArgumentNullException.ThrowIfNull(file);
         ArgumentNullException.ThrowIfNull(path);
-        if (RomFiles.IsZip(file)) return OpenZip(file, path, patch);
+        if (RomFiles.IsArchive(file)) return OpenZip(RomFiles.AsZip(file), path, patch); // a 7z is read as the same files in a zip
         string ext = Path.GetExtension(path).ToLowerInvariant();
         if (MediaExtensions.Contains(ext))
         {

@@ -45,7 +45,7 @@ public static class LibraryStore
     public const int MaxRecent = 50;
     const string FileName = "library.json"; // historical name used in the backup rules; the content is plain text lines
     static readonly object Gate = new();
-    static readonly string[] RomExt = { ".nes", ".zip", ".fds", ".unf", ".unif", ".nsf", ".nsfe", ".gb", ".gbc", ".sfc", ".smc", ".swc", ".fig", ".st", ".bs", ".gba", ".agb", ".sms", ".mk3", ".gg", ".sg", ".sc", ".md", ".gen", ".smd", ".bin", ".32x", ".vb", ".vboy", ".min", ".pce", ".sgx",
+    static readonly string[] RomExt = { ".nes", ".zip", ".7z", ".pbp", ".fds", ".unf", ".unif", ".nsf", ".nsfe", ".gb", ".gbc", ".sfc", ".smc", ".swc", ".fig", ".st", ".bs", ".gba", ".agb", ".sms", ".mk3", ".gg", ".sg", ".sc", ".md", ".gen", ".smd", ".bin", ".32x", ".vb", ".vboy", ".min", ".pce", ".sgx",
         ".gbs", ".vgm", ".vgz", ".spc", ".sid", ".hes", ".kss", ".sap", ".gsf", ".minigsf" }; // music rips: the music player
     static readonly string[] ImgExt = { ".png", ".jpg", ".jpeg" };
 
@@ -416,7 +416,7 @@ public static class LibraryStore
         {
             // unreadable now: the name decides (a zip is not listed); opening a listed file reports why
             p = NesCore.Systems.RomFiles.SystemOfName(name) is { } sys ? new(sys, -1)
-                : name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) || name.EndsWith(".bin", StringComparison.OrdinalIgnoreCase)
+                : NesCore.Systems.RomFiles.IsArchiveName(name) || name.EndsWith(".bin", StringComparison.OrdinalIgnoreCase)
                     ? NesCore.Systems.RomProbe.NotAGame : new(NesCore.Systems.ConsoleSystem.Nes, -1);
             return (p, false);
         }

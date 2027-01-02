@@ -64,10 +64,10 @@ public sealed partial class Cartridge
     {
         string origName = fileName;
         bool auto = patch == null;
-        if (data.Length >= 4 && data[0] == 'P' && data[1] == 'K' && data[2] == 3 && data[3] == 4)
+        if (Systems.RomFiles.IsArchive(data)) // a zip, or a 7z read as one
         {
             byte[]? zp; string? zpn;
-            (data, fileName, zp, zpn) = ExtractZip(data, fileName);
+            (data, fileName, zp, zpn) = ExtractZip(Systems.RomFiles.AsZip(data), fileName);
             if (patch == null) (patch, patchName) = (zp, zpn);
         }
         if (patch == null && RomPatcher.FindSibling(fileName, origName) is { } sib)

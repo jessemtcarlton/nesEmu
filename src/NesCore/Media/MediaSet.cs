@@ -134,13 +134,13 @@ public sealed partial class MediaSet
     /// (a CHD of hundreds of MB is a normal disc).
     /// </summary>
     public static string PlaylistFile(string dir, string line, IReadOnlyList<string> extensions)
-        => PathRules.PlaylistFile(dir, line, [.. extensions, ".zip"], maxBytes: null, what: $"{string.Join(" / ", extensions)} image");
+        => PathRules.PlaylistFile(dir, line, [.. extensions, ".zip", ".7z"], maxBytes: null, what: $"{string.Join(" / ", extensions)} image");
 
     static void AddFile(MediaSet set, string path, IReadOnlyList<string> extensions)
     {
         var fi = new FileInfo(path);
         string ext = Path.GetExtension(fi.Name).ToLowerInvariant();
-        if (ext != ".zip" && !extensions.Contains(ext)) throw new InvalidDataException($"{fi.Name} is not a {string.Join(" / ", extensions)} image.");
+        if (ext is not (".zip" or ".7z") && !extensions.Contains(ext)) throw new InvalidDataException($"{fi.Name} is not a {string.Join(" / ", extensions)} image.");
         if (fi.Length > MediaImage.MaxBytes * 2L) throw new InvalidDataException($"{fi.Name} is too large.");
         var data = File.ReadAllBytes(path);
         AddBytes(set, data, fi.Name, extensions);
@@ -154,9 +154,9 @@ public sealed partial class MediaSet
     {
         var fi = new FileInfo(path);
         string ext = Path.GetExtension(fi.Name).ToLowerInvariant();
-        if (ext != ".zip" && !extensions.Contains(ext)) throw new InvalidDataException($"{fi.Name} is not a {string.Join(" / ", extensions)} image.");
+        if (ext is not (".zip" or ".7z") && !extensions.Contains(ext)) throw new InvalidDataException($"{fi.Name} is not a {string.Join(" / ", extensions)} image.");
         if (fi.Length > MediaImage.MaxBytes * 2L) throw new InvalidDataException($"{fi.Name} is too large.");
-        if (ext == ".zip") return AddImages(set, File.ReadAllBytes(path), extensions, budget).Cut;
+        if (ext is ".zip" or ".7z") return AddImages(set, File.ReadAllBytes(path), extensions, budget).Cut;
         if (set.Count == MaxImages) return $"a set takes at most {MaxImages} images";
         if (!budget.Take(fi.Length)) return $"the images hold at most {ZipLimits.MaxZipBytes >> 20} MB together";
         set.Add(new MediaImage(DisplayName(fi.Name), fi.Name, File.ReadAllBytes(path)));
@@ -170,7 +170,7 @@ public sealed partial class MediaSet
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(fileName);
         ArgumentNullException.ThrowIfNull(extensions);
-        if (!Systems.RomFiles.IsZip(data))
+        if (!Systems.RomFiles.IsArchive(data))
         {
             set.Add(new MediaImage(DisplayName(fileName), fileName, data));
             return;
@@ -187,7 +187,7 @@ public sealed partial class MediaSet
     /// </summary>
     static (string? Cut, int Taken, int Total) AddImages(MediaSet set, byte[] data, IReadOnlyList<string> extensions, ZipBudget budget)
     {
-        using var zip = new ZipArchive(new MemoryStream(data), ZipArchiveMode.Read);
+        using var zip = new ZipArchive(new MemoryStream(Systems.RomFiles.AsZip(data)), ZipArchiveMode.Read); // a 7z as a zip
         var entries = zip.Entries.Where(e => e.Length > 0 && extensions.Contains(Path.GetExtension(e.Name).ToLowerInvariant()))
             .OrderBy(e => e.FullName, Comparer<string>.Create(CompareNames)).ToList();
         int taken = 0;

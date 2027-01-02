@@ -34,9 +34,19 @@ public partial class MainActivity
         _host.DiscSource = (discs, Math.Max(0, first));
     }
 
-    /// <summary>A zip holding a disc image (a .cue with its tracks, a .chd): read in place like a loose disc, never into memory.</summary>
+    /// <summary>A zip holding a disc image (a .cue with its tracks, a .chd): read in place like a loose disc, never into memory; or
+    /// a 7z holding one, unpacked to the app's cache as the disc opens (CdImage.SevenZip.cs).</summary>
     bool IsZippedDisc(Android.Net.Uri uri, string name)
     {
+        if (CdImage.IsSevenZipName(name))
+        {
+            try
+            {
+                using var arc = SevenZipArchive.Open(OpenSeekable(uri));
+                return CdImage.SevenZipDiscEntry(arc) != null;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException or Java.Lang.Exception) { return false; }
+        }
         if (!CdImage.IsZipName(name)) return false;
         try { return CdImage.ZipDiscEntry(() => OpenSeekable(uri)) != null; }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or Java.Lang.Exception) { return false; }

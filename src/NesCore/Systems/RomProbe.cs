@@ -82,6 +82,7 @@ public readonly record struct RomProbe(ConsoleSystem? System, int Mapper)
                 return z.System == null && RomFiles.InGameAndWatchFolder(fileName) ? new(ConsoleSystem.GameAndWatch, -1) : z;
             }
             n += s.ReadAtLeast(head.AsSpan(n), head.Length - n, false);
+            if (Media.SevenZipArchive.IsSevenZip(head.AsSpan(0, n))) return OfSevenZip(s, fileName);
             // music: a rip under the console its header names (a VGM's chips), a playlist of music under "Music"
             if (Music.MusicFormats.IsMusicName(fileName))
                 return new(Music.MusicFormats.SystemOfContent(fileName, VgmHead(fileName, head.AsSpan(0, n))) ?? ConsoleSystem.Music, -1);
@@ -133,6 +134,34 @@ public readonly record struct RomProbe(ConsoleSystem? System, int Mapper)
     static bool IsArchiveName(string name) =>
         name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) || name.EndsWith(".7z", StringComparison.OrdinalIgnoreCase)
         || name.EndsWith(".rar", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>A 7z: its file list is at its end, so a stream that can seek is opened as an archive (the header only, nothing
+    /// is unpacked) and its first file with a known name decides (a disc image: the disc console its folder names, else the Sega CD
+    /// as for a zipped disc, which the library then refines by folder); a stream that cannot seek (an Android document) goes by its
+    /// library set folder, else is <see cref="NotAGame"/>.</summary>
+    static RomProbe OfSevenZip(Stream s, string fileName)
+    {
+        if (!s.CanSeek) return FolderSystem(fileName) is { } byFolder ? new(byFolder, -1) : NotAGame;
+        try
+        {
+            s.Position = 0;
+            using var arc = Media.SevenZipArchive.Open(s, leaveOpen: true);
+            if (Media.CdImage.SevenZipDiscEntry(arc) != null) return new(RomFiles.CdFolderOf(fileName) ?? ConsoleSystem.SegaCd, -1);
+            foreach (var e in arc.Entries)
+                if (!e.IsDirectory && !RomPatcher.IsPatchName(e.Name) && RomFiles.SystemOfName(e.Name) is { } sys) return new(sys, -1);
+            return NotAGame;
+        }
+        catch (Exception e) when (e is InvalidDataException or IOException) { return NotAGame; }
+    }
+
+    /// <summary>The console a library set folder of the path names ("Sony - Playstation", <see cref="Library.RomIndex.FolderHint"/>).</summary>
+    static ConsoleSystem? FolderSystem(string path)
+    {
+        var parts = path.Split('/', '\\');
+        for (int i = parts.Length - 2; i >= 0; i--)
+            if (Library.RomIndex.FolderHint(parts[i]).System is { } sys) return sys;
+        return null;
+    }
 
     /// <summary>Walks the zip's local headers: the first entry that is a game decides. A zip with nothing recognisable (archives,
     /// another system's games) is <see cref="NotAGame"/>, never NES by default.</summary>
