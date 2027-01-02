@@ -95,6 +95,7 @@ sealed partial class LibraryWindow : Window
         bar.Children.Add(_systemBtn);
         bar.Children.Add(_region);
         bar.Children.Add(_mapper);
+        bar.Children.Add(_viewBtn); // LibraryWindow.Groups.cs: grouping and the preferred regions
         ToolTip.SetTip(_search, "Type words of the title; the list follows as you type (Ctrl+F).");
         ToolTip.SetTip(_region, "Show only the games released in this region.");
         ToolTip.SetTip(_mapper, "NES games only: show only the games on this cartridge board (iNES mapper).");
@@ -105,6 +106,7 @@ sealed partial class LibraryWindow : Window
         _search.TextChanged += (_, _) => Refilter();
         _search.AddHandler(KeyDownEvent, OnSearchKey, RoutingStrategies.Tunnel);
         MakeSystemButton(); // LibraryWindow.Systems.cs
+        InitGroups(); // LibraryWindow.Groups.cs
 
         // the list with its header
         for (int i = 0; i < Columns.Length; i++)
@@ -216,7 +218,7 @@ sealed partial class LibraryWindow : Window
         for (int i = 0; i < _headerButtons.Count; i++) _headerButtons[i].IsVisible = !ColumnHidden(i);
         // the rows are made again with the new widths
         var keep = _list.SelectedIndex;
-        _list.ItemsSource = _rows.Select(r => new Row(r, this)).ToList();
+        _list.ItemsSource = ListRows();
         if (keep >= 0 && keep < _rows.Count) _list.SelectedIndex = keep;
     }
 
@@ -225,12 +227,13 @@ sealed partial class LibraryWindow : Window
         var g = new Grid { ColumnDefinitions = ColumnDefs(), Background = Brushes.Transparent };
         if (row == null) return g;
         var e = row.Entry;
-        bool missing = _missing.Contains(e);
-        string[] texts =
+        bool missing = _missing.Contains(e) || GroupDimmed(row);
+        string[] texts = GroupTexts(row) ?? // a game's row or a version's (LibraryWindow.Groups.cs)
         [
             State.IsFavourite(e) ? "★" : "", e.Title, e.Tags, e.SystemLabel, e.CategoryLabel, e.Region, e.Verified ? "✓" : "",
             LibraryText.MapperColumn(e.Mapper), LibraryText.When(State.LastPlayed(e)),
         ];
+        var arrow = GroupArrow(row);
         for (int i = 0; i < texts.Length; i++)
         {
             if (ColumnHidden(i)) continue;
@@ -241,6 +244,16 @@ sealed partial class LibraryWindow : Window
             };
             if (missing) t.Foreground = new SolidColorBrush(Color.FromUInt32(Brand.Dim));
             Grid.SetColumn(t, i);
+            if (i == 1 && arrow != null)
+            {
+                var cell = new DockPanel();
+                DockPanel.SetDock(arrow, Dock.Left);
+                cell.Children.Add(arrow);
+                cell.Children.Add(t);
+                Grid.SetColumn(cell, i);
+                g.Children.Add(cell);
+                continue;
+            }
             g.Children.Add(t);
         }
         if (e.Patched is { } pg) ToolTip.SetTip(g, (missing ? LibraryText.MissingText(pg) + "\n\n" : "") + "ROM: " + pg.Rom + "\nPatch: " + pg.Patch);
@@ -248,7 +261,7 @@ sealed partial class LibraryWindow : Window
     }
 
     /// <summary>One list row (the entry; its controls are made by the list's template).</summary>
-    sealed record Row(RomEntry Entry, LibraryWindow Owner)
+    sealed record Row(RomEntry Entry, LibraryWindow Owner, GameGroup<RomEntry>? Group = null, bool Version = false)
     {
         public override string ToString() => Entry.Title;
     }
@@ -468,7 +481,7 @@ sealed partial class LibraryWindow : Window
     {
         var keep = SelectedEntry;
         EnsurePatched();
-        if (_index == null && _patched.Count == 0) _rows = [];
+        if (_index == null && _patched.Count == 0) ArrangeRows([]);
         else
         {
             var q = new LibraryQuery
@@ -483,10 +496,10 @@ sealed partial class LibraryWindow : Window
                 Sort = ShownView == "*recent" ? LibrarySort.LastPlayed : (LibrarySort)L.Sort,
                 Descending = ShownView != "*recent" && L.Descending,
             };
-            _rows = (_index ?? EmptyIndex).Query(q, State, _patched);
+            ArrangeRows((_index ?? EmptyIndex).Query(q, State, _patched)); // one row per game, or per file (LibraryWindow.Groups.cs)
         }
-        _list.ItemsSource = _rows.Select(r => new Row(r, this)).ToList();
-        int sel = keep != null && string.IsNullOrEmpty(_search.Text) ? _rows.FindIndex(r => r == keep || keep.Patched != null && r.Key == keep.Key) : -1;
+        _list.ItemsSource = ListRows();
+        int sel = keep != null && string.IsNullOrEmpty(_search.Text) ? RowOf(keep, preferVersion: true) : -1;
         if (sel < 0 && _rows.Count > 0) sel = 0;
         if (sel >= 0) Select(sel);
         UpdateHeaders();
@@ -501,7 +514,8 @@ sealed partial class LibraryWindow : Window
         string src = _index.FromIndex ? "index.csv" : "folder scan";
         string filt = (ShownSystem >= 0 ? " · " + ConsoleSystems.Name((ConsoleSystem)ShownSystem) : "") + (L.Region != 0 ? " · " + RomIndex.RegionLabel((RegionGroup)L.Region) : "") +
                       (MapperShown && L.Mapper >= 0 ? " · mapper " + L.Mapper : "");
-        _status.Text = $"{_rows.Count} shown{filt}   ·   {_index.Entries.Count} in library ({src}, " +
+        string shown = L.Grouped ? GameGroups.CountText(_groups.Count, _fileCount) : _rows.Count.ToString(System.Globalization.CultureInfo.CurrentCulture);
+        _status.Text = $"{shown} shown{filt}   ·   {_index.Entries.Count} in library ({src}, " +
                        (_scanStatus.Length > 0 ? _scanStatus + ")" : $"loaded in {_index.LoadMs:0} ms)") +
                        (_patched.Count > 0 ? $" + {_patched.Count} patched" : "") + "   ·   " +
                        LibraryText.Favourites(State.Favourites.Count + _session.Settings.PatchedGames.Count(g => g.Favourite));
@@ -549,6 +563,7 @@ sealed partial class LibraryWindow : Window
     void OnListKey(object? sender, KeyEventArgs e)
     {
         if (e.Key == Key.Up && _list.SelectedIndex <= 0) { _search.Focus(); e.Handled = true; }
+        else if (e.Key is Key.Right or Key.Left && e.KeyModifiers == KeyModifiers.None && GroupKey(e.Key)) e.Handled = true; // a game's versions
         else if (e.Key == Key.Back && !string.IsNullOrEmpty(_search.Text)) { _search.Text = _search.Text[..^1]; e.Handled = true; }
     }
 

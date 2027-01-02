@@ -404,8 +404,9 @@ fixed while a video records ("Fixed while a video records."). See [Recording](re
 
 ### Library and folders
 
-**Library…** (the library's folders are chosen in the library itself, its **+ Add folder…**) and **Box art in the library
-(downloads covers)** (turning it on asks first).
+**Library…** (the library's folders are chosen in the library itself, its **+ Add folder…**), **Box art in the library
+(downloads covers)** (turning it on asks first), **Group versions of a game** (on by default) and **Preferred regions**
+(see [Games and their versions](library.md#games-and-their-versions)).
 
 ### Achievements
 

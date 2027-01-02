@@ -8,11 +8,11 @@ public sealed partial class LibraryForm
     static readonly string[] HeaderTips =
     {
         "Favourite: ★ for a game you marked (Ctrl+D, or right-click > Add to favourites). ★ Favourites lists them.",
-        "The game's title. Click to sort by title.",
+        "The game's title; ▸ opens its versions (Right), ▾ closes them (Left). Click to sort by title.",
         "Version, region and dump tags from the file name or the DAT, such as (USA) (Rev 1) [!]. Click to sort by title.",
         "The system the game runs on.",
         "The folder the game is in, under the library folder.",
-        "The regions the game was released in. Click to sort by region.",
+        "The regions the game was released in; a game's row lists its versions' regions. Click to sort by region.",
         "Verified: ✓ when the file matches a known good dump in the DAT (a [!] dump).",
         "The NES cartridge board: its iNES mapper number and name. Click to sort by mapper.",
         "When you last played the game. Click to sort by last played.",

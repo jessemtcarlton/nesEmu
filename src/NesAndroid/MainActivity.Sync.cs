@@ -34,6 +34,12 @@ public partial class MainActivity
         Bind("sync-stop", () => Row(PanelButton(RL, () => { AndroidSync.SetTree(this, null, null); _syncStatus = ""; }, () => AndroidSync.Tree(this) != null)));
         Bind("library-boxart", () => Toggle(RL + " in the library (downloads covers)", () => Store.GetBoolean(PrefBoxArt, false), on => SetBoxArt(this, on, RefreshPanel), help: RT),
             [PrefBoxArt]);
+        // a card per game with its versions under it, and the regions it prefers (LibraryActivity.Groups.cs)
+        Bind("library-groups", () => Toggle(RL, () => Store.GetBoolean(LibraryActivity.PrefGrouped, true), on => Store.Edit()!.PutBoolean(LibraryActivity.PrefGrouped, on)!.Apply(), help: RT),
+            [LibraryActivity.PrefGrouped]);
+        Bind("library-regions", () => Choice(RL, Array.ConvertAll(NesCore.Library.GameGroups.RegionChoices, NesCore.Library.GameGroups.RegionChoiceName),
+            () => Array.IndexOf(NesCore.Library.GameGroups.RegionChoices, Store.GetString(LibraryActivity.PrefRegionOrder, "") ?? ""),
+            i => Store.Edit()!.PutString(LibraryActivity.PrefRegionOrder, NesCore.Library.GameGroups.RegionChoices[i])!.Apply(), help: RT), [LibraryActivity.PrefRegionOrder]);
     }
 
     /// <summary>Box art on/off; turning it on asks first (it is the only feature that contacts a server on its own).</summary>

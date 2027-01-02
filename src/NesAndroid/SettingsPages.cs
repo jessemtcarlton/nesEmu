@@ -337,6 +337,8 @@ public static partial class SettingsPages
         [
             new("library-folder", "Library folder", "games roms", "Where the library looks for games (and BIOS files for \"From library\").", false),
             new("library-boxart", "Box art", "covers", "Pictures of the boxes in the library.", false),
+            new("library-groups", "Group versions of a game", "regions revisions dumps versions hacks", "One row per game; its regions, revisions and dumps open under it.", false),
+            new("library-regions", "Preferred regions", "region usa europe japan world version", "A game's row plays the version of the first of these regions it came out in.", false),
         ],
         []),
         new("achievements", "Achievements", null,

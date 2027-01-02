@@ -56,13 +56,16 @@ sealed partial class LibraryWindow
     public void ToggleFavourite()
     {
         if (SelectedEntry is not RomEntry e) return;
-        State.ToggleFavourite(e);
-        _session.Settings.Save();
         int keep = _list.SelectedIndex;
+        // a game's row: its star stands for every version, so it goes from all of them (LibraryWindow.Groups.cs)
+        if (!RowIsVersion(keep) && RowGroup(keep) is { } g && e.Patched == null && AnyFavourite(g))
+            foreach (var v in g.Versions) { if (State.IsFavourite(v)) State.ToggleFavourite(v); }
+        else State.ToggleFavourite(e);
+        _session.Settings.Save();
         if (ShownView == "*fav") Refilter();
         else
         {
-            _list.ItemsSource = _rows.Select(r => new Row(r, this)).ToList(); // the star column
+            _list.ItemsSource = ListRows(); // the star column
             if (keep >= 0) Select(keep);
             UpdateStatus();
             _previewFor = null;
@@ -84,7 +87,8 @@ sealed partial class LibraryWindow
             return it;
         }
         Item("_Play", OpenSelected, "Enter").FontWeight = Avalonia.Media.FontWeight.Bold;
-        Item(State.IsFavourite(e) ? "Remove from _favourites" : "Add to _favourites", ToggleFavourite, "Ctrl+D");
+        Item(FavouriteShown(_list.SelectedIndex, e) ? "Remove from _favourites" : "Add to _favourites", ToggleFavourite, "Ctrl+D");
+        AddGroupMenuItems((text, click, gesture, tip, enabled) => Item(text, click, gesture, tip, enabled)); // a game's versions and its default
         if (State.LastPlayed(e) > 0)
             Item("Remove from _recently played", () =>
             {
@@ -190,7 +194,7 @@ sealed partial class LibraryWindow
         _previewNote.Text = "No screenshot";
         if (LibraryText.FindImage(e, () => _shots ??= LibraryText.ScreenshotIndex()) is { } img) SetPreviewImage(img);
         else if (L.BoxArt) ShowBoxArt(e);
-        _details.Text = string.Join("\n", LibraryText.Details(e, State, _missing.Contains(e)));
+        _details.Text = string.Join("\n", LibraryText.Details(e, State, _missing.Contains(e)).Concat(GroupDetails(e)));
     }
 
     /// <summary>The box art: the cached picture at once, else downloads it and shows it if the game is still selected.</summary>

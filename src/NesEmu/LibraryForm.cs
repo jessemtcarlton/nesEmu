@@ -83,6 +83,7 @@ public sealed partial class LibraryForm : Form
         {
             if (e.KeyCode == Keys.Up && SelectedIndex <= 0) { _search.Focus(); e.Handled = true; }
             else if (e.KeyCode == Keys.Back && _search.Text.Length > 0) { _search.Text = _search.Text[..^1]; e.Handled = true; }
+            else if (e.KeyCode is Keys.Right or Keys.Left && GroupKeyDown(e.KeyCode)) e.Handled = true; // a game's versions (LibraryForm.Groups.cs)
         };
         _list.ContextMenuStrip = _menu;
         _list.ShowItemToolTips = true;
@@ -122,6 +123,7 @@ public sealed partial class LibraryForm : Form
         bar.Controls.Add(_systemBtn);
         bar.Controls.Add(_region);
         bar.Controls.Add(_mapper);
+        bar.Controls.Add(_viewBtn); // LibraryForm.Groups.cs: grouping and the preferred regions
         Controls.Add(bar);
 
         // status (bottom)
@@ -132,6 +134,7 @@ public sealed partial class LibraryForm : Form
         BuildFolderMenu();
 
         MakeSystemButton(); // LibraryForm.Systems.cs
+        InitGroups(); // LibraryForm.Groups.cs
         _headerTip.SetToolTip(_region, "Show only the games released in this region.");
         _headerTip.SetToolTip(_mapper, "NES games only: show only the games on this cartridge board (iNES mapper).");
         foreach (var r in RegionChoices) _region.Items.Add(RomIndex.RegionLabel(r));
@@ -467,7 +470,7 @@ public sealed partial class LibraryForm : Form
     {
         var keep = SelectedEntry;
         EnsurePatched();
-        if (_index == null && _patched.Count == 0) _rows = new();
+        if (_index == null && _patched.Count == 0) ArrangeRows(new(), null);
         else
         {
             var q = new LibraryQuery
@@ -482,13 +485,13 @@ public sealed partial class LibraryForm : Form
                 Sort = ShownView == "*recent" ? LibrarySort.LastPlayed : (LibrarySort)L.Sort,
                 Descending = ShownView != "*recent" && L.Descending,
             };
-            _rows = (_index ?? EmptyIndex).Query(q, State, _patched);
+            ArrangeRows((_index ?? EmptyIndex).Query(q, State, _patched), keep); // one row per game, or per file (LibraryForm.Groups.cs)
         }
         _list.BeginUpdate();
         _list.SelectedIndices.Clear();
         _list.VirtualListSize = _rows.Count;
         _list.EndUpdate();
-        int sel = keep != null && _search.Text.Length == 0 ? _rows.FindIndex(r => r == keep || (keep.Patched != null && r.Key == keep.Key)) : -1;
+        int sel = keep != null && _search.Text.Length == 0 ? RowOf(keep, preferVersion: true) : -1;
         if (sel < 0 && _rows.Count > 0) sel = 0;
         if (sel >= 0) Select(sel);
         _list.Invalidate();
@@ -503,7 +506,8 @@ public sealed partial class LibraryForm : Form
         if (_index == null) return;
         string src = _index.FromIndex ? "index.csv" : "folder scan";
         string filt = (ShownSystem >= 0 ? " · " + ConsoleSystems.Name((ConsoleSystem)ShownSystem) : "") + (L.Region != 0 ? " · " + RomIndex.RegionLabel((RegionGroup)L.Region) : "") + (MapperShown && L.Mapper >= 0 ? " · mapper " + L.Mapper : "");
-        _status.Text = $"{_rows.Count} shown{filt}   ·   {_index.Entries.Count} in library ({src}, " +
+        string shown = L.Grouped ? GameGroups.CountText(_groups.Count, _fileCount) : _rows.Count.ToString(System.Globalization.CultureInfo.CurrentCulture);
+        _status.Text = $"{shown} shown{filt}   ·   {_index.Entries.Count} in library ({src}, " +
                        (_scanStatus.Length > 0 ? _scanStatus + ")" : $"loaded in {_index.LoadMs:0} ms)") +
                        (_patched.Count > 0 ? $" + {_patched.Count} patched" : "") + $"   ·   {Favourites(State.Favourites.Count + _settings.PatchedGames.Count(g => g.Favourite))}";
     }
@@ -534,6 +538,7 @@ public sealed partial class LibraryForm : Form
     {
         if (i < 0 || i >= _rows.Count) return new ListViewItem(new string[Headers.Length]);
         var e = _rows[i];
+        if (e.Patched == null && RowGroup(i) is { } group) return MakeGroupItem(e, group, RowIsVersion(i)); // LibraryForm.Groups.cs
         long played = State.LastPlayed(e);
         var item = new ListViewItem(new[]
         {
@@ -557,6 +562,10 @@ public sealed partial class LibraryForm : Form
     }
 
     static string MissingText(PatchedGame g) => LibraryText.MissingText(g);
+
+    /// <summary>The star a row shows: a game's row has it when any version is a favourite.</summary>
+    bool FavouriteShown(RomEntry e) =>
+        !RowIsVersion(SelectedIndex) && RowGroup(SelectedIndex) is { } g && e.Patched == null ? AnyFavourite(g) : State.IsFavourite(e);
 
     // ------------------------------------------------------------------ selection / keys
     int SelectedIndex => !_list.IsDisposed && _list.SelectedIndices.Count > 0 ? _list.SelectedIndices[0] : -1;
@@ -655,7 +664,10 @@ public sealed partial class LibraryForm : Form
     void ToggleFavourite()
     {
         if (SelectedEntry is not RomEntry e) return;
-        State.ToggleFavourite(e);
+        // a game's row: its star stands for every version, so it goes from all of them
+        if (!RowIsVersion(SelectedIndex) && RowGroup(SelectedIndex) is { } g && AnyFavourite(g))
+            foreach (var v in g.Versions) { if (State.IsFavourite(v)) State.ToggleFavourite(v); }
+        else State.ToggleFavourite(e);
         _settings.Save();
         if (ShownView == "*fav") Refilter(); else { _list.Invalidate(); UpdateStatus(); }
     }
@@ -665,7 +677,8 @@ public sealed partial class LibraryForm : Form
         _menu.Items.Clear();
         if (SelectedEntry is not RomEntry e) return false;
         _menu.Items.Add(new ToolStripMenuItem("&Play", null, (_, _) => OpenSelected()) { ShortcutKeyDisplayString = "Enter", Font = new Font(_menu.Font, FontStyle.Bold) });
-        _menu.Items.Add(new ToolStripMenuItem(State.IsFavourite(e) ? "Remove from &favourites" : "Add to &favourites", null, (_, _) => ToggleFavourite()) { ShortcutKeyDisplayString = "Ctrl+D" });
+        _menu.Items.Add(new ToolStripMenuItem(FavouriteShown(e) ? "Remove from &favourites" : "Add to &favourites", null, (_, _) => ToggleFavourite()) { ShortcutKeyDisplayString = "Ctrl+D" });
+        AddGroupMenuItems(SelectedIndex); // a game's versions and its default (LibraryForm.Groups.cs)
         if (State.LastPlayed(e) > 0)
             _menu.Items.Add(new ToolStripMenuItem("Remove from &recently played", null, (_, _) =>
             {
@@ -753,6 +766,7 @@ public sealed partial class LibraryForm : Form
         else if (L.BoxArt) ShowBoxArt(e);
         _preview.Invalidate();
         var lines = LibraryText.Details(e, State, _missing.Contains(e));
+        lines.AddRange(GroupDetails(SelectedIndex, e)); // LibraryForm.Groups.cs
         _details.Text = string.Join("\n", lines);
     }
 

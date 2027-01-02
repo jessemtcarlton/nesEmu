@@ -78,7 +78,8 @@ next start), open the plugins folder.
 ### Library
 
 The Library window's folder button holds the library settings: the folder, **Show library when BeamRacer starts without
-a game**, and box art. See [The library](library.md). The library scan also finds BIOS files for the BIOS settings' **From
+a game**, and box art; its **View ▾** button holds **Group versions of a game** and **Preferred regions** (also in
+Settings > Library and folders). See [The library](library.md). The library scan also finds BIOS files for the BIOS settings' **From
 library** choice ([Firmware](firmware.md#bios-files-in-the-library)).
 
 ### Auto states

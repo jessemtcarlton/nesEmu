@@ -261,8 +261,9 @@ The recordings' picture, size, quality and sound. See [Recording](recording.md).
 
 ### Library and folders
 
-The library folder, Show the library at start, box art and the folder of No-Intro DATs, with the Game & Watch artwork
-folder. See [The library](library.md).
+The library folder, Show the library at start, box art, **Group versions of a game** (on by default) and **Preferred
+regions** (Auto, the order of your system's locale, or a home region first), and the folder of No-Intro DATs, with the
+Game & Watch artwork folder. See [The library](library.md) and [Games and their versions](library.md#games-and-their-versions).
 
 ### Achievements
 
