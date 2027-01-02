@@ -18,7 +18,6 @@ static partial class Program
         string bios = Path.Combine(outDir, "saturn-test-bios.bin"), iso = Path.Combine(outDir, "saturntest.iso");
         File.WriteAllBytes(bios, SaturnTestImages.Bios());
         File.WriteAllBytes(iso, SaturnTestImages.DiscIso());
-        string? chosen = SaturnBiosFile.Chosen;
         SaturnBiosFile.Chosen = bios;
         try
         {
@@ -39,7 +38,9 @@ static partial class Program
             Check(host.FrameCounter == saved, "load state restores the frame");
             Check(_selftestErrors.Count == 0, "no errors");
         }
-        finally { _selftestErrors = null; host.Paused = true; SaturnBiosFile.Chosen = chosen; }
+        // the test BIOS stays chosen for the rest of the run (the Close game pass reopens this disc; without it the window asked
+        // for a BIOS and the run stopped at its time limit); the user's setting is not touched
+        finally { _selftestErrors = null; host.Paused = true; }
         Console.WriteLine($"selftest: saturn pass {(fail == 0 ? "ok" : "FAILED")}");
         return fail == 0 ? 0 : 99;
     }
