@@ -66,6 +66,15 @@ interface IAppUi
     void OpenFolder(string path);
     /// <summary>Renders <paramref name="movie"/> to <paramref name="path"/> with the progress window; the error, or null when written.</summary>
     Task<string?> RenderMovie(NesCore.Movie movie, string path, string movieName);
+
+    /// <summary>The game view's HDR line (Settings &gt; Video output &gt; HDR status).</summary>
+    string HdrStatus { get; }
+    /// <summary>The renderer settings changed (the Direct3D 11 view on or off, the HDR choices): the game view follows.</summary>
+    void RendererSettingsChanged();
+    /// <summary>What draws the game now: "Direct3D 11 (adapter)", "GPU shaders (Skia)" or "CPU filters".</summary>
+    string RendererName { get; }
+    /// <summary>The VR settings window (Settings &gt; VR &gt; VR settings).</summary>
+    void ShowVrSettings();
 }
 
 /// <summary>

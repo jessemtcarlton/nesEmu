@@ -19,6 +19,7 @@ older than its source.
 | `src/BeamRacer.Host` | The platform-free half of the desktop front end, shared by the Windows app and the cross-platform app: `EmulatorHost` (the emulation thread, pacing, every feature file), the input hub (`Input`, `InputMap`, tilt, pad model), `Settings`, the plugin loader and `HostStartup`. No WinForms; its few Win32 calls (timer resolution, waitable timer, MMCSS) run only under `OperatingSystem.IsWindows()`; the platform comes in through `IHostPlatform` (keys, controllers, sound, camera, video writer, compositor clock). | ~7.4k lines |
 | `src/NesEmu` | Windows front end (builds `BeamRacer.exe`; the product is BeamRacer, the C# projects keep their NesEmu / NesCore / NesAndroid names): WinForms, Direct3D 11 presentation, WASAPI/waveOut audio, Raw Input/XInput, Media Foundation, every dialog and viewer, and `WindowsPlatform` (its `IHostPlatform`). | ~24k lines |
 | `src/BeamRacer.Avalonia` | The cross-platform desktop app (preview; `docs/AVALONIA.md`): Avalonia UI windows and menus, the CPU picture path into a bitmap, SDL 3 sound and controllers (`Platform/`), and a headless `--selftest`. References `BeamRacer.Host`. Builds for win-x64, linux-x64 and osx-arm64. | ~1.7k lines |
+| `src/BeamRacer.D3D` | The Direct3D 11 game view both desktop apps draw with on Windows: `D3DRenderer` (flip-model swap chain, the shared HLSL filter programs, the HDR pass), `GpuFrame` / `GpuFrameBuilder` (what one draw needs from the host: the picture, signal stage, TV frame, slowdown mark, Lua overlay and input display), `HdrOutput` / `HdrMonitor` (scRGB output on HDR monitors) and the OpenXR headset view (`Vr/`). No UI framework: each app hands it a window handle and draws its own HUD text. Targets net11.0 with the assembly marked Windows-only, so the cross-platform app references it and calls it under `OperatingSystem.IsWindows()`. References `BeamRacer.Host` and Vortice. | ~2k lines |
 | `src/NesAndroid` | Android front end: activities, GLES presentation, AudioTrack, gamepads and touch, SAF storage. | ~12k lines |
 | `src/Z80Core` | A self-contained Zilog Z80 (`Z80Core.Z80` driven through `IZ80Bus`: memory, ports, interrupt acknowledge), every documented and undocumented opcode, exact T-states. No dependencies; shared by the Sega 8-bit core and the later Mega Drive core. Clean room: `docs/cleanroom/SMSCORE.md`. | ~0.9k lines |
 | `src/SmsCore` | The Sega 8-bit core (`SmsCore.Sms`): SG-1000, Master System / Mark III and Game Gear as three models of one core (VDP, SN76489, YM2413, mappers). References `NesCore` and `Z80Core`. | ~2.3k lines |
@@ -35,7 +36,7 @@ older than its source.
 | `tools/NesTest` | Headless test runner: one command per feature, test-ROM suites, baselines, fuzzer, tools (scoreboard, diff against Mesen). References `BeamRacer.Host` to test the desktop host's settings, input mapping and plugin loading. | ~28k lines |
 
 The Android app references `NesCore` (and the cores); both desktop apps reference `BeamRacer.Host`, which references `NesCore`
-and the cores. `NesTest` references `NesCore` and `BeamRacer.Host`, and links the Media Foundation files of `NesEmu`.
+and the cores, and `BeamRacer.D3D` (Windows drawing), which references `BeamRacer.Host`. `NesTest` references `NesCore` and `BeamRacer.Host`, and links the Media Foundation files of `NesEmu`.
 
 ### Look and feel ("Night Drive")
 
@@ -259,7 +260,7 @@ alternated within the last 30 frames, so a game that stops (or never starts) sho
 desktop host composes a glasses game with the chosen view (Emulation > 3-D glasses, off by default) through the Virtual Boy's
 wide path (`EmulatorHost.Stereo.cs`; `FrameSource` is the composed size, `CoreSource` the console's for recordings). VR
 (`NesCore.Vr`): `VrFeed` takes each shown frame from the emulation thread (both eyes of a stereo core, else the shown picture)
-and a headset thread takes the newest, so the emulator keeps its own timing. Desktop OpenXR (`src/NesEmu/Vr`): own minimal
+and a headset thread takes the newest, so the emulator keeps its own timing. Desktop OpenXR (`src/BeamRacer.D3D/Vr`, both desktop apps on Windows): own minimal
 bindings (`OpenXr.cs`, every function through `xrGetInstanceProcAddr` of the Khronos loader `openxr_loader.dll` next to the exe,
 else the active runtime directly), `OpenXrRuntime` (XR_KHR_D3D11_enable, a D3D11 device of its own on the runtime's adapter,
 composition quad layers only: no shaders) behind `IXrRuntime`, driven by `XrSessionMachine` (headset off/on, focus loss pauses,

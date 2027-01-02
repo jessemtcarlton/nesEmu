@@ -140,6 +140,7 @@ static partial class SelfTest
         MenuScope(menus, system);
         if (!_hudChecked) HudChecks(session, commands, tag);
         if (!_gpuChecked && host.NesActive) GpuChecks(session, commands, tag);
+        if (!_d3dChecked && host.NesActive) Direct3DChecks(session, commands, ui, tag); // SelfTest.Direct3D.cs
         if (!_inputChecked && host.NesActive) InputChecks(session, commands, tag);
         if (!_movieChecked && host.NesActive) MovieChecks(session, commands, ui, menus, tag, outDir);
         if (!_netplayChecked && host.NesActive) NetplayChecks(session, commands, ui, menus, rom);
@@ -423,6 +424,13 @@ static partial class SelfTest
     sealed class TestUi : IAppUi
     {
         public string Last { get; private set; } = "";
+        public string HdrStatus => "HDR: needs the Direct3D 11 game view";
+        /// <summary>How often the renderer settings changed, and the VR settings window was asked for.</summary>
+        public int RendererChanges { get; private set; }
+        public int VrSettingsShown { get; private set; }
+        public void RendererSettingsChanged() => RendererChanges++;
+        public string RendererName => "CPU filters";
+        public void ShowVrSettings() => VrSettingsShown++;
         /// <summary>The help page last asked for (F1).</summary>
         public string? HelpTarget { get; private set; }
         public void OpenGameDialog(ConsoleSystem? asSystem = null) { }

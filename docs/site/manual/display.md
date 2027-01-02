@@ -188,20 +188,30 @@ Settings > **Video output** (both desktop apps):
 The red slowdown mark is a row of Settings > **On-screen display**: see
 [Troubleshooting](troubleshooting.md#the-red-slowdown-mark).
 
-In the cross-platform app (preview) **GPU** is Skia's shaders (preview) and **CPU** the CPU filters (the default). The GPU shaders are the same filter programs, run by Skia where it draws on a GPU; without a
-GPU the CPU filters draw. Running the shaders on a GPU is not yet tested (unverified). Its **Sync** row has the same four
-sync choices, with either renderer. **lock to display refresh** waits for the vertical blank of the monitor the window is on
-(Windows only; elsewhere the choice is greyed out); the picture is still drawn by the window, so this locks the game's speed
-and sound to the display but not each frame to one refresh (unverified: it has not been run on a display yet). The
-variable-refresh choice paces by the timer there, as automatic and timer do.
+In the cross-platform app (preview) on Windows, **Direct3D 11 game view** (on by default) draws the game with the Windows
+app's own Direct3D 11 view: the same shaders, HDR output (below) and vsync-locked presents, with the same four **Sync**
+choices. The TV frame, the slowdown mark, Lua drawing, the input display and the on-screen display are drawn over the picture
+as in the Windows app. If Direct3D 11 cannot start (or the graphics card is lost) the status line says why and Skia draws the
+game instead; turning **Direct3D 11 game view** off and on tries again. Turn it off to draw with Skia as on Linux and macOS.
+The Direct3D view has not been run on a real window yet (unverified: present, resize, fullscreen and the mouse over it).
+
+With Skia (Linux, macOS, or the Direct3D view off) **Renderer** **GPU** is Skia's shaders (preview) and **CPU** the CPU
+filters (the default); on Windows the row is greyed while the Direct3D view is on. The GPU shaders are the same filter
+programs, run by Skia where it draws on a GPU; without a GPU the CPU filters draw. Running the shaders on a GPU is not yet
+tested (unverified). Its **Sync** row has the same four sync choices, with either renderer. **lock to display refresh**
+waits for the vertical blank of the monitor the window is on (Windows only; elsewhere the choice is greyed out); the picture
+is still drawn by the window, so this locks the game's speed and sound to the display but not each frame to one refresh
+(unverified: it has not been run on a display yet). The variable-refresh choice paces by the timer there, as automatic and
+timer do.
 
 Android: Settings > **Video output** > **Renderer** (OpenGL ES (GPU shaders), Canvas (fallback)) and **Lock to display refresh
 (smooth, audio rate control)**. On Android 11 and newer the app asks the display for the game's refresh rate.
 
 ## HDR displays (desktop)
 
-When the window's monitor is in Windows HDR mode, BeamRacer by default outputs scRGB that looks exactly like SDR (the
-Windows app's Settings > **Video output**, **HDR displays** and **HDR brightness**):
+When the window's monitor is in Windows HDR mode, BeamRacer by default outputs scRGB that looks exactly like SDR (Settings >
+**Video output**, **HDR displays** and **HDR brightness**: the Windows app, and the cross-platform app on Windows with the
+Direct3D 11 game view; unverified there on an HDR monitor):
 
 - **HDR displays: scRGB output that looks exactly like SDR (no Windows Auto HDR)** (default).
 - **HDR displays: always 8-bit SDR output (Windows Auto HDR may apply)**.

@@ -30,17 +30,28 @@ sealed partial class GameView
     void DrawHud(DrawingContext context)
     {
         var lines = HudLines();
-        if (lines.Count == 0) return;
-        double y = 4;
+        if (lines.Count > 0) LayOutHud(context, lines);
+    }
+
+    /// <summary>Draws the lines at (4, 4) with a one-pixel shadow, or only measures them when <paramref name="context"/> is null; the
+    /// size from (0, 0) that they cover. The Skia path draws them straight onto the view, the Direct3D path into its HUD image.</summary>
+    static Size LayOutHud(DrawingContext? context, List<HudLine> lines)
+    {
+        double y = 4, w = 0;
         foreach (var l in lines)
         {
             var face = l.Mono ? MonoFace : HudFace;
-            double size = l.Mono ? 14.5 : 14.5;
-            var shadow = new FormattedText(l.Text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, face, size, Brushes.Black);
+            const double size = 14.5;
             var text = new FormattedText(l.Text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, face, size, HudBrushes[(int)l.Color]);
-            context.DrawText(shadow, new Point(5, y + 1));
-            context.DrawText(text, new Point(4, y));
+            if (context != null)
+            {
+                var shadow = new FormattedText(l.Text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, face, size, Brushes.Black);
+                context.DrawText(shadow, new Point(5, y + 1));
+                context.DrawText(text, new Point(4, y));
+            }
+            w = Math.Max(w, text.Width);
             y += text.Height * 0.95;
         }
+        return new Size(4 + w + 2, y + 4);
     }
 }

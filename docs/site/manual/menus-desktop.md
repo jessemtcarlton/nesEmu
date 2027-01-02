@@ -18,8 +18,8 @@ side A/B, Switch side / next disk) above the drives that the Windows app's Media
 Pause, Frame advance, Frame rewind, Reset, Power cycle, Fast-forward, Slow motion, Speed (the speeds), Rewind, the plugin
 platform's commands (Platforms) and Game Boy: camera and tilt. **File** has **Battery Save** (Export, Import, the saves
 folder, Sync now), **Auto states** (this game's states), **Open screenshots folder** and **Settings…**; **View** has
-**Fullscreen**, Filter, Video signal, Aspect ratio, Layers, TV frame, Show FPS, On-screen display, **HD pack** and
-**Picture settings…**; **Input** has the Family BASIC keyboard mode and tape, keyboard capture, Paste text into the
+**Fullscreen**, Filter, Video signal, Aspect ratio, Layers, TV frame, Show FPS, On-screen display, **HD pack**, **VR
+headset** and **Recenter VR view** (Windows only) and **Picture settings…**; **Input** has the Family BASIC keyboard mode and tape, keyboard capture, Paste text into the
 machine, Stop typing and Autofire / autohold (TAS); **Help** has **Licences…**. Its Tools and Debug menus have the same
 tools as below (Lua Script Window… with line numbers and the same syntax colours; Chip Studio…; Debugger…, Code/Data
 Logger…, CPU / PPU Status, Audio viewer, Chip Debugger, the IDE and GDB servers and strict hardware mode). What it still

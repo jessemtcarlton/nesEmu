@@ -102,6 +102,8 @@ sealed class MainWindow : Window, IAppUi
         _nsf = new NsfPlayerPanel(session.Host, this, _commands.TogglePause) { IsVisible = false };
         var middle = new Panel();
         middle.Children.Add(_view);
+        if (_view.Surface is { } surface) middle.Children.Add(surface); // the Direct3D 11 view's native window over it (Windows)
+        _view.RendererChanged += Status;
         middle.Children.Add(_music);
         middle.Children.Add(_nsf);
         dock.Children.Add(middle);
@@ -143,6 +145,8 @@ sealed class MainWindow : Window, IAppUi
             session.Host.DebugLaunch = null;
             if (session.Host.Presenter == _vblank) session.Host.Presenter = null;
             _vblank?.Dispose();
+            _view.ShutdownD3D(); // before the window goes: the emulation thread presents into its native window
+            _commands.CloseVr();
             session.Host.SaveExitState(); // the "on close" auto state, as the Windows app writes it at exit
             BatterySyncModel.OnExit(session.Host, session.Settings); // the save sync folder, as the Windows app syncs at exit
         };
@@ -186,6 +190,7 @@ sealed class MainWindow : Window, IAppUi
         SyncLuaCanvases();
         bool nsf = host.Nsf != null, music = host.MusicActive && !nsf;
         if (_music.IsVisible != music || _nsf.IsVisible != nsf) { _music.IsVisible = music; _nsf.IsVisible = nsf; _view.IsVisible = !music && !nsf; }
+        _view.SyncSurface(); // the Direct3D view's window shows while a game's picture does (GameView.D3D.cs)
         // controller hotkeys (polled: they have no key events)
         UInt128 fired = _controllersOpen ? 0 : host.Input.PollPadHotkeys(); // the Controllers window reads the pads itself
         for (int h = 0; fired != 0; h++, fired >>= 1) if ((fired & 1) != 0) _commands.RunHotkey((Hotkey)h);
@@ -211,6 +216,7 @@ sealed class MainWindow : Window, IAppUi
         {
             _titleAt = now + 500;
             FollowDisplay(host);
+            _commands.FeedVrDisplay();
             Title = host.IsLoaded
                 ? $"BeamRacer (preview) - {host.RomName} [{ConsoleSystems.Name(host.RunningSystem)}, {host.Fps:0.0} fps{(host.Paused ? ", paused" : "")}]"
                 : "BeamRacer (cross-platform preview)";
@@ -221,6 +227,13 @@ sealed class MainWindow : Window, IAppUi
     /// host then paces by its timer, as before).</summary>
     void FollowDisplay(EmulatorHost host)
     {
+        if (_view.D3DPresenter is { } d3d)
+        {
+            // the Direct3D view presents every frame and waits on its swap chain, whatever the sync choice (as the Windows app)
+            _view.FollowD3D(WindowState == WindowState.Minimized);
+            if (host.Presenter != d3d) host.Presenter = d3d;
+            return;
+        }
         if (_vblank == null) return;
         bool want = host.Sync == EmulatorHost.SyncMode.Display;
         if (want) _vblank.Follow(this);
@@ -534,6 +547,30 @@ sealed class MainWindow : Window, IAppUi
     public async Task<string?> ClipboardText() => Clipboard is { } cb ? await cb.TryGetTextAsync().ConfigureAwait(true) : null;
 
     public bool IsFullscreen => _fullscreen;
+
+    public string HdrStatus => _view.HdrStatus;
+    public string RendererName => _view.RendererName;
+
+    /// <summary>The Direct3D 11 view was turned on or off, or an HDR choice changed: the view follows at once.</summary>
+    public void RendererSettingsChanged()
+    {
+        if (_session.Settings.Direct3DView) _view.RetryD3D(); // turned on again: a failed start is tried once more
+        _view.SyncSurface();
+        _view.ApplyHdrSettings();
+        FollowDisplay(_session.Host);
+        _view.InvalidateVisual();
+    }
+
+    VrSettingsWindow? _vrSettings;
+
+    /// <summary>Settings &gt; VR &gt; VR settings: one window, raised when open.</summary>
+    public void ShowVrSettings()
+    {
+        if (_vrSettings != null) { _vrSettings.Activate(); return; }
+        _vrSettings = new VrSettingsWindow(_session.Settings, _commands.VrSettingsChanged);
+        _vrSettings.Closed += (_, _) => _vrSettings = null;
+        _vrSettings.Show(this);
+    }
 
     /// <summary>View &gt; Fullscreen (and its hotkey), as the Windows app: the menu and status bar go, the menu comes back while the
     /// mouse is at the top edge.</summary>

@@ -51,17 +51,19 @@ follow changes made in the menus or by a hotkey. F1 opens this page of the help 
   values; a row that restarts the game still waits for OK. Rows that are greyed are left as they are.
 - Turning on **Hardcore mode** while a game with achievements runs asks first, as the menu does.
 
-The cross-platform app's window has no **Window scale**, **HDR** (nor **HDR status**), **Achievement notifications**, **VR settings**, **Hold
-key = fast-forward** or **Plugin platform settings** rows: those are the Windows app's. It has no **Unlock sound** row
+The cross-platform app's window has no **Window scale**, **Achievement notifications**, **Hold key = fast-forward** or
+**Plugin platform settings** rows: those are the Windows app's. Its **HDR** rows, **HDR status** and **VR settings** work
+on Windows only (with the Direct3D 11 game view for HDR; elsewhere they say why they are greyed), and it has a row of its
+own, **Direct3D 11 game view** (Video output). It has no **Unlock sound** row
 either (that app plays no unlock sound).
 
 ### In the Windows app
 
 ![The Windows app's Settings window at the Video page: the page list with the search box on the left, the picture's rows on the right, Reset this page, OK and Cancel at the bottom](../img/manual/settings-window-windows.png)
 
-- **Its own rows**: Window scale (Video), HDR displays, HDR brightness and HDR status (Video output; see
-  [Display](display.md#hdr-displays-desktop)), Hold key = fast-forward… (Input, the Controllers window's Hotkeys tab),
-  Achievement notifications and the unlock sound (Achievements) and VR settings… (VR).
+- **Its own rows**: Window scale (Video), Hold key = fast-forward… (Input, the Controllers window's Hotkeys tab),
+  Achievement notifications and the unlock sound (Achievements). HDR displays, HDR brightness and HDR status (Video output;
+  see [Display](display.md#hdr-displays-desktop)) and VR settings… (VR) are in the cross-platform app too, on Windows.
 - **Rows from other pages** follow the page's own rows, named with their system when the label does not say it ("Game
   Boy Advance: BIOS" on the Firmware page). A run of rows greyed for one reason (the eight Vs. System switches) gives the
   reason once, under the last of them.
@@ -120,10 +122,14 @@ NTSC composite (generated), and it still shows the sliders' colours then. The me
 ### Video output
 
 **Renderer** (GPU shaders or CPU filters) and **Sync** (how the emulation keeps time; lock to display refresh is greyed
-where this system has no display clock yet). The Windows app adds **HDR displays**, **HDR brightness** and **HDR status**,
+where this system has no display clock yet). The cross-platform app adds **Direct3D 11 game view** (Windows, on by default:
+the Windows app's Direct3D 11 view, its shaders, HDR and vsync; off: Skia draws the game; **Renderer** is greyed while it is
+on, see [Display](display.md#renderer-and-sync-desktop)). Both desktop apps on Windows have **HDR displays**, **HDR
+brightness** and **HDR status** (the cross-platform app with the Direct3D 11 game view),
 one line on the window's monitor and what the picture goes out as: "Display: SDR - standard 8-bit output", "Display: HDR -
 scRGB output, white 240 nits (Windows SDR content brightness)", "Display: HDR - SDR output forced (Windows Auto HDR may
-apply)", "Display: HDR - scRGB unavailable (…), SDR output", or "HDR: needs the Direct3D 11 renderer" with the CPU renderer.
+apply)", "Display: HDR - scRGB unavailable (…), SDR output", or "HDR: needs the Direct3D 11 renderer" with the CPU renderer
+("HDR: needs the Direct3D 11 game view" in the cross-platform app while Skia draws).
 It follows a change of the HDR rows at once and a change of the display within two seconds.
 
 ### On-screen display
@@ -284,8 +290,8 @@ Allow sending games to players (host), with the No-Intro DAT folder. See [Netpla
 
 ### VR
 
-3-D glasses games and the Virtual Boy display, both also on other pages (the VR headset's settings and the red / blue
-split are the Windows and Android apps' rows).
+3-D glasses games and the Virtual Boy display, both also on other pages, and the VR headset's settings (both desktop apps;
+the cross-platform app on Windows only). The red / blue split is the Android app's row.
 
 ### Debugging
 

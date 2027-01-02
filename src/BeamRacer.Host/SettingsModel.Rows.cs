@@ -63,9 +63,17 @@ public sealed partial class SettingsModel
     /// <summary>A choice among <paramref name="values"/> kept in one setting (the index of the value; -1 when the setting holds another).</summary>
     static SettingRow PickOf<T>(string key, string label, string tip, T[] values, Func<T, string> name, Func<SettingsModel, T> get, Action<SettingsModel, T> set,
         ConsoleSystem[]? systems = null, string? entry = null, string? partOf = null, SettingLimits limits = SettingLimits.None, SettingApps apps = SettingApps.Desktop,
-        bool appApplies = false, string words = "", Func<SettingsModel, T, bool>? valueOn = null) =>
+        bool appApplies = false, string words = "", Func<SettingsModel, T, bool>? valueOn = null, Func<SettingsModel, string?>? off = null) =>
         Pick(key, label, tip, [.. values.Select(name)], m => Array.IndexOf(values, get(m)), (m, i) => set(m, values[i]), systems, entry, partOf, limits, apps, appApplies, words,
-            valueOn == null ? null : (m, i) => i >= 0 && i < values.Length && valueOn(m, values[i]));
+            valueOn == null ? null : (m, i) => i >= 0 && i < values.Length && valueOn(m, values[i]), off);
+
+    /// <summary>Why a row of the Direct3D 11 view is greyed out in the cross-platform app.</summary>
+    const string WindowsOnly = "Windows only.", Direct3DDraws = "Off while the Direct3D 11 game view is on: it always draws with the shaders.",
+        NeedsDirect3D = "Needs the Direct3D 11 game view.";
+
+    /// <summary>The HDR rows: the Windows app always has its Direct3D view; the cross-platform app only on Windows with the view on.</summary>
+    static string? HdrOff(SettingsModel m) =>
+        m.App != SettingApps.Avalonia ? null : !OperatingSystem.IsWindows() ? WindowsOnly : m.S.Direct3DView ? null : NeedsDirect3D;
 
     static SettingRow Slider(string key, string label, string tip, int min, int max, string unit, Func<SettingsModel, int> get, Action<SettingsModel, int> set,
         ConsoleSystem[]? systems = null, string? entry = null, string? partOf = null, SettingApps apps = SettingApps.Desktop, bool appApplies = false, int step = 1,
@@ -279,16 +287,22 @@ public sealed partial class SettingsModel
             Pick("renderer", "Renderer", "How the picture is drawn: on the graphics card (shaders, vsync) or by the processor.", ["GPU", "CPU"],
                 m => m.App == SettingApps.Avalonia ? (m.S.SkiaShaders ? 0 : 1) : (m.S.Renderer == "GDI" ? 1 : 0),
                 (m, i) => { if (m.App == SettingApps.Avalonia) m.S.SkiaShaders = i == 0; else m.S.Renderer = i == 0 ? "D3D11" : "GDI"; },
-                entry: "renderer", apps: SettingApps.All, appApplies: true, words: "direct3d d3d gdi skia shaders"),
+                entry: "renderer", apps: SettingApps.All, appApplies: true, words: "direct3d d3d gdi skia shaders",
+                off: m => m.App == SettingApps.Avalonia && OperatingSystem.IsWindows() && m.S.Direct3DView ? Direct3DDraws : null),
+            Switch("renderer-d3d", "Direct3D 11 game view", "Draws the game as the Windows app does: its shaders, HDR and vsync. Off: Skia draws it. Windows only.",
+                m => m.S.Direct3DView, (m, on) => m.S.Direct3DView = on, partOf: "renderer", apps: SettingApps.Avalonia, appApplies: true,
+                words: "direct3d d3d skia hdr gpu native", off: m => OperatingSystem.IsWindows() ? null : WindowsOnly),
             PickOf("sync", "Sync", "How the emulation keeps time: exact console speed, the display's refresh, a timer or variable refresh.", [.. EmulatorHost.SyncChoices.Select(c => c.Mode)],
                 mode => EmulatorHost.SyncChoices.First(c => c.Mode == mode).Name.Replace("Sync: ", "", StringComparison.Ordinal),
                 m => (EmulatorHost.SyncMode)m.S.SyncMode, (m, mode) => { m.S.SyncMode = (int)mode; m.H.Sync = mode; }, entry: "sync", apps: SettingApps.All, words: "vsync vrr g-sync freesync pacing"),
             PickOf("hdr", "HDR displays", "On an HDR display: scRGB that looks exactly like SDR, or always 8-bit SDR (Windows Auto HDR may apply).", [0, 1],
-                v => v == 0 ? "scRGB that looks like SDR" : "Always 8-bit SDR", m => m.S.HdrOutput, (m, v) => m.S.HdrOutput = v, entry: "hdr", apps: SettingApps.Windows, appApplies: true),
+                v => v == 0 ? "scRGB that looks like SDR" : "Always 8-bit SDR", m => m.S.HdrOutput, (m, v) => m.S.HdrOutput = v, entry: "hdr", apps: SettingApps.Desktop, appApplies: true,
+                off: HdrOff),
             PickOf("hdr-nits", "HDR brightness", "How bright white is on an HDR display; or as Windows shows SDR content.", [0, 80, 120, 160, 200, 240, 280, 320, 400, 480],
-                n => n == 0 ? "Match Windows SDR content brightness" : n + " nits", m => m.S.HdrWhiteNits, (m, n) => m.S.HdrWhiteNits = n, partOf: "hdr", apps: SettingApps.Windows, appApplies: true),
+                n => n == 0 ? "Match Windows SDR content brightness" : n + " nits", m => m.S.HdrWhiteNits, (m, n) => m.S.HdrWhiteNits = n, partOf: "hdr", apps: SettingApps.Desktop, appApplies: true,
+                off: HdrOff),
             Info("hdr-status", "HDR status", "Whether the display takes HDR, and what the picture is sent as now (Direct3D 11 renderer).", m => m.A.HdrStatus, "hdr",
-                SettingApps.Windows, words: "display output scrgb sdr"), // the Windows app's Direct3D path is the only one with HDR output
+                SettingApps.Desktop, words: "display output scrgb sdr"), // the Direct3D 11 view (both desktop apps on Windows) is the only one with HDR output
 
             // ---- On-screen display
             Switch("show-fps", "Show FPS", "Frames per second in the corner.", m => m.S.ShowFps, (m, on) => m.S.ShowFps = on, entry: "show-fps", apps: SettingApps.All, appApplies: true),
@@ -597,8 +611,8 @@ public sealed partial class SettingsModel
                 m => m.S.RaNotify, (m, n) => m.S.RaNotify = n, entry: "ra-notify", apps: SettingApps.Windows, appApplies: true, words: "retroachievements toast"),
             Switch("np-send", "Allow sending games to players (host)", "As the host, send the game to a player who does not have it.", m => m.S.NetplayRomSending,
                 (m, on) => m.S.NetplayRomSending = on, entry: "np-send", words: "netplay"),
-            Opens("vr-settings", "VR settings", "The virtual screen's size, distance and room, for a headset.", entry: "vr-settings", apps: SettingApps.Windows | SettingApps.Android,
-                words: "headset openxr cardboard"),
+            Opens("vr-settings", "VR settings", "The virtual screen's size, distance and room, for a headset.", entry: "vr-settings", apps: SettingApps.All,
+                words: "headset openxr cardboard", off: m => m.App == SettingApps.Avalonia && !OperatingSystem.IsWindows() ? WindowsOnly : null),
             AndroidOnly("anaglyph-split", "Red / blue 3-D pictures in Cardboard", SettingRowKind.Choice, "Red / cyan pictures as one per eye in a Cardboard viewer.", "anaglyph-split",
                 ["Off", "Red left", "Red right"]),
             Switch("ide-server", "IDE debug server", IdeToolsModel.DapTip, m => m.S.DebugServer, (m, on) => m.S.DebugServer = on, entry: "ide-server",
@@ -709,7 +723,7 @@ public sealed partial class SettingsModel
         ("video", "Video", null, ["scale", "aspect", "integer", "signal", "merge", "hue", "saturation", "sharpness", "filter", "curvature", "scanlines", "bloom", "mask", "masktype",
             "rotation", "tube", "top", "bottom", "left", "right", "tvframe", "glass", "handheld", "shell", "backlight", "gbpalette", "nes-palette", "pal-file", "ntsc-hue",
             "ntsc-saturation", "ntsc-brightness", "ntsc-contrast", "ntsc-gamma", "ntsc-preview", "glasses", "cutout"], []),
-        ("video-output", "Video output", null, ["renderer", "sync", "hdr", "hdr-nits", "hdr-status"], []),
+        ("video-output", "Video output", null, ["renderer", "renderer-d3d", "sync", "hdr", "hdr-nits", "hdr-status"], []),
         ("osd", "On-screen display", null, ["show-fps", "slowdown-flash", "slowdown-counts", "osd-frame", "osd-lag", "osd-input", "osd-rerecords", "osd-movie", "idmode", "idcorner", "idsize",
             "idopacity", "tas-bar"], []),
         ("sound", "Sound", null, ["stereo", "volume", "mute", "pitch"], ["md-lowpass", "md-ladder", "snes-interp", "ps1-interp"]),

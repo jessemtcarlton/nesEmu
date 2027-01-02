@@ -37,6 +37,7 @@ sealed partial class GameView : Control
         ClipToBounds = true;
         session.Host.FrameReady += OnFrameReady;
         GpuPicture.GpuUnavailable += OnFrameReady; // the CPU path draws the picture again
+        InitD3D(); // GameView.D3D.cs: the Direct3D 11 view on Windows
     }
 
     // Scripts' mouse (emu.getMouseState, input.get, gui.mouse, the bars' m:mouse()) is reported by the shared PointerDevices
@@ -48,7 +49,12 @@ sealed partial class GameView : Control
     void OnFrameReady()
     {
         if (Interlocked.Exchange(ref _repaintQueued, 1) == 0)
-            Dispatcher.UIThread.Post(() => { Volatile.Write(ref _repaintQueued, 0); InvalidateVisual(); }, DispatcherPriority.Render);
+            Dispatcher.UIThread.Post(() =>
+            {
+                Volatile.Write(ref _repaintQueued, 0);
+                if (D3DShown) UpdateD3DHud(); // Direct3D draws the picture itself (GameView.D3D.cs); only its HUD image is made here
+                else InvalidateVisual();
+            }, DispatcherPriority.Render);
     }
 
     public override void Render(DrawingContext context)
@@ -56,6 +62,13 @@ sealed partial class GameView : Control
         ArgumentNullException.ThrowIfNull(context);
         var bounds = new Rect(Bounds.Size);
         context.FillRectangle(Brushes.Black, bounds);
+        if (D3DShown)
+        {
+            // the native window covers this control: Direct3D draws the picture and everything over it
+            D3D?.Invalidate();
+            UpdateD3DHud();
+            return;
+        }
         double scale = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
         var host = _session.Host;
         var o = _session.View;
@@ -191,6 +204,7 @@ sealed partial class GameView : Control
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        ShutdownD3D();
         _session.Host.FrameReady -= OnFrameReady;
         GpuPicture.GpuUnavailable -= OnFrameReady;
         _bitmap?.Dispose();

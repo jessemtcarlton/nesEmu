@@ -197,6 +197,14 @@ dotnet_diagnostic.CA2000.severity = suggestion
 dotnet_diagnostic.CA2213.severity = suggestion
 dotnet_diagnostic.CA2000.severity = suggestion
 
+[src/BeamRacer.D3D/**.cs]
+# The Windows app's Direct3D view and VR code, moved out of src/NesEmu unchanged: its Direct3D objects (textures re-made on
+# a size change, swap chains, the OpenXR runtime's chains released by Close) are checked by hand as they were there, and
+# XrException never leaves the two desktop apps (internal; this assembly was part of the exe).
+dotnet_diagnostic.CA2213.severity = suggestion
+dotnet_diagnostic.CA2000.severity = suggestion
+dotnet_diagnostic.CA1064.severity = suggestion
+
 [src/BeamRacer.Avalonia/**.cs]
 # Avalonia: controls and windows are owned by the visual tree and release their bitmaps and tokens when they leave it (or are
 # closed), and the sound device is handed to the host, which disposes it at shutdown; the analyzers cannot see either.

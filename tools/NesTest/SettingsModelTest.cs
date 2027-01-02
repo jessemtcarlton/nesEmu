@@ -362,7 +362,7 @@ static class SettingsModelTest
     {
         var expect = new (string Key, SettingRowKind Kind, string Page, SettingApps Apps)[]
         {
-            ("hdr-status", SettingRowKind.Info, "video-output", SettingApps.Windows),
+            ("hdr-status", SettingRowKind.Info, "video-output", SettingApps.Desktop),
             ("slowdown-counts", SettingRowKind.Info, "osd", SettingApps.All),
             ("turbo-keys", SettingRowKind.Info, "input", SettingApps.Desktop),
             ("ntsc-preview", SettingRowKind.Preview, "video", SettingApps.All),
@@ -380,9 +380,23 @@ static class SettingsModelTest
         SettingsModel.ApplyToHost(settings, host);
         var ui = new FakeApp { HdrStatus = "Display: HDR - scRGB output, white 203 nits" };
         var m = new SettingsModel(settings, host, ui, SettingApps.Windows);
+        var ava = new SettingsModel(settings, host, ui, SettingApps.Avalonia);
         Check(m.PagesFor(null).First(p => p.Id == "video-output").Rows.Any(r => r.Key == "hdr-status")
-            && !new SettingsModel(settings, host, ui, SettingApps.Avalonia).PagesFor(null).Any(p => p.Rows.Any(r => r.Key == "hdr-status")),
-            "read-only rows: the HDR line is the Windows app's only");
+            && ava.PagesFor(null).First(p => p.Id == "video-output").Rows.Any(r => r.Key == "hdr-status")
+            && !new SettingsModel(settings, host, ui, SettingApps.Android).PagesFor(null).Any(p => p.Rows.Any(r => r.Key == "hdr-status")),
+            "read-only rows: the HDR line is in both desktop apps (the Direct3D 11 view), not on Android");
+        // the cross-platform app's Direct3D 11 view: its switch, the Skia renderer row greyed while it is on, the HDR rows' reason
+        var d3d = SettingsModel.Row("renderer-d3d");
+        bool win = OperatingSystem.IsWindows();
+        Check(d3d.Apps == SettingApps.Avalonia && d3d.PartOf == "renderer" && settings.Direct3DView
+            && (win ? ava.OffReason(d3d) == null && ava.OffReason(SettingsModel.Row("renderer")) != null && ava.OffReason(SettingsModel.Row("hdr")) == null
+                    : ava.OffReason(d3d) == "Windows only." && ava.OffReason(SettingsModel.Row("hdr")) == "Windows only.")
+            && m.OffReason(SettingsModel.Row("renderer")) == null && m.OffReason(SettingsModel.Row("hdr")) == null,
+            $"renderer-d3d: the cross-platform app's Direct3D 11 view switch, on by default; Renderer greyed while it is on ({ava.OffReason(SettingsModel.Row("renderer"))}); the Windows app's rows untouched");
+        settings.Direct3DView = false;
+        Check(!win || (ava.OffReason(SettingsModel.Row("renderer")) == null && ava.OffReason(SettingsModel.Row("hdr")) == "Needs the Direct3D 11 game view."),
+            $"renderer-d3d off: Renderer chooses Skia's path again and HDR says it needs the view ({ava.OffReason(SettingsModel.Row("hdr"))})");
+        settings.Direct3DView = true;
 
         // the HDR line: the app's own line, as it changes
         var hdr = SettingsModel.Row("hdr-status");

@@ -53,7 +53,7 @@ https://github.com/NVorbis/NVorbis
 Copyright (c) 2020 Andrew Ward
 
 ==============================================================================
-Vortice.Windows and Vortice.Mathematics (Direct3D, Windows build only) - MIT License
+Vortice.Windows and Vortice.Mathematics (Direct3D: the Windows app, and the cross-platform app on Windows) - MIT License
 https://github.com/amerkoleci/Vortice.Windows
 Copyright (c) Amer Koleci and Contributors
 
