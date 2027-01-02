@@ -36,6 +36,9 @@ public sealed class Settings
     /// <summary>Cross-platform app (View &gt; Renderer): draw the picture with the shared filter shaders through Skia (only where Skia
     /// draws on a GPU; otherwise, and when off, the CPU filters). Off by default while it is a preview.</summary>
     public bool SkiaShaders { get; set; }
+    /// <summary>Cross-platform app on Windows (Settings &gt; Video output): draw the game with the Windows app's Direct3D 11 view (its
+    /// shaders, HDR output, vsync-locked presents; Skia if it cannot start). Off: Skia draws it, as on Linux and macOS.</summary>
+    public bool Direct3DView { get; set; } = true;
     /// <summary>HDR monitors (Direct3D): 0 = automatic (FP16 scRGB output that looks exactly like SDR, so Windows Auto HDR is
     /// not applied), 1 = always 8-bit SDR output (the old path).</summary>
     public int HdrOutput { get; set; }

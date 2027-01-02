@@ -3,6 +3,7 @@
   <Project Path="src/GbCore/GbCore.csproj" />
   <Project Path="src/NesCore/NesCore.csproj" />
   <Project Path="src/BeamRacer.Host/BeamRacer.Host.csproj" />
+  <Project Path="src/BeamRacer.D3D/BeamRacer.D3D.csproj" />
   <Project Path="src/NesEmu/NesEmu.csproj" />
   <Project Path="src/BeamRacer.Avalonia/BeamRacer.Avalonia.csproj" />
   <Project Path="src/GbaCore/GbaCore.csproj" />

@@ -23,9 +23,11 @@ code as in the Windows app, but this app has not run them yet (unverified).
 
 ```
 BeamRacer.exe (src/NesEmu, Windows)           BeamRacer.Avalonia (src/BeamRacer.Avalonia, any OS)
-  WinForms windows, D3D11, WASAPI, XInput,      Avalonia windows, CPU picture into a bitmap,
-  Raw Input HID, Media Foundation               SDL 3 sound and controllers
+  WinForms windows, WASAPI, XInput,             Avalonia windows, SDL 3 sound and controllers;
+  Raw Input HID, Media Foundation               the picture: Direct3D 11 on Windows, Skia elsewhere
   WindowsPlatform : IHostPlatform               AvaloniaPlatform : IHostPlatform
+                 \                             /
+                  src/BeamRacer.D3D (Windows: the Direct3D 11 game view, HDR output, the OpenXR headset view)
                  \                             /
                   src/BeamRacer.Host (no WinForms, no OS calls except guarded Windows timing):
                   EmulatorHost (emulation thread, pacing, every feature), Input / InputMap / tilt / pad model,
@@ -45,7 +47,7 @@ BeamRacer.exe (src/NesEmu, Windows)           BeamRacer.Avalonia (src/BeamRacer.
 | `CreateCamera` (`IHostCamera`, Pocket Camera) | Media Foundation (`MfCamera`) | Windows: the same `MfCamera` (in `src/BeamRacer.Host/Video`); Linux and macOS: `NoCamera` (picture file or test pattern) |
 | `CreateVideoWriter` (MP4 recording) | Media Foundation (`MfVideoWriter`) | Windows: the same `MfVideoWriter` (moved to `src/BeamRacer.Host/Video`); Linux and macOS: not supported (throws `NotSupportedException`, the menu says why) |
 | `CompositorRefresh` (vsync-locked pacing) | DWM (`DisplayTiming.DwmVBlank`) | none (the presenter below waits on the monitor's vblank instead) |
-| `IFramePresenter` (the vsync lock) | the Direct3D 11 swap chain | Windows: `VBlankPresenter` (gdi32 `D3DKMTWaitForVerticalBlankEvent` on the window's monitor, `DisplayTiming` now in the host), only while Sync is "lock to display refresh"; Linux and macOS: none |
+| `IFramePresenter` (the vsync lock) | the Direct3D 11 swap chain | Windows: the same Direct3D 11 swap chain (`Platform/D3DView.cs`) while the Direct3D 11 game view draws; with Skia, `VBlankPresenter` (gdi32 `D3DKMTWaitForVerticalBlankEvent` on the window's monitor, `DisplayTiming` now in the host), only while Sync is "lock to display refresh"; Linux and macOS: none |
 
 The app's own parts:
 
@@ -56,6 +58,19 @@ The app's own parts:
 - `MenuNode` / `AppMenus`: the menus as data. A system-specific item carries the systems it is for, and `SystemScope.Shows`
   hides it while another system runs, the same rule as the Windows and Android menus. `MenuBuilder` turns the nodes into
   Avalonia menu items.
+- The Direct3D 11 game view (Windows; Settings > Video output > Direct3D 11 game view, on by default): `Platform/D3DSurface.cs`
+  is an Avalonia `NativeControlHost` holding a Win32 child window (`Platform/SurfaceWindow.cs`) over `GameView`;
+  `Platform/D3DView.cs` draws into it with the Windows app's code from `src/BeamRacer.D3D`: `D3DRenderer` (flip-model swap
+  chain, frame-latency waitable, the shared HLSL filter programs, the HDR pass), `GpuFrameBuilder` (the picture, the signal
+  stage, the TV frame, the slowdown mark, the Lua overlay and the input display, as the Windows app's view builds them) and
+  `HdrMonitor` (the monitor's HDR state and the output mode). It is the host's `IFramePresenter`, so the emulation thread
+  presents each frame and, with Sync: lock to display refresh, waits on the swap chain, as in the Windows app. A native window
+  hides whatever Avalonia draws beneath it (airspace), so everything over the picture is drawn by Direct3D; the HUD lines are
+  drawn as Avalonia text into an image (`GameView.HudImage`) that Direct3D blends at the top left. The window answers the
+  mouse's hit test with "transparent" (and so does the native control host's holder window between it and the Avalonia
+  window), so the pointer reaches `GameView` as over the Skia picture, and it never takes the keyboard focus. Skia draws
+  instead on Linux and macOS, with the setting off, on the headless platform (no native windows) and when Direct3D fails to
+  start or loses its device (the status line says why; turning the setting off and on tries again).
 - `PictureComposer`: the CPU picture path of the Windows app's `DisplayControl` (the frame and HD pictures under `FrontLock`,
   `FrameFilter.Apply` for the filters, `DisplayGeometry` for the destination rectangle). `GameView` copies the result into a
   `WriteableBitmap`, and Avalonia (Skia) scales it with nearest or smooth sampling.
@@ -74,6 +89,8 @@ The app's own parts:
 |---|---|---|
 | Avalonia 11.3.24 (`Avalonia`, `Avalonia.Desktop`, `Avalonia.Themes.Fluent`) | windows, menus, dialogs, drawing (Skia) | MIT |
 | SkiaSharp, HarfBuzzSharp, MicroCom.Runtime, Tmds.DBus.Protocol (with Avalonia) | drawing, text, the native interop, the Linux desktop bus | MIT (the native Skia and HarfBuzz under BSD 3-Clause and "Old MIT", with their own notices) |
+| Vortice.Direct3D11, Vortice.DXGI, Vortice.D3DCompiler 3.8.3 (through `src/BeamRacer.D3D`) | the Direct3D 11 game view on Windows, as in the Windows app | MIT |
+| Khronos OpenXR loader 1.1.65 (`openxr_loader.dll`, Windows builds) | View > VR headset | Apache-2.0 OR MIT (used under MIT) |
 | ppy.SDL3-CS 2026.1217.0 | C# bindings for SDL 3, with SDL's native libraries for each runtime | MIT |
 | SDL 3.5.0 (`SDL3.dll`, `libSDL3.so`, `libSDL3.dylib`) | sound output, gamepads | zlib |
 
@@ -125,10 +142,12 @@ unverified until someone runs it), **shared** (works through the shared host wit
 | Settings window (every setting in one window: the page list with a search, the pages drawn from the shared `SettingsModel` rows, live changes, OK / Cancel / Reset this page, "Restarts the game." rows applied on OK, greyed rows with their reason, not modal; replaces the Display settings dialog) | done (`SettingsWindow.cs`, `SettingsApp.cs`; File > Settings… (Ctrl+,), Emulation > "system" settings…, View > Picture settings… (the "(moved to Settings > …)" entries went in the menu cleanup). Selftest: every page opens with every row drawn and its help topic, one row per page changed through its control and Cancel puts all back (the host's strict mode too), a restart row waits for OK, a greyed row's reason, the search, Reset this page, the crop presets and tint, Esc, OK keeps, no moved entry or removed path is left in the menus and each removed path's page opens and its search finds it, one non-modal window from the main window, Ctrl+, , shots and tips) |
 | HD packs | done: View > HD pack (NES): Use HD pack, Load HD pack for this game…, Forget chosen pack, the active pack's line, Open HdPacks folder, on the shared `HdPackModel` the Windows app's menu now uses too (selftest: a scale-2 pack written by the test attaches through Load HD pack… and draws 512x480 frames, the line names it, Use off detaches it, Forget drops the choice) |
 | Slowdown indicator | built |
-| GPU shaders (CRT and frame shaders), HDR | built, a preview (View > Renderer > GPU shaders): the Windows app's filter programs as Skia SkSL runtime effects from the same shader body (`ShaderSources.Sksl`), drawn where Skia has a GPU; without one (software rendering) the CPU filters draw. The selftest checks that every program compiles as SkSL and that the view falls back to the CPU picture; running the shaders on a GPU is unverified (the headless selftest has no GPU and the app is never run interactively here). TV frames (View > TV frame, with the handhelds' frames) are drawn in both paths (selftest). HDR output: Windows app only (Avalonia has no HDR swap chain) |
+| Direct3D 11 game view (Windows): the Windows app's renderer and shaders | built (Settings > Video output > Direct3D 11 game view, on by default): the same `D3DRenderer`, filter programs and frame builder as the Windows app (`src/BeamRacer.D3D`). Selftest: the view made on a window that is never shown, every filter program and the composite signal drawn off screen with the running game (a handful of frames, never presented), a shader switch changes the picture, the TV frame, the input display and the HUD drawn by Direct3D, no window gives the reason and Skia draws, a failure goes back to Skia and the setting tries again. On a real window and monitor (presenting, resizing, fullscreen, the mouse over it): unverified (the app is never run interactively here) |
+| GPU shaders through Skia (Linux, macOS; Windows with the Direct3D view off) | built, a preview (Settings > Video output > Renderer > GPU): the Windows app's filter programs as Skia SkSL runtime effects from the same shader body (`ShaderSources.Sksl`), drawn where Skia has a GPU; without one (software rendering) the CPU filters draw. The selftest checks that every program compiles as SkSL and that the view falls back to the CPU picture; running the shaders on a GPU is unverified (the headless selftest has no GPU and the app is never run interactively here). TV frames (View > TV frame, with the handhelds' frames) are drawn in every path (selftest) |
+| HDR output | built on Windows with the Direct3D view: the Windows app's scRGB FP16 swap chain and HDR pass (`HdrOutput`, `HdrMonitor`), Settings > Video output > HDR displays, HDR brightness, HDR status. Selftest: "always 8-bit SDR" leaves the swap chain 8-bit and the status line says what goes out. On an HDR monitor: unverified. Skia draws SDR |
 | On-screen messages, input display | done: the HUD (FPS, frame and lag counters, re-record count, movie mode, achievement lines) is the shared `HudText` both apps draw; the input display (text or diagram, corner, size, opacity, players) is the shared `InputDisplayRenderer` overlay; View > On-screen display and its hotkeys (selftest: the lines, both looks, the hotkeys on and off, a shot) |
 | Lua overlays | yes (GameView.DrawScriptOverlay) |
-| VR (OpenXR) | Windows app only, by design: OpenXR there runs on Direct3D 11 swap chains (`Vr/*`); this app has no VR path |
+| VR (OpenXR) | built on Windows: View > VR headset and Recenter VR view, Settings > VR > VR settings, on the Windows app's `VrSession` and `OpenXrRuntime` (moved to `src/BeamRacer.D3D/Vr`; a Direct3D 11 device of their own on the runtime's adapter, as XR_KHR_D3D11_enable asks) and the shared `VrSettingsModel`. Selftest: the items (off without a session), the VR settings window keeps its values; the session machine is `NesTest vrtest`'s. A headset session: unverified (never started here: no runtime is run by a test). Linux and macOS: the items say Windows only |
 
 ### Sound
 
@@ -165,7 +184,7 @@ unverified until someone runs it), **shared** (works through the shared host wit
 | Run-ahead, reduce slowdown, 50 Hz at 60 Hz, fast-forward speed, frameskip, pitch correction | done: Settings > Speed and rewind (Run-ahead, Fast-forward speed, Frameskip, Run 50 Hz games at 60 Hz) and Sound (Pitch-corrected audio) (selftest); reduce slowdown is the NES enhancement Overclock CPU |
 | Enhancements of the other consoles (sprite limit, overclock, colour correction; docs/site/manual/enhancements.md) | built (Emulation > *system*: enhancements, one submenu per family, shown for its systems; the same `Settings.Enhancements` as the Windows app; the host applies them, `EnhancementGate`) |
 | Layer switches (View > Layers; docs/site/manual/display.md#layers) | built (View > Layers: a check item per layer of the running system, In front, the priority options, Reset all and the running system's sprite limit, which left the Emulation menu; the same `LayerSettings` on the shared host; greyed out with the reason in netplay, movies and hardcore mode) |
-| Vsync-locked pacing | partly: Settings > Video output > Sync has the four sync choices (`EmulatorHost.SyncChoices`, shared); "lock to display refresh" hands the host `VBlankPresenter` on Windows, so speed and sound lock to the monitor's vblank while the compositor still draws the frame (no per-frame present lock, no VRR). Selftest: the choices, the clock handed over and taken back, no waits without a native window. The lock on a real display is unverified (not run here: no display tests); Linux and macOS have no clock |
+| Vsync-locked pacing | built on Windows with the Direct3D view: the host presents every frame to the swap chain and, with Settings > Video output > Sync: lock to display refresh, waits on its frame-latency object, with VRR pacing and tearing presents as in the Windows app (selftest: the presenter is on only while the view shows). With Skia: "lock to display refresh" hands the host `VBlankPresenter`, so speed and sound lock to the monitor's vblank while the compositor still draws the frame (selftest: the choices, the clock handed over and taken back, no waits without a native window). On a real display both are unverified (no display tests); Linux and macOS have no clock |
 
 ### Everything else
 
@@ -197,12 +216,12 @@ unverified until someone runs it), **shared** (works through the shared host wit
 
 | Area | Files | Cross-platform replacement |
 |---|---|---|
-| Presentation | `Controls/D3DRenderer.cs`, `Controls/DisplayControl*.cs`, `Controls/HdrOutput.cs` (`DisplayTiming.cs` moved to the host: the cross-platform app's vblank wait uses it on Windows) | `GameView`: the CPU path, and `GpuPicture` (the same shaders in SkSL); no HDR |
+| Presentation | `Controls/DisplayControl*.cs` (the WinForms control; `D3DRenderer`, `GpuFrame`, `GpuFrameBuilder`, `HdrOutput` and `HdrMonitor` are in `src/BeamRacer.D3D`, which both apps use on Windows; `DisplayTiming.cs` is in the host) | Windows: the same Direct3D 11 code (`Platform/D3DView.cs`); elsewhere `GameView`'s CPU path and `GpuPicture` (the same shaders in SkSL), SDR only |
 | Sound | `AudioOutput.cs` (waveOut), `WasapiOutput.cs` | `SdlAudio` |
 | Controllers | `InputDevices.cs`, `InputDevices.PlayStation.cs` (XInput, Raw Input HID, DualSense / DualShock 4 reports) | `SdlPads` |
 | Keyboard | `Win32Keys.cs` (`GetAsyncKeyState`), `HidKeyboard.cs` (Raw Input), `MainForm.Keyboard.cs` | `KeyState`, `AvaloniaKeys` |
 | Media | none (the Media Foundation writer, reader and webcam are in `src/BeamRacer.Host/Video`, used by both apps on Windows) | Linux and macOS: no encoder or webcam yet |
-| VR | `Vr/OpenXr*.cs`, `VrScene.cs`, `VrSession.cs` (D3D11 swapchains) | none yet |
+| VR | none (`Vr/OpenXr*.cs`, `VrScene.cs`, `VrSession.cs` are in `src/BeamRacer.D3D/Vr`; both apps use them on Windows) | Linux and macOS: none (OpenXR here runs on Direct3D 11) |
 | Notifications | none (`WindowsToasts.cs` moved to the host; both apps use it on Windows) | Linux and macOS: the game window |
 | Look | `Theme.cs` (embedded fonts, dark title bar), `BeamToolStripRenderer.cs`, `DpiUi.cs` | Avalonia styles |
 | Windows and dialogs | `MainForm*.cs`, `LibraryForm*.cs`, `ControllersForm.cs`, every `*Form.cs` and the viewers | Avalonia windows, one at a time |
@@ -265,9 +284,8 @@ failures (exit code 1).
 
 The round 5 audit went through the Windows app's menus item by item, its settings dialogs and its hotkeys. What is left:
 
-- **VR (OpenXR)**: Windows app only, by design (Direct3D 11 swap chains).
-- **HDR output**: the Windows app's View > Renderer HDR choices (scRGB, always 8-bit SDR, HDR brightness) need its Direct3D
-  path; this app draws SDR.
+- **Screenshots through the shaders**: the Windows app's filtered screenshot is read back from its Direct3D view; this app's
+  screenshots are drawn by the CPU filters, also while the Direct3D view shows the game.
 - **Plugin platforms**: their settings window ("<platform> settings…") and their command shortcuts; at start there is no trust
   question, so a new plugin DLL loads only after the Plugins window (Settings > Plugins) switches it on.
 - **Vs. System DIP switches**: eight switches on Settings > NES instead of the Windows app's dialog.
@@ -278,7 +296,8 @@ The round 5 audit went through the Windows app's menus item by item, its setting
   running revisions, the Super NES's slot B game, the Pokémon Mini's shake key) are not in the Settings window.
 - **Help > About**: a status line here, a window in the Windows app.
 - **Keyboard capture**: the Windows app turns the input method (IME) off during positional capture; this app does not.
-- **Not run here**: Linux and macOS builds (they publish with 0 warnings), vsync lock, the TAS clipboard on Linux and macOS, pad
+- **Not run here**: Linux and macOS builds (they publish with 0 warnings), the Direct3D 11 view on a real window (present,
+  resize, fullscreen, the mouse over it, HDR on an HDR monitor), a VR headset session, vsync lock, the TAS clipboard on Linux and macOS, pad
   motion, the webcam, the Chip Studio's sound and the IDE servers are unverified.
 
 ## Next milestones

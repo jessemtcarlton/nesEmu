@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The Direct3D 11 game view both desktop apps draw with on Windows (docs/AVALONIA.md, "Presentation"): the renderer (flip-model
+       swap chain, the shared filter shaders, the HDR pass), the frame each draw needs (GpuFrameBuilder: the picture, signal stage,
+       TV frame, slowdown mark, Lua overlay and input display), the HDR output detection, and the OpenXR headset view (Vr/).
+       No UI framework: the Windows app (src/NesEmu, WinForms) and the cross-platform app (src/BeamRacer.Avalonia, only on
+       Windows) hand it a window handle. It targets net11.0 so the cross-platform app can reference it; every type is
+       Windows-only (the assembly's SupportedOSPlatform), so callers outside Windows code guard with OperatingSystem.IsWindows(). -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>latest</LangVersion>
+    <Optimize>true</Optimize>
+    <!-- the namespaces stay NesEmu.Controls and NesEmu.Vr, so the code moved here from src/NesEmu is unchanged -->
+    <RootNamespace>NesEmu</RootNamespace>
+    <AssemblyName>BeamRacer.D3D</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="BeamRacer" />
+    <InternalsVisibleTo Include="BeamRacer.Avalonia" />
+    <InternalsVisibleTo Include="NesTest" />
+  </ItemGroup>
+  <ItemGroup><AssemblyAttribute Include="System.Runtime.Versioning.SupportedOSPlatformAttribute"><_Parameter1>windows</_Parameter1></AssemblyAttribute></ItemGroup>
+  <ItemGroup><ProjectReference Include="..\BeamRacer.Host\BeamRacer.Host.csproj" /></ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Vortice.D3DCompiler" Version="3.8.3" />
+    <PackageReference Include="Vortice.Direct3D11" Version="3.8.3" />
+    <PackageReference Include="Vortice.DXGI" Version="3.8.3" />
+  </ItemGroup>
+</Project>

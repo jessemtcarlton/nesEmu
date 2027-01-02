@@ -25,6 +25,15 @@
   <ItemGroup>
     <ProjectReference Include="..\BeamRacer.Host\BeamRacer.Host.csproj" />
   </ItemGroup>
+  <!-- the Windows app's Direct3D 11 game view (renderer, HDR output, frame builder) and OpenXR headset view, used on Windows only
+       (docs/AVALONIA.md); elsewhere the assembly is carried but never called -->
+  <ItemGroup>
+    <ProjectReference Include="..\BeamRacer.D3D\BeamRacer.D3D.csproj" />
+  </ItemGroup>
+  <!-- the Khronos OpenXR loader for View > VR headset (Windows; see THIRD-PARTY-NOTICES.txt), next to the exe as in BeamRacer.exe -->
+  <ItemGroup Condition="'$(RuntimeIdentifier)' == '' Or $(RuntimeIdentifier.StartsWith('win'))">
+    <None Include="..\BeamRacer.D3D\Vr\native\openxr_loader.dll" Link="openxr_loader.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
   <!-- the selftest's Sega CD disc (BeamRacer's own 68000 programs), shared with BeamRacer.exe's selftest and NesTest -->
   <ItemGroup>
     <Compile Include="..\..\tools\NesTest\Asm68k.cs" Link="SelfTest\Asm68k.cs" />

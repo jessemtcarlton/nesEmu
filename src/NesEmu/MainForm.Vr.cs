@@ -26,27 +26,20 @@ public sealed partial class MainForm
     void BuildVrMenu(ToolStripMenuItem view)
     {
         view.DropDownItems.Add(new ToolStripSeparator());
-        _vrItem = new ToolStripMenuItem("&VR headset", null, (_, _) => ToggleVr())
-        {
-            ToolTipText = "Play on a big screen in a VR headset (SteamVR, Windows Mixed Reality, Oculus).",
-        };
+        _vrItem = new ToolStripMenuItem(VrSettingsModel.HeadsetText, null, (_, _) => ToggleVr()) { ToolTipText = VrSettingsModel.HeadsetTip };
         view.DropDownItems.Add(_vrItem);
-        view.DropDownItems.Add(new ToolStripMenuItem("&Recenter VR view", null, (_, _) => _vr?.Recenter()) { ShortcutKeys = Keys.Control | Keys.Shift | Keys.R });
+        view.DropDownItems.Add(new ToolStripMenuItem(VrSettingsModel.RecenterText, null, (_, _) => _vr?.Recenter()) { ShortcutKeys = Keys.Control | Keys.Shift | Keys.R });
         view.DropDownOpening += (_, _) => _vrItem.Checked = _vr != null;
     }
 
-    VrSettings VrSettingsFromSettings() => new VrSettings
-    {
-        ScreenWidth = _settings.VrScreenWidth, Distance = _settings.VrDistance, Height = _settings.VrHeight,
-        HeadLocked = _settings.VrHeadLocked, DimRoom = _settings.VrDimRoom, CrtLite = _settings.VrCrtLite, ShowFrame = _settings.VrShowFrame,
-    }.Clamped();
+    VrSettings VrSettingsFromSettings() => VrSettingsModel.FromSettings(_settings);
 
     void ToggleVr()
     {
         if (_vr != null)
         {
             _vr.Stop();
-            _statusLabel.Text = "Leaving VR…";
+            _statusLabel.Text = VrSettingsModel.Leaving;
             return;
         }
         var vr = new VrSession(Host, VrSettingsFromSettings(),
@@ -63,7 +56,7 @@ public sealed partial class MainForm
         });
         _vr = vr;
         vr.SetDisplay(_display.DrawnOptions.Clone());
-        _statusLabel.Text = "Starting VR…";
+        _statusLabel.Text = VrSettingsModel.Starting;
         vr.Start();
     }
 
@@ -82,7 +75,7 @@ public sealed partial class MainForm
     {
         using var f = new Form
         {
-            Text = "VR settings", FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false,
+            Text = VrSettingsModel.Title, FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false,
             StartPosition = FormStartPosition.CenterParent, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ShowInTaskbar = false,
         };
         var t = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Padding = new Padding(10), Dock = DockStyle.Fill };
@@ -108,21 +101,12 @@ public sealed partial class MainForm
             t.SetColumnSpan(c, 2);
             return c;
         }
-        var width = Num("Screen width (metres)", _settings.VrScreenWidth, VrSettings.MinScreenWidth, VrSettings.MaxScreenWidth, "How wide the virtual screen is.");
-        var dist = Num("Distance (metres)", _settings.VrDistance, VrSettings.MinDistance, VrSettings.MaxDistance, "How far away the virtual screen is.");
-        var height = Num("Height (metres)", _settings.VrHeight, -VrSettings.MaxHeight, VrSettings.MaxHeight, "How far above (below: negative) eye level the screen's centre is.");
-        var head = Check("Screen follows the head (head-locked)", _settings.VrHeadLocked);
-        var dim = Check("Dim room behind the screen (else black)", _settings.VrDimRoom);
-        var frame = Check("TV / handheld frame around the screen", _settings.VrShowFrame);
-        var crt = Check("Light scanlines (CRT-lite)", _settings.VrCrtLite);
+        var numbers = VrSettingsModel.Numbers.Select(n => Num(n.Label, n.Get(_settings), n.Min, n.Max, n.Tip)).ToArray();
+        var checks = VrSettingsModel.Switches.Select(c => { var box = Check(c.Label, c.Get(_settings)); tips.SetToolTip(box, c.Tip); return box; }).ToArray();
         var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, AutoSize = true };
         var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, AutoSize = true };
-        tips.SetToolTip(head, "The screen moves with your head; off: it stays in place in the room.");
-        tips.SetToolTip(dim, "A dim room behind the screen; off: black.");
-        tips.SetToolTip(frame, "The TV or handheld frame around the virtual screen.");
-        tips.SetToolTip(crt, "Faint scanlines across the virtual screen.");
-        tips.SetToolTip(ok, "Keep these settings.");
-        tips.SetToolTip(cancel, "Close without changing anything.");
+        tips.SetToolTip(ok, VrSettingsModel.OkTip);
+        tips.SetToolTip(cancel, VrSettingsModel.CancelTip);
         var buttons = new FlowLayoutPanel { FlowDirection = FlowDirection.RightToLeft, AutoSize = true, Dock = DockStyle.Fill };
         buttons.Controls.Add(cancel);
         buttons.Controls.Add(ok);
@@ -134,13 +118,8 @@ public sealed partial class MainForm
         Theme.Apply(f); // it was the one dialog left in Windows' light look
         f.AutoScale96();
         if (f.ShowDialog(this) != DialogResult.OK) return;
-        _settings.VrScreenWidth = (double)width.Value;
-        _settings.VrDistance = (double)dist.Value;
-        _settings.VrHeight = (double)height.Value;
-        _settings.VrHeadLocked = head.Checked;
-        _settings.VrDimRoom = dim.Checked;
-        _settings.VrShowFrame = frame.Checked;
-        _settings.VrCrtLite = crt.Checked;
+        for (int i = 0; i < numbers.Length; i++) VrSettingsModel.Numbers[i].Set(_settings, (double)numbers[i].Value);
+        for (int i = 0; i < checks.Length; i++) VrSettingsModel.Switches[i].Set(_settings, checks[i].Checked);
         _settings.Save();
         if (_vr != null)
         {

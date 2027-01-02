@@ -107,6 +107,7 @@ static partial class AppMenus
         view.Items.Add(new MenuNode { Text = "Show _FPS", Checked = () => s.Settings.ShowFps, Click = c.ToggleFps, Description = "The frames per second in the picture's top-left corner." });
         view.Items.Add(OsdMenu(c));
         view.Items.Add(HdPackMenu(c));
+        VrItems(c, view); // AppMenus.Vr.cs: VR headset, Recenter VR view (Windows)
         view.Items.Add(MenuNode.Separator());
         view.Items.Add(PictureSettingsItem(c)); // AppMenus.Settings.cs: Settings > Video, Video output and On-screen display hold the rest
 

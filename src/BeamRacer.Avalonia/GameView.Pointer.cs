@@ -22,7 +22,9 @@ sealed partial class GameView
         ArgumentNullException.ThrowIfNull(e);
         var (w, h, x, y) = Device(e);
         _session.Platform.KeyBoard.SetCursor((int)x, (int)y);
-        _session.Host.Pointer.Move(_session.View, w, h, x, y);
+        // the Direct3D view's curved CRT: aim through the same curve the picture is drawn with, as the Windows app does
+        var o = _session.View;
+        _session.Host.Pointer.Move(o, w, h, x, y, D3DShown && NesEmu.Controls.D3DRenderer.Curved(o));
     }
 
     /// <summary>A button went down over the view.</summary>

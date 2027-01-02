@@ -1,6 +1,4 @@
-using NesCore;
 using NesCore.Display;
-using NesCore.Scripting;
 
 namespace NesEmu.Controls;
 
@@ -38,16 +36,9 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
     volatile int _viewW, _viewH;
     double _refreshHz;
     (double Min, double Max) _vrrRange;
-    readonly GpuFrame _gf = new();
-    readonly FrameFilter _gpuFilter = new();
-    readonly ushort[] _gpuIdx = new ushort[Ppu.Width * Ppu.Height];
-    uint[] _gpuHd = [];
-    /// <summary>TV frame images, generated in the background (a resize never waits for one; captures do, briefly).</summary>
-    readonly TvFrameBaker _gpuTv = new();
-    OverlayFrame? _gpuOvFrame, _gpuOvInput;
-    int _gpuOvKey;
-    /// <summary>Captures include the input display (selftest); the view always shows it.</summary>
-    bool _captureInputDisplay;
+    /// <summary>The frame of each draw (the shared <see cref="GpuFrameBuilder"/>, as the cross-platform app's Direct3D view); the HUD
+    /// is drawn by <see cref="UpdateGpuHud"/> (DisplayControl.Hud.cs). Made in the constructor.</summary>
+    readonly GpuFrameBuilder _gpuFrames;
     string _hudText = "";
 
     /// <summary>Raised (UI thread) when the GPU path failed and the view fell back to GDI.</summary>
@@ -74,7 +65,7 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
         s.Resize += (_, _) => SurfaceResized();
         s.Exposed += () => _gpuDirty = true;
         _gpu = r;
-        _hdrApplied = null;
+        _hdr.Forget();
         SurfaceResized();
         UpdateRefresh();
         _hdrTimer ??= new System.Windows.Forms.Timer { Interval = 1000 };
@@ -114,17 +105,14 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
     }
 
     // ------------------------------------------------------------------ HDR output (see HdrOutput)
-    Vortice.DXGI.IDXGIFactory1? _dxgi;
+    /// <summary>The monitor's HDR state and the output mode asked of the renderer (shared with the cross-platform app's view).</summary>
+    readonly HdrMonitor _hdr = new();
     System.Windows.Forms.Timer? _hdrTimer;
-    (bool Hdr, double White)? _hdrApplied;
-    HdrOutput.OutputInfo? _output;
-    double _windowsWhite;
-    int _hdrMode, _hdrNits;
 
     /// <summary>Settings.HdrOutput (0 automatic, 1 always SDR) and Settings.HdrWhiteNits (0 = Windows' SDR brightness).</summary>
     public void SetHdrOptions(int mode, int nits)
     {
-        _hdrMode = mode; _hdrNits = nits;
+        _hdr.SetOptions(mode, nits);
         UpdateHdr();
     }
 
@@ -132,45 +120,21 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
     public event Action? HdrChanged;
 
     /// <summary>The DXGI output (monitor) showing the view, as last detected.</summary>
-    public HdrOutput.OutputInfo? Output => _output;
+    public HdrOutput.OutputInfo? Output => _hdr.Output;
     /// <summary>Windows' SDR content brightness for the view's monitor (nits), 0 if unknown.</summary>
-    public double WindowsSdrWhiteNits => _windowsWhite;
+    public double WindowsSdrWhiteNits => _hdr.WindowsSdrWhiteNits;
     /// <summary>The swap chain is FP16 scRGB.</summary>
     public bool HdrActive => _gpu?.HdrActive == true;
 
     /// <summary>One line for the menu: what the view outputs and why.</summary>
-    public string HdrStatus
-    {
-        get
-        {
-            if (_gpu == null) return "HDR: needs the Direct3D 11 renderer";
-            if (_output is not { } o) return "Display: unknown (SDR output)";
-            if (!o.Hdr) return "Display: SDR - standard 8-bit output";
-            if (_hdrMode == HdrOutput.ForceSdr) return "Display: HDR - SDR output forced (Windows Auto HDR may apply)";
-            if (_gpu.HdrError is { } err) return "Display: HDR - scRGB unavailable (" + err + "), SDR output";
-            double w = _hdrApplied?.White ?? 0;
-            return $"Display: HDR - scRGB output, white {w:0} nits" + (_hdrNits > 0 ? "" : " (Windows SDR content brightness)");
-        }
-    }
+    public string HdrStatus => _hdr.Status(_gpu);
 
     /// <summary>Re-detects the monitor's HDR state and SDR white level and tells the renderer (UI thread; cheap, no present).</summary>
     public void UpdateHdr()
     {
         var g = _gpu;
         if (g == null || !IsHandleCreated) return;
-        try
-        {
-            if (_dxgi == null || !_dxgi.IsCurrent) { _dxgi?.Dispose(); _dxgi = Vortice.DXGI.DXGI.CreateDXGIFactory1<Vortice.DXGI.IDXGIFactory1>(); }
-            _output = HdrOutput.Find(_dxgi, Handle);
-        }
-        catch { _output = null; }
-        _windowsWhite = DisplayTiming.SdrWhiteNits(Handle);
-        bool hdr = _output?.Hdr == true && _hdrMode != HdrOutput.ForceSdr;
-        double white = _hdrNits > 0 ? Math.Clamp(_hdrNits, HdrOutput.MinNits, HdrOutput.MaxNits) : _windowsWhite > 0 ? _windowsWhite : 80;
-        var want = (hdr, hdr ? white : 0);
-        if (_hdrApplied == want) return;
-        _hdrApplied = want;
-        g.SetOutput(hdr, white);
+        if (!_hdr.Update(g, Handle)) return;
         _gpuDirty = true;
         HdrChanged?.Invoke();
     }
@@ -179,8 +143,7 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
     void HdrTick(object? sender, EventArgs e)
     {
         if (_gpu == null || !IsHandleCreated) return;
-        bool stale = _dxgi == null || !_dxgi.IsCurrent;
-        if (stale || (_output?.Hdr == true && _hdrNits == 0 && Math.Abs(DisplayTiming.SdrWhiteNits(Handle) - _windowsWhite) > 0.01)) UpdateHdr();
+        if (_hdr.NeedsUpdate(Handle)) UpdateHdr();
     }
 
     /// <summary>The swap chain window covers the view while a game is loaded; otherwise GDI shows the message.</summary>
@@ -203,7 +166,7 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
     {
         ShutdownGpu();
         _hdrTimer?.Dispose(); _hdrTimer = null;
-        _dxgi?.Dispose(); _dxgi = null;
+        _hdr.Dispose();
         base.OnHandleDestroyed(e);
     }
 
@@ -227,88 +190,9 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
         var g = _gpu;
         if (g == null) return;
         bool ok;
-        lock (g.Lock) ok = g.Render(BuildGpuFrame(View, _viewW, _viewH, live: true), syncInterval, tearing); // _gf is shared with captures
+        lock (g.Lock) ok = g.Render(_gpuFrames.Build(View, _viewW, _viewH, live: true), syncInterval, tearing); // the frame is shared with captures
         if (!ok && g.Failure is { } why)
             BeginInvoke(() => { if (_gpu != g) return; ShutdownGpu(); Invalidate(); RendererFallback?.Invoke(why); });
-    }
-
-    /// <summary>Gathers the frame, the NTSC decode, the Lua overlay and the FPS HUD for one draw (emulation thread, or UI thread for captures).</summary>
-    GpuFrame BuildGpuFrame(DisplayOptions o, int viewW, int viewH, bool live = false)
-    {
-        var f = _gf;
-        f.Options = o;
-        bool ntsc = o.WantsNesIndices;
-        if (_host.NesActive) _host.Nes.Ppu.CaptureIndices = ntsc || _host.VideoWantsIndices;
-        int phase = 0;
-        bool idxValid;
-        lock (_host.FrontLock)
-        {
-            Buffer.BlockCopy(_host.Front, 0, f.Frame, 0, f.Frame.Length * 4);
-            idxValid = ntsc && _host.FrontIdxValid;
-            if (idxValid) { Buffer.BlockCopy(_host.FrontIdx, 0, _gpuIdx, 0, _gpuIdx.Length * 2); phase = _host.FrontPhase; }
-            _gpuFilter.Frame = _host.FrontFrameNumber;
-            if (_host.HdShownWith(o))
-            {
-                int n = _host.HdW * _host.HdH;
-                if (_gpuHd.Length != n) _gpuHd = new uint[n];
-                Buffer.BlockCopy(_host.HdFront, 0, _gpuHd, 0, n * 4);
-                f.HdW = _host.HdW; f.HdH = _host.HdH; f.HdScale = _host.HdScale;
-            }
-            else f.HdScale = 0;
-        }
-        f.Hd = f.HdScale == 0 ? null : _gpuHd;
-        // the signal stage on the CPU (not for an HD picture); the shaders draw the screen stage over it and turn it
-        f.Signal = null;
-        _gpuFilter.Timing = _host.SignalTiming;
-        if (f.Hd == null && _gpuFilter.RenderSignal(o, f.Frame, idxValid ? _gpuIdx : null, phase))
-        {
-            f.Signal = _gpuFilter.Signal; f.SignalW = _gpuFilter.SignalWidth; f.SignalH = _gpuFilter.SignalHeight;
-        }
-
-        // TV frame around the picture (CRT filter), generated in the background when the style, view size or layout changes:
-        // the view shows the picture without it until it is ready (a capture waits for it)
-        var tvImg = viewW <= 0 || viewH <= 0 ? null : live ? _gpuTv.Get(o, viewW, viewH) : _gpuTv.GetOrWait(o, viewW, viewH, 10000);
-        if (tvImg != null)
-        {
-            f.TvFrame = tvImg.Pixels; f.TvFrameW = tvImg.Width; f.TvFrameH = tvImg.Height; f.TvFrameVersion = tvImg.Version;
-        }
-        else f.TvFrame = null;
-
-        // slowdown indicator (on screen only, never in captures); with a TV frame it is drawn over the glass, inside the screen
-        f.Alert = default;
-        if (live && _host.AlertActive && f.TvFrame != null) f.Alert = _gpuTv.Layout.AlertRect(AlertSize, DisplayGeometry.ScreenRows(o));
-        else if (live && _host.AlertActive)
-        {
-            if (f.Hd != null) MarkAlert(f.Hd, f.HdW, f.HdH, o);
-            else if (f.Signal != null) MarkAlert(f.Signal, f.SignalW, f.SignalH, o);
-            else MarkAlert(f.Frame, Ppu.Width, Ppu.Height, o);
-        }
-
-        // Lua overlay and the input display at view resolution (re-rasterized only when the script drew something new, the input
-        // shown changed or the view changed; the input display is the same object while the input is). Screenshots leave the
-        // input display out, like the HUD.
-        var lua = _host.Lua.Overlay;
-        if (live && viewW > 0 && viewH > 0) ScriptMargins.Report(OverlayView.From(o, viewW, viewH)); // gui.margin sizes
-        var input = live || _captureInputDisplay ? _host.InputDisplay.Frame(_host.Core, o) : OverlayFrame.Empty;
-        if ((lua.IsEmpty && input.IsEmpty) || viewW <= 0 || viewH <= 0) { f.Overlay = null; _gpuOvFrame = _gpuOvInput = null; }
-        else
-        {
-            int key = HashCode.Combine(o.Aspect, o.IntegerScaling, o.CropLeft, o.CropTop, o.CropRight, o.CropBottom, o.ActiveTvFrame, o.Rotation);
-            if (!ReferenceEquals(lua, _gpuOvFrame) || !ReferenceEquals(input, _gpuOvInput) || f.OverlayW != viewW || f.OverlayH != viewH || key != _gpuOvKey || f.Overlay == null)
-            {
-                if (f.Overlay == null || f.Overlay.Length != viewW * viewH) f.Overlay = new uint[viewW * viewH];
-                else Array.Clear(f.Overlay);
-                var view = OverlayView.From(o, viewW, viewH);
-                OverlayRenderer.Render(lua, view, f.Overlay);
-                OverlayRenderer.RenderOnto(input, view, f.Overlay);
-                f.OverlayW = viewW; f.OverlayH = viewH; f.OverlayChanged = true;
-                _gpuOvFrame = lua; _gpuOvInput = input; _gpuOvKey = key;
-            }
-        }
-
-        // FPS counter + TAS OSD (DisplayControl.Hud.cs)
-        UpdateGpuHud(f);
-        return f;
     }
 
     /// <summary>
@@ -327,7 +211,7 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
         var opt = o.WithoutFrame(); opt.IntegerScaling = false; // the picture only, never the TV set or handheld
         lock (g.Lock) // the emulation thread builds frames under the same lock: _gf / filter state are shared
         {
-            var f = BuildGpuFrame(opt, overlay ? w : 0, overlay ? h : 0);
+            var f = _gpuFrames.Build(opt, overlay ? w : 0, overlay ? h : 0);
             var hud = f.Hud; var ov = f.Overlay; var ow = f.OverlayW; var oh = f.OverlayH;
             try
             {
@@ -337,7 +221,8 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
             }
             finally
             {
-                f.Hud = hud; f.Overlay = ov; f.OverlayW = ow; f.OverlayH = oh; f.OverlayChanged = true; _gpuOvFrame = _gpuOvInput = null;
+                f.Hud = hud; f.Overlay = ov; f.OverlayW = ow; f.OverlayH = oh;
+                _gpuFrames.ForgetOverlay();
             }
         }
     }
@@ -352,14 +237,14 @@ public sealed unsafe partial class DisplayControl : IFramePresenter
         if (g == null) return null;
         lock (g.Lock)
         {
-            _captureInputDisplay = inputDisplay;
+            _gpuFrames.CaptureInputDisplay = inputDisplay;
             try
             {
-                var f = BuildGpuFrame(o, w, h);
+                var f = _gpuFrames.Build(o, w, h);
                 try { return g.RenderToArgb(f, w, h); }
-                finally { f.OverlayChanged = true; _gpuOvFrame = _gpuOvInput = null; }
+                finally { _gpuFrames.ForgetOverlay(); }
             }
-            finally { _captureInputDisplay = false; }
+            finally { _gpuFrames.CaptureInputDisplay = false; }
         }
     }
 }

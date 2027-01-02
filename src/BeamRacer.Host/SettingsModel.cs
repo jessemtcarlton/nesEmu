@@ -383,7 +383,10 @@ public sealed partial class SettingsModel
     public void ResetPage(SettingsPage page)
     {
         ArgumentNullException.ThrowIfNull(page);
-        var rows = page.Rows.Where(r => Offers(r) && r.Saved && Bound(r) && r.Kind != SettingRowKind.Button && OffReason(r) == null).ToList();
+        // greyed rows are left as they are; a row greyed when the reset starts is asked again at its turn, so one greyed by a row
+        // above it (the HDR rows by the Direct3D 11 view switch) is reset too once that row is back to a new file's value
+        var rows = page.Rows.Where(r => Offers(r) && r.Saved && Bound(r) && r.Kind != SettingRowKind.Button).ToList();
+        var greyed = rows.Where(r => OffReason(r) != null).Select(r => r.Key).ToHashSet();
         var fresh = new Settings { NoSave = true };
         var values = new Dictionary<string, int>();
         var texts = new Dictionary<string, string>();
@@ -398,7 +401,8 @@ public sealed partial class SettingsModel
         }
         finally { ApplyToHost(_settings, _host); }
         foreach (var r in rows)
-            if (r.Kind == SettingRowKind.File) SetText(r, texts[r.Key]);
+            if (greyed.Contains(r.Key) && OffReason(r) != null) continue;
+            else if (r.Kind == SettingRowKind.File) SetText(r, texts[r.Key]);
             else if (values[r.Key] >= 0) SetValue(r, values[r.Key]);
         _app.Changed(null);
     }

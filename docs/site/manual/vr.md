@@ -27,7 +27,7 @@ Recordings, movies and netplay always carry the console's own frames, whatever v
 
 ## VR headset (desktop)
 
-**View > VR headset** shows the game in any headset with an OpenXR runtime: SteamVR (also for PlayStation VR2 on PC),
+**View > VR headset** (the Windows app, and the cross-platform app on Windows) shows the game in any headset with an OpenXR runtime: SteamVR (also for PlayStation VR2 on PC),
 Windows Mixed Reality, the Oculus / Meta app, and others. Start the runtime (for SteamVR, start SteamVR) and make it the
 active OpenXR runtime, then choose View > VR headset. The game keeps running in the window as well.
 
@@ -40,7 +40,7 @@ active OpenXR runtime, then choose View > VR headset. The game keeps running in 
 - Without a runtime BeamRacer says "No VR runtime found: install SteamVR (or another OpenXR runtime) and set it as the
   active one". With a runtime but no headset connected, it waits for one.
 
-**File > Settings… > VR** > **VR settings…** (the Windows app):
+**File > Settings… > VR** > **VR settings…** (both desktop apps on Windows):
 
 | Setting | Default | What it does |
 |---|---|---|
@@ -55,8 +55,9 @@ active OpenXR runtime, then choose View > VR headset. The game keeps running in 
 The emulator keeps its own timing: the headset shows the newest frame at its own refresh rate, and the sound is not
 changed. The VR view draws little: the picture, the frame and the background are layers the VR runtime places itself.
 
-BeamRacer uses the Khronos OpenXR loader (`openxr_loader.dll`, next to `BeamRacer.exe`; see THIRD-PARTY-NOTICES.txt). If
-that file is missing it talks to the active runtime directly.
+BeamRacer uses the Khronos OpenXR loader (`openxr_loader.dll`, next to `BeamRacer.exe` and `BeamRacer.Avalonia.exe`; see
+THIRD-PARTY-NOTICES.txt). If that file is missing it talks to the active runtime directly. Both apps run the same VR code; the
+cross-platform app's headset view has not been tried in a headset yet (unverified).
 
 ### First run in a headset: checklist
 

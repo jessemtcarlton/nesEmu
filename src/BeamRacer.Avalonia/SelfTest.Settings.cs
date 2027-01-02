@@ -152,8 +152,9 @@ static partial class SelfTest
             TipsAudit(w, "Settings > Video");
 
             // the read-only rows the old menus showed: the slowdown counts, player 1's turbo keys and the NTSC palette's preview,
-            // which follows the hue knob as it moves (the HDR line is the Windows app's: this app has no HDR output)
-            Check(!w.ShownPages.Any(p => p.AllRows.Any(r => r.Key == "hdr-status")), "settings: no HDR status row in this app");
+            // which follows the hue knob as it moves; the HDR line is there on Windows (the Direct3D 11 view's HDR output)
+            Check(w.ShownPages.Any(p => p.AllRows.Any(r => r.Key == "hdr-status")) == OperatingSystem.IsWindows(),
+                $"settings: the HDR status row {(OperatingSystem.IsWindows() ? "is on Video output (Windows)" : "is not offered off Windows")}");
             w.Select("osd");
             Pump();
             long slowWas = h.SlowEvents;

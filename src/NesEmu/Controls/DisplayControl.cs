@@ -54,7 +54,8 @@ public sealed unsafe partial class DisplayControl : Control
         Font = new Font("Segoe UI", 11f);
         // a TV frame finished in the background: repaint, so a paused game shows it too
         _gdiTv.Ready += TvFrameReady;
-        _gpuTv.Ready += TvFrameReady;
+        _gpuFrames = new GpuFrameBuilder(host) { Hud = UpdateGpuHud };
+        _gpuFrames.Tv.Ready += TvFrameReady;
     }
 
     void TvFrameReady()
