@@ -195,10 +195,26 @@ public sealed partial class Vr4300
         _branch = false;
         UpdateIrq();
         ExceptionCount++;
+        ExceptionsByCode[code & 31]++;
+        if (FirstFaultCode < 0 && code is ExcAdel or ExcAdes or ExcIbe or ExcDbe or ExcRi or ExcBp)
+        {
+            FirstFaultCode = code;
+            FirstFaultPc = CurrentPc;
+            FirstFaultAddress = (uint)BadVAddr;
+        }
     }
+
+    /// <summary>The first address error, bus error, reserved instruction or break since power on: its code (-1: none), the
+    /// instruction's address and BadVAddr (the compatibility sweep's diagnosis).</summary>
+    [NonState] public int FirstFaultCode = -1;
+    /// <summary>See <see cref="FirstFaultCode"/>.</summary>
+    [NonState] public uint FirstFaultPc, FirstFaultAddress;
 
     /// <summary>Exceptions taken since power on (the debugger and the boot check).</summary>
     [NonState] public long ExceptionCount;
+    /// <summary>Exceptions taken since power on, by code (the compatibility sweep's reason: a reserved instruction or an address
+    /// error is a game that has crashed into its fault handler).</summary>
+    [NonState] public readonly long[] ExceptionsByCode = new long[32];
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     static ulong SignExtend(uint v) => (ulong)(long)(int)v;

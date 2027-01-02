@@ -88,7 +88,14 @@ public sealed class Vi
     }
 
     /// <summary>Ends a frame that the VI never ended (a game stopped with the VI off).</summary>
-    internal void ForceFrame() => EndField();
+    internal void ForceFrame()
+    {
+        ForcedFrames++;
+        EndField();
+    }
+
+    /// <summary>Frames ended by the guard because the VI's line counter never wrapped (the game stopped or never set up the VI).</summary>
+    [NonState] public long ForcedFrames;
 
     void EndField()
     {

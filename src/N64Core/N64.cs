@@ -77,6 +77,7 @@ public sealed partial class N64
         Array.Fill(EventAt, long.MaxValue);
         NextEvent = long.MaxValue;
         MiMode = 0; MiIntr = 0; MiMask = 0;
+        Ipl3Running = false;
         Array.Clear(RiRegs);
         Array.Clear(RdramRegs);
         Cpu.Reset();
@@ -111,7 +112,11 @@ public sealed partial class N64
         long guard = Cycles + 40L * CpuClock / 60; // a VI that never wraps still ends the frame (a crashed game)
         while (!FrameDone)
         {
-            Cpu.Run(Math.Min(NextEvent, guard));
+            long until = Math.Min(NextEvent, guard);
+            // while the cartridge's IPL3 runs, the CPU is stopped often enough to see it hand over to the game (Ipl3Done)
+            if (Ipl3Running) until = Math.Min(until, Cycles + 256);
+            Cpu.Run(until);
+            if (Ipl3Running) Ipl3Done();
             if (StopCpu) return false;
             RunEvents();
             if (Cycles >= guard && !FrameDone) { Vi.ForceFrame(); guard = Cycles + 40L * CpuClock / 60; }

@@ -4,8 +4,8 @@
   "name": "Nintendo 64",
   "maker": "Nintendo",
   "status": "partial",
-  "summary": "The VR4300 with its FPU and TLB, the RSP running the games' own microcode, the RDP on a worker thread, the PIF and joybus with four controllers, the cartridge saves and the Controller Pak and Rumble Pak; booted through the cartridge's own IPL3 without Nintendo's PIF ROM. Opened by the Windows, Avalonia and Android apps and libretro (.z64, .v64, .n64 and zipped), with Settings > Nintendo 64, the pads with the stick and C buttons, battery saves, save states in the versioned format, rewind and run-ahead, the processor debugger (VR4300 and RSP), the framebuffer and TMEM viewers and GameShark codes. Seven commercial games run faster than full speed headless. Not yet: netplay, RetroAchievements, the VI's filters, the 6105 challenge; compatibility beyond the games measured is unknown.",
-  "planned": "Next: netplay once rollback is fast enough, Super Mario 64's sparkles checked after Start, the VI filters, a touch layout of its own on Android.",
+  "summary": "The VR4300 with its FPU and TLB, the RSP running the games' own microcode, the RDP on a worker thread, the PIF and joybus with four controllers, the cartridge saves and the Controller Pak and Rumble Pak; booted through the cartridge's own IPL3 without Nintendo's PIF ROM. Opened by the Windows, Avalonia and Android apps and libretro (.z64, .v64, .n64 and zipped), with Settings > Nintendo 64, the pads with the stick and C buttons, battery saves, save states in the versioned format, rewind and run-ahead, the processor debugger (VR4300 and RSP), the framebuffer and TMEM viewers and GameShark codes. Seven commercial games run faster than full speed headless; in a sweep of 281 cartridges 230 run with a moving picture, 34 stop and 17 show no picture. Not yet: netplay, RetroAchievements, the VI's filters, the 6105 challenge.",
+  "planned": "Next: the CIC 6105 games other than Ocarina of Time and F-Zero X (CIC 6106), the games that stop at a Controller Pak screen, netplay once rollback is fast enough, the VI filters, a touch layout of its own on Android.",
   "core": "cores/n64.md",
   "cleanroom": [
     "../cleanroom/N64.md"
@@ -32,12 +32,12 @@
     {
       "name": "MI, PI, SI, AI, VI, PIF / joybus",
       "status": "in progress",
-      "notes": "DMA and interrupt timing, controllers, Controller Pak and Rumble Pak with their CRCs, EEPROM, the RTC commands; the VI's 16- and 32-bit scan-out (its antialiasing and dedither filters not yet)"
+      "notes": "DMA and interrupt timing, controllers, Controller Pak (new paks formatted) and Rumble Pak with their CRCs, EEPROM, the RTC commands; the VI's 16- and 32-bit scan-out (its antialiasing and dedither filters not yet)"
     },
     {
       "name": "Boot without the PIF ROM",
       "status": "in progress",
-      "notes": "the PIF's state set up, then the cartridge's IPL3 run (the CIC by the IPL3's CRC: 6101, 6102 and 6103 checked on games, 6106 and 7102 unverified); CIC 6105 and unknown IPL3s boot past their IPL3"
+      "notes": "the PIF's state set up, then the cartridge's IPL3 run (the CIC by the IPL3's CRC: 6101, 6102 and 6103 checked on games, 6106 and 7102 unverified); CIC 6105 and unknown IPL3s boot past their IPL3; osMemSize put in when the IPL3 hands over (its RDRAM sizing is not modelled)"
     },
     {
       "name": "App wiring (Windows, Avalonia, Android, libretro)",
@@ -76,10 +76,16 @@
       "source": "tools/NesTest/N64Test.Speed.cs"
     },
     {
-      "suite": "Boot of commercial cartridges (headless, 1800 frames, Start and A pressed in turn from frame 600; how far each gets is in the compatibility list)",
-      "command": "NesTest n64test --part boot --romdir <dir> --list \"Super Mario;Mario Kart;...\" --frames 1800 --press 600 --json docs/site/data/compat/n64.json",
-      "result": "see the compatibility list",
+      "suite": "Boot of the seven measured commercial cartridges (headless, 1800 frames, Start and A pressed in turn from frame 600): the pictures digest, state hash and cycle count",
+      "command": "NesTest n64test --part boot --romdir <dir> --list \"Super Mario;Mario Kart;...\" --frames 1800 --press 600",
+      "result": "pictures and cycles unchanged by this sitting's fixes; the state hashes changed (the formatted Controller Pak and osMemSize are in RDRAM)",
       "source": "tools/NesTest/N64Test.cs"
+    },
+    {
+      "suite": "Sweep of a whole cartridge folder: each cartridge in a child process (two at a time, a watchdog for hangs), 1800 frames with Start and A pressed from frame 600; the status from the picture changing, the pad reads, the exceptions and errors; pictures and contact sheets in a scratch folder",
+      "command": "NesTest n64test --part sweep --romdir <dir> --frames 1800 --press 600 --json docs/site/data/compat/n64.json --notes tools/NesTest/fixtures/n64-seen.tsv --shots <dir>",
+      "result": "281 cartridges: 230 ok, 34 stopping, 17 without a picture (before this sitting's fixes 170, 56, 55)",
+      "source": "tools/NesTest/N64Test.Sweep.cs"
     }
   ],
   "compat": [
@@ -110,6 +116,16 @@
       "title": "Mario Kart 64's screen edges",
       "detail": "The RSP's reciprocal ROM had entry 0 as 0000h instead of FFFFh, so the reciprocal of every power of two came out halved and the microcode's clipped road triangles near the camera were lost (black areas along the left and bottom edges in races); the inverse square root also read the wrong half of its table for an even leading-one position. Both tables are now checked against the public RSP document entry by entry.",
       "source": "docs/site/cores/n64.md"
+    },
+    {
+      "title": "Controller Paks come formatted",
+      "detail": "A new pak has the file system a new Controller Pak has (the ID blocks, the page table and its copy, an empty note table) instead of zeros, which the games took for a damaged pak: 25 cartridges that stopped at a repair or \"corrupt Controller Pak\" screen or crashed now run (Hercules, Blues Brothers 2000, Bust-A-Move '99, Extreme-G, Penny Racers, South Park and others).",
+      "source": "docs/cleanroom/N64.md"
+    },
+    {
+      "title": "osMemSize after the IPL3",
+      "detail": "The IPL3 sizes the RDRAM by the modules' calibration, which is not modelled, and left osMemSize (80000318h) at 0; the RDRAM size is now put there when it hands over to the game. 40 more cartridges of the sweep run (Pilotwings 64, Aerofighters Assault, Pokémon Stadium, Quake II, Command & Conquer, Star Wars: Rogue Squadron and others).",
+      "source": "docs/cleanroom/N64.md"
     }
   ],
   "knownIssues": [
@@ -125,13 +141,18 @@
     },
     {
       "title": "Super Mario 64's title sparkles",
-      "detail": "Seen with dark squares in an earlier sitting; not reproduced in pictures of the face screen left idle (frames 900 and 1200), and the star wipe after Start is not checked yet (unverified).",
+      "detail": "Seen with dark squares in an earlier sitting; not reproduced in pictures of the face screen left idle (frames 900 and 1200). After Start the fades, the file select, Peach's letter and the castle grounds draw right to frame 3600; the star-shaped wipe on entering a course was not reached by the scripted presses (unverified).",
       "source": "docs/site/cores/n64.md"
     },
     {
       "title": "CIC 6105 games skip their IPL3",
-      "detail": "The 6105's challenge transform is not publicly described; those games boot past their IPL3 and the PIF answers the challenge with the inverted bytes.",
+      "detail": "The 6105's challenge transform is not publicly described; those games boot past their IPL3 and the PIF answers the challenge with the inverted bytes. Of the five other 6105 cartridges in the sweep, Banjo-Tooie, Conker's Bad Fur Day, Donkey Kong 64 and Perfect Dark show no picture and Mickey's Speedway USA stops after a reserved-instruction exception; the challenge during play is the likely cause (unverified).",
       "source": "docs/cleanroom/N64.md"
+    },
+    {
+      "title": "Cartridges that fail in the sweep",
+      "detail": "17 of 281 show no picture (the 6105 games above, F-Zero X with the CIC 6106, 1080 Snowboarding, A Bug's Life, Aidyn Chronicles, BattleTanx and its sequel, FIFA Soccer, Mario Party 3, NHL Breakaway '99, Roadsters, Stunt Racer 64, Toy Story 2, World Driver Championship) and 34 stop, several at a Controller Pak screen (\"not enough free pages\", \"Repair Failed\") with the formatted pak; Roadsters ran with an all-zero pak and shows nothing with the formatted one (why is open). Each, with what the run showed, is in the compatibility list.",
+      "source": "docs/site/data/compat/n64.json"
     }
   ]
 }

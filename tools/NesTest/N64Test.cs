@@ -11,8 +11,10 @@ using NesCore.Systems;
 /// the DMA and interrupt timing, the joybus commands, the save-type detection, and a save-state round trip with determinism.
 /// With cartridges (--rom file, any number, or --romdir folder with --list names): a bounded headless run of each that records
 /// how far it gets (the picture, the RSP tasks, the RDP's frames) and the speed. Exit code 1 on any failure.
-///   NesTest n64test [--part units|boot|async|sptrace|state|all] [--rom file]... [--romdir dir --list a;b;c] [--frames N] [--shots dir]
-///                   [--json file] [--press N] [--nocache] [--sync] [--skipipl3] [--notes file]
+///   NesTest n64test [--part units|boot|async|sptrace|state|crash|sweep|all] [--rom file]... [--romdir dir --list a;b;c] [--frames N]
+///                   [--shots dir] [--shotevery N] [--json file] [--press N] [--nocache] [--sync] [--skipipl3] [--notes file]
+/// (--part sweep: every cartridge of --romdir, each in a child process, with the set's compatibility list: N64Test.Sweep.cs;
+/// --part crash: where a cartridge first takes an address, bus or reserved-instruction exception: N64Test.Crash.cs)
 /// (--press N: Start and A pressed in turn from frame N on; --nocache: the decode caches, the idle-loop skip, the RSP's SIMD and the RDP's fast pixel path off, for the speed comparison;
 /// --sync: the RDP on the emulation thread; --part sptrace: the SP's DMAs, status and PC writes of the first frames (a diagnosis);
 /// --part state: each cartridge's save-state size and the time to save and load it (the file, and the raw snapshot rewind,
@@ -50,8 +52,13 @@ static partial class N64Test
                 case "--nocache": noCache = true; break;
                 case "--sync": sync = true; break;
                 case "--skipipl3": skipIpl3 = true; break;
+                case "--shotevery" when i + 1 < a.Length: _shotEvery = Math.Max(1, int.Parse(a[++i], Inv)); break;
+                case "--grep" when i + 1 < a.Length: _traceGrep = a[++i]; break;
+                case "--noexp": _noExpansion = true; break;
+                case "--lines" when i + 1 < a.Length: _traceLines = Math.Max(1, int.Parse(a[++i], Inv)); break;
             }
         }
+        if (part is "sweep" or "one") return SweepMain(part, a, roms, romDir, frames, press, shots, json, notes);
         if (romDir != null)
             foreach (var name in list)
             {
@@ -60,8 +67,16 @@ static partial class N64Test
                 else Console.WriteLine($"SKIP  {name}: not in {romDir}");
             }
         if (part is "units" or "all") Units();
+        if (part is "bootcmp") foreach (var rom in roms) BootCompare(rom);
+        if (part is "crash")
+        {
+            int k = Array.IndexOf(a, "--codes");
+            int[] codes = k > 0 && k + 1 < a.Length ? [.. a[k + 1].Split(',').Select(s => int.Parse(s, Inv))] : [4, 5, 6, 7, 9, 10];
+            foreach (var rom in roms) Crash(rom, frames, press, codes);
+        }
         if (part is "sptrace")
         {
+            _tracePress = press;
             foreach (var rom in roms) SpTrace(rom, frames);
         }
         if (part is "state")
@@ -86,7 +101,37 @@ static partial class N64Test
     // ------------------------------------------------------------------ boot checks on cartridges
 
     sealed record BootResult(string Title, string Code, string Cic, string Save, int Frames, int Pictures, int LastChange, double Fps,
-        string Stage, string Reason, string Profile);
+        string Stage, string Reason, string Profile)
+    {
+        /// <summary>Frames the RSP ran in (the sweep classifies by these: <see cref="Classify"/>).</summary>
+        public long RspFrames { get; init; }
+        /// <summary>The RDP's SYNC_FULLs.</summary>
+        public long RdpFrames { get; init; }
+        /// <summary>The joybus pad reads.</summary>
+        public long PadReads { get; init; }
+        /// <summary>Frames the VI's guard ended (its line counter never wrapped).</summary>
+        public long ForcedFrames { get; init; }
+        /// <summary>The crash exceptions taken, "name xcount".</summary>
+        public string Faults { get; init; } = "";
+        /// <summary>An exception of the emulator itself that ended the run.</summary>
+        public string Error { get; init; } = "";
+        /// <summary>The header's name.</summary>
+        public string Header { get; init; } = "";
+    }
+
+    /// <summary>Called every 60 frames of a cartridge's run (the sweep's child reports its progress to the parent's watchdog);
+    /// when set, an emulator exception ends the run with its reason instead of ending the test.</summary>
+    static Action<int>? _progress;
+
+    /// <summary>A picture every this many frames in --shots (--shotevery; 300 by default).</summary>
+    static int _shotEvery = 300;
+
+    // --part sptrace's filter (--grep), its line limit (--lines) and the frame its Start and A presses begin (--press)
+    static string? _traceGrep;
+    static int _traceLines = 400, _tracePress;
+
+    /// <summary>--noexp: the Expansion Pak out (4 MB of RDRAM).</summary>
+    static bool _noExpansion;
 
     static void Boot(List<string> roms, int frames, string? shots, string? json, int press, bool noCache, bool sync, bool skipIpl3, string? notesPath)
     {
@@ -133,11 +178,20 @@ static partial class N64Test
 
     static void SpTrace(string path, int frames)
     {
-        var core = new Nintendo64();
-        core.LoadRom(File.ReadAllBytes(path));
+        var core = new Nintendo64 { ExpansionPak = !_noExpansion };
+        core.LoadRom(ReadCartridge(path));
         int lines = 0, frame = 0;
-        core.Machine.Trace = text => { if (lines++ < 400) Console.WriteLine($"TRACE f{frame} c{core.Machine.Cycles}: {text}"); };
-        for (frame = 0; frame < frames && lines < 400; frame++) core.RunFrame();
+        // --grep text: only the lines holding it; --lines N: at most N lines (400)
+        core.Machine.Trace = text =>
+        {
+            if (_traceGrep != null && !text.Contains(_traceGrep, StringComparison.Ordinal)) return;
+            if (lines++ < _traceLines) Console.WriteLine($"TRACE f{frame} c{core.Machine.Cycles}: {text}");
+        };
+        for (frame = 0; frame < frames && lines < _traceLines; frame++)
+        {
+            core.ApplyInput(PressFrame(frame, _tracePress));
+            core.RunFrame();
+        }
         core.Machine.Trace = null;
     }
 
@@ -152,14 +206,15 @@ static partial class N64Test
     static BootResult BootOne(string path, int frames, string? shots, int press, bool noCache, bool sync, bool skipIpl3)
     {
         string title = Path.GetFileNameWithoutExtension(path);
-        var core = new Nintendo64 { SkipIpl3 = skipIpl3 };
+        var core = new Nintendo64 { SkipIpl3 = skipIpl3, ExpansionPak = !_noExpansion };
         core.Machine.Rdp.Threaded = !sync;
         core.Machine.Rdp.Fast = !noCache;
         core.Machine.Cpu.DecodeCache = !noCache;
         core.Machine.Cpu.SkipIdle = !noCache;
         core.Machine.Rsp.UseSimd = !noCache && Rsp.SimdSupported;
         core.Machine.Rsp.DecodeCache = !noCache;
-        try { core.LoadRom(File.ReadAllBytes(path)); }
+        if (_splitThreads > 0) core.Machine.Rdp.SplitThreads = _splitThreads;
+        try { core.LoadRom(ReadCartridge(path)); }
         catch (InvalidDataException e) { return new BootResult(title, "?", "?", "?", 0, 0, 0, 0, "load error", e.Message, ""); }
         var m = core.Machine;
         string? shotDir = shots == null ? null : Path.Combine(shots, Sanitize(title));
@@ -170,8 +225,10 @@ static partial class N64Test
         long rspStarts = 0;
         uint digest = 2166136261;
         int f;
+        string error = "";
         for (f = 0; f < frames; f++)
         {
+            if (_progress != null && f % 60 == 0) _progress(f);
             var input = new InputFrame();
             if (press > 0 && f >= press)
             {
@@ -182,7 +239,14 @@ static partial class N64Test
             }
             core.ApplyInput(input);
             long i0 = m.Rsp.Instructions;
-            core.RunFrame();
+            // in the sweep an emulator exception ends this cartridge's run with its reason, not the sweep
+            try { core.RunFrame(); }
+            catch (Exception e) when (_progress != null && e is InvalidOperationException or IndexOutOfRangeException or ArgumentException
+                or NullReferenceException or InvalidDataException or NotSupportedException or OverflowException or DivideByZeroException)
+            {
+                error = $"{e.GetType().Name} at frame {f}: {e.Message}";
+                break;
+            }
             rspStarts += m.Rsp.Instructions > i0 ? 1 : 0;
             uint h = 2166136261;
             var fb = m.Vi.FrameBuffer;
@@ -196,7 +260,7 @@ static partial class N64Test
             for (int i = 0; i < n; i++) digest = (digest ^ fb[i]) * 16777619;
             digest = (digest ^ (uint)n) * 16777619;
             sw.Start();
-            if (shotDir != null && f % 300 == 299) PngWriter.Save(Path.Combine(shotDir, $"f{f + 1:D5}.png"), fb, m.Vi.FrameWidth, m.Vi.FrameHeight);
+            if (shotDir != null && f % _shotEvery == _shotEvery - 1) PngWriter.Save(Path.Combine(shotDir, $"f{f + 1:D5}.png"), fb, m.Vi.FrameWidth, m.Vi.FrameHeight);
         }
         sw.Stop();
         double fps = f / Math.Max(0.001, sw.Elapsed.TotalSeconds);
@@ -218,7 +282,13 @@ static partial class N64Test
             + string.Create(Inv, $"{m.Cycles / Math.Max(1, f)} CPU cycles ({100.0 * m.Cpu.IdleCycles / Math.Max(1, m.Cycles):0}% in waiting loops, skipped), "
                 + $"{m.Rsp.Instructions / Math.Max(1, f)} RSP instructions, {m.Rdp.PixelCount / Math.Max(1, f)} RDP pixels ({m.Rdp.Splits / Math.Max(1, f)} triangles and {m.Rdp.RectSplits / Math.Max(1, f)} rectangles split), "
                 + $"{m.Rdp.Waits / Math.Max(1, f)} waits for the RDP worker a frame ({m.Rdp.FenceWaits / Math.Max(1, f)} at a page in use)");
-        return new BootResult(title, m.Cart.GameCode, m.Cart.Cic.ToString(), m.Cart.SaveType.ToString(), f, pictures, lastChange, fps, stage, reason, profile);
+        var faults = string.Join(", ", FaultCodes.Where(c => m.Cpu.ExceptionsByCode[c] > 0).Select(c => $"{FaultName(c)} x{m.Cpu.ExceptionsByCode[c]}"));
+        if (m.Cpu.FirstFaultCode >= 0) faults += $" (the first, {FaultName(m.Cpu.FirstFaultCode)}, at {m.Cpu.FirstFaultPc:X8}, address {m.Cpu.FirstFaultAddress:X8})";
+        return new BootResult(title, m.Cart.GameCode, m.Cart.Cic.ToString(), m.Cart.SaveType.ToString(), f, pictures, lastChange, fps, stage, reason, profile)
+        {
+            RspFrames = rspStarts, RdpFrames = m.Rdp.FullSyncs, PadReads = m.Pif.PadReads, ForcedFrames = m.Vi.ForcedFrames,
+            Faults = faults, Error = error, Header = m.Cart.Title,
+        };
     }
 
     // ------------------------------------------------------------------ the cost of a state (rollback netplay's measure)

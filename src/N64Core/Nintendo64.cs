@@ -58,7 +58,7 @@ public sealed partial class Nintendo64 : ICartridgeCore, IDisposable
         _contentCrc = RomPatcher.Crc32(Machine.Cart.Rom);
         Machine.Cart.ConfiguredSave = SaveOverride != N64SaveType.Auto ? SaveOverride : SaveList.Lookup(Machine.Cart.GameCode);
         Machine.Cart.ClearSaves();
-        Array.Clear(Machine.Pif.PakData);
+        ControllerPakFormat.FormatAll(Machine.Pif.PakData); // new paks come formatted
         _loaded = true;
         _bootState = null;
         PowerOn();
@@ -252,7 +252,7 @@ public sealed partial class Nintendo64 : ICartridgeCore, IDisposable
         var pif = Machine.Pif;
         int paks = 0;
         for (int p = 3; p >= 0; p--)
-            if (pif.PakData.AsSpan(p * Pif.PakSize, Pif.PakSize).IndexOfAnyExcept((byte)0) >= 0) { paks = p + 1; break; }
+            if (!ControllerPakFormat.IsBlank(pif.PakData.AsSpan(p * Pif.PakSize, Pif.PakSize))) { paks = p + 1; break; }
         if (cart.Length == 0 && paks == 0) return null;
         if (paks == 0) return cart.ToArray();
         var data = new byte[cart.Length + paks * Pif.PakSize + FooterBytes];
@@ -283,7 +283,7 @@ public sealed partial class Nintendo64 : ICartridgeCore, IDisposable
         if (cartSize is not (0 or 512 or 2048 or Cartridge.SramSize or Cartridge.FlashSize))
             throw new InvalidDataException($"A Nintendo 64 save is 512 or 2048 bytes (EEPROM), 32 KB (SRAM) or 128 KB (FlashRAM); this one has {cartSize} bytes.");
         if (cartSize > 0) cart.LoadSave(data[..cartSize]);
-        Array.Clear(pif.PakData);
+        ControllerPakFormat.FormatAll(pif.PakData);
         data.Slice(cartSize, paks * Pif.PakSize).CopyTo(pif.PakData);
         if (_loaded && _bootState != null)
         {
