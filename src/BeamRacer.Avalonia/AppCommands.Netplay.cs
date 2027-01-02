@@ -68,16 +68,4 @@ sealed partial class AppCommands
         if (Host.Netplay is not { } np) return;
         ui.Status(Host.SetSessionSpeed(percent, np.Pal60) is { } err ? err : $"Session speed {percent}% from the next moment on (all players)");
     }
-
-    /// <summary>Netplay &gt; Allow sending games to players (host).</summary>
-    public void ToggleNetplayRomSending() => Set(s => s.NetplayRomSending = !s.NetplayRomSending);
-
-    /// <summary>Netplay &gt; Game names from No-Intro DATs.</summary>
-    public async void ChooseNetplayDatFolder()
-    {
-        string? folder = await ui.PickFolder("Folder with No-Intro DAT files (read only)").ConfigureAwait(true);
-        if (folder == null) return;
-        Set(s => s.NetplayDatFolder = folder);
-        ui.Status("Netplay game names from the DATs in " + folder);
-    }
 }

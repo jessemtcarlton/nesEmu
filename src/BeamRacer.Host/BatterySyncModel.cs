@@ -11,7 +11,7 @@ public static class BatterySyncModel
 {
     public const string MenuText = "&Battery Save";
     public const string ExportText = "&Export…", ImportText = "&Import…", FolderText = "&Open saves folder";
-    public const string SyncNowText = "Sync &now", SyncOffText = "Stop s&yncing";
+    public const string SyncNowText = "Sync &now";
     public const string NoBattery = "This game has no battery save";
     public const string NoBatteryReason = " - this game has no battery save";
     public const string ExportTitle = "Export battery save", ImportTitle = "Import battery save";
@@ -20,10 +20,6 @@ public static class BatterySyncModel
     public const string OwnFolder = "That is BeamRacer's own save folder; choose a different (synced) folder.";
     public const string NoSyncFolder = "No sync folder (Settings > Saves and states > Sync folder)";
     public const string SyncOff = "Save sync off";
-
-    /// <summary>File &gt; Battery Save &gt; Sync folder…, with the folder when one is set.</summary>
-    public static string SyncFolderText(Settings settings) =>
-        settings?.SyncFolder is { Length: > 0 } f ? "&Sync folder: " + f + "…" : "&Sync folder…";
 
     /// <summary>The export's file type and name for the running game.</summary>
     public static ((string Name, string[] Patterns) Type, string Name) ExportFile(EmulatorHost host)

@@ -12,7 +12,9 @@ for the project from public documentation. You can still give it the console's o
 | Game Boy | boot ROM (the logo scroll) | optional: games start without one, or with BeamRacer's own intro | any file, 256 bytes |
 | Game Boy Color | boot ROM | optional, as above | any file, 2304 bytes |
 | Super NES | none (the sound CPU's small boot program is part of the emulation) | - | - |
+| Sufami Turbo, Satellaview (Super NES add-ons) | the add-on's BIOS cartridge | optional: a built-in BIOS is included (it starts the game at once; the Satellaview town and the Sufami Turbo text font need the original) | `STBIOS.bin` (Sufami Turbo), `BS-X.bin` (Satellaview) |
 | Game Boy Advance | the GBA BIOS (16 KB) | optional: a built-in BIOS is included | `gba_bios.bin` |
+| Pokémon Mini | the BIOS (4 KB) | optional: a built-in BIOS is included | `bios.min` |
 | SG-1000, Master System, Game Gear | none | - | - |
 | Mega Drive / Genesis | none | - | - |
 | PC Engine / TurboGrafx-16, SuperGrafx (HuCards) | none | - | - |
@@ -50,6 +52,11 @@ Where the settings are:
   ☰ > **Settings…**, where the button is **Set disksys.rom…**).
 - GBA: desktop **Emulation > Game Boy Advance > BIOS**; Android ☰ > **Settings…** > **Game Boy Advance** > **BIOS** and
   **Set gba_bios.bin…**.
+- Sufami Turbo and Satellaview: desktop **Emulation > Super NES > Sufami Turbo / Satellaview BIOS** (with **Set the Sufami Turbo
+  BIOS…** and **Set the BS-X BIOS…**); Android ☰ > **Settings…** > **Super NES** > **Sufami Turbo / Satellaview BIOS**, **Import Sufami Turbo BIOS…** and
+  **Import BS-X BIOS…**.
+- Pokémon Mini: desktop **Emulation > Pokémon Mini > BIOS** (with **Set the BIOS file (bios.min)…**); Android ☰ > **Settings…** >
+  **Pokémon Mini** > **BIOS** and **Set the BIOS file (bios.min)…**.
 - 32X: desktop **Emulation > 32X > BIOS**; Android ☰ > **Settings…** > **32X** > **BIOS** and **Import the 32X BIOS files…**.
 - Sega CD: desktop **Emulation > Sega CD > BIOS** (with **Set the USA / Europe / Japan BIOS…**); Android ☰ > **Settings…** >
   **Sega CD** > **BIOS** and the three **Import a ... BIOS (...)…** buttons. Automatic uses your BIOS for the disc's

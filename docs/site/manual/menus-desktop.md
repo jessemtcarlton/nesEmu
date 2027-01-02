@@ -8,7 +8,7 @@ access-key markers. Shortcuts shown in the menus follow your bindings; the defau
 (the Game Boy menu, "NES only" items, ...) hide while another system's game runs and all show with no game loaded (see
 [Items that hide per system](#items-that-hide-per-system)).
 
-The menu bar: **File, Emulation, Disk** (NES only), **View, Input, Tools, Netplay, Debug**, **Help**.
+The menu bar: **File, Emulation, Disk** (NES only), **Media** (while a game with drives runs, [below](#media-computers-discs)), **View, Input, Tools, Netplay, Debug**, **Help**.
 
 The cross-platform (Avalonia) app's menu bar is **File, Emulation, Media, View, Input, Tools, Debug, Netplay, Help**. Its
 settings are in one window, [the Settings window](settings-window.md): **File > Settings…** (Ctrl+,), the **Emulation**
@@ -56,10 +56,10 @@ name ends in "…") closes it as before.
 | Library… | Ctrl+Shift+O | the Library window ([The library](library.md)) |
 | Recent games | | the last games, `1` to `9` numbered; "(missing)" for files that are gone; **Clear list** at the end. Greyed out when empty |
 | Close game | Ctrl+W | close the running game and go back to the library, on its Systems view when the library holds more than one system ([Close game](saves-and-states.md#close-game)). Greyed out with no game |
-| Save State | F5 | save to the current slot |
-| Load State | F7 | load from the current slot |
+| Save state | F5 | save to the current slot |
+| Load state | F7 | load from the current slot |
 | Auto states | | submenu, below |
-| State Slot | | Slot 0 ... Slot 9, each with its thumbnail and the time it was saved ("(empty)" otherwise); shortcuts 0 ... 9 |
+| State slot | | Slot 0 ... Slot 9, each with its thumbnail and the time it was saved ("(empty)" otherwise); shortcuts 0 ... 9 |
 | Battery Save | | submenu, below |
 | Memory cards… | | the memory card manager: every game's PlayStation cards, Sega CD and PC Engine backup RAM, side by side ([Memory cards](saves-and-states.md#memory-cards)) |
 | Movie | | submenu, below |
@@ -140,15 +140,23 @@ Movies, recording and playback are not available during netplay ("Not available 
 | Console revision | | NES only; submenu, below |
 | Vs. System DIP switches… | | NES only; greyed out unless a Vs. System game runs |
 | Game Boy | | submenu, below |
-| Super NES | | Auto (the cartridge's region), NTSC (60 Hz), PAL (50 Hz); Super FX timing: Match emulators (Mesen, bsnes), the default, or Match documentation (Nintendo's manual), see below; Sound interpolation: Gaussian (console), the default, Cubic, Sinc, None / linear ([Sound](sound.md#super-nes-and-playstation-sound-interpolation)) |
+| Super NES | | Auto (the cartridge's region), NTSC (60 Hz), PAL (50 Hz); Sufami Turbo / Satellaview BIOS ([Firmware](firmware.md)); Sufami Turbo slot B (**Choose a game…**, **Empty slot B**: the second mini-cartridge a game can link with); Controller ports ([Controls](controls.md)); Super FX timing: Match emulators (Mesen, bsnes), the default, or Match documentation (Nintendo's manual), see below; Sound interpolation: Gaussian (console), the default, Cubic, Sinc, None / linear ([Sound](sound.md#super-nes-and-playstation-sound-interpolation)) |
 | Game Boy Advance | | BIOS submenu, below |
 | Master System / Game Gear | | submenu, below |
 | Virtual Boy | | Display submenu, below |
 | 3-D glasses | | below |
+| Pokémon Mini | | BIOS submenu and rumble, below |
+| Game & Watch | | below |
 | Mega Drive / Genesis | | submenu, below |
 | PC Engine / TurboGrafx-16 | | submenu, below |
 | 32X | | BIOS submenu, below |
 | Sega CD | | BIOS and RAM cartridge submenus, below |
+| Commodore (VIC-20 / C64) | | below |
+| MSX / MSX2 | | below |
+| FM Towns | | below |
+| PlayStation | | below |
+| Nintendo 64 | | below |
+| Atari computers (400 / 800 / XL / XE) | | below |
 | Platforms | | shown only while a plugin platform's game runs that has commands, below |
 
 **Super NES > Super FX timing**: how long the Super FX chip's loads from its RAM and its pixel cache's writes take. *Match
@@ -230,6 +238,13 @@ Changing the video standard, region or FM unit restarts a running game.
 **Anaglyph (red / cyan glasses)** (default), **Left eye only (red on black)**, **Side by side (parallel viewing)**,
 **Cross-eye (crossed viewing)**. Takes effect at once; the two side-by-side modes make the window twice as wide. In a VR
 headset the Virtual Boy is always shown in 3-D, whatever is chosen here.
+
+### Emulation > Pokémon Mini
+
+**BIOS**: **Automatic (bios.min if found, else built-in)** (default), **Built-in (BeamRacer's own)**, **Original bios.min
+only**, **From library (the copy found in the library folders)**, then **Set the BIOS file (bios.min)…** ([Firmware](firmware.md)).
+**Rumble on the controller**: rumble-motor games shake player 1's controller. The last line shows the key of the shake
+hotkey (the shock sensor).
 
 ### Emulation > Game & Watch
 
@@ -377,9 +392,9 @@ Shown only while a plugin platform's game runs and the platform has commands: th
 shortcuts always need Ctrl, Alt or Shift). A plugin platform's settings are its [page of the Settings
 window](settings-window.md#plugin-platforms).
 
-## Media (computers, Sega CD)
+## Media (computers, discs)
 
-Shown while a VIC-20, C64, MSX, Atari computer or Sega CD game runs. For the Sega CD it has one drive, **CD drive**, with the game's discs (the
+Shown while a game of a system with drives runs: the VIC-20, C64, MSX, Atari computers, FM Towns, Sega CD and PlayStation. For the Sega CD it has one drive, **CD drive**, with the game's discs (the
 disc opened and its "(Disc n)" siblings), **Next disk** and **Eject**; a swap opens and closes the drive's tray.
 For the computers: One submenu per drive (the datasette, disk drive 8 or the MSX's drive A or the Atari's disk drive 1 and program recorder, the cartridge port): the images of
 the game's set (pick one to insert it), **Next disk**, the sides of a two-sided disk, **Eject**, **Write protect** and **Revert

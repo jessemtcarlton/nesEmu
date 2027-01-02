@@ -208,7 +208,7 @@ sealed class CpuDebuggerWindow : ViewerWindow
     async Task LoadSymbols()
     {
         if (_session is not { Hooks.Count: > 0 }) return;
-        var path = await _ui.PickFile("Symbol file", [("Symbol files", ["*.dbg", "*.elf", "*.sym", "*.map", "*.noi", "*.cdb"]), ("All files", ["*.*"])], null).ConfigureAwait(true);
+        var path = await _ui.PickFile("Symbol file", [("Symbol files", [.. NesCore.Inspect.Source.SourceMapLoader.Extensions.Select(e => "*" + e)]), ("All files", ["*.*"])], null).ConfigureAwait(true);
         if (path != null) LoadSymbolsFrom(path);
     }
 
@@ -338,7 +338,6 @@ sealed class CpuDebuggerWindow : ViewerWindow
     internal CpuDebugSession? Session => _session;
     internal int ProcessorCount => _session?.Hooks.Count ?? 0;
     internal string ProcessorName => Hook?.Cpu.Name ?? "";
-    internal void SelectProcessor(int i) => _cpu.SelectedIndex = i;
     internal void StepInto() => Step(s => _session!.StepInto(s));
     internal string RegistersText => _regs.Text ?? "";
     internal IReadOnlyList<DisasmRow> Rows => _rows;

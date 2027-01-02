@@ -183,7 +183,7 @@ public sealed class NsfPlayerModel(EmulatorHost host)
         string label = p.File.TrackLabel(song);
         string name = $"{(p.File.Title.Length > 0 ? p.File.Title : Path.GetFileNameWithoutExtension(host.RomPath ?? "nsf"))} - {pos + 1:00} {label}";
         if (clip) name += $" ({NsfPlayer.FormatTime(from!.Value).Replace(':', '.')}-{NsfPlayer.FormatTime(to!.Value).Replace(':', '.')})";
-        foreach (char c in Path.GetInvalidFileNameChars()) name = name.Replace(c, '_');
+        name = LibraryText.SafeName(name);
         int apu, chip;
         lock (host.EmuLock) { apu = host.Nes.Apu.MuteMask & 0x1F; chip = p.Mapper.ChipMuteMask; }
         return new ExportJob(p.File.Raw, song, label, apu, chip, from, to, name + ".wav");

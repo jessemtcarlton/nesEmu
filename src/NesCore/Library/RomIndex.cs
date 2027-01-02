@@ -127,6 +127,10 @@ public sealed class RomIndex
     public const string IndexFileName = "index.csv";
     public static readonly string[] RomExtensions = { ".nes", ".unf", ".unif", ".fds", ".zip", ".nsf", ".nsfe", ".gb", ".gbc", ".sfc", ".smc", ".swc", ".fig", ".st", ".bs", ".gba", ".agb", ".sms", ".mk3", ".gg", ".sg", ".sc", ".md", ".gen", ".smd", ".bin", ".32x", ".vb", ".vboy", ".min", ".pce", ".sgx", ".cue", ".iso", ".rom", ".mx1", ".mx2", ".cas", ".dsk", ".chd",
         ".gbs", ".vgm", ".vgz", ".spc", ".sid", ".hes", ".kss", ".sap", ".gsf", ".minigsf", ".m3u" };
+    /// <summary>Every built-in system's own extensions (<see cref="Systems.RomFiles.Extensions"/>): the Commodore, Atari computer,
+    /// FM Towns, PlayStation and Nintendo 64 types and .qd / .ccd are listed by the scan too, not only inside a zip.</summary>
+    static readonly HashSet<string> BuiltInExtensions = new(
+        Systems.Platforms.BuiltIn.SelectMany(p => p.Extensions).Select(e => e.ToLowerInvariant()), StringComparer.Ordinal);
     /// <summary>Known categories in display order (others found in a folder are appended).</summary>
     public static readonly string[] KnownCategories = { "Games", "_Translations", "_Homebrew", "_Asia Unlicensed", "_Arcade", "_Prototypes" };
 
@@ -471,7 +475,8 @@ public sealed class RomIndex
     public static bool IsRom(string name)
     {
         string ext = Path.GetExtension(name).ToLowerInvariant();
-        return RomExtensions.Contains(ext) || Systems.Platforms.PluginExtensions.Contains(ext); // plugin platforms' own extensions
+        return RomExtensions.Contains(ext) || BuiltInExtensions.Contains(ext)
+            || Systems.Platforms.PluginExtensions.Contains(ext); // plugin platforms' own extensions
     }
 
     /// <summary>A scanned file's probe with its folder's say: a .bin or zip that is no game by its content but sits in the Game &amp;

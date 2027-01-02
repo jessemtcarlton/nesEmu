@@ -530,6 +530,7 @@ static partial class Program
         var lib = form.ShowLibrary();
         while (!lib.IndexLoaded && sw.Elapsed.TotalSeconds < 20) Pump(10);
         if (!lib.IndexLoaded) { Console.Error.WriteLine("selftest: library did not load"); return 9; }
+        while (lib.Scanning && sw.Elapsed.TotalSeconds < 300) Pump(50); // a folder without index.csv: the search below needs the whole list
         Console.WriteLine($"selftest: library {dir}: {lib.RowCount} rows shown, window + index ready in {sw.Elapsed.TotalMilliseconds:0} ms");
         Pump(200);
         shot(lib, "library");
@@ -547,14 +548,14 @@ static partial class Program
         Pump(200);
         Console.WriteLine($"selftest: library search \"zelda\" (All): {lib.RowCount} rows");
         shot(lib, "library-search");
-        if (lib.RowCount == 0) return 10;
+        if (lib.RowCount == 0) { Console.Error.WriteLine("selftest: library: FAIL no game matches \"zelda\"" + (lib.Scanning ? " (the folder scan had not finished)" : "")); return 10; }
         // Open a game from the list the way a user does (Enter, then double-click), which closes the window from inside
         // the ListView's own message handling; that used to throw "Cannot access a disposed object: ListView".
         _selftestErrors = new();
         foreach (bool dbl in new[] { false, true })
         {
             lib = form.ShowLibrary();
-            while (!lib.IndexLoaded) Pump(10);
+            while (!lib.IndexLoaded || lib.Scanning) Pump(10);
             lib.SetSearch("zelda"); lib.SelectView("*all"); Pump(100);
             lib.TestActivateFirst(dbl);
             var t0 = System.Diagnostics.Stopwatch.StartNew();

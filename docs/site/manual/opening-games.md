@@ -7,7 +7,7 @@
 Desktop:
 
 - **File > Open game…** (Ctrl+O). The dialog's first filter, "Games", lists every type below; the others list one
-  system each, then "NSF music" and "All files".
+  system each, then "Music" (the rips and playlists of the [music player](music-player.md)) and "All files".
 - **File > Library…** (Ctrl+Shift+O): see [The library](library.md).
 - **File > Recent games**: the last games you opened, numbered 1 to 9 for the keyboard. A game whose file is gone is
   shown with " (missing)" and greyed out. **Clear list** at the bottom empties the list. A patched game is listed under
@@ -35,17 +35,17 @@ The system is chosen from the file name, and for a zip from the names of its ent
 | Music rips of other systems, playlists | `.gbs`, `.vgm`, `.vgz`, `.spc`, `.sid`, `.hes`, `.kss`, `.sap`, `.gsf`, `.minigsf`, `.m3u` | open the [music player](music-player.md); an `.m3u` opens there when its lines name music files (a list of disc images opens its discs) |
 | Game Boy | `.gb` | also Super Game Boy enhanced games (they run as Game Boy games) |
 | Game Boy Color | `.gbc` | |
-| Super NES / Super Famicom | `.sfc`, `.smc`, `.swc`, `.fig` | a 512-byte copier header is removed automatically |
+| Super NES / Super Famicom | `.sfc`, `.smc`, `.swc`, `.fig`, `.st`, `.bs` | a 512-byte copier header is removed automatically; `.st` is a Sufami Turbo cartridge, `.bs` a Satellaview one |
 | Game Boy Advance | `.gba`, `.agb` | |
 | SG-1000 / SC-3000 | `.sg`, `.sc` | |
 | Master System / Mark III | `.sms`, `.mk3` | |
 | Game Gear | `.gg` | a Game Gear header's region code also tells a Game Gear game from a Master System one |
 | Mega Drive / Genesis | `.md`, `.gen`, `.smd`, `.bin` | `.smd` interleaved dumps are read; a `.bin` is a Mega Drive game only if its content says so ("SEGA" at 100h) |
 | 32X | `.32x`, `.bin` | a `.bin` is a 32X game when its header names the 32X |
-| Sega CD / Mega-CD | `.cue`, `.iso`, `.chd` | a cue sheet with its track files (`.bin`, one for the disc or one per track) beside it, a CHD (MAME's compressed disc format), or an `.iso` of the data track; see "Discs" below |
+| Sega CD / Mega-CD | `.cue`, `.ccd`, `.iso`, `.chd` | a cue sheet with its track files (`.bin`, one for the disc or one per track) beside it, a CHD (MAME's compressed disc format), or an `.iso` of the data track; see "Discs" below |
 | PC Engine / TurboGrafx-16 | `.pce` | a 512-byte copier header is removed and a bit-reversed TurboGrafx-16 dump is turned back automatically |
 | SuperGrafx | `.sgx` | a game from a "NEC - PC Engine SuperGrafx" folder runs on a SuperGrafx too |
-| PC Engine CD-ROM² / TurboGrafx-CD | `.cue`, `.chd`, `.zip` | a cue sheet with its track files, a CHD, or a zip holding either (a Redump set's zips open as they are); runs on BeamRacer's own System Card (see "Discs" below) |
+| PC Engine CD-ROM² / TurboGrafx-CD | `.cue`, `.ccd`, `.iso`, `.chd`, `.zip` | a cue sheet with its track files, a CHD, or a zip holding either (a Redump set's zips open as they are); runs on BeamRacer's own System Card (see "Discs" below) |
 | VIC-20 | `.a0`, `.b0`, `.20`, `.40`, `.60`, `.70`, `.crt`, `.prg`, `.tap`, `.d64` | cartridge ROMs named by their address; a 16 KB `.60` / `.20` / `.40` holds two chips (the second at A000h). A `.prg`, `.crt`, `.tap` or `.d64` is a VIC-20 one by its content (VIC-20 load address or cartridge header) or a "VIC-20" in its path |
 | Commodore 64 | `.crt`, `.prg`, `.p00`, `.t64`, `.tap`, `.d64`, `.g64`, `.nib` | cartridges, programs, tape archives, tape signal recordings, disks (`.g64` / `.nib` with their copy protection kept for the true drive); a zip of a `.bin` in a folder named "Commodore - 64" is a C64 cartridge. 1571 and 1581 disks (`.d71`, `.d81`) open on the virtual drive (no true 1571 / 1581) |
 | Atari 400/800/XL/XE | `.atr`, `.atx`, `.xex`, `.cas`, `.car`, `.rom`, `.bin` | disks (`.atx` track images keep their copy protection), binary load files, tapes, cartridges (`.car` with its header; a raw `.rom` / `.bin` of 8 or 16 KB, or 32-128 KB XEGS, when the Atari filter of the Open dialog is used or the file is in a folder named "Atari - 8-bit Family"). A "disk" holding a cartridge dump opens as the cartridge. A zip of KryoFlux flux dumps (the "00.0.raw" ... track files of a "(Kryoflux)" set, in a folder named "Atari - 8-bit Family ...") opens as the single-density disk it holds |

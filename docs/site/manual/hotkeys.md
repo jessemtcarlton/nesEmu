@@ -33,7 +33,7 @@ binding next to their items.
 | Screenshot | F12 | |
 | Screenshot (as displayed) | Shift+F12 | as displayed |
 | Fullscreen | F11, Alt+Enter | |
-| FDS: switch disk side | F9 | Famicom Disk System |
+| Switch disk side (FDS) / next disk | F9 | Famicom Disk System; on a system with drives, the first drive's next disk (Media menu) |
 | Arcade: coin 1 (hold) | F2 | Vs. System games, arcade cores |
 | Arcade: coin 2 (hold) | F3 | |
 | Arcade: service (hold) | F4 | |
@@ -55,7 +55,7 @@ binding next to their items.
 | Record video (start / stop) | Ctrl+F12 | records to the videos folder with a dated name |
 | OSD: input display text / diagram | Ctrl+Shift+, | |
 | Keyboard mode on / off (Family BASIC; a computer's keyboard capture) | Scroll Lock | on a computer it turns [keyboard capture](controls.md#computer-keyboards) on and off; on the NES the Family BASIC keyboard mode |
-| Computers: keyboard capture on / off | (none) | the same as Scroll Lock on a computer, for a second key |
+| Computers: keyboard capture on / off (the keyboard-mode key does it too) | (none) | the same as Scroll Lock on a computer, for a second key |
 | Computers: paste text into the machine | Ctrl+Shift+V | types the clipboard's text on the emulated keyboard |
 | Pokémon Mini: shake (hold) | V | the Pokémon Mini's shock sensor |
 | Layers: show / hide layer 1 ... Layers: show / hide layer 8 | (none) | the running system's first eight layers in [View > Layers](menus-desktop.md#view--layers)' order (layer 1 is the top item); the status line names the layer; refused in netplay, movies and hardcore mode, and for a layer the system does not have |
@@ -91,9 +91,9 @@ These are not in the hotkey list and cannot be rebound.
 | Ctrl+O | File > Open game… |
 | Ctrl+Shift+O | File > Library… |
 | Ctrl+F | Tools > RAM Search… |
-| Ctrl+L | Tools > Lua Script Window… (NES) |
+| Ctrl+L | Tools > Lua Script Window… |
 | Ctrl+D | Debug > Debugger… (the NES debugger, or the processor debugger on other systems) |
-| Ctrl+, | File > Settings… (the cross-platform app; a hotkey bound to Ctrl+, wins in the main window, so a hotkey list saved before this release, with the input display text / diagram hotkey on Ctrl+,, keeps it there until it is rebound) |
+| Ctrl+, | File > Settings… (both desktop apps; a hotkey bound to Ctrl+, wins in the main window, so a hotkey list saved before this release, with the input display text / diagram hotkey on Ctrl+,, keeps it there until it is rebound) |
 | Alt + underlined letter | open a menu (File, Emulation, ...) |
 | 1 ... 9 in File > Recent games | open that recent game |
 

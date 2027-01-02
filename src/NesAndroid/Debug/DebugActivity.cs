@@ -17,8 +17,6 @@ public class DebugActivity : Activity
     static readonly string[] CoreTabNames = { "Tiles", "Layers", "Sprites", "Palettes", "Audio", "Memory", "Debugger", "RAM search", "Chips", "Strict" };
     /// <summary>Index of the "RAM search" tab (menu Game > RAM search opens the screen on it via the "tab" intent extra).</summary>
     public const int RamSearchTab = 7;
-    /// <summary>Index of the "Debugger" tab (the NES's 6502 debugger, or the processor debugger).</summary>
-    public const int DebuggerTab = 6;
     /// <summary>Index of the "Chips" tab (the chip debugger).</summary>
     public const int ChipsTab = 8;
     /// <summary>Index of the "Strict" tab (strict-hardware mode and the profiler).</summary>

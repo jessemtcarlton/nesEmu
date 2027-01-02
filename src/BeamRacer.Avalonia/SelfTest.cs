@@ -54,8 +54,8 @@ static partial class SelfTest
 
         var types = GameFileTypes.All();
         var games = types[0].Patterns;
-        Check(new[] { "*.nes", "*.chd", "*.cue", "*.atr", "*.xex", "*.car", "*.zip" }.All(games.Contains) && types[^1].Patterns.SequenceEqual(["*.*"]),
-            $"Open game file types: {types.Count} entries, {games.Length} extensions under Games (with .chd and the Atari computers)");
+        Check(new[] { "*.nes", "*.chd", "*.cue", "*.atr", "*.xex", "*.car", "*.zip", "*.vgm", "*.spc", "*.gsf", "*.m3u" }.All(games.Contains) && types[^1].Patterns.SequenceEqual(["*.*"]),
+            $"Open game file types: {types.Count} entries, {games.Length} extensions under Games (with .chd, the Atari computers and music rips)");
 
         var ui = new TestUi();
         var commands = new AppCommands(session, ui);

@@ -681,5 +681,4 @@ sealed class ControllersWindow : Window
     internal void TestSwap(int a, int b) => SwapPlayers(a, b);
     internal string TestNowDriven(int p) => ((TextBlock)_now[p].Child!).Text ?? "";
     internal IEnumerable<string> TestDeviceRows => _devRows.Children.OfType<Grid>().Select(g => ((TextBlock)g.Children[0]).Text ?? "");
-    internal void TestPort(int port, PortDevice d) => (port == 0 ? _port1 : _port2).SelectedIndex = (int)d;
 }

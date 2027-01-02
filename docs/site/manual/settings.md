@@ -22,7 +22,7 @@ page. The renderer, the sync and HDR are its [Video output](settings-window.md#v
 
 ### Controllers, buttons & hotkeys
 
-**Input > Controllers, buttons & hotkeys…**. Three tabs: **Players**, **Buttons**, **Hotkeys**. Fully described in
+**Input > Controllers, buttons & hotkeys…**. Three tabs: **Players**, **Buttons**, **Hotkeys**, and a fourth, **Keyboard**, while a computer with a keyboard runs. Fully described in
 [Controls](controls.md#the-controllers-dialog) and [Hotkeys](hotkeys.md). The Hotkeys tab also sets what the shoulder
 buttons do on consoles without them ([Shoulder buttons](controls.md#shoulder-buttons-on-consoles-without-them)).
 

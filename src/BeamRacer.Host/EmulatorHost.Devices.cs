@@ -40,9 +40,6 @@ public sealed partial class EmulatorHost
         _ => SystemIdOf(system),
     };
 
-    /// <summary>What a plug of the running core holds now (the setting, or the game's own device), as an index of its choices.</summary>
-    public int PlugChoice(int plug) => Devices.Plug(plug);
-
     /// <summary>A core came in (EmuLock): its devices start released, its plugs from the settings and, with
     /// <see cref="AutoDevicesSetting"/>, from the game.</summary>
     void AttachDevices()

@@ -7,12 +7,6 @@ public sealed partial class DisplayControl
 {
     PointerDevices Pointer => _host.Pointer;
 
-    /// <summary>The mouse aims a light gun.</summary>
-    public bool ZapperActive => Pointer.Gun;
-
-    /// <summary>The mouse moves the Arkanoid paddle.</summary>
-    public bool PaddleActive => Pointer.Paddle;
-
     /// <summary>Which devices the mouse drives, after a game opens or the input setup changes (the cursor follows).</summary>
     public void RefreshPointer()
     {

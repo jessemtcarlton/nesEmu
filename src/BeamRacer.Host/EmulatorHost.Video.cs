@@ -33,7 +33,7 @@ public sealed partial class EmulatorHost
     /// and time, as .mp4.</summary>
     public string VideoFileName(string suffix = "")
     {
-        string name = string.Concat(RomName.Select(c => Array.IndexOf(Path.GetInvalidFileNameChars(), c) >= 0 ? '_' : c));
+        string name = LibraryText.SafeName(RomName);
         if (name.Length == 0) name = "BeamRacer";
         return string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{name}{suffix}_{DateTime.Now:yyyyMMdd_HHmmss}.mp4");
     }

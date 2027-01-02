@@ -4,7 +4,7 @@ namespace BeamRacer.CrossPlatform;
 
 /// <summary>
 /// The Open game dialog's file types, from the registered platforms (built-in and plugins): one "Games" entry with every
-/// extension (and .zip), then one per system, then all files. The app finds the system from the file itself, so the
+/// extension (and .zip), then one per system, music rips and playlists, then all files. The app finds the system from the file itself, so the
 /// choice only filters the list (a raw Atari computer cartridge, .rom / .bin, has its own command).
 /// </summary>
 static class GameFileTypes
@@ -22,6 +22,10 @@ static class GameFileTypes
             foreach (var x in patterns) every.Add(x);
             list.Add(($"{p.Name} ({string.Join(", ", patterns)})", patterns));
         }
+        // music rips and playlists (the music player), as in the Windows app's dialog
+        string[] music = [.. NesCore.Music.MusicFormats.Extensions.Append(".m3u").Select(e => "*" + e)];
+        foreach (var x in music) every.Add(x);
+        list.Add(($"Music and playlists ({string.Join(", ", music)})", music));
         list.Insert(0, ("Games", [.. every]));
         list.Add(("All files", ["*.*"]));
         return list;

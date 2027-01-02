@@ -298,5 +298,4 @@ sealed class CheatDatabaseWindow : Window
 
     internal string StatusText => _status.Text ?? "";
     internal int GamesShown => _shown.Count;
-    internal int CheatsShown => _list.Count;
 }

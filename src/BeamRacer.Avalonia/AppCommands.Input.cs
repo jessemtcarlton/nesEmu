@@ -52,14 +52,6 @@ sealed partial class AppCommands
         SetInputConfig(c, true);
     }
 
-    /// <summary>Input &gt; Four Score (four players on the NES).</summary>
-    public void ToggleFourScore()
-    {
-        var c = Host.Nes.InputConfig;
-        c.FourScore = !c.FourScore;
-        SetInputConfig(c, true);
-    }
-
     /// <summary>The Controllers window's OK: its bindings, devices and auto-select choice take effect and are kept.</summary>
     public void ApplyControllers(InputMap map, InputConfig config, bool autoDevices)
     {

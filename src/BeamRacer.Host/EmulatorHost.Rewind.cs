@@ -25,8 +25,6 @@ public sealed partial class EmulatorHost
     public volatile bool RewindInStates;
     /// <summary>True while the rewind key is held and history is being played backwards.</summary>
     public volatile bool IsRewinding;
-    /// <summary>Seconds of history currently available.</summary>
-    public double RewindSecondsAvailable => _rewind?.SecondsAvailable ?? 0;
 
     /// <summary>UI thread: what the history costs the running game at <paramref name="seconds"/> (the settings' memory line).</summary>
     public string RewindMemoryText(int seconds) { lock (EmuLock) return RewindPlan.MemoryText(_rewind, seconds, RewindPlan.Budget(false)); }

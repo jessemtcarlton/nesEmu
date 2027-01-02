@@ -49,13 +49,6 @@ public sealed unsafe partial class EmulatorHost
         return log;
     }
 
-    /// <summary>Stores the plugin platforms' settings.</summary>
-    public void SavePluginSettings()
-    {
-        try { File.WriteAllText(PluginSettingsFile, JsonSerializer.Serialize(PlatformSettings, PluginSettingsJson.Default.PluginSettings)); }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Error?.Invoke("Could not save the platform settings: " + e.Message); }
-    }
-
     PluginConsoleCore PluginCoreFor(PlatformEntry platform)
     {
         lock (_pluginCores)

@@ -31,9 +31,9 @@ static class Sh2Test
         Console.WriteLine($"SH-2 hand-written tests: {(extraFails == 0 ? "all pass" : extraFails + " FAILED")}");
         if (only == "extra") return extraFails == 0 ? 0 : 1;
         string d = Path.Combine(root, "sh2", "sh4");
-        if (!Directory.Exists(d))
+        if (!Directory.Exists(d) || Directory.GetFiles(d, "*.json.bin").Length == 0) // the folder is kept (its README) when the data is not fetched
         {
-            Console.WriteLine($"missing {d}: run scripts/fetch-sh2-tests.sh");
+            Console.WriteLine($"missing the test data in {d}: run scripts/fetch-sh2-tests.sh");
             return 1;
         }
         var files = Directory.GetFiles(d, "*.json.bin").Order(StringComparer.Ordinal).ToArray();

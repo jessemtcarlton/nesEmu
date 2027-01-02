@@ -116,7 +116,7 @@ in Settings > **Video**, the red / blue pictures in Settings > **VR**. See [VR a
 
 ## Keyboard & media
 
-Shown while a computer or a Sega CD disc runs (the Sega CD: only its CD drive, with the game's discs, next disc and eject): **On-screen keyboard**, **Paste text**, **Stop typing** (see
+Shown while a computer or a disc system with drives runs (FM Towns, Sega CD, PlayStation; the Sega CD: only its CD drive, with the game's discs, next disc and eject): **On-screen keyboard**, **Paste text**, **Stop typing** (see
 [Computer keyboards](controls.md#computer-keyboards)), then one row per drive with its images, next disk, eject, write protect
 and revert.
 
@@ -259,7 +259,8 @@ computers; off in hardcore mode, and for 32X and Sega CD games), **Colour correc
 **Controllers, buttons & hotkeys…** (the controller setup screen; the caption lists the connected controllers), **NES port 1**,
 **NES port 2** (Controller, Zapper, Arkanoid paddle, Power Pad side A, Power Pad side B; greyed while the Four Score is in),
 **Expansion port (Famicom)** (None, Famicom 4-player, Arkanoid (FC), Family BASIC, Hyper Shot, Jissen Mahjong), **Four Score (4
-players)**, **Choose devices by the game**, **Turbo rate** (− / +, "N / s"), **Touch d-pad** (8-way (diagonals), 4-way), **Show
+players)**, **Choose devices by the game**, **Controller ports** (what each port of the running game's system holds, see
+[Controls](controls.md)), **Paddle and dial speed (keys and pads)**, **Tilt turns paddles**, **4-way joystick (arcade)**, **Turbo rate** (− / +, "N / s"), **Touch d-pad** (8-way (diagonals), 4-way), **Show
 turbo buttons**, **On-screen keyboard opacity** (a slider, 20% to 100%).
 
 ### NES

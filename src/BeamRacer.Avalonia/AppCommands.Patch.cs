@@ -8,7 +8,7 @@ namespace BeamRacer.CrossPlatform;
 sealed partial class AppCommands
 {
     /// <summary>The patch file types.</summary>
-    public static readonly IReadOnlyList<(string Name, string[] Patterns)> PatchTypes = [("Patches (*.ips, *.ups, *.bps)", ["*.ips", "*.ups", "*.bps"]), ("All files", ["*.*"])];
+    public static readonly IReadOnlyList<(string Name, string[] Patterns)> PatchTypes = [($"Patches (*{string.Join(", *", NesCore.RomPatcher.Extensions)})", [.. NesCore.RomPatcher.Extensions.Select(e => "*" + e)]), ("All files", ["*.*"])];
 
     /// <summary>A game with its own file is running (a patch can be applied to it).</summary>
     public bool CanPatch => Host.IsLoaded && Host.RomPath != null;

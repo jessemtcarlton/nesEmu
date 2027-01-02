@@ -57,14 +57,14 @@ while another system's game runs.
 | Tool | Desktop menu | Android | Systems |
 |---|---|---|---|
 | RAM Search | Tools > RAM Search… (Ctrl+F) | Menu > Game > RAM search… | All (searchable memory) |
-| Cheats | Tools > Cheats… | Menu > Game > Cheats… | NES |
-| Lua | Tools > Lua Script Window… (Ctrl+L) | Menu > Game > Lua script… | NES |
-| TAS Editor | Tools > TAS Editor… and File > Movie > TAS Editor… (hotkey Ctrl+Shift+T) | none | NES |
+| Cheats | Tools > Cheats… | Menu > Game > Cheats… | All (the running system's codes, see [Cheat codes](cheat-codes.md#which-systems)) |
+| Lua | Tools > Lua Script Window… (Ctrl+L) | Menu > Game > Lua script… | All (a few NES-only functions raise an error elsewhere) |
+| TAS Editor | Tools > TAS Editor… and File > Movie > TAS Editor… (hotkey Ctrl+Shift+T) | none | All with a game (not the music player) |
 | Movies | File > Movie | Menu > Movie & netplay | All (fm2 / bk2: see [TAS editor](tas-editor.md)) |
-| Debugger | Debug > Debugger… (Ctrl+D) | Menu > Debug > Debugger / viewers… | NES |
-| Viewers | Debug > Memory, Pattern, Nametable and Audio viewers | Menu > Debug > Debugger / viewers… (NES) | NES, Game Boy, Game Boy Color (desktop) |
-| Chip Debugger | Debug > Chip Debugger | none (not done) | NES, Game Boy / Color, Master System / Game Gear, Mega Drive, PC Engine, Super NES, MSX, C64, Atari 8-bit / 5200 |
-| Chip Studio | Tools > Chip Studio… | none (not done) | Independent of the game |
+| Debugger | Debug > Debugger… (Ctrl+D) | Menu > Debug > Debugger / viewers… | NES; the processor debugger on the other systems ([Debug menu](../manual/menus-desktop.md#debug)) |
+| Viewers | Debug > Memory, Pattern, Nametable and Audio viewers | Menu > Debug > Debugger / viewers… | The systems listed in the [Debug menu](../manual/menus-desktop.md#debug) |
+| Chip Debugger | Debug > Chip Debugger | Menu > Debug > Debugger / viewers…, the Chips tab | NES, Game Boy / Color, Master System / Game Gear, Mega Drive, PC Engine, Super NES, MSX, C64, Atari 8-bit / 5200 |
+| Chip Studio | Tools > Chip Studio… | Menu > Debug > Chip studio… | Independent of the game |
 | Netplay | Netplay menu | Menu > Movie & netplay > Netplay… | See [Netplay](netplay.md) |
 | RetroAchievements | Tools > RetroAchievements | Menu > RetroAchievements | See [RetroAchievements](achievements.md) |
 | Library | File > Library… (Ctrl+Shift+O) | Menu > Game > Library… | All |

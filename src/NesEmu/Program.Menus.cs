@@ -24,6 +24,11 @@ static partial class Program
         Pump(150);
         var roots = form.MenuRootsForTest;
 
+        // the Open dialog's "Games" filter lists every type a built-in system opens (docs/site/manual/opening-games.md)
+        var games = MainForm.OpenGameFilter.Split('|')[1].Split(';').ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var missing = NesCore.Systems.Platforms.BuiltIn.SelectMany(p => p.Extensions).Distinct().Where(e => !games.Contains("*" + e)).ToList();
+        Check(missing.Count == 0, "the Open dialog's Games filter lists every built-in extension (missing " + string.Join(" ", missing) + ")");
+
         foreach (var name in StayingOpenLists)
         {
             var list = FindMenuItem(roots, name) ?? FindMenuStartingWith(roots, name);
