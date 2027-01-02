@@ -274,7 +274,7 @@ public sealed partial class EmulatorHost
             return PortInput.FromFrame(frame);
         }
         if (PceActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Turbo = q.Turbo, TurboPeriod = q.TurboPeriod, ZapperX = q.ZapperX, ZapperY = q.ZapperY, Paddle = q.Paddle, PowerPad = (byte)q.PowerPad, Flags = (byte)(q.Flags & (PortInput.FlagReset | PortInput.FlagPower)), Tail = q.Tail }; // the tail: the CD's media commands, the mouse
-        if (SnesActive || MdActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Flags = q.Flags, Tail = q.Tail }; // the tail: the Sega CD's media commands
+        if (SnesActive || MdActive || SaturnActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Flags = q.Flags, Tail = q.Tail }; // the tail: the Sega CD's and the Saturn's media commands
         if (_core is PluginConsoleCore pc) return PluginFrame(pc.Platform, q);
         if (TownsActive) return TownsFrame(q); // pads, the mouse, keys: EmulatorHost.FmTowns.cs
         if (Ps1Active) return Ps1PadFrame.Frame(q); // the PlayStation's pads and sticks (Input.Apply, InputSampler.Ps1Pads)
@@ -333,6 +333,7 @@ public sealed partial class EmulatorHost
         if (system == ConsoleSystem.PcEngineCd) { InstallPceCd(path); return; } // a disc on BeamRacer's System Card: EmulatorHost.PceCd.cs
         if (system == ConsoleSystem.FmTowns) { InstallTowns(path, null); return; } // CD and floppy images: EmulatorHost.FmTowns.cs
         if (system == ConsoleSystem.PlayStation) { InstallPs1(path); return; } // a disc on the user's BIOS: EmulatorHost.PlayStation.cs
+        if (system == ConsoleSystem.Saturn) { InstallSaturn(path); return; } // a disc on the user's BIOS: EmulatorHost.Saturn.cs
         if (system == ConsoleSystem.Music) { InstallMusic(path); return; } // music rips and playlists: EmulatorHost.Music.cs
         var file = RomImage.Read(File.ReadAllBytes(path), path, RomFiles.Extensions(system), patchPath == null ? null : File.ReadAllBytes(patchPath),
             patchPath == null ? null : Path.GetFileName(patchPath), system == ConsoleSystem.SuperNes);

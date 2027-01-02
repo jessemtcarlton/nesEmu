@@ -328,6 +328,19 @@ Every item restarts a running MSX game.
 
 Each of them restarts a running Nintendo 64 game (the game finds them at power on); its saves are kept.
 
+### Emulation > Saturn
+
+- **Set the BIOS file…**: picks a Saturn BIOS (512 KB) used for every region, read where it is (its name is shown once set).
+  **Use the library's BIOS (forget the file)** goes back to the BIOS found in the library folders, the disc's region first
+  (1.01 for Japan, 1.01a for North America and Europe). BeamRacer has no Saturn BIOS of its own. See [Firmware](firmware.md).
+- **Region**: **Automatic (the disc's)**, **Japan**, **North America**, **Europe (50 Hz)**. Automatic runs a disc made for
+  North America as North American, else a Japanese one as Japanese, else a European one as European (by the areas its first
+  sector lists).
+- **Set the clock at power on** (on by default): the console's clock starts at your computer's time. Off, the clock is unset,
+  as on a console with a flat battery, and the BIOS asks for the language and the date and time first.
+
+Each of them restarts a running Saturn game.
+
 ### Emulation > PlayStation
 
 - **BIOS**: **Your BIOS file (recommended)** or **BeamRacer's built-in (no file needed; fewer games run)**. **Set the BIOS
@@ -539,7 +552,7 @@ DAT folder of its [Library and folders](settings-window.md#library-and-folders) 
 
 | Item | Shortcut | Systems | Notes |
 |---|---|---|---|
-| Debugger… | Ctrl+D | NES; the processor debugger on the Super NES (with the SA-1 and the Super FX), Game Boy, Game Boy Color, GBA, Mega Drive (with the Sega CD and the 32X's two SH-2s), Master System, Game Gear, SG-1000, PC Engine, SuperGrafx, MSX, Commodore 64, VIC-20, PlayStation, Nintendo 64 (the VR4300 and the RSP), Virtual Boy, Pokémon mini, FM Towns, Game & Watch and the Atari systems (2600, 7800, 5200, 8-bit, Lynx, Jaguar) ([Debugger](../tools/debugger.md)) | blocked in hardcore and during netplay; rewind and run-ahead are off while it is open |
+| Debugger… | Ctrl+D | NES; the processor debugger on the Super NES (with the SA-1 and the Super FX), Game Boy, Game Boy Color, GBA, Mega Drive (with the Sega CD and the 32X's two SH-2s), Master System, Game Gear, SG-1000, PC Engine, SuperGrafx, MSX, Commodore 64, VIC-20, PlayStation, Nintendo 64 (the VR4300 and the RSP), Saturn (its two SH-2s), Virtual Boy, Pokémon mini, FM Towns, Game & Watch and the Atari systems (2600, 7800, 5200, 8-bit, Lynx, Jaguar) ([Debugger](../tools/debugger.md)) | blocked in hardcore and during netplay; rewind and run-ahead are off while it is open |
 | Code/Data Logger… | | NES; the processor debugger's logger on the Super NES, Game Boy, GBA, Mega Drive (cartridges, 32X included), Master System, Game Gear, SG-1000, PC Engine, MSX, Virtual Boy, Pokémon mini, Game & Watch, Atari 2600 and Jaguar ([Debugger](../tools/debugger.md#codedata-logger-systems-other-than-the-nes)) | blocked in hardcore and during netplay |
 | Memory Viewer | | every core that lists its memory | blocked in hardcore |
 | Pattern Tables & Sprites | | NES, Game Boy, Game Boy Color, Super NES, GBA, Mega Drive, 32X, Sega CD, Master System, Game Gear, SG-1000, PC Engine, SuperGrafx, Virtual Boy, Pokémon mini, Game & Watch, MSX, MSX2, Commodore 64, VIC-20, Atari 2600, 5200, 7800, 400/800/XL/XE, Lynx, Jaguar, FM Towns, Nintendo 64 (TMEM as tiles, the framebuffer as a layer) ([which viewer each has](../tools/viewers.md#which-systems)) | the tiles, the palettes and the sprites; two Sheet boxes on systems with more than two sheets |
@@ -617,6 +630,7 @@ item is tagged with the systems it belongs to (`ForSystems` in the code); a fami
 | Emulation > MSX / MSX2 | MSX, MSX2 |
 | Emulation > PlayStation | PlayStation |
 | Emulation > Nintendo 64 | Nintendo 64 |
+| Emulation > Saturn | Saturn |
 | Emulation > Platforms | a plugin platform whose game runs and has commands |
 | View > TV frame > Handheld games | Game Boy, Game Boy Color, Game Boy Advance |
 | View > HD pack | NES, Super NES, Game Boy, Game Boy Color, Game Boy Advance, Master System, Game Gear, Mega Drive, Sega CD, 32X, PC Engine, PC Engine CD, SuperGrafx |

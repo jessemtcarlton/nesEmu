@@ -430,6 +430,7 @@ public sealed class RomIndex
         ["Commodore - 64"] = Systems.ConsoleSystem.Commodore64, // also "(Tapes)" and "(PP)", the No-Intro Preservation Project's disks
         ["Sega - 32X"] = Systems.ConsoleSystem.Sega32X,
         ["Sega - Mega-CD - Sega CD"] = Systems.ConsoleSystem.SegaCd,
+        ["Sega - Saturn"] = Systems.ConsoleSystem.Saturn,
         ["Microsoft - MSX"] = Systems.ConsoleSystem.Msx,
         ["Microsoft - MSX2"] = Systems.ConsoleSystem.Msx2,
         ["NEC - PC Engine - TurboGrafx-16"] = Systems.ConsoleSystem.PcEngine,

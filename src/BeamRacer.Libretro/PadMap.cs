@@ -41,6 +41,8 @@ public sealed class PadMap
                 ["II", "III", "Select", "Run", null, null, null, null, "I", "IV", "V", "VI", "", "", "", ""],
             ConsoleSystem.PlayStation =>
                 ["Cross", "Square", "Select", "Start", null, null, null, null, "Circle", "Triangle", "L1", "R1", "L2", "R2", "L3", "R3"],
+            ConsoleSystem.Saturn => // as the Mega Drive's A / B / C and X / Y / Z, the triggers L / R
+                ["B", "A", "", "Start", null, null, null, null, "C", "Y", "X", "Z", "L", "R", "", ""],
             ConsoleSystem.Nintendo64 => // the C buttons are the right stick (RightStick), the stick the left one
                 ["A", "B", "", "Start", null, null, null, null, "", "", "L", "R", "Z", "", "", ""],
             ConsoleSystem.VirtualBoy =>

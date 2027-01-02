@@ -962,8 +962,9 @@ static partial class Program
     {
         Directory.CreateDirectory(outDir);
         SelfTestMode = true;
-        // 420 s (a full run takes about 300 s): the Settings window pass (Program.Settings.cs) opens and shoots 37 pages
-        new Thread(() => { Thread.Sleep(420000); Console.Error.WriteLine("selftest: FAIL hard timeout"); Environment.Exit(3); }) { IsBackground = true }.Start();
+        // 600 s (a full run took about 300 s in December; now 320 s on a quiet PC and over 420 s under load, with the Nintendo 64
+        // and Saturn passes and their games in the Close game pass): the Settings window pass (Program.Settings.cs) shoots 40 pages
+        new Thread(() => { Thread.Sleep(600000); Console.Error.WriteLine("selftest: FAIL hard timeout"); Environment.Exit(3); }) { IsBackground = true }.Start();
         // no auto states in the user's save folder and no "Resume?" question, except in the Close game pass (Program.CloseGame.cs)
         form.AppSettings.AutoStateOnClose = host.AutoStateOnClose = false;
         form.ResumeAnswer = () => false;
@@ -1115,6 +1116,7 @@ static partial class Program
         if (MsxSelfTest(form, host, outDir, Shot) is int msxFail and > 0) return msxFail; // Program.Msx.cs
         if (FmTownsSelfTest(form, host, outDir, Shot) is int townsFail and > 0) return townsFail; // Program.FmTowns.cs
         if (Nintendo64SelfTest(form, host, outDir, Shot) is int n64Fail and > 0) return n64Fail; // Program.Nintendo64.cs
+        if (SaturnSelfTest(form, host, outDir, Shot) is int saturnFail and > 0) return saturnFail; // Program.Saturn.cs
         if (SensorSelfTest(form, host, outDir) is int sensorFail and > 0) return sensorFail; // Program.GameBoySensors.cs
         if (CloseGameSelfTest(form, host, rom, outDir, Shot) is int closeFail and > 0) return closeFail; // Program.CloseGame.cs
         if (UiScreensSelfTest(form, host, Shot) is int uiFail and > 0) return uiFail; // Program.Theme.cs

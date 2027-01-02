@@ -300,6 +300,14 @@ public static partial class SettingsPages
             new("n64-pak4", "Pak in controller 4", "controller pak rumble pak memory", "", true),
         ],
         []),
+        new("saturn", "Saturn", [ConsoleSystem.Saturn],
+        [
+            new("saturn-bios-set", "Set the BIOS file", "firmware sega_101 mpr-17933", "", true),
+            new("saturn-bios-forget", "Use the library's BIOS (forget the file)", "firmware", "", true),
+            new("saturn-region", "Region", "japan europe usa area pal ntsc", "", true),
+            new("saturn-clock", "Set the clock at power on", "time date rtc language", "", true),
+        ],
+        []),
         new("atari8", "Atari computers", [ConsoleSystem.Atari8Bit],
         [
             new("a8-model", "Model", "400 800 xl xe", "", true),
@@ -312,7 +320,7 @@ public static partial class SettingsPages
         new("firmware", "Firmware", null,
         [
         ],
-        ["fds-bios", "fds-bios-set", "gb-boot", "gb-boot-dmg", "gb-boot-cgb", "snes-addon-bios", "gba-bios", "gba-bios-set", "pm-bios", "pm-bios-set", "32x-bios", "32x-bios-set", "scd-bios", "cbm-firmware", "msx-bios", "towns-firmware", "ps1-bios", "a8-os"]),
+        ["fds-bios", "fds-bios-set", "gb-boot", "gb-boot-dmg", "gb-boot-cgb", "snes-addon-bios", "gba-bios", "gba-bios-set", "pm-bios", "pm-bios-set", "32x-bios", "32x-bios-set", "scd-bios", "cbm-firmware", "msx-bios", "towns-firmware", "ps1-bios", "saturn-bios-set", "a8-os"]),
         new("saves", "Saves and states", null,
         [
             new("auto-on-close", "Save a state when the game closes", "", "An auto state when a game closes, to resume from.", false),

@@ -4542,6 +4542,38 @@
    "cleanup": "added with the Nintendo 64 wiring: Settings > Nintendo 64"
   },
   {
+   "id": "saturn",
+   "name": "Saturn BIOS, region and clock",
+   "kind": "file and choice among 4",
+   "systems": "Saturn",
+   "category": "Saturn",
+   "windows": {
+    "path": "Emulation > Saturn > Set the BIOS file…",
+    "steps": 3,
+    "live": "restarts the game",
+    "closesMenu": true
+   },
+   "avalonia": {
+    "path": "Settings > Saturn > Set the BIOS file",
+    "steps": 3,
+    "live": "restarts the game",
+    "closesMenu": false
+   },
+   "android": {
+    "path": "☰ > Settings… > Saturn > Import a Saturn BIOS…",
+    "steps": 4,
+    "live": "restarts the game",
+    "closesMenu": false
+   },
+   "duringPlay": "yes",
+   "blocked": "",
+   "duplicates": "",
+   "differs": "Android imports a copy of the BIOS into the app's files; the desktop apps read the chosen file where it is",
+   "proposed": "Settings > Saturn",
+   "step1": "unchanged (step 2 or later)",
+   "cleanup": "added with the Saturn wiring: Settings > Saturn"
+  },
+  {
    "id": "atari8",
    "name": "Atari computers: model, video, OS",
    "kind": "choice among 3",

@@ -19,7 +19,7 @@ public sealed class ControllersEditor
          (ConsoleSystem.MegaDrive, "Mega Drive / Genesis"),
          (ConsoleSystem.VirtualBoy, "Virtual Boy"), (ConsoleSystem.PokemonMini, "Pokémon Mini (NES buttons)"),
          (ConsoleSystem.GameAndWatch, "Game & Watch (NES buttons)"),
-         (ConsoleSystem.PcEngine, "PC Engine / TurboGrafx-16"), (ConsoleSystem.PlayStation, "PlayStation"),
+         (ConsoleSystem.PcEngine, "PC Engine / TurboGrafx-16"), (ConsoleSystem.PlayStation, "PlayStation"), (ConsoleSystem.Saturn, "Saturn"),
          (JissenMahjong.SetupId, "Jissen Mahjong controller (Famicom)")];
 
     /// <summary>The Hotkeys tab's choices for the shoulder buttons on consoles without them (<see cref="ShoulderRole"/> order).</summary>

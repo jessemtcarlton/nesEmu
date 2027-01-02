@@ -110,4 +110,5 @@ public sealed partial class MainForm
     bool LocateMarsBios(bool required) => Answered(SystemModel.LocateMarsBios(required));
     bool LocateMcdBios(bool required, string? why) => Answered(SystemModel.LocateMcdBios(required, why));
     bool LocatePs1Bios(string why) => Answered(SystemModel.LocatePs1Bios(why));
+    bool LocateSaturnBios(string why) => Answered(SystemModel.LocateSaturnBios(why));
 }

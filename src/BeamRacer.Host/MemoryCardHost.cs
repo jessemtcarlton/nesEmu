@@ -33,6 +33,6 @@ public sealed class MemoryCardHost(EmulatorHost host, Settings settings) : ICard
         settings.Save();
     }
 
-    /// <summary>The Saturn core is not in the apps yet.</summary>
-    public bool SaturnInApps => false;
+    /// <summary>The Saturn core is in the apps: the manager offers its backup memory.</summary>
+    public bool SaturnInApps => true;
 }

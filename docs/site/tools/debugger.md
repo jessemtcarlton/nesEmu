@@ -37,7 +37,7 @@ buttons, keys, lists and fields; its selftest checks the NES and the Game Boy.
 | Atari Jaguar | the processor debugger | 68000, GPU, DSP (24-bit addresses of the shared bus) | the cartridge, for all three | yes |
 | PlayStation | the processor debugger | R3000A (the general, COP0 and GTE registers; a step knows the delay slot) | no (games run from RAM) | yes |
 | Nintendo 64 | the processor debugger | VR4300 (64-bit general registers, HI / LO, COP0, FCR31; a step knows the delay slot) and the RSP (IMEM at 1000h-1FFFh, its 32 registers) | no (games run from RDRAM) | yes |
-| Saturn (in progress: no app opens Saturn discs yet) | the processor debugger, through `NesTest cpudebugtest` only until the apps run the Saturn | master and slave SH-2 (32-bit addresses; the cache-through mirror and the cache's data array read as the processor sees them) | no (games run from work RAM) | yes |
+| Saturn (in progress) | the processor debugger (Debug > Debugger in the apps; the Windows and Avalonia self-tests check its two CPUs are listed) | master and slave SH-2 (32-bit addresses; the cache-through mirror and the cache's data array read as the processor sees them) | no (games run from work RAM) | yes |
 
 The memory, pattern, nametable and audio viewers work on more systems: see [Viewers](viewers.md). On Android the Debug screen
 has the same two debuggers (the 6502 debugger on the NES, the processor debugger on the other systems of the table) as its

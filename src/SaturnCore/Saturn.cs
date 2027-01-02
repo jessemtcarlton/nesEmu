@@ -181,9 +181,10 @@ public sealed partial class Saturn : ICartridgeCore, IBiosCore, IMediaCore
 
     public InputLayout Input => Layout;
 
-    /// <summary>The digital pad's buttons in the frame (bytes 0-1 pad 1, 2-3 pad 2).</summary>
+    /// <summary>The digital pad's buttons in the frame (bytes 0-1 pad 1, 2-3 pad 2), the reset and power flags in byte 11 (where
+    /// the Super NES and Mega Drive frames have them, so the apps' frame of two 16-bit pads carries them as it is).</summary>
     public static readonly string[] PadButtons = ["Up", "Down", "Left", "Right", "A", "B", "C", "X", "Y", "Z", "L", "R", "Start"];
-    public const int FlagsByte = 4;
+    public const int FlagsByte = 11;
 
     public static readonly InputLayout Layout = new(
         [new InputPort("Pad 1", PadButtons, 0, 2), new InputPort("Pad 2", PadButtons, 2, 2)], FlagsByte, PortInput.FlagReset, PortInput.FlagPower);
@@ -378,7 +379,9 @@ public sealed partial class Saturn : ICartridgeCore, IBiosCore, IMediaCore
     ];
     const int PageBytes = 4096;
     const uint StateMagic = 0x54415353; // "SSAT"
-    const int StateVersion = 1;
+    /// <summary>2: the named format (NesCore's StateFormat.cs), which later builds load by field name, then the pages. 1: the raw
+    /// format of the test builds before the apps opened Saturn discs; no app wrote one, so it is refused.</summary>
+    const int StateVersion = 2;
     const int StateLimit = 32 << 20;
 
     static Span<byte> Bytes(Array a) => a switch
@@ -418,31 +421,37 @@ public sealed partial class Saturn : ICartridgeCore, IBiosCore, IMediaCore
         body.Write(word);
     }
 
+    /// <summary>Where the pages start in a body: what comes before them is the snapshot.</summary>
+    static int PagesAt(ReadOnlySpan<byte> all)
+    {
+        if (all.Length < 4) throw new InvalidDataException("Save state is truncated or corrupt");
+        int len = BinaryPrimitives.ReadInt32LittleEndian(all[^4..]);
+        if (len < 0 || len > all.Length - 4) throw new InvalidDataException("Save state is truncated or corrupt");
+        return all.Length - 4 - len;
+    }
+
     ReadOnlyMemory<byte> LoadPages(ReadOnlyMemory<byte> data)
     {
         var all = data.Span;
-        if (all.Length < 4) throw new InvalidDataException("Bad save state");
-        int len = BinaryPrimitives.ReadInt32LittleEndian(all[^4..]);
-        if (len < 0 || len > all.Length - 4) throw new InvalidDataException("Bad save state");
-        int at = all.Length - 4 - len;
-        var sec = all.Slice(at, len);
+        int at = PagesAt(all);
+        var sec = all[at..^4];
         int pos = 0;
         foreach (var arr in Excluded)
         {
-            if (pos + 4 > sec.Length) throw new InvalidDataException("Bad save state");
+            if (pos + 4 > sec.Length) throw new InvalidDataException("Save state is truncated or corrupt");
             int pages = BinaryPrimitives.ReadInt32LittleEndian(sec[pos..]);
             pos += 4;
             var mem = Bytes(arr);
-            if (pages != (mem.Length + PageBytes - 1) / PageBytes) throw new InvalidDataException("Bad save state");
+            if (pages != (mem.Length + PageBytes - 1) / PageBytes) throw new InvalidDataException("Save state is truncated or corrupt");
             int mapBytes = (pages + 7) / 8;
-            if (pos + mapBytes > sec.Length) throw new InvalidDataException("Bad save state");
+            if (pos + mapBytes > sec.Length) throw new InvalidDataException("Save state is truncated or corrupt");
             var bits = sec.Slice(pos, mapBytes);
             pos += mapBytes;
             for (int p = 0; p < pages; p++)
             {
                 var page = mem.Slice(p * PageBytes, Math.Min(PageBytes, mem.Length - p * PageBytes));
                 if ((bits[p >> 3] & (1 << (p & 7))) == 0) { page.Clear(); continue; }
-                if (pos + page.Length > sec.Length) throw new InvalidDataException("Bad save state");
+                if (pos + page.Length > sec.Length) throw new InvalidDataException("Save state is truncated or corrupt");
                 sec.Slice(pos, page.Length).CopyTo(page);
                 pos += page.Length;
             }
@@ -462,25 +471,28 @@ public sealed partial class Saturn : ICartridgeCore, IBiosCore, IMediaCore
     {
         if (!_loaded) throw new InvalidOperationException("Nothing loaded");
         var snapshot = LoadPages(data);
-        StateSnapshot.Load(this, snapshot, Excluded);
+        StateSnapshot.Load(this, snapshot, Excluded, Machine.IsConsistent);
         Machine.AfterStateLoad();
         Machine.Cd.AfterStateLoad();
         RestoreDisc();
         if (!keepAudio) ClearAudio();
     }
 
+    /// <summary>A save-state file: header (magic, version, content CRC, this build's layout signature, BIOS) then the
+    /// Brotli-compressed named state and the pages.</summary>
     public byte[] SaveState()
     {
         if (!_loaded) throw new InvalidOperationException("Nothing loaded");
         _stateBody ??= new MemoryStream();
         _stateBody.SetLength(0);
-        SaveStateRaw(_stateBody);
+        _stateBody.Write(StateSnapshot.SaveNamed(this, Excluded, out uint signature));
+        SavePages(_stateBody);
         using var ms = new MemoryStream();
         Span<byte> head = stackalloc byte[20];
         BinaryPrimitives.WriteUInt32LittleEndian(head, StateMagic);
         BinaryPrimitives.WriteInt32LittleEndian(head[4..], StateVersion);
         BinaryPrimitives.WriteUInt32LittleEndian(head[8..], _contentCrc);
-        BinaryPrimitives.WriteUInt32LittleEndian(head[12..], StateSnapshot.LayoutSignature(this, Excluded));
+        BinaryPrimitives.WriteUInt32LittleEndian(head[12..], signature);
         BinaryPrimitives.WriteUInt32LittleEndian(head[16..], BiosId ?? 0);
         ms.Write(head);
         using (var br = new global::System.IO.Compression.BrotliStream(ms, global::System.IO.Compression.CompressionLevel.Fastest, true))
@@ -488,25 +500,41 @@ public sealed partial class Saturn : ICartridgeCore, IBiosCore, IMediaCore
         return ms.ToArray();
     }
 
+    /// <summary>Loads a file from <see cref="SaveState"/> of this or a later build: values are matched by field name, a field this
+    /// build does not have is skipped and one the state lacks gets its power-on value; a later format version is refused. Throws
+    /// <see cref="InvalidDataException"/> for another game, a BIOS that is not here, another format or a damaged file (the console
+    /// is then unchanged).</summary>
     public void LoadState(byte[] data)
     {
         ArgumentNullException.ThrowIfNull(data);
         if (!_loaded) throw new InvalidOperationException("Nothing loaded");
         if (data.Length < 20 || BinaryPrimitives.ReadUInt32LittleEndian(data) != StateMagic) throw new InvalidDataException("Not a Saturn save state");
-        if (BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(4)) != StateVersion) throw new InvalidDataException("Unsupported save state version");
+        int version = BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(4));
+        if (version > StateVersion) throw new InvalidDataException("This save state was made by a newer version of the emulator");
+        if (version < 2) throw new InvalidDataException("This save state was made by a test build of the Saturn core, whose layout is incompatible");
         if (BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(8)) != _contentCrc) throw new InvalidDataException("Save state is for another game");
-        if (BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(12)) != StateSnapshot.LayoutSignature(this, Excluded)) throw new InvalidDataException("Save state is from another build");
         uint bios = BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(16));
-        if (bios != (BiosId ?? 0) && !UseBios(bios)) throw new InvalidDataException(BiosIds.Missing(System, bios, "save state"));
         byte[] raw = StateSnapshot.InflateBody(data, 20, StateLimit);
+        // the whole snapshot is parsed before the console changes
+        var state = StateSnapshot.ReadNamed(raw[..PagesAt(raw)], GetType());
+        if (bios != (BiosId ?? 0) && !UseBios(bios)) throw new InvalidDataException(BiosIds.Missing(System, bios, "save state"));
         var undo = new MemoryStream();
         SaveStateRaw(undo);
-        try { LoadStateRaw(raw); }
-        catch (Exception e)
+        try
+        {
+            state.Apply(this, PowerOn);
+            LoadPages(raw);
+            if (!Machine.IsConsistent()) throw new InvalidDataException("Bad save state: a value is out of range");
+            Machine.AfterStateLoad();
+            Machine.Cd.AfterStateLoad();
+            RestoreDisc();
+        }
+        catch (Exception e) // any failure (also OOM, NullReference) restores the undo copy first
         {
             LoadStateRaw(undo.ToArray());
             throw e as InvalidDataException ?? new InvalidDataException("Bad save state", e);
         }
+        StateSnapshot.NamedLoadSucceeded();
         ClearAudio();
     }
 

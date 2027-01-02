@@ -108,32 +108,48 @@ public sealed class Vdp1
         }
     }
 
-    // ------------------------------------------------------------------ frame change (at V-blank-in)
+    // ------------------------------------------------------------------ frame change (at V-blank-in, or as V-blank ends)
 
-    /// <summary>The frame change at V-blank-in (called by the machine).</summary>
+    /// <summary>The field change at V-blank-in (called by the machine): FBCR as written by then takes effect; the 1-cycle mode
+    /// changes the buffers here (the new drawing buffer erased) and the manual erase erases the displayed one.</summary>
     public void VBlankIn()
     {
-        if (_fbcrWritten) { _fbcrLatched = Fbcr; _fbcrWritten = false; }
+        Latch();
+        bool fcm = (_fbcrLatched & 2) != 0, fct = (_fbcrLatched & 1) != 0;
+        if (!fcm) Change(eraseDrawing: true);             // 1-cycle mode
+        else if (!fct) Erase(DisplayBuffer);             // manual erase
+    }
+
+    /// <summary>The end of V-blank, before the V-blank-out interrupt (called by the machine): the manual change (FCM and FCT 1),
+    /// with the displayed buffer erased first when VBE is 1 (erase and change). The VDP1 manual has erase and change set just
+    /// after the V-blank-in interrupt, the erase during that V-blank, and "at the end of V-blank, erase/write is interrupted and
+    /// the frame is changed"; a manual change is made "in the next specified field"; FBCR written after V-blank-in takes effect
+    /// here ("updated at the time of a field change"). SimCity 2000 and Quake (erase and change) and Alone in the Dark (change)
+    /// start drawing in the next field and wait for EDSR's CEF, which a change at the following V-blank-in cleared first; the
+    /// 1-cycle mode stays at V-blank-in, where Battle Arena Toshinden needs it (the split is from these games: unverified).</summary>
+    public void VBlankOut()
+    {
+        Latch();
         bool fcm = (_fbcrLatched & 2) != 0, fct = (_fbcrLatched & 1) != 0, vbe = (Tvmr & 8) != 0;
-        bool change, eraseDisplay = false;
-        if (!fcm) change = true;               // 1-cycle mode
-        else if (!fct) { change = false; eraseDisplay = true; } // manual erase
-        else
-        {
-            change = true;                      // manual change (with V-blank erase when VBE)
-            eraseDisplay = vbe;
-            _fbcrLatched &= unchecked((ushort)~1); // the trigger counts for one frame
-        }
-        if (eraseDisplay) Erase(DisplayBuffer);
-        if (change)
-        {
-            DrawIndex ^= 1;
-            if (!fcm) Erase(DrawBuffer);
-            // the previous drawing's status moves to "before"
-            Edsr = (ushort)((Edsr & 2) != 0 ? 1 : 0);
-            Lopr = Copr;
-            if (Ptmr == 2) StartDrawing();
-        }
+        if (!(fcm && fct)) return;
+        if (vbe) Erase(DisplayBuffer);
+        Change(eraseDrawing: false);
+        _fbcrLatched &= unchecked((ushort)~1); // the trigger counts for one frame
+    }
+
+    void Latch()
+    {
+        if (_fbcrWritten) { _fbcrLatched = Fbcr; _fbcrWritten = false; }
+    }
+
+    void Change(bool eraseDrawing)
+    {
+        DrawIndex ^= 1;
+        if (eraseDrawing) Erase(DrawBuffer);
+        // the previous drawing's status moves to "before"
+        Edsr = (ushort)((Edsr & 2) != 0 ? 1 : 0);
+        Lopr = Copr;
+        if (Ptmr == 2) StartDrawing();
     }
 
     void Erase(ushort[] fb)

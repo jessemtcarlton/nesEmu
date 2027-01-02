@@ -241,6 +241,11 @@ See [Enhancements](enhancements.md#playstation-picture-enhancements).
 The save type, the Expansion Pak, the controllers plugged in and the pak in each controller (Controller Pak, Rumble Pak or
 none); each restarts a running Nintendo 64 game.
 
+### Saturn
+
+Set the BIOS file and Use the library's BIOS (forget the file), the region (Automatic (the disc's), Japan, North America,
+Europe (50 Hz)) and Set the clock at power on; each restarts a running Saturn game. The BIOS is on the Firmware page too.
+
 ### Atari computers
 
 The model, video standard, operating system, Set the original ROMs and Forget the original ROMs, with the overclock.

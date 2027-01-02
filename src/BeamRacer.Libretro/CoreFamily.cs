@@ -109,6 +109,11 @@ public sealed record CoreFamily(string Id, string Name, IReadOnlyList<string> Ex
             new("beamracer_n64_pak3", "Pak in controller 3", ["none", "controller", "rumble"]),
             new("beamracer_n64_pak4", "Pak in controller 4", ["none", "controller", "rumble"]),
         ], []),
+        new("saturn", "BeamRacer Saturn", ["cue", "ccd", "iso", "chd", "m3u"], [ConsoleSystem.Saturn],
+        [
+            new("beamracer_saturn_region", "Region (auto: the disc's)", ["auto", "jp", "us", "eu"]),
+            new("beamracer_saturn_clock", "Set the clock at power on (off: the BIOS asks for the date and time)", ["on", "off"]),
+        ], [.. SaturnCore.SaturnBios.KnownFileNames]),
         new("atari", "BeamRacer Atari", ["a26", "a78", "a52", "lnx", "lyx", "j64", "jag", "abs"], [], [], ["5200.rom", "lynxboot.img", "jagboot.rom"]),
     ];
 

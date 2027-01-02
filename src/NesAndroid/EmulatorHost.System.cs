@@ -137,7 +137,7 @@ public sealed unsafe partial class EmulatorHost
             AddTilt(ref frame); // MBC7: the accelerometer travels in bytes 1-4 (EmulatorHost.Sensors.cs)
             return PortInput.FromFrame(frame);
         }
-        if (SnesActive || MdActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Flags = q.Flags, Tail = q.Tail }; // the tail: the Sega CD's media commands
+        if (SnesActive || MdActive || SaturnActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Flags = q.Flags, Tail = q.Tail }; // the tail: the Sega CD's and the Saturn's media commands
         if (PceActive) return new PortInput { Pad1 = q.Pad1, Pad2 = q.Pad2, Pad3 = q.Pad3, Pad4 = q.Pad4, Turbo = q.Turbo, TurboPeriod = q.TurboPeriod, ZapperX = q.ZapperX, ZapperY = q.ZapperY, Paddle = q.Paddle, PowerPad = (byte)q.PowerPad, Flags = (byte)(q.Flags & (PortInput.FlagReset | PortInput.FlagPower)) };
         if (_core is PluginConsoleCore pc) return PluginFrame(pc.Platform, q); // EmulatorHost.Plugins.cs
         if (_core is FmTowns) return TownsFrame(q); // pads, the touch mouse, keys (EmulatorHost.FmTowns.cs)
@@ -197,8 +197,10 @@ public sealed unsafe partial class EmulatorHost
         // a Sega CD or PC Engine CD disc is read in place (EmulatorHost.SegaCd.cs, EmulatorHost.PceCd.cs): its "image" is the disc's identity
         FmTowns? townsDisc = null;
         Ps1Core.Playstation? ps1 = null;
+        SaturnCore.Saturn? saturn = null;
         var disc = system == ConsoleSystem.SegaCd ? PrepareDiscs(displayName)
             : system == ConsoleSystem.PlayStation ? PreparePs1Disc(out ps1) // EmulatorHost.PlayStation.cs
+            : system == ConsoleSystem.Saturn ? PrepareSaturnDisc(out saturn) // EmulatorHost.Saturn.cs
             : system == ConsoleSystem.PcEngineCd ? PreparePceDisc(displayName) // EmulatorHost.PceCd.cs
             : system == ConsoleSystem.FmTowns && RomFiles.IsCdName(displayName) ? PrepareTownsDisc(out townsDisc) // EmulatorHost.FmTowns.cs
             : default((byte[] Identity, Action Load)?);
@@ -295,6 +297,10 @@ public sealed unsafe partial class EmulatorHost
             }
             case ConsoleSystem.PlayStation: // discs read in place like the Sega CD's
                 core = ps1!;
+                load = disc!.Value.Load;
+                break;
+            case ConsoleSystem.Saturn: // likewise
+                core = saturn!;
                 load = disc!.Value.Load;
                 break;
             case ConsoleSystem.FmTowns when townsDisc != null: // a disc, read in place like the Sega CD's
@@ -491,6 +497,7 @@ public sealed unsafe partial class EmulatorHost
             || _core is FmTowns // the FM Towns' 640 x 400 / 480
             || _core is Ps1Core.Playstation // the PlayStation's 256-640 x 240 / 480
             || _core is N64Core.Nintendo64 // the Nintendo 64's 320 / 640 x 240 / 480
+            || _core is SaturnCore.Saturn // the Saturn's 320-704 x 224-512
             || _core is MsxCore.Msx // the MSX2's 512-wide and interlaced pictures
             || _core is AtariCore.Atari8; // the Atari computers' 320-wide picture
         if (SnesActive || MdActive || PceActive || bigPlugin)
@@ -603,7 +610,7 @@ public sealed unsafe partial class EmulatorHost
     /// a Mega Drive 320-wide or double-resolution frame at its own size (320 or 256 x 240 / 480).</summary>
     void ConvertConsoleHd(uint[] src, int w, int h)
     {
-        bool md = MdActive || PceActive || _core is CbmMachine || _core is MsxCore.Msx || _core is FmTowns || _core is Ps1Core.Playstation || _core is N64Core.Nintendo64 || _core is AtariCore.Atari8 || (PluginActive && w != 2 * Ppu.Width); // a plugin's 512-wide picture as the Super NES's, others as the Mega Drive's
+        bool md = MdActive || PceActive || _core is CbmMachine || _core is MsxCore.Msx || _core is FmTowns || _core is Ps1Core.Playstation || _core is N64Core.Nintendo64 || _core is SaturnCore.Saturn || _core is AtariCore.Atari8 || (PluginActive && w != 2 * Ppu.Width); // a plugin's 512-wide picture as the Super NES's, others as the Mega Drive's
         int Hw = md ? w : Ppu.Width * 2, Hh = md ? FrontFrame.HdRows(h) : Ppu.Height * 2, N = Hw * Hh;
         if (_hdTmp.Length != N) _hdTmp = new uint[N];
         if (md) FrontFrame.CopyWide(src, w, h, _hdTmp);

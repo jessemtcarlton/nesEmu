@@ -35,7 +35,7 @@ sealed class AndroidCardHost(EmulatorHost host, ISharedPreferences prefs) : ICar
         if (choice.Length == 0) prefs.Edit()!.Remove(PrefChoice + game)!.Apply(); else prefs.Edit()!.PutString(PrefChoice + game, choice)!.Apply();
     }
 
-    public bool SaturnInApps => false;
+    public bool SaturnInApps => true;
 
     /// <summary>Puts the saved choices on the host (at start, and after Settings changes them).</summary>
     public static void Apply(EmulatorHost host, ISharedPreferences prefs)
