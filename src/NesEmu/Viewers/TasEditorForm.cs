@@ -32,7 +32,6 @@ public sealed class TasEditorForm : ViewerForm
     readonly Func<bool>? _closeTas;
 
     public TasEditor? Editor => Host.Tas;
-    public string? ProjectPath => _p.Path;
 
     readonly ToolTip _tips = Tips.Track(new ToolTip());
 

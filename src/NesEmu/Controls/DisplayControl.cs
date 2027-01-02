@@ -89,10 +89,6 @@ public sealed unsafe partial class DisplayControl : Control
         return new Rectangle(r.X, r.Y, r.W, r.H);
     }
 
-    /// <summary>Maps a client-area point to NES frame coordinates (0..255, 0..239); false when outside the picture.</summary>
-    public bool ClientToNes(Point p, out int nx, out int ny) =>
-        DisplayGeometry.ViewToNes(View, ClientSize.Width, ClientSize.Height, p.X, p.Y, out nx, out ny, crtWarp: _gpu != null && D3DRenderer.Curved(View));
-
     uint[] _hd = [];
     uint[] _hdTurned = []; // the HD picture's crop turned (GDI path, a turned picture)
     int _hdW, _hdH, _hdScale;

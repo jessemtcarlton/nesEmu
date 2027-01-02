@@ -87,9 +87,6 @@ sealed class BindingDiagramView : Control
     /// <summary>The layout as drawn now (selftest).</summary>
     public BindingDiagram? Diagram => _diagram;
 
-    /// <summary>The tip shown now (selftest).</summary>
-    public string TipText => ToolTip.GetTip(this) as string ?? "";
-
     double K => Math.Max(0.5, Math.Min(Bounds.Width / DesignWidth, Bounds.Height / DesignHeight));
 
     void Rebuild()

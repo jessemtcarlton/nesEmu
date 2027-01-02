@@ -52,6 +52,9 @@ public sealed partial class LibraryForm : Form
     bool _syncing;
 
     public bool IndexLoaded => _index != null;
+
+    /// <summary>A folder without an index.csv is still being scanned (its list grows until the scan ends).</summary>
+    public bool Scanning { get; private set; }
     public int RowCount => _rows.Count;
 
     public LibraryForm(MainForm main, Settings settings)
@@ -325,6 +328,7 @@ public sealed partial class LibraryForm : Form
         string cacheFile = Path.Combine(Settings.DataDir, "library-cache", ScanCache.FileNameFor(folder));
         var live = new RomIndex { Root = folder };
         bool fromCache = false;
+        Scanning = true;
         long lastUi = 0;
         var sw = System.Diagnostics.Stopwatch.StartNew();
         void Ui(Action a) { if (!cts.IsCancellationRequested && !IsDisposed) BeginInvoke(() => { if (!cts.IsCancellationRequested && !IsDisposed) a(); }); }
@@ -378,6 +382,7 @@ public sealed partial class LibraryForm : Form
             Ui(() =>
             {
                 _scanStatus = "";
+                Scanning = false;
                 if (result != null) Show(result);
                 else _status.Text = "Could not scan the library: " + error;
             });
@@ -708,7 +713,7 @@ public sealed partial class LibraryForm : Form
     void ApplyPatchTo(RomEntry e)
     {
         if (e.FullPath == null || !File.Exists(e.FullPath)) { MessageBox.Show(this, "File not found:\n" + e.FullPath, "Library", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
-        using var dlg = new OpenFileDialog { Filter = "Patches (*.ips;*.ups;*.bps)|*.ips;*.ups;*.bps|All files (*.*)|*.*", Title = "Apply patch to " + e.Title };
+        using var dlg = new OpenFileDialog { Filter = MainForm.PatchFilter, Title = "Apply patch to " + e.Title };
         if (dlg.ShowDialog(this) != DialogResult.OK) return;
         string rom = e.FullPath, patch = dlg.FileName;
         BeginInvoke(() => { if (!IsDisposed && _main.OpenRom(rom, patch) && !IsDisposed) Close(); });

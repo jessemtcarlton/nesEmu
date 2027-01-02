@@ -26,7 +26,6 @@ public static class NetplayDialog
     public const string ShareTip = "Offer the game to players who lack it; you confirm each time that you may share it.";
     public const string TurnAwayTip = "Free the places of players who joined but are not ready.";
     public const string SessionSpeedTip = "Every player runs at this speed (the music keeps its pitch). Only the host can change it.";
-    public const string DatTip = "A folder of No-Intro .dat files: netplay names games by them. Read only.";
     public static string GoTip(bool host) => host ? "Start the session and wait for players." : "Connect to the host.";
     public static string CancelTip(bool host) => host ? "Stop waiting, or close the window." : "Stop connecting, or close the window.";
 

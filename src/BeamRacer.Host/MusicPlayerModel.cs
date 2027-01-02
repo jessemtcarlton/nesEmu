@@ -242,8 +242,7 @@ public sealed class MusicPlayerModel
         string name;
         lock (_host.EmuLock) { e = Player.Current?.Clone(); name = e == null ? "" : Player.TitleOf(e); }
         if (e == null) return null;
-        foreach (char c in Path.GetInvalidFileNameChars()) name = name.Replace(c, '_');
-        return (e, name + ".wav");
+        return (e, LibraryText.SafeName(name) + ".wav");
     }
 
     /// <summary>Renders a track to a WAV file off the UI thread, streamed as it is rendered; a cancelled or failed export leaves

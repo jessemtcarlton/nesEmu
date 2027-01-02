@@ -28,7 +28,8 @@ static partial class TvFrameTest
         string? outDir = oi > 0 && oi + 1 < a.Length ? a[oi + 1] : null;
         uint[]? game = outDir != null ? SampleFrame(ri > 0 ? a[ri + 1] : null, fi > 0 ? int.Parse(a[fi + 1], System.Globalization.CultureInfo.InvariantCulture) : 0) : null;
         if (outDir != null) Directory.CreateDirectory(outDir);
-        var styles = Enum.GetValues<TvFrameStyle>().Where(s => s != TvFrameStyle.None && !TvFrame.IsHandheld(s)).ToArray();
+        // the app's own TV frames; a plugin platform's frame (PlatformFrame) is drawn by its painter: plugintest covers it
+        var styles = Enum.GetValues<TvFrameStyle>().Where(s => s is not (TvFrameStyle.None or TvFrameStyle.PlatformFrame) && !TvFrame.IsHandheld(s)).ToArray();
 
         Console.WriteLine("options:");
         var so = new DisplayOptions { Filter = FilterMode.Crt, TvFrame = TvFrameStyle.Arcade };

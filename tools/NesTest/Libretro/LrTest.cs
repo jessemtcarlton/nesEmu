@@ -91,7 +91,8 @@ static class LrTest
                 yield return (f, File.ReadAllBytes(Path.Combine("tools", "NesTest", "fixtures", "atari", f)), null);
             yield break;
         }
-        foreach (var folder in SetFolders[fam.Id])
+        if (!SetFolders.TryGetValue(fam.Id, out var folders)) { Console.WriteLine($"SKIP  {fam.Id}: no test set for this family (SetFolders)"); yield break; }
+        foreach (var folder in folders)
         {
             string dir = Path.Combine(sets, folder);
             if (!Directory.Exists(dir)) { Console.WriteLine($"SKIP  {fam.Id}: no set at {dir}"); continue; }

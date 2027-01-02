@@ -47,7 +47,7 @@ static class KeyboardTest
         Check(Kb.Offset == 12 && Kb.Bytes == 6 && Kb.Width >= 12 && Kb.Height >= 5, $"description: offset {Kb.Offset}, {Kb.Bytes} bytes, {Kb.Width}x{Kb.Height} units");
         Check(Throws(() => _ = new InputKeyboard("K", 12, [new KeyboardKey("A", "A", 0, 0, 0), new KeyboardKey("B", "B", 0, 1, 0)])), "description: a bit used twice is refused");
         Check(Throws(() => _ = new InputKeyboard("K", 12, [new KeyboardKey("A", "A", 0, 0, 0), new KeyboardKey("a", "B", 1, 1, 0)])), "description: a name used twice is refused");
-        Check(Throws(() => _ = new InputKeyboard("K", 30, [new KeyboardKey("A", "A", 20, 0, 0)])), "description: keys past the frame are refused");
+        Check(Throws(() => _ = new InputKeyboard("K", InputFrame.MediaOffset - 2, [new KeyboardKey("A", "A", 20, 0, 0)])), "description: keys past the frame are refused");
         var kb = new InputKeyboard("K", 0, [new KeyboardKey("A", "A", 0, 0, 0)]);
         Check(Throws(() => _ = new InputLayout([new InputPort("P", ["X"], 0, 1)], 11, 1, 2, null, kb)), "description: a keyboard over a port is refused");
         Check(Kb.ForHost(HidKeys.Enter).Count == 1 && Kb.ForHost(HidKeys.KeypadEnter)[0].Name == "Return" && Kb.ForHost(HidKeys.F12).Count == 0, "description: default host keys (two for Return)");

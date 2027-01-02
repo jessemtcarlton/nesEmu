@@ -32,14 +32,6 @@ sealed partial class AppCommands
         else ui.Status(text);
     }
 
-    /// <summary>File &gt; Battery Save &gt; Sync folder…: the folder, then a sync.</summary>
-    public async Task ChooseSyncFolder()
-    {
-        if (await ui.PickFolder(B.SyncFolderTitle).ConfigureAwait(true) is not { } folder) return;
-        if (B.SetSyncFolder(session.Settings, folder) is { } refusal) { ui.Warn("BeamRacer", refusal); return; }
-        await SyncNow().ConfigureAwait(true);
-    }
-
     /// <summary>File &gt; Battery Save &gt; Sync now (a newer save of the running game asks whether to use it now).</summary>
     public async Task SyncNow()
     {

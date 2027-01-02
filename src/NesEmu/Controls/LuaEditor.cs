@@ -162,9 +162,6 @@ public sealed class LuaEditor : UserControl
         return _tom;
     }
 
-    /// <summary>True when colouring can bypass the undo stack (TOM available).</summary>
-    public bool UndoSafeColoring => Tom() != null;
-
     /// <summary>(Re)colours the lines currently visible.</summary>
     public void ColorVisible()
     {

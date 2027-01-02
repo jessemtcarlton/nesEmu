@@ -103,7 +103,7 @@ static class RotationTest
             }
 
         // TV frames: the opening takes the turned picture's shape (portrait for a quarter turn) in every style
-        foreach (var style in Enum.GetValues<TvFrameStyle>().Where(s => s != TvFrameStyle.None && !TvFrame.IsHandheld(s)))
+        foreach (var style in Enum.GetValues<TvFrameStyle>().Where(s => s is not (TvFrameStyle.None or TvFrameStyle.PlatformFrame) && !TvFrame.IsHandheld(s))) // PlatformFrame: plugintest
             foreach (var (w, h) in new[] { (1280, 720), (1080, 2400), (1920, 1080) })
             {
                 var o = new DisplayOptions { Filter = FilterMode.Crt, TvFrame = style, Aspect = AspectMode.Ntsc87, Rotation = PictureRotation.Cw90, Tube = TubeOrientation.Vertical };

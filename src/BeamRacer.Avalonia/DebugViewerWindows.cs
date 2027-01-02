@@ -260,8 +260,6 @@ sealed class AudioViewerWindow : ViewerWindow
     internal int Channels => _channels;
     internal void SetMute(int channel, bool on) => _mute[channel].IsChecked = on;
     internal void SetSolo(int channel, bool on) => _solo[channel].IsChecked = on;
-    internal bool AnyTicked => _mute.Any(c => c.IsChecked == true) || _solo.Any(c => c.IsChecked == true);
-    internal float[] ScopeData(int i) => _scopes[i].Data;
     internal string Text => _text.Text ?? "";
 
     /// <summary>One channel's (or the mix's) wave.</summary>

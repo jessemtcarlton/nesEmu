@@ -97,8 +97,8 @@ works as the window, with these differences:
 
 Where the pages differ: Android has no Game & Watch, Netplay or Plugins page, and its Video output **Sync** is one switch,
 **Lock to display refresh (smooth, audio rate control)**. Its own rows are **Keep clear of camera cutout & rounded corners**
-(Video), **Pause / frame-advance bar on screen** (On-screen display), **Touch d-pad**, **Show turbo buttons** and
-**On-screen keyboard opacity** (Input), **Shake the phone to shake the game** (Pokémon Mini), **Cardboard viewer…** and
+(Video), **Pause / frame-advance bar on screen** (On-screen display), **Controller ports**, **Tilt turns paddles**, **Touch
+d-pad**, **Show turbo buttons** and **On-screen keyboard opacity** (Input), **Export / import all saves (.zip)** (Saves and states), **Shake the phone to shake the game** (Pokémon Mini), **Cardboard viewer…** and
 **Red / blue 3-D pictures in Cardboard** (VR) and **Pause while the menu is open** (Interface); the NES's **Overclock CPU
 (reduce slowdown)** is on its Enhancements and NES pages. It has no Light Phaser row (Master System), no Show the library at
 start or DAT folder rows (Library and folders: **Library…** opens the library, whose folders are chosen there), and no
@@ -153,7 +153,7 @@ the Game Boy Advance. See [Enhancements](enhancements.md).
 ### Input
 
 Controllers, buttons & hotkeys… (opens the Controllers window), the NES ports, the expansion port, the Four Score, Choose
-devices by the game, the turbo rate with **Player 1's turbo keys** under it on the desktop ("Turbo A = S, Pad Y; turbo B =
+devices by the game, **Paddle and dial speed (keys and pads)**, **4-way joystick (arcade)**, the turbo rate with **Player 1's turbo keys** under it on the desktop ("Turbo A = S, Pad Y; turbo B =
 A, Pad RB", or "unbound": what drives player 1's turbo buttons, from the Controllers window), and typing characters on a
 computer's keyboard. See [Controls](controls.md).
 
@@ -168,6 +168,9 @@ packs, with the NES palette, Remove sprite limit and 3-D glasses under "Also on 
 
 The model, the start-up (boot ROM or none), the original boot ROMs, what the camera sees and Tilt controls…, with the
 Game Boy colours and the Game Boy's enhancements.
+
+On the desktop, the Super NES, Master System, Mega Drive, PC Engine, Commodore, Atari computers and PlayStation pages also hold
+the device in each controller port ([Controls](controls.md)); on Android these are in Input > **Controller ports**.
 
 ### Super NES
 

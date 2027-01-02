@@ -45,15 +45,16 @@ static class MediaTest
     {
         var f = new InputFrame();
         new MediaCommand(MediaAction.Side, 3, 1).WriteTo(ref f);
-        Check(MediaCommand.From(f) == new MediaCommand(MediaAction.Side, 3, 1) && f[30] == (3 << 5 | 3) && f[31] == 1, "command: two bytes at the end of the frame");
+        Check(MediaCommand.From(f) == new MediaCommand(MediaAction.Side, 3, 1) && f[InputFrame.MediaOffset] == (3 << 5 | 3) && f[InputFrame.MediaOffset + 1] == 1
+              && InputFrame.MediaOffset == InputFrame.Size - 2, "command: two bytes at the end of the frame");
         Check(MediaCommand.From(new InputFrame()).IsNone, "command: zero is none");
         var q = new MediaQueue();
         q.Post(new MediaCommand(MediaAction.Eject, 0, 0)); q.Post(new MediaCommand(MediaAction.Insert, 0, 2));
         var a = new InputFrame(); q.Fill(ref a);
         var b = new InputFrame(); q.Fill(ref b);
-        var c = new InputFrame(); c[30] = 0xFF; q.Fill(ref c);
+        var c = new InputFrame(); c[InputFrame.MediaOffset] = 0xFF; q.Fill(ref c);
         Check(MediaCommand.From(a).Action == MediaAction.Eject && MediaCommand.From(b).Argument == 2 && MediaCommand.From(c).IsNone, "queue: one command per frame, cleared after");
-        Check(Throws(() => _ = new InputKeyboard("K", 20, [new KeyboardKey("A", "A", 80, 0, 0)])), "command: a keyboard may not use the media bytes");
+        Check(Throws(() => _ = new InputKeyboard("K", InputFrame.MediaOffset - 10, [new KeyboardKey("A", "A", 80, 0, 0)])), "command: a keyboard may not use the media bytes");
     }
 
     static bool Throws(Action a) { try { a(); return false; } catch (ArgumentException) { return true; } }

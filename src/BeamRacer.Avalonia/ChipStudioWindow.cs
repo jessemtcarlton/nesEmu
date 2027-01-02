@@ -581,7 +581,6 @@ sealed class ChipStudioWindow : Window
     internal string StatusText => _status.Text ?? "";
     internal void TestOrder(OrderEdit edit) => Order(edit);
     internal void TestAddChip(ChipKind kind) => AddChip(kind, 0);
-    internal void TestAddInstrument() => AddInstrument();
     internal IReadOnlyList<TextBox> ParamBoxes => [.. _params.Children.OfType<StackPanel>().Select(r => (TextBox)r.Children[1])];
     internal void TestFollow() => Follow();
 }

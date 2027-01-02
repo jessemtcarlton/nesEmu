@@ -227,6 +227,7 @@ static class GbBootTest
         || k.StartsWith("GameBoy.Ppu._lcdX", StringComparison.Ordinal) || k.StartsWith("GameBoy.Ppu._fetch", StringComparison.Ordinal)
         || k is "GameBoy.Ppu._cx" or "GameBoy.Ppu._x" or "GameBoy.Ppu._lastObjTile" or "GameBoy.Ppu.FrameReady" or "GameBoy.Ppu._dot"
             or "GameBoy.Ppu._lycEqual" or "GameBoy.Ppu._wyMatched" or "GameBoy.Ppu._histPos"
+            or "GameBoy.Ppu._popLcd" or "GameBoy.Ppu._preCount" // set by StartTransfer / the fetcher's warm-up before a line uses them
         || k.StartsWith("GameBoy.Apu._acc", StringComparison.Ordinal) || k.StartsWith("GameBoy.Apu._hp", StringComparison.Ordinal)
         || k.StartsWith("GameBoy.Apu._sampleClock", StringComparison.Ordinal) || k.StartsWith("GameBoy.Apu._samples", StringComparison.Ordinal)
         || k.StartsWith("GameBoy.Apu._ring", StringComparison.Ordinal)

@@ -296,6 +296,12 @@ static partial class LibraryTest
         Eq("other .bin content detect stays NES", RomFiles.Detect(new byte[4096], "x.bin"), ConsoleSystem.Nes);
         Eq("hint game & watch", RomIndex.FolderHint("Nintendo - Game & Watch"), new RomIndex.FolderInfo(false, ConsoleSystem.GameAndWatch));
         Check(".bin is not a system by its name", RomFiles.SystemOfName("Chef (World).bin") == null && RomIndex.IsRom("Chef (World).bin"));
+        // the folder scans (desktop and Android) list every extension a built-in system opens, not only the ones inside a zip
+        var unlisted = Platforms.BuiltIn.SelectMany(p => p.Extensions).Where(e => !RomIndex.IsRom("Game" + e)).Distinct().ToList();
+        Check("the scan lists every built-in system's extensions" + (unlisted.Count > 0 ? ": missing " + string.Join(" ", unlisted) : ""), unlisted.Count == 0);
+        Check("loose N64, PlayStation, C64, Atari and FM Towns files are scanned",
+            RomIndex.IsRom("Mario (USA).z64") && RomIndex.IsRom("a.V64") && RomIndex.IsRom("a.psx") && RomIndex.IsRom("a.d64") && RomIndex.IsRom("a.atr")
+            && RomIndex.IsRom("a.d88") && RomIndex.IsRom("a.ccd") && RomIndex.IsRom("a.qd") && !RomIndex.IsRom("a.txt") && !RomIndex.IsRom("a.sav"));
 
         // the folder scan: zipped Game Boy games are Game Boy / Color, regions and titles from No-Intro names, a zip of zips left out
         string dir = Path.Combine(Path.GetTempPath(), "nes-libtest-zip-" + Environment.ProcessId);

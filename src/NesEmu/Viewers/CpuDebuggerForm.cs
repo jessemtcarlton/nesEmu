@@ -174,7 +174,6 @@ public sealed class CpuDebuggerForm : ViewerForm
     internal string ProcessorNameForTest => Hook?.Cpu.Name ?? "";
     internal void SelectProcessorForTest(int i) => _cpu.SelectedIndex = i;
     internal void StepIntoForTest() => Step(s => _session!.StepInto(s));
-    internal string StatusForTest => _status.Text;
     internal void RunToFrameForTest() => Raster(s => _session!.RunToFrame(s));
     internal string? AddForTest(CpuBreakKind kind, string range, string cond, string after, string log)
     {
@@ -211,7 +210,7 @@ public sealed class CpuDebuggerForm : ViewerForm
     void LoadSymbols()
     {
         if (_session is not { Hooks.Count: > 0 }) return;
-        using var dlg = new OpenFileDialog { Filter = "Symbol files|*.dbg;*.elf;*.sym;*.map;*.noi;*.cdb|All files|*.*", Title = "Symbol file" };
+        using var dlg = new OpenFileDialog { Filter = "Symbol files|*" + string.Join(";*", NesCore.Inspect.Source.SourceMapLoader.Extensions) + "|All files|*.*", Title = "Symbol file" };
         if (dlg.ShowDialog(this) != DialogResult.OK) return;
         try
         {

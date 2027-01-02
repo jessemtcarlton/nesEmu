@@ -128,9 +128,7 @@ static unsafe class WindowsToasts
         s.CopyTo(ms);
         byte[]? png = LargestPng(ms.ToArray());
         if (png == null) return file;
-        string tmp = file + ".tmp";
-        File.WriteAllBytes(tmp, png);
-        File.Move(tmp, file, overwrite: true);
+        NesCore.Sync.SaveSync.WriteAtomic(file, png);
         return file;
     }
 

@@ -105,9 +105,6 @@ sealed partial class GameView : Control
     /// <summary>Frames handed to the shader path so far (selftest).</summary>
     public int GpuFrames { get; private set; }
 
-    /// <summary>The shader path's last program (selftest).</summary>
-    public int GpuProgram => _gpu.Program;
-
     /// <summary>The TV frame around the picture (CRT filter, a frame style chosen), when its image is ready.</summary>
     unsafe void DrawTvFrame(DrawingContext context, NesCore.Display.DisplayOptions o, int vw, int vh, double scale)
     {

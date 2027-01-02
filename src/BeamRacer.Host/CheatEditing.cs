@@ -9,8 +9,6 @@ namespace NesEmu;
 /// </summary>
 public static class CheatEditing
 {
-    /// <summary>The NES code box's hint (<see cref="CodeHintFor"/> for the running system).</summary>
-    public const string CodeHint = "SXIOPO / 8123:AD / 0075=09";
     /// <summary>The NES code box's tip (<see cref="CodeTipFor"/> for the running system).</summary>
     public const string CodeTip = "Game Genie (6 or 8 letters); ROM AAAA:VV or AAAA?CC:VV at $8000-$FFFF; RAM AAAA=VV at $0000-$1FFF or $6000-$7FFF.";
 
@@ -43,9 +41,6 @@ public static class CheatEditing
             : $"Paste codes: one per line, description before or after ({CheatCodes.Formats(sys)}).";
     }
 
-    /// <summary>The database credit line, or the reason there is no database for the running system.</summary>
-    public static string DbCreditFor(EmulatorHost host)
-        => CheatDatabase.HasDatabase(System(host)) ? DbCredit : "The cheat database has no " + NesCore.Systems.ConsoleSystems.Name(System(host)) + " games.";
     /// <summary>Tools > Cheats in both desktop apps.</summary>
     public const string MenuTip = "Cheat codes for this game: Game Genie, GameShark, Action Replay, RAM codes.";
     /// <summary>The window's line when the running game takes no codes (the music player).</summary>

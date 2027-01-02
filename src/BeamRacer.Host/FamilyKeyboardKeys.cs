@@ -41,9 +41,6 @@ public static class FamilyKeyboardKeys
         return t;
     }
 
-    /// <summary>The Family BASIC key code of a virtual-key code, 0 if none.</summary>
-    public static int CodeOf(int vk) => vk is >= 0 and < 256 ? ByVk[vk] : 0;
-
     /// <summary>Collects the held keys (a key reader's view of the PC keyboard) into <paramref name="codes"/>; returns how many
     /// (at most its length). No allocation: called every frame.</summary>
     public static int Held(KeyReader keys, Span<int> codes)

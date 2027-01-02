@@ -122,7 +122,7 @@ Buttons: **Add selected results** (up to 200 at a time), a hex box `addr $` with
 - **Show as hex** - toggles hex display for the selected rows.
 - **Break on write (debugger watchpoint)** - adds a write watchpoint covering the value's bytes. NES only, and the debugger must
   be open ("Open the debugger first (Debug > Debugger) to use watchpoints."). See [Debugger](debugger.md).
-- **Show in memory viewer** - opens Debug > Memory Viewer (NES).
+- **Show in memory viewer** - opens Debug > Memory Viewer.
 
 On Android the list is headed "Address list (tap to edit, checkbox = freeze)"; tapping a row opens a dialog with the new value,
 a description, **Show as hex**, **Add to cheat list**, and the buttons **Set**, **Delete**, **Cancel**. **Add address** adds one
