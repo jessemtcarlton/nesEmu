@@ -164,6 +164,7 @@ public sealed class Pif
                     bool valid = AddressCrc(addr) == (addr & 0x1F) && Paks[port] != N64Pak.None;
                     PakRead(port, addr & ~0x1F, rx[..32], valid);
                     rx[32] = valid ? DataCrc(rx[..32]) : (byte)~DataCrc(rx[..32]);
+                    _m.Trace?.Invoke($"pak {port} read {addr:X4}{(valid ? "" : " refused")} data CRC {rx[32]:X2}");
                     return 33;
                 }
             case 0x03:
@@ -174,6 +175,7 @@ public sealed class Pif
                     if (valid) PakWrite(port, addr & ~0x1F, tx.Slice(3, 32));
                     byte crc = DataCrc(tx.Slice(3, 32));
                     rx[0] = valid ? crc : (byte)~crc;
+                    _m.Trace?.Invoke($"pak {port} write {addr:X4}{(valid ? "" : " refused")} data CRC {crc:X2}");
                     return 1;
                 }
             default: return -1;

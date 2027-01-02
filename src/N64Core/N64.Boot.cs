@@ -25,6 +25,28 @@ public sealed partial class N64
         // RI: the RDRAM interface as the boot leaves it ready (the IPL3 sees it configured; n64brew "RDRAM Interface")
         RiRegs[0] = 0x0E; RiRegs[1] = 0x40; RiRegs[3] = 0x14; RiRegs[4] = 0x00063634;
         Cpu.Jump(0xA4000040);
+        Ipl3Running = true;
+    }
+
+    /// <summary>The cartridge's IPL3 is running (from <see cref="BootIpl3"/> until it jumps to the game in RDRAM).</summary>
+    public bool Ipl3Running;
+
+    /// <summary>Once the IPL3 has handed over to the game (the CPU in RDRAM above the system area): the IPL3 writes the RDRAM
+    /// size it found at 80000318h (n64brew "RDRAM", "Expansion Pak Detection": 400000h, or 800000h with the Expansion Pak).
+    /// It finds the modules by their current calibration over the RDRAM register protocol, which the core does not model
+    /// (one set of registers answers for all of them), so it finds none and writes 0; the games that read osMemSize then
+    /// place their heap or stack at 0 and crash at once (Pilotwings 64, Aerofighters Assault, about 35 games of the
+    /// library). The size the IPL3 would have found is written in its place. Goes when the RDRAM modules are modelled.</summary>
+    void Ipl3Done()
+    {
+        uint pc = Cpu.Pc;
+        if (pc < 0x80000400 || pc >= 0x80000000 + RdramSize) return;
+        Ipl3Running = false;
+        var size = Rdram.AsSpan(0x318, 4);
+        if (BinaryPrimitives.ReadUInt32BigEndian(size) != 0) return;
+        Fence.BeforeWrite(0x318);
+        BinaryPrimitives.WriteUInt32BigEndian(size, RdramSize);
+        RdramWritten(0x318, 4);
     }
 
     void SetBootRegisters(uint seed, int resetType)

@@ -23,6 +23,34 @@ static partial class N64Test
         CartridgeChecks();
         StateChecks();
         DisasmChecks();
+        Ipl3HandOverChecks();
+    }
+
+    /// <summary>The IPL3 leaves osMemSize (80000318h) at 0 because the RDRAM modules' calibration is not modelled: the boot puts
+    /// the RDRAM size there when the IPL3 jumps to the game, and leaves a size the IPL3 did write alone.</summary>
+    static void Ipl3HandOverChecks()
+    {
+        // a stand-in for the IPL3 in SP memory: it jumps to the game at 80001000h
+        var m = Machine(Loop, Nop);
+        m.Rsp.WriteMem(0x04000040, Lui(T1, 0x8000), ~0u);
+        m.Rsp.WriteMem(0x04000044, I(0x0D, T1, T1, 0x1000), ~0u); // ori t1, t1, 1000h
+        m.Rsp.WriteMem(0x04000048, R(T1, 0, 0, 0, 0x08), ~0u);   // jr t1
+        m.Rsp.WriteMem(0x0400004C, Nop, ~0u);
+        m.Cpu.Jump(0xA4000040);
+        m.Ipl3Running = true;
+        m.RunFrame();
+        Check(!m.Ipl3Running && BinaryPrimitives.ReadUInt32BigEndian(m.Rdram.AsSpan(0x318)) == m.RdramSize,
+            $"Boot: when the IPL3 hands over, osMemSize holds the RDRAM size ({BinaryPrimitives.ReadUInt32BigEndian(m.Rdram.AsSpan(0x318)):X8})");
+        var k = Machine(Loop, Nop);
+        k.Rsp.WriteMem(0x04000040, Lui(T1, 0x8000), ~0u);
+        k.Rsp.WriteMem(0x04000044, I(0x0D, T1, T1, 0x1000), ~0u);
+        k.Rsp.WriteMem(0x04000048, R(T1, 0, 0, 0, 0x08), ~0u);
+        k.Rsp.WriteMem(0x0400004C, Nop, ~0u);
+        BinaryPrimitives.WriteUInt32BigEndian(k.Rdram.AsSpan(0x318), 0x00400000);
+        k.Cpu.Jump(0xA4000040);
+        k.Ipl3Running = true;
+        k.RunFrame();
+        Check(BinaryPrimitives.ReadUInt32BigEndian(k.Rdram.AsSpan(0x318)) == 0x00400000, "Boot: a memory size the IPL3 wrote is kept");
     }
 
     // ------------------------------------------------------------------ a tiny MIPS assembler
@@ -804,6 +832,43 @@ static partial class N64Test
         core.Machine.Pif.PakData[5] = 0;
         core.LoadBatteryRam(battery);
         Check(core.Machine.Pif.PakData[5] == 0x42, "Battery: the Controller Pak loads back");
+        PakFormatChecks();
+    }
+
+    /// <summary>A new Controller Pak comes formatted (n64brew "Controller Pak/Filesystem"): a blank pak made games stop at
+    /// their "corrupt Controller Pak" screen (Army Men: Sarge's Heroes, Midway's Greatest Arcade Hits).</summary>
+    static void PakFormatChecks()
+    {
+        var core = new Nintendo64();
+        core.Machine.Rdp.Threaded = false;
+        core.LoadRom(TestRom("ZY"));
+        var paks = core.Machine.Pif.PakData;
+        bool ids = true;
+        for (int p = 0; p < 4; p++)
+            foreach (int at in new[] { 0x20, 0x60, 0x80, 0xC0 })
+            {
+                var id = paks.AsSpan(p * Pif.PakSize + at, 32);
+                int sum = 0;
+                for (int i = 0; i < 0x1C; i += 2) sum += BinaryPrimitives.ReadUInt16BigEndian(id[i..]);
+                ushort c1 = BinaryPrimitives.ReadUInt16BigEndian(id[0x1C..]), c2 = BinaryPrimitives.ReadUInt16BigEndian(id[0x1E..]);
+                ids &= c1 == (ushort)sum && c2 == (ushort)(0xFFF2 - c1) && (id[0x19] & 1) == 1 && id[0x1A] == 1;
+            }
+        Check(ids, "Controller Pak: a new pak's four ID blocks have the device id, one bank and both checksums right");
+        bool tables = true;
+        for (int t = 1; t <= 2; t++)
+        {
+            var page = paks.AsSpan(t * 0x100, 0x100);
+            int s = 0;
+            for (int i = 2; i < 0x100; i++) s += page[i];
+            tables &= page[1] == (byte)s && page[0] == 0;
+            for (int pg = 1; pg < 128; pg++) tables &= BinaryPrimitives.ReadUInt16BigEndian(page[(pg * 2)..]) == (pg < 5 ? 0 : 3);
+        }
+        Check(tables, "Controller Pak: the page table and its copy have pages 1-4 reserved, 5-127 free and their sum in byte 1");
+        Check(paks.AsSpan(0x300, 0x200).IndexOfAnyExcept((byte)0) < 0, "Controller Pak: the note table is empty");
+        var battery = core.GetBatteryRam();
+        Check(battery == null || battery.Length <= Cartridge.FlashSize, $"Controller Pak: an untouched pak is not written to the battery file ({battery?.Length} bytes)");
+        core.LoadBatteryRam(new byte[512]);
+        Check(paks.AsSpan(0, Pif.PakSize).SequenceEqual(ControllerPakFormat.Empty), "Controller Pak: a save without paks leaves them formatted");
     }
 
     // ------------------------------------------------------------------ disassembly
