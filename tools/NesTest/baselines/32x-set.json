@@ -9,9 +9,10 @@
     "set:Sega - 32X/After Burner Complete (Japan, USA) (En).zip": {
       "system": "32X",
       "crc": "204044c4",
-      "600": "30dd611e:5a48ea23",
+      "600": "52bcc962:5a48ea23",
       "1800": "eaeb5887:42b22804",
-      "3000": "644138ee:2cb14399"
+      "3000": "644138ee:2cb14399",
+      "layers": ""
     },
     "set:Sega - 32X/Amazing Spider-Man, The - Web of Fire (USA).zip": {
       "system": "32X",
@@ -34,21 +35,24 @@
       "crc": "d1a60a47",
       "600": "0b49121c:13af9c78",
       "1800": "d7e1b938:22202548",
-      "3000": "035c638c:afc7ebf5"
+      "3000": "035c638c:afc7ebf5",
+      "layers": ""
     },
     "set:Sega - 32X/Brutal - Above the Claw (USA).zip": {
       "system": "32X",
       "crc": "7a72c939",
       "600": "7d34a7e3:d61e4743",
       "1800": "d2f372b0:e352f184",
-      "3000": "3ffb37a0:3bb4a8b0"
+      "3000": "3ffb37a0:3bb4a8b0",
+      "layers": ""
     },
     "set:Sega - 32X/Cosmic Carnage (Japan, USA) (En).zip": {
       "system": "32X",
       "crc": "7c7be6a2",
       "600": "5884761a:69b9338d",
       "1800": "52d8b3a5:5a7ed7ee",
-      "3000": "1d50496a:69b9338d"
+      "3000": "1d50496a:69b9338d",
+      "layers": ""
     },
     "set:Sega - 32X/Darxide (Europe) (En,Fr,De,Es).zip": {
       "system": "32X",
@@ -63,105 +67,120 @@
       "crc": "208332fd",
       "600": "1d3eeb9e:38076f5a",
       "1800": "1d16d8e9:ce02ded0",
-      "3000": "5efb7fb6:c11f8edb"
+      "3000": "5efb7fb6:c11f8edb",
+      "layers": ""
     },
     "set:Sega - 32X/FIFA Soccer 96 (Europe) (En,Fr,De,Es,It,Sv).zip": {
       "system": "32X",
       "crc": "fb14a7c8",
       "600": "4bac7072:f67af063",
       "1800": "f4a8520b:d50d7dc5",
-      "3000": "acd3d599:d50d7dc5"
+      "3000": "acd3d599:d50d7dc5",
+      "layers": ""
     },
     "set:Sega - 32X/Golf Magazine Presents - 36 Great Holes Starring Fred Couples (Japan, USA) (En).zip": {
       "system": "32X",
       "crc": "d3d0a2fe",
       "600": "af8c67b3:f1a02588",
       "1800": "30e46374:4b3259bd",
-      "3000": "4f5dc20d:4b3259bd"
+      "3000": "4f5dc20d:4b3259bd",
+      "layers": ""
     },
     "set:Sega - 32X/Knuckles' Chaotix (Japan, USA) (En).zip": {
       "system": "32X",
       "crc": "d0b0b842",
       "600": "c6f2e735:3f0e9047",
       "1800": "cd7c24a4:cba7b57c",
-      "3000": "850947dd:69a50c6f"
+      "3000": "850947dd:69a50c6f",
+      "layers": ""
     },
     "set:Sega - 32X/Kolibri (USA, Europe).zip": {
       "system": "32X",
       "crc": "20ca53ef",
       "600": "f3d2e113:a3bd7821",
       "1800": "a1f5e5bd:cc9682f8",
-      "3000": "54bc572d:cc9682f8"
+      "3000": "54bc572d:cc9682f8",
+      "layers": ""
     },
     "set:Sega - 32X/Metal Head (Japan, USA) (En,Ja).zip": {
       "system": "32X",
       "crc": "ef5553ff",
       "600": "3fce827f:8ddda7c6",
       "1800": "caf665e1:d6823ae8",
-      "3000": "19bf0008:dc1102d7"
+      "3000": "19bf0008:dc1102d7",
+      "layers": ""
     },
     "set:Sega - 32X/Mortal Kombat II (Japan, USA) (En).zip": {
       "system": "32X",
       "crc": "773c0a85",
       "600": "5123cbb5:8339f157",
       "1800": "c3ac7fd3:82bbad35",
-      "3000": "1bf0b1bb:cf8edc5d"
+      "3000": "1bf0b1bb:cf8edc5d",
+      "layers": ""
     },
     "set:Sega - 32X/Motocross Championship (USA).zip": {
       "system": "32X",
       "crc": "a21c5761",
       "600": "e701288b:37b4280f",
       "1800": "5b9d2974:7d72dc35",
-      "3000": "544f9bce:7d72dc35"
+      "3000": "544f9bce:7d72dc35",
+      "layers": ""
     },
     "set:Sega - 32X/NBA Jam - Tournament Edition (World).zip": {
       "system": "32X",
       "crc": "6b7994aa",
       "600": "4d4af283:d50d7dc5",
       "1800": "4b263e47:d50d7dc5",
-      "3000": "8132c722:d50d7dc5"
+      "3000": "8132c722:d50d7dc5",
+      "layers": ""
     },
     "set:Sega - 32X/NFL Quarterback Club (World).zip": {
       "system": "32X",
       "crc": "0bc7018d",
       "600": "664fe6cd:faf85c90",
       "1800": "ab5a01b2:e2adf0cb",
-      "3000": "f9c7453a:a6279126"
+      "3000": "f9c7453a:a6279126",
+      "layers": ""
     },
     "set:Sega - 32X/Pitfall - The Mayan Adventure (USA).zip": {
       "system": "32X",
       "crc": "f9126f15",
       "600": "c67ed316:1fc8d59f",
       "1800": "d0058b94:b1be1905",
-      "3000": "6386753b:80919e05"
+      "3000": "6386753b:80919e05",
+      "layers": ""
     },
     "set:Sega - 32X/Primal Rage (USA, Europe).zip": {
       "system": "32X",
       "crc": "e78a4d28",
       "600": "e1bf9c78:18d3beba",
       "1800": "14816a1b:9ea0b4c1",
-      "3000": "bc8c49cf:dff7780a"
+      "3000": "bc8c49cf:dff7780a",
+      "layers": ""
     },
     "set:Sega - 32X/RBI Baseball '95 (USA).zip": {
       "system": "32X",
       "crc": "ff795fdc",
       "600": "21d5013a:d50d7dc5",
       "1800": "c439bb93:df54cf70",
-      "3000": "bfb7a59f:505c6a45"
+      "3000": "bfb7a59f:505c6a45",
+      "layers": ""
     },
     "set:Sega - 32X/Sangokushi IV (Japan).zip": {
       "system": "32X",
       "crc": "e4de7625",
       "600": "6e1a0adc:d31ee885",
       "1800": "adc1709e:0cdaa348",
-      "3000": "d2159a79:317052bf"
+      "3000": "d2159a79:317052bf",
+      "layers": ""
     },
     "set:Sega - 32X/Space Harrier (Japan, USA) (En).zip": {
       "system": "32X",
       "crc": "86e7f989",
       "600": "7a98aac3:c2837303",
       "1800": "f706562d:4259fa61",
-      "3000": "49d5d08f:9ed93879"
+      "3000": "49d5d08f:9ed93879",
+      "layers": ""
     },
     "set:Sega - 32X/Star Trek - Starfleet Academy - Starship Bridge Simulator (USA).zip": {
       "system": "32X",
@@ -176,7 +195,8 @@
       "crc": "2f16b44a",
       "600": "5019753d:80f4ede5",
       "1800": "5efeee1c:02812c6e",
-      "3000": "58dc745c:e8d483f4"
+      "3000": "58dc745c:e8d483f4",
+      "layers": ""
     },
     "set:Sega - 32X/Stellar Assault (USA, Europe).zip": {
       "system": "32X",
@@ -191,63 +211,72 @@
       "crc": "66d2c48f",
       "600": "5225dea3:49559fd8",
       "1800": "dc4e231e:d50d7dc5",
-      "3000": "633aebcd:f2402101"
+      "3000": "633aebcd:f2402101",
+      "layers": ""
     },
     "set:Sega - 32X/Tempo (Japan, USA) (En).zip": {
       "system": "32X",
       "crc": "14e5c575",
       "600": "12390723:5acaeb2f",
       "1800": "60156625:7f2c1677",
-      "3000": "a1bf3f9d:d186d11d"
+      "3000": "a1bf3f9d:d186d11d",
+      "layers": ""
     },
     "set:Sega - 32X/Toughman Contest (USA, Europe).zip": {
       "system": "32X",
       "crc": "14eac7a6",
       "600": "871e83b9:32b8f57b",
       "1800": "d42b9845:08a2ba96",
-      "3000": "0afe0354:087b4dd8"
+      "3000": "0afe0354:087b4dd8",
+      "layers": ""
     },
     "set:Sega - 32X/Virtua Fighter (Japan, USA) (En).zip": {
       "system": "32X",
       "crc": "b5de9626",
       "600": "7702e0a7:3f8837cb",
       "1800": "715799aa:24ad5ed7",
-      "3000": "f8635f0e:1d3435b9"
+      "3000": "f8635f0e:1d3435b9",
+      "layers": ""
     },
     "set:Sega - 32X/Virtua Racing Deluxe (USA).zip": {
       "system": "32X",
       "crc": "7896b62e",
       "600": "c8d11446:ed962670",
       "1800": "89b36886:17ea4bd2",
-      "3000": "2881ff68:d1538fc6"
+      "3000": "2881ff68:d1538fc6",
+      "layers": ""
     },
     "set:Sega - 32X/WWF Raw (World).zip": {
       "system": "32X",
       "crc": "8eb7cd2c",
       "600": "4253a6da:eedc29df",
       "1800": "abc9d4d2:a31ba650",
-      "3000": "94dd67e6:a31ba650"
+      "3000": "94dd67e6:a31ba650",
+      "layers": ""
     },
     "set:Sega - 32X/WWF WrestleMania - The Arcade Game (USA).zip": {
       "system": "32X",
       "crc": "61833503",
       "600": "c210a317:aaed6cb5",
       "1800": "c477e750:d50d7dc5",
-      "3000": "be6ddfdc:f575382f"
+      "3000": "76987f98:b9e779d6",
+      "layers": ""
     },
     "set:Sega - 32X/World Series Baseball Starring Deion Sanders (USA).zip": {
       "system": "32X",
       "crc": "6de1bc75",
       "600": "5a68578f:b9244c72",
       "1800": "25ad1616:7b73eb27",
-      "3000": "d94e549d:a42975e9"
+      "3000": "d94e549d:a42975e9",
+      "layers": ""
     },
     "set:Sega - 32X/Zaxxon's Motherbase 2000 (Japan, USA) (En).zip": {
       "system": "32X",
       "crc": "447d44be",
       "600": "8e178395:102819ba",
       "1800": "6a4f8348:e7df55df",
-      "3000": "c26e8d94:2e294fd2"
+      "3000": "c26e8d94:2e294fd2",
+      "layers": ""
     }
   }
 }
