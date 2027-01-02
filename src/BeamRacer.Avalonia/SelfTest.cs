@@ -281,6 +281,7 @@ static partial class SelfTest
         Pump();
 
         LibraryChecks(session, commands, ui, rom, outDir, Pump, (w, name) => { using (Shot(w, name)) { } });
+        LibraryGroupsChecks(session, commands, rom, outDir, Pump, (w, name) => { using (Shot(w, name)) { } }); // SelfTest.LibraryGroups.cs
         ControllersChecks(session, commands);
         KeyboardTabChecks(session); // SelfTest.Keyboard.cs
 

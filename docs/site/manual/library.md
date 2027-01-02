@@ -64,6 +64,7 @@ they are not opened again. The status line shows the scan's progress.
   column never gets narrower than its header (double-clicking a divider sizes the column to its cells, but not below its
   header). The Category column shows with the folder tabs, and the Mapper column with the mapper filter.
 - The right-click menu's descriptions show in the status line while the pointer is on an item.
+- The status line counts what is shown: "1,234 games, 5,678 files shown" while versions are grouped, "5,678 shown" without.
 
 The right-hand pane shows a picture (box art when enabled, otherwise "No screenshot") and details: title, system,
 category, region, mapper, CRC32 without header, size, when it was last played and the file name. For a patched game it
@@ -73,7 +74,9 @@ shows the ROM and patch files and the name its saves use.
 
 | Key | Action |
 |---|---|
-| Enter or double-click | Play |
+| Enter or double-click | Play (a game's row plays its preferred version, a version's row that version) |
+| Right | open the selected game's versions (pressed again: down into them) |
+| Left | close the selected game's versions |
 | Ctrl+D | add to / remove from favourites |
 | F2 | rename a patched game |
 | F5 | reload the folder |
@@ -84,13 +87,57 @@ shows the ROM and patch files and the name its saves use.
 
 ### Right-click menu
 
-For a game: **Play** (Enter), **Add to favourites** / **Remove from favourites** (Ctrl+D), **Remove from recently
-played** (when it was played), **Apply patch…** ("Play this ROM with an IPS / UPS / BPS patch; the combination is
+For a game: **Play** (Enter), **Add to favourites** / **Remove from favourites** (Ctrl+D), **Show the versions (N)** /
+**Hide the versions** (a game of several files), **Set as this game's default** (on a version's row) / **Clear this game's
+default** (once one is set), **Remove from recently played** (when it was played), **Apply patch…** ("Play this ROM with an IPS / UPS / BPS patch; the combination is
 remembered as its own library entry with its own saves"), **Open containing folder**, **Copy path**.
 
 For a patched game: **Play**, favourites, **Rename…** (F2), **Remove from library** (forgets the ROM + patch
 combination; the ROM, the patch and the saves stay on disk), **Show patch file in Explorer**, **Open containing folder
 (ROM)**, **Copy paths**.
+
+### Games and their versions
+
+The list shows one row per game: the versions of a game (its regions, revisions, good and bad dumps, prototypes, hacks and
+translations, from a No-Intro set and a GoodTools set side by side) are one row, which plays the preferred version.
+**View ▾** (after the mapper filter) holds **Group versions of a game** (on by default; off lists every file on its own
+row, as before), **Preferred regions** and **Close every game's versions**.
+
+- **What is one game.** Files of one system whose titles match once the tags are set aside: the region, languages,
+  revision or version, date, the disc, (Proto), (Beta), (Demo), (Alt) and the GoodTools marks [!] [a] [b] [f] [h] [o] [p]
+  [t] [T+…]. Letter case, punctuation and a moved article do not count ("Legend of Zelda, The" and "The Legend of Zelda",
+  "Zelda II - The Adventure of Link" and "Zelda II: The Adventure of Link"), numbers do ("Mega Man" and "Mega Man 2" are
+  two games, and so are "Final Fantasy" and "Final Fantasy II"). An index.csv's game column names the game where it has one.
+  The discs of a set are one version ("Disc 1", "Disc 2" and a playlist of them): the version plays its playlist, or
+  else its first disc. A title that a release in another region changed ("Abadox" and "Abadox - The Deadly Inner War") stays
+  two games unless an index.csv says they are one. Patched games (a ROM with a patch) stay rows of their own.
+- **The preferred version.** A release before a prototype, a prototype before a bad, overdumped or pirate dump, and all of
+  those before a hack, translation or trainer; then the first of your **preferred regions** it came out in (a country counts
+  for its region, one step after the region's own releases: a German release for Europe); then a verified good dump ([!],
+  or a No-Intro name); then the latest revision (Rev B over Rev A, PRG1 over PRG0, v1.1 over v1.0, a later date); then no
+  alternate or fixed mark. **Preferred regions** is **Auto** (your system's locale: in the USA "USA, World, Europe, Japan",
+  in Germany "Germany, Europe, World, USA, Japan", in Japan "Japan, World, USA, Europe"), one of four orders with a home
+  region first, or **Custom…** (type the regions in order, such as "Germany, Europe, World, USA"; GoodTools codes U, E, J,
+  W work too). It is also in Settings > Library and folders.
+- **The game's row** shows ▸ before the title and "N versions" after it when it has more than one file, the preferred
+  version's tags, and in the Region column the regions of its versions as short tags in your order ("US EU JP"; hacks and
+  translations left out). The star shows when any version is a favourite (Ctrl+D on the game's row then takes every version
+  out of the favourites); Last played is its latest version's.
+- **Opening a game**: click the ▸, or press Right (Right again goes down into the versions; Left closes the game). Each
+  version's row shows its file name and what it is ("Europe, Rev 1, verified", "USA, hack", "Japan, bad dump"); bad dumps,
+  hacks and translations are greyed and listed last. Enter or a double-click plays that version.
+- **A game's default**: right-click a version > **Set as this game's default**; the game's row plays it from then on (it is
+  first in the list, marked "(default)"), until **Clear this game's default**. Defaults are kept in the library settings,
+  by the file's path.
+- **Filters and search** work on files: a game shows with the versions that pass them. A search finds a game by any of its
+  versions' names and tags ("T+Eng" shows the games that have an English translation, with that version), the Favourites
+  view shows a game with its favourite versions, and the Region filter keeps that region's versions. Sorting is by game:
+  by last played, a game comes where its most recently played version does. Favourites, play history, box art, saves and
+  states stay per file.
+
+Grouping a whole library is quick: the No-Intro and GoodTools NES folder's 25,621 games (files and the games in its
+archives) make 8,947 game rows in about 60 ms the first time and 10 ms after that, against 1.7 seconds for a scan of the
+folder from the disk cache and about three minutes for its first (`NesTest libtest` prints it).
 
 ### Box art
 
@@ -156,6 +203,14 @@ Open it with ☰ > **Game** > **Library…**. **Help**, at the end of the **Libr
   shelf lists it (hidden otherwise; see [BIOS files in the library](firmware.md#bios-files-in-the-library)). Firmware files
   never show as games.
 - Sections show **Recently played** and **Patched games** as well as the folders' games.
+- **Games and their versions**: a folder's shelf shows one card per game, as the desktop's list does (the same rules: see
+  [Games and their versions](#games-and-their-versions)). A game of several files has a chip with its number of versions at
+  the card's end ("4 ▸"): tap it to list the versions under the card (each with what it is and its file name: "Europe, Rev
+  1, verified · Game (Europe) (Rev 1).zip"), tap it again ("4 ▾") to close them. A game's details (long press) have **Show the
+  versions (N)** / **Hide the versions**; a version's details have **Set as this game's default** (the game's card plays it
+  from then on) or **Clear this game's default**. The folder's heading counts games and files ("1,234 games, 5,678 files of
+  25,621"). ☰ > **Settings…** > **Library and folders** has **Group versions of a game** (on by default) and **Preferred
+  regions**. Favourites and Recently played stay one card per file.
 - Long-press a game (or press Y or Menu on it with a controller or remote) for its details: title, system, category,
   region, a verified dump, the file and folder, and how often and when it was played, with **Play**, **Play in Cardboard
   (3-D viewer)** (opens the game straight in the [Cardboard view](vr.md#cardboard-android)), **★ Add to favourites** /

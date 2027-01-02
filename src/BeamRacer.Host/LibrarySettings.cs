@@ -23,6 +23,12 @@ public sealed class LibrarySettings
     /// <summary>Download cover pictures from libretro-thumbnails (GitHub) for the preview (off by default; only game names are sent).</summary>
     public bool BoxArt { get; set; }
     public bool Maximized { get; set; }
+    /// <summary>One row per game, its versions (regions, revisions, dumps, hacks) under it (View > Group versions of a game).</summary>
+    public bool Grouped { get; set; } = true;
+    /// <summary>The preferred regions, best first ("USA, World, Europe, Japan"); empty = the system's locale (NesCore.Library.RegionOrder).</summary>
+    public string RegionOrder { get; set; } = "";
+    /// <summary>The version chosen as a game's default: group key -> the version's path key (NesCore.Library.GameGroups).</summary>
+    public Dictionary<string, string> GroupDefaults { get; set; } = new();
     /// <summary>Favourite keys and play history (key -> unix ms), see NesCore.Library.LibraryState.</summary>
     public HashSet<string> Favourites { get; set; } = new();
     public Dictionary<string, long> Played { get; set; } = new();

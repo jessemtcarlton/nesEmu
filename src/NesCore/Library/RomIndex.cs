@@ -49,6 +49,8 @@ public sealed class RomEntry
     public string PathKey = "";
 
     internal string Search = "", Squashed = "";
+    /// <summary>What the name says about the version (<see cref="GameVersion.Of"/>), read once.</summary>
+    internal GameVersion? VersionCache;
 
     /// <summary>Set for a remembered ROM + patch combination (see <see cref="PatchedGame.Entries"/>); <see cref="FullPath"/> is then the base ROM.</summary>
     public PatchedGame? Patched;

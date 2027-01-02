@@ -335,7 +335,8 @@ public partial class MainActivity : Activity
         MenuDumpFromIntent(Intent); // a test hook: logs the menu's rows for the scoping audit (MainActivity.Cardboard.cs)
         SettingsDumpFromIntent(Intent); // a test hook: shows and logs every page of Settings (MainActivity.Settings.cs)
         UpdateNsfView();
-        if (!_host.IsLoaded) StartActivityForResult(new Intent(this, typeof(LibraryActivity)), RequestLibrary);
+        if (LibraryActivity.DumpIntent(this, Intent) is { } dump) StartActivityForResult(dump, RequestLibrary); // a test hook: logs the library's rows
+        else if (!_host.IsLoaded) StartActivityForResult(new Intent(this, typeof(LibraryActivity)), RequestLibrary);
     }
 
     void ApplyImmersive()

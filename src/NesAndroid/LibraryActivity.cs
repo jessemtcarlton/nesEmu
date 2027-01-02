@@ -37,6 +37,10 @@ public partial class LibraryActivity : Activity
         public bool IsRecent;
         /// <summary>A game of a folder's shelf (not a favourite or recent copy): what the A-Z picker jumps to.</summary>
         public bool Shelf;
+        /// <summary>The game of a shelf card while grouping is on (LibraryActivity.Groups.cs); with <see cref="Version"/> the card is
+        /// one of its versions, listed under the game's card.</summary>
+        public GameGroup<LibEntry>? Group;
+        public bool Version;
     }
 
     readonly List<Row> _rows = new();
@@ -248,6 +252,7 @@ public partial class LibraryActivity : Activity
 
     void Reload()
     {
+        LoadGroupSettings(); // LibraryActivity.Groups.cs
         (_recent, _folders, _favs) = LibraryStore.LoadAll(this);
         _stats = LibraryStore.LoadStats(this);
         _patched = PatchStore.Load(this);
@@ -509,9 +514,12 @@ public partial class LibraryActivity : Activity
                 var q = new LibraryQuery { Text = _search.Text ?? "", Category = _category.Length == 0 ? null : _category, Regions = _region, System = _system };
                 var shown = Ordered(idx.Index.Query(q).Where(byRom.ContainsKey).Select(r => byRom[r]), sorted: true);
                 string what = (_category.Length == 0 ? "all" : RomIndex.CategoryLabel(_category)) + (_region != RegionGroup.None ? ", " + RomIndex.RegionLabel(_region) : "");
-                _rows.Add(new Row { Header = $"{name} · {what} ({shown.Count} of {idx.Games.Count})" + (idx.Missing > 0 ? $" · {idx.Missing} files from index.csv not found" : "") +
-                                   (idx.FromCache ? "" : $" · indexed in {idx.TotalMs:0} ms"), FolderUri = uri });
-                foreach (var g in shown) { _rows.Add(new Row { Entry = g, Shelf = true }); AddPatchedAfter(g); }
+                var head = new Row { FolderUri = uri };
+                _rows.Add(head);
+                int n = AddShelf(shown, AddPatchedAfter); // a card per game (LibraryActivity.Groups.cs)
+                string count = _grouped ? GameGroups.CountText(n, shown.Count) : shown.Count.ToString(CultureInfo.CurrentCulture);
+                head.Header = $"{name} · {what} ({count} of {idx.Games.Count})" + (idx.Missing > 0 ? $" · {idx.Missing} files from index.csv not found" : "") +
+                              (idx.FromCache ? "" : $" · indexed in {idx.TotalMs:0} ms");
             }
             else if (_scans.TryGetValue(uri, out var games))
             {
@@ -519,9 +527,13 @@ public partial class LibraryActivity : Activity
                 else
                 {
                     var shown = Ordered(games.Where(Match), sorted: false);
-                    _rows.Add(new Row { Header = name + " (" + (words.Length > 0 || _system != null ? shown.Count + " of " : "") + games.Count + ")" +
-                                       (_scanStatus.TryGetValue(uri, out var st) ? " · " + st : ""), FolderUri = uri });
-                    foreach (var g in shown) { _rows.Add(new Row { Entry = g, Shelf = true }); AddPatchedAfter(g); }
+                    var head = new Row { FolderUri = uri };
+                    _rows.Add(head);
+                    int n = AddShelf(shown, AddPatchedAfter); // a card per game (LibraryActivity.Groups.cs)
+                    bool filtered = words.Length > 0 || _system != null;
+                    string count = _grouped ? GameGroups.CountText(n, shown.Count) + (filtered ? " of " + games.Count : "")
+                        : (filtered ? shown.Count + " of " : "") + games.Count;
+                    head.Header = name + " (" + count + ")" + (_scanStatus.TryGetValue(uri, out var st) ? " · " + st : "");
                 }
             }
             else _rows.Add(new Row { Header = name + " - scanning…", FolderUri = uri });
@@ -538,6 +550,7 @@ public partial class LibraryActivity : Activity
         _adapter.NotifyDataSetChanged();
         UpdateLetters();
         FocusFirstGame();
+        DumpIfAsked(); // the test hook (LibraryActivity.Groups.cs)
     }
 
     /// <summary>A folder's games in the shelf's order: A-Z by sort title (an index is in that order already), or played games
@@ -756,6 +769,7 @@ public partial class LibraryActivity : Activity
             _favs = LibraryStore.LoadAll(this).favourites;
             Rebuild();
         });
+        AddGroupActions(r, (text, a) => Act(text, a)); // a game's versions and its default (LibraryActivity.Groups.cs)
         Act("Apply patch… (IPS / UPS / BPS)", () => PickPatchFor(e));
         if (r.IsRecent) Act("Remove from recently played", () => { LibraryStore.RemoveRecent(this, e.Uri); Reload(); });
         var scroll = new ScrollView(this);
@@ -902,6 +916,9 @@ public partial class LibraryActivity : Activity
     {
         public ImageView Art = null!;
         public TextView Name = null!, Sub = null!;
+        /// <summary>A game's number of versions (a tap opens or closes them); gone for one file.</summary>
+        public TextView Count = null!;
+        public View Card = null!;
     }
 
     sealed class RowAdapter : BaseAdapter
@@ -961,25 +978,42 @@ public partial class LibraryActivity : Activity
                 sub.Ellipsize = Android.Text.TextUtils.TruncateAt.End;
                 col.AddView(sub);
                 row.AddView(col, new LinearLayout.LayoutParams(0, -2, 1f));
+                // a game's versions: a chip with their number, tapped to list them under the card
+                var count = UiUtil.FilterChip(a, "", false, () => { });
+                count.Focusable = false;
+                row.AddView(count, new LinearLayout.LayoutParams(-2, -2) { LeftMargin = p8 });
                 // spacing between rows
                 var wrap = new FrameLayout(a);
                 wrap.SetPadding(0, 0, 0, (int)(5 * d));
                 wrap.AddView(row);
                 wrap.LayoutParameters = new AbsListView.LayoutParams(-1, -2);
-                vh = new Holder { Art = iv, Name = name, Sub = sub };
+                vh = new Holder { Art = iv, Name = name, Sub = sub, Count = count, Card = row };
+                var holder = vh;
+                count.Click += (_, _) => { if (holder.Count.Tag is Java.Lang.Integer at && at.IntValue() < a._rows.Count && a._rows[at.IntValue()].Group is { } grp) a.ToggleVersions(grp); };
                 wrap.Tag = vh;
                 view = wrap;
             }
             else view = convertView;
 
-            vh.Name.Text = (a.IsFav(e) ? "★ " : "") + e.Title + (e.Patch != null ? "  Patched: " + e.Patch.PatchFile : e.Rom != null && e.Rom.Tags.Length > 0 ? "  " + e.Rom.Tags : "");
+            bool fav = r.Group is { } rg && !r.Version && e.Patch == null ? a.AnyFavourite(rg) : a.IsFav(e);
+            vh.Name.Text = r.Version ? (a.IsFav(e) ? "★ " : "") + VersionLine(r)
+                : (fav ? "★ " : "") + e.Title + (e.Patch != null ? "  Patched: " + e.Patch.PatchFile : e.Rom != null && e.Rom.Tags.Length > 0 ? "  " + e.Rom.Tags : "");
+            string? chip = a.CountChip(r);
+            vh.Count.Visibility = chip != null ? ViewStates.Visible : ViewStates.Gone;
+            vh.Count.Text = chip ?? "";
+            vh.Count.Tag = Java.Lang.Integer.ValueOf(position);
+            vh.Count.ContentDescription = chip != null ? GameGroups.VersionsText(r.Group!) + ". Tap to " + (a._expanded.Contains(r.Group!.Key) ? "hide" : "show") + " them." : null;
+            var lp = (ViewGroup.MarginLayoutParams)vh.Card.LayoutParameters!;
+            int indent = r.Version ? (int)(28 * d) : 0; // a version's card sits under its game's
+            if (lp.LeftMargin != indent) { lp.LeftMargin = indent; vh.Card.LayoutParameters = lp; }
             view.Alpha = e.Problem != null ? NesCore.Branding.Theme.DisabledAlpha : 1f;
             var parts = new List<string>();
             if (SystemOf(e) is var sys && sys != ConsoleSystem.Nes) parts.Add(ConsoleSystems.Name(sys)); // NES rows stay as they were
             if (e.Rom != null)
             {
                 parts.Add(e.Rom.CategoryLabel);
-                if (e.Rom.Region.Length > 0) parts.Add(e.Rom.Region);
+                if (r.Group is { Expandable: true, RegionTags.Length: > 0 } tg && !r.Version) parts.Add(tg.RegionTags);
+                else if (e.Rom.Region.Length > 0) parts.Add(e.Rom.Region);
                 if (e.Rom.Verified) parts.Add("✓");
                 if (e.Rom.Mapper >= 0) parts.Add("mapper " + e.Rom.Mapper);
             }

@@ -12,6 +12,7 @@ using NesCore.Systems;
 /// present): Game Boy, Game Boy Color and the headered NES set, checking each file's system, regions, duplicates, time and memory.
 /// "libtest --whole &lt;folder&gt;" only measures a library scan of a whole folder (e.g. every No-Intro set): the first scan with
 /// an empty cache, the list from the saved cache (what a second open shows at once), and the rescan that checks for changes.
+/// "libtest --groups &lt;folder&gt; [words]" lists a folder's games with their versions (names only).
 /// </summary>
 static partial class LibraryTest
 {
@@ -27,6 +28,8 @@ static partial class LibraryTest
     {
         int wi = Array.IndexOf(args, "--whole");
         if (wi > 0 && wi + 1 < args.Length) return Whole(args[wi + 1]);
+        int gi = Array.IndexOf(args, "--groups");
+        if (gi > 0 && gi + 1 < args.Length) return ListGroups(args[gi + 1], string.Join(" ", args.Skip(gi + 2))); // LibraryTest.Groups.cs
         int si = Array.IndexOf(args, "--sets");
         string sets = si > 0 && si + 1 < args.Length ? args[si + 1] : @"X:\Emulators\Roms";
         string real = args.Length > 1 && si != 1 ? args[1] : @"X:\Emulators\Roms\Nintendo - Nintendo Entertainment System (Headered)\Definitive";
@@ -38,6 +41,7 @@ static partial class LibraryTest
         MusicListing(); // LibraryTest.Music.cs
         CloseGameUnits();
         Shelf(); // LibraryTest.Shelf.cs
+        Groups(); // LibraryTest.Groups.cs
         if (File.Exists(Path.Combine(real, RomIndex.IndexFileName))) Real(real);
         else Console.WriteLine($"libtest: {real}\\index.csv not found, real-set checks skipped");
         if (Directory.Exists(sets)) RealSets(sets);
@@ -533,7 +537,9 @@ static partial class LibraryTest
             var noRegion = top.Where(e => e.Region.Length == 0).Select(e => e.FileName).ToList();
             Check(folder + ": region parsed", noRegion.Count <= top.Count / 100, $"{noRegion.Count} without: {string.Join(" | ", noRegion.Take(8))}");
             Check(folder + ": titles", idx.Entries.All(e => e.Title.Length > 0 && !e.Title.EndsWith(')')), "");
+            GroupsReal(folder, idx, ms); // LibraryTest.Groups.cs
         }
+        GroupsOtherSets(root, new HashSet<string>(["Nintendo - Game Boy", "Nintendo - Game Boy Color", "Nintendo - Nintendo Entertainment System (Headered)"], StringComparer.OrdinalIgnoreCase));
     }
 
     static void Real(string folder)

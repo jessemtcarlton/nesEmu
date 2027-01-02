@@ -228,7 +228,8 @@ static partial class Program
             l = Open(tree);
             Check(l.FolderViewIds.Count == 0 && !l.CategoryShown, "a folder per system, all shown: no folder buttons: " + string.Join(", ", l.FolderViewIds));
             l.ChooseSystem(ConsoleSystem.Nes); Pump(50);
-            Check(l.FolderViewIds.Count == 2 && l.CategoryShown && l.RowCount == 2, $"NES in two folders: their buttons and the Category column: {string.Join(", ", l.FolderViewIds)}, {l.RowCount} rows");
+            // the same game in both folders: one game row of two versions (LibraryForm.Groups.cs)
+            Check(l.FolderViewIds.Count == 2 && l.CategoryShown && l.FileCount == 2, $"NES in two folders: their buttons and the Category column: {string.Join(", ", l.FolderViewIds)}, {l.FileCount} files");
             l.SelectView("NES hacks"); Pump(50);
             Check(l.RowCount == 1 && l.ViewShown == "NES hacks", $"a folder button filters: {l.ViewShown}, {l.RowCount} rows");
             l.ChooseSystem(ConsoleSystem.GameBoy); Pump(50);
