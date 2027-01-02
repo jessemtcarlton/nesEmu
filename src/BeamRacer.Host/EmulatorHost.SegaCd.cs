@@ -11,10 +11,18 @@ public sealed partial class EmulatorHost
     /// <summary>The RAM cartridge for the next disc, in KB (0 = none; 8 to 512).</summary>
     public int McdCartRamSetting;
 
-    /// <summary>The disc set of <paramref name="path"/>: an .m3u's discs, or the disc and its "(Disc n)" siblings (in order),
+    /// <summary>The disc set of <paramref name="path"/>: an .m3u's discs, a PSP eboot's discs, or the disc and its "(Disc n)" siblings (in order),
     /// with the index of the one opened. The caller owns the opened images.</summary>
     public static (List<CdImage> Discs, List<(string Name, string FileName)> Names, int First) OpenDiscSet(string path)
     {
+        if (CdImage.IsPbpName(path))
+        {
+            // a PSP eboot holds all of a game's discs (CdImage.Pbp.cs)
+            var all = CdImage.OpenPbp(path);
+            string title = CdImage.PbpTitle(path) ?? Path.GetFileNameWithoutExtension(path);
+            var pbpNames = all.Select((d, i) => (all.Count > 1 ? $"{title} (Disc {i + 1})" : title, Path.GetFileName(path))).ToList();
+            return (all, pbpNames, 0);
+        }
         var files = new List<string>();
         string full = Path.GetFullPath(path);
         string dir = Path.GetDirectoryName(full) ?? ".";

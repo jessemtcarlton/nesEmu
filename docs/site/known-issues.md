@@ -249,7 +249,11 @@ Every known gap, per platform, with where it is documented in the code or the cl
 - **No achievements.** The disc hash RetroAchievements documents is written (Ps1Disc.AchievementsHash, checked on a synthetic disc), but the memory map it reads PlayStation games by is not verified from its public documents, so achievements stay off. (`src/NesCore/Achievements/AchievementSession.cs`)
 - **No .m3u disc sets on Android.** On Android an .m3u opens as a music playlist; a disc set there is the "(Disc n)" files of one folder. The desktop apps and libretro open .m3u sets, and the Media menu swaps their discs. (`src/NesAndroid/MainActivity.cs`)
 - **Speed on Android not measured.** Headless on the desktop the boot checks run 3.3-6 times faster than the console; Android has not been measured. (`docs/site/cores/ps1.md`)
-- **Sweep, PlayStation.** 3 fail, 0 unsupported, 0 flagged of 11 (2026-12-30): [list](compat/ps1.md).
+- **Encrypted eboots.** PlayStation Store eboots are encrypted and refused with a message; only eboots made from a disc are read. (`src/NesCore/Media/Cd/CdImage.Pbp.cs`)
+- **Stops on the user's BIOS only.** Atari Collection 2, Blazing Dragons, Mortal Kombat Trilogy, Road Rash, Duke Nukem Total Meltdown and Blood Omen go black or stop changing on SCPH-1001 but run on the built-in BIOS; Atari Collection 2 writes past the top of RAM over the exception vector about 100 frames into the game (cause not found). (`docs/site/cores/ps1.md`)
+- **No picture on the built-in BIOS.** D, Policenauts and Vigilante 8 run their code but draw nothing on the built-in BIOS; they run on SCPH-1001 and call no missing function (cause not found). (`docs/site/cores/ps1.md`)
+- **Sweep, PlayStation (the user's BIOS: SCPH-1001).** 85 fail, 0 unsupported, 0 flagged of 138 (2027-01-02): [list](compat/ps1.md).
+- **Sweep, PlayStation (BeamRacer's built-in BIOS).** 77 fail, 0 unsupported, 0 flagged of 138 (2027-01-02): [list](compat/ps1.md).
 
 ## Saturn
 

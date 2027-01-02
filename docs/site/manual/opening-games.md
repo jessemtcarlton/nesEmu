@@ -51,12 +51,12 @@ The system is chosen from the file name, and for a zip from the names of its ent
 | Atari 400/800/XL/XE | `.atr`, `.atx`, `.xex`, `.cas`, `.car`, `.rom`, `.bin` | disks (`.atx` track images keep their copy protection), binary load files, tapes, cartridges (`.car` with its header; a raw `.rom` / `.bin` of 8 or 16 KB, or 32-128 KB XEGS, when the Atari filter of the Open dialog is used or the file is in a folder named "Atari - 8-bit Family"). A "disk" holding a cartridge dump opens as the cartridge. A zip of KryoFlux flux dumps (the "00.0.raw" ... track files of a "(Kryoflux)" set, in a folder named "Atari - 8-bit Family ...") opens as the single-density disk it holds |
 | MSX, MSX2 | `.rom`, `.mx1`, `.mx2`, `.cas`, `.dsk` | cartridges (`.mx1` / `.mx2` name the machine; a `.rom` is an MSX2 one in a folder whose path names "MSX2"), tapes (`.cas`) and disks (`.dsk`, MSX2 unless the folder names the MSX; a zip of several disks is one set). The mapper of a large cartridge is found from the game's own bank writes |
 | FM Towns | `.cue`, `.ccd`, `.iso`, `.chd`, `.d88`, `.d77`, `.hdm`, `.xdf` | CD images (a `.cue` with `.bin` tracks, a CloneCD `.ccd` with its `.img`, an `.iso`, a `.chd`) and floppy images; the game's floppies in the same folder with the same title (a user disk) go into the floppy drives, the first one into drive A at the start (some games wait for it, and some start from it). Writes to a floppy go to an overlay file beside the saves, never into the image. A disc opens on the FM Towns by its boot sector ("IPL4"), or for a disc without one by its folder ("Fujitsu - FM Towns", or a folder with "FM Towns" in its name). On Android, open a CD from the library folder that holds its track files (one disc, no swaps). The original ROMs are needed (see [Firmware](firmware.md)) |
-| PlayStation | `.cue`, `.ccd`, `.iso`, `.chd`, `.m3u`, `.psx` | a `.cue` with its `.bin` tracks, a CloneCD `.ccd` with its `.img` (and `.sub`), an `.iso` (2048- or 2352-byte sectors), a `.chd`, a zip holding one; an `.m3u` listing a game's discs; a PS-X EXE program (`.psx`). Needs your BIOS ([Firmware](firmware.md)). `.pbp` files are not supported |
+| PlayStation | `.cue`, `.ccd`, `.iso`, `.chd`, `.pbp`, `.m3u`, `.psx` | a `.cue` with its `.bin` tracks, a CloneCD `.ccd` with its `.img` (and `.sub`), an `.iso` (2048- or 2352-byte sectors), a `.chd`, a zip or 7z holding one; a PSP eboot (`EBOOT.PBP`) made from a disc, with all of its discs; an `.m3u` listing a game's discs; a PS-X EXE program (`.psx`). Needs your BIOS ([Firmware](firmware.md)). Eboots bought on the PlayStation Store are encrypted and are refused with a message (see "Discs" below) |
 | Saturn | `.cue`, `.ccd`, `.iso`, `.chd`, `.m3u` | a `.cue` with its `.bin` tracks, a CloneCD `.ccd` with its `.img`, an `.iso`, a `.chd`, a zip holding one (a Redump set's zips open as they are); an `.m3u` listing a game's discs. A disc is a Saturn one by its first sector ("SEGA SEGASATURN "). The other discs of a "(Disc n)" set in the same folder are in **Media**. Needs your BIOS ([Firmware](firmware.md)). In progress: many games stop before their title, see the [core page](../cores/saturn.md) |
 | Nintendo 64 | `.z64`, `.v64`, `.n64` | cartridge dumps in any of the three byte orders (big-endian, byte-swapped, little-endian), found by the header's first word whatever the extension, and a zip holding one. No BIOS is needed. In progress: see the [core page](../cores/n64.md) |
 | Game & Watch | `.bin`, `.zip` | program ROM dumps (1,856 bytes: SM-5A; 4,096 bytes: SM510), recognised by their size and page layout or a "Nintendo - Game & Watch" folder. Mapped games show the unit's artwork from your `.mgw` file, see "Game & Watch artwork" below |
 | Plugin platforms | each plugin's own | added to the Open dialog's "Games" filter and as a filter of their own |
-| Any of the above | `.zip` | see below |
+| Any of the above | `.zip`, `.7z` | see below |
 
 Source: `NesCore.Systems.RomFiles` and the Open dialog filter in `src/NesEmu/MainForm.cs`.
 
@@ -69,7 +69,17 @@ Source: `NesCore.Systems.RomFiles` and the Open dialog filter in `src/NesEmu/Mai
   codec are refused with a message (`chdman copy` makes a plain version 5 CHD). An **`.iso`** of the data track also
   works, without CD audio. A **`.zip`** holding a disc (its `.cue` and track files, or a `.chd`; Redump's set zips) is read
   in place: nothing is extracted, a seek back in a compressed track costs at most about 1 MB of decompressing, and the first
-  start of a large zip takes a few seconds while the disc is identified.
+  start of a large zip takes a few seconds while the disc is identified. A **`.7z`** holding a disc (the same files) is
+  unpacked as it opens, into temporary files in the system's temporary folder (`BeamRacer\unpacked`; on Android the app's
+  cache) that are deleted when the disc is closed: opening takes some seconds per 100 MB, and needs that much free space on
+  the drive (the app says so when it is missing). Only the files the cue sheet names are kept.
+- A cue sheet with one track file that names a file that is not there (the file was renamed after the sheet, and the sheet
+  still names the old one, e.g. `RPG-LKBO.BIN`) opens the `.bin` or `.img` named like the sheet; in a zip or 7z, also the only
+  `.bin` / `.img` beside it. A sheet whose INDEX 00 time lies before the track before it (a mistyped time) opens with that
+  gap left in the track before. A track file kept ECM-packed (`.ecm`) is refused, saying so: unpack it with an ECM tool first.
+- A **PSP eboot** (`EBOOT.PBP`, a PlayStation game packed for the PSP) opens as its discs: a multi-disc eboot gives all of them
+  in the Media menu's CD drive. The library lists it by the title inside it. Eboots made from a disc (popstation-style) work;
+  eboots sold on the PlayStation Store are encrypted and refused ("... is encrypted (a PlayStation Store download)").
 - A disc is read from its files while it plays, never copied into memory. On Android, open discs from the library folder
   (the file picker gives the app the cue sheet but not its track files; an `.iso` or a `.chd` works from the picker). A CHD
   is decoded a few sectors at a time as the drive reads them; a damaged part of a CHD reads like a scratched disc.
@@ -128,15 +138,21 @@ same way. Games without a map always show the grid.
 
 Source: `NesCore.GameAndWatch.GwArtwork` and the maps in `src/NesCore/Resources/GwArt`.
 
-## Zip files
+## Zip and 7z files
 
-A `.zip` opens like the file inside it:
+A `.zip` or a `.7z` opens like the file inside it:
 
 - The game is the first entry with one of the system's extensions (an earlier extension of the system's list wins over
   a later one), else the largest entry that is not a patch.
 - If the zip also holds an `.ips`, `.ups` or `.bps` file, the first one is applied automatically (see below).
 - The library lists a zip under the system of the first game inside it. Zips holding nothing BeamRacer runs (another
   system's game, a zip of zips, a damaged zip) are not listed.
+- A 7z is read by BeamRacer's own 7z reader: LZMA and LZMA2 (7-Zip's default), Deflate, Delta and stored files, solid archives
+  too. A cartridge game in a 7z is unpacked into memory (at most 256 MB together); a disc is unpacked to temporary files (see
+  "Discs"). Refused with a message: encrypted (password-protected) archives, and archives packed with PPMd, BZip2, Deflate64 or
+  the executable filters (BCJ, BCJ2); repack those with 7-Zip's default method. A damaged archive (a CRC that does not match)
+  is refused, never opened half-read. On the desktop the library lists a 7z like a zip, by its first game (an NES game's
+  mapper read from its header unless 4 MB of a solid archive would have to be unpacked first). On Android the library lists a 7z by its set folder's name ("Sony - Playstation", "Nintendo - Game Boy"), since it cannot look inside without copying it; a 7z elsewhere is not listed but still opens.
 
 ## Super NES MSU-1 files
 

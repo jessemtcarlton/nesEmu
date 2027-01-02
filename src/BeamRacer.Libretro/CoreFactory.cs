@@ -344,7 +344,7 @@ public static class CoreFactory
                 var core = new PluginConsoleCore(entry) { SampleRate = SampleRate };
                 byte[]? bios = null;
                 foreach (var spec in entry.Platform!.Info.Bios) bios ??= firmware(spec.FileName);
-                var image = RomFiles.IsZip(data) ? RomFiles.ExtractRom(data, fileName, entry.Extensions).Data : data;
+                var image = RomFiles.IsArchive(data) ? RomFiles.ExtractRom(data, fileName, entry.Extensions).Data : data;
                 core.Load(image, fileName, PluginSettings.Defaults(entry), bios, SampleRate);
                 return core;
             }
@@ -376,7 +376,7 @@ public static class CoreFactory
                 };
                 if (fileName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) || fileName.EndsWith(".psx", StringComparison.OrdinalIgnoreCase))
                 {
-                    ps.LoadExe(RomFiles.IsZip(data) ? RomFiles.ExtractRom(data, fileName, [".exe", ".psx"]).Data : data);
+                    ps.LoadExe(RomFiles.IsArchive(data) ? RomFiles.ExtractRom(data, fileName, [".exe", ".psx"]).Data : data);
                     return ps;
                 }
                 if (path == null) throw new NotSupportedException("A PlayStation disc is opened from its file: the frontend must give its path");
@@ -393,6 +393,13 @@ public static class CoreFactory
                             if (raw.Trim() is { Length: > 0 } line && !line.StartsWith('#')) files.Add(NesCore.Media.MediaSet.PlaylistFile(dir, line, RomFiles.CdExtensions));
                     }
                     else files.Add(path);
+                    if (NesCore.Media.CdImage.IsPbpName(fileName))
+                    {
+                        // a PSP eboot: all of its discs (CdImage.Pbp.cs)
+                        var all = NesCore.Media.CdImage.OpenPbp(path);
+                        for (int i = 0; i < all.Count; i++) { discs.Add(all[i]); names.Add(($"{Path.GetFileNameWithoutExtension(path)} (Disc {i + 1})", Path.GetFileName(path))); }
+                        files.Clear();
+                    }
                     foreach (var p in files)
                     {
                         discs.Add(NesCore.Media.CdImage.Open(p));
@@ -424,7 +431,7 @@ public static class CoreFactory
                         "controller" => N64Core.N64Pak.ControllerPak, "rumble" => N64Core.N64Pak.RumblePak, "none" => N64Core.N64Pak.None,
                         _ => p == 0 ? N64Core.N64Pak.ControllerPak : N64Core.N64Pak.None,
                     };
-                n.LoadRom(RomFiles.IsZip(data) ? RomFiles.ExtractRom(data, fileName, RomFiles.Nintendo64Extensions).Data : data);
+                n.LoadRom(RomFiles.IsArchive(data) ? RomFiles.ExtractRom(data, fileName, RomFiles.Nintendo64Extensions).Data : data);
                 return n;
             }
 #endif

@@ -30,8 +30,9 @@ public sealed class MsxContent
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(path);
         MsxContent c;
-        if (RomFiles.IsZip(data))
+        if (RomFiles.IsArchive(data))
         {
+            data = RomFiles.AsZip(data); // a 7z is read as the same files in a zip
             using var za = new ZipArchive(new MemoryStream(data, false), ZipArchiveMode.Read);
             var budget = new ZipBudget(ZipLimits.MaxZipBytes);
             // the entries are scanned first: a zip's first cartridge (or tape) is its content, and then its disks are ignored, so
@@ -110,8 +111,9 @@ public sealed class MsxContent
             try
             {
                 var b = File.ReadAllBytes(path);
-                if (RomFiles.IsZip(b))
+                if (RomFiles.IsArchive(b))
                 {
+                    b = RomFiles.AsZip(b);
                     using var za = new ZipArchive(new MemoryStream(b, false), ZipArchiveMode.Read);
                     var e = za.Entries.FirstOrDefault(x => x.Length == size);
                     return e == null ? null : ZipLimits.ReadAll(e, size);

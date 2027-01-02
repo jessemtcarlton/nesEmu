@@ -53,7 +53,7 @@ public static class NetplayGameMatcher
                     .ThenBy(m => m.Candidate.Key, StringComparer.Ordinal).FirstOrDefault();
     }
 
-    static bool IsZipName(string name) => name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase);
+    static bool IsZipName(string name) => RomFiles.IsArchiveName(name); // a zip or a 7z
 
     /// <summary>The extension fits the system (a Game Boy game can be a .gb or a .gbc whatever model it runs on).</summary>
     static bool SystemFits(string name, ConsoleSystem system) => RomFiles.SystemOfName(name) is { } s && (s == system || (RomFiles.IsGameBoy(s) && RomFiles.IsGameBoy(system)));
@@ -88,9 +88,9 @@ public static class NetplayGameMatcher
         byte[] file;
         using (var s = c.Open()) file = ReadBounded(s, NetplayGameOffer.MaxContentBytes + 1024);
         read += file.Length;
-        if (RomFiles.IsZip(file))
+        if (RomFiles.IsArchive(file))
         {
-            using var za = new ZipArchive(new MemoryStream(file, false), ZipArchiveMode.Read);
+            using var za = new ZipArchive(new MemoryStream(RomFiles.AsZip(file), false), ZipArchiveMode.Read); // a 7z as a zip
             foreach (var e in za.Entries.OrderBy(e => e.FullName, StringComparer.Ordinal))
             {
                 if (e.Length <= 0 || !SystemFits(e.Name, offer.System) || !SizeFits(e.Length, offer)) continue;

@@ -18,6 +18,8 @@ public readonly record struct RomProbe(ConsoleSystem? System, int Mapper)
     static int HeadBytes => Math.Max(0x150, Platforms.ProbeBytesNeeded); // plugin platforms may ask for more (Platforms.MaxProbeBytes)
     /// <summary>Compressed bytes read to inflate <see cref="HeadBytes"/> (a stored or deflated header is far smaller).</summary>
     const int MaxCompressedHead = 8 << 10;
+    /// <summary>At most this much of a solid 7z is decoded to reach the first bytes of the file that is probed.</summary>
+    const long MaxSevenZipSkip = 4 << 20;
     /// <summary>Entries looked at before giving up, and the largest entry skipped to reach the next one.</summary>
     const int MaxEntries = 16, MaxSkip = 1 << 20;
 
@@ -82,6 +84,7 @@ public readonly record struct RomProbe(ConsoleSystem? System, int Mapper)
                 return z.System == null && RomFiles.InGameAndWatchFolder(fileName) ? new(ConsoleSystem.GameAndWatch, -1) : z;
             }
             n += s.ReadAtLeast(head.AsSpan(n), head.Length - n, false);
+            if (Media.SevenZipArchive.IsSevenZip(head.AsSpan(0, n))) return OfSevenZip(s, fileName);
             // music: a rip under the console its header names (a VGM's chips), a playlist of music under "Music"
             if (Music.MusicFormats.IsMusicName(fileName))
                 return new(Music.MusicFormats.SystemOfContent(fileName, VgmHead(fileName, head.AsSpan(0, n))) ?? ConsoleSystem.Music, -1);
@@ -133,6 +136,44 @@ public readonly record struct RomProbe(ConsoleSystem? System, int Mapper)
     static bool IsArchiveName(string name) =>
         name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) || name.EndsWith(".7z", StringComparison.OrdinalIgnoreCase)
         || name.EndsWith(".rar", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>A 7z: its file list is at its end, so a stream that can seek is opened as an archive and its first file with a
+    /// known name decides (a disc image: the disc console its folder names, else the Sega CD as for a zipped disc, which the library
+    /// then refines by folder). That file's first bytes are read as a zip entry's are (an iNES header's mapper) when reaching them
+    /// decodes at most <see cref="MaxSevenZipSkip"/> bytes before it, else its name alone decides. A stream that cannot seek (an
+    /// Android document) goes by its library set folder, else is <see cref="NotAGame"/>.</summary>
+    static RomProbe OfSevenZip(Stream s, string fileName)
+    {
+        if (!s.CanSeek) return FolderSystem(fileName) is { } byFolder ? new(byFolder, -1) : NotAGame;
+        try
+        {
+            s.Position = 0;
+            using var arc = Media.SevenZipArchive.Open(s, leaveOpen: true);
+            if (Media.CdImage.SevenZipDiscEntry(arc) != null) return new(RomFiles.CdFolderOf(fileName) ?? ConsoleSystem.SegaCd, -1);
+            foreach (var e in arc.Entries)
+                if (!e.IsDirectory && !RomPatcher.IsPatchName(e.Name) && RomFiles.SystemOfName(e.Name) is { } sys)
+                {
+                    if (Media.SevenZipArchive.BytesBefore(e) > MaxSevenZipSkip) return new(sys, -1);
+                    try
+                    {
+                        var p = Classify(e.Name, arc.ReadHead(e, HeadBytes), e.Size);
+                        return p.System != null ? p : new(sys, -1);
+                    }
+                    catch (Exception ex) when (ex is InvalidDataException or NotSupportedException or IOException) { return new(sys, -1); } // a coder it refuses, damaged data
+                }
+            return NotAGame;
+        }
+        catch (Exception e) when (e is InvalidDataException or IOException) { return NotAGame; }
+    }
+
+    /// <summary>The console a library set folder of the path names ("Sony - Playstation", <see cref="Library.RomIndex.FolderHint"/>).</summary>
+    static ConsoleSystem? FolderSystem(string path)
+    {
+        var parts = path.Split('/', '\\');
+        for (int i = parts.Length - 2; i >= 0; i--)
+            if (Library.RomIndex.FolderHint(parts[i]).System is { } sys) return sys;
+        return null;
+    }
 
     /// <summary>Walks the zip's local headers: the first entry that is a game decides. A zip with nothing recognisable (archives,
     /// another system's games) is <see cref="NotAGame"/>, never NES by default.</summary>

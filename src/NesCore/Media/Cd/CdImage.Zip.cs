@@ -45,13 +45,18 @@ public sealed partial class CdImage
         string entry = PickDiscEntry(names) ?? throw new InvalidDataException($"{zipName} holds no CD image (.cue, .ccd, .chd or .iso).");
         int slash = entry.LastIndexOf('/');
         string folder = slash < 0 ? "" : entry[..(slash + 1)];
+        // the files beside the sheet, for a one-file sheet naming an older name of its track file (RenamedTrack)
+        var beside = names.Where(n => n.StartsWith(folder, StringComparison.OrdinalIgnoreCase) && n.IndexOf('/', folder.Length) < 0)
+            .Select(n => n[folder.Length..]).ToList();
         Stream Resolve(string name)
         {
             string want = folder + Path.GetFileName(name.Replace('\\', '/'));
             string? hit = names.FirstOrDefault(n => string.Equals(n, want, StringComparison.OrdinalIgnoreCase));
-            if (hit == null) throw new InvalidDataException($"The CD's track file {Path.GetFileName(name)} is not in {zipName}.");
+            if (hit == null)
+                throw new InvalidDataException(names.Any(n => string.Equals(n, want + ".ecm", StringComparison.OrdinalIgnoreCase)) ? EcmMessage(Path.GetFileName(want))
+                    : $"The CD's track file {Path.GetFileName(name)} is not in {zipName}.");
             return ZipEntryStream.OpenSeekable(openZip, hit) ?? throw new InvalidDataException($"{hit} in {zipName} cannot be read (an encrypted or unknown kind of zip entry).");
         }
-        return Open(Path.GetFileName(entry), Resolve);
+        return Open(Path.GetFileName(entry), Resolve, beside);
     }
 }

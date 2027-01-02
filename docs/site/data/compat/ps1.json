@@ -1,75 +1,837 @@
 {
   "set": "ps1",
-  "name": "PlayStation",
-  "date": "2026-12-30",
+  "name": "PlayStation (the user's BIOS: SCPH-1001)",
+  "date": "2027-01-02",
   "tool": "NesTest ps1test, 5400 frames per disc, BIOS SCPH-1001 / DTL-H3000 (v2.2), Start and Cross pressed in turn from frame 2000",
   "source": "NesTest ps1test --json",
   "games": [
     {
+      "title": "Arcade's Greatest Hits - The Atari Collection 2 (USA)",
+      "status": "fails",
+      "check": "partial",
+      "reason": "5400 frames: the game's code ran in 704, pictures drawn in 913, 1 different pictures in the last 10 s; 96 fps headless"
+    },
+    {
+      "title": "Arcade's Greatest Hits - The Atari Collection 2 (USA) (.7z)",
+      "status": "fails",
+      "check": "partial",
+      "reason": "5400 frames: the game's code ran in 704, pictures drawn in 913, 1 different pictures in the last 10 s; 109 fps headless"
+    },
+    {
+      "title": "Atari Anniversary Edition (NPEF00129, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
+    },
+    {
+      "title": "Blazing Dragons (USA)",
+      "status": "fails",
+      "check": "partial",
+      "reason": "5400 frames: the game's code ran in 5087, pictures drawn in 5190, 1 different pictures in the last 10 s; 120 fps headless"
+    },
+    {
+      "title": "Blazing Dragons (USA) (1) (.7z)",
+      "status": "fails",
+      "check": "partial",
+      "reason": "5400 frames: the game's code ran in 5087, pictures drawn in 5190, 1 different pictures in the last 10 s; 128 fps headless"
+    },
+    {
+      "title": "Blood Omen - Legacy of Kain [U] [SLUS-00027]",
+      "status": "fails",
+      "check": "partial",
+      "reason": "5400 frames: the game's code ran in 4969, pictures drawn in 5160, 1 different pictures in the last 10 s; 134 fps headless"
+    },
+    {
+      "title": "Bomberman - Party Edition (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 5022, pictures drawn in 5163, 10 different pictures in the last 10 s; 135 fps headless"
+    },
+    {
+      "title": "Bomberman - Party Edition (USA) (.7z)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 5022, pictures drawn in 5163, 10 different pictures in the last 10 s; 154 fps headless"
+    },
+    {
+      "title": "BrainDead 13 (USA) (Disc 1)",
+      "status": "fails",
+      "check": "partial",
+      "reason": "5400 frames: the game's code ran in 4979, pictures drawn in 5190, 1 different pictures in the last 10 s; 136 fps headless"
+    },
+    {
+      "title": "BrainDead 13 (USA) (Disc 1) (.7z)",
+      "status": "fails",
+      "check": "partial",
+      "reason": "5400 frames: the game's code ran in 4979, pictures drawn in 5190, 1 different pictures in the last 10 s; 123 fps headless"
+    },
+    {
+      "title": "BrainDead 13 (USA) (Disc 2)",
+      "status": "fails",
+      "check": "partial",
+      "reason": "5400 frames: the game's code ran in 1310, pictures drawn in 5190, 1 different pictures in the last 10 s; 313 fps headless; seen in the pictures: a message asking for disc 1 (the disc started on its own)"
+    },
+    {
+      "title": "BrainDead 13 (USA) (Disc 2) (.7z)",
+      "status": "fails",
+      "check": "partial",
+      "reason": "5400 frames: the game's code ran in 1310, pictures drawn in 5190, 1 different pictures in the last 10 s; 181 fps headless; seen in the pictures: a message asking for disc 1 (the disc started on its own)"
+    },
+    {
+      "title": "Brave Fencer Musashi (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 5040, pictures drawn in 5163, 9 different pictures in the last 10 s; 134 fps headless"
+    },
+    {
+      "title": "Brave Fencer Musashi (USA) (.7z)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 5040, pictures drawn in 5163, 9 different pictures in the last 10 s; 144 fps headless"
+    },
+    {
+      "title": "Brave Fencer Musashi [Bonus Disc]",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 5077, pictures drawn in 4788, 5 different pictures in the last 10 s; 143 fps headless"
+    },
+    {
+      "title": "Bushido Blade (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 3649, pictures drawn in 5160, 5 different pictures in the last 10 s; 164 fps headless"
+    },
+    {
+      "title": "Bushido Blade (USA) (.7z)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 3649, pictures drawn in 5160, 5 different pictures in the last 10 s; 174 fps headless"
+    },
+    {
+      "title": "Castlevania",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 5006, pictures drawn in 5168, 8 different pictures in the last 10 s; 131 fps headless"
+    },
+    {
       "title": "Chrono.Cross.NTSC.US.CD1",
       "status": "fails",
       "check": "partial",
-      "reason": "5400 frames: the game's code ran in 4970, pictures drawn in 4816, 1 different pictures in the last 10 s; 110 fps headless; seen in the pictures: the intro movie, the title menu (New Game, Continue); with Start, past New Game to the name entry screen (the pressed buttons type letters into the name; it waits there at the end, so the check says partial)"
+      "reason": "5400 frames: the game's code ran in 4970, pictures drawn in 4816, 1 different pictures in the last 10 s; 112 fps headless; seen in the pictures: the intro movie and the title menu; with Start, past New Game to the name entry screen, where it waits (the pressed buttons type letters into the name)"
+    },
+    {
+      "title": "Chrono.Cross.NTSC.US.CD2",
+      "status": "fails",
+      "check": "partial",
+      "reason": "5400 frames: the game's code ran in 4973, pictures drawn in 4832, 1 different pictures in the last 10 s; 142 fps headless; seen in the pictures: a message asking for disc 1 (the disc started on its own)"
     },
     {
       "title": "Crash Bandicoot (USA)",
       "status": "fails",
       "check": "partial",
-      "reason": "5400 frames: the game's code ran in 4917, pictures drawn in 5190, 2 different pictures in the last 10 s; 133 fps headless; seen in the pictures: the Sony intro, the Naughty Dog logo, the title menu; with Start, in the first level (Crash standing among the crates; he stands still at the end, so the picture hardly changes and the check says partial)"
+      "reason": "5400 frames: the game's code ran in 4917, pictures drawn in 5190, 2 different pictures in the last 10 s; 136 fps headless"
+    },
+    {
+      "title": "Crash Bandicoot® (SCUS94900, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
+    },
+    {
+      "title": "crash_bandicoot",
+      "status": "fails",
+      "check": "partial",
+      "reason": "5400 frames: the game's code ran in 4917, pictures drawn in 5190, 2 different pictures in the last 10 s; 203 fps headless"
+    },
+    {
+      "title": "D (USA) (Disc 1)",
+      "status": "fails",
+      "check": "partial",
+      "reason": "5400 frames: the game's code ran in 4999, pictures drawn in 5118, 1 different pictures in the last 10 s; 131 fps headless; seen in the pictures: the opening movie, then a still of the dining room"
+    },
+    {
+      "title": "D (USA) (Disc 1) (.7z)",
+      "status": "fails",
+      "check": "partial",
+      "reason": "5400 frames: the game's code ran in 4999, pictures drawn in 5118, 1 different pictures in the last 10 s; 144 fps headless; seen in the pictures: the opening movie, then a still of the dining room"
+    },
+    {
+      "title": "D (USA) (Disc 2)",
+      "status": "fails",
+      "check": "partial",
+      "reason": "5400 frames: the game's code ran in 839, pictures drawn in 5000, 1 different pictures in the last 10 s; 319 fps headless; seen in the pictures: a message asking for disc 1 (the disc started on its own)"
+    },
+    {
+      "title": "D (USA) (Disc 2) (.7z)",
+      "status": "fails",
+      "check": "partial",
+      "reason": "5400 frames: the game's code ran in 839, pictures drawn in 5000, 1 different pictures in the last 10 s; 355 fps headless; seen in the pictures: a message asking for disc 1 (the disc started on its own)"
+    },
+    {
+      "title": "D (USA) (Disc 3)",
+      "status": "fails",
+      "check": "partial",
+      "reason": "5400 frames: the game's code ran in 745, pictures drawn in 5089, 1 different pictures in the last 10 s; 326 fps headless; seen in the pictures: a message asking for disc 1 (the disc started on its own)"
+    },
+    {
+      "title": "D (USA) (Disc 3) (.7z)",
+      "status": "fails",
+      "check": "partial",
+      "reason": "5400 frames: the game's code ran in 745, pictures drawn in 5089, 1 different pictures in the last 10 s; 342 fps headless; seen in the pictures: a message asking for disc 1 (the disc started on its own)"
+    },
+    {
+      "title": "Darkstalkers® 3 (NPUJ00745, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
+    },
+    {
+      "title": "DARKSTALKERS™ (NPUJ00036, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
+    },
+    {
+      "title": "Dead or Alive (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 4933, pictures drawn in 5186, 10 different pictures in the last 10 s; 114 fps headless"
+    },
+    {
+      "title": "Duke Nukem - Land of the Babes (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 5008, pictures drawn in 5114, 9 different pictures in the last 10 s; 127 fps headless"
+    },
+    {
+      "title": "Duke Nukem - Land of the Babes (USA) (.7z)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 5008, pictures drawn in 5114, 9 different pictures in the last 10 s; 142 fps headless"
+    },
+    {
+      "title": "Duke Nukem - Time to Kill (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 4931, pictures drawn in 5088, 10 different pictures in the last 10 s; 129 fps headless"
+    },
+    {
+      "title": "duke_nukem_-_total_meltdown",
+      "status": "fails",
+      "check": "partial",
+      "reason": "5400 frames: the game's code ran in 643, pictures drawn in 5187, 1 different pictures in the last 10 s; 308 fps headless"
+    },
+    {
+      "title": "Ehrgeiz - God Bless the Ring (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 4778, pictures drawn in 5059, 9 different pictures in the last 10 s; 123 fps headless"
+    },
+    {
+      "title": "FF5",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 5065, pictures drawn in 5014, 7 different pictures in the last 10 s; 133 fps headless"
+    },
+    {
+      "title": "FF6",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 5062, pictures drawn in 4526, 9 different pictures in the last 10 s; 140 fps headless"
     },
     {
       "title": "Final Fantasy 5",
       "status": "ok",
       "check": "boots",
-      "reason": "5400 frames: the game's code ran in 5042, pictures drawn in 5032, 7 different pictures in the last 10 s; 108 fps headless; seen in the pictures: the Sony intro, the Squaresoft logo, the intro, the title menu (New Game, Memo, Slot 1, Slot 2); with Start, in game (the opening scene at the castle)"
+      "reason": "5400 frames: the game's code ran in 5042, pictures drawn in 5032, 7 different pictures in the last 10 s; 115 fps headless"
     },
     {
       "title": "Final Fantasy Anthology  (VI) CD2",
       "status": "ok",
       "check": "boots",
-      "reason": "5400 frames: the game's code ran in 5062, pictures drawn in 4526, 9 different pictures in the last 10 s; 126 fps headless; seen in the pictures: the intro movie; with Start, the game's opening text scenes (Final Fantasy VI)"
+      "reason": "5400 frames: the game's code ran in 5062, pictures drawn in 4526, 9 different pictures in the last 10 s; 137 fps headless"
+    },
+    {
+      "title": "Final Fantasy Anthology - Final Fantasy V (SLUS00879, eboot)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 5042, pictures drawn in 5032, 7 different pictures in the last 10 s; 107 fps headless"
+    },
+    {
+      "title": "Final Fantasy Tactics® (NPUJ94221, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
+    },
+    {
+      "title": "Final Fantasy® IX (NPUJ01251, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP (disc 1) is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
+    },
+    {
+      "title": "FINAL FANTASY® ORIGINS (NPUJ01541, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
+    },
+    {
+      "title": "FINAL FANTASY® V (NPUJ00879, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
+    },
+    {
+      "title": "FINAL FANTASY® VI (NPUJ00900, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
+    },
+    {
+      "title": "Final Fantasy® VII (NPUJ94163, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP (disc 1) is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
+    },
+    {
+      "title": "Final Fantasy® VIII (NPUJ00892, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP (disc 1) is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
     },
     {
       "title": "FINALFANTASYTACTICS",
       "status": "ok",
       "check": "boots",
-      "reason": "5400 frames: the game's code ran in 4986, pictures drawn in 4983, 5 different pictures in the last 10 s; 162 fps headless; seen in the pictures: the intro movie, the title menu (New Game, Continue, Tutorial, Sound); with Start, the name entry screen (Is \"Ramza\" OK?)"
+      "reason": "5400 frames: the game's code ran in 4986, pictures drawn in 4983, 5 different pictures in the last 10 s; 159 fps headless"
+    },
+    {
+      "title": "Gex (NPUJ00042, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
+    },
+    {
+      "title": "Gex: Deep Cover Gecko (NPUJ00806, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
+    },
+    {
+      "title": "Gex: Enter the Gecko (NPUJ00598, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
+    },
+    {
+      "title": "Ghost in the Shell (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 4878, pictures drawn in 4785, 8 different pictures in the last 10 s; 127 fps headless"
+    },
+    {
+      "title": "Ghost in the Shell (USA) (.7z)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 4878, pictures drawn in 4785, 8 different pictures in the last 10 s; 133 fps headless"
+    },
+    {
+      "title": "Gran Turismo 2 Disc 1 (Arcade Disc)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 4739, pictures drawn in 4731, 10 different pictures in the last 10 s; 136 fps headless"
+    },
+    {
+      "title": "Gran Turismo 2 Disc 2 (Simulation Disc)",
+      "status": "fails",
+      "check": "partial",
+      "reason": "5400 frames: the game's code ran in 4983, pictures drawn in 4682, 1 different pictures in the last 10 s; 150 fps headless; seen in the pictures: the garage menu, where it waits"
+    },
+    {
+      "title": "Hot Shots Golf®2 (SCUS00583, eboot)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 4931, pictures drawn in 5088, 10 different pictures in the last 10 s; 135 fps headless"
+    },
+    {
+      "title": "Kagero - Deception II (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 4892, pictures drawn in 5043, 3 different pictures in the last 10 s; 149 fps headless"
+    },
+    {
+      "title": "Kagero - Deception II (USA) (.7z)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 4892, pictures drawn in 5043, 3 different pictures in the last 10 s; 151 fps headless"
+    },
+    {
+      "title": "Klonoa®: Door to Phantomile (NPUJ00585, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
+    },
+    {
+      "title": "Legacy Of Kain - Soul Reaver USA [SLUS-00708]",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 4703, pictures drawn in 5172, 7 different pictures in the last 10 s; 149 fps headless"
+    },
+    {
+      "title": "Legend of Dragoon™ (NPUI94491, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP (disc 1) is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
+    },
+    {
+      "title": "Lunar - Silver Star Story Complete (USA) (Disc 1)",
+      "status": "fails",
+      "check": "partial",
+      "reason": "5400 frames: the game's code ran in 5054, pictures drawn in 5076, 2 different pictures in the last 10 s; 131 fps headless; seen in the pictures: the load screen (memory card not initialised), where it waits"
+    },
+    {
+      "title": "Lunar - Silver Star Story Complete (USA) (Disc 1) (.7z)",
+      "status": "fails",
+      "check": "partial",
+      "reason": "5400 frames: the game's code ran in 5054, pictures drawn in 5076, 2 different pictures in the last 10 s; 134 fps headless; seen in the pictures: the load screen (memory card not initialised), where it waits"
+    },
+    {
+      "title": "Lunar - Silver Star Story Complete (USA) (Disc 2)",
+      "status": "fails",
+      "check": "partial",
+      "reason": "5400 frames: the game's code ran in 5056, pictures drawn in 5072, 2 different pictures in the last 10 s; 149 fps headless; seen in the pictures: the load screen (memory card not initialised), where it waits"
+    },
+    {
+      "title": "Lunar - Silver Star Story Complete (USA) (Disc 2) (.7z)",
+      "status": "fails",
+      "check": "partial",
+      "reason": "5400 frames: the game's code ran in 5056, pictures drawn in 5072, 2 different pictures in the last 10 s; 137 fps headless; seen in the pictures: the load screen (memory card not initialised), where it waits"
+    },
+    {
+      "title": "Mega Man Legends (NPUJ00603, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
+    },
+    {
+      "title": "Mega Man® X4 (NPUJ00561, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
+    },
+    {
+      "title": "Mega Man® X5 (NPUJ01334, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
+    },
+    {
+      "title": "Megaman 8 (NPUJ00453, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
+    },
+    {
+      "title": "Megaman Legends 2 (NPUJ01140, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
+    },
+    {
+      "title": "Misadventures of Tron Bonne (NPUJ00896, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
+    },
+    {
+      "title": "Mortal Kombat Trilogy (USA) (v1.1)",
+      "status": "fails",
+      "check": "partial",
+      "reason": "5400 frames: the game's code ran in 5080, pictures drawn in 980, 1 different pictures in the last 10 s; 220 fps headless"
+    },
+    {
+      "title": "Mortal Kombat Trilogy (USA) (v1.1) (.7z)",
+      "status": "fails",
+      "check": "partial",
+      "reason": "5400 frames: the game's code ran in 5080, pictures drawn in 980, 1 different pictures in the last 10 s; 228 fps headless"
+    },
+    {
+      "title": "Myst (NPUJ94602, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
+    },
+    {
+      "title": "Namco Museum® Vol. 1 (NPUJ00215, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
+    },
+    {
+      "title": "Namco Museum® Vol. 2 (NPUJ00216, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
+    },
+    {
+      "title": "Namco Museum® Vol. 3 (NPUJ00398, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP is encrypted (a PlayStation Store download) or damaged: its disc list points outside the file."
+    },
+    {
+      "title": "Namco Museum® Vol. 4 (NPUJ00416, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
+    },
+    {
+      "title": "Namco Museum® Vol. 5 (NPUJ00417, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
+    },
+    {
+      "title": "One™ (NPUJ00469, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
+    },
+    {
+      "title": "PaRappa the Rapper (USA) (En,Fr,De,Es,It)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 5055, pictures drawn in 5188, 6 different pictures in the last 10 s; 174 fps headless"
+    },
+    {
+      "title": "PaRappa the Rapper (USA) (En,Fr,De,Es,It) (.7z)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 5055, pictures drawn in 5188, 6 different pictures in the last 10 s; 175 fps headless"
+    },
+    {
+      "title": "Parasite Eve (USA) (Disc 1)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 4693, pictures drawn in 4961, 10 different pictures in the last 10 s; 177 fps headless"
+    },
+    {
+      "title": "Parasite Eve (USA) (Disc 1) (.7z)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 4693, pictures drawn in 4961, 10 different pictures in the last 10 s; 169 fps headless"
+    },
+    {
+      "title": "Parasite Eve (USA) (Disc 2)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 4700, pictures drawn in 5062, 10 different pictures in the last 10 s; 190 fps headless"
+    },
+    {
+      "title": "Parasite Eve (USA) (Disc 2) (.7z)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 4700, pictures drawn in 5062, 10 different pictures in the last 10 s; 178 fps headless"
+    },
+    {
+      "title": "Parasite Eve II (USA) (Disc 1)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 5048, pictures drawn in 4989, 9 different pictures in the last 10 s; 164 fps headless"
+    },
+    {
+      "title": "Parasite Eve II (USA) (Disc 1) (.7z)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 5048, pictures drawn in 4989, 9 different pictures in the last 10 s; 154 fps headless"
+    },
+    {
+      "title": "Parasite Eve II (USA) (Disc 2)",
+      "status": "fails",
+      "check": "partial",
+      "reason": "5400 frames: the game's code ran in 5054, pictures drawn in 5107, 1 different pictures in the last 10 s; 178 fps headless; seen in the pictures: a message asking for disc 1 (the disc started on its own)"
+    },
+    {
+      "title": "Parasite Eve II (USA) (Disc 2) (.7z)",
+      "status": "fails",
+      "check": "partial",
+      "reason": "5400 frames: the game's code ran in 5054, pictures drawn in 5107, 1 different pictures in the last 10 s; 167 fps headless; seen in the pictures: a message asking for disc 1 (the disc started on its own)"
+    },
+    {
+      "title": "Perfect Weapon™ (NPUJ00341, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
+    },
+    {
+      "title": "Policenauts (Japan) (Disc 1) [En by Slowbeef v1.0]",
+      "status": "fails",
+      "check": "partial",
+      "reason": "5400 frames: the game's code ran in 5065, pictures drawn in 5147, 1 different pictures in the last 10 s; 121 fps headless; seen in the pictures: the title screen, where it waits"
+    },
+    {
+      "title": "Policenauts (Japan) (Disc 2) [En by Slowbeef v1.0]",
+      "status": "fails",
+      "check": "partial",
+      "reason": "5400 frames: the game's code ran in 5074, pictures drawn in 5148, 1 different pictures in the last 10 s; 118 fps headless; seen in the pictures: the title screen, where it waits"
     },
     {
       "title": "psx final fantasy cronicles chrono trigger",
       "status": "ok",
       "check": "boots",
-      "reason": "5400 frames: the game's code ran in 4991, pictures drawn in 5060, 3 different pictures in the last 10 s; 135 fps headless; seen in the pictures: the publisher's logo, the intro, the title menu (New Game, Slot 1, Slot 2, Extras Mode) with its memory card check, which repeats"
+      "reason": "5400 frames: the game's code ran in 4991, pictures drawn in 5060, 3 different pictures in the last 10 s; 123 fps headless"
+    },
+    {
+      "title": "R-TYPE DELTA® (NPUJ00877, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
+    },
+    {
+      "title": "R-TYPES™ (NPUJ00753, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
+    },
+    {
+      "title": "Resident Evil - Director's Cut (Dual Shock Ver.) [SLUS-00747]",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 4985, pictures drawn in 5178, 10 different pictures in the last 10 s; 153 fps headless"
     },
     {
       "title": "Resident Evil 1[Director's Cut]",
       "status": "ok",
       "check": "boots",
-      "reason": "5400 frames: the game's code ran in 4988, pictures drawn in 5175, 10 different pictures in the last 10 s; 151 fps headless; seen in the pictures: the warning, the intro movie, the title (Press any button); with Start, in game (the mansion's hall)"
+      "reason": "5400 frames: the game's code ran in 4988, pictures drawn in 5175, 10 different pictures in the last 10 s; 137 fps headless"
     },
     {
       "title": "Resident Evil 3",
       "status": "ok",
       "check": "boots",
-      "reason": "5400 frames: the game's code ran in 4736, pictures drawn in 5158, 4 different pictures in the last 10 s; 176 fps headless; seen in the pictures: the content warning, the intro movie, the title menu (New Game, Load Game, Game Config); with Start, the memory card screen (card 1 not formatted)"
+      "reason": "5400 frames: the game's code ran in 4736, pictures drawn in 5158, 4 different pictures in the last 10 s; 160 fps headless"
+    },
+    {
+      "title": "Road Rash (USA)",
+      "status": "fails",
+      "check": "partial",
+      "reason": "5400 frames: the game's code ran in 4977, pictures drawn in 5170, 1 different pictures in the last 10 s; 94 fps headless"
+    },
+    {
+      "title": "Road Rash (USA) (.7z)",
+      "status": "fails",
+      "check": "partial",
+      "reason": "5400 frames: the game's code ran in 4977, pictures drawn in 5170, 1 different pictures in the last 10 s; 119 fps headless"
+    },
+    {
+      "title": "road_rash_3d",
+      "status": "fails",
+      "check": "partial",
+      "reason": "5400 frames: the game's code ran in 4939, pictures drawn in 5189, 1 different pictures in the last 10 s; 243 fps headless; seen in the pictures: the title screen, where it waits"
     },
     {
       "title": "Silent Hill (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "5400 frames: the game's code ran in 5023, pictures drawn in 5190, 6 different pictures in the last 10 s; 137 fps headless; seen in the pictures: the warning, the intro movie; with Start, in game (Harry walking in the fog)"
+      "reason": "5400 frames: the game's code ran in 5023, pictures drawn in 5190, 6 different pictures in the last 10 s; 129 fps headless"
     },
     {
-      "title": "SLUS00660 (EBOOT.PBP)",
+      "title": "Silent Hill (USA) (.7z)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 5023, pictures drawn in 5190, 6 different pictures in the last 10 s; 126 fps headless"
+    },
+    {
+      "title": "SKULLMONKEYS",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 4879, pictures drawn in 5190, 10 different pictures in the last 10 s; 144 fps headless"
+    },
+    {
+      "title": "SLUS-00594",
       "status": "fails",
       "check": "fail",
-      "reason": ".pbp (PSP eboot) images are not supported"
+      "reason": "the image does not open: The cue sheet is empty."
+    },
+    {
+      "title": "SLUS-00776",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: The cue sheet is empty."
+    },
+    {
+      "title": "SLUS-01066",
+      "status": "fails",
+      "check": "fail",
+      "reason": "This disc is not a PlayStation game (its volume does not say PLAYSTATION)."
+    },
+    {
+      "title": "Spyro (2): Ripto's Rage!™ (NPUI94425, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
+    },
+    {
+      "title": "Spyro the Dragon (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 5045, pictures drawn in 5188, 10 different pictures in the last 10 s; 132 fps headless"
+    },
+    {
+      "title": "Spyro Year of the Dragon™ (NPUI94467, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
+    },
+    {
+      "title": "STREET FIGHTER® ALPHA (NPUJ00197, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
+    },
+    {
+      "title": "STREET FIGHTER® ALPHA 2 (NPUJ00258, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
+    },
+    {
+      "title": "STREET FIGHTER® ALPHA 3 (NPUJ00821, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
+    },
+    {
+      "title": "Syphon Filter® 3 (NPUI94640, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
+    },
+    {
+      "title": "Syphon Filter®2 (NPUI94451, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP is encrypted (a PlayStation Store download) or damaged: its disc list points outside the file."
+    },
+    {
+      "title": "Tail Concerto (SLUS00660, eboot)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 4877, pictures drawn in 5189, 8 different pictures in the last 10 s; 115 fps headless"
     },
     {
       "title": "Tail Concerto (USA)",
       "status": "ok",
       "check": "boots",
-      "reason": "5400 frames: the game's code ran in 4877, pictures drawn in 5189, 8 different pictures in the last 10 s; 144 fps headless; seen in the pictures: the Sony intro, the ATLUS logo, the 3-D intro scene (the sea), the title menu (Load Game, New Game, Options); with Start, the memory card menu (slot 1, slot 2)"
+      "reason": "5400 frames: the game's code ran in 4877, pictures drawn in 5189, 8 different pictures in the last 10 s; 145 fps headless"
+    },
+    {
+      "title": "Tail Concerto (USA) (1) (.7z)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 4877, pictures drawn in 5189, 8 different pictures in the last 10 s; 139 fps headless"
+    },
+    {
+      "title": "The King of Fighters '99 (NPUJ01332, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
+    },
+    {
+      "title": "Tomba 2 the Evil Swine Returns (U) [SCUS-94454] (.7z)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: The CD's track file Tomba! 2 - The Evil Swine Returns [U] [SCUS-94454].img is ECM-packed (Tomba! 2 - The Evil Swine Returns [U] [SCUS-94454].img.ecm), which BeamRacer does not read: unpack it with an ECM tool first."
+    },
+    {
+      "title": "Tomba! (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 5016, pictures drawn in 4819, 10 different pictures in the last 10 s; 111 fps headless"
+    },
+    {
+      "title": "Tomba! 2 - The Evil Swine Returns [U] [SCUS-94454].img",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 4926, pictures drawn in 5170, 7 different pictures in the last 10 s; 141 fps headless"
+    },
+    {
+      "title": "Tony Hawk's Pro Skater 2 (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 4660, pictures drawn in 5183, 10 different pictures in the last 10 s; 147 fps headless"
+    },
+    {
+      "title": "Um Jammer Lammy (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 5014, pictures drawn in 5184, 7 different pictures in the last 10 s; 168 fps headless"
+    },
+    {
+      "title": "Vigilante 8 (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 5014, pictures drawn in 5036, 10 different pictures in the last 10 s; 155 fps headless"
+    },
+    {
+      "title": "wipeout_3",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 4824, pictures drawn in 5186, 10 different pictures in the last 10 s; 135 fps headless"
+    },
+    {
+      "title": "Wu-Tang - Shaolin Style (USA)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 5042, pictures drawn in 5098, 10 different pictures in the last 10 s; 159 fps headless"
+    },
+    {
+      "title": "Wu-Tang - Shaolin Style (USA) (.7z)",
+      "status": "ok",
+      "check": "boots",
+      "reason": "5400 frames: the game's code ran in 5042, pictures drawn in 5098, 10 different pictures in the last 10 s; 128 fps headless"
+    },
+    {
+      "title": "Xenogears (USA) (Disc 1)",
+      "status": "fails",
+      "check": "partial",
+      "reason": "5400 frames: the game's code ran in 4830, pictures drawn in 5169, 2 different pictures in the last 10 s; 195 fps headless; seen in the pictures: the title menu with the memory card's slots, where it waits"
+    },
+    {
+      "title": "Xenogears (USA) (Disc 2)",
+      "status": "fails",
+      "check": "partial",
+      "reason": "5400 frames: the game's code ran in 4849, pictures drawn in 5169, 2 different pictures in the last 10 s; 226 fps headless; seen in the pictures: the title menu with the memory card's slots, where it waits"
+    },
+    {
+      "title": "ダブルドラゴン (NPJJ00595, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
+    },
+    {
+      "title": "ロックマン® (NPJJ00275, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
+    },
+    {
+      "title": "ロックマン®2 Dr.ワイリーの謎 (NPJJ00287, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
+    },
+    {
+      "title": "ロックマン®3 Dr.ワイリーの最期！？ (NPJJ00341, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
+    },
+    {
+      "title": "ロックマン®4 新たなる野望！！ (NPJJ00511, eboot)",
+      "status": "fails",
+      "check": "fail",
+      "reason": "the image does not open: EBOOT.PBP is encrypted (a PlayStation Store download). BeamRacer reads eboots made from a disc, which are not encrypted."
     }
   ]
 }

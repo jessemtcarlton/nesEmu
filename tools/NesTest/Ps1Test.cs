@@ -15,7 +15,7 @@ using Ps1Core;
 /// interpolation (SoundInterpTest.Checks.cs: Gaussian as before, the CPU-visible state the same under every choice); save-state round trip and
 /// determinism. With the user's BIOS (--bios file or PS1_BIOS) and discs (--disc path, any number): a bounded boot of each
 /// disc that records how far it gets and the speed (--fastboot: started where the BIOS would show its intro). Exit code 1 on any failure.
-///   NesTest ps1test [--bios file] [--disc path]... [--frames N] [--shots dir] [--json file] [--fastboot] [--notes file]
+///   NesTest ps1test [--bios file] [--disc path]... [--discs listfile] [--frames N] [--shots dir] [--json file] [--fastboot] [--notes file]
 ///                   [--hashes file] [--against file] [--enhance] [--determinism] [--scale N]
 /// (--hashes: the picture and CPU-visible state hashes of every disc every 30 frames, one "title frame picture state" line each;
 /// --against: those of an earlier build, which this run must match: a change that leaves the picture alone proves it so;
@@ -44,6 +44,7 @@ static partial class Ps1Test
             {
                 case "--bios" when i + 1 < a.Length: bios = a[++i]; break;
                 case "--disc" when i + 1 < a.Length: discs.Add(a[++i]); break;
+                case "--discs" when i + 1 < a.Length: discs.AddRange(File.ReadAllLines(a[++i]).Where(l => l.Trim().Length > 0)); break;
                 case "--frames" when i + 1 < a.Length: frames = int.Parse(a[++i], System.Globalization.CultureInfo.InvariantCulture); break;
                 case "--shots" when i + 1 < a.Length: shots = a[++i]; break;
                 case "--json" when i + 1 < a.Length: json = a[++i]; break;
@@ -68,6 +69,7 @@ static partial class Ps1Test
         States();
         AchievementsHash();
         DiscSwap();
+        PbpChecks();
         SoundInterpTest.Ps1Checks(Check, bios != null && File.Exists(bios) ? bios : null); // the SPU's output-only interpolation
         if (bios != null && (bios == "builtin" || File.Exists(bios))) Boot(bios, discs, frames, shots, json, fast, notes, press);
         else Console.WriteLine("SKIP  boot checks: no BIOS (--bios file or PS1_BIOS)");
@@ -347,6 +349,19 @@ static partial class Ps1Test
         uint e3 = BitConverter.ToUInt32(m.Ram, 0x100C), e0 = BitConverter.ToUInt32(m.Ram, 0x1000);
         Check(e3 == 0x1008 && e0 == 0xFFFFFF && (m.Read32(0x1F8010E8) & 0x01000000) == 0, $"DMA: OTC links the table ({e3:X}, {e0:X})");
         Check((m.Read32(0x1F8010F4) & 0xC0000000) == 0xC0000000 && (m.IStat & 8) != 0, $"DMA: channel 6's flag and the master flag raise IRQ 3 (DICR {m.Read32(0x1F8010F4):X8})");
+        // without the master enable the channel's flag is still set, but bit 31 and IRQ 3 stay off until the master is enabled
+        var m2 = Machine(Loop, Nop);
+        m2.Write32(0x1F8010F0, 0x08000000 | 0x07654321);
+        m2.Write32(0x1F8010F4, 1u << 22);                 // channel 6's interrupt, no master enable
+        m2.Write32(0x1F801074, 1u << 3);
+        m2.Write32(0x1F8010E0, 0x100C);
+        m2.Write32(0x1F8010E4, 4);
+        m2.Write32(0x1F8010E8, 0x11000002);
+        uint flagOnly = m2.Read32(0x1F8010F4);
+        bool quiet = (m2.IStat & 8) == 0;
+        m2.Write32(0x1F8010F4, 0x00800000 | 1u << 22);    // the master enabled afterwards (the flag written as 0: kept)
+        Check(flagOnly == 0x40400000 && quiet && (m2.Read32(0x1F8010F4) & 0xC0000000) == 0xC0000000 && (m2.IStat & 8) != 0,
+            $"DMA: without the master enable the flag is set alone (DICR {flagOnly:X8}, IRQ 3 {(quiet ? "off" : "on")}); enabling the master then raises bit 31 and IRQ 3 (DICR {m2.Read32(0x1F8010F4):X8})");
 
         // timer 0 on the system clock counts cycles
         m.Write32(0x1F801104, 0);
@@ -855,7 +870,7 @@ static partial class Ps1Test
         if (_hashOut != null) File.WriteAllLines(_hashOut, _hashLines);
         if (json != null)
         {
-            CompatJson.Write(json, "ps1", "PlayStation", $"NesTest ps1test, {frames} frames per disc, BIOS {bios.Model}{(fast ? ", fast boot" : "")}{(press > 0 ? $", Start and Cross pressed in turn from frame {press}" : "")}", "NesTest ps1test --json", null,
+            CompatJson.Write(json, bios.IsBuiltIn ? "ps1-builtin" : "ps1", bios.IsBuiltIn ? "PlayStation (BeamRacer's built-in BIOS)" : "PlayStation", $"NesTest ps1test, {frames} frames per disc, BIOS {bios.Model}{(fast ? ", fast boot" : "")}{(press > 0 ? $", Start and Cross pressed in turn from frame {press}" : "")}", "NesTest ps1test --json", null,
                 results.Select(r => new CompatJson.Entry(r.Title, r.Stage, r.Detail)));
         }
     }
@@ -863,12 +878,10 @@ static partial class Ps1Test
     static BootResult BootDisc(string path, int frames, string? shots, bool fast, int press)
     {
         string title = Path.GetFileNameWithoutExtension(path);
-        if (Path.GetExtension(path).Equals(".pbp", StringComparison.OrdinalIgnoreCase))
-        {
-            title = Path.GetFileName(Path.GetDirectoryName(Path.GetFullPath(path))) + " (" + Path.GetFileName(path) + ")";
-            Console.WriteLine($"BOOT  {title}: not supported (.pbp eboots are not read)");
-            return new BootResult(title, "fail", ".pbp (PSP eboot) images are not supported", 0);
-        }
+        // a game kept both loose and in an archive is listed once per form
+        if (RomFiles.IsArchiveName(path)) title += " (" + Path.GetExtension(path).ToLowerInvariant() + ")";
+        if (CdImage.IsPbpName(path))
+            title = (CdImage.PbpTitle(path) ?? Path.GetFileName(Path.GetDirectoryName(Path.GetFullPath(path)))) + " (" + Path.GetFileName(Path.GetDirectoryName(Path.GetFullPath(path))) + ", eboot)";
         List<CdImage> discs;
         List<(string, string)> names;
         int first;

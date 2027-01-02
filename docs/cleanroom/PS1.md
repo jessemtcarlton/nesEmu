@@ -17,6 +17,7 @@ sitting (none is in `testroms`); the checks of `NesTest ps1test` are hand-worked
 | [ECMA] | ECMA-119 (ISO 9660) | the disc's volume descriptor and directory records (`Ps1Disc.cs`: SYSTEM.CNF, the boot file, the licence string) |
 | [CDXA] | the CD-ROM XA sector layout as [SPX] describes it (subheader file / channel / submode / coding) | XA-ADPCM sectors |
 | [CUE] | the shared CD layer (`src/NesCore/Media/Cd`: CueSheet, CloneCdSheet, CHD), already documented in [CHD.md](CHD.md) | opening the discs |
+| [PBP] | the PSP / PS3 developer wiki pages "PBP" and "PSISOIMG0000" (psdevwiki.com), as remembered: the wiki refused automated reads during this sitting (HTTP 403), so every field was checked on eboots made from discs (black box, below) | `CdImage.Pbp.cs`: the PBP header, DATA.PSAR, PSISOIMG0000 / PSTITLEIMG000000, the block index, the TOC |
 | [RA] | docs.retroachievements.org, "Game Identification" (PlayStation: SYSTEM.CNF's BOOT= line names the primary executable; its name and path, then its contents, are hashed) | `Ps1Disc.AchievementsHash`; which form of the name (with the "cdrom:" device or the ";1" version) is not said: the core uses the BOOT= value without "cdrom:" and its leading backslash, with the version (unverified) |
 
 ## The BIOS
@@ -56,6 +57,11 @@ PS-X EXE header's addresses, [SPX]) and starts it there instead, as a loaded EXE
   are 16-bit there: an odd-byte store is shifted into the high byte of the 16-bit port.
 - **DICR bit 31.** A write that changes nothing in the flags must not make bit 31 (the master flag) rise again; the IRQ line
   takes its edge from the old value. When the bit was recomputed from zero on every write, the BIOS shell had an interrupt storm.
+- **DICR's channel flags without the master enable.** [SPX] gives bits 16-22 as each channel's interrupt enable and bit 23 as
+  the master enable, which only lets the flags (24-30) raise bit 31. The core had set a channel's flag only when bit 23 was
+  on as well, so a program that polls the flag with the master off never saw its transfer end. The flag is now set by the
+  channel's own enable bit (`Dma.Finish`; `ps1test` "DMA: without the master enable..."). No disc at hand was seen to
+  depend on it (the twelve discs re-run before and after the change gave the same numbers). Our misreading, not a document error.
 - **The vertical blank at power on.** If the GPU starts outside vertical blank, the first blank interrupt comes one line in and
   the first frame is short; starting in blank gives the 263-line frame from the start. [SPX] does not say where the beam is
   at reset; the core starts in blank (unverified on hardware).
@@ -311,3 +317,30 @@ The neGcon (ID 5A23h: the digital buttons, then twist, I, II, L, each 0-255) and
 of the digital buttons, then right X, right Y, left X, left Y) are from psx-spx ("Controllers - NeGcon", "Controllers -
 Analog Joystick"). The apps' choices (unverified only as a mapping, not a hardware fact): the twist from the mouse X or a pad's
 stick, I / II / L from Cross / Square / L1 when no depth is given; the joystick's buttons rearranged from the pad's.
+
+## PSP eboots (`src/NesCore/Media/Cd/CdImage.Pbp.cs`)
+
+No eboot tool's or emulator's source was read (not popstation, PSX2PSP, PSXPackager, DuckStation's or any other). The layout
+came from [PBP] as remembered and was confirmed field by field on the user's eboots made from discs (three single-disc eboots:
+SCUS-00583, SLUS-00660, SLUS-00879), printing only the structure (magic strings, offsets, sizes, the TOC's points and times),
+never a sector's content:
+
+- The PBP header: "\0PBP", a version word, then eight 32-bit offsets; DATA.PSAR is the eighth. The first (PARAM.SFO) holds the
+  title ("\0PSF", key table, data table, 16-byte index entries), which BeamRacer shows.
+- DATA.PSAR starts "PSISOIMG0000" (one disc) or "PSTITLEIMG000000" (several: their offsets from DATA.PSAR's start at 200h, up
+  to five, zero ending the list; no multi-disc eboot was at hand, so this part is from [PBP] only and tested on eboots the
+  test writes: unverified on a real one).
+- In a disc: the disc ID at 400h ("_SCUS_00583"); the TOC at 800h in 10-byte entries (control / ADR, 0, point, three bytes, 0,
+  the point's minute, second and frame in BCD): the eboots' first three entries were A0h (first track 01, disc type 20h), A1h
+  (last track), A2h (the lead-out), then track 01 at 00:02:00. The block index at 4000h, 32 bytes per block (the offset from
+  the disc's data at 100000h, a 16-bit length, then bytes that were zero in these eboots); blocks lie one after another.
+- A block is 16 raw sectors (9300h bytes): the eboots' blocks of length 9300h held the sectors as they are (sync pattern,
+  header, mode 2, the ISO 9660 volume descriptor at sector 16), and shorter ones inflated (raw deflate, RFC 1951) to 9300h.
+  One eboot's TOC gives a lead-out of 27:19:22 (122,797 sectors) while its index holds 191,232 sectors; the loose rip of the
+  same disc has 191,230, and the sectors compared by hash are the same apart from 16 (sectors 12-15, the last one and a few
+  scattered ones, presumably changed by the tool that made the eboot (unverified)). With the TOC's lead-out the game stopped on
+  the licence screen; the longer of the two is taken now.
+- The encrypted eboots (PlayStation Store downloads, 46 of the user's): "PSISOIMG0000" in the clear, but the TOC and the index
+  are noise. BeamRacer refuses an eboot whose TOC does not start A0h / A1h / A2h with ADR 1, saying it is encrypted.
+- Audio tracks: their sectors are in the image like a .bin's, at the TOC's times (none of the eboots had one; the test's own
+  eboot does: unverified on a real one). Pregaps are not marked (index 0 is not reported).

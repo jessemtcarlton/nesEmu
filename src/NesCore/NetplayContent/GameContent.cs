@@ -38,7 +38,7 @@ public static class GameContent
     public static (byte[] Raw, string Name, byte[]? ZipPatch, string? ZipPatchName) Unpack(byte[] file, string fileName, ConsoleSystem system)
     {
         ArgumentNullException.ThrowIfNull(file);
-        if (!RomFiles.IsZip(file)) return (file, fileName, null, null);
+        if (!RomFiles.IsArchive(file)) return (file, fileName, null, null);
         return RomFiles.ExtractRom(file, fileName, Extensions(system));
     }
 

@@ -117,7 +117,9 @@ public sealed class Dma
     void Finish(int ch)
     {
         Chcr[ch] &= ~0x01000000u;
-        if ((Dicr & (1u << (16 + ch))) != 0 && (Dicr & 0x800000) != 0)
+        // the channel's flag is set when its enable bit (16-22) is; the master enable (bit 23) only lets the flags raise bit 31
+        // (psx-spx, DMA interrupt register)
+        if ((Dicr & (1u << (16 + ch))) != 0)
         {
             Dicr |= 1u << (24 + ch);
             UpdateMaster(true);

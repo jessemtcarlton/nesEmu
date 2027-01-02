@@ -6,7 +6,7 @@
   "status": "in progress",
   "branch": "worktree-agent-a4b658e541f1432a0",
   "summary": "Being built: the R3000A with a decoded-instruction cache, the GTE, the GPU's software rasteriser in 1 MB of VRAM, the seven DMA channels, the root counters, the CD-ROM controller with XA-ADPCM and CD-DA, the pads and memory cards, the SPU and the MDEC, written from psx-spx. Runs the user's BIOS (recommended): commercial discs boot through the Sony intro to their movies and title screens, and several go into play. BeamRacer's own built-in BIOS (new) boots every disc at hand to its own code without Sony's BIOS.",
-  "planned": "Phase 1 (done): the whole console on the user's BIOS, discs from the shared CD layer (.cue, .ccd, .iso, .chd, zips, .m3u sets), the digital pads, memory card 1 as the battery save, save states, rewind and run-ahead, in the three apps and libretro. Phase 2 (this sitting): Chrono Cross past New Game and Tail Concerto's movies, L1-R3, Analog and both sticks bound in the three apps and libretro, DualShock analog mode at start, the memory card in slot 2, the VRAM / texture page / CLUT viewers, the SPU voice viewer, the R3000A debugger with COP0 and GTE registers, the RetroAchievements disc hash, disc swaps from .m3u sets. Next: the shell's menu artefacts, DMA / GPU / MDEC timing, the achievements memory map, .m3u sets on Android, Android speed, timing checked against public test programs.",
+  "planned": "Phase 1 (done): the whole console on the user's BIOS, discs from the shared CD layer (.cue, .ccd, .iso, .chd, zips, .m3u sets; 7z and .pbp eboots since 2027-01-02), the digital pads, memory card 1 as the battery save, save states, rewind and run-ahead, in the three apps and libretro. Phase 2 (this sitting): Chrono Cross past New Game and Tail Concerto's movies, L1-R3, Analog and both sticks bound in the three apps and libretro, DualShock analog mode at start, the memory card in slot 2, the VRAM / texture page / CLUT viewers, the SPU voice viewer, the R3000A debugger with COP0 and GTE registers, the RetroAchievements disc hash, disc swaps from .m3u sets. Next: the shell's menu artefacts, DMA / GPU / MDEC timing, the achievements memory map, .m3u sets on Android, Android speed, timing checked against public test programs. Next from the full library sweep (2027-01-02): the games that stop on SCPH-1001 but run on the built-in BIOS, and those with no picture on the built-in BIOS.",
   "core": "cores/ps1.md",
   "cleanroom": [
     "../cleanroom/PS1.md"
@@ -36,9 +36,9 @@
       "notes": "all seven channels, linked-list GPU DMA, the ordering-table clear; transfers take no time"
     },
     {
-      "name": "CD-ROM: .cue / .ccd / .iso / .chd / zip, .m3u sets, XA-ADPCM, CD-DA",
+      "name": "CD-ROM: .cue / .ccd / .iso / .chd / zip / 7z, .m3u sets, .pbp eboots, XA-ADPCM, CD-DA",
       "status": "in progress",
-      "notes": "the commands and their responses as psx-spx gives them; seek and spin-up times are an invented curve (unverified); XA resampled linearly. .pbp eboots are not supported (no public description was used)"
+      "notes": "the commands and their responses as psx-spx gives them; seek and spin-up times are an invented curve (unverified); XA resampled linearly. A 7z is read by BeamRacer's own reader (LZMA, LZMA2, Deflate, Delta, Copy) and a disc in it unpacked to temporary files that delete themselves; PSP eboots (.pbp) made from discs (PSISOIMG, PSTITLEIMG with several discs, the TOC's audio tracks) are read block by block; encrypted Store eboots, encrypted 7z and other coders are refused with a message. A sheet whose track file was renamed with the image is matched to it; an INDEX 00 that points before the previous track is ignored; an ECM-packed track is named and refused"
     },
     {
       "name": "Pads and memory cards",
@@ -64,10 +64,17 @@
       "name": "BeamRacer BIOS",
       "status": "in progress",
       "notes": "a real 512 KB ROM assembled from committed MIPS sources (the kernel's RAM layout, exception handler, A/B/C tables, events, threads, timers, heap, C library, pads) with the CD file system, memory card files, executable loading and TTY answered by reserved traps in C#; 124 of the 576 table entries in MIPS, 55 by trap; the memory card functions deliver the events SCPH-1001 does (found black box, errata.md); the 13 discs at hand reach their own code on it and end on the screen SCPH-1001 gives at frame 3600 (NesTest ps1bios discs); Settings > PlayStation > BIOS; docs/cleanroom/PS1.md"
+    },
+    {
+      "name": "Mouse, GunCon, Justifier (IRQ10), multitaps (up to 8 pads)",
+      "status": "done",
+      "notes": "Settings > PlayStation > Controller ports; the multitap's sockets answer as digital pads; Android lists as many players as the plugged multitaps take (two without one)"
+    },
+    {
+      "name": "neGcon, analog joystick (flight stick)",
+      "status": "done",
+      "notes": "Controller ports; the neGcon's twist from the mouse X or a pad's stick, I / II / L from Cross / Square / L1 or a script (netplay carries a joiner's twist and depths to port 2's neGcon); the analog joystick's sticks from the pad's"
     }
-,
-    { "name": "Mouse, GunCon, Justifier (IRQ10), multitaps (up to 8 pads)", "status": "done", "notes": "Settings > PlayStation > Controller ports; the multitap's sockets answer as digital pads; Android lists as many players as the plugged multitaps take (two without one)" },
-    { "name": "neGcon, analog joystick (flight stick)", "status": "done", "notes": "Controller ports; the neGcon's twist from the mouse X or a pad's stick, I / II / L from Cross / Square / L1 or a script (netplay carries a joiner's twist and depths to port 2's neGcon); the analog joystick's sticks from the pad's" }
   ],
   "firmware": {
     "summary": "Original recommended; built-in optional",
@@ -75,7 +82,12 @@
     "original": "The user's 512 KB BIOS, found by its CRC32 among the known images (docs/cleanroom/PS1.md: names, sizes and hashes only), the disc's region first: the file chosen in Settings > PlayStation (read where it is, never copied), the library's firmware store (catalog platform \"ps1\"), the settings folder, the disc's folder; Android: one imported into the app's files; libretro: the system directory. Its CRC is the IBiosCore identity in states and netplay. Fast boot starts the disc's boot file where the BIOS would start its shell, with no BIOS code changed."
   },
   "tests": [
-    {"suite": "Memory card manager: a hand-built card's directory, links and icons; copy, move, delete, undelete and format checked against psx-spx's layout by a validator of the test's own; .mcs / .gme / .mem round trips; damaged cards named; the Sega CD, PC Engine and Saturn layouts; the shared cards reaching the core; the running game's card refused; each group proven by breaking the code on purpose. With --real, the user's own cards read (directory only)", "command": "NesTest cardtest [--real <folder>]", "result": "all passed; the two real cards read (14 saves, one of them with no title frame, reported)", "source": "tools/NesTest/CardTest.cs"},
+    {
+      "suite": "Memory card manager: a hand-built card's directory, links and icons; copy, move, delete, undelete and format checked against psx-spx's layout by a validator of the test's own; .mcs / .gme / .mem round trips; damaged cards named; the Sega CD, PC Engine and Saturn layouts; the shared cards reaching the core; the running game's card refused; each group proven by breaking the code on purpose. With --real, the user's own cards read (directory only)",
+      "command": "NesTest cardtest [--real <folder>]",
+      "result": "all passed; the two real cards read (14 saves, one of them with no title frame, reported)",
+      "source": "tools/NesTest/CardTest.cs"
+    },
     {
       "suite": "The SPU's output-only sample interpolation (in ps1test): Gaussian output, ports and sound RAM bit for bit against hashes recorded before the choice existed (eight voices with pitch modulation, noise, reverb and the captures; with the BIOS, its intro's sound and state hash after 900 frames, re-recorded after GPUSTAT bit 31's 480-line change moved the intro's timing); the same ports, sound RAM and state hash under cubic, sinc and linear; samples worked by hand on an impulse (also across both ends of a block); sinc keeps an 11.8 kHz tone 6.6 dB louder than Gaussian (cubic 4.9 dB); each check proven by breaking the code on purpose",
       "command": "NesTest ps1test --bios <file>",
@@ -148,27 +160,77 @@
       "result": "all passed",
       "source": "tools/NesTest/InputMapTest.cs, tools/NesTest/AndroidInputTest.cs"
     },
-    { "suite": "inputdevtest: the shared device kinds, plugs and sampler, 64-byte movie frames (and the 32-byte frames of earlier movies), netplay's per-player devices, the arcade panel and the 4-way restrictor, and each console's devices through its own bus, hand-worked from the public documents (each check proven by breaking the code): the mouse, GunCon and multitap replies through SIO0" }
+    {
+      "suite": "inputdevtest: the shared device kinds, plugs and sampler, 64-byte movie frames (and the 32-byte frames of earlier movies), netplay's per-player devices, the arcade panel and the 4-way restrictor, and each console's devices through its own bus, hand-worked from the public documents (each check proven by breaking the code): the mouse, GunCon and multitap replies through SIO0"
+    },
+    {
+      "suite": "Full library sweep on SCPH-1001 and on the built-in BIOS (the set's 143 .cue / .ccd / .iso / .7z / .pbp files, 5400 frames, Start and Cross from frame 2000)",
+      "command": "NesTest ps1test --bios <file>|builtin --discs <list> --frames 5400 --press 2000 --shots <dir> --notes <file> --json docs/site/data/compat/ps1.json",
+      "result": "SCPH-1001: 138 titles, 53 boot, 36 partial, 49 fail; built-in BIOS: 138 titles, 61 boot, 19 partial, 58 fail (see the compatibility lists)",
+      "source": "tools/NesTest/Ps1Test.cs"
+    },
+    {
+      "suite": "PSP eboots written by the test: TOC with an audio track, every sector from deflated and stored blocks, PARAM.SFO title, both discs of a PSTITLEIMG, encrypted, damaged and cut-short eboots refused, 200 mutated eboots opened or refused",
+      "command": "NesTest ps1test",
+      "result": "all passed",
+      "source": "tools/NesTest/Ps1Test.Pbp.cs"
+    },
+    {
+      "suite": "7z reader (shared): the format, coders, solid archives, CRCs, discs with several tracks, renamed and damaged sheets, ECM, refusals; 300 mutated archives read or refused with bounded allocation",
+      "command": "NesTest archivetest --fuzz 300",
+      "result": "archivetest: all passed",
+      "source": "tools/NesTest/ArchiveTest.cs"
+    }
   ],
   "compat": [
-    "ps1"
+    "ps1",
+    "ps1-builtin"
   ],
   "improvements": [
-    { "title": "Precise geometry (PGXP, optional)", "detail": "RTPS / RTPT keep a floating-point copy of each projected vertex (X, Y and its depth) beside the 16-bit integers, followed through SWC2 / MFC2, LW / SW of the same word, register moves, MTC2 / LWC2 and DMA or SW to GP0; a polygon vertex that arrives unchanged is drawn from it, anything else keeps the integer. Alone it rounds the precise positions to whole pixels. Picture only: the real VRAM, the CPU-visible state and states are unchanged (NesTest ps1test --determinism), so it is allowed in netplay, movies and hardcore (src/Ps1Core/Pgxp.cs, Gte.Pgxp.cs, R3000A.Pgxp.cs, Gpu.Enhance.cs). Off by default." },
-    { "title": "Perspective-correct textures (optional)", "detail": "Triangles whose three vertices have a precise depth get their texture coordinates and Gouraud colours interpolated as value / depth and 1 / depth instead of affinely: no warping or swimming textures; quads stay two triangles as on the console. Checked against hand-worked texels (NesTest ps1test). Needs precise geometry (src/Ps1Core/Gpu.Enhance.cs). Off by default." },
-    { "title": "Subpixel rasterising (optional)", "detail": "Precise vertices keep their fractions, with the console's fill rule (a pixel's point inside or on a top or left edge), so 3D edges move smoothly and whole-number vertices (2D, the interface) cover exactly the console's pixels; with all three off every disc's pictures are the same as before, frame for frame (NesTest ps1test --against). Needs precise geometry (src/Ps1Core/Gpu.Enhance.cs). Off by default." },
+    {
+      "title": "Precise geometry (PGXP, optional)",
+      "detail": "RTPS / RTPT keep a floating-point copy of each projected vertex (X, Y and its depth) beside the 16-bit integers, followed through SWC2 / MFC2, LW / SW of the same word, register moves, MTC2 / LWC2 and DMA or SW to GP0; a polygon vertex that arrives unchanged is drawn from it, anything else keeps the integer. Alone it rounds the precise positions to whole pixels. Picture only: the real VRAM, the CPU-visible state and states are unchanged (NesTest ps1test --determinism), so it is allowed in netplay, movies and hardcore (src/Ps1Core/Pgxp.cs, Gte.Pgxp.cs, R3000A.Pgxp.cs, Gpu.Enhance.cs). Off by default."
+    },
+    {
+      "title": "Perspective-correct textures (optional)",
+      "detail": "Triangles whose three vertices have a precise depth get their texture coordinates and Gouraud colours interpolated as value / depth and 1 / depth instead of affinely: no warping or swimming textures; quads stay two triangles as on the console. Checked against hand-worked texels (NesTest ps1test). Needs precise geometry (src/Ps1Core/Gpu.Enhance.cs). Off by default."
+    },
+    {
+      "title": "Subpixel rasterising (optional)",
+      "detail": "Precise vertices keep their fractions, with the console's fill rule (a pixel's point inside or on a top or left edge), so 3D edges move smoothly and whole-number vertices (2D, the interface) cover exactly the console's pixels; with all three off every disc's pictures are the same as before, frame for frame (NesTest ps1test --against). Needs precise geometry (src/Ps1Core/Gpu.Enhance.cs). Off by default."
+    },
     {
       "title": "Sound interpolation",
       "detail": "Emulation > PlayStation > Sound interpolation (and the Settings window's PlayStation and Sound pages, Android, the libretro option beamracer_ps1_interpolation): Gaussian (the console's, bit for bit, the default), cubic (Catmull-Rom), an 8-tap windowed sinc (Lanczos, a = 4) or linear, for the voices' share of the main mix only. The voice output used by pitch modulation and the capture buffers, the reverb input and every register the CPU reads stay the Gaussian result, so the emulated state, states, movies, netplay and hardcore mode are unaffected. On Crash Bandicoot's intro sinc raises 2-4 kHz by 2.0 dB, 8-12 kHz by 2.5 dB and 12-16 kHz by 4.1 dB over Gaussian; about 130 ns more per 44.1 kHz sample with eight voices playing (0.6% of a core) (src/Ps1Core/Spu.Interp.cs, src/NesCore/Audio/SampleInterpolator.cs; NesTest ps1test, sndinterp)."
     },
-    {"title": "Memory card manager", "detail": "File > Memory cards… on the desktop, ☰ > Memory cards… on Android: two cards side by side (this game's, another game's, the shared cards or a file), each save with its product code, its Shift-JIS title, its animated icon and its blocks (a linked save as one row), the free blocks; copy and move between the cards, delete and undelete (while no newer save took its blocks), format, a check of the frame checksums, links, sizes and the broken-sector list that names what is damaged; whole cards imported and exported as raw .mcr / .mcd / .mc (128 KB), DexDrive .gme and Connectix .mem (read), single saves as .mcs; PlayStation 3 .psv saves not supported (no public description of the format). The running game's cards are read-only in the manager (every change refused, copying from them allowed). The card layout follows psx-spx (src/NesCore/MemoryCards/Ps1MemoryCard.cs, MemoryCardManager.cs; NesTest cardtest; docs/site/manual/saves-and-states.md#memory-cards)."},
-    {"title": "Shared memory cards", "detail": "Settings > PlayStation > Every game uses the shared memory cards: one pair of cards (saves/PlayStation shared memory cards.mcr) for every game, as on a console, instead of each game's own; each game can choose its own cards or the shared ones in the memory card manager. Applies at the next start of a game; the core is unchanged (the app gives it the chosen file; src/NesCore/MemoryCards/Ps1CardChoice.cs; NesTest cardtest checks the core reads and writes the shared file)."}
-,
-    { "title": "Save states from earlier versions load", "detail": "States are in the named format the NES and Super NES use (format version 2), the memory pages after them as before: states of v1.0.1294 and every earlier build on main load, and later field additions keep them loading (src/Ps1Core/Resources/state-layouts.txt.gz: 7 commits, 2 layouts)." },
-    { "title": "Internal resolution 2x-8x (optional)", "detail": "The enhanced picture is drawn at 2 to 8 times the console's resolution into an enhanced VRAM of its own (1024 x 512 times the scale): polygons, lines and rectangles with finer edges (from precise vertices where there are some), VRAM copies and CPU uploads made larger, CPU readbacks from the real VRAM, textures the game drew itself read at the finer resolution (render to texture). Memory 8 MB times the scale squared, used only where the process has room; Android 1x-4x. Shown through the apps' HD picture and the libretro core's larger frame (src/Ps1Core/Gpu.Hd.cs). Off (1x) by default." },
-    { "title": "True colour (optional)", "detail": "8 bits a colour channel through shading, modulation and semi-transparency, without the console's dither; off keeps the 15-bit look and dither pattern at every scale (src/Ps1Core/Gpu.Hd.cs). Off by default." },
-    { "title": "Widescreen 16:9 (optional, picture only)", "detail": "3D from precise vertices is drawn narrowed by 3/4 about the GTE's projection centre and the picture shown 4/3 as wide; the GTE and the game's maths are untouched, so CPU-visible state is unchanged (checked by ps1test). What the game culls at the 4:3 edges stays missing; 2D, the HUD and pre-rendered backgrounds are stretched, and 3D over pre-rendered backgrounds no longer lines up. Needs precise geometry. Off by default." },
-    { "title": "Texture filtering (optional)", "detail": "Bilinear filtering of textured polygons and rectangles (transparent texels left out); Keep 2D sharp (on by default) leaves rectangles and 1:1 2D polygons with the console's nearest texel. No xBR-style smoothing (src/Ps1Core/Gpu.Hd.cs). Off by default." },
+    {
+      "title": "Memory card manager",
+      "detail": "File > Memory cards… on the desktop, ☰ > Memory cards… on Android: two cards side by side (this game's, another game's, the shared cards or a file), each save with its product code, its Shift-JIS title, its animated icon and its blocks (a linked save as one row), the free blocks; copy and move between the cards, delete and undelete (while no newer save took its blocks), format, a check of the frame checksums, links, sizes and the broken-sector list that names what is damaged; whole cards imported and exported as raw .mcr / .mcd / .mc (128 KB), DexDrive .gme and Connectix .mem (read), single saves as .mcs; PlayStation 3 .psv saves not supported (no public description of the format). The running game's cards are read-only in the manager (every change refused, copying from them allowed). The card layout follows psx-spx (src/NesCore/MemoryCards/Ps1MemoryCard.cs, MemoryCardManager.cs; NesTest cardtest; docs/site/manual/saves-and-states.md#memory-cards)."
+    },
+    {
+      "title": "Shared memory cards",
+      "detail": "Settings > PlayStation > Every game uses the shared memory cards: one pair of cards (saves/PlayStation shared memory cards.mcr) for every game, as on a console, instead of each game's own; each game can choose its own cards or the shared ones in the memory card manager. Applies at the next start of a game; the core is unchanged (the app gives it the chosen file; src/NesCore/MemoryCards/Ps1CardChoice.cs; NesTest cardtest checks the core reads and writes the shared file)."
+    },
+    {
+      "title": "Save states from earlier versions load",
+      "detail": "States are in the named format the NES and Super NES use (format version 2), the memory pages after them as before: states of v1.0.1294 and every earlier build on main load, and later field additions keep them loading (src/Ps1Core/Resources/state-layouts.txt.gz: 7 commits, 2 layouts)."
+    },
+    {
+      "title": "Internal resolution 2x-8x (optional)",
+      "detail": "The enhanced picture is drawn at 2 to 8 times the console's resolution into an enhanced VRAM of its own (1024 x 512 times the scale): polygons, lines and rectangles with finer edges (from precise vertices where there are some), VRAM copies and CPU uploads made larger, CPU readbacks from the real VRAM, textures the game drew itself read at the finer resolution (render to texture). Memory 8 MB times the scale squared, used only where the process has room; Android 1x-4x. Shown through the apps' HD picture and the libretro core's larger frame (src/Ps1Core/Gpu.Hd.cs). Off (1x) by default."
+    },
+    {
+      "title": "True colour (optional)",
+      "detail": "8 bits a colour channel through shading, modulation and semi-transparency, without the console's dither; off keeps the 15-bit look and dither pattern at every scale (src/Ps1Core/Gpu.Hd.cs). Off by default."
+    },
+    {
+      "title": "Widescreen 16:9 (optional, picture only)",
+      "detail": "3D from precise vertices is drawn narrowed by 3/4 about the GTE's projection centre and the picture shown 4/3 as wide; the GTE and the game's maths are untouched, so CPU-visible state is unchanged (checked by ps1test). What the game culls at the 4:3 edges stays missing; 2D, the HUD and pre-rendered backgrounds are stretched, and 3D over pre-rendered backgrounds no longer lines up. Needs precise geometry. Off by default."
+    },
+    {
+      "title": "Texture filtering (optional)",
+      "detail": "Bilinear filtering of textured polygons and rectangles (transparent texels left out); Keep 2D sharp (on by default) leaves rectangles and 1:1 2D polygons with the console's nearest texel. No xBR-style smoothing (src/Ps1Core/Gpu.Hd.cs). Off by default."
+    },
     {
       "title": "No BIOS needed",
       "detail": "BeamRacer's own BIOS (Settings > PlayStation > BIOS > BeamRacer's built-in) boots discs at once with no Sony logo, intro or licence check; the 13 discs at hand reach their own code on it and, at frame 3600 with Start and Cross pressed, show the screen they show on SCPH-1001 (unverified further into the games; Sony's BIOS stays the recommended choice)."
@@ -193,6 +255,21 @@
     {
       "title": "Speed on Android not measured",
       "detail": "Headless on the desktop the boot checks run 3.3-6 times faster than the console; Android has not been measured.",
+      "source": "docs/site/cores/ps1.md"
+    },
+    {
+      "title": "Encrypted eboots",
+      "detail": "PlayStation Store eboots are encrypted and refused with a message; only eboots made from a disc are read.",
+      "source": "src/NesCore/Media/Cd/CdImage.Pbp.cs"
+    },
+    {
+      "title": "Stops on the user's BIOS only",
+      "detail": "Atari Collection 2, Blazing Dragons, Mortal Kombat Trilogy, Road Rash, Duke Nukem Total Meltdown and Blood Omen go black or stop changing on SCPH-1001 but run on the built-in BIOS; Atari Collection 2 writes past the top of RAM over the exception vector about 100 frames into the game (cause not found).",
+      "source": "docs/site/cores/ps1.md"
+    },
+    {
+      "title": "No picture on the built-in BIOS",
+      "detail": "D, Policenauts and Vigilante 8 run their code but draw nothing on the built-in BIOS; they run on SCPH-1001 and call no missing function (cause not found).",
       "source": "docs/site/cores/ps1.md"
     }
   ]
