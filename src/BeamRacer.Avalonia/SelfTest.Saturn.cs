@@ -38,7 +38,8 @@ static partial class SelfTest
             sw.Restart();
             while (Interlocked.Read(ref host.FramesRun) < until && sw.Elapsed.TotalSeconds < 10) Thread.Sleep(10);
             commands.LoadState();
-            Check(host.FrameCounter == saved, $"saturn: load state restores the frame ({host.FrameCounter}, saved at {saved})");
+            long back = host.FrameCounter - saved; // the game keeps running while the counter is read, so it can be a frame or two off; 30 or more means the load did nothing
+            Check(back is >= -2 and <= 2, $"saturn: load state restores the frame ({host.FrameCounter}, saved at {saved})");
         }
         finally { SaturnBiosFile.Chosen = chosen; }
     }
