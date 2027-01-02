@@ -484,7 +484,7 @@ public static class RomFiles
     {
         string dir = Path.GetFileName(Path.GetDirectoryName(path) ?? "");
         if (dir.Contains("VIC-20", StringComparison.OrdinalIgnoreCase) || dir.Contains("VIC20", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Vic20;
-        if (dir.Contains("Commodore - 64", StringComparison.OrdinalIgnoreCase) || dir.Equals("C64", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Commodore64;
+        if (dir.Contains("Commodore - 64", StringComparison.OrdinalIgnoreCase) || dir.Contains("Commodore - Commodore 64", StringComparison.OrdinalIgnoreCase) || dir.Equals("C64", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Commodore64;
         if (dir.Contains("Atari - 8-bit", StringComparison.OrdinalIgnoreCase)) return ConsoleSystem.Atari8Bit;
         return null;
     }

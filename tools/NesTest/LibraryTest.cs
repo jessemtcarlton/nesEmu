@@ -346,6 +346,22 @@ static partial class LibraryTest
     {
         Eq("hint mega drive", RomIndex.FolderHint("Sega - Mega Drive - Genesis"), new RomIndex.FolderInfo(false, ConsoleSystem.MegaDrive));
         Eq("hint 32x", RomIndex.FolderHint("Sega - 32X"), new RomIndex.FolderInfo(false, ConsoleSystem.Sega32X));
+        Eq("hint c64 (other name)", RomIndex.FolderHint("Commodore - Commodore 64"), new RomIndex.FolderInfo(false, ConsoleSystem.Commodore64));
+        Eq("hint c64 tapes (other name)", RomIndex.FolderHint("Commodore - Commodore 64 (Tapes)"), new RomIndex.FolderInfo(false, ConsoleSystem.Commodore64));
+        Eq("hint playstation (lower-case s)", RomIndex.FolderHint("Sony - Playstation"), new RomIndex.FolderInfo(false, ConsoleSystem.PlayStation));
+        {
+            // a raw cartridge image says nothing of its machine: the folder decides, under either C64 folder name
+            string cbmDir = Path.Combine(Path.GetTempPath(), "nes-libtest-" + Guid.NewGuid().ToString("N"), "Commodore - Commodore 64");
+            Directory.CreateDirectory(cbmDir);
+            try
+            {
+                string cart = Path.Combine(cbmDir, "cart.zip"); // the set's layout: a raw .bin in a zip
+                using (var zip = System.IO.Compression.ZipFile.Open(cart, System.IO.Compression.ZipArchiveMode.Create))
+                using (var e = zip.CreateEntry("cart.bin").Open()) e.Write(new byte[16384]);
+                Eq("c64 zipped raw cartridge in \"Commodore - Commodore 64\"", RomFiles.Detect(cart), ConsoleSystem.Commodore64);
+            }
+            finally { Directory.Delete(Path.GetDirectoryName(cbmDir)!, true); }
+        }
         Eq("hint pc engine", RomIndex.FolderHint("NEC - PC Engine - TurboGrafx-16"), new RomIndex.FolderInfo(false, ConsoleSystem.PcEngine));
         Eq("hint supergrafx", RomIndex.FolderHint("NEC - PC Engine SuperGrafx"), new RomIndex.FolderInfo(false, ConsoleSystem.SuperGrafx));
         Eq("hint skip pc engine cd", RomIndex.FolderHint("NEC - PC Engine CD - TurboGrafx-CD").Skip, true);

@@ -414,7 +414,7 @@ public sealed class RomIndex
     /// for one it cannot run yet (skipped). Turning a system on (when its core is wired into the apps) is changing its null here.
     /// Makers' other systems (Sega's later ones, Atari, NEC, ...) are skipped without being listed.
     /// </summary>
-    static readonly Dictionary<string, Systems.ConsoleSystem?> SetSystems = new(StringComparer.Ordinal)
+    static readonly Dictionary<string, Systems.ConsoleSystem?> SetSystems = new(StringComparer.OrdinalIgnoreCase) // "Sony - Playstation" too
     {
         ["Nintendo - Nintendo Entertainment System"] = Systems.ConsoleSystem.Nes,
         ["Nintendo - Family Computer"] = Systems.ConsoleSystem.Nes,
@@ -432,6 +432,7 @@ public sealed class RomIndex
         ["Fujitsu - FM Towns"] = Systems.ConsoleSystem.FmTowns,
         ["Sony - PlayStation"] = Systems.ConsoleSystem.PlayStation,
         ["Commodore - 64"] = Systems.ConsoleSystem.Commodore64, // also "(Tapes)" and "(PP)", the No-Intro Preservation Project's disks
+        ["Commodore - Commodore 64"] = Systems.ConsoleSystem.Commodore64, // the name some front ends and collections use
         ["Sega - 32X"] = Systems.ConsoleSystem.Sega32X,
         ["Sega - Mega-CD - Sega CD"] = Systems.ConsoleSystem.SegaCd,
         ["Sega - Saturn"] = Systems.ConsoleSystem.Saturn,
