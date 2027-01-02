@@ -3,9 +3,9 @@
 Every file inside is generated here (no game data): text, a pseudo-random block that does not compress, a 192 KB file with
 repeats far apart (so LZMA2's window wraps and it uses many chunks), an empty file and folder, a tiny iNES image of zeros and
 patterns, and a small synthetic CD (a mode 1 data track with an ISO 9660 volume descriptor naming "PLAYSTATION", and an audio
-track) with its cue sheet. The test checks every file against the CRC 7-Zip stored for it and the archives against each other
+track) with its cue sheet, and a one-track copy whose track file is named after its sheet while the sheet names an older name. The test checks every file against the CRC 7-Zip stored for it and the archives against each other
 (files-copy.7z keeps the bytes as they are). The .7z files are made with the 7-Zip command line (7z.exe), used as a black box to make archives only.
-Run from the repository root: python scripts/make-archive-fixtures.py [path of 7z.exe]
+Run from the repository root: python scripts/make-archive-fixtures.py [path of 7z.exe] (environment ONLY=renamed: that archive alone)
 """
 import os, random, shutil, struct, subprocess, sys, tempfile
 
@@ -51,6 +51,11 @@ def disc():
            'FILE "Test Disc (Track 2).bin" BINARY\r\n  TRACK 02 AUDIO\r\n    INDEX 00 00:00:00\r\n    INDEX 01 00:02:00\r\n').encode()
     return {"Test Disc.cue": cue, "Test Disc (Track 1).bin": bytes(data), "Test Disc (Track 2).bin": bytes(audio)}
 
+def renamed(d):
+    # a one-track rip whose track file was renamed after the sheet, the sheet still naming the old file
+    cue = b'FILE "OLDRIP.BIN" BINARY\r\n  TRACK 01 MODE1/2352\r\n    INDEX 01 00:00:00\r\n'
+    return {"Renamed Disc.cue": cue, "Renamed Disc.bin": d["Test Disc (Track 1).bin"]}
+
 def write(root, items):
     for name, data in items.items():
         p = os.path.join(root, name)
@@ -62,13 +67,18 @@ def seven(arc, src, *switches, names=None):
     if os.path.exists(target): os.remove(target)
     subprocess.run([SEVENZIP, "a", "-t7z", "-bd", "-bso0", *switches, target] + (names or ["*"]), cwd=src, check=True)
 
-def main():
+def main(only=None):
     os.makedirs(OUT, exist_ok=True)
     tmp = tempfile.mkdtemp()
     try:
         f, d = os.path.join(tmp, "files"), os.path.join(tmp, "disc")
         write(f, files()); os.makedirs(os.path.join(f, "emptydir"), exist_ok=True)
         write(d, disc())
+        r = os.path.join(tmp, "renamed")
+        write(r, renamed(disc()))
+        if only == "renamed":
+            seven("disc-renamed.7z", r, "-m0=lzma2", "-mx=5")
+            return
         seven("files-lzma2-solid.7z", f, "-m0=lzma2:d=64k", "-mx=9", "-ms=on")
         seven("files-lzma.7z", f, "-m0=lzma", "-ms=off")
         seven("files-copy.7z", f, "-mx=0")
@@ -83,7 +93,8 @@ def main():
         seven("refuse-bcj.7z", f, "-m0=bcj", "-m1=lzma2", names=["text"])
         seven("disc-solid.7z", d, "-m0=lzma2", "-ms=on", "-mx=5")
         seven("disc-separate.7z", d, "-m0=lzma2", "-ms=off", "-mx=5")
+        seven("disc-renamed.7z", r, "-m0=lzma2", "-mx=5")
     finally:
         shutil.rmtree(tmp)
 
-main()
+main(os.environ.get("ONLY"))

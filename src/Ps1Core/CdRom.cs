@@ -28,6 +28,9 @@ public sealed class CdRom
     [NonState] public CdImage? Disc;
     /// <summary>The disc's licence region letter ('A', 'E', 'I'), 0 when none.</summary>
     [NonState] public byte Region;
+    /// <summary>For investigating (NesTest ps1bios trace --cd): told each command with its parameters and each interrupt the drive
+    /// raises; not part of the state.</summary>
+    [NonState] public Action<string>? Trace;
 
     // host interface
     public int Bank;
@@ -249,6 +252,7 @@ public sealed class CdRom
         ResultCount = bytes.Length;
         ResultPos = 0;
         IntFlags = (byte)((IntFlags & ~7) | irq);
+        Trace?.Invoke($"INT{irq} {Convert.ToHexString(bytes)}");
         UpdateIrq();
     }
 
@@ -281,6 +285,7 @@ public sealed class CdRom
         ParamCount = 0;
         byte c = Command;
         bool disc = Disc != null;
+        Trace?.Invoke($"command {c:X2} {Convert.ToHexString(Params, 0, Math.Min(n, Params.Length))} (stat {Stat:X2}, mode {Mode:X2}, lba {Lba}{(Reading ? ", reading" : "")})");
         switch (c)
         {
             case 0x01: // Nop

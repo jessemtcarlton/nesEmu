@@ -64,7 +64,11 @@ public sealed partial class CdImage : IDisposable
     /// only); without it the files are opened next to the cue sheet. Throws <see cref="InvalidDataException"/> with a message for the
     /// user when the image cannot be used (a missing track file, an unknown track type, a file too short for its tracks).
     /// </summary>
-    public static CdImage Open(string path, Func<string, Stream>? resolve = null)
+    public static CdImage Open(string path, Func<string, Stream>? resolve = null) => Open(path, resolve, null);
+
+    /// <summary><see cref="Open(string, Func{string, Stream}?)"/>, with the names of the files beside the sheet in the archive it
+    /// came from (<paramref name="archiveFiles"/>; null for a file on disk).</summary>
+    static CdImage Open(string path, Func<string, Stream>? resolve, IReadOnlyCollection<string>? archiveFiles)
     {
         ArgumentNullException.ThrowIfNull(path);
         if (IsZipName(path)) return OpenZip(path, resolve); // a disc kept in a zip, read in place (CdImage.Zip.cs)
@@ -79,6 +83,7 @@ public sealed partial class CdImage : IDisposable
 #pragma warning restore CA2000
         }
         string dir = Path.GetDirectoryName(Path.GetFullPath(path)) ?? ".";
+        bool byPath = resolve == null;
         resolve ??= name => OpenBeside(dir, name);
         if (Path.GetExtension(path).Equals(".chd", StringComparison.OrdinalIgnoreCase))
         {
@@ -100,6 +105,22 @@ public sealed partial class CdImage : IDisposable
         string sheetName = Path.GetFileName(path);
         var sheet = Path.GetExtension(path).Equals(".ccd", StringComparison.OrdinalIgnoreCase)
             ? CloneCdSheet.Parse(text, CloneCdSheet.ImageName(sheetName)) : CueSheet.Parse(text);
+        // a one-file sheet naming a track file that is not there, beside a file renamed after the sheet (RenamedTrack)
+        IReadOnlyCollection<string>? beside = archiveFiles;
+        if (beside == null && byPath)
+        {
+            try { beside = Directory.EnumerateFiles(dir).Select(f => Path.GetFileName(f)).ToArray(); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { beside = null; }
+        }
+        if (beside != null)
+        {
+            if (RenamedTrack(sheetName, sheet, beside, archiveFiles != null) is { } renamed)
+            {
+                Func<string, Stream> inner = resolve;
+                string only = Path.GetFileName(sheet.Files[0].Name.Replace('\\', '/'));
+                resolve = n => Path.GetFileName(n.Replace('\\', '/')).Equals(only, StringComparison.OrdinalIgnoreCase) ? inner(renamed) : inner(n);
+            }
+        }
         return FromCue(sheetName, sheet, resolve);
     }
 
@@ -117,7 +138,9 @@ public sealed partial class CdImage : IDisposable
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }
         }
-        if (!File.Exists(p)) throw new InvalidDataException($"The CD's track file {Path.GetFileName(name)} was not found next to its cue sheet.");
+        if (!File.Exists(p))
+            throw new InvalidDataException(File.Exists(p + ".ecm") ? EcmMessage(Path.GetFileName(p))
+                : $"The CD's track file {Path.GetFileName(name)} was not found next to its cue sheet.");
         return new FileStream(p, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, FileOptions.RandomAccess);
     }
 
@@ -192,6 +215,16 @@ public sealed partial class CdImage : IDisposable
         var vPregapStart = new long[n];
         var vInFileEnd = new long[n];
         long vDiscEnd = 0;
+        // a track's INDEX 00, or its INDEX 01 when it has none or when the INDEX 00 lies before the previous track's INDEX 01 in
+        // the same file (a damaged sheet: a mistyped time; the gap is then left in the previous track)
+        long Start0(int k)
+        {
+            var tk = cue.Tracks[k];
+            long one = tk.Index1!.Value;
+            if (tk.Index0 is not { } zero) return one;
+            if (k > 0 && cue.Tracks[k - 1].File == tk.File && zero < cue.Tracks[k - 1].Index1!.Value) return one;
+            return zero;
+        }
         for (int i = 0; i < n; i++)
         {
             var t = cue.Tracks[i];
@@ -204,7 +237,7 @@ public sealed partial class CdImage : IDisposable
             }
             inserted += t.Pregap;
             long idx1 = t.Index1!.Value;
-            long idx0 = t.Index0 ?? idx1;
+            long idx0 = Start0(i);
             if (idx0 > idx1) throw new InvalidDataException($"Track {t.Number}'s INDEX 00 comes after its INDEX 01.");
             if (idx0 < frameBase) throw new InvalidDataException($"Track {t.Number} of the cue sheet starts before the track before it.");
             byteBase += (idx0 - frameBase) * prevSize;
@@ -218,7 +251,7 @@ public sealed partial class CdImage : IDisposable
             vPregapStart[i] = vFileBase + inserted + idx0 - t.Pregap;
             // this track's sectors in its file end where the next track's begin (its INDEX 00), else at the file's end
             bool lastInFile = i + 1 == n || cue.Tracks[i + 1].File != file;
-            long fileEnd = lastInFile ? fileFrames : cue.Tracks[i + 1].Index0 ?? cue.Tracks[i + 1].Index1!.Value;
+            long fileEnd = lastInFile ? fileFrames : Start0(i + 1);
             if (fileEnd < idx1) throw new InvalidDataException($"Track {cue.Tracks[i + 1].Number} of the cue sheet starts before track {t.Number}.");
             vInFileEnd[i] = vStart[i] + (fileEnd - idx1);
             inserted += t.Postgap;
@@ -233,7 +266,7 @@ public sealed partial class CdImage : IDisposable
             long end = (i + 1 < n ? vPregapStart[i + 1] : vDiscEnd) - origin;
             if (end < start) end = start;
             if (end > MaxSectors) throw new InvalidDataException("The cue sheet's tracks are longer than a CD.");
-            long idx1 = t.Index1!.Value, idx0 = t.Index0 ?? idx1;
+            long idx1 = t.Index1!.Value, idx0 = Start0(i);
             int control = (t.Type != CdTrackType.Audio ? 4 : 0) | (t.PreEmphasis ? 1 : 0) | (t.CopyPermitted ? 2 : 0) | (t.FourChannel ? 8 : 0);
             list[i] = new CdTrack
             {

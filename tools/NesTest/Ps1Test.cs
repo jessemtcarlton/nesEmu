@@ -349,6 +349,19 @@ static partial class Ps1Test
         uint e3 = BitConverter.ToUInt32(m.Ram, 0x100C), e0 = BitConverter.ToUInt32(m.Ram, 0x1000);
         Check(e3 == 0x1008 && e0 == 0xFFFFFF && (m.Read32(0x1F8010E8) & 0x01000000) == 0, $"DMA: OTC links the table ({e3:X}, {e0:X})");
         Check((m.Read32(0x1F8010F4) & 0xC0000000) == 0xC0000000 && (m.IStat & 8) != 0, $"DMA: channel 6's flag and the master flag raise IRQ 3 (DICR {m.Read32(0x1F8010F4):X8})");
+        // without the master enable the channel's flag is still set, but bit 31 and IRQ 3 stay off until the master is enabled
+        var m2 = Machine(Loop, Nop);
+        m2.Write32(0x1F8010F0, 0x08000000 | 0x07654321);
+        m2.Write32(0x1F8010F4, 1u << 22);                 // channel 6's interrupt, no master enable
+        m2.Write32(0x1F801074, 1u << 3);
+        m2.Write32(0x1F8010E0, 0x100C);
+        m2.Write32(0x1F8010E4, 4);
+        m2.Write32(0x1F8010E8, 0x11000002);
+        uint flagOnly = m2.Read32(0x1F8010F4);
+        bool quiet = (m2.IStat & 8) == 0;
+        m2.Write32(0x1F8010F4, 0x00800000 | 1u << 22);    // the master enabled afterwards (the flag written as 0: kept)
+        Check(flagOnly == 0x40400000 && quiet && (m2.Read32(0x1F8010F4) & 0xC0000000) == 0xC0000000 && (m2.IStat & 8) != 0,
+            $"DMA: without the master enable the flag is set alone (DICR {flagOnly:X8}, IRQ 3 {(quiet ? "off" : "on")}); enabling the master then raises bit 31 and IRQ 3 (DICR {m2.Read32(0x1F8010F4):X8})");
 
         // timer 0 on the system clock counts cycles
         m.Write32(0x1F801104, 0);

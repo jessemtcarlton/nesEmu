@@ -48,7 +48,7 @@ public sealed partial class CdImage
             {
                 uint o = BinaryPrimitives.ReadUInt32LittleEndian(t[(i * 4)..]);
                 if (o == 0) break;
-                if (psar + o + PbpDataStart > s.Length) throw new InvalidDataException($"{name} is damaged (disc {i + 1} is outside the file).");
+                if (psar + o + PbpDataStart > s.Length) throw new InvalidDataException($"{name} is encrypted (a PlayStation Store download) or damaged: its disc list points outside the file.");
                 list.Add(psar + o);
             }
             if (list.Count == 0) throw new InvalidDataException($"{name} lists no discs.");
@@ -167,7 +167,9 @@ public sealed partial class CdImage
             else if (IsBcd(point) && Bcd(point) is >= 1 and <= MaxTracks && lba >= 0) starts[Bcd(point)] = (lba, head[e] >> 4);
         }
         int sectors = (int)Math.Min(view.Length / RawSectorSize, MaxSectors);
-        if (lead <= 0 || lead > MaxSectors) lead = sectors;
+        // the longer of the lead-out and the blocks: an eboot at hand gives a lead-out (27:19:22) far short of its disc, whose
+        // blocks hold every sector of the disc as ripped (191,230 of them); blocks past the disc read as the zeros they hold
+        if (lead <= 0 || lead > MaxSectors || lead < sectors) lead = sectors;
         if (starts.Count == 0 || !starts.ContainsKey(1)) starts[1] = (0, 4);
         var list = new List<CdTrack>();
         var keys = starts.Keys.ToList();

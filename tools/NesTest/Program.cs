@@ -70,7 +70,7 @@ using NesCore;
 //   NesTest statewalk [gb] [gbc] [snes] [gba] [pce] [md] [sms]     (hostile state-file walk of the cores alone, CoreTest.StateWalk.cs)
 //   NesTest keyboardtest                                           (emulated keyboards: typing, bindings, movies, netplay, display, Lua; KeyboardTest.cs)
 //   NesTest mediatest                                              (removable media: commands, bay, overlays, states, sets, CD images and CHD; MediaTest.cs)
-//   NesTest archivetest [--fuzz N]                                 (the 7z reader: coders, games and discs in 7z, refusals, fuzzing; ArchiveTest.cs)
+//   NesTest archivetest [--fuzz N] [--list <file.7z>]              (the 7z reader: coders, games and discs in 7z, refusals, fuzzing; --list: names only; ArchiveTest.cs)
 //   NesTest chdverify <file.chd|dir>... [--extract <dir>]          (decode every hunk of CHDs, check CRCs and SHA-1s, speed; ChdVerify.cs)
 //   NesTest scdprobe <disc> [--bios builtin|dir] [--frames n] [--trace f] [--romdiff hex] [--wmap] ...  (where a Sega CD disc stops; ScdProbe.cs)
 //   NesTest scdromcall <disc> <bios dir> <hex addr> [--frames n] [--a1 hex ...]         (a black-box call of a boot ROM routine on an original BIOS; ScdProbe.cs)

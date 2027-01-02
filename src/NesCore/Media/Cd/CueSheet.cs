@@ -52,7 +52,8 @@ public sealed class CueSheet
             try { cue.Line(words); }
             catch (FormatException e) { throw new InvalidDataException($"Cue sheet line {lineNo}: {e.Message}", e); }
         }
-        if (cue._tracks.Count == 0) throw new InvalidDataException("The cue sheet names no tracks.");
+        if (cue._tracks.Count == 0)
+            throw new InvalidDataException(string.IsNullOrWhiteSpace(text) ? "The cue sheet is empty." : "The cue sheet names no tracks.");
         foreach (var t in cue._tracks)
             if (t.Index1 == null) throw new InvalidDataException($"Track {t.Number} of the cue sheet has no INDEX 01.");
         for (int i = 1; i < cue._tracks.Count; i++)

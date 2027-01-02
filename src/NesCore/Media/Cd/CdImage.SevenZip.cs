@@ -61,10 +61,13 @@ public sealed partial class CdImage
             List<SevenZipEntry> named;
             string sheetName = image.FileName;
             if (image.Size > CueSheet.MaxBytes) throw new InvalidDataException($"{sheetName} is too large for a cue sheet.");
+            var besideNames = beside.Select(e => e.FileName).ToList();
             if (SevenZipArchive.BytesBefore(image) <= SheetFirstLimit)
             {
                 sheetBytes = arc.ReadEntry(image, CueSheet.MaxBytes);
-                var names = SheetFiles(ParseSheet(sheetBytes, sheetName)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                var first = ParseSheet(sheetBytes, sheetName);
+                var names = SheetFiles(first).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                if (RenamedTrack(sheetName, first, besideNames, true) is { } renamed) names.Add(renamed);
                 named = beside.Where(e => names.Contains(e.FileName)).ToList();
                 Unpack(arc, named, unpacked, null, arcName);
             }
@@ -76,13 +79,18 @@ public sealed partial class CdImage
                 sheetBytes = ms.ToArray();
             }
             var sheet = ParseSheet(sheetBytes, sheetName);
-            var keep = SheetFiles(sheet).Select(n => Path.GetFileName(n.Replace('\\', '/'))).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var keep = SheetFiles(sheet).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            string? alias = RenamedTrack(sheetName, sheet, besideNames, true);
+            if (alias != null) keep.Add(alias);
             foreach (var k in unpacked.Keys.Where(k => !keep.Contains(k)).ToList()) { unpacked[k].Dispose(); unpacked.Remove(k); }
             var given = new Dictionary<string, Stream>(unpacked, StringComparer.OrdinalIgnoreCase);
             Stream Resolve(string name)
             {
                 string want = Path.GetFileName(name.Replace('\\', '/'));
-                if (!given.Remove(want, out var track)) throw new InvalidDataException($"The CD's track file {want} is not in {arcName}.");
+                if (!given.ContainsKey(want) && alias != null) want = alias;
+                if (!given.Remove(want, out var track))
+                    throw new InvalidDataException(besideNames.Contains(want + ".ecm", StringComparer.OrdinalIgnoreCase) ? EcmMessage(want)
+                        : $"The CD's track file {want} is not in {arcName}.");
                 track.Position = 0;
                 return track;
             }
@@ -103,6 +111,32 @@ public sealed partial class CdImage
         return Path.GetExtension(sheetName).Equals(".ccd", StringComparison.OrdinalIgnoreCase)
             ? CloneCdSheet.Parse(text, CloneCdSheet.ImageName(sheetName)) : CueSheet.Parse(text);
     }
+
+    /// <summary>
+    /// The file a one-file sheet means when the name it gives is not among <paramref name="files"/> (the files beside it): a rip's
+    /// track file renamed after the sheet and the sheet left naming the old one. Taken: the file named as the sheet with .bin or
+    /// .img (or the sheet's whole name with .bin: "X.img.cue" and "X.img.bin"), else, in an archive (<paramref name="oneGame"/>:
+    /// the files are one game's), the only .bin / .img beside it; null when the named file is there, the sheet names several
+    /// files, or nothing fits.
+    /// </summary>
+    internal static string? RenamedTrack(string sheetName, CueSheet sheet, IReadOnlyCollection<string> files, bool oneGame)
+    {
+        var named = SheetFiles(sheet).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        if (named.Count != 1 || files.Contains(named[0], StringComparer.OrdinalIgnoreCase)) return null;
+        string stem = Path.GetFileNameWithoutExtension(sheetName);
+        foreach (var guess in new[] { stem + ".bin", stem + ".img", Path.GetFileNameWithoutExtension(stem) + ".bin" })
+        {
+            var hit = files.FirstOrDefault(f => f.Equals(guess, StringComparison.OrdinalIgnoreCase));
+            if (hit != null) return hit;
+        }
+        if (!oneGame) return null;
+        var tracks = files.Where(f => Path.GetExtension(f).ToLowerInvariant() is ".bin" or ".img").ToList();
+        return tracks.Count == 1 ? tracks[0] : null;
+    }
+
+    /// <summary>The refusal of a track file kept ECM-packed (name.ecm), a form BeamRacer does not unpack.</summary>
+    internal static string EcmMessage(string name) =>
+        $"The CD's track file {name} is ECM-packed ({name}.ecm), which BeamRacer does not read: unpack it with an ECM tool first.";
 
     static IEnumerable<string> SheetFiles(CueSheet sheet) => sheet.Files.Select(f => Path.GetFileName(f.Name.Replace('\\', '/')));
 

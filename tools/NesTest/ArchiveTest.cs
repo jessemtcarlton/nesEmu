@@ -28,6 +28,13 @@ static class ArchiveTest
 
     public static int Run(string[] args)
     {
+        if (args.Length > 2 && args[1] == "--list")
+        {
+            // the names, sizes and blocks of a 7z's files (never their bytes), for looking at a user's archive
+            using var arc = SevenZipArchive.Open(args[2]);
+            foreach (var e in arc.Entries) Console.WriteLine($"{(e.IsDirectory ? "dir " : "file")}  {e.Size,12}  {e.Name}");
+            return 0;
+        }
         int fuzz = 1500;
         for (int i = 1; i < args.Length; i++) if (args[i] == "--fuzz" && i + 1 < args.Length) fuzz = int.Parse(args[++i], System.Globalization.CultureInfo.InvariantCulture);
         return RunAll(fuzz);
@@ -41,11 +48,12 @@ static class ArchiveTest
             Console.WriteLine("FAIL  archivetest: run from the repository root (tools/NesTest/fixtures/archives)");
             return 1;
         }
-        Coders();
-        Games();
-        Discs();
-        Refusals();
-        Fuzz(fuzz);
+        // a section whose own reference archive is refused (a broken decoder) fails, and the others still run
+        foreach (var (name, part) in new (string, Action)[] { ("coders", Coders), ("games", Games), ("discs", Discs), ("refusals", Refusals), ("fuzz", () => Fuzz(fuzz)) })
+        {
+            try { part(); }
+            catch (InvalidDataException e) { Check(false, $"{name}: a test archive was refused: {e.Message}"); }
+        }
         Console.WriteLine(_fail == 0 ? "archivetest: all passed" : $"archivetest: {_fail} FAILED");
         return _fail == 0 ? 0 : 1;
     }
@@ -111,6 +119,9 @@ static class ArchiveTest
         var cart = NesCore.Cartridge.Load(nes, bytes, "tiny.7z");
         Check(cart != null, "game: the NES loads a cartridge from a 7z");
         Check(NesCore.Systems.RomProbe.OfFile(Fx("nes-lzma.7z")).System == ConsoleSystem.Nes, "game: the library's probe of a 7z on disk (NES)");
+        int looseMapper = NesCore.Systems.RomProbe.OfStream(new MemoryStream(loose), "tiny.nes").Mapper;
+        int mapper7z = NesCore.Systems.RomProbe.OfFile(Fx("nes-lzma.7z")).Mapper;
+        Check(looseMapper >= 0 && mapper7z == looseMapper, $"game: the library's probe reads the mapper inside a 7z ({mapper7z}, loose {looseMapper})");
         Check(NesCore.Library.RomIndex.IsRom("x.7z") && NesCore.Library.RomIndex.IsRom("EBOOT.PBP"), "library: .7z and .pbp files are listed");
     }
 
@@ -154,6 +165,51 @@ static class ArchiveTest
             var (discs, _, _) = NesEmu.EmulatorHost.OpenDiscSet(Fx("disc-solid.7z"));
             Check(discs.Count == 1 && discs[0].Tracks.Count == 2, "disc: the hosts' disc set opens a 7z");
             foreach (var d in discs) d.Dispose();
+            // a one-track sheet naming an older name of its track file (RenamedTrack): in a 7z and loose
+            var track1 = new byte[CdImage.RawSectorSize];
+            var got = new byte[CdImage.RawSectorSize];
+            reference.ReadRaw(16, track1);
+            try
+            {
+                using var renamed = CdImage.Open(Fx("disc-renamed.7z"));
+                Check(renamed.Tracks.Count == 1 && renamed.Tracks[0].Length == 300 && renamed.ReadRaw(16, got) && got.AsSpan().SequenceEqual(track1),
+                    "disc disc-renamed.7z: a sheet naming OLDRIP.BIN opens the one .bin beside it");
+            }
+            catch (InvalidDataException e) { Check(false, $"disc disc-renamed.7z: {e.Message}"); }
+            string ren = Path.Combine(loose, "renamed");
+            Directory.CreateDirectory(ren);
+            using (var a = SevenZipArchive.Open(Fx("disc-renamed.7z")))
+                foreach (var e in a.Entries) File.WriteAllBytes(Path.Combine(ren, e.FileName), a.ReadEntry(e, 64 << 20));
+            File.WriteAllBytes(Path.Combine(ren, "Other Game.bin"), new byte[CdImage.RawSectorSize * 4]); // another game's file beside it
+            try
+            {
+                using var renamed = CdImage.Open(Path.Combine(ren, "Renamed Disc.cue"));
+                Check(renamed.Tracks[0].Length == 300 && renamed.ReadRaw(16, got) && got.AsSpan().SequenceEqual(track1),
+                    "disc: a loose sheet naming OLDRIP.BIN opens the .bin named after the sheet (another game's .bin beside it)");
+            }
+            catch (InvalidDataException e) { Check(false, $"disc: a loose renamed sheet: {e.Message}"); }
+            File.Delete(Path.Combine(ren, "Renamed Disc.bin"));
+            string? gone = Refused(() => CdImage.Open(Path.Combine(ren, "Renamed Disc.cue")).Dispose());
+            Check(gone != null && gone.Contains("OLDRIP.BIN", StringComparison.Ordinal), $"disc: without a file named after the sheet and more than one .bin, the missing file is named: {gone}");
+            // a track file kept ECM-packed beside its sheet: refused, saying so
+            File.WriteAllText(Path.Combine(ren, "Ecm Disc.cue"), "FILE \"Ecm Disc.img\" BINARY\r\n  TRACK 01 MODE2/2352\r\n    INDEX 01 00:00:00\r\n");
+            File.WriteAllBytes(Path.Combine(ren, "Ecm Disc.img.ecm"), new byte[64]);
+            string? ecm = Refused(() => CdImage.Open(Path.Combine(ren, "Ecm Disc.cue")).Dispose());
+            Check(ecm != null && ecm.Contains("ECM", StringComparison.Ordinal), $"disc: an ECM-packed track file is named as such: {ecm}");
+            // a damaged sheet: track 3's INDEX 00 mistyped to before track 2's INDEX 01 (as a rip's sheet at hand has it)
+            string dmg = Path.Combine(loose, "damaged");
+            Directory.CreateDirectory(dmg);
+            var one = File.ReadAllBytes(Path.Combine(loose, "Test Disc (Track 1).bin"));
+            File.WriteAllBytes(Path.Combine(dmg, "Damaged.bin"), [.. one, .. new byte[CdImage.RawSectorSize * 100]]);
+            File.WriteAllText(Path.Combine(dmg, "Damaged.cue"), "FILE \"Damaged.bin\" BINARY\r\n  TRACK 01 MODE1/2352\r\n    INDEX 01 00:00:00\r\n" +
+                "  TRACK 02 AUDIO\r\n    INDEX 01 00:04:00\r\n  TRACK 03 AUDIO\r\n    INDEX 00 00:03:00\r\n    INDEX 01 00:05:00\r\n");
+            try
+            {
+                using var d = CdImage.Open(Path.Combine(dmg, "Damaged.cue"));
+                Check(d.Tracks.Count == 3 && d.Tracks[1].Start == 300 && d.Tracks[1].Length == 75 && d.Tracks[2].Start == 375 && d.Tracks[2].Pregap == 0 && d.LeadOut == 400,
+                    "sheet: an INDEX 00 before the previous track's INDEX 01 is ignored (tracks at 0, 300, 375; lead-out 400)");
+            }
+            catch (InvalidDataException e) { Check(false, $"sheet: a damaged INDEX 00: {e.Message}"); }
         }
         finally { Directory.Delete(loose, true); }
     }

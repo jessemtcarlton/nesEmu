@@ -240,6 +240,11 @@ has not been measured.
 ## Not done yet
 
 - Encrypted `.pbp` eboots (PlayStation Store downloads): refused; a multi-disc eboot and one with CD audio are tested only on eboots the test writes.
+- Games that stop on the user's BIOS but run on the built-in one (the full sweep's group A, below): Atari Collection 2 writes past
+  the top of RAM about 100 frames into the game, over the exception vector, and jumps to address 0; the others go black or
+  stop changing. The cause is not found.
+- Games with no picture on the built-in BIOS that run on SCPH-1001 (group B): D, Policenauts, Vigilante 8; they call no
+  missing function, and the cause is not found.
 - DualShock pads on a multitap's sockets (each answers as a digital pad).
 - The card in slot 2 in libretro (its save memory is card 1 only).
 - RetroAchievements: the disc hash is written (`Ps1Disc.AchievementsHash`, from RetroAchievements' "Game Identification"), the
@@ -254,7 +259,8 @@ has not been measured.
 `NesTest ps1test` runs hand-worked checks of the CPU (delay slots, exceptions), the GTE, the rasteriser's pixels, DMA, the
 timers and the vertical blank's period, CD command sequences on a disc image it builds, the pad and memory card protocol
 (both slots, the analog start), save states, GPUSTAT bit 31 in 480-line blanking, byte stores to DICR, the RetroAchievements
-hash and an .m3u disc swap on discs it builds; with `--bios` and `--disc` it boots each disc for a bounded number of frames and records how far it got
+hash, an .m3u disc swap on discs it builds, and PSP eboots it writes (single and multi-disc, stored and deflated blocks,
+an audio track in the TOC, encrypted, cut short and damaged ones refused); with `--bios` and `--disc` it boots each disc for a bounded number of frames and records how far it got
 (`--json docs/site/data/compat/ps1.json`; `--press N` presses Start and Cross in turn from frame N to get past title screens,
 `--notes` adds what a person saw in the `--shots` pictures, `--fastboot` boots with fast boot). `NesTest coretest` checks determinism, rewind, run-ahead, netplay and movies with
 `PS1_BIOS` set (and on the built-in BIOS without it). The debugger and the viewers run on a stand-in boot ROM of a few instructions (no BIOS): `disasmtest`,
@@ -290,7 +296,7 @@ built-in BIOS starts 100 to 900 frames earlier, so the two columns are not at th
 | Tail Concerto (USA) | boot program at frame 172; game code 3373, pictures 2460, 8 different at the end | boot program at frame 1027; game code 3114, pictures 3389, 8 different at the end |
 | Resident Evil 1[Director's Cut] | boot program at frame 141; game code 3440, pictures 2580, 8 different at the end | boot program at frame 998; game code 3189, pictures 3375, 8 different at the end |
 
-The two `.pbp` eboots were left out (not supported). No disc called a function the built-in BIOS lacks, and none raised
+The two `.pbp` eboots were left out (they were not read then; the full sweep below has them). No disc called a function the built-in BIOS lacks, and none raised
 SystemError. Every disc runs its own code on both BIOSes, and the last pictures (`--shots <dir>` saves the frame before the
 first press and the last one) were looked at: on 2026-12-31, before the memory card events were fixed, Final Fantasy
 Tactics, Chrono Trigger, Silent Hill, Tail Concerto, Final Fantasy VI (both copies) and Resident Evil 3 ended on one or two
@@ -300,3 +306,38 @@ deliver (SwCARD after _card_info; [errata](../errata.md)). Now each ends on the 
 opening text). Two stay on one screen on both BIOSes, which is what the disc does there, not the BIOS: Chrono Cross disc 2
 asks for disc 1, and Chrono Trigger stays on "Checking MEMORY CARD!" with the blank card the test inserts (also at frame
 6000 on both, calling _card_info every four frames; whether it does so on a console with a blank card is unverified).
+
+### The full library sweep (2027-01-02)
+
+Every disc of the user's PlayStation set (143 files: 61 `.cue`, 7 `.ccd`, 1 `.iso`, 26 `.7z`, 48 `.pbp`; the set has no
+`.chd`, `.m3u` or `.zip`; five with the title of another are counted once), 5400 frames each with Start and Cross pressed in turn from frame 2000, on SCPH-1001 and on the built-in
+BIOS ([compatibility list](../compat/ps1.md), both BIOSes); "partial" is a disc that runs
+its code but whose picture stops changing or stays black, and the last pictures were looked at:
+
+| | SCPH-1001 | Built-in BIOS |
+|---|---|---|
+| Titles | 138 | 138 |
+| Boot (the picture still changing at the end) | 53 | 61 |
+| Partial | 36 | 19 |
+| Fail | 49 | 58 |
+
+What the failures are:
+
+| Group | Titles | SCPH-1001 | Built-in BIOS | Reason |
+|---|---|---|---|---|
+| Encrypted eboots | 45 (NPxx Store downloads, Crash Bandicoot's SCUS94900) | refused | refused | PlayStation Store eboots are encrypted; only eboots made from a disc are read |
+| Placeholders | 3 (SLUS-00594, SLUS-00776, SLUS-01066) | refused | refused | empty `.cue` files and a 0-byte `.bin` (Bleemsync folders, not discs) |
+| ECM | 1 (Tomba 2 in a 7z) | refused | refused | the track is ECM-packed (`.img.ecm`); the message says to unpack it |
+| Waits on a correct screen | 22 (BrainDead 13, D, Parasite Eve II and Chrono Cross later discs asking for disc 1; Chrono Cross disc 1's name entry; Lunar's and Xenogears' card menus; Gran Turismo 2's garage; Policenauts' and Road Rash 3D's titles) | partial | partial (D and Policenauts: no picture) | not a fault: the disc waits for the player there, as it does on SCPH-1001's pictures |
+| Group A | 10 (Atari Collection 2, Blazing Dragons, Mortal Kombat Trilogy, Road Rash, each also in a 7z; Duke Nukem Total Meltdown; Blood Omen) | black or stuck | boot | Atari Collection 2 writes past the top of RAM over the exception vector about 100 frames into the game and jumps to 0; the others not traced; cause not found |
+| Group B | 12 (D's three discs and Kagero, each also in a 7z; Policenauts' two discs; Vigilante 8; Tony Hawk's Pro Skater 2) | run | no picture (9) or stuck (3) | the built-in BIOS: they call no missing function; cause not found |
+| BrainDead 13 disc 1 | 2 | black | black | a full-motion-video game; cause not found |
+
+Crash Bandicoot (two copies, counted partial on SCPH-1001) ends in the first level with Crash jumping to the pressed Cross
+button on both BIOSes (in play, not stuck),
+and Chrono Cross disc 1 on its name entry screen (the pressed buttons type letters), so neither picture that stops changing
+is a fault. Fixed in this sitting from the sweep: a sheet whose track file was renamed with the image (Blood Omen's
+`RPG-LKBO.BIN`, Soul Reaver's `D:\` path, in a folder or an archive), an `INDEX 00` before the previous track's `INDEX 01`
+(Mortal Kombat Trilogy's sheet), an eboot whose TOC lead-out is shorter than its data (it stopped on the licence screen;
+the longer of the two is taken), ECM tracks named instead of "missing", and DICR's channel flags set without the master
+enable (psx-spx; no disc at hand was seen to change).

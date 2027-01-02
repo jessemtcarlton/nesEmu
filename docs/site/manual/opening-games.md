@@ -72,6 +72,10 @@ Source: `NesCore.Systems.RomFiles` and the Open dialog filter in `src/NesEmu/Mai
   unpacked as it opens, into temporary files in the system's temporary folder (`BeamRacer\unpacked`; on Android the app's
   cache) that are deleted when the disc is closed: opening takes some seconds per 100 MB, and needs that much free space on
   the drive (the app says so when it is missing). Only the files the cue sheet names are kept.
+- A cue sheet with one track file that names a file that is not there (the file was renamed after the sheet, and the sheet
+  still names the old one, e.g. `RPG-LKBO.BIN`) opens the `.bin` or `.img` named like the sheet; in a zip or 7z, also the only
+  `.bin` / `.img` beside it. A sheet whose INDEX 00 time lies before the track before it (a mistyped time) opens with that
+  gap left in the track before. A track file kept ECM-packed (`.ecm`) is refused, saying so: unpack it with an ECM tool first.
 - A **PSP eboot** (`EBOOT.PBP`, a PlayStation game packed for the PSP) opens as its discs: a multi-disc eboot gives all of them
   in the Media menu's CD drive. The library lists it by the title inside it. Eboots made from a disc (popstation-style) work;
   eboots sold on the PlayStation Store are encrypted and refused ("... is encrypted (a PlayStation Store download)").
@@ -146,7 +150,8 @@ A `.zip` or a `.7z` opens like the file inside it:
   too. A cartridge game in a 7z is unpacked into memory (at most 256 MB together); a disc is unpacked to temporary files (see
   "Discs"). Refused with a message: encrypted (password-protected) archives, and archives packed with PPMd, BZip2, Deflate64 or
   the executable filters (BCJ, BCJ2); repack those with 7-Zip's default method. A damaged archive (a CRC that does not match)
-  is refused, never opened half-read. On Android the library lists a 7z by its set folder's name ("Sony - Playstation", "Nintendo - Game Boy"), since it cannot look inside without copying it; a 7z elsewhere is not listed but still opens.
+  is refused, never opened half-read. On the desktop the library lists a 7z like a zip, by its first game (an NES game's
+  mapper read from its header unless 4 MB of a solid archive would have to be unpacked first). On Android the library lists a 7z by its set folder's name ("Sony - Playstation", "Nintendo - Game Boy"), since it cannot look inside without copying it; a 7z elsewhere is not listed but still opens.
 
 ## Super NES MSU-1 files
 

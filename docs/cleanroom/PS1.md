@@ -57,6 +57,11 @@ PS-X EXE header's addresses, [SPX]) and starts it there instead, as a loaded EXE
   are 16-bit there: an odd-byte store is shifted into the high byte of the 16-bit port.
 - **DICR bit 31.** A write that changes nothing in the flags must not make bit 31 (the master flag) rise again; the IRQ line
   takes its edge from the old value. When the bit was recomputed from zero on every write, the BIOS shell had an interrupt storm.
+- **DICR's channel flags without the master enable.** [SPX] gives bits 16-22 as each channel's interrupt enable and bit 23 as
+  the master enable, which only lets the flags (24-30) raise bit 31. The core had set a channel's flag only when bit 23 was
+  on as well, so a program that polls the flag with the master off never saw its transfer end. The flag is now set by the
+  channel's own enable bit (`Dma.Finish`; `ps1test` "DMA: without the master enable..."). No disc at hand was seen to
+  depend on it (the twelve discs re-run before and after the change gave the same numbers). Our misreading, not a document error.
 - **The vertical blank at power on.** If the GPU starts outside vertical blank, the first blank interrupt comes one line in and
   the first frame is short; starting in blank gives the 263-line frame from the start. [SPX] does not say where the beam is
   at reset; the core starts in blank (unverified on hardware).
@@ -331,7 +336,10 @@ never a sector's content:
   the disc's data at 100000h, a 16-bit length, then bytes that were zero in these eboots); blocks lie one after another.
 - A block is 16 raw sectors (9300h bytes): the eboots' blocks of length 9300h held the sectors as they are (sync pattern,
   header, mode 2, the ISO 9660 volume descriptor at sector 16), and shorter ones inflated (raw deflate, RFC 1951) to 9300h.
-  One eboot's index had more blocks than the TOC's lead-out: the TOC decides the disc's length.
+  One eboot's TOC gives a lead-out of 27:19:22 (122,797 sectors) while its index holds 191,232 sectors; the loose rip of the
+  same disc has 191,230, and the sectors compared by hash are the same apart from 16 (sectors 12-15, the last one and a few
+  scattered ones, presumably changed by the tool that made the eboot (unverified)). With the TOC's lead-out the game stopped on
+  the licence screen; the longer of the two is taken now.
 - The encrypted eboots (PlayStation Store downloads, 46 of the user's): "PSISOIMG0000" in the clear, but the TOC and the index
   are noise. BeamRacer refuses an eboot whose TOC does not start A0h / A1h / A2h with ADR 1, saying it is encrypted.
 - Audio tracks: their sectors are in the image like a .bin's, at the TOC's times (none of the eboots had one; the test's own
