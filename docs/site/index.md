@@ -28,9 +28,9 @@ BeamRacer is a multi-system emulator for Windows and Android written in C# (.NET
 |---|---|
 | Platforms | 8 done, 7 partial, 4 in progress, 1 queued |
 | Core and CPU projects | 22 (`src/*Core` besides NesCore, which holds the NES and the shared services) |
-| Source lines (non-blank C# and assembly) | 419,592 in 2,331 files |
+| Source lines (non-blank C# and assembly) | 421,291 in 2,347 files |
 | Test commands | 187 `NesTest` commands (`tools/NesTest/Program.cs`) |
-| Games checked by sweeps | 11,748 titles in 39 sets, 11,099 ok (94.5%) |
+| Games checked by sweeps | 12,022 titles in 39 sets, 11,322 ok (94.2%) |
 
 ## Platforms
 
@@ -57,7 +57,7 @@ Status: **done** (in both apps), **partial**, **in progress** (on a branch), **q
 | [Atari ST](#atari-st) | queued | - | - | - | - | 0 | - |
 | [PlayStation](#playstation) | in progress | PlayStation: 8 of 11 ok, 2026-12-30 | - | Original recommended; built-in optional | 14,354 | 4 | [core](cores/ps1.md), [compat](compat/ps1.md) |
 | [Saturn](#saturn) | in progress | Saturn: 33 of 53 ok, 2027-01-01 | - | Original only | 6,291 | 2 | [core](cores/saturn.md), [compat](compat/saturn.md) |
-| [Nintendo 64](#nintendo-64) | partial | Nintendo 64: 7 of 7 ok, 2027-01-01 | - | None needed | 8,010 | 4 | [core](cores/n64.md), [compat](compat/n64.md) |
+| [Nintendo 64](#nintendo-64) | partial | Nintendo 64: 230 of 281 ok, 2027-01-02 | - | None needed | 8,106 | 5 | [core](cores/n64.md), [compat](compat/n64.md) |
 
 ## Platforms and variants
 
@@ -417,15 +417,15 @@ Firmware: None: BeamRacer has no Saturn BIOS. Without one the core says what is 
 
 ### Nintendo 64
 
-Nintendo. Status: **partial**. The VR4300 with its FPU and TLB, the RSP running the games' own microcode, the RDP on a worker thread, the PIF and joybus with four controllers, the cartridge saves and the Controller Pak and Rumble Pak; booted through the cartridge's own IPL3 without Nintendo's PIF ROM. Opened by the Windows, Avalonia and Android apps and libretro (.z64, .v64, .n64 and zipped), with Settings > Nintendo 64, the pads with the stick and C buttons, battery saves, save states in the versioned format, rewind and run-ahead, the processor debugger (VR4300 and RSP), the framebuffer and TMEM viewers and GameShark codes. Seven commercial games run faster than full speed headless. Not yet: netplay, RetroAchievements, the VI's filters, the 6105 challenge; compatibility beyond the games measured is unknown.
+Nintendo. Status: **partial**. The VR4300 with its FPU and TLB, the RSP running the games' own microcode, the RDP on a worker thread, the PIF and joybus with four controllers, the cartridge saves and the Controller Pak and Rumble Pak; booted through the cartridge's own IPL3 without Nintendo's PIF ROM. Opened by the Windows, Avalonia and Android apps and libretro (.z64, .v64, .n64 and zipped), with Settings > Nintendo 64, the pads with the stick and C buttons, battery saves, save states in the versioned format, rewind and run-ahead, the processor debugger (VR4300 and RSP), the framebuffer and TMEM viewers and GameShark codes. Seven commercial games run faster than full speed headless; in a sweep of 281 cartridges 230 run with a moving picture, 34 stop and 17 show no picture. Not yet: netplay, RetroAchievements, the VI's filters, the 6105 challenge.
 
 | Variant | Status | Notes |
 |---|---|---|
 | VR4300 | in progress | MIPS III with 64-bit registers and 32-bit sign extension, delay slots and branch-likely, COP0 exceptions and interrupts, the TLB, Count / Compare, the FPU with FR mode, rounding modes and exceptions; caches not modelled; a decode cache |
 | RSP | in progress | the scalar unit, the vector unit with its accumulators and flags, DMEM / IMEM and DMA; the games' own microcode (no HLE); a decode cache cleared on IMEM writes |
 | RDP | in progress | the full command set, 1- and 2-cycle, fill and copy, combiner and blender, TMEM loads and tile descriptors, all texture formats, perspective, bilinear, Z, coverage and antialiased edges; on a bounded worker thread with RDRAM page fences; a fast pixel path (inputs worked out per mode, a fetch per texture format, spans, big triangles and rectangles split between up to four threads) checked bit for bit against the plain one; LOD details approximate |
-| MI, PI, SI, AI, VI, PIF / joybus | in progress | DMA and interrupt timing, controllers, Controller Pak and Rumble Pak with their CRCs, EEPROM, the RTC commands; the VI's 16- and 32-bit scan-out (its antialiasing and dedither filters not yet) |
-| Boot without the PIF ROM | in progress | the PIF's state set up, then the cartridge's IPL3 run (the CIC by the IPL3's CRC: 6101, 6102 and 6103 checked on games, 6106 and 7102 unverified); CIC 6105 and unknown IPL3s boot past their IPL3 |
+| MI, PI, SI, AI, VI, PIF / joybus | in progress | DMA and interrupt timing, controllers, Controller Pak (new paks formatted) and Rumble Pak with their CRCs, EEPROM, the RTC commands; the VI's 16- and 32-bit scan-out (its antialiasing and dedither filters not yet) |
+| Boot without the PIF ROM | in progress | the PIF's state set up, then the cartridge's IPL3 run (the CIC by the IPL3's CRC: 6101, 6102 and 6103 checked on games, 6106 and 7102 unverified); CIC 6105 and unknown IPL3s boot past their IPL3; osMemSize put in when the IPL3 hands over (its RDRAM sizing is not modelled) |
 | App wiring (Windows, Avalonia, Android, libretro) | partial | Windows, Avalonia: registration and detection in all three byte orders and zipped, the library (No-Intro names), Emulation > Nintendo 64 / Settings > Nintendo 64, four pads (A / B, Z on the left trigger, L / R on the shoulders, the stick on the left stick, the C buttons on the right stick), the Rumble Pak on each player's controller, battery saves, versioned save states, rewind, run-ahead, the debugger and viewers, GameShark codes. Android: the same core and settings, the pads, the touch controls on the Virtual Boy layout (left d-pad the stick, right d-pad the C buttons, L is Z), player 1's Rumble Pak on the phone's vibrator. libretro: beamracer_n64 with the save type, Expansion Pak and pak options, the RetroPad's left stick as the stick and the right stick as the C buttons (no rumble). Netplay and RetroAchievements are not offered. |
 
 Firmware: BeamRacer's own boot: it sets up what the PIF boot ROM leaves and runs the cartridge's IPL3. No Nintendo code is shipped. Not used. (A user's PIF ROM could be offered as an option later.)
@@ -627,7 +627,8 @@ As stated in the repository (the source column says where); `docsite` does not r
 | Nintendo 64 | Save-state size and save / load time on cartridges (the file and the raw snapshot of rewind, run-ahead and rollback), against the frame time | `NesTest n64test --part state --rom <file>... --frames 900 --press 400` | file 1.25-1.75 MB, save 12-15 ms, load 15-17 ms; raw snapshot 3.8-4.1 MB, save 0.9-1.4 ms, load 0.5-0.7 ms; frames 8.4-13.0 ms (Super Mario 64, GoldenEye 007, Ocarina of Time) | tools/NesTest/N64Test.cs |
 | Nintendo 64 | The apps' shared checks on the Nintendo 64 (BeamRacer's test cartridge with its pad and sound loop): four pads in the frame, determinism, rewind, run-ahead, rollback netplay in the test harness, movies; the named state format (states of the main builds load and run on the same frames, a later format, a cut state and an unknown layout refused); GameShark codes | `NesTest coretest; NesTest statecompat; NesTest statecompat --earlier <main build> --only n64; NesTest cheatsystest` | all passed | tools/NesTest/CoreTest.N64.cs, tools/NesTest/StateCompatTest.Cores.cs, tools/NesTest/CheatSystemsTest.cs |
 | Nintendo 64 | Fast paths against slow ones on games: the RDP worker and its fast pixel path, the RSP's SIMD, the waiting-loop skip and the decode caches on, then all off; every picture and the final state compared | `NesTest n64test --part async --rom <file>... --frames 1200 --press 400` | all equal on seven games (Super Mario 64, Mario Kart 64, GoldenEye 007, Star Fox 64, Wave Race 64, Ocarina of Time, Banjo-Kazooie) | tools/NesTest/N64Test.Speed.cs |
-| Nintendo 64 | Boot of commercial cartridges (headless, 1800 frames, Start and A pressed in turn from frame 600; how far each gets is in the compatibility list) | `NesTest n64test --part boot --romdir <dir> --list "Super Mario;Mario Kart;..." --frames 1800 --press 600 --json docs/site/data/compat/n64.json` | see the compatibility list | tools/NesTest/N64Test.cs |
+| Nintendo 64 | Boot of the seven measured commercial cartridges (headless, 1800 frames, Start and A pressed in turn from frame 600): the pictures digest, state hash and cycle count | `NesTest n64test --part boot --romdir <dir> --list "Super Mario;Mario Kart;..." --frames 1800 --press 600` | pictures and cycles unchanged by this sitting's fixes; the state hashes changed (the formatted Controller Pak and osMemSize are in RDRAM) | tools/NesTest/N64Test.cs |
+| Nintendo 64 | Sweep of a whole cartridge folder: each cartridge in a child process (two at a time, a watchdog for hangs), 1800 frames with Start and A pressed from frame 600; the status from the picture changing, the pad reads, the exceptions and errors; pictures and contact sheets in a scratch folder | `NesTest n64test --part sweep --romdir <dir> --frames 1800 --press 600 --json docs/site/data/compat/n64.json --notes tools/NesTest/fixtures/n64-seen.tsv --shots <dir>` | 281 cartridges: 230 ok, 34 stopping, 17 without a picture (before this sitting's fixes 170, 56, 55) | tools/NesTest/N64Test.Sweep.cs |
 | all | System-neutral services on a test core and the real cores (rewind, run-ahead, rollback, movies, RAM search, achievements, pacing) | `NesTest coretest` | pass (per the commits that added each core) | commit messages |
 | all | Platform plugin loader and contract with the sample plugin | `NesTest plugintest` | pass | commit message of the plugin SDK |
 | all | Parser fuzzing (files and packets) | `NesTest fuzz` | no recorded totals | tools/NesTest/FuzzTest.cs |
@@ -639,8 +640,9 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | Project | Files | Lines |
 |---|---|---|
 | `src/AtariCore` | 102 | 13,880 |
-| `src/BeamRacer.Avalonia` | 109 | 18,027 |
-| `src/BeamRacer.Host` | 136 | 19,464 |
+| `src/BeamRacer.Avalonia` | 117 | 18,936 |
+| `src/BeamRacer.D3D` | 10 | 1,838 |
+| `src/BeamRacer.Host` | 137 | 19,515 |
 | `src/BeamRacer.Libretro` | 26 | 1,849 |
 | `src/BeamRacer.Sdk` | 45 | 846 |
 | `src/CommodoreCore` | 65 | 10,543 |
@@ -653,10 +655,10 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `src/Mos6502Core` | 8 | 839 |
 | `src/MsxCore` | 49 | 9,863 |
 | `src/MusicCore` | 51 | 6,380 |
-| `src/N64Core` | 31 | 8,010 |
-| `src/NesAndroid` | 157 | 28,742 |
-| `src/NesCore` | 491 | 77,767 |
-| `src/NesEmu` | 159 | 28,438 |
+| `src/N64Core` | 32 | 8,106 |
+| `src/NesAndroid` | 157 | 28,733 |
+| `src/NesCore` | 491 | 77,772 |
+| `src/NesEmu` | 152 | 26,666 |
 | `src/PceCore` | 43 | 10,439 |
 | `src/PmCore` | 26 | 2,825 |
 | `src/Ps1Core` | 61 | 14,354 |
@@ -671,8 +673,8 @@ Non-blank lines of C# and assembly per project, counted by `docsite`.
 | `tools/Feasibility` | 3 | 470 |
 | `tools/FeasibilityAndroid` | 1 | 61 |
 | `tools/FeasibilityKernels` | 30 | 5,007 |
-| `tools/NesTest` | 378 | 104,553 |
-| total | 2,331 | 419,592 |
+| `tools/NesTest` | 381 | 105,134 |
+| total | 2,347 | 421,291 |
 
 ## Compatibility statuses
 
